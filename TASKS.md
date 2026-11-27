@@ -180,7 +180,7 @@ Folder: `05-no-free-lunch/`
 - [x] 2 gates: clean-context review; book check against the PDF (all statements correct; a book slip on p. 61 noted, 8 log(7|H|/6) should be 8 log(7|H|); one prose fix, the act-2 prediction question) and sheet resync, 2026-11-20. Read-aloud and fresh reader not run (optional, CPU)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: pairing (animated), averaging (animated), decomposition, tradeoff (animated); 8 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Moment Balance (every rule balances at the same average); act 2 Ship needs 200 runs on the rung and both neighbours, success on the exact expected risk within 0.01 of the best; act 2 prediction now counts cells seen at 50 labels (about 45; 45.5 checked by the lead), since the m = 50 table above the lab answered the old one; heading renamed The twins (it answered act 1); best-k table locked until solved; build.py exits 0 (629 formulas, 6 slots), fit.mjs exits 0, impeccable layout clean, type 7 KaTeX findings; check_prose fails only fence 21, the build-it stub by design; rerun by the lead (2026-11-27)
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
