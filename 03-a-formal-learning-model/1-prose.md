@@ -604,7 +604,7 @@ For each class and several values of \(m\), we drew 20,000 training sequences an
 |---|---|---|---|
 | 20 | 0.191, misses 6.3% | 0.216, misses 55% | 0.308, misses 97% |
 | 50 | 0.177, misses 0.6% | 0.146, misses 10% | 0.194, misses 50% |
-| 100 | 0.175, misses 0.01% | 0.130, misses 0.6% | 0.147, misses 8.9% |
+| 100 | 0.175, misses 0.01% | 0.130, misses 0.6% | 0.147, misses 8.5% |
 | 200 | 0.175, misses 0% | 0.126, misses 0.01% | 0.131, misses 0.2% |
 
 Read the table along each column first. Every class gets close to its own best, and the bigger the class, the more examples that takes. Then read across the rows. At \(m = 20\) the tiny class wins outright. By \(m = 50\) the 256-hypothesis class has overtaken it, and by \(m = 100\) even “anything goes” is ahead. The one-feature class is stuck at 0.175 forever, because no number of examples can buy back what its bias left out.

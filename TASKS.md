@@ -149,7 +149,7 @@ Folder: `03-a-formal-learning-model/`
 - [x] 2 gates: clean-context review; book check against the PDF (own Bayes-optimality proof valid; δ vs 1 − δ naming conflict in the book confirmed, prose now says the name moves; realizability recap aligned with lesson 2; key words aligned) and sheet resync, 2026-11-20. Read-aloud and fresh reader not run (optional, CPU)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: pac, joint, bayes, ladder, losses, all stills as the sheet says; 10 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Open: pac could animate the draws; light-mode 1/2 line in bayes vanishes over ink parts; series-wide proposals below
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Confidence Fence; act 2 success from exact miss chances (`tables.js`), budget within 10% of the class minimum, lucky batches named as lucky; the table answering act 2 locks until success; `build.py` exits 0 (527 formulas, 7 slots), `fit.mjs` exits 0, impeccable layout clean, type 6 KaTeX findings (as lesson 1); rerun by the lead (2026-11-27). Lead fixes: prose 8.9% to exact 8.5%, sheet regions, percentile 0.155 (checked), budgets 23/63/115, slider 1 to 1,000, study named. Open: move the shell's `.katex` line-height override into `_kit/page.css` for every lesson
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
