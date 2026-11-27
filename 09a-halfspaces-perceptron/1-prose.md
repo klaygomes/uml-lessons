@@ -631,7 +631,7 @@ Time to ship. The team assembles a fresh batch of thirty labelled messages, stil
 
 That is a job for the mistake bound, not for luck. Running the Perceptron once and reporting how many updates it took proves nothing about tomorrow’s order. What you can certify is \((R / \gamma_{\mathbf u})^2\), using the radius of the messages and the margin of a separator \(\mathbf u\) you find yourself. The wider your separator’s margin, the smaller the certified number, and the theorem guarantees that every order of the examples finishes within it.
 
-In the lab below, each round brings a new batch. You read off the radius, drag a separator until its margin is as wide as you can make it, and submit your certified bound. Then the lab runs the Perceptron in twenty random orders and checks every run against your number. The budget is set so that a separator that merely separates will not do: you need one close to the widest. Three rounds in a row and the filter ships.
+In the lab below, each round brings a new batch. You read off the radius, drag a separator until its margin is as wide as you can make it, and submit your certified bound. A certificate over the budget breaks the streak. Then the lab runs the Perceptron in twenty random orders and checks every run against your number. The budget is set so that a separator that merely separates will not do: you need one close to the widest. Three rounds in a row and the filter ships.
 
 [[lab-act2]]
 

@@ -270,7 +270,7 @@ Folder: `09a-halfspaces-perceptron/`
 - [x] 2 gates: book check (book-checked 2026-11-21; no book slips, choices recorded)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: counts, halfspace, perceptron (animated), margin (schematic), vc; 10 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as 6ab7169 (2026-11-27). Lead moved the counts slot below its puzzle; sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Vector Closure (each update drawn head to tail) for both acts; both predictions reworded (prose answers the originals), act 1 answer 15 of 40,320 orders checked by the lead; act 2 needs three certified batches in a row under hidden truths, a certificate over budget breaks the streak; build.py exits 0 (682 formulas, 7 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 24, the build-it stub; committed by the builder as 9a7ca74, rerun by the lead (2026-11-27). Open: the live margin readout makes act 2 partly hill-climbable
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
