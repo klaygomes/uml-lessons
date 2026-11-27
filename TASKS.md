@@ -284,7 +284,7 @@ Folder: `09b-linear-regression/`
 - [x] 1 prose and sheet (split from lesson 9 on 2026-11-20; original in `_archive/09-linear-predictors`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; logistic separable claim fixed, p.126 slip in sheet)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: least-squares, polynomial, logistic (all animated); 6 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as 1d3ce9e (2026-11-27). Sheet records the as-built differences. For the page: act 1's answer (50.25) at prose lines 80, 91, 132, 174; act 2's (a zero gradient certifies every line) at 132, 507, 511
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
