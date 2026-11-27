@@ -599,7 +599,7 @@ Back to the pull request. The reviewer agrees to a deal: lists of any length may
 
 In the lab below you set the weights across sizes 1 to 6 (the rest of the budget goes to larger sizes, which never win on this stream). Then you choose how many labels to buy, the weights lock, the labels are drawn, and the lab shows the bound for each size and which list SRM would ship. After it ships, you get to see next week’s inbox: the list’s true risk.
 
-Before your first try, a prediction. You put all of the weight on size 1, and buy all 1,000 labels. What ships, and does the reviewer sign?
+Before your first try, a prediction. Suppose you drew the labels first, saw which size fits them best, and only then moved all of the weight onto that size. Could the reviewer sign the bound you get?
 
 [[lab-act2]]
 

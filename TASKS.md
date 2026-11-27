@@ -225,7 +225,7 @@ Folder: `07a-nonuniform-learnability/`
 - [x] 2 gates: book check (book-checked 2026-11-21; SRM proof second-delta slip in sheet)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: decision-list, budget, srm-curve (all animated); 6 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences; the page builder handles prose that answers act 2 (lines 126, 239, 246)
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Area Contract (the confidence budget as shares of δ) for both acts; both predictions reworded, since the prose above each lab answered the sheet's; act 2 weights lock on each draw and New week brings fresh labels, success on the exact bound at most 0.20; third misconception locked until solved; build.py exits 0 (594 formulas, 5 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 22, the build-it stub (also failing before this edit); rerun by the lead (2026-11-27). Open: on week 1 the π preset at 1,000 labels passes, so the earned part is why weights lock; week 2 needs thought
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
@@ -805,6 +805,9 @@ Skipped on purpose to keep writing and save CPU (user, 2026-11-20: "keep writing
 - Every lesson's text and teacher's sheet render to `NN-slug/1-prose.html` and `1-sheet.html` via `python3 -I _kit/read.py` (user asked for sheet links, 2026-11-20); the index links both. Rerun after any prose or sheet edit, then `_kit/index.py`.
 
 - Paused 2026-11-20 by the usage limit, resumed after reset in waves (load rule). Stopped mid-task and resumable by message: walkthrough passes 10 and 11; writers 20 to 27 (20, 22, 24 had partial prose on disk). Resumed first: reviews 2 and 4, walkthroughs 5 to 9. If a later session finds these unfinished, restart each from its brief (scratchpad briefs may be gone: rebuild from docs/writer-brief.md, docs/reviewer-brief.md and the walkthrough rule in the learner's rules).
+
+- Builders commit and push their own folder when their checks pass (user, 2026-11-27), following `docs/builder-git.md`: own folder only, push as klaygomes through a credential helper, never `gh auth switch` (parallel pushes). The lead still rechecks, applies prose and sheet changes, ticks TASKS.md and commits those.
+
 
 - Load rule (user, 2026-11-20: "you can verify cpu load and manage as you go"): before spawning agents run `python3 -I _kit/load.py`; spawn only on OK (1-minute load under two thirds of the cores and at least 30% memory free), otherwise wait for a running agent to finish. Judges and reviewers are allowed under this rule.
 

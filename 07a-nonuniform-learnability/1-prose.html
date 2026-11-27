@@ -49,7 +49,7 @@ button.k-toggle[aria-pressed="true"]::before { content: "\2713\00a0"; }
 .k-still-text { display: none; }
 @media (prefers-reduced-motion: reduce) { .k-motion-text { display: none; } .k-still-text { display: inline; } }
 @media (max-width: 520px) { .k-meter { grid-template-columns: 1fr auto; } .k-meter > span:first-child { grid-column: 1 / -1; } .k-meter .bar { grid-column: 1; grid-row: 2; } .k-meter output { grid-column: 2; grid-row: 2; } .k-meter .scale { grid-column: 1; grid-row: 3; } }
-p .katex, li .katex, td .katex { white-space: nowrap; }
+p .katex, li .katex, td .katex { white-space: normal; }
 p .katex-display, li .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 pre.code .c-keyword { color: var(--code-keyword); font-weight: var(--weight-medium); }
 pre.code .c-string { color: var(--code-string); }
@@ -487,7 +487,7 @@ TRUTH = (((<span class="c-number">3</span>, <span class="c-number">1</span>), (<
 <h2>Fix the bug</h2>
 <p>Back to the pull request. The reviewer agrees to a deal: lists of any length may ship, provided the shipped list comes with a certificate, an SRM bound at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\delta = 0.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.05</span></span></span></span>, of at most 0.20, the weights are written into the change before any labels are drawn, and the labelling budget is 1,000 messages.</p>
 <p>In the lab below you set the weights across sizes 1 to 6 (the rest of the budget goes to larger sizes, which never win on this stream). Then you choose how many labels to buy, the weights lock, the labels are drawn, and the lab shows the bound for each size and which list SRM would ship. After it ships, you get to see next week’s inbox: the list’s true risk.</p>
-<p>Before your first try, a prediction. You put all of the weight on size 1, and buy all 1,000 labels. What ships, and does the reviewer sign?</p>
+<p>Before your first try, a prediction. Suppose you drew the labels first, saw which size fits them best, and only then moved all of the weight onto that size. Could the reviewer sign the bound you get?</p>
 <p class="pending">[lab-act2: built on the lesson page]</p>
 </section>
 

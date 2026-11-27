@@ -1,0 +1,134 @@
+<style>
+.lab [data-k="fix-controls"]:not([hidden]), .lab [data-k="explore-controls"]:not([hidden]) { display: grid; gap: var(--space-3); }
+.lab .k-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-6); }
+.lab .k-weights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-5); border: 0; padding: 0; margin: 0; }
+.lab .k-weights legend { font-weight: var(--weight-bold); padding: 0; margin-bottom: var(--space-2); }
+.lab .k-weights .control label { font-weight: var(--weight-medium); font-size: var(--text-caption); }
+.lab .k-rest { font-size: var(--text-caption); color: var(--ink-soft); margin: 0; }
+.lab .k-rest b { font-family: var(--font-mono); font-weight: var(--weight-medium); color: var(--ink); }
+.lab .k-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.lab .k-presets span { font-size: var(--text-caption); color: var(--ink-soft); margin-right: var(--space-1); }
+.lab .k-presets button { padding: var(--space-2) var(--space-3); font-size: var(--text-caption); }
+.lab .k-train-row { display: flex; align-items: end; gap: var(--space-4); }
+.lab .k-train-row .control { flex: 1; min-width: 0; }
+.lab button.k-primary, .act2 button.k-primary { background: var(--input); border-color: var(--input); color: var(--paper); font-weight: var(--weight-bold); }
+.lab button.k-primary:hover, .act2 button.k-primary:hover { background: var(--ink); border-color: var(--ink); }
+.act2 button.k-primary { justify-self: start; padding: var(--space-4) var(--space-6); font-size: var(--text-h3); line-height: var(--leading-ui); }
+.act2 { display: grid; }
+.lab .k-gaps { font-size: var(--text-caption); color: var(--ink-soft); margin: 0; }
+.lab .k-gaps b { font-family: var(--font-mono); font-weight: var(--weight-medium); color: var(--ink); font-variant-numeric: tabular-nums; }
+.lab .k-win { display: grid; gap: var(--space-2); border: var(--line-strong) solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); padding: var(--space-4); }
+.lab .k-win p { margin: 0; }
+.lab .k-win .k-win-head { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-h3); line-height: var(--leading-heading); color: var(--ink); }
+.lab .k-win b { color: var(--ok); font-family: var(--font-mono); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.lab .k-win .k-story { color: var(--ink-soft); font-size: var(--text-caption); }
+.lab .k-meter.k-ok .fill { background: var(--ok); }
+.lab .story { font-weight: var(--weight-medium); }
+.lab .result { display: grid; gap: var(--space-1); font-size: var(--text-ui); overflow-wrap: anywhere; }
+.lab .result .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.lab .result .ok { color: var(--ok); font-weight: var(--weight-bold); }
+.lab .result .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+.lab .ends { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--text-fig); color: var(--ink-soft); }
+.lab .key i { display: inline-block; vertical-align: middle; margin-right: var(--space-2); }
+.lab .key .k-ls { width: var(--space-4); height: var(--line-mark); background: var(--ink); }
+.lab .key .k-gap { width: var(--space-3); height: var(--space-4); background: var(--paper-2); border: var(--line-hair) solid var(--ink-soft); }
+.lab .key .k-tie { width: var(--space-4); height: var(--line-mark); background: var(--accent); }
+.lab .key .k-share { width: var(--space-4); height: var(--space-3); background: var(--input); }
+.lab .key .k-rest-i { width: var(--space-4); height: var(--space-3); background: var(--rule); }
+.lab .key .k-bar { width: var(--space-4); height: 0; border-top: var(--line-strong) dashed var(--ink-soft); }
+.lab .key .k-pin { width: var(--space-4); height: var(--space-3); border: var(--line-strong) dashed var(--input); }
+.lab canvas.stage { width: 100%; display: block; }
+.lab .note, .lab .k-ask .k-q, .lab .readout p { max-width: var(--layout-measure); }
+.k-predict { display: grid; gap: var(--space-2); border-left: var(--line-mark) solid var(--input); padding-left: var(--space-4); }
+.k-ask button .k-not { font-weight: var(--weight-regular); }
+@media (max-width: 520px) {
+  .lab .result { font-size: var(--text-small); }
+  .lab .k-two { grid-template-columns: 1fr; }
+  .lab .k-weights { grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-4); }
+  .lab .row button, .k-ask .row button, .lab .k-presets button { min-height: calc(var(--space-10) + var(--space-1)); line-height: var(--leading-ui); text-align: left; }
+  .lab .k-train-row { gap: var(--space-3); }
+  .lab .k-train-row button { min-height: calc(var(--space-10) + var(--space-1)); }
+}
+</style>
+<template id="nul-lab">
+  <div class="task" data-k="task" hidden><p class="story" data-k="task-text"></p></div>
+  <div data-k="ask"></div>
+  <div data-k="explore-controls">
+    <p class="note">Each column is a size cap n: ERM searches every list of size at most n on the same labelled messages. The black tick is the smallest empirical risk at that cap; the amber marks to its right are the true risks of every list tied at it, longer where more lists share that risk. The grey bar on your cap is its gap with the whole budget δ = 0.05, as in lesson 4.</p>
+    <div class="k-two">
+      <div class="control">
+        <label data-for="m">Labelled messages, m: <output data-k="m-out">30</output></label>
+        <input data-k="m" type="range" min="0" max="4" step="1" value="0">
+        <div class="ends" aria-hidden="true"><span>30</span><span>3,000</span></div>
+      </div>
+      <div class="control">
+        <label data-for="cap">Size cap, n: <output data-k="cap-out">3</output></label>
+        <input data-k="cap" type="range" min="1" max="6" step="1" value="3">
+        <div class="ends" aria-hidden="true"><span>1</span><span>6</span></div>
+      </div>
+    </div>
+  </div>
+  <div data-k="fix-controls" hidden>
+    <fieldset class="k-weights" data-k="weights">
+      <legend>Weights w(n): each size’s share of the budget δ = 0.05</legend>
+    </fieldset>
+    <p class="k-rest" data-k="rest"></p>
+    <div class="k-presets" role="group" aria-label="Weight presets">
+      <span>Presets:</span>
+      <button type="button" data-preset="pi">6/(π²n²)</button>
+      <button type="button" data-preset="two">2⁻ⁿ</button>
+      <button type="button" data-preset="even">1/6 each</button>
+      <button type="button" data-preset="one">all on size 1</button>
+      <button type="button" data-preset="zero">clear</button>
+    </div>
+    <p class="k-gaps" data-k="gaps"></p>
+    <div class="k-train-row">
+      <div class="control">
+        <label data-for="labels">Labels to buy (budget 1,000): <output data-k="labels-out">100</output></label>
+        <input data-k="labels" type="range" min="50" max="1000" step="50" value="100">
+        <div class="ends" aria-hidden="true"><span>50</span><span>1,000</span></div>
+      </div>
+      <button type="button" class="k-primary" data-k="train">Draw labels</button>
+    </div>
+  </div>
+  <canvas data-k="stage" class="stage" role="img"></canvas>
+  <div class="key" data-k="key1">
+    <span><i class="k-ls"></i>smallest empirical risk</span>
+    <span><i class="k-tie"></i>true risks of the tied lists</span>
+    <span><i class="k-gap"></i>gap, up to the bound</span>
+    <span><i class="k-share"></i>share of δ</span>
+    <span data-k="key-pin" hidden><i class="k-pin"></i>pinned</span>
+  </div>
+  <div class="key" data-k="key2" hidden>
+    <span><i class="k-share"></i>share of δ for sizes 1 to 6</span>
+    <span><i class="k-rest-i"></i>left for sizes 7 and up</span>
+    <span><i class="k-ls"></i>smallest empirical risk</span>
+    <span><i class="k-gap"></i>gap, up to the bound</span>
+    <span><i class="k-bar"></i>the reviewer’s bar, 0.20</span>
+  </div>
+  <div class="k-meter" data-k="meter" hidden>
+    <span>Next week’s inbox: true risk of the shipped list</span>
+    <div class="bar" aria-hidden="true"><div class="fill"></div></div>
+    <output aria-live="polite">?</output>
+    <div class="scale" aria-hidden="true"><span>0%</span><span>40%</span></div>
+  </div>
+  <div class="k-win" data-k="win" hidden>
+    <p class="k-win-head">Fixed: the reviewer signs</p>
+    <p data-k="win-cert"></p>
+    <p>Messages filed wrong next week, per 1,000: <b data-k="win-now"></b><span data-k="win-first-wrap">; with all the weight on size 1, it was <span data-k="win-first"></span></span>.</p>
+    <p class="k-story" data-k="win-story"></p>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div class="result" data-k="result"></div>
+    <p data-k="why"></p>
+    <p class="compare" data-k="compare" hidden></p>
+  </div>
+  <div class="row">
+    <button type="button" data-k="pin">Pin this</button>
+    <button type="button" data-k="resample">Resample</button>
+    <button type="button" class="quiet" data-k="another" hidden>New week of labels</button>
+    <button type="button" data-k="reset">Reset</button>
+  </div>
+  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+</template>
+<div class="lab" id="lab"></div>
