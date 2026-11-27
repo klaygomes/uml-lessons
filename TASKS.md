@@ -796,6 +796,15 @@ Lesson numbers match chapter numbers. A chapter too big for one lesson splits in
 
 ## Session handoff (read this after any context reset)
 
+**Sessions and their archive.** Every Claude Code session that built this series is copied, with its subagent transcripts and the phase 3 scratchpad (builders' number scripts and screenshots), to `~/personal/lessons/_sessions/uml-shalev-shwartz/` (private, outside this public repo; its `README.md` says what each session is and `agents.tsv` lists every subagent with its brief). Reopen one with `claude --resume <id>` from the folder it started in, while Claude Code still keeps it:
+
+| Session | Start in | Work |
+|---|---|---|
+| `10412219-6ffb-4586-aa42-9a1b7eaa0636` | `~/personal` | 2026-11-20 to 21: setup, prose, reviews, splits, book checks |
+| `74d7572a-75c8-4c5d-83fd-cb11de501d99` | `~/personal` | 2026-11-21: short follow-up |
+| `6e75637c-1553-4aef-a231-46f1845e9e46` | `~` | 2026-11-27: figures and pages for lessons 2 to 10b, builder briefs, PDF rule |
+
+
 Everything the user gave this series, so no session loses it:
 
 - **Skills to load:** `klay-learning-ladder` (this series' method; skill folder `~/.claude/skills/klay-learning-ladder`, symlinked from `~/dotfiles/claude/skills/klay-learning-ladder`, changed this session and not yet committed). `artifact-design` only for the page contract. Never `klay-artifact-style` on lessons.
