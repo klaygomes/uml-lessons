@@ -1,0 +1,20 @@
+{
+  "least-squares": {
+    "title": "Each miss, squared",
+    "caption": "Each square has a miss as its side, so its area is that message’s square loss. The misses change sign in runs, the mark of a straight line cutting across a curve.",
+    "animated": true,
+    "phone": true
+  },
+  "polynomial": {
+    "title": "A curve from a line",
+    "caption": "ψ turns each count into its powers, and least squares on the new vectors returns the cubic’s coefficients. The cubic follows the S-shape the line cut across: empirical risk 2.86 against 50.25.",
+    "animated": true,
+    "phone": true
+  },
+  "logistic": {
+    "title": "Squashing the score",
+    "caption": "Far from score 0 the logistic function and the halfspace agree. Near 0 the halfspace still answers flat, while the logistic function gives a probability: 0.731 for B, with score 1.",
+    "animated": true,
+    "phone": true
+  }
+}
