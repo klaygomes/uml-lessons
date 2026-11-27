@@ -561,7 +561,9 @@ From the inside out:
 - The left side is the theorem’s bound with that count plugged in, and \(\delta\) is 0.1.
 - The right side, \(\varepsilon/2\), is half the tolerance, because the arrow 1 implies 2 doubles the gap on its way to ERM’s true risk.
 
-In plain words: **certify a number of clicks when the theorem’s worst gap, computed with the exact number of interval labellings of \(2m\) points, is at most half the tolerance.** Try a million clicks. Then \(2m = 2{,}000{,}000\), the count is \(\tau_{\mathrm{int}} = 2{,}000{,}001{,}000{,}001\), its log is about 28.32 and the square root of that about 5.32, so the top is \(4 + 10.64 = 14.64\). The bottom is \(0.1 \times \sqrt{2{,}000{,}000} \approx 141.42\). The bound is about 0.1035, twice what we need. The snippet below computes it, then searches, as the 662,296 snippet did, for the smallest certified number of clicks for thresholds (whose count at \(n\) points is \(n + 1\)) and for intervals; `bound` is the theorem’s right-hand side and `tau` holds the two growth functions:
+In plain words: **certify a number of clicks when the theorem’s worst gap, computed with the exact number of interval labellings of \(2m\) points, is at most half the tolerance.**
+
+Try a million clicks. Then \(2m = 2{,}000{,}000\), the count is \(\tau_{\mathrm{int}} = 2{,}000{,}001{,}000{,}001\), its log is about 28.32 and the square root of that about 5.32, so the top is \(4 + 10.64 = 14.64\). The bottom is \(0.1 \times \sqrt{2{,}000{,}000} \approx 141.42\). The bound is about 0.1035, twice what we need. The snippet below computes it, then searches, as the 662,296 snippet did, for the smallest certified number of clicks for thresholds (whose count at \(n\) points is \(n + 1\)) and for intervals; `bound` is the theorem’s right-hand side and `tau` holds the two growth functions:
 
 ```python
 from math import comb, log, sqrt
@@ -611,7 +613,7 @@ print(f"{lo:.6f} {hi:.6f} {0.05 + 0.9 * w:.6f}")
 
 It prints `0.550000 0.800000 0.050000`: the learned ends match the true ones to six decimals, and the true risk is the 5% of careless clicks that no rule can avoid. The certificate promised at most 0.15; the run did far better. It would have done far better with much less, too: in five runs of a thousand clicks each, ERM never did worse than 0.053. But a good run is not a certificate. The reviewer signs for 4,623,683 clicks, because that is the number the proof can stand behind.
 
-In the lab below you face the reviewer again. Each round the hidden junk interval changes. You choose the class and the number of clicks, and the lab tells you whether your choice is certified before it trains. Watch what a rich class, a poor class and a short log each do.
+In the lab below you face the reviewer again. Each round the hidden junk interval changes, and so does the confidence the reviewer asks for (δ from 0.1 to 0.2); the reviewer signs only for a log within 10% of the fewest certified clicks, because the launch waits for every click. You choose the class and the number of clicks, and the lab tells you whether your choice is certified before it trains. Watch what a rich class, a poor class and a short log each do.
 
 [[lab-act2]]
 

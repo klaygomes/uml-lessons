@@ -210,7 +210,7 @@ Folder: `06b-growth-function/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Hoeffding range factor in Thm 6.11 proof confirmed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: growth, sauer-split, ghost-sample (animated), noisy-clicks; 8 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences; the page builder locks the 0.1035 passage that answers act 2
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Branch Memory (labellings grow as a tree, ERM scans the clicks) for both acts; act 2 success needs intervals, a certified bound, at most 5,000,000 clicks and within 10% of the fewest certified, four rounds with δ 0.1 to 0.2; working and recap locked until solved; build.py exits 0 (752 formulas, 6 slots), fit.mjs exits 0, impeccable layout clean, type 7 heading-leading findings; check_prose clean; rerun by the lead (2026-11-27). Lead: plain-words sentence split from the locked working, lab intro states the rounds and the 10% rule, sheet records the as-built lab, day and a half, unions floor per δ (checked)
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
