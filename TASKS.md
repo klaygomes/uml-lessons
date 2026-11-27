@@ -209,7 +209,7 @@ Folder: `06b-growth-function/`
 - [x] 1 prose and sheet (split from lesson 6 on 2026-11-20; original in `_archive/06-vc-dimension`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Hoeffding range factor in Thm 6.11 proof confirmed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: growth, sauer-split, ghost-sample (animated), noisy-clicks; 8 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences; the page builder locks the 0.1035 passage that answers act 2
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
