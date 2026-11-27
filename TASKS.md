@@ -179,7 +179,7 @@ Folder: `05-no-free-lunch/`
 - [x] 1 prose and sheet (8,233 words, 8 snippets run by the lead, the failing fence is the build-it stub, no book references, 2026-11-20)
 - [x] 2 gates: clean-context review; book check against the PDF (all statements correct; a book slip on p. 61 noted, 8 log(7|H|/6) should be 8 log(7|H|); one prose fix, the act-2 prediction question) and sheet resync, 2026-11-20. Read-aloud and fresh reader not run (optional, CPU)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: pairing (animated), averaging (animated), decomposition, tradeoff (animated); 8 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification

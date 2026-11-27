@@ -1,0 +1,26 @@
+{
+  "pairing": {
+    "title": "Twins at one unseen message",
+    "caption": "Two targets that differ only at 110, which the training sequence never shows. The outlined messages carry the same labels in both grids, so the learner gets the same examples and returns the same h. Whatever h says at 110, exactly one of the twins catches it.",
+    "animated": true,
+    "phone": true
+  },
+  "averaging": {
+    "title": "Max, average, min in the four-message duel",
+    "caption": "The memorizer in the four-message duel, every target against every training sequence. Averaged over the targets, no training sequence does better than 1/4, so the average of the whole grid is at least 1/4, and the worst target sits above the average: 0.5625 ≥ 0.28125 ≥ 0.25.",
+    "animated": true,
+    "phone": true
+  },
+  "decomposition": {
+    "title": "Two ways to be wrong",
+    "caption": "ERM’s true risk in the small case, 0.5, split in two. The lower part, 0.25, is what the best member of the class gets wrong anyway. The upper part, 0.25, is how far ERM’s pick falls short of that best member.",
+    "animated": false,
+    "phone": true
+  },
+  "tradeoff": {
+    "title": "Fifty labels pick a rung",
+    "caption": "With 50 labels, each extra feature lowers the approximation error and raises the expected estimation error. Their sum is lowest at k = 4, a 16-cell table, at 0.105; Theo’s universal filter, k = 8, is at 0.424.",
+    "animated": true,
+    "phone": true
+  }
+}
