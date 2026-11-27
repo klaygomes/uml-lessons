@@ -1,0 +1,20 @@
+{
+  "staircase": {
+    "title": "Four stumps, one alternating vote",
+    "caption": "With votes 0.5, 1, −1, 1, every cut a point passes swings the score by 2, up or down in turn. The score never reaches 0, and its sign alternates on the four pieces.",
+    "animated": true,
+    "phone": true
+  },
+  "tradeoff": {
+    "title": "The dial T",
+    "caption": "The empirical risk falls and gap(T) rises, so their sum, the certified risk, is lowest in the middle: 0.170 at 39 rounds. Points are the table’s rows; the shaded window comes from checking every T.",
+    "animated": false,
+    "phone": true
+  },
+  "haar": {
+    "title": "Four masks and a rectangle",
+    "caption": "A feature g is a mask type and a rectangle R: stretch the mask over R, add the pixels under +, subtract the pixels under −.",
+    "animated": false,
+    "phone": true
+  }
+}
