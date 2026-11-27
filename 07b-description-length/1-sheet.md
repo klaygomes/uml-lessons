@@ -68,6 +68,13 @@ Concept check, answers (never shown to the learner; critique against these):
 2. \(\log(2/0.05) = 3.689\). 15 bits: \(0.12 + \sqrt{18.689/600} = 0.2965\); 29 bits: \(0.10 + \sqrt{32.689/600} = 0.3334\); MDL prefers the 15-bit list by 0.0369. Crossover: \(0.02 = (\sqrt{32.689/2} - \sqrt{18.689/2})/\sqrt m\), \(\sqrt m = 49.30\), \(m = 2{,}430.3\), so the smallest integer is \(m = 2{,}431\) (computed by search).
 
 End-of-chapter problems (hints only, never the solution; book pp. 97 to 99):
+- Exercise 1. For a finite class with description language \(d\) and \(L = \max_h |d(h)|\): \(\mathrm{VCdim}(\mathcal H) \le 2L\), and \(\le L\) when \(d\) is prefix-free.
+  1. Shattering \(k\) messages takes at least \(2^k\) distinct hypotheses, so \(\mathrm{VCdim}(\mathcal H) \le \log_2 |\mathcal H|\) (lesson 6a).
+  2. Count the binary strings of length at most \(L\): \(1 + 2 + \cdots + 2^L\). How many hypotheses can share one description?
+  3. Prefix-free: apply the Kraft inequality, with every \(2^{-|h|} \ge 2^{-L}\).
+- Exercise 2. No summable weights on an infinite countable class are nondecreasing along its enumeration.
+  1. Suppose \(w(h_j) = c > 0\) for some \(j\). What does nondecreasing say about every later weight, and what happens to the sum?
+  2. Nonuniform learning through the weights needs \(w(h) > 0\) for every \(h\): a zero weight makes the cost \(\log(1/w(h))\) infinite.
 - Exercise 4. Oracle inequality for MDL against \(h^*_B\), the best hypothesis of description length at most \(B\).
   1. Start from the MDL bound applied to the returned \(h_S\): it holds on a good event, simultaneously for all hypotheses.
   2. Compare the MDL objective at \(h_S\) with the objective at \(h^*_B\), and use \(|h^*_B| \le B\).
@@ -80,7 +87,9 @@ End-of-chapter problems (hints only, never the solution; book pp. 97 to 99):
   4. Parts 4 and 5: the unseen mass is the heavy unseen messages plus the light ones; bound each by \(\varepsilon/2\). Then relate Memorize's risk to the unseen mass (and, with noisy labels, to majority votes on the seen messages).
   Book slip in part 1 (p. 98): the enumeration is written with \(\mathcal D(\{x_i\}) \le \mathcal D(\{x_j\})\) for \(i \le j\), nondecreasing, which no infinite countable distribution allows; it should be nonincreasing. The hints do not depend on the order.
 - Exercise 4 note: the book says "some fixed description language"; the MDL bound needs it prefix-free, so the hints assume a prefix-free language.
-- Exercise 3 goes with lesson 7a. Exercises 1 and 2 (description length bounds VC dimension; no nondecreasing summable weights) are not set in either half; lesson 7a's sheet defers them here, so decide at the problems step. Exercise 5 is the deferred proof of lesson 7a's limit.
+- Exercise 3 goes with lesson 7a. Exercises 1 and 2 are set here (decided 2026-11-27): both need description languages or weights on single hypotheses, which this half introduces. Exercise 5 is the deferred proof of lesson 7a's limit.
+- Exercise 1 note: the claim needs \(d\) one-to-one when it is not prefix-free (prefix-free implies it); otherwise many hypotheses could share one short string. With \(d\) one-to-one, the string count alone already gives \(\mathrm{VCdim} \le L\), so the book's factor 2 is loose, not wrong.
+- Exercise 2 slip (p. 97): as stated, \(w \equiv 0\) satisfies both bullets, since \(\sum_h w(h) = 0 \le 1\) and constant weights are nondecreasing. The intended claim adds \(w(h) > 0\) for all \(h\), which nonuniform learning through the weights needs; the hints state it.
 
 Next bug: SRM's search over every size is far too slow on the real stream (stopping size 22 at 1,000 labels, \(1.55 \times 10^{28}\) lists; MDL to 96 bits); the book's own version: ERM over C++ programs of at most 1,000 bits needs \(2^{1000}\) evaluations (p. 96). When is learning computationally hard, not just statistically? Chapter 8, the runtime of learning.
 

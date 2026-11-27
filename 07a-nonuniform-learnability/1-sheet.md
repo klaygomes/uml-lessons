@@ -72,7 +72,7 @@ End-of-chapter problems (hints only, never the solution; book pp. 97 to 99):
   3. Write \(\sum_h w(h) = \sum_n \sum_{h : n(h) = n} w(h)\) and bound the inner sum using \(|\{h : n(h) = n\}| \le |\mathcal H_n|\).
   4. (Starred part) An infinite \(\mathcal H_n\) cannot be split evenly. Enumerate it and reuse a summable sequence inside the class.
 - Exercises 4 and 6 go with lesson 7b (MDL oracle inequality, consistency of Memorize).
-- Not set: Exercises 1 and 2 (they need description languages and weights over single hypotheses, lesson 7b material) and Exercise 5 (the deferred proof of Remark 7.2; its part 1 is the source of the (0.1, 0.1) constants).
+- Exercises 1 and 2 go with lesson 7b (they need description languages and weights over single hypotheses). Not set: Exercise 5 (the deferred proof of Remark 7.2; its part 1 is the source of the (0.1, 0.1) constants).
 
 Next bug: the help desk's two-test list \(((20,1),(3,1);0)\) has size 20 because the password feature is feature 20; the signed size weights price it as one of \(8.4 \times 10^{24}\) lists, and at the 1,500 labels the help desk can afford its certificate is 0.2381 against the bar of 0.20. Can the budget be shared out list by list? Lesson 7b: description length, MDL, Occam's razor (book Sections 7.3 to 7.6).
 
