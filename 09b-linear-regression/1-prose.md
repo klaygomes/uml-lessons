@@ -183,7 +183,7 @@ The misses have a pattern: too high, too low, too high, as the straight line cut
 
 [[diagram:least-squares]]
 
-Before the singular case, play with it. In the lab below you can drag the line through the six messages, watch each miss drawn as a square, and watch the two entries of the gradient shrink as you close in on the best line.
+Before the singular case, play with it. In the lab below you can drag the line through the six messages, watch each miss drawn as a square, and watch the two entries of the gradient shrink as you close in on the best line, and remove the common shift to see what the bias term alone can do.
 
 [[lab]]
 
@@ -508,7 +508,7 @@ Back to the product manager’s two questions. Is there a better line than “20
 
 The teammate’s line fails that check on the six messages. Its gradient is \((0, -5.667)\), and the second entry says that raising the slope lowers the risk, so a better line exists. The fitted line \((-2.429, 20.971)\) passes, with risk 50.25 against 53.
 
-In the lab below, each round brings a new batch of labelled messages from another team’s inbox. You can drag the line, or work out \(A\) and \(\mathbf b\) from the batch and type the weights. The lab only accepts weights it can certify: a risk within 0.01 of the smallest any line can reach, which by the expansion means a gradient of zero up to the rounding of the numbers you type. A line that merely looks good will not pass, and neither will the teammate’s. One round brings twin words that always appear together: its determinant is 0, Cramer’s rule divides by zero, and you will need another way to solve \(A \mathbf w = \mathbf b\). Three rounds in a row and the junk score ships.
+In the lab below, each round brings a new batch of labelled messages from another team’s inbox. You can drag the line, or work out \(A\) and \(\mathbf b\) from the batch and type the weights. The lab only accepts weights it can certify: a risk within 0.01 of the smallest any line can reach, which by the expansion means a gradient of zero up to the rounding of the numbers you type. A line that merely looks good will not pass, and neither will the teammate’s. One round brings twin words that always appear together: its determinant is 0, Cramer’s rule divides by zero, and you will need another way to solve \(A \mathbf w = \mathbf b\). Three batches in a row, each certified on its first try, and the junk score ships.
 
 [[lab-act2]]
 

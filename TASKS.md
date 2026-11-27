@@ -285,7 +285,7 @@ Folder: `09b-linear-regression/`
 - [x] 2 gates: book check (book-checked 2026-11-21; logistic separable claim fixed, p.126 slip in sheet)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: least-squares, polynomial, logistic (all animated); 6 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as 1d3ce9e (2026-11-27). Sheet records the as-built differences. For the page: act 1's answer (50.25) at prose lines 80, 91, 132, 174; act 2's (a zero gradient certifies every line) at 132, 507, 511
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Registration Residual (remove the common shift) for both acts; both predictions reworded (prose answers the originals), act 1 answer 53 checked by the lead; act 2 shows risk only after Certify and ships after three first-try certifications in a row, twin rounds exercise the singular case; build.py exits 0 (501 formulas, 5 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 17, the build-it stub; committed by the builder as fe5f8d0, rerun by the lead (2026-11-27)
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
