@@ -404,7 +404,7 @@ It prints `9 True`, then `[(2,)]`: nine bad hypotheses, the tuple is in \(M\), a
 
 Here is the picture to keep in mind. Every point in the big circle is one possible tuple of \(m\) messages. Each oval is the set of tuples on which one particular bad hypothesis is consistent. \(M\) is the union of the ovals. Any training sequence outside every oval is safe: no bad hypothesis survives it, so ERM cannot return one.
 
-Before the proof, get a feel for how big \(M\) is. In the lab, the world has thirty features, \(\mathcal D\) is uniform, the truth is “FREE and unknown sender”, and the class is \(\mathcal H_{\le 2}\). You choose \(m\), and the lab draws thousands of training sequences and counts the misleading ones.
+Before the proof, get a feel for how big \(M\) is. In the lab, the world has thirty features, \(\mathcal D\) is uniform, the truth is “FREE and unknown sender”, and the class is \(\mathcal H_{\le 2}\). You choose \(m\), and the lab draws a thousand training sequences at a time and counts the misleading ones.
 
 [[lab]]
 

@@ -134,7 +134,7 @@ Folder: `02-a-gentle-start/`
 - [x] 2 gates: clean-context review; book check against the PDF (every definition and equation matches; one prose fix, the slack section's worst world) and sheet resync, 2026-11-20. Read-aloud and fresh reader not run (optional, CPU)
 - [x] 3 review stop: user approved the prose and the sheet (2026-11-27: "i approve the prose and the sheet, just keep working")
 - [x] 4 figures: framework, overfit, misleading (animated), tangent (animated), budget; 10 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Prose "blue square" now "inner square" (blue is the learner's input colour); sheet figure notes updated to the animations and the misleading side note
-- [ ] 5 page (builder agent started 2026-11-27)
+- [x] 5 page: lab adapts iwrzwr Marginal Print (per-oval tallies show the union bound's double counting); act 2 succeeds only when the guarantee is met (one or two features, 215 to 300 labels at the default target); `build.py` exits 0 (741 formulas, 7 slots), `fit.mjs` exits 0, impeccable layout clean, type scan's 28 findings are all KaTeX's own inline line-height (left alone); rerun by the lead (2026-11-27). Lead fixes: figure caption subscript in words, prose "thousands" now "a thousand at a time", sheet records the study, slider 1 to 400, and the too-few-labels hint that names the bound instead of N. Open: a learner can still find the class by trying all four at 300 labels; ask a learner judge (CPU, ask first)
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

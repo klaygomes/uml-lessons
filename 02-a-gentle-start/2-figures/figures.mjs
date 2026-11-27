@@ -314,7 +314,7 @@ export default k => {
       overfit),
     fig('misleading', [420, 580], 'Misleading training sequences',
       'A large circle of all tuples of m messages with four overlapping ovals, one per bad hypothesis of the tiny world (h U, h F, h FL, h UN, and five more not drawn); their shaded union is the misleading set M; our eight examples lie inside the h U oval only, and a safe tuple lies outside every oval.',
-      'Each oval holds the tuples on which one bad hypothesis makes no mistakes; their union, shaded, is the misleading set M. Our eight examples sit in the oval of h U alone. A tuple outside every oval is safe: no bad hypothesis survives it.',
+      'Each oval holds the tuples on which one bad hypothesis makes no mistakes; their union, shaded, is the misleading set M. Our eight examples sit in the oval of the “unknown sender” rule alone. A tuple outside every oval is safe: no bad hypothesis survives it.',
       misleading, 6),
     fig('tangent', [380, 580], 'A line under a curve',
       'The curve e to the minus a and the line 1 minus a for a from minus 0.5 to 1.5; they touch at a = 0 and the curve stays above the line everywhere; the gap is 0.9500 against 0.9512 at 0.05, 0.8000 against 0.8187 at 0.2, and 0.5000 against 0.6065 at 0.5.',

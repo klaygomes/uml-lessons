@@ -13,7 +13,7 @@
   },
   "misleading": {
     "title": "Misleading training sequences",
-    "caption": "Each oval holds the tuples on which one bad hypothesis makes no mistakes; their union, shaded, is the misleading set M. Our eight examples sit in the oval of h U alone. A tuple outside every oval is safe: no bad hypothesis survives it.",
+    "caption": "Each oval holds the tuples on which one bad hypothesis makes no mistakes; their union, shaded, is the misleading set M. Our eight examples sit in the oval of the “unknown sender” rule alone. A tuple outside every oval is safe: no bad hypothesis survives it.",
     "animated": true,
     "phone": true
   },
