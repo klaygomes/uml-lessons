@@ -165,7 +165,7 @@ Folder: `04-uniform-convergence/`
 - [x] 2 gates: clean-context review; book check against the PDF (no book errors; five writer choices confirmed valid; one arithmetic fix 0.513; a slot sharing a line with text fixed by the lead) and sheet resync incl. LaTeX fixes, 2026-11-20. Read-aloud and fresh reader not run (optional, CPU)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: winners-curse (animated), representative, concentration, union (animated), discretization; 10 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet notes record the as-built differences; the page builder locks the m_uc table that answers act 2
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Exchange Tray (the winner curse as rows reordering) with Confidence Fence brackets; act 2 passes only within 2% above the certified count; m_uc passage and Time paragraph locked until solved; Hoeffding lemma proof folded; build.py exits 0 (712 formulas, 7 slots), fit.mjs exits 0, impeccable layout clean, browser-mode type scan 0 (static scan 26 are heading leading, a false positive); check_prose fails only fence 22, the build-it starter stub by design; rerun by the lead (2026-11-27)
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
