@@ -863,7 +863,7 @@ It prints `3-term DNF 2070 1.8e+37`, `3-CNF 4746098 2.1e+03` and `all rules 1488
 
 The proper class is a bargain in labels and impossible in time. The unbiased class is fast and impossible in labels. The 3-CNF class pays about two thousand times more labels than the proper class, and gets a runtime you can wait for. Only one row fits both budgets.
 
-In the lab, you pick a representation and a number of labels for this week’s junk rule. Two meters show what the guarantee needs and what the search costs. Your goal: a filter whose true risk is at most 0.05 with probability at least 0.99, within both budgets. Not by luck: the guarantee must cover it. A fourth option is on the menu too, a single conjunction, cheap on both meters. Think about what happens to its guarantee before you pick it.
+In the lab, you pick a representation and a number of labels for this week’s junk rule. Two meters show your labels against the budget and what the search costs, and training tells you what the guarantee promises at your labels. The labellers bill every click, so ask for no more than 10% above the fewest labels the guarantee stands behind. Your goal: a filter whose true risk is at most 0.05 with probability at least 0.99, within both budgets. Not by luck: the guarantee must cover it. A fourth option is on the menu too, a single conjunction, cheap on both meters. Think about what happens to its guarantee before you pick it.
 
 [[lab-act2]]
 

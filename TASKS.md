@@ -255,7 +255,7 @@ Folder: `08-runtime-of-learning/`
 - [x] 2 gates: clean-context review; book check (two book slips confirmed: conjunction bound fails at small n, 3-CNF bound wrong as a bound; two prose fixes) and sheet resync, 2026-11-20
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: lazy, two-clocks, tight-box (animated), subset-box (animated), elimination (animated), nested, trapdoor; 14 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences. For the page: act 1's answer (4.9 years) is in lines 196 to 209, 514, 608; act 2's (3-term DNF fewest labels) in lines 664, 761, 774, 800, 842 to 864
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Perforation Logic (crossing out literals column by column) for both acts; both predictions reworded (the prose answers the originals in its core), answers 2.94 examples a week and ε = 114.64 at 2,070 labels, checked by the lead; act 2 success only for 3-CNF within 10% above the guarantee's need, budget and the week; prices snippet locked until solved; build.py exits 0 (824 formulas, 9 slots), fit.mjs exits 0, impeccable layout clean, type 12 heading-leading findings; check_prose fails fences 8, 16, 23, 30, the build-it stubs (same before this edit); rerun and committed by the lead, since the builder's commit was denied by the permission system (2026-11-27). Lead: lab paragraph states the meters and the 10% billing rule; sheet records the as-built lab
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
