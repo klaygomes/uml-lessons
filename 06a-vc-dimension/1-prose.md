@@ -574,7 +574,7 @@ It prints `74 148 0.00433`: thresholds would need 74, intervals need 148, and at
 
 Notice the division of labour. The VC dimension decides whether any budget can work: finite for thresholds and intervals, infinite for unions of intervals. For these two classes on the line, a direct argument then pins the number, because the general theorem leaves its constants unknown, and the constants its proof can deliver, as the next lesson shows, are far too generous for a budget.
 
-In the lab below you face the same choice. Each round the hidden truth changes. You choose the class and the number of labels, and the lab tells you whether your choice is certified before it trains. Watch what happens when you pick a class that is too rich, or one too poor.
+In the lab below you face this choice: three classes, a budget of 160 labels, and a true risk of at most 5% certified at 95% confidence. Each round the hidden truth changes. You choose the class and the number of labels, and the lab tells you whether your choice is certified before it trains. Watch what happens when you pick a class that is too rich, or one too poor.
 
 [[lab-act2]]
 

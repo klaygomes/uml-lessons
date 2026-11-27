@@ -195,7 +195,7 @@ Folder: `06a-vc-dimension/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Lemma 6.1 no-atom gap in sheet)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: restriction, strips, rectangles (all three animated), theorem-map; 8 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences; the page builder locks the fix passage that answers act 2
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Gate Register (labellings as bit columns) for both acts; act 1 predicts 11 labellings on four scores (counts checked by the lead); act 2 success needs intervals, 148 to 160 labels and true risk at most 5%, thresholds refused even in a threshold week; fix passage locked until solved; build.py exits 0 (530 formulas, 6 slots), fit.mjs exits 0, impeccable layout clean, type 9 KaTeX findings; check_prose fails only fence 17, the build-it stub by design; rerun by the lead (2026-11-27). Lead: prose line before the lab now states the choice itself; sheet records the as-built lab. Open: the certificate panel shows 148, so the earned part is the class choice
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

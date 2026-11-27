@@ -1,0 +1,104 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The VC Dimension</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="lesson.css">
+<style>
+<!--KIT:fig.css-->
+<!--KIT:page.css-->
+.katex { line-height: var(--leading-body); }
+.display-math .katex { line-height: var(--leading-caption); }
+</style>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="Course"><a href="../../index.html">The Mail Room</a><span aria-hidden="true">/</span><span>Lesson 6a</span></nav>
+  <header>
+    <h1>The VC Dimension</h1>
+    <p class="question">The filter now reads one spam score and calls a message junk when the score is above a line. There is one such rule for every real number, so every guarantee you own asks for infinitely many labels, and the reviewer blocks the launch. What makes this infinite class learnable when others are not?</p>
+  </header>
+
+<!--BODY-->
+
+  <footer>
+    <span>Next lesson: a junk button brings five million free clicks a week, about one in twenty of them wrong, and no interval agrees with every label. Does every class of finite VC dimension have uniform convergence, and how many clicks does it take?</span>
+    <span>Lab drawing adapted from the Gate Register study (Raster Protocol) and the Sample Hold Ladder study in the <a href="https://github.com/kaganin/iwrzwr-visual-archive">iwrzwr visual archive</a> (MIT).</span>
+    <span>Lesson text and page: CC BY-NC 4.0. Code: MIT.</span>
+  </footer>
+</div>
+
+<script>
+<!--KIT:lab.js-->
+</script>
+<script>
+<!--KIT:page.js-->
+</script>
+<script>
+<!--FILE:lab.js-->
+</script>
+<style>
+.lab [data-k="fix-controls"]:not([hidden]), .lab [data-k="explore-controls"]:not([hidden]) { display: grid; gap: var(--space-3); }
+.lab .k-classes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lab .k-train-row { display: flex; align-items: center; gap: var(--space-4); }
+.lab .k-train-row .control { flex: 1; min-width: 0; }
+.lab .k-points { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.lab .k-points button { font-family: var(--font-mono); padding: var(--space-2) var(--space-3); }
+.lab .k-points button[data-y="1"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.lab .k-points .k-points-label { font-weight: var(--weight-bold); margin-right: var(--space-1); }
+.lab button.k-primary, .act2 button.k-primary { background: var(--input); border-color: var(--input); color: var(--paper); font-weight: var(--weight-bold); }
+.lab button.k-primary:hover, .act2 button.k-primary:hover { background: var(--ink); border-color: var(--ink); }
+.act2 button.k-primary { justify-self: start; padding: var(--space-4) var(--space-6); font-size: var(--text-h3); line-height: var(--leading-ui); }
+.lab .k-cert { display: grid; gap: var(--space-1); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-sm); background: var(--paper-2); padding: var(--space-3) var(--space-4); font-size: var(--text-caption); }
+.lab .k-cert p { margin: 0; }
+.lab .k-cert .k-cert-head { font-weight: var(--weight-bold); }
+.lab .k-cert b { font-family: var(--font-mono); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.lab .k-win { display: grid; gap: var(--space-2); border: var(--line-strong) solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); padding: var(--space-4); }
+.lab .k-win p { margin: 0; }
+.lab .k-win .k-win-head { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-h3); line-height: var(--leading-heading); color: var(--ink); }
+.lab .k-win b { color: var(--ok); font-family: var(--font-mono); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.lab .k-win .k-story { color: var(--ink-soft); font-size: var(--text-caption); }
+.lab .result .ok { color: var(--ok); }
+.lab .result .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+.lab .k-meter.k-ok .fill { background: var(--ok); }
+.lab .key i { display: inline-block; vertical-align: middle; margin-right: var(--space-2); }
+.lab .key .k-lit { width: var(--space-2); height: var(--space-4); background: var(--ink); }
+.lab .key .k-dim { width: var(--space-2); height: var(--space-4); background: var(--rule); border-bottom: var(--line-strong) solid var(--accent); }
+.lab .key .k-ask-box { width: var(--space-3); height: var(--space-4); border: var(--line-strong) solid var(--input); }
+.lab .key .k-pin { width: var(--space-3); height: var(--space-4); border: var(--line-strong) dashed var(--input); }
+.lab .key .k-miss { width: var(--space-3); height: var(--line-strong); background: var(--accent); }
+.lab .key .k-junk { width: var(--space-3); height: var(--space-3); border-radius: 50%; background: var(--ink); }
+.lab .key .k-keep { width: var(--space-3); height: var(--space-3); border-radius: 50%; border: var(--line-strong) solid var(--ink); }
+.lab .key .k-junk-bar { width: var(--space-1); height: var(--space-3); background: var(--ink); }
+.lab .key .k-keep-bar { width: var(--space-1); height: var(--space-3); border: var(--line-hair) solid var(--ink); }
+.lab .k-cert sup { font-size: 0.72em; line-height: 0; }
+.lab .key .k-hyp { width: var(--space-4); height: var(--space-3); background: var(--paper-2); border: var(--line-strong) solid var(--ink); }
+.lab .key .k-truth { width: var(--space-4); height: 0; border-top: var(--line-strong) dashed var(--ok); }
+.lab .key .k-err { width: var(--space-4); height: var(--space-3); background: var(--accent-soft); border-bottom: var(--line-strong) solid var(--accent); }
+.lab .story { font-weight: var(--weight-medium); }
+.lab .result { display: grid; gap: var(--space-1); font-size: var(--text-ui); overflow-wrap: anywhere; }
+.lab .ends { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--text-fig); color: var(--ink-soft); }
+.lab .k-badge { display: inline-block; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-bold); border: var(--line-hair) solid var(--ink); border-radius: var(--radius-sm); padding: 0 var(--space-2); margin-left: var(--space-2); }
+.lab .k-tally { width: 100%; border-collapse: collapse; font-size: var(--text-caption); }
+.lab .k-tally caption { text-align: left; caption-side: top; padding-bottom: var(--space-1); }
+.lab .k-tally th { text-align: left; font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+.lab .k-tally th, .lab .k-tally td { padding: var(--space-1) var(--space-3) var(--space-1) 0; border-bottom: var(--line-hair) solid var(--rule); }
+.lab .k-tally td:last-child, .lab .k-tally th:last-child { padding-right: 0; }
+.lab .k-tally td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.lab .k-goals { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); font-size: var(--text-caption); }
+.lab .k-goals li.done { color: var(--ink-soft); }
+.lab .k-goals li.done::after { content: " · found"; color: var(--ink); font-weight: var(--weight-bold); }
+.lab canvas.stage { touch-action: none; }
+.lab canvas.stage:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); }
+.k-predict { display: grid; gap: var(--space-2); border-left: var(--line-mark) solid var(--input); padding-left: var(--space-4); }
+.k-ask button .k-not { font-weight: var(--weight-regular); }
+.act2 { display: grid; }
+@media (max-width: 520px) {
+  .lab .result { font-size: var(--text-small); }
+  .lab .k-classes { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab .k-classes button, .lab .row button, .k-ask .row button { min-height: calc(var(--space-10) + var(--space-1)); line-height: var(--leading-ui); text-align: left; }
+  .lab .k-points button { min-height: calc(var(--space-10) + var(--space-1)); min-width: calc(var(--space-10) + var(--space-1)); }
+  .lab .k-train-row { gap: var(--space-3); }
+}
+</style>
