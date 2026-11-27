@@ -1,0 +1,56 @@
+{
+  "winner": {
+    "title": "The smallest of sixty noisy numbers",
+    "caption": "The smallest of many noisy numbers is the one whose noise was most negative. The test set picked T = 11 and reported 0.165; its true risk is 0.208.",
+    "animated": false,
+    "phone": true
+  },
+  "srm": {
+    "title": "Structural risk minimization picks the bottom",
+    "caption": "Empirical risk falls and the complexity term rises with the class index; SRM picks the class where their sum is smallest.",
+    "animated": false,
+    "phone": true
+  },
+  "holdout": {
+    "title": "One set, one job",
+    "caption": "A validation set that never influenced h measures it honestly. The team’s test set both picked the filter and graded it.",
+    "animated": false,
+    "phone": true
+  },
+  "union": {
+    "title": "Seven intervals hold at once",
+    "caption": "With seven candidates on 200 messages every interval is ±0.119, and all seven hold together with probability at least 1 − δ. So ĥ’s true risk lands within 2ε of the best candidate’s.",
+    "animated": false,
+    "phone": true
+  },
+  "selection-curve": {
+    "title": "The model-selection curve and three grids",
+    "caption": "The validation risk bottoms out near T = 9 and climbs while the empirical risk stays flat. A grid that misses the bottom picks a worse filter and never knows it.",
+    "animated": false,
+    "phone": true
+  },
+  "kfold": {
+    "title": "Five folds, five runs",
+    "caption": "Every example is held out once and trained on four times. The five held-out errors average to 0.08; the shipped hypothesis is retrained on all of S.",
+    "animated": true,
+    "phone": true
+  },
+  "split": {
+    "title": "Splitting 2,500 labels",
+    "caption": "Validation pays for every candidate, so 64 candidates leave only 192 labels to train on. The test set checks one hypothesis and costs 738 either way.",
+    "animated": false,
+    "phone": true
+  },
+  "decomposition": {
+    "title": "Three pieces of the true risk",
+    "caption": "True risk = (true − validation) + (validation − empirical) + empirical. One round underfits; sixty-four rounds overfit.",
+    "animated": false,
+    "phone": true
+  },
+  "learning-curves": {
+    "title": "Two learning curves",
+    "caption": "The memorizer fits every prefix and learns nothing: its validation risk sits near 1/2. The one-feature learner meets its approximation error, 0.10, from 100 examples on.",
+    "animated": false,
+    "phone": true
+  }
+}

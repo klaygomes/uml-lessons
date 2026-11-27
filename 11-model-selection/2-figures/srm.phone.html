@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structural risk minimization picks the bottom</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 360px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-srm-style">.k-fig .l11-sub { font-size: var(--text-fig); } .k-fig .l11-dot { fill: var(--ink); } .k-fig .l11-hollow { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l11-hollow-accent { fill: var(--paper); stroke: var(--accent); stroke-width: var(--line-strong); } .k-fig .l11-sq { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l11-ring { fill: none; stroke: var(--accent); stroke-width: var(--line-strong); } .k-fig .l11-tie { stroke: var(--rule); stroke-width: var(--line-strong); } .k-fig .l11-best { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); } .k-fig .l11-ls { stroke: var(--ink-soft); stroke-width: var(--line-strong); fill: none; } .k-fig .l11-cx { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 1 4; stroke-linecap: round; fill: none; } .k-fig .l11-ref { stroke: var(--ink-soft); stroke-width: var(--line-hair); stroke-dasharray: 6 4; } .k-fig .l11-int { stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l11-bracket { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l11-tick { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l11-held { fill: var(--ink); } .k-fig .l11-train { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l11-seg-train { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l11-seg-val { fill: var(--paper-2); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l11-seg-test { fill: var(--rule); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l11-seg-s { fill: var(--ink-soft); stroke: var(--ink); stroke-width: var(--line-hair); } .k-fig .l11-seg-gap { fill: var(--paper-2); stroke: var(--ink); stroke-width: var(--line-hair); } .k-fig .l11-seg-top { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-hair); stroke-dasharray: 3 2; }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 11 · model selection and validation</p>
+<h1>Structural risk minimization picks the bottom</h1>
+<div class="diagram"><svg class="k-fig k-narrow" id="fig-srm-phone" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="srm-phone-title srm-phone-desc"><title id="srm-phone-title">Structural risk minimization picks the bottom</title><desc id="srm-phone-desc">A schematic over the class index d, with richer classes to the right. The empirical risk falls as d grows, the complexity term rises, and their sum, the ceiling on the true risk, is U-shaped. Its lowest point is ringed: SRM picks this d. No numbers are shown.</desc><defs><marker id="srm-phone-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="srm-phone-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="srm-phone-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="srm-phone-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="320" height="400"/><line class="k-axis" x1="32" y1="40" x2="32" y2="240"/><line class="k-axis" x1="32" y1="240" x2="304" y2="240"/><text class="k-tick" x="32" y="26" text-anchor="start">risk</text><text class="k-tick" x="304" y="260" text-anchor="end">class index d, richer to the right</text><path class="l11-ls" d="M32 114.67L32.25 115.17L32.49 115.68L32.74 116.18L32.99 116.68L33.24 117.18L33.48 117.68L33.73 118.17L33.98 118.67L34.23 119.16L34.47 119.64L34.72 120.13L34.97 120.61L35.21 121.09L35.46 121.57L35.71 122.05L35.96 122.52L36.2 123L36.45 123.47L36.7 123.93L36.95 124.4L37.19 124.86L37.44 125.32L37.69 125.78L37.93 126.24L38.18 126.7L38.43 127.15L38.68 127.6L38.92 128.05L39.17 128.5L39.42 128.94L39.67 129.39L39.91 129.83L40.16 130.27L40.41 130.7L40.65 131.14L40.9 131.57L41.15 132L41.4 132.43L41.64 132.86L41.89 133.29L42.14 133.71L42.39 134.13L42.63 134.55L42.88 134.97L43.13 135.38L43.37 135.8L43.62 136.21L43.87 136.62L44.12 137.03L44.36 137.44L44.61 137.84L44.86 138.24L45.11 138.64L45.35 139.04L45.6 139.44L45.85 139.84L46.09 140.23L46.34 140.62L46.59 141.01L46.84 141.4L47.08 141.79L47.33 142.17L47.58 142.56L47.83 142.94L48.07 143.32L48.32 143.7L48.57 144.07L48.81 144.45L49.06 144.82L49.31 145.19L49.56 145.56L49.8 145.93L50.05 146.29L50.3 146.66L50.55 147.02L50.79 147.38L51.04 147.74L51.29 148.1L51.53 148.46L51.78 148.81L52.03 149.16L52.28 149.52L52.52 149.87L52.77 150.21L53.02 150.56L53.27 150.91L53.51 151.25L53.76 151.59L54.01 151.93L54.25 152.27L54.5 152.61L54.75 152.94L55 153.28L55.24 153.61L55.49 153.94L55.74 154.27L55.99 154.6L56.23 154.93L56.48 155.25L56.73 155.58L56.97 155.9L57.22 156.22L57.47 156.54L57.72 156.86L57.96 157.17L58.21 157.49L58.46 157.8L58.71 158.11L58.95 158.43L59.2 158.74L59.45 159.04L59.69 159.35L59.94 159.66L60.19 159.96L60.44 160.26L60.68 160.56L60.93 160.86L61.18 161.16L61.43 161.46L61.67 161.75L61.92 162.05L62.17 162.34L62.41 162.63L62.66 162.92L62.91 163.21L63.16 163.5L63.4 163.79L63.65 164.07L63.9 164.36L64.15 164.64L64.39 164.92L64.64 165.2L64.89 165.48L65.13 165.76L65.38 166.03L65.63 166.31L65.88 166.58L66.12 166.85L66.37 167.12L66.62 167.39L66.87 167.66L67.11 167.93L67.36 168.2L67.61 168.46L67.85 168.73L68.1 168.99L68.35 169.25L68.6 169.51L68.84 169.77L69.09 170.03L69.34 170.29L69.59 170.54L69.83 170.8L70.08 171.05L70.33 171.3L70.57 171.55L70.82 171.8L71.07 172.05L71.32 172.3L71.56 172.55L71.81 172.79L72.06 173.04L72.31 173.28L72.55 173.52L72.8 173.76L73.05 174L73.29 174.24L73.54 174.48L73.79 174.71L74.04 174.95L74.28 175.18L74.53 175.42L74.78 175.65L75.03 175.88L75.27 176.11L75.52 176.34L75.77 176.57L76.01 176.8L76.26 177.02L76.51 177.25L76.76 177.47L77 177.7L77.25 177.92L77.5 178.14L77.75 178.36L77.99 178.58L78.24 178.8L78.49 179.01L78.73 179.23L78.98 179.44L79.23 179.66L79.48 179.87L79.72 180.08L79.97 180.3L80.22 180.51L80.47 180.72L80.71 180.92L80.96 181.13L81.21 181.34L81.45 181.54L81.7 181.75L81.95 181.95L82.2 182.15L82.44 182.36L82.69 182.56L82.94 182.76L83.19 182.96L83.43 183.15L83.68 183.35L83.93 183.55L84.17 183.74L84.42 183.94L84.67 184.13L84.92 184.33L85.16 184.52L85.41 184.71L85.66 184.9L85.91 185.09L86.15 185.28L86.4 185.46L86.65 185.65L86.89 185.84L87.14 186.02L87.39 186.21L87.64 186.39L87.88 186.57L88.13 186.75L88.38 186.94L88.63 187.12L88.87 187.3L89.12 187.47L89.37 187.65L89.61 187.83L89.86 188L90.11 188.18L90.36 188.35L90.6 188.53L90.85 188.7L91.1 188.87L91.35 189.04L91.59 189.22L91.84 189.39L92.09 189.55L92.33 189.72L92.58 189.89L92.83 190.06L93.08 190.22L93.32 190.39L93.57 190.55L93.82 190.72L94.07 190.88L94.31 191.04L94.56 191.2L94.81 191.36L95.05 191.52L95.3 191.68L95.55 191.84L95.8 192L96.04 192.16L96.29 192.31L96.54 192.47L96.79 192.62L97.03 192.78L97.28 192.93L97.53 193.09L97.77 193.24L98.02 193.39L98.27 193.54L98.52 193.69L98.76 193.84L99.01 193.99L99.26 194.14L99.51 194.29L99.75 194.43L100 194.58L100.25 194.72L100.49 194.87L100.74 195.01L100.99 195.16L101.24 195.3L101.48 195.44L101.73 195.58L101.98 195.72L102.23 195.86L102.47 196L102.72 196.14L102.97 196.28L103.21 196.42L103.46 196.56L103.71 196.69L103.96 196.83L104.2 196.96L104.45 197.1L104.7 197.23L104.95 197.37L105.19 197.5L105.44 197.63L105.69 197.76L105.93 197.89L106.18 198.03L106.43 198.15L106.68 198.28L106.92 198.41L107.17 198.54L107.42 198.67L107.67 198.8L107.91 198.92L108.16 199.05L108.41 199.17L108.65 199.3L108.9 199.42L109.15 199.55L109.4 199.67L109.64 199.79L109.89 199.91L110.14 200.03L110.39 200.15L110.63 200.28L110.88 200.39L111.13 200.51L111.37 200.63L111.62 200.75L111.87 200.87L112.12 200.99L112.36 201.1L112.61 201.22L112.86 201.33L113.11 201.45L113.35 201.56L113.6 201.68L113.85 201.79L114.09 201.9L114.34 202.01L114.59 202.13L114.84 202.24L115.08 202.35L115.33 202.46L115.58 202.57L115.83 202.68L116.07 202.79L116.32 202.89L116.57 203L116.81 203.11L117.06 203.22L117.31 203.32L117.56 203.43L117.8 203.53L118.05 203.64L118.3 203.74L118.55 203.85L118.79 203.95L119.04 204.05L119.29 204.16L119.53 204.26L119.78 204.36L120.03 204.46L120.28 204.56L120.52 204.66L120.77 204.76L121.02 204.86L121.27 204.96L121.51 205.06L121.76 205.16L122.01 205.25L122.25 205.35L122.5 205.45L122.75 205.54L123 205.64L123.24 205.74L123.49 205.83L123.74 205.93L123.99 206.02L124.23 206.11L124.48 206.21L124.73 206.3L124.97 206.39L125.22 206.48L125.47 206.57L125.72 206.67L125.96 206.76L126.21 206.85L126.46 206.94L126.71 207.03L126.95 207.12L127.2 207.2L127.45 207.29L127.69 207.38L127.94 207.47L128.19 207.55L128.44 207.64L128.68 207.73L128.93 207.81L129.18 207.9L129.43 207.98L129.67 208.07L129.92 208.15L130.17 208.24L130.41 208.32L130.66 208.4L130.91 208.49L131.16 208.57L131.4 208.65L131.65 208.73L131.9 208.81L132.15 208.9L132.39 208.98L132.64 209.06L132.89 209.14L133.13 209.22L133.38 209.29L133.63 209.37L133.88 209.45L134.12 209.53L134.37 209.61L134.62 209.68L134.87 209.76L135.11 209.84L135.36 209.91L135.61 209.99L135.85 210.07L136.1 210.14L136.35 210.22L136.6 210.29L136.84 210.37L137.09 210.44L137.34 210.51L137.59 210.59L137.83 210.66L138.08 210.73L138.33 210.8L138.57 210.88L138.82 210.95L139.07 211.02L139.32 211.09L139.56 211.16L139.81 211.23L140.06 211.3L140.31 211.37L140.55 211.44L140.8 211.51L141.05 211.58L141.29 211.65L141.54 211.71L141.79 211.78L142.04 211.85L142.28 211.92L142.53 211.98L142.78 212.05L143.03 212.12L143.27 212.18L143.52 212.25L143.77 212.31L144.01 212.38L144.26 212.44L144.51 212.51L144.76 212.57L145 212.64L145.25 212.7L145.5 212.76L145.75 212.83L145.99 212.89L146.24 212.95L146.49 213.01L146.73 213.08L146.98 213.14L147.23 213.2L147.48 213.26L147.72 213.32L147.97 213.38L148.22 213.44L148.47 213.5L148.71 213.56L148.96 213.62L149.21 213.68L149.45 213.74L149.7 213.8L149.95 213.86L150.2 213.91L150.44 213.97L150.69 214.03L150.94 214.09L151.19 214.14L151.43 214.2L151.68 214.26L151.93 214.31L152.17 214.37L152.42 214.42L152.67 214.48L152.92 214.54L153.16 214.59L153.41 214.65L153.66 214.7L153.91 214.75L154.15 214.81L154.4 214.86L154.65 214.92L154.89 214.97L155.14 215.02L155.39 215.07L155.64 215.13L155.88 215.18L156.13 215.23L156.38 215.28L156.63 215.34L156.87 215.39L157.12 215.44L157.37 215.49L157.61 215.54L157.86 215.59L158.11 215.64L158.36 215.69L158.6 215.74L158.85 215.79L159.1 215.84L159.35 215.89L159.59 215.94L159.84 215.99L160.09 216.03L160.33 216.08L160.58 216.13L160.83 216.18L161.08 216.23L161.32 216.27L161.57 216.32L161.82 216.37L162.07 216.41L162.31 216.46L162.56 216.51L162.81 216.55L163.05 216.6L163.3 216.64L163.55 216.69L163.8 216.73L164.04 216.78L164.29 216.82L164.54 216.87L164.79 216.91L165.03 216.96L165.28 217L165.53 217.05L165.77 217.09L166.02 217.13L166.27 217.18L166.52 217.22L166.76 217.26L167.01 217.3L167.26 217.35L167.51 217.39L167.75 217.43L168 217.47L168.25 217.51L168.49 217.56L168.74 217.6L168.99 217.64L169.24 217.68L169.48 217.72L169.73 217.76L169.98 217.8L170.23 217.84L170.47 217.88L170.72 217.92L170.97 217.96L171.21 218L171.46 218.04L171.71 218.08L171.96 218.12L172.2 218.16L172.45 218.2L172.7 218.23L172.95 218.27L173.19 218.31L173.44 218.35L173.69 218.39L173.93 218.42L174.18 218.46L174.43 218.5L174.68 218.53L174.92 218.57L175.17 218.61L175.42 218.65L175.67 218.68L175.91 218.72L176.16 218.75L176.41 218.79L176.65 218.83L176.9 218.86L177.15 218.9L177.4 218.93L177.64 218.97L177.89 219L178.14 219.04L178.39 219.07L178.63 219.11L178.88 219.14L179.13 219.17L179.37 219.21L179.62 219.24L179.87 219.28L180.12 219.31L180.36 219.34L180.61 219.38L180.86 219.41L181.11 219.44L181.35 219.47L181.6 219.51L181.85 219.54L182.09 219.57L182.34 219.6L182.59 219.64L182.84 219.67L183.08 219.7L183.33 219.73L183.58 219.76L183.83 219.79L184.07 219.82L184.32 219.86L184.57 219.89L184.81 219.92L185.06 219.95L185.31 219.98L185.56 220.01L185.8 220.04L186.05 220.07L186.3 220.1L186.55 220.13L186.79 220.16L187.04 220.19L187.29 220.22L187.53 220.25L187.78 220.28L188.03 220.3L188.28 220.33L188.52 220.36L188.77 220.39L189.02 220.42L189.27 220.45L189.51 220.48L189.76 220.5L190.01 220.53L190.25 220.56L190.5 220.59L190.75 220.62L191 220.64L191.24 220.67L191.49 220.7L191.74 220.72L191.99 220.75L192.23 220.78L192.48 220.8L192.73 220.83L192.97 220.86L193.22 220.88L193.47 220.91L193.72 220.94L193.96 220.96L194.21 220.99L194.46 221.01L194.71 221.04L194.95 221.07L195.2 221.09L195.45 221.12L195.69 221.14L195.94 221.17L196.19 221.19L196.44 221.22L196.68 221.24L196.93 221.27L197.18 221.29L197.43 221.31L197.67 221.34L197.92 221.36L198.17 221.39L198.41 221.41L198.66 221.43L198.91 221.46L199.16 221.48L199.4 221.51L199.65 221.53L199.9 221.55L200.15 221.58L200.39 221.6L200.64 221.62L200.89 221.64L201.13 221.67L201.38 221.69L201.63 221.71L201.88 221.73L202.12 221.76L202.37 221.78L202.62 221.8L202.87 221.82L203.11 221.85L203.36 221.87L203.61 221.89L203.85 221.91L204.1 221.93L204.35 221.95L204.6 221.98L204.84 222L205.09 222.02L205.34 222.04L205.59 222.06L205.83 222.08L206.08 222.1L206.33 222.12L206.57 222.14L206.82 222.16L207.07 222.18L207.32 222.2L207.56 222.22L207.81 222.24L208.06 222.26L208.31 222.28L208.55 222.3L208.8 222.32L209.05 222.34L209.29 222.36L209.54 222.38L209.79 222.4L210.04 222.42L210.28 222.44L210.53 222.46L210.78 222.48L211.03 222.5L211.27 222.52L211.52 222.54L211.77 222.55L212.01 222.57L212.26 222.59L212.51 222.61L212.76 222.63L213 222.65L213.25 222.67L213.5 222.68L213.75 222.7L213.99 222.72L214.24 222.74L214.49 222.76L214.73 222.77L214.98 222.79L215.23 222.81L215.48 222.83L215.72 222.84L215.97 222.86L216.22 222.88L216.47 222.89L216.71 222.91L216.96 222.93L217.21 222.95L217.45 222.96L217.7 222.98L217.95 223L218.2 223.01L218.44 223.03L218.69 223.05L218.94 223.06L219.19 223.08L219.43 223.09L219.68 223.11L219.93 223.13L220.17 223.14L220.42 223.16L220.67 223.18L220.92 223.19L221.16 223.21L221.41 223.22L221.66 223.24L221.91 223.25L222.15 223.27L222.4 223.28L222.65 223.3L222.89 223.32L223.14 223.33L223.39 223.35L223.64 223.36L223.88 223.38L224.13 223.39L224.38 223.41L224.63 223.42L224.87 223.43L225.12 223.45L225.37 223.46L225.61 223.48L225.86 223.49L226.11 223.51L226.36 223.52L226.6 223.54L226.85 223.55L227.1 223.56L227.35 223.58L227.59 223.59L227.84 223.61L228.09 223.62L228.33 223.63L228.58 223.65L228.83 223.66L229.08 223.68L229.32 223.69L229.57 223.7L229.82 223.72L230.07 223.73L230.31 223.74L230.56 223.76L230.81 223.77L231.05 223.78L231.3 223.8L231.55 223.81L231.8 223.82L232.04 223.83L232.29 223.85L232.54 223.86L232.79 223.87L233.03 223.89L233.28 223.9L233.53 223.91L233.77 223.92L234.02 223.94L234.27 223.95L234.52 223.96L234.76 223.97L235.01 223.98L235.26 224L235.51 224.01L235.75 224.02L236 224.03L236.25 224.04L236.49 224.06L236.74 224.07L236.99 224.08L237.24 224.09L237.48 224.1L237.73 224.12L237.98 224.13L238.23 224.14L238.47 224.15L238.72 224.16L238.97 224.17L239.21 224.18L239.46 224.2L239.71 224.21L239.96 224.22L240.2 224.23L240.45 224.24L240.7 224.25L240.95 224.26L241.19 224.27L241.44 224.28L241.69 224.29L241.93 224.3L242.18 224.32L242.43 224.33L242.68 224.34L242.92 224.35L243.17 224.36L243.42 224.37L243.67 224.38L243.91 224.39L244.16 224.4L244.41 224.41L244.65 224.42L244.9 224.43L245.15 224.44L245.4 224.45L245.64 224.46L245.89 224.47L246.14 224.48L246.39 224.49L246.63 224.5L246.88 224.51L247.13 224.52L247.37 224.53L247.62 224.54L247.87 224.55L248.12 224.56L248.36 224.57L248.61 224.58L248.86 224.59L249.11 224.6L249.35 224.61L249.6 224.62L249.85 224.62L250.09 224.63L250.34 224.64L250.59 224.65L250.84 224.66L251.08 224.67L251.33 224.68L251.58 224.69L251.83 224.7L252.07 224.71L252.32 224.72L252.57 224.72L252.81 224.73L253.06 224.74L253.31 224.75L253.56 224.76L253.8 224.77L254.05 224.78L254.3 224.79L254.55 224.79L254.79 224.8L255.04 224.81L255.29 224.82L255.53 224.83L255.78 224.84L256.03 224.84L256.28 224.85L256.52 224.86L256.77 224.87L257.02 224.88L257.27 224.88L257.51 224.89L257.76 224.9L258.01 224.91L258.25 224.92L258.5 224.92L258.75 224.93L259 224.94L259.24 224.95L259.49 224.96L259.74 224.96L259.99 224.97L260.23 224.98L260.48 224.99L260.73 224.99L260.97 225L261.22 225.01L261.47 225.02L261.72 225.02L261.96 225.03L262.21 225.04L262.46 225.05L262.71 225.05L262.95 225.06L263.2 225.07L263.45 225.08L263.69 225.08L263.94 225.09L264.19 225.1L264.44 225.1L264.68 225.11L264.93 225.12L265.18 225.13L265.43 225.13L265.67 225.14L265.92 225.15L266.17 225.15L266.41 225.16L266.66 225.17L266.91 225.17L267.16 225.18L267.4 225.19L267.65 225.19L267.9 225.2L268.15 225.21L268.39 225.21L268.64 225.22L268.89 225.23L269.13 225.23L269.38 225.24L269.63 225.25L269.88 225.25L270.12 225.26L270.37 225.27L270.62 225.27L270.87 225.28L271.11 225.29L271.36 225.29L271.61 225.3L271.85 225.3L272.1 225.31L272.35 225.32L272.6 225.32L272.84 225.33L273.09 225.33L273.34 225.34L273.59 225.35L273.83 225.35L274.08 225.36L274.33 225.36L274.57 225.37L274.82 225.38L275.07 225.38L275.32 225.39L275.56 225.39L275.81 225.4L276.06 225.41L276.31 225.41L276.55 225.42L276.8 225.42L277.05 225.43L277.29 225.43L277.54 225.44L277.79 225.44L278.04 225.45L278.28 225.46L278.53 225.46L278.78 225.47L279.03 225.47L279.27 225.48L279.52 225.48L279.77 225.49L280.01 225.49L280.26 225.5L280.51 225.5L280.76 225.51L281 225.51L281.25 225.52L281.5 225.53L281.75 225.53L281.99 225.54L282.24 225.54L282.49 225.55L282.73 225.55L282.98 225.56L283.23 225.56L283.48 225.57L283.72 225.57L283.97 225.58L284.22 225.58L284.47 225.59L284.71 225.59L284.96 225.6L285.21 225.6L285.45 225.61L285.7 225.61L285.95 225.62L286.2 225.62L286.44 225.62L286.69 225.63L286.94 225.63L287.19 225.64L287.43 225.64L287.68 225.65L287.93 225.65L288.17 225.66L288.42 225.66L288.67 225.67L288.92 225.67L289.16 225.68L289.41 225.68L289.66 225.68L289.91 225.69L290.15 225.69L290.4 225.7L290.65 225.7L290.89 225.71L291.14 225.71L291.39 225.72L291.64 225.72L291.88 225.72L292.13 225.73L292.38 225.73L292.63 225.74L292.87 225.74L293.12 225.74L293.37 225.75L293.61 225.75L293.86 225.76L294.11 225.76L294.36 225.77L294.6 225.77L294.85 225.77L295.1 225.78L295.35 225.78L295.59 225.79L295.84 225.79L296.09 225.79L296.33 225.8L296.58 225.8L296.83 225.81L297.08 225.81L297.32 225.81L297.57 225.82L297.82 225.82L298.07 225.83L298.31 225.83L298.56 225.83L298.81 225.84L299.05 225.84L299.3 225.84L299.55 225.85L299.8 225.85L300.04 225.86L300.29 225.86L300.54 225.86L300.79 225.87L301.03 225.87L301.28 225.87L301.53 225.88L301.77 225.88L302.02 225.88L302.27 225.89L302.52 225.89L302.76 225.89L303.01 225.9L303.26 225.9L303.51 225.91L303.75 225.91L304 225.91" fill="none"/><path class="l11-cx" d="M32 218.13L32.25 218.01L32.49 217.88L32.74 217.76L32.99 217.64L33.24 217.51L33.48 217.39L33.73 217.27L33.98 217.15L34.23 217.02L34.47 216.9L34.72 216.78L34.97 216.66L35.21 216.54L35.46 216.42L35.71 216.3L35.96 216.18L36.2 216.06L36.45 215.95L36.7 215.83L36.95 215.71L37.19 215.59L37.44 215.48L37.69 215.36L37.93 215.25L38.18 215.13L38.43 215.01L38.68 214.9L38.92 214.79L39.17 214.67L39.42 214.56L39.67 214.44L39.91 214.33L40.16 214.22L40.41 214.1L40.65 213.99L40.9 213.88L41.15 213.77L41.4 213.66L41.64 213.54L41.89 213.43L42.14 213.32L42.39 213.21L42.63 213.1L42.88 212.99L43.13 212.88L43.37 212.77L43.62 212.66L43.87 212.56L44.12 212.45L44.36 212.34L44.61 212.23L44.86 212.12L45.11 212.01L45.35 211.91L45.6 211.8L45.85 211.69L46.09 211.59L46.34 211.48L46.59 211.37L46.84 211.27L47.08 211.16L47.33 211.06L47.58 210.95L47.83 210.85L48.07 210.74L48.32 210.64L48.57 210.53L48.81 210.43L49.06 210.33L49.31 210.22L49.56 210.12L49.8 210.01L50.05 209.91L50.3 209.81L50.55 209.71L50.79 209.6L51.04 209.5L51.29 209.4L51.53 209.3L51.78 209.2L52.03 209.09L52.28 208.99L52.52 208.89L52.77 208.79L53.02 208.69L53.27 208.59L53.51 208.49L53.76 208.39L54.01 208.29L54.25 208.19L54.5 208.09L54.75 207.99L55 207.89L55.24 207.79L55.49 207.69L55.74 207.59L55.99 207.5L56.23 207.4L56.48 207.3L56.73 207.2L56.97 207.1L57.22 207.01L57.47 206.91L57.72 206.81L57.96 206.71L58.21 206.62L58.46 206.52L58.71 206.42L58.95 206.33L59.2 206.23L59.45 206.13L59.69 206.04L59.94 205.94L60.19 205.85L60.44 205.75L60.68 205.65L60.93 205.56L61.18 205.46L61.43 205.37L61.67 205.27L61.92 205.18L62.17 205.08L62.41 204.99L62.66 204.89L62.91 204.8L63.16 204.71L63.4 204.61L63.65 204.52L63.9 204.42L64.15 204.33L64.39 204.24L64.64 204.14L64.89 204.05L65.13 203.96L65.38 203.86L65.63 203.77L65.88 203.68L66.12 203.59L66.37 203.49L66.62 203.4L66.87 203.31L67.11 203.22L67.36 203.13L67.61 203.03L67.85 202.94L68.1 202.85L68.35 202.76L68.6 202.67L68.84 202.58L69.09 202.49L69.34 202.39L69.59 202.3L69.83 202.21L70.08 202.12L70.33 202.03L70.57 201.94L70.82 201.85L71.07 201.76L71.32 201.67L71.56 201.58L71.81 201.49L72.06 201.4L72.31 201.31L72.55 201.22L72.8 201.13L73.05 201.04L73.29 200.95L73.54 200.87L73.79 200.78L74.04 200.69L74.28 200.6L74.53 200.51L74.78 200.42L75.03 200.33L75.27 200.24L75.52 200.16L75.77 200.07L76.01 199.98L76.26 199.89L76.51 199.8L76.76 199.72L77 199.63L77.25 199.54L77.5 199.45L77.75 199.37L77.99 199.28L78.24 199.19L78.49 199.11L78.73 199.02L78.98 198.93L79.23 198.85L79.48 198.76L79.72 198.67L79.97 198.59L80.22 198.5L80.47 198.41L80.71 198.33L80.96 198.24L81.21 198.15L81.45 198.07L81.7 197.98L81.95 197.9L82.2 197.81L82.44 197.73L82.69 197.64L82.94 197.55L83.19 197.47L83.43 197.38L83.68 197.3L83.93 197.21L84.17 197.13L84.42 197.04L84.67 196.96L84.92 196.87L85.16 196.79L85.41 196.71L85.66 196.62L85.91 196.54L86.15 196.45L86.4 196.37L86.65 196.28L86.89 196.2L87.14 196.12L87.39 196.03L87.64 195.95L87.88 195.86L88.13 195.78L88.38 195.7L88.63 195.61L88.87 195.53L89.12 195.45L89.37 195.36L89.61 195.28L89.86 195.2L90.11 195.11L90.36 195.03L90.6 194.95L90.85 194.87L91.1 194.78L91.35 194.7L91.59 194.62L91.84 194.54L92.09 194.45L92.33 194.37L92.58 194.29L92.83 194.21L93.08 194.12L93.32 194.04L93.57 193.96L93.82 193.88L94.07 193.8L94.31 193.71L94.56 193.63L94.81 193.55L95.05 193.47L95.3 193.39L95.55 193.31L95.8 193.23L96.04 193.14L96.29 193.06L96.54 192.98L96.79 192.9L97.03 192.82L97.28 192.74L97.53 192.66L97.77 192.58L98.02 192.5L98.27 192.42L98.52 192.33L98.76 192.25L99.01 192.17L99.26 192.09L99.51 192.01L99.75 191.93L100 191.85L100.25 191.77L100.49 191.69L100.74 191.61L100.99 191.53L101.24 191.45L101.48 191.37L101.73 191.29L101.98 191.21L102.23 191.13L102.47 191.05L102.72 190.97L102.97 190.89L103.21 190.81L103.46 190.74L103.71 190.66L103.96 190.58L104.2 190.5L104.45 190.42L104.7 190.34L104.95 190.26L105.19 190.18L105.44 190.1L105.69 190.02L105.93 189.95L106.18 189.87L106.43 189.79L106.68 189.71L106.92 189.63L107.17 189.55L107.42 189.47L107.67 189.4L107.91 189.32L108.16 189.24L108.41 189.16L108.65 189.08L108.9 189L109.15 188.93L109.4 188.85L109.64 188.77L109.89 188.69L110.14 188.62L110.39 188.54L110.63 188.46L110.88 188.38L111.13 188.3L111.37 188.23L111.62 188.15L111.87 188.07L112.12 187.99L112.36 187.92L112.61 187.84L112.86 187.76L113.11 187.69L113.35 187.61L113.6 187.53L113.85 187.45L114.09 187.38L114.34 187.3L114.59 187.22L114.84 187.15L115.08 187.07L115.33 186.99L115.58 186.92L115.83 186.84L116.07 186.76L116.32 186.69L116.57 186.61L116.81 186.54L117.06 186.46L117.31 186.38L117.56 186.31L117.8 186.23L118.05 186.15L118.3 186.08L118.55 186L118.79 185.93L119.04 185.85L119.29 185.77L119.53 185.7L119.78 185.62L120.03 185.55L120.28 185.47L120.52 185.4L120.77 185.32L121.02 185.24L121.27 185.17L121.51 185.09L121.76 185.02L122.01 184.94L122.25 184.87L122.5 184.79L122.75 184.72L123 184.64L123.24 184.57L123.49 184.49L123.74 184.42L123.99 184.34L124.23 184.27L124.48 184.19L124.73 184.12L124.97 184.04L125.22 183.97L125.47 183.89L125.72 183.82L125.96 183.74L126.21 183.67L126.46 183.59L126.71 183.52L126.95 183.45L127.2 183.37L127.45 183.3L127.69 183.22L127.94 183.15L128.19 183.07L128.44 183L128.68 182.93L128.93 182.85L129.18 182.78L129.43 182.7L129.67 182.63L129.92 182.56L130.17 182.48L130.41 182.41L130.66 182.33L130.91 182.26L131.16 182.19L131.4 182.11L131.65 182.04L131.9 181.97L132.15 181.89L132.39 181.82L132.64 181.74L132.89 181.67L133.13 181.6L133.38 181.52L133.63 181.45L133.88 181.38L134.12 181.3L134.37 181.23L134.62 181.16L134.87 181.09L135.11 181.01L135.36 180.94L135.61 180.87L135.85 180.79L136.1 180.72L136.35 180.65L136.6 180.57L136.84 180.5L137.09 180.43L137.34 180.36L137.59 180.28L137.83 180.21L138.08 180.14L138.33 180.07L138.57 179.99L138.82 179.92L139.07 179.85L139.32 179.78L139.56 179.7L139.81 179.63L140.06 179.56L140.31 179.49L140.55 179.41L140.8 179.34L141.05 179.27L141.29 179.2L141.54 179.13L141.79 179.05L142.04 178.98L142.28 178.91L142.53 178.84L142.78 178.77L143.03 178.69L143.27 178.62L143.52 178.55L143.77 178.48L144.01 178.41L144.26 178.34L144.51 178.26L144.76 178.19L145 178.12L145.25 178.05L145.5 177.98L145.75 177.91L145.99 177.84L146.24 177.76L146.49 177.69L146.73 177.62L146.98 177.55L147.23 177.48L147.48 177.41L147.72 177.34L147.97 177.27L148.22 177.19L148.47 177.12L148.71 177.05L148.96 176.98L149.21 176.91L149.45 176.84L149.7 176.77L149.95 176.7L150.2 176.63L150.44 176.56L150.69 176.48L150.94 176.41L151.19 176.34L151.43 176.27L151.68 176.2L151.93 176.13L152.17 176.06L152.42 175.99L152.67 175.92L152.92 175.85L153.16 175.78L153.41 175.71L153.66 175.64L153.91 175.57L154.15 175.5L154.4 175.43L154.65 175.36L154.89 175.29L155.14 175.22L155.39 175.15L155.64 175.08L155.88 175.01L156.13 174.94L156.38 174.87L156.63 174.8L156.87 174.73L157.12 174.66L157.37 174.59L157.61 174.52L157.86 174.45L158.11 174.38L158.36 174.31L158.6 174.24L158.85 174.17L159.1 174.1L159.35 174.03L159.59 173.96L159.84 173.89L160.09 173.82L160.33 173.75L160.58 173.68L160.83 173.61L161.08 173.54L161.32 173.47L161.57 173.4L161.82 173.33L162.07 173.26L162.31 173.19L162.56 173.13L162.81 173.06L163.05 172.99L163.3 172.92L163.55 172.85L163.8 172.78L164.04 172.71L164.29 172.64L164.54 172.57L164.79 172.5L165.03 172.43L165.28 172.37L165.53 172.3L165.77 172.23L166.02 172.16L166.27 172.09L166.52 172.02L166.76 171.95L167.01 171.88L167.26 171.82L167.51 171.75L167.75 171.68L168 171.61L168.25 171.54L168.49 171.47L168.74 171.4L168.99 171.33L169.24 171.27L169.48 171.2L169.73 171.13L169.98 171.06L170.23 170.99L170.47 170.92L170.72 170.86L170.97 170.79L171.21 170.72L171.46 170.65L171.71 170.58L171.96 170.51L172.2 170.45L172.45 170.38L172.7 170.31L172.95 170.24L173.19 170.17L173.44 170.11L173.69 170.04L173.93 169.97L174.18 169.9L174.43 169.83L174.68 169.77L174.92 169.7L175.17 169.63L175.42 169.56L175.67 169.5L175.91 169.43L176.16 169.36L176.41 169.29L176.65 169.22L176.9 169.16L177.15 169.09L177.4 169.02L177.64 168.95L177.89 168.89L178.14 168.82L178.39 168.75L178.63 168.68L178.88 168.62L179.13 168.55L179.37 168.48L179.62 168.41L179.87 168.35L180.12 168.28L180.36 168.21L180.61 168.15L180.86 168.08L181.11 168.01L181.35 167.94L181.6 167.88L181.85 167.81L182.09 167.74L182.34 167.68L182.59 167.61L182.84 167.54L183.08 167.47L183.33 167.41L183.58 167.34L183.83 167.27L184.07 167.21L184.32 167.14L184.57 167.07L184.81 167.01L185.06 166.94L185.31 166.87L185.56 166.81L185.8 166.74L186.05 166.67L186.3 166.61L186.55 166.54L186.79 166.47L187.04 166.41L187.29 166.34L187.53 166.27L187.78 166.21L188.03 166.14L188.28 166.07L188.52 166.01L188.77 165.94L189.02 165.87L189.27 165.81L189.51 165.74L189.76 165.67L190.01 165.61L190.25 165.54L190.5 165.47L190.75 165.41L191 165.34L191.24 165.28L191.49 165.21L191.74 165.14L191.99 165.08L192.23 165.01L192.48 164.95L192.73 164.88L192.97 164.81L193.22 164.75L193.47 164.68L193.72 164.62L193.96 164.55L194.21 164.48L194.46 164.42L194.71 164.35L194.95 164.29L195.2 164.22L195.45 164.15L195.69 164.09L195.94 164.02L196.19 163.96L196.44 163.89L196.68 163.82L196.93 163.76L197.18 163.69L197.43 163.63L197.67 163.56L197.92 163.5L198.17 163.43L198.41 163.37L198.66 163.3L198.91 163.23L199.16 163.17L199.4 163.1L199.65 163.04L199.9 162.97L200.15 162.91L200.39 162.84L200.64 162.78L200.89 162.71L201.13 162.65L201.38 162.58L201.63 162.51L201.88 162.45L202.12 162.38L202.37 162.32L202.62 162.25L202.87 162.19L203.11 162.12L203.36 162.06L203.61 161.99L203.85 161.93L204.1 161.86L204.35 161.8L204.6 161.73L204.84 161.67L205.09 161.6L205.34 161.54L205.59 161.47L205.83 161.41L206.08 161.34L206.33 161.28L206.57 161.21L206.82 161.15L207.07 161.08L207.32 161.02L207.56 160.95L207.81 160.89L208.06 160.82L208.31 160.76L208.55 160.69L208.8 160.63L209.05 160.57L209.29 160.5L209.54 160.44L209.79 160.37L210.04 160.31L210.28 160.24L210.53 160.18L210.78 160.11L211.03 160.05L211.27 159.98L211.52 159.92L211.77 159.86L212.01 159.79L212.26 159.73L212.51 159.66L212.76 159.6L213 159.53L213.25 159.47L213.5 159.4L213.75 159.34L213.99 159.28L214.24 159.21L214.49 159.15L214.73 159.08L214.98 159.02L215.23 158.95L215.48 158.89L215.72 158.83L215.97 158.76L216.22 158.7L216.47 158.63L216.71 158.57L216.96 158.51L217.21 158.44L217.45 158.38L217.7 158.31L217.95 158.25L218.2 158.19L218.44 158.12L218.69 158.06L218.94 157.99L219.19 157.93L219.43 157.87L219.68 157.8L219.93 157.74L220.17 157.67L220.42 157.61L220.67 157.55L220.92 157.48L221.16 157.42L221.41 157.36L221.66 157.29L221.91 157.23L222.15 157.16L222.4 157.1L222.65 157.04L222.89 156.97L223.14 156.91L223.39 156.85L223.64 156.78L223.88 156.72L224.13 156.66L224.38 156.59L224.63 156.53L224.87 156.47L225.12 156.4L225.37 156.34L225.61 156.28L225.86 156.21L226.11 156.15L226.36 156.09L226.6 156.02L226.85 155.96L227.1 155.9L227.35 155.83L227.59 155.77L227.84 155.71L228.09 155.64L228.33 155.58L228.58 155.52L228.83 155.45L229.08 155.39L229.32 155.33L229.57 155.26L229.82 155.2L230.07 155.14L230.31 155.07L230.56 155.01L230.81 154.95L231.05 154.88L231.3 154.82L231.55 154.76L231.8 154.7L232.04 154.63L232.29 154.57L232.54 154.51L232.79 154.44L233.03 154.38L233.28 154.32L233.53 154.26L233.77 154.19L234.02 154.13L234.27 154.07L234.52 154L234.76 153.94L235.01 153.88L235.26 153.82L235.51 153.75L235.75 153.69L236 153.63L236.25 153.56L236.49 153.5L236.74 153.44L236.99 153.38L237.24 153.31L237.48 153.25L237.73 153.19L237.98 153.13L238.23 153.06L238.47 153L238.72 152.94L238.97 152.88L239.21 152.81L239.46 152.75L239.71 152.69L239.96 152.63L240.2 152.56L240.45 152.5L240.7 152.44L240.95 152.38L241.19 152.31L241.44 152.25L241.69 152.19L241.93 152.13L242.18 152.07L242.43 152L242.68 151.94L242.92 151.88L243.17 151.82L243.42 151.75L243.67 151.69L243.91 151.63L244.16 151.57L244.41 151.51L244.65 151.44L244.9 151.38L245.15 151.32L245.4 151.26L245.64 151.2L245.89 151.13L246.14 151.07L246.39 151.01L246.63 150.95L246.88 150.88L247.13 150.82L247.37 150.76L247.62 150.7L247.87 150.64L248.12 150.58L248.36 150.51L248.61 150.45L248.86 150.39L249.11 150.33L249.35 150.27L249.6 150.2L249.85 150.14L250.09 150.08L250.34 150.02L250.59 149.96L250.84 149.9L251.08 149.83L251.33 149.77L251.58 149.71L251.83 149.65L252.07 149.59L252.32 149.53L252.57 149.46L252.81 149.4L253.06 149.34L253.31 149.28L253.56 149.22L253.8 149.16L254.05 149.09L254.3 149.03L254.55 148.97L254.79 148.91L255.04 148.85L255.29 148.79L255.53 148.72L255.78 148.66L256.03 148.6L256.28 148.54L256.52 148.48L256.77 148.42L257.02 148.36L257.27 148.3L257.51 148.23L257.76 148.17L258.01 148.11L258.25 148.05L258.5 147.99L258.75 147.93L259 147.87L259.24 147.8L259.49 147.74L259.74 147.68L259.99 147.62L260.23 147.56L260.48 147.5L260.73 147.44L260.97 147.38L261.22 147.32L261.47 147.25L261.72 147.19L261.96 147.13L262.21 147.07L262.46 147.01L262.71 146.95L262.95 146.89L263.2 146.83L263.45 146.77L263.69 146.7L263.94 146.64L264.19 146.58L264.44 146.52L264.68 146.46L264.93 146.4L265.18 146.34L265.43 146.28L265.67 146.22L265.92 146.16L266.17 146.1L266.41 146.03L266.66 145.97L266.91 145.91L267.16 145.85L267.4 145.79L267.65 145.73L267.9 145.67L268.15 145.61L268.39 145.55L268.64 145.49L268.89 145.43L269.13 145.37L269.38 145.31L269.63 145.25L269.88 145.18L270.12 145.12L270.37 145.06L270.62 145L270.87 144.94L271.11 144.88L271.36 144.82L271.61 144.76L271.85 144.7L272.1 144.64L272.35 144.58L272.6 144.52L272.84 144.46L273.09 144.4L273.34 144.34L273.59 144.28L273.83 144.22L274.08 144.16L274.33 144.1L274.57 144.03L274.82 143.97L275.07 143.91L275.32 143.85L275.56 143.79L275.81 143.73L276.06 143.67L276.31 143.61L276.55 143.55L276.8 143.49L277.05 143.43L277.29 143.37L277.54 143.31L277.79 143.25L278.04 143.19L278.28 143.13L278.53 143.07L278.78 143.01L279.03 142.95L279.27 142.89L279.52 142.83L279.77 142.77L280.01 142.71L280.26 142.65L280.51 142.59L280.76 142.53L281 142.47L281.25 142.41L281.5 142.35L281.75 142.29L281.99 142.23L282.24 142.17L282.49 142.11L282.73 142.05L282.98 141.99L283.23 141.93L283.48 141.87L283.72 141.81L283.97 141.75L284.22 141.69L284.47 141.63L284.71 141.57L284.96 141.51L285.21 141.45L285.45 141.39L285.7 141.33L285.95 141.27L286.2 141.21L286.44 141.15L286.69 141.09L286.94 141.03L287.19 140.97L287.43 140.91L287.68 140.85L287.93 140.79L288.17 140.73L288.42 140.67L288.67 140.61L288.92 140.55L289.16 140.49L289.41 140.43L289.66 140.37L289.91 140.32L290.15 140.26L290.4 140.2L290.65 140.14L290.89 140.08L291.14 140.02L291.39 139.96L291.64 139.9L291.88 139.84L292.13 139.78L292.38 139.72L292.63 139.66L292.87 139.6L293.12 139.54L293.37 139.48L293.61 139.42L293.86 139.36L294.11 139.3L294.36 139.24L294.6 139.18L294.85 139.13L295.1 139.07L295.35 139.01L295.59 138.95L295.84 138.89L296.09 138.83L296.33 138.77L296.58 138.71L296.83 138.65L297.08 138.59L297.32 138.53L297.57 138.47L297.82 138.41L298.07 138.35L298.31 138.3L298.56 138.24L298.81 138.18L299.05 138.12L299.3 138.06L299.55 138L299.8 137.94L300.04 137.88L300.29 137.82L300.54 137.76L300.79 137.7L301.03 137.64L301.28 137.59L301.53 137.53L301.77 137.47L302.02 137.41L302.27 137.35L302.52 137.29L302.76 137.23L303.01 137.17L303.26 137.11L303.51 137.05L303.75 137L304 136.94" fill="none"/><path class="k-curve" d="M32 92.8L32.25 93.18L32.49 93.56L32.74 93.94L32.99 94.32L33.24 94.7L33.48 95.07L33.73 95.44L33.98 95.81L34.23 96.18L34.47 96.55L34.72 96.91L34.97 97.27L35.21 97.63L35.46 97.99L35.71 98.35L35.96 98.71L36.2 99.06L36.45 99.41L36.7 99.76L36.95 100.11L37.19 100.46L37.44 100.8L37.69 101.15L37.93 101.49L38.18 101.83L38.43 102.17L38.68 102.5L38.92 102.84L39.17 103.17L39.42 103.5L39.67 103.83L39.91 104.16L40.16 104.48L40.41 104.81L40.65 105.13L40.9 105.45L41.15 105.77L41.4 106.09L41.64 106.41L41.89 106.72L42.14 107.03L42.39 107.34L42.63 107.65L42.88 107.96L43.13 108.27L43.37 108.57L43.62 108.87L43.87 109.18L44.12 109.48L44.36 109.77L44.61 110.07L44.86 110.37L45.11 110.66L45.35 110.95L45.6 111.24L45.85 111.53L46.09 111.82L46.34 112.1L46.59 112.39L46.84 112.67L47.08 112.95L47.33 113.23L47.58 113.51L47.83 113.78L48.07 114.06L48.32 114.33L48.57 114.6L48.81 114.88L49.06 115.14L49.31 115.41L49.56 115.68L49.8 115.94L50.05 116.21L50.3 116.47L50.55 116.73L50.79 116.99L51.04 117.24L51.29 117.5L51.53 117.75L51.78 118.01L52.03 118.26L52.28 118.51L52.52 118.76L52.77 119L53.02 119.25L53.27 119.5L53.51 119.74L53.76 119.98L54.01 120.22L54.25 120.46L54.5 120.7L54.75 120.93L55 121.17L55.24 121.4L55.49 121.64L55.74 121.87L55.99 122.1L56.23 122.32L56.48 122.55L56.73 122.78L56.97 123L57.22 123.23L57.47 123.45L57.72 123.67L57.96 123.89L58.21 124.11L58.46 124.32L58.71 124.54L58.95 124.75L59.2 124.96L59.45 125.18L59.69 125.39L59.94 125.6L60.19 125.8L60.44 126.01L60.68 126.22L60.93 126.42L61.18 126.62L61.43 126.83L61.67 127.03L61.92 127.23L62.17 127.42L62.41 127.62L62.66 127.82L62.91 128.01L63.16 128.21L63.4 128.4L63.65 128.59L63.9 128.78L64.15 128.97L64.39 129.16L64.64 129.34L64.89 129.53L65.13 129.71L65.38 129.9L65.63 130.08L65.88 130.26L66.12 130.44L66.37 130.62L66.62 130.8L66.87 130.97L67.11 131.15L67.36 131.32L67.61 131.5L67.85 131.67L68.1 131.84L68.35 132.01L68.6 132.18L68.84 132.35L69.09 132.51L69.34 132.68L69.59 132.84L69.83 133.01L70.08 133.17L70.33 133.33L70.57 133.49L70.82 133.65L71.07 133.81L71.32 133.97L71.56 134.13L71.81 134.28L72.06 134.44L72.31 134.59L72.55 134.74L72.8 134.89L73.05 135.05L73.29 135.19L73.54 135.34L73.79 135.49L74.04 135.64L74.28 135.78L74.53 135.93L74.78 136.07L75.03 136.22L75.27 136.36L75.52 136.5L75.77 136.64L76.01 136.78L76.26 136.92L76.51 137.05L76.76 137.19L77 137.33L77.25 137.46L77.5 137.59L77.75 137.73L77.99 137.86L78.24 137.99L78.49 138.12L78.73 138.25L78.98 138.38L79.23 138.5L79.48 138.63L79.72 138.76L79.97 138.88L80.22 139L80.47 139.13L80.71 139.25L80.96 139.37L81.21 139.49L81.45 139.61L81.7 139.73L81.95 139.85L82.2 139.97L82.44 140.08L82.69 140.2L82.94 140.31L83.19 140.43L83.43 140.54L83.68 140.65L83.93 140.76L84.17 140.87L84.42 140.98L84.67 141.09L84.92 141.2L85.16 141.31L85.41 141.41L85.66 141.52L85.91 141.62L86.15 141.73L86.4 141.83L86.65 141.93L86.89 142.04L87.14 142.14L87.39 142.24L87.64 142.34L87.88 142.44L88.13 142.54L88.38 142.63L88.63 142.73L88.87 142.83L89.12 142.92L89.37 143.02L89.61 143.11L89.86 143.2L90.11 143.29L90.36 143.39L90.6 143.48L90.85 143.57L91.1 143.66L91.35 143.75L91.59 143.83L91.84 143.92L92.09 144.01L92.33 144.09L92.58 144.18L92.83 144.26L93.08 144.35L93.32 144.43L93.57 144.51L93.82 144.59L94.07 144.68L94.31 144.76L94.56 144.84L94.81 144.92L95.05 144.99L95.3 145.07L95.55 145.15L95.8 145.23L96.04 145.3L96.29 145.38L96.54 145.45L96.79 145.53L97.03 145.6L97.28 145.67L97.53 145.74L97.77 145.81L98.02 145.89L98.27 145.96L98.52 146.03L98.76 146.09L99.01 146.16L99.26 146.23L99.51 146.3L99.75 146.36L100 146.43L100.25 146.5L100.49 146.56L100.74 146.62L100.99 146.69L101.24 146.75L101.48 146.81L101.73 146.88L101.98 146.94L102.23 147L102.47 147.06L102.72 147.12L102.97 147.18L103.21 147.23L103.46 147.29L103.71 147.35L103.96 147.41L104.2 147.46L104.45 147.52L104.7 147.57L104.95 147.63L105.19 147.68L105.44 147.73L105.69 147.79L105.93 147.84L106.18 147.89L106.43 147.94L106.68 147.99L106.92 148.04L107.17 148.09L107.42 148.14L107.67 148.19L107.91 148.24L108.16 148.29L108.41 148.33L108.65 148.38L108.9 148.43L109.15 148.47L109.4 148.52L109.64 148.56L109.89 148.61L110.14 148.65L110.39 148.69L110.63 148.74L110.88 148.78L111.13 148.82L111.37 148.86L111.62 148.9L111.87 148.94L112.12 148.98L112.36 149.02L112.61 149.06L112.86 149.1L113.11 149.13L113.35 149.17L113.6 149.21L113.85 149.24L114.09 149.28L114.34 149.32L114.59 149.35L114.84 149.39L115.08 149.42L115.33 149.45L115.58 149.49L115.83 149.52L116.07 149.55L116.32 149.58L116.57 149.61L116.81 149.65L117.06 149.68L117.31 149.71L117.56 149.74L117.8 149.76L118.05 149.79L118.3 149.82L118.55 149.85L118.79 149.88L119.04 149.9L119.29 149.93L119.53 149.96L119.78 149.98L120.03 150.01L120.28 150.03L120.52 150.06L120.77 150.08L121.02 150.11L121.27 150.13L121.51 150.15L121.76 150.18L122.01 150.2L122.25 150.22L122.5 150.24L122.75 150.26L123 150.28L123.24 150.3L123.49 150.32L123.74 150.34L123.99 150.36L124.23 150.38L124.48 150.4L124.73 150.42L124.97 150.43L125.22 150.45L125.47 150.47L125.72 150.48L125.96 150.5L126.21 150.52L126.46 150.53L126.71 150.55L126.95 150.56L127.2 150.57L127.45 150.59L127.69 150.6L127.94 150.62L128.19 150.63L128.44 150.64L128.68 150.65L128.93 150.66L129.18 150.68L129.43 150.69L129.67 150.7L129.92 150.71L130.17 150.72L130.41 150.73L130.66 150.74L130.91 150.75L131.16 150.76L131.4 150.76L131.65 150.77L131.9 150.78L132.15 150.79L132.39 150.79L132.64 150.8L132.89 150.81L133.13 150.81L133.38 150.82L133.63 150.82L133.88 150.83L134.12 150.83L134.37 150.84L134.62 150.84L134.87 150.85L135.11 150.85L135.36 150.85L135.61 150.86L135.85 150.86L136.1 150.86L136.35 150.86L136.6 150.87L136.84 150.87L137.09 150.87L137.34 150.87L137.59 150.87L137.83 150.87L138.08 150.87L138.33 150.87L138.57 150.87L138.82 150.87L139.07 150.87L139.32 150.87L139.56 150.86L139.81 150.86L140.06 150.86L140.31 150.86L140.55 150.85L140.8 150.85L141.05 150.85L141.29 150.84L141.54 150.84L141.79 150.84L142.04 150.83L142.28 150.83L142.53 150.82L142.78 150.82L143.03 150.81L143.27 150.81L143.52 150.8L143.77 150.79L144.01 150.79L144.26 150.78L144.51 150.77L144.76 150.76L145 150.76L145.25 150.75L145.5 150.74L145.75 150.73L145.99 150.72L146.24 150.72L146.49 150.71L146.73 150.7L146.98 150.69L147.23 150.68L147.48 150.67L147.72 150.66L147.97 150.65L148.22 150.64L148.47 150.62L148.71 150.61L148.96 150.6L149.21 150.59L149.45 150.58L149.7 150.57L149.95 150.55L150.2 150.54L150.44 150.53L150.69 150.51L150.94 150.5L151.19 150.49L151.43 150.47L151.68 150.46L151.93 150.44L152.17 150.43L152.42 150.42L152.67 150.4L152.92 150.38L153.16 150.37L153.41 150.35L153.66 150.34L153.91 150.32L154.15 150.31L154.4 150.29L154.65 150.27L154.89 150.26L155.14 150.24L155.39 150.22L155.64 150.2L155.88 150.19L156.13 150.17L156.38 150.15L156.63 150.13L156.87 150.11L157.12 150.09L157.37 150.07L157.61 150.06L157.86 150.04L158.11 150.02L158.36 150L158.6 149.98L158.85 149.96L159.1 149.94L159.35 149.92L159.59 149.9L159.84 149.87L160.09 149.85L160.33 149.83L160.58 149.81L160.83 149.79L161.08 149.77L161.32 149.74L161.57 149.72L161.82 149.7L162.07 149.68L162.31 149.65L162.56 149.63L162.81 149.61L163.05 149.59L163.3 149.56L163.55 149.54L163.8 149.51L164.04 149.49L164.29 149.47L164.54 149.44L164.79 149.42L165.03 149.39L165.28 149.37L165.53 149.34L165.77 149.32L166.02 149.29L166.27 149.27L166.52 149.24L166.76 149.21L167.01 149.19L167.26 149.16L167.51 149.14L167.75 149.11L168 149.08L168.25 149.06L168.49 149.03L168.74 149L168.99 148.97L169.24 148.95L169.48 148.92L169.73 148.89L169.98 148.86L170.23 148.83L170.47 148.81L170.72 148.78L170.97 148.75L171.21 148.72L171.46 148.69L171.71 148.66L171.96 148.63L172.2 148.6L172.45 148.57L172.7 148.54L172.95 148.51L173.19 148.48L173.44 148.45L173.69 148.42L173.93 148.39L174.18 148.36L174.43 148.33L174.68 148.3L174.92 148.27L175.17 148.24L175.42 148.21L175.67 148.18L175.91 148.15L176.16 148.11L176.41 148.08L176.65 148.05L176.9 148.02L177.15 147.99L177.4 147.95L177.64 147.92L177.89 147.89L178.14 147.86L178.39 147.82L178.63 147.79L178.88 147.76L179.13 147.72L179.37 147.69L179.62 147.66L179.87 147.62L180.12 147.59L180.36 147.55L180.61 147.52L180.86 147.49L181.11 147.45L181.35 147.42L181.6 147.38L181.85 147.35L182.09 147.31L182.34 147.28L182.59 147.24L182.84 147.21L183.08 147.17L183.33 147.14L183.58 147.1L183.83 147.07L184.07 147.03L184.32 147L184.57 146.96L184.81 146.92L185.06 146.89L185.31 146.85L185.56 146.81L185.8 146.78L186.05 146.74L186.3 146.7L186.55 146.67L186.79 146.63L187.04 146.59L187.29 146.56L187.53 146.52L187.78 146.48L188.03 146.44L188.28 146.41L188.52 146.37L188.77 146.33L189.02 146.29L189.27 146.25L189.51 146.22L189.76 146.18L190.01 146.14L190.25 146.1L190.5 146.06L190.75 146.02L191 145.98L191.24 145.95L191.49 145.91L191.74 145.87L191.99 145.83L192.23 145.79L192.48 145.75L192.73 145.71L192.97 145.67L193.22 145.63L193.47 145.59L193.72 145.55L193.96 145.51L194.21 145.47L194.46 145.43L194.71 145.39L194.95 145.35L195.2 145.31L195.45 145.27L195.69 145.23L195.94 145.19L196.19 145.15L196.44 145.11L196.68 145.07L196.93 145.02L197.18 144.98L197.43 144.94L197.67 144.9L197.92 144.86L198.17 144.82L198.41 144.78L198.66 144.73L198.91 144.69L199.16 144.65L199.4 144.61L199.65 144.57L199.9 144.52L200.15 144.48L200.39 144.44L200.64 144.4L200.89 144.35L201.13 144.31L201.38 144.27L201.63 144.23L201.88 144.18L202.12 144.14L202.37 144.1L202.62 144.06L202.87 144.01L203.11 143.97L203.36 143.93L203.61 143.88L203.85 143.84L204.1 143.8L204.35 143.75L204.6 143.71L204.84 143.66L205.09 143.62L205.34 143.58L205.59 143.53L205.83 143.49L206.08 143.44L206.33 143.4L206.57 143.36L206.82 143.31L207.07 143.27L207.32 143.22L207.56 143.18L207.81 143.13L208.06 143.09L208.31 143.04L208.55 143L208.8 142.95L209.05 142.91L209.29 142.86L209.54 142.82L209.79 142.77L210.04 142.73L210.28 142.68L210.53 142.64L210.78 142.59L211.03 142.55L211.27 142.5L211.52 142.46L211.77 142.41L212.01 142.36L212.26 142.32L212.51 142.27L212.76 142.23L213 142.18L213.25 142.13L213.5 142.09L213.75 142.04L213.99 142L214.24 141.95L214.49 141.9L214.73 141.86L214.98 141.81L215.23 141.76L215.48 141.72L215.72 141.67L215.97 141.62L216.22 141.58L216.47 141.53L216.71 141.48L216.96 141.43L217.21 141.39L217.45 141.34L217.7 141.29L217.95 141.25L218.2 141.2L218.44 141.15L218.69 141.1L218.94 141.06L219.19 141.01L219.43 140.96L219.68 140.91L219.93 140.87L220.17 140.82L220.42 140.77L220.67 140.72L220.92 140.67L221.16 140.63L221.41 140.58L221.66 140.53L221.91 140.48L222.15 140.43L222.4 140.39L222.65 140.34L222.89 140.29L223.14 140.24L223.39 140.19L223.64 140.14L223.88 140.1L224.13 140.05L224.38 140L224.63 139.95L224.87 139.9L225.12 139.85L225.37 139.8L225.61 139.75L225.86 139.71L226.11 139.66L226.36 139.61L226.6 139.56L226.85 139.51L227.1 139.46L227.35 139.41L227.59 139.36L227.84 139.31L228.09 139.26L228.33 139.21L228.58 139.16L228.83 139.11L229.08 139.06L229.32 139.02L229.57 138.97L229.82 138.92L230.07 138.87L230.31 138.82L230.56 138.77L230.81 138.72L231.05 138.67L231.3 138.62L231.55 138.57L231.8 138.52L232.04 138.47L232.29 138.42L232.54 138.37L232.79 138.32L233.03 138.27L233.28 138.22L233.53 138.17L233.77 138.12L234.02 138.06L234.27 138.01L234.52 137.96L234.76 137.91L235.01 137.86L235.26 137.81L235.51 137.76L235.75 137.71L236 137.66L236.25 137.61L236.49 137.56L236.74 137.51L236.99 137.46L237.24 137.41L237.48 137.36L237.73 137.3L237.98 137.25L238.23 137.2L238.47 137.15L238.72 137.1L238.97 137.05L239.21 137L239.46 136.95L239.71 136.9L239.96 136.84L240.2 136.79L240.45 136.74L240.7 136.69L240.95 136.64L241.19 136.59L241.44 136.54L241.69 136.48L241.93 136.43L242.18 136.38L242.43 136.33L242.68 136.28L242.92 136.23L243.17 136.17L243.42 136.12L243.67 136.07L243.91 136.02L244.16 135.97L244.41 135.92L244.65 135.86L244.9 135.81L245.15 135.76L245.4 135.71L245.64 135.66L245.89 135.6L246.14 135.55L246.39 135.5L246.63 135.45L246.88 135.4L247.13 135.34L247.37 135.29L247.62 135.24L247.87 135.19L248.12 135.13L248.36 135.08L248.61 135.03L248.86 134.98L249.11 134.92L249.35 134.87L249.6 134.82L249.85 134.77L250.09 134.71L250.34 134.66L250.59 134.61L250.84 134.56L251.08 134.5L251.33 134.45L251.58 134.4L251.83 134.35L252.07 134.29L252.32 134.24L252.57 134.19L252.81 134.13L253.06 134.08L253.31 134.03L253.56 133.98L253.8 133.92L254.05 133.87L254.3 133.82L254.55 133.76L254.79 133.71L255.04 133.66L255.29 133.61L255.53 133.55L255.78 133.5L256.03 133.45L256.28 133.39L256.52 133.34L256.77 133.29L257.02 133.23L257.27 133.18L257.51 133.13L257.76 133.07L258.01 133.02L258.25 132.97L258.5 132.91L258.75 132.86L259 132.81L259.24 132.75L259.49 132.7L259.74 132.65L259.99 132.59L260.23 132.54L260.48 132.49L260.73 132.43L260.97 132.38L261.22 132.33L261.47 132.27L261.72 132.22L261.96 132.16L262.21 132.11L262.46 132.06L262.71 132L262.95 131.95L263.2 131.9L263.45 131.84L263.69 131.79L263.94 131.73L264.19 131.68L264.44 131.63L264.68 131.57L264.93 131.52L265.18 131.47L265.43 131.41L265.67 131.36L265.92 131.3L266.17 131.25L266.41 131.2L266.66 131.14L266.91 131.09L267.16 131.03L267.4 130.98L267.65 130.93L267.9 130.87L268.15 130.82L268.39 130.76L268.64 130.71L268.89 130.65L269.13 130.6L269.38 130.55L269.63 130.49L269.88 130.44L270.12 130.38L270.37 130.33L270.62 130.28L270.87 130.22L271.11 130.17L271.36 130.11L271.61 130.06L271.85 130L272.1 129.95L272.35 129.9L272.6 129.84L272.84 129.79L273.09 129.73L273.34 129.68L273.59 129.62L273.83 129.57L274.08 129.51L274.33 129.46L274.57 129.41L274.82 129.35L275.07 129.3L275.32 129.24L275.56 129.19L275.81 129.13L276.06 129.08L276.31 129.02L276.55 128.97L276.8 128.91L277.05 128.86L277.29 128.8L277.54 128.75L277.79 128.7L278.04 128.64L278.28 128.59L278.53 128.53L278.78 128.48L279.03 128.42L279.27 128.37L279.52 128.31L279.77 128.26L280.01 128.2L280.26 128.15L280.51 128.09L280.76 128.04L281 127.98L281.25 127.93L281.5 127.87L281.75 127.82L281.99 127.76L282.24 127.71L282.49 127.65L282.73 127.6L282.98 127.55L283.23 127.49L283.48 127.44L283.72 127.38L283.97 127.33L284.22 127.27L284.47 127.22L284.71 127.16L284.96 127.11L285.21 127.05L285.45 127L285.7 126.94L285.95 126.89L286.2 126.83L286.44 126.78L286.69 126.72L286.94 126.67L287.19 126.61L287.43 126.56L287.68 126.5L287.93 126.45L288.17 126.39L288.42 126.33L288.67 126.28L288.92 126.22L289.16 126.17L289.41 126.11L289.66 126.06L289.91 126L290.15 125.95L290.4 125.89L290.65 125.84L290.89 125.78L291.14 125.73L291.39 125.67L291.64 125.62L291.88 125.56L292.13 125.51L292.38 125.45L292.63 125.4L292.87 125.34L293.12 125.29L293.37 125.23L293.61 125.18L293.86 125.12L294.11 125.07L294.36 125.01L294.6 124.95L294.85 124.9L295.1 124.84L295.35 124.79L295.59 124.73L295.84 124.68L296.09 124.62L296.33 124.57L296.58 124.51L296.83 124.46L297.08 124.4L297.32 124.35L297.57 124.29L297.82 124.24L298.07 124.18L298.31 124.12L298.56 124.07L298.81 124.01L299.05 123.96L299.3 123.9L299.55 123.85L299.8 123.79L300.04 123.74L300.29 123.68L300.54 123.63L300.79 123.57L301.03 123.51L301.28 123.46L301.53 123.4L301.77 123.35L302.02 123.29L302.27 123.24L302.52 123.18L302.76 123.13L303.01 123.07L303.26 123.02L303.51 122.96L303.75 122.9L304 122.85" fill="none"/><line class="k-guide" x1="137.83" y1="160.87" x2="137.83" y2="240"/><circle class="l11-ring" cx="137.83" cy="150.87" r="7"/><text class="k-num-accent" x="137.83" y="110.87" text-anchor="middle">SRM picks this d</text><g ><line class="l11-ls" x1="8" y1="292" x2="36" y2="292"/><text x="46" y="296" text-anchor="start" class="k-label">empirical risk L<tspan class="l11-sub" baseline-shift="sub">S</tspan>(h)</text></g>,<g ><line class="l11-cx" x1="8" y1="316" x2="36" y2="316"/><text x="46" y="320" text-anchor="start" class="k-label">complexity term of class d</text></g>,<g ><line class="k-curve" x1="8" y1="340" x2="36" y2="340"/><text x="46" y="344" text-anchor="start" class="k-label">their sum: a ceiling on L<tspan class="l11-sub" baseline-shift="sub">𝒟</tspan>(h)</text></g><text class="k-note" x="8" y="380" text-anchor="start">schematic: no numbers</text></svg></div>
+</div>
+</body>
+</html>
