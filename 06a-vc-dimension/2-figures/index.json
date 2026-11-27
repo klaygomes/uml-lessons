@@ -1,0 +1,26 @@
+{
+  "restriction": {
+    "title": "Three labellings out of four",
+    "caption": "One threshold per gap is enough to find every labelling the class can make. On the pair {0.3, 0.7} thresholds make three of the four labellings and miss (1, 0), junk at 0.3 and keep at 0.7. On the single score 0.3 they make both, so that one-point set is shattered.",
+    "animated": true,
+    "phone": true
+  },
+  "strips": {
+    "title": "One example in each strip",
+    "caption": "Twelve training scores with the true cut-off at 0.6 and uniform scores, so each strip of width 0.1 holds probability ε = 0.1. Both strips received an example, so any threshold with no training mistakes sits between the largest keep score and the smallest junk score. Even the worst of them is wrong only inside one strip.",
+    "animated": true,
+    "phone": true
+  },
+  "rectangles": {
+    "title": "Four points yes, five points no",
+    "caption": "A diamond of four points is shattered: for each choice of junk points a rectangle can pull in one edge to leave out any other point. With five points, take the leftmost, rightmost, lowest and highest. Any rectangle that holds those four spans both ranges, so it also holds the point left over, c₅, which therefore cannot be keep.",
+    "animated": true,
+    "phone": true
+  },
+  "theorem-map": {
+    "title": "Six statements, one property",
+    "caption": "Each arrow says one statement implies another. Six of them are short steps, shown in the next section. The dashed arrow from a finite VC dimension back to uniform convergence is the hard one, proved in the next lesson. Follow the arrows from any box and you reach every other box, so the six statements say the same thing.",
+    "animated": false,
+    "phone": true
+  }
+}
