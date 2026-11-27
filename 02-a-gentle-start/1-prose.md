@@ -238,7 +238,7 @@ It prints the ten empirical risks of the table, then `['U', 'FU']`: the tie.
 
 ERM sounds so natural that it’s worth seeing it fail before we go any further.
 
-Back to the papayas. Picture a gray square of area 2, with a smaller blue square of area 1 inside it. Papayas are spread uniformly over the gray square, and a papaya is tasty exactly when it lands in the blue one. So half of all papayas are tasty.
+Back to the papayas. Picture a square of area 2, with a smaller inner square of area 1 inside it. Papayas are spread uniformly over the big square, and a papaya is tasty exactly when it lands in the inner one. So half of all papayas are tasty.
 
 [[diagram:overfit]]
 
@@ -248,7 +248,7 @@ Now consider a hypothesis you already know: lesson 1’s memorizer. It repeats t
 
 The big left brace introduces a definition by cases: read the lines top to bottom and use the first one whose condition holds. The top line says: if \(x\) is one of the training messages \(x_i\), for some position \(i\) in \([m]\), answer with that example’s label \(y_i\). The bottom line says: otherwise answer 0. The subscript \(S\) on \(h_S\) says the hypothesis is built from the training sequence. In plain words: **look the message up among the examples, return its label if found, and 0 if not.** In the papaya snippet below, the line `h_S = lambda x: S.get(x, 0)` is this formula: `S.get` is the lookup, and the `0` is the “otherwise” line.
 
-Whatever the training sequence, \(L_S(h_S) = 0\). No hypothesis can do better than zero, so ERM is entirely free to return it. And its true risk? It says “tasty” on at most \(m\) points. A finite set of points has area zero, so under the uniform distribution the probability of ever meeting one of those papayas again is zero. The memorizer says “not tasty” on essentially every papaya, which is wrong on the whole blue square: \(L_{\mathcal D}(h_S) = 1/2\).
+Whatever the training sequence, \(L_S(h_S) = 0\). No hypothesis can do better than zero, so ERM is entirely free to return it. And its true risk? It says “tasty” on at most \(m\) points. A finite set of points has area zero, so under the uniform distribution the probability of ever meeting one of those papayas again is zero. The memorizer says “not tasty” on essentially every papaya, which is wrong on the whole inner square: \(L_{\mathcal D}(h_S) = 1/2\).
 
 You can watch it happen. The snippet draws 1,000 papayas, builds the memorizer from them, and scores it on its own examples and on 100,000 fresh ones.
 

@@ -132,9 +132,9 @@ Folder: `02-a-gentle-start/`
 
 - [x] 1 prose and sheet (8,134 words, all Python snippets run by the lead, no book references, 2026-11-20)
 - [x] 2 gates: clean-context review; book check against the PDF (every definition and equation matches; one prose fix, the slack section's worst world) and sheet resync, 2026-11-20. Read-aloud and fresh reader not run (optional, CPU)
-- [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
-- [ ] 5 page
+- [x] 3 review stop: user approved the prose and the sheet (2026-11-27: "i approve the prose and the sheet, just keep working")
+- [x] 4 figures: framework, overfit, misleading (animated), tangent (animated), budget; 10 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Prose "blue square" now "inner square" (blue is the learner's input colour); sheet figure notes updated to the animations and the misleading side note
+- [ ] 5 page (builder agent started 2026-11-27)
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
@@ -148,13 +148,14 @@ Folder: `03-a-formal-learning-model/`
 - [x] 1 prose and sheet (7,576 words, all Python snippets run by the lead, no book references, 2026-11-20)
 - [x] 2 gates: clean-context review; book check against the PDF (own Bayes-optimality proof valid; δ vs 1 − δ naming conflict in the book confirmed, prose now says the name moves; realizability recap aligned with lesson 2; key words aligned) and sheet resync, 2026-11-20. Read-aloud and fresh reader not run (optional, CPU)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: pac, joint, bayes, ladder, losses, all stills as the sheet says; 10 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Open: pac could animate the draws; light-mode 1/2 line in bayes vanishes over ink parts; series-wide proposals below
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
 - [ ] 9 concept check: mastery confirmed
 - [ ] 10 end-of-chapter problems done
+- Figures and page builder agents started 2026-11-27, ahead of the review stop (user: "just keep working")
 
 ### 4. Ch. 4 uniform convergence (ε-representative samples, Hoeffding, discretization)
 
@@ -796,6 +797,8 @@ Skipped on purpose to keep writing and save CPU (user, 2026-11-20: "keep writing
 - [ ] Commit the skill changes in ~/dotfiles (when the user asks)
 
 ## Open items
+
+- Figure sizing proposal (lesson 3 figures builder, 2026-11-27): use viewBox 600 wide and 320 phone so 12px text never renders smaller (lesson 1's 720/360 shrink to about 10 to 11px); lesson 1's `figures.mjs` uses inline `font-size:15px` (raw px); add a stroke-width token such as `--line-chart: 2px`; hatching in lesson 3 means "error or unreachable" while the kit README reserves it for "made by the system". Decide once for the series.
 
 - Go-ahead 2026-11-20 (user: "great, you can go"), three phases. Phase 1: split lessons 6, 7, 9, 10, 12, 13, 14, 15, 17, 21, 23, 24 into a/b folders (`docs/split-brief.md`); originals move to `_archive/` once both halves check clean, and TASKS/series rows become 6a/6b etc. Done and folded in: 6, 7, 9, 10, 12, 13. Running (resume by message or rerun the brief `scratchpad/brief-split-N.md`, regenerable from docs/split-brief.md): none. Done: 14, 15, 17, 21. Not started: 23, 24. Phase 2: book check plus sheet resync for every lesson (`docs/bookcheck-brief.md`): done 2 to 5 and 8; then 11, 16, 18, 19, 20, 22, 25 to 31, then each split half. Phase 3: figures (diagram-design) and labs (iwrzwr studies), lesson by lesson from lesson 2.
 - Math now renders with KaTeX 0.19.1 (user asked for nicer formulas, 2026-11-20): `math.mjs` defaults to KaTeX, CSS and woff2 fonts vendored in `katex/` (MIT, see katex/NOTICE). Pages pass `--css` to link it. Bold or italic that spans math now renders (prose.py protects math first).

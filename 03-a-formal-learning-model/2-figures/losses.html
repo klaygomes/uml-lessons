@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A loss function and two of its instances</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-losses-style">.k-fig .l3-sub { font-size: var(--text-fig); } .k-fig .l3-bin { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l3-junk { fill: var(--ink); } .k-fig .l3-keep { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-hair); } .k-fig .l3-tint { fill: var(--paper-2); } .k-fig .l3-msg { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); } .k-fig .l3-gname { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-micro); fill: var(--ink); } .k-fig .l3-half { stroke: var(--ink); stroke-width: var(--line-strong); stroke-dasharray: 6 4; } .k-fig .l3-hf { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 3; } .k-fig .l3-mark { stroke: var(--ink); stroke-width: 2; } .k-fig .l3-mark-input { stroke: var(--input); stroke-width: 2; stroke-dasharray: 6 4; } .k-fig .l3-mark-faint { stroke: var(--ink-soft); stroke-width: var(--line-hair); stroke-dasharray: 3 3; } .k-fig .l3-br { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l3-br-accent { fill: none; stroke: var(--accent); stroke-width: 2; } .k-fig .l3-br-input { fill: none; stroke: var(--input); stroke-width: 2; } .k-fig .l3-ell { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); } .k-fig .l3-sq01 { fill: var(--paper); stroke: var(--ink); stroke-width: 2; } .k-fig .l3-agree { fill: none; stroke: var(--accent); stroke-width: 2; }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 3 · a formal learning model</p>
+<h1>A loss function and two of its instances</h1>
+<div class="diagram"><svg class="k-fig k-wide" id="fig-losses" viewBox="0 0 600 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="losses-title losses-desc"><title id="losses-title">A loss function and two of its instances</title><desc id="losses-desc">A loss function takes a hypothesis h and an example z and returns a non-negative cost; its instances are the 0-1 loss and the square loss; for a label y = 1 the square loss (1 minus c) squared falls from 1 at c = 0 to 0 at c = 1, and the 0-1 loss, two points at c = 0 and c = 1, agrees with it there.</desc><defs><marker id="losses-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="losses-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="losses-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="losses-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="600" height="356"/><path class="k-arrow" d="M104 76L138 76" fill="none" marker-end="url(#losses-arrow)"/>,<path class="k-arrow" d="M104 116L138 116" fill="none" marker-end="url(#losses-arrow)"/>,<path class="k-arrow" d="M204 96L222 96" fill="none" marker-end="url(#losses-arrow)"/>,<text class="k-math" x="96" y="80" text-anchor="end">h</text>,<text class="k-math" x="96" y="121" text-anchor="end">z = (x, y)</text>,<rect class="k-mask-box" x="140" y="56" width="64" height="80" rx="6"/>,<rect class="k-box" x="140" y="56" width="64" height="80" rx="6"/>,<text class="l3-ell" x="172" y="103" text-anchor="middle">ℓ</text>,<text class="k-math" x="228" y="102" text-anchor="start">ℓ(h, z) ≥ 0</text>,<text class="k-tick" x="172" y="158" text-anchor="middle">loss function</text>,<text class="k-tick" x="24" y="180" text-anchor="start">two instances</text>,<text class="k-name" x="24" y="206" text-anchor="start">0-1 loss</text>,<text class="k-label" x="24" y="226" text-anchor="start">1 if h(x) ≠ y, else 0</text>,<text class="k-name" x="24" y="254" text-anchor="start">square loss</text>,<text class="k-label" x="24" y="274" text-anchor="start">(h(x) − y)²</text><text class="k-name" x="478" y="36" text-anchor="middle">one example with label y = 1</text>,<g ><line class="k-axis" x1="380" y1="244" x2="576" y2="244"/><text class="k-tick" x="372" y="248" text-anchor="end">0</text><text class="k-tick" x="372" y="173" text-anchor="end">0.5</text><text class="k-tick" x="372" y="98" text-anchor="end">1</text><text class="k-tick" x="390.5" y="274" text-anchor="middle">0</text><text class="k-tick" x="478" y="274" text-anchor="middle">0.5</text><text class="k-tick" x="565.5" y="274" text-anchor="middle">1</text><text class="k-tick" x="576" y="292" text-anchor="end">c, the hypothesis's answer</text><text class="k-tick" x="380" y="66" text-anchor="start">loss</text></g>,<path class="k-curve" d="M390.5 94L391.23 95.25L391.96 96.49L392.69 97.73L393.42 98.96L394.15 100.18L394.88 101.41L395.6 102.62L396.33 103.83L397.06 105.04L397.79 106.24L398.52 107.43L399.25 108.63L399.98 109.81L400.71 110.99L401.44 112.16L402.17 113.33L402.9 114.5L403.63 115.66L404.35 116.81L405.08 117.96L405.81 119.1L406.54 120.24L407.27 121.37L408 122.5L408.73 123.62L409.46 124.74L410.19 125.85L410.92 126.96L411.65 128.06L412.38 129.16L413.1 130.25L413.83 131.33L414.56 132.41L415.29 133.49L416.02 134.56L416.75 135.63L417.48 136.68L418.21 137.74L418.94 138.79L419.67 139.83L420.4 140.87L421.13 141.91L421.85 142.93L422.58 143.96L423.31 144.98L424.04 145.99L424.77 147L425.5 148L426.23 149L426.96 149.99L427.69 150.98L428.42 151.96L429.15 152.93L429.88 153.91L430.6 154.87L431.33 155.83L432.06 156.79L432.79 157.74L433.52 158.68L434.25 159.63L434.98 160.56L435.71 161.49L436.44 162.41L437.17 163.33L437.9 164.25L438.63 165.16L439.35 166.06L440.08 166.96L440.81 167.85L441.54 168.74L442.27 169.62L443 170.5L443.73 171.37L444.46 172.24L445.19 173.1L445.92 173.96L446.65 174.81L447.38 175.66L448.1 176.5L448.83 177.33L449.56 178.16L450.29 178.99L451.02 179.81L451.75 180.63L452.48 181.43L453.21 182.24L453.94 183.04L454.67 183.83L455.4 184.62L456.13 185.41L456.85 186.18L457.58 186.96L458.31 187.73L459.04 188.49L459.77 189.25L460.5 190L461.23 190.75L461.96 191.49L462.69 192.23L463.42 192.96L464.15 193.68L464.88 194.41L465.6 195.12L466.33 195.83L467.06 196.54L467.79 197.24L468.52 197.93L469.25 198.63L469.98 199.31L470.71 199.99L471.44 200.66L472.17 201.33L472.9 202L473.63 202.66L474.35 203.31L475.08 203.96L475.81 204.6L476.54 205.24L477.27 205.87L478 206.5L478.73 207.12L479.46 207.74L480.19 208.35L480.92 208.96L481.65 209.56L482.38 210.16L483.1 210.75L483.83 211.33L484.56 211.91L485.29 212.49L486.02 213.06L486.75 213.63L487.48 214.18L488.21 214.74L488.94 215.29L489.67 215.83L490.4 216.37L491.13 216.91L491.85 217.43L492.58 217.96L493.31 218.48L494.04 218.99L494.77 219.5L495.5 220L496.23 220.5L496.96 220.99L497.69 221.48L498.42 221.96L499.15 222.43L499.88 222.91L500.6 223.37L501.33 223.83L502.06 224.29L502.79 224.74L503.52 225.18L504.25 225.63L504.98 226.06L505.71 226.49L506.44 226.91L507.17 227.33L507.9 227.75L508.63 228.16L509.35 228.56L510.08 228.96L510.81 229.35L511.54 229.74L512.27 230.12L513 230.5L513.73 230.87L514.46 231.24L515.19 231.6L515.92 231.96L516.65 232.31L517.38 232.66L518.1 233L518.83 233.33L519.56 233.66L520.29 233.99L521.02 234.31L521.75 234.63L522.48 234.93L523.21 235.24L523.94 235.54L524.67 235.83L525.4 236.12L526.13 236.41L526.85 236.68L527.58 236.96L528.31 237.23L529.04 237.49L529.77 237.75L530.5 238L531.23 238.25L531.96 238.49L532.69 238.73L533.42 238.96L534.15 239.18L534.88 239.41L535.6 239.62L536.33 239.83L537.06 240.04L537.79 240.24L538.52 240.43L539.25 240.63L539.98 240.81L540.71 240.99L541.44 241.16L542.17 241.33L542.9 241.5L543.63 241.66L544.35 241.81L545.08 241.96L545.81 242.1L546.54 242.24L547.27 242.37L548 242.5L548.73 242.62L549.46 242.74L550.19 242.85L550.92 242.96L551.65 243.06L552.38 243.16L553.1 243.25L553.83 243.33L554.56 243.41L555.29 243.49L556.02 243.56L556.75 243.63L557.48 243.68L558.21 243.74L558.94 243.79L559.67 243.83L560.4 243.87L561.13 243.91L561.85 243.93L562.58 243.96L563.31 243.98L564.04 243.99L564.77 244L565.5 244" fill="none"/>,<circle class="l3-agree" cx="390.5" cy="94" r="9"/>,<circle class="l3-agree" cx="565.5" cy="244" r="9"/>,<rect class="l3-sq01" x="385.5" y="89" width="10" height="10"/>,<rect class="l3-sq01" x="560.5" y="239" width="10" height="10"/>,<text class="k-num-accent" x="453.5" y="115" text-anchor="start">at 0 and 1 the</text>,<text class="k-num-accent" x="453.5" y="131" text-anchor="start">two losses agree</text>,<g ><line class="k-curve k-legend-line" x1="380" y1="317" x2="404" y2="317"/><text class="k-label" x="412" y="321" text-anchor="start">square loss (1 − c)²</text></g>,<g ><rect class="l3-sq01" x="387" y="334" width="10" height="10"/><text class="k-label" x="412" y="343" text-anchor="start">0-1 loss at c = 0 and 1</text></g></svg></div>
+</div>
+</body>
+</html>

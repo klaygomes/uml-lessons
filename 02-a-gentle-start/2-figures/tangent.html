@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A line under a curve</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-tangent-style">.k-fig .l2-sub { font-size: var(--text-fig); } .k-fig .l2-hidden { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; } .k-fig .k-arrow.l2-dash { stroke-dasharray: 5 4; } .k-fig .l2-bar { fill: var(--ink-soft); } .k-fig .l2-chip { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l2-outer { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l2-truth { fill: var(--ok-soft); stroke: var(--ok); stroke-width: var(--line-strong); } .k-fig .l2-wrong { fill: var(--accent-soft); stroke: var(--accent); stroke-width: var(--line-strong); stroke-dasharray: 5 4; } .k-fig .l2-tasty, .k-fig .l2-dot-ink { fill: var(--ink); } .k-fig .l2-plain { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l2-universe { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l2-oval-fill { fill: var(--accent-soft); stroke: none; } .k-fig .l2-oval { fill: none; stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l2-oval-name { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); } .k-fig .l2-big-accent { font-family: var(--font-math); font-style: italic; font-size: var(--text-h2); fill: var(--accent-ink); } .k-fig .l2-ok-dot { fill: var(--ok); } .k-fig .l2-gap { fill: var(--accent-soft); } .k-fig .l2-gapline { stroke: var(--accent); stroke-width: var(--line-mark); } .k-fig .l2-touch { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l2-head { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); } .k-fig .l2-legend { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); } .k-fig .l2-math-accent { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--accent-ink); } .k-fig .l2-over { fill: var(--accent); }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 2 · a gentle start</p>
+<h1>A line under a curve</h1>
+<div class="diagram"><svg class="k-fig k-wide" id="fig-tangent" viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tangent-title tangent-desc" data-motion-root data-motion-mode="reveal" data-step-count="5"><title id="tangent-title">A line under a curve</title><desc id="tangent-desc">The curve e to the minus a and the line 1 minus a for a from minus 0.5 to 1.5; they touch at a = 0 and the curve stays above the line everywhere; the gap is 0.9500 against 0.9512 at 0.05, 0.8000 against 0.8187 at 0.2, and 0.5000 against 0.6065 at 0.5.</desc><defs><marker id="tangent-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="tangent-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="tangent-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="tangent-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="720" height="380"/><path class="l2-gap" d="M72 58.90984116248393L74.5 61.469934231811294L77 63.998225314277136L79.5 66.49510946050708L82 68.9609768137289L84.5 71.39621267073335L87 73.80119754207766L89.5 76.17630721154092L92 78.52191279484117L94.5 80.83838079762302L97 83.12607317272483L99.5 85.38534737673444L102 87.61655642584282L104.5 89.82004895100332L107 91.99616925240608L109.5 94.14525735327547L112 96.26764905299959L114.5 98.36367597959969L117 100.43366564154726L119.5 102.47794147893859L122 104.49682291403232L124.5 106.49062540116006L127 108.45966047601692L129.5 110.40423580433941L132 112.32465522997876L134.5 114.22121882237741L137 116.09422292345525L139.5 117.94396019391371L142 119.7707196589646L144.5 121.57478675349097L147 123.35644336664672L149.5 125.11596788590242L152 126.85363524054401L154.5 128.56971694463098L157 130.26448113942104L159.5 131.9381926352675L162 133.59111295299698L164.5 135.22350036477184L167 136.8356099344464L169.5 138.4276935574207L172 139.99999999999997L174.5 141.5527749382648L177 143.08626099645838L179.5 144.60069778489728L182 146.09632193741075L184.5 147.57336714831553L187 149.03206420893088L189.5 150.4726410436403L192 151.89532274550504L194.5 153.30033161143555L197 154.68788717692556L199.5 156.05820625035523L202 157.41150294686776L204.5 158.74798872182524L207 160.06787240384907L209.5 161.37136022744994L212 162.65865586525229L214.5 163.92996045981843L217 165.18547265507783L219.5 166.4253886273654L222 167.6499021160744L224.5 168.85920445392867L227 170.05348459687895L229.5 171.23292915362728L232 172.39772241478525L234.5 173.54804638166976L237 174.684080794741L239.5 175.8060031616872L242 176.91398878516083L244.5 178.00821079016973L247 179.0888401511285L249.5 180.1560457185732L252 181.2099942455451L254.5 182.25085041364576L257 183.2787768587691L259.5 184.2939341965135L262 185.29648104727835L264.5 186.28657406104873L267 187.26436794187248L269.5 188.2300154720328L272 189.18366753592082L274.5 190.1254731436118L277 191.0555794541481L279.5 191.97413179853302L282 192.88127370243916L284.5 193.77714690863462L287 194.66189139913052L289.5 195.53564541705356L292 196.3985454882467L294.5 197.25072644260163L297 198.0923214351262L299.5 198.92346196675035L302 199.744277904873L304.5 200.5548975036545L307 201.35544742405634L309.5 202.14605275363238L312 202.9268370260738L314.5 203.69792224051173L317 204.45942888057968L319.5 205.21147593323948L322 205.95418090737317L324.5 206.68765985214395L327 207.41202737512927L329.5 208.1273966602283L332 208.8338794853473L334.5 209.531586239865L337 210.22062594188134L339.5 210.90110625525156L342 211.57313350640916L344.5 212.2368127009793L347 212.89224754018647L349.5 213.53954043705767L352 214.17879253242512L354.5 214.81010371072915L357 215.4335726156259L359.5 216.0492966654001L362 216.65737206818736L364.5 217.2578938370064L367 217.8509558046054L369.5 218.43665063812338L372 219.0150698535697L374.5 219.5863038301236L377 220.15044182425606L379.5 220.70757198367642L382 221.25778136110557L384.5 221.8011559278782L387 222.3377805873758L389.5 222.86773918829323L392 223.39111453774007L394.5 223.9079884141795L397 224.41844158020626L399.5 224.92255379516615L402 225.42040382761834L404.5 225.91206946764328L407 226.3976275389975L409.5 226.8771539111176L412 227.35072351097472L414.5 227.8184103347824L417 228.2802874595584L419.5 228.73642705454307L422 229.18690039247625L424.5 229.6317778607334L427 230.07112897232406L429.5 230.50502237675335L432 230.93352587074844L434.5 231.356706408852L437 231.77463011388417L439.5 232.18736228727408L442 232.59496741926353L444.5 232.99750919898372L447 233.3950505244067L449.5 233.78765351217328L452 234.17537950729917L454.5 234.5582890927599L457 234.93644209895723L459.5 235.30989761306773L462 235.6787139882753L464.5 236.0429488528889L467 236.40265911934722L469.5 236.75790099311115L472 237.1087299814463L472 327.5L469.5 325.9375L467 324.375L464.5 322.8125L462 321.25L459.5 319.6875L457 318.125L454.5 316.5625L452 315L449.5 313.4375L447 311.875L444.5 310.3125L442 308.75L439.5 307.1875L437 305.625L434.5 304.0625L432 302.5L429.5 300.9375L427 299.375L424.5 297.8125L422 296.25L419.5 294.6875L417 293.125L414.5 291.5625L412 290L409.5 288.4375L407 286.875L404.5 285.3125L402 283.75L399.5 282.1875L397 280.625L394.5 279.0625L392 277.5L389.5 275.9375L387 274.375L384.5 272.8125L382 271.25L379.5 269.6875L377 268.125L374.5 266.5625L372 265L369.5 263.4375L367 261.875L364.5 260.3125L362 258.75L359.5 257.1875L357 255.625L354.5 254.0625L352 252.5L349.5 250.9375L347 249.375L344.5 247.8125L342 246.25L339.5 244.6875L337 243.125L334.5 241.5625L332 240L329.5 238.4375L327 236.875L324.5 235.3125L322 233.75L319.5 232.1875L317 230.625L314.5 229.0625L312 227.5L309.5 225.9375L307 224.375L304.5 222.8125L302 221.25L299.5 219.6875L297 218.125L294.5 216.5625L292 215L289.5 213.43749999999997L287 211.875L284.5 210.31249999999997L282 208.75000000000003L279.5 207.1875L277 205.62499999999997L274.5 204.0625L272 202.5L269.5 200.9375L267 199.375L264.5 197.8125L262 196.25L259.5 194.68749999999997L257 193.12500000000003L254.5 191.5625L252 190L249.5 188.4375L247 186.87499999999997L244.5 185.3125L242 183.75L239.5 182.1875L237 180.625L234.5 179.0625L232 177.5L229.5 175.9375L227 174.375L224.5 172.8125L222 171.24999999999997L219.5 169.68750000000003L217 168.12499999999997L214.5 166.5625L212 165L209.5 163.43749999999997L207 161.875L204.5 160.3125L202 158.75L199.5 157.1875L197 155.625L194.5 154.0625L192 152.5L189.5 150.9375L187 149.375L184.5 147.81249999999997L182 146.25000000000003L179.5 144.68749999999997L177 143.125L174.5 141.5625L172 139.99999999999997L169.5 138.4375L167 136.875L164.5 135.31249999999997L162 133.75L159.5 132.1875L157 130.625L154.5 129.0625L152 127.49999999999994L149.5 125.9375L147 124.37499999999997L144.5 122.81250000000003L142 121.24999999999997L139.5 119.68749999999997L137 118.125L134.5 116.56249999999997L132 115L129.5 113.4375L127 111.87499999999997L124.5 110.3125L122 108.75L119.5 107.1875L117 105.625L114.5 104.06249999999994L112 102.5L109.5 100.93749999999997L107 99.37500000000003L104.5 97.81249999999997L102 96.24999999999997L99.5 94.6875L97 93.12499999999997L94.5 91.5625L92 90L89.5 88.43749999999997L87 86.875L84.5 85.3125L82 83.75L79.5 82.1875L77 80.62499999999994L74.5 79.0625L72 77.49999999999994Z" fill="none"/><g ><line class="k-axis" x1="72" y1="265" x2="472" y2="265"/><text class="k-tick" x="64" y="269" text-anchor="end">0</text><text class="k-tick" x="64" y="206.5" text-anchor="end">0.5</text><text class="k-tick" x="64" y="144" text-anchor="end">1</text><text class="k-tick" x="64" y="81.5" text-anchor="end">1.5</text><text class="k-tick" x="72" y="358" text-anchor="middle">−0.5</text><text class="k-tick" x="172" y="358" text-anchor="middle">0</text><text class="k-tick" x="272" y="358" text-anchor="middle">0.5</text><text class="k-tick" x="372" y="358" text-anchor="middle">1</text><text class="k-tick" x="472" y="358" text-anchor="middle">1.5</text><text class="k-tick" x="472" y="376" text-anchor="end">a</text><text class="k-tick" x="72" y="30" text-anchor="start">value</text></g><g data-motion-item="" data-step="1" aria-label="the curve e to the minus a"><g class="k-a-in" style="--d:0.2;--len:0.8"><path class="k-curve" d="M72 58.91L73.67 60.62L75.33 62.32L77 64L78.67 65.67L80.33 67.32L82 68.96L83.67 70.59L85.33 72.2L87 73.8L88.67 75.39L90.33 76.96L92 78.52L93.67 80.07L95.33 81.6L97 83.13L98.67 84.64L100.33 86.13L102 87.62L103.67 89.09L105.33 90.55L107 92L108.67 93.43L110.33 94.86L112 96.27L113.67 97.67L115.33 99.06L117 100.43L118.67 101.8L120.33 103.15L122 104.5L123.67 105.83L125.33 107.15L127 108.46L128.67 109.76L130.33 111.05L132 112.32L133.67 113.59L135.33 114.85L137 116.09L138.67 117.33L140.33 118.56L142 119.77L143.67 120.98L145.33 122.17L147 123.36L148.67 124.53L150.33 125.7L152 126.85L153.67 128L155.33 129.14L157 130.26L158.67 131.38L160.33 132.49L162 133.59L163.67 134.68L165.33 135.76L167 136.84L168.67 137.9L170.33 138.95L172 140L173.67 141.04L175.33 142.07L177 143.09L178.67 144.1L180.33 145.1L182 146.1L183.67 147.08L185.33 148.06L187 149.03L188.67 149.99L190.33 150.95L192 151.9L193.67 152.83L195.33 153.76L197 154.69L198.67 155.6L200.33 156.51L202 157.41L203.67 158.3L205.33 159.19L207 160.07L208.67 160.94L210.33 161.8L212 162.66L213.67 163.51L215.33 164.35L217 165.19L218.67 166.01L220.33 166.84L222 167.65L223.67 168.46L225.33 169.26L227 170.05L228.67 170.84L230.33 171.62L232 172.4L233.67 173.17L235.33 173.93L237 174.68L238.67 175.43L240.33 176.18L242 176.91L243.67 177.64L245.33 178.37L247 179.09L248.67 179.8L250.33 180.51L252 181.21L253.67 181.91L255.33 182.59L257 183.28L258.67 183.96L260.33 184.63L262 185.3L263.67 185.96L265.33 186.61L267 187.26L268.67 187.91L270.33 188.55L272 189.18L273.67 189.81L275.33 190.44L277 191.06L278.67 191.67L280.33 192.28L282 192.88L283.67 193.48L285.33 194.07L287 194.66L288.67 195.25L290.33 195.82L292 196.4L293.67 196.97L295.33 197.53L297 198.09L298.67 198.65L300.33 199.2L302 199.74L303.67 200.29L305.33 200.82L307 201.36L308.67 201.88L310.33 202.41L312 202.93L313.67 203.44L315.33 203.95L317 204.46L318.67 204.96L320.33 205.46L322 205.95L323.67 206.44L325.33 206.93L327 207.41L328.67 207.89L330.33 208.36L332 208.83L333.67 209.3L335.33 209.76L337 210.22L338.67 210.68L340.33 211.13L342 211.57L343.67 212.02L345.33 212.46L347 212.89L348.67 213.32L350.33 213.75L352 214.18L353.67 214.6L355.33 215.02L357 215.43L358.67 215.84L360.33 216.25L362 216.66L363.67 217.06L365.33 217.46L367 217.85L368.67 218.24L370.33 218.63L372 219.02L373.67 219.4L375.33 219.78L377 220.15L378.67 220.52L380.33 220.89L382 221.26L383.67 221.62L385.33 221.98L387 222.34L388.67 222.69L390.33 223.04L392 223.39L393.67 223.74L395.33 224.08L397 224.42L398.67 224.76L400.33 225.09L402 225.42L403.67 225.75L405.33 226.07L407 226.4L408.67 226.72L410.33 227.04L412 227.35L413.67 227.66L415.33 227.97L417 228.28L418.67 228.59L420.33 228.89L422 229.19L423.67 229.48L425.33 229.78L427 230.07L428.67 230.36L430.33 230.65L432 230.93L433.67 231.22L435.33 231.5L437 231.77L438.67 232.05L440.33 232.32L442 232.59L443.67 232.86L445.33 233.13L447 233.4L448.67 233.66L450.33 233.92L452 234.18L453.67 234.43L455.33 234.68L457 234.94L458.67 235.19L460.33 235.43L462 235.68L463.67 235.92L465.33 236.16L467 236.4L468.67 236.64L470.33 236.88L472 237.11" fill="none"/></g></g><g data-motion-item="" data-step="2" aria-label="the line 1 minus a touches the curve at a = 0 and stays below it"><g class="k-a-in" style="--d:1.2;--len:0.8"><path class="k-curve-soft" d="M72 77.5L73.67 78.54L75.33 79.58L77 80.62L78.67 81.67L80.33 82.71L82 83.75L83.67 84.79L85.33 85.83L87 86.88L88.67 87.92L90.33 88.96L92 90L93.67 91.04L95.33 92.08L97 93.12L98.67 94.17L100.33 95.21L102 96.25L103.67 97.29L105.33 98.33L107 99.38L108.67 100.42L110.33 101.46L112 102.5L113.67 103.54L115.33 104.58L117 105.63L118.67 106.67L120.33 107.71L122 108.75L123.67 109.79L125.33 110.83L127 111.87L128.67 112.92L130.33 113.96L132 115L133.67 116.04L135.33 117.08L137 118.13L138.67 119.17L140.33 120.21L142 121.25L143.67 122.29L145.33 123.33L147 124.37L148.67 125.42L150.33 126.46L152 127.5L153.67 128.54L155.33 129.58L157 130.63L158.67 131.67L160.33 132.71L162 133.75L163.67 134.79L165.33 135.83L167 136.88L168.67 137.92L170.33 138.96L172 140L173.67 141.04L175.33 142.08L177 143.13L178.67 144.17L180.33 145.21L182 146.25L183.67 147.29L185.33 148.33L187 149.38L188.67 150.42L190.33 151.46L192 152.5L193.67 153.54L195.33 154.58L197 155.63L198.67 156.67L200.33 157.71L202 158.75L203.67 159.79L205.33 160.83L207 161.88L208.67 162.92L210.33 163.96L212 165L213.67 166.04L215.33 167.08L217 168.12L218.67 169.17L220.33 170.21L222 171.25L223.67 172.29L225.33 173.33L227 174.38L228.67 175.42L230.33 176.46L232 177.5L233.67 178.54L235.33 179.58L237 180.63L238.67 181.67L240.33 182.71L242 183.75L243.67 184.79L245.33 185.83L247 186.87L248.67 187.92L250.33 188.96L252 190L253.67 191.04L255.33 192.08L257 193.13L258.67 194.17L260.33 195.21L262 196.25L263.67 197.29L265.33 198.33L267 199.38L268.67 200.42L270.33 201.46L272 202.5L273.67 203.54L275.33 204.58L277 205.62L278.67 206.67L280.33 207.71L282 208.75L283.67 209.79L285.33 210.83L287 211.88L288.67 212.92L290.33 213.96L292 215L293.67 216.04L295.33 217.08L297 218.13L298.67 219.17L300.33 220.21L302 221.25L303.67 222.29L305.33 223.33L307 224.38L308.67 225.42L310.33 226.46L312 227.5L313.67 228.54L315.33 229.58L317 230.63L318.67 231.67L320.33 232.71L322 233.75L323.67 234.79L325.33 235.83L327 236.88L328.67 237.92L330.33 238.96L332 240L333.67 241.04L335.33 242.08L337 243.13L338.67 244.17L340.33 245.21L342 246.25L343.67 247.29L345.33 248.33L347 249.38L348.67 250.42L350.33 251.46L352 252.5L353.67 253.54L355.33 254.58L357 255.63L358.67 256.67L360.33 257.71L362 258.75L363.67 259.79L365.33 260.83L367 261.88L368.67 262.92L370.33 263.96L372 265L373.67 266.04L375.33 267.08L377 268.13L378.67 269.17L380.33 270.21L382 271.25L383.67 272.29L385.33 273.33L387 274.38L388.67 275.42L390.33 276.46L392 277.5L393.67 278.54L395.33 279.58L397 280.63L398.67 281.67L400.33 282.71L402 283.75L403.67 284.79L405.33 285.83L407 286.88L408.67 287.92L410.33 288.96L412 290L413.67 291.04L415.33 292.08L417 293.13L418.67 294.17L420.33 295.21L422 296.25L423.67 297.29L425.33 298.33L427 299.38L428.67 300.42L430.33 301.46L432 302.5L433.67 303.54L435.33 304.58L437 305.63L438.67 306.67L440.33 307.71L442 308.75L443.67 309.79L445.33 310.83L447 311.88L448.67 312.92L450.33 313.96L452 315L453.67 316.04L455.33 317.08L457 318.13L458.67 319.17L460.33 320.21L462 321.25L463.67 322.29L465.33 323.33L467 324.38L468.67 325.42L470.33 326.46L472 327.5" fill="none"/><circle class="l2-touch" cx="172" cy="140" r="4.5"/><text class="k-label" x="184" y="130" text-anchor="start">touch at a = 0</text></g></g><text class="k-tick" x="590" y="72" text-anchor="middle">1 − ε</text><text x="664" y="72" text-anchor="middle" class="l2-head">e<tspan class="l2-sub" baseline-shift="super">−ε</tspan></text><text class="k-tick" x="520" y="72" text-anchor="middle">ε</text><g data-motion-item="" data-step="3" aria-label="at epsilon 0.05: 1 minus epsilon is 0.9500, e to the minus epsilon is 0.9512"><g class="k-a-in" style="--d:2.4;--len:0.6"><g ><line class="l2-gapline" x1="182" y1="146.25" x2="182" y2="146.1"/><circle class="l2-dot-ink" cx="182" cy="146.1" r="3.5"/><circle class="l2-plain" cx="182" cy="146.25" r="3.5"/></g><text class="k-num" x="520" y="98" text-anchor="middle">0.05</text><text class="k-num" x="590" y="98" text-anchor="middle">0.9500</text><text class="k-num" x="664" y="98" text-anchor="middle">0.9512</text></g></g>,<g data-motion-item="" data-step="4" aria-label="at epsilon 0.2: 1 minus epsilon is 0.8000, e to the minus epsilon is 0.8187"><g class="k-a-in" style="--d:3.2;--len:0.6"><g ><line class="l2-gapline" x1="212" y1="165" x2="212" y2="162.66"/><circle class="l2-dot-ink" cx="212" cy="162.66" r="3.5"/><circle class="l2-plain" cx="212" cy="165" r="3.5"/></g><text class="k-num" x="520" y="120" text-anchor="middle">0.2</text><text class="k-num" x="590" y="120" text-anchor="middle">0.8000</text><text class="k-num" x="664" y="120" text-anchor="middle">0.8187</text></g></g>,<g data-motion-item="" data-step="5" aria-label="at epsilon 0.5: 1 minus epsilon is 0.5000, e to the minus epsilon is 0.6065"><g class="k-a-in" style="--d:4;--len:0.6"><g ><line class="l2-gapline" x1="272" y1="202.5" x2="272" y2="189.18"/><circle class="l2-dot-ink" cx="272" cy="189.18" r="3.5"/><circle class="l2-plain" cx="272" cy="202.5" r="3.5"/></g><text class="k-num" x="520" y="142" text-anchor="middle">0.5</text><text class="k-num" x="590" y="142" text-anchor="middle">0.5000</text><text class="k-num" x="664" y="142" text-anchor="middle">0.6065</text></g></g><line class="k-curve k-legend-line" x1="520" y1="200" x2="544" y2="200"/><text x="552" y="205" text-anchor="start" class="l2-legend">the curve e<tspan class="l2-sub" baseline-shift="super">−a</tspan></text><line class="k-curve-soft k-legend-line" x1="520" y1="222" x2="544" y2="222"/><text class="k-label" x="552" y="227" text-anchor="start">the line 1 − a</text><rect class="l2-gap" x="524" y="236" width="16" height="14"/><text class="k-label" x="552" y="248" text-anchor="start">the gap between them</text><text class="k-note" x="596" y="300" text-anchor="middle">the line is the tangent at 0;</text><text class="k-note" x="596" y="322" text-anchor="middle">the curve stays above it</text></svg></div>
+</div>
+</body>
+</html>

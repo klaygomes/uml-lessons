@@ -1,0 +1,32 @@
+{
+  "pac": {
+    "title": "The PAC promise as a picture",
+    "caption": "Each bar counts training sequences by the true risk of the hypothesis the learner returns. The sample complexity is how many examples make the shaded tail at most δ, for every distribution. Schematic: the shapes are illustrative, not data.",
+    "animated": false,
+    "phone": true
+  },
+  "joint": {
+    "title": "The noisy mail room as a joint distribution",
+    "caption": "Every message arrives equally often, 1/16 each: that is the marginal. Each bar is split by how labellers label it: that is the conditional, η for junk.",
+    "animated": false,
+    "phone": true
+  },
+  "bayes": {
+    "title": "What the Bayes optimal predictor gets wrong",
+    "caption": "The Bayes optimal predictor picks the larger share of every bar, so it is wrong only on the hatched smaller share: 0.125 in total. The best one-feature hypothesis says keep to the newsletters and pays 0.7 there instead of 0.3.",
+    "animated": false,
+    "phone": true
+  },
+  "ladder": {
+    "title": "Three numbers on one true-risk axis",
+    "caption": "No hypothesis goes below the Bayes risk. The class cannot go below its best member, 0.175. The agnostic promise allows the learner ε = 0.05 above that, up to 0.225.",
+    "animated": false,
+    "phone": true
+  },
+  "losses": {
+    "title": "A loss function and two of its instances",
+    "caption": "A loss function prices one hypothesis on one example. For a label 1, the square loss and the 0-1 loss give the same cost when the answer is 0 or 1; they part ways only for answers in between.",
+    "animated": false,
+    "phone": true
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "framework": {
+    "title": "Who knows what",
+    "caption": "The dashed box is hidden from the learner: how often each message arrives, and its correct label. Examples are drawn and labelled from it into S, the only thing the learner sees. The learner can compute the empirical risk of its hypothesis from S; only someone who knows the world can compute the true risk.",
+    "animated": false,
+    "phone": true
+  },
+  "overfit": {
+    "title": "A perfect memory, a coin on the world",
+    "caption": "Left, the truth: a papaya is tasty exactly inside the inner square, half the area. Right, the memorizer: tasty only at the papayas it tasted, which have no area at all. It gets every tasted papaya right, and is wrong on the whole inner square.",
+    "animated": false,
+    "phone": true
+  },
+  "misleading": {
+    "title": "Misleading training sequences",
+    "caption": "Each oval holds the tuples on which one bad hypothesis makes no mistakes; their union, shaded, is the misleading set M. Our eight examples sit in the oval of h U alone. A tuple outside every oval is safe: no bad hypothesis survives it.",
+    "animated": true,
+    "phone": true
+  },
+  "tangent": {
+    "title": "A line under a curve",
+    "caption": "The line 1 − a is the tangent to e to the minus a at 0, and the curve bends upward away from it, so 1 − ε ≤ e to the minus ε for every ε. The gap is tiny at 0.05 and grows with ε.",
+    "animated": true,
+    "phone": true
+  },
+  "budget": {
+    "title": "The class is paid for by its logarithm",
+    "caption": "At ε = 0.05 and δ = 0.01, the examples the guarantee asks for grow in a straight line with log |ℋ|. One feature and one or two features fit the 300-label budget; conjunctions of literals need 752, and anything goes is far off the chart.",
+    "animated": false,
+    "phone": true
+  }
+}
