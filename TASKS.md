@@ -314,7 +314,7 @@ Folder: `10b-boosting-generalization/`
 - [x] 1 prose and sheet (split from lesson 10 on 2026-11-20; original in `_archive/10-boosting`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Eq 10.5 and VC>=T+1 slips confirmed; best certified risk 0.170 at 39 rounds)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: staircase (animated), tradeoff, haar; 6 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as ef88d13 (2026-11-27). Sheet records the as-built differences. For the page: the seed-7 boosting run behind the table cannot be reproduced (scripts lost), so the lab must compute its own run and the prose table may need regenerating from it; act 1's answer (7) at prose lines 95 and 153, act 2's (about 40) at 219 to 232
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
