@@ -1,0 +1,32 @@
+{
+  "winners-curse": {
+    "title": "The lowest dot is the luckiest",
+    "caption": "One typical week of the 30-row dashboard. Each dot is a row: across, its true risk; up, what the dashboard shows. On the dashed diagonal a row shows exactly its true risk. ERM ships the lowest dot, h₇: shown 0.183, true 0.280. The lowest dots all sit below the line, where rows look better than they are.",
+    "animated": true,
+    "phone": true
+  },
+  "representative": {
+    "title": "Every row inside its band",
+    "caption": "Each row gets a band from its true risk minus 0.1 to plus 0.1. A training sequence is 0.1-representative when every dot lands inside its own band. The typical week of 60 examples fails on one row, h₁₈; a week of 200 examples passes.",
+    "animated": false,
+    "phone": true
+  },
+  "concentration": {
+    "title": "Polynomial against exponential",
+    "caption": "The chance that one row with true risk 0.3 is off by more than 0.1, on a log scale. Chebyshev falls like 1/m and Hoeffding falls exponentially: Hoeffding starts worse and is the lower bound from m = 124 on. Both stay above the exact tail, because they must hold for every distribution with that range.",
+    "animated": false,
+    "phone": true
+  },
+  "union": {
+    "title": "Some row off, at most the sum",
+    "caption": "Each column is one week, each line one row of the dashboard. A week is bad when some row is off, so the bad weeks are the union of the rows’ bad weeks. Added up row by row, the filled cells count every overlap again, which is why the sum can only be larger.",
+    "animated": true,
+    "phone": true
+  },
+  "discretization": {
+    "title": "A real cutoff is a float",
+    "caption": "A threshold hypothesis says −1 below its cutoff θ and +1 above it. Zoom in far enough and θ can only sit on a 64-bit float, so the class has at most 2⁶⁴ members: about 9,610 examples for ε = 0.1 and δ = 0.05, or 13,538 with the cleaner formula.",
+    "animated": false,
+    "phone": true
+  }
+}

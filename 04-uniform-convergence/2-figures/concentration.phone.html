@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polynomial against exponential</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 360px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-concentration-style">.k-fig .l4-sub { font-size: var(--text-fig); } .k-fig .l4-dot { fill: var(--ink); } .k-fig .l4-hide { fill: none; } .k-fig .l4-win { fill: var(--accent); stroke: var(--paper); stroke-width: var(--line-hair); } .k-fig .l4-ring { fill: none; stroke: var(--accent); stroke-width: var(--line-strong); } .k-fig .l4-luck { stroke: var(--accent); stroke-width: var(--line-mark); } .k-fig .l4-best { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l4-sweep { stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l4-tol { fill: var(--paper-2); stroke: var(--rule); stroke-width: var(--line-hair); } .k-fig .l4-true { stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l4-out { fill: var(--accent); stroke: var(--accent-ink); stroke-width: var(--line-hair); } .k-fig .l4-cross { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l4-bad { fill: var(--ink-soft); } .k-fig .l4-union { fill: var(--accent); } .k-fig .l4-span { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l4-zoom { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-strong); }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 4 · uniform convergence</p>
+<h1>Polynomial against exponential</h1>
+<div class="diagram"><svg class="k-fig k-narrow" id="fig-concentration-phone" viewBox="0 0 320 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="concentration-phone-title concentration-phone-desc"><title id="concentration-phone-title">Polynomial against exponential</title><desc id="concentration-phone-desc">On a log scale from 1 down to one in ten million, the chance that a row with true risk 0.3 is off by more than 0.1 after m examples, for m from 20 to 500: the exact binomial tail, Chebyshev’s bound 0.21 over 0.01 m, and Hoeffding’s bound 2 e to the minus 0.02 m; Hoeffding is above Chebyshev until m = 123 and below it from m = 124 on; at m = 500 the three are 0.042, 0.000091 and 0.00000093.</desc><defs><marker id="concentration-phone-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="concentration-phone-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="concentration-phone-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="concentration-phone-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="320" height="560"/><g ><line class="k-axis" x1="52" y1="304" x2="304" y2="304"/><text class="k-tick" x="44" y="48" text-anchor="end">1</text><text class="k-tick" x="44" y="85.14" text-anchor="end">0.1</text><text class="k-tick" x="44" y="122.29" text-anchor="end">1e-02</text><text class="k-tick" x="44" y="159.43" text-anchor="end">1e-03</text><text class="k-tick" x="44" y="196.57" text-anchor="end">1e-04</text><text class="k-tick" x="44" y="233.71" text-anchor="end">1e-05</text><text class="k-tick" x="44" y="270.86" text-anchor="end">1e-06</text><text class="k-tick" x="44" y="308" text-anchor="end">1e-07</text><text class="k-tick" x="73" y="322" text-anchor="middle">60</text><text class="k-tick" x="106.6" y="322" text-anchor="middle">124</text><text class="k-tick" x="146.5" y="322" text-anchor="middle">200</text><text class="k-tick" x="199" y="322" text-anchor="middle">300</text><text class="k-tick" x="251.5" y="322" text-anchor="middle">400</text><text class="k-tick" x="304" y="322" text-anchor="middle">500</text><text class="k-tick" x="304" y="340" text-anchor="end">examples m</text><text class="k-tick" x="52" y="34" text-anchor="start">chance off by more than 0.1</text></g><line class="k-guide" x1="106.6" y1="80.64" x2="106.6" y2="304"/><path class="k-curve" d="M52.00 68.39L57.25 73.45L62.50 78.39L67.75 83.21L73.00 87.92L78.25 92.54L83.50 97.09L88.75 101.58L94.00 106.02L99.25 110.42L104.50 114.77L109.75 119.09L115.00 123.38L120.25 127.64L125.50 131.88L130.75 136.09L136.00 140.28L141.25 144.45L146.50 148.60L151.75 152.73L157.00 156.85L162.25 160.95L167.50 165.04L172.75 169.12L178.00 173.18L183.25 177.23L188.50 181.27L193.75 185.29L199.00 189.31L204.25 193.32L209.50 197.32L214.75 201.31L220.00 205.29L225.25 209.26L230.50 213.22L235.75 217.18L241.00 221.12L246.25 225.07L251.50 229.00L256.75 232.93L262.00 236.85L267.25 240.76L272.50 244.67L277.75 248.57L283.00 252.47L288.25 256.36L293.50 260.25L298.75 264.13L304.00 268.00" fill="none"/><path class="k-curve-soft" d="M52.53 44L53.57 45.46L54.62 46.81L55.67 48.05L56.72 49.2L57.76 50.27L58.81 51.28L59.86 52.23L60.91 53.12L61.96 53.97L63 54.78L64.05 55.54L65.1 56.28L66.15 56.98L67.19 57.65L68.24 58.29L69.29 58.91L70.34 59.51L71.39 60.09L72.43 60.64L73.48 61.18L74.53 61.7L75.58 62.2L76.62 62.69L77.67 63.17L78.72 63.63L79.77 64.07L80.82 64.51L81.86 64.93L82.91 65.35L83.96 65.75L85.01 66.14L86.06 66.53L87.1 66.9L88.15 67.27L89.2 67.63L90.25 67.98L91.29 68.32L92.34 68.66L93.39 68.99L94.44 69.31L95.49 69.62L96.53 69.93L97.58 70.24L98.63 70.54L99.68 70.83L100.72 71.12L101.77 71.4L102.82 71.68L103.87 71.95L104.92 72.22L105.96 72.49L107.01 72.75L108.06 73L109.11 73.25L110.15 73.5L111.2 73.75L112.25 73.99L113.3 74.22L114.35 74.46L115.39 74.69L116.44 74.92L117.49 75.14L118.54 75.36L119.59 75.58L120.63 75.79L121.68 76.01L122.73 76.22L123.78 76.42L124.82 76.63L125.87 76.83L126.92 77.03L127.97 77.22L129.02 77.42L130.06 77.61L131.11 77.8L132.16 77.99L133.21 78.17L134.25 78.36L135.3 78.54L136.35 78.72L137.4 78.89L138.45 79.07L139.49 79.24L140.54 79.41L141.59 79.58L142.64 79.75L143.68 79.92L144.73 80.08L145.78 80.24L146.83 80.41L147.88 80.57L148.92 80.72L149.97 80.88L151.02 81.04L152.07 81.19L153.12 81.34L154.16 81.49L155.21 81.64L156.26 81.79L157.31 81.94L158.35 82.08L159.4 82.23L160.45 82.37L161.5 82.51L162.55 82.65L163.59 82.79L164.64 82.93L165.69 83.06L166.74 83.2L167.78 83.33L168.83 83.47L169.88 83.6L170.93 83.73L171.98 83.86L173.02 83.99L174.07 84.12L175.12 84.24L176.17 84.37L177.21 84.49L178.26 84.62L179.31 84.74L180.36 84.86L181.41 84.99L182.45 85.11L183.5 85.23L184.55 85.34L185.6 85.46L186.65 85.58L187.69 85.69L188.74 85.81L189.79 85.92L190.84 86.04L191.88 86.15L192.93 86.26L193.98 86.37L195.03 86.48L196.08 86.59L197.12 86.7L198.17 86.81L199.22 86.92L200.27 87.03L201.31 87.13L202.36 87.24L203.41 87.34L204.46 87.45L205.51 87.55L206.55 87.65L207.6 87.75L208.65 87.86L209.7 87.96L210.74 88.06L211.79 88.16L212.84 88.26L213.89 88.35L214.94 88.45L215.98 88.55L217.03 88.64L218.08 88.74L219.13 88.84L220.18 88.93L221.22 89.03L222.27 89.12L223.32 89.21L224.37 89.31L225.41 89.4L226.46 89.49L227.51 89.58L228.56 89.67L229.61 89.76L230.65 89.85L231.7 89.94L232.75 90.03L233.8 90.12L234.84 90.2L235.89 90.29L236.94 90.38L237.99 90.46L239.04 90.55L240.08 90.64L241.13 90.72L242.18 90.8L243.23 90.89L244.27 90.97L245.32 91.06L246.37 91.14L247.42 91.22L248.47 91.3L249.51 91.38L250.56 91.46L251.61 91.55L252.66 91.63L253.71 91.71L254.75 91.78L255.8 91.86L256.85 91.94L257.9 92.02L258.94 92.1L259.99 92.18L261.04 92.25L262.09 92.33L263.14 92.41L264.18 92.48L265.23 92.56L266.28 92.63L267.33 92.71L268.37 92.78L269.42 92.86L270.47 92.93L271.52 93.01L272.57 93.08L273.61 93.15L274.66 93.22L275.71 93.3L276.76 93.37L277.8 93.44L278.85 93.51L279.9 93.58L280.95 93.65L282 93.72L283.04 93.79L284.09 93.86L285.14 93.93L286.19 94L287.24 94.07L288.28 94.14L289.33 94.21L290.38 94.28L291.43 94.34L292.47 94.41L293.52 94.48L294.57 94.55L295.62 94.61L296.67 94.68L297.71 94.75L298.76 94.81L299.81 94.88L300.86 94.94L301.9 95.01L302.95 95.07L304 95.14" fill="none"/><path class="k-curve-accent" d="M59.88 44.11L60.89 44.74L61.91 45.36L62.93 45.99L63.94 46.61L64.96 47.24L65.98 47.86L67 48.49L68.01 49.11L69.03 49.74L70.05 50.36L71.06 50.99L72.08 51.61L73.1 52.24L74.12 52.86L75.13 53.49L76.15 54.11L77.17 54.74L78.18 55.36L79.2 55.99L80.22 56.61L81.24 57.24L82.25 57.86L83.27 58.49L84.29 59.11L85.3 59.74L86.32 60.36L87.34 60.99L88.36 61.61L89.37 62.24L90.39 62.86L91.41 63.49L92.43 64.11L93.44 64.74L94.46 65.36L95.48 65.99L96.49 66.61L97.51 67.24L98.53 67.86L99.55 68.49L100.56 69.11L101.58 69.74L102.6 70.36L103.61 70.99L104.63 71.61L105.65 72.24L106.67 72.86L107.68 73.49L108.7 74.11L109.72 74.74L110.73 75.36L111.75 75.99L112.77 76.61L113.79 77.24L114.8 77.86L115.82 78.49L116.84 79.11L117.85 79.74L118.87 80.36L119.89 80.99L120.91 81.61L121.92 82.24L122.94 82.87L123.96 83.49L124.98 84.12L125.99 84.74L127.01 85.37L128.03 85.99L129.04 86.62L130.06 87.24L131.08 87.87L132.1 88.49L133.11 89.12L134.13 89.74L135.15 90.37L136.16 90.99L137.18 91.62L138.2 92.24L139.22 92.87L140.23 93.49L141.25 94.12L142.27 94.74L143.28 95.37L144.3 95.99L145.32 96.62L146.34 97.24L147.35 97.87L148.37 98.49L149.39 99.12L150.4 99.74L151.42 100.37L152.44 100.99L153.46 101.62L154.47 102.24L155.49 102.87L156.51 103.49L157.53 104.12L158.54 104.74L159.56 105.37L160.58 105.99L161.59 106.62L162.61 107.24L163.63 107.87L164.65 108.49L165.66 109.12L166.68 109.74L167.7 110.37L168.71 110.99L169.73 111.62L170.75 112.24L171.77 112.87L172.78 113.49L173.8 114.12L174.82 114.74L175.83 115.37L176.85 115.99L177.87 116.62L178.89 117.24L179.9 117.87L180.92 118.49L181.94 119.12L182.95 119.74L183.97 120.37L184.99 120.99L186.01 121.62L187.02 122.24L188.04 122.87L189.06 123.49L190.08 124.12L191.09 124.75L192.11 125.37L193.13 126L194.14 126.62L195.16 127.25L196.18 127.87L197.2 128.5L198.21 129.12L199.23 129.75L200.25 130.37L201.26 131L202.28 131.62L203.3 132.25L204.32 132.87L205.33 133.5L206.35 134.12L207.37 134.75L208.38 135.37L209.4 136L210.42 136.62L211.44 137.25L212.45 137.87L213.47 138.5L214.49 139.12L215.5 139.75L216.52 140.37L217.54 141L218.56 141.62L219.57 142.25L220.59 142.87L221.61 143.5L222.63 144.12L223.64 144.75L224.66 145.37L225.68 146L226.69 146.62L227.71 147.25L228.73 147.87L229.75 148.5L230.76 149.12L231.78 149.75L232.8 150.37L233.81 151L234.83 151.62L235.85 152.25L236.87 152.87L237.88 153.5L238.9 154.12L239.92 154.75L240.93 155.37L241.95 156L242.97 156.62L243.99 157.25L245 157.87L246.02 158.5L247.04 159.12L248.05 159.75L249.07 160.37L250.09 161L251.11 161.62L252.12 162.25L253.14 162.87L254.16 163.5L255.18 164.12L256.19 164.75L257.21 165.37L258.23 166L259.24 166.63L260.26 167.25L261.28 167.88L262.3 168.5L263.31 169.13L264.33 169.75L265.35 170.38L266.36 171L267.38 171.63L268.4 172.25L269.42 172.88L270.43 173.5L271.45 174.13L272.47 174.75L273.48 175.38L274.5 176L275.52 176.63L276.54 177.25L277.55 177.88L278.57 178.5L279.59 179.13L280.6 179.75L281.62 180.38L282.64 181L283.66 181.63L284.67 182.25L285.69 182.88L286.71 183.5L287.73 184.13L288.74 184.75L289.76 185.38L290.78 186L291.79 186.63L292.81 187.25L293.83 187.88L294.85 188.5L295.86 189.13L296.88 189.75L297.9 190.38L298.91 191L299.93 191.63L300.95 192.25L301.97 192.88L302.98 193.5L304 194.13" fill="none"/><circle class="l4-cross" cx="106.6" cy="72.64" r="4.5"/><g ><circle class="l4-cross" cx="28" cy="438" r="4.5"/><text class="k-label" x="48" y="446" text-anchor="start">from m = 124 on, Hoeffding</text><text class="k-label" x="48" y="463" text-anchor="start">is the lower bound</text></g><g ><line class="k-curve-soft k-legend-line" x1="16" y1="376" x2="40" y2="376"/><text class="k-label" x="48" y="380" text-anchor="start">Chebyshev: 4.2e-02 at m = 500</text></g>,<g ><line class="k-curve-accent k-legend-line" x1="16" y1="398" x2="40" y2="398"/><text class="k-label" x="48" y="402" text-anchor="start">Hoeffding: 9.1e-05 at m = 500</text></g>,<g ><line class="k-curve k-legend-line" x1="16" y1="420" x2="40" y2="420"/><text class="k-label" x="48" y="424" text-anchor="start">exact: 9.3e-07 at m = 500</text></g><text class="k-label" x="16" y="494" text-anchor="start">p = 0.3, ε = 0.1</text><text class="k-note" x="16" y="524" text-anchor="start">polynomial against exponential</text></svg></div>
+</div>
+</body>
+</html>

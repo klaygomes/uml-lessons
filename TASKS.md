@@ -164,7 +164,7 @@ Folder: `04-uniform-convergence/`
 - [x] 1 prose and sheet (7,479 words, 9 snippets run by the lead, the 9th is the build-it stub, no book references, 2026-11-20)
 - [x] 2 gates: clean-context review; book check against the PDF (no book errors; five writer choices confirmed valid; one arithmetic fix 0.513; a slot sharing a line with text fixed by the lead) and sheet resync incl. LaTeX fixes, 2026-11-20. Read-aloud and fresh reader not run (optional, CPU)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: winners-curse (animated), representative, concentration, union (animated), discretization; 10 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet notes record the as-built differences; the page builder locks the m_uc table that answers act 2
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
