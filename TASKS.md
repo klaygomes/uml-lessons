@@ -254,7 +254,7 @@ Folder: `08-runtime-of-learning/`
 - [x] 1 prose and sheet (10,310 words, 12 snippets plus 4 build-it stubs run by the lead, no book references; opening aligned with lesson 7's cliffhanger (1.55e28 lists at size 22), rechecked by the lead, 2026-11-20)
 - [x] 2 gates: clean-context review; book check (two book slips confirmed: conjunction bound fails at small n, 3-CNF bound wrong as a bound; two prose fixes) and sheet resync, 2026-11-20
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: lazy, two-clocks, tight-box (animated), subset-box (animated), elimination (animated), nested, trapdoor; 14 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences. For the page: act 1's answer (4.9 years) is in lines 196 to 209, 514, 608; act 2's (3-term DNF fewest labels) in lines 664, 761, 774, 800, 842 to 864
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification

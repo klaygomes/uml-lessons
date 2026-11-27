@@ -1,0 +1,44 @@
+{
+  "lazy": {
+    "title": "The lazy learner moves its work",
+    "caption": "The lazy learner trains in no time and pays at every prediction. The rule measures each prediction against the learner's own training time, so its work cannot hide in its output.",
+    "animated": false,
+    "phone": true
+  },
+  "two-clocks": {
+    "title": "Same class, two prices",
+    "caption": "Same class, two prices. The examples the guarantee needs grow with n, about five times from n = 10 to 80; the evaluations of exhaustive search grow with 2ⁿ and pass a week of computing at n = 40.",
+    "animated": false,
+    "phone": true
+  },
+  "tight-box": {
+    "title": "The tightest box",
+    "caption": "Each side of the tightest box comes from one junk message: the smallest and largest capitals, the smallest and largest links. Any rectangle with 0 mistakes holds every junk message, so it holds the box too.",
+    "animated": true,
+    "phone": true
+  },
+  "subset-box": {
+    "title": "A box pinned by four messages",
+    "caption": "B labels every training message as h does, and is pinned by at most 2n of them, here 4.",
+    "animated": true,
+    "phone": true
+  },
+  "elimination": {
+    "title": "Crossing out literals",
+    "caption": "Each junk message crosses out the literals it falsifies; keep messages change nothing. After 1100, 1110 and 1010 only F and ¬N are left, and the true risk falls from 0.25 to 0.",
+    "animated": true,
+    "phone": true
+  },
+  "nested": {
+    "title": "New features for old",
+    "caption": "ψ rewrites a message as one bit per clause. Every 3-term DNF becomes a conjunction over those bits, so crossing out literals can learn it there.",
+    "animated": false,
+    "phone": true
+  },
+  "trapdoor": {
+    "title": "A door with a key",
+    "caption": "A trapdoor function is easy forward, and backward only with the key. Without it the toy function needs a search of 2,025 steps; a real key has thousands of bits.",
+    "animated": false,
+    "phone": true
+  }
+}
