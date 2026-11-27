@@ -375,9 +375,9 @@ if __name__ == "__main__":
 
 ## Fix the bug
 
-Back to the help desk. The reviewer offers the same deal as for the main inbox, with the help desk’s budget: the shipped list needs a certificate of at most 0.20 at \(\delta = 0.05\), the weights or the description language are written into the change before any labels are drawn, and the help desk can label 1,500 messages.
+Back to the help desk. The reviewer offers the same deal as for the main inbox, with the help desk’s budget: the shipped list needs a certificate of at most 0.20 at \(\delta = 0.05\), the weights or the description language are written into the change before any labels are drawn, and the help desk can label 1,500 messages. Labels cost money, so the help desk wants the cheapest plan that clears the bar on at least 9 batches of labels in 10, and every draw in the lab is a fresh batch.
 
-In the lab below you choose how to share out the confidence budget. By size, with a weight function: the signed one, \(2^{-n}\), everything on size 20, or an even 1/20 for each of sizes 1 to 20. Or by bits, with MDL and the list code. Then you choose how many labels to buy, your choice locks, the labels are drawn, and the lab shows the candidates’ fit, gap and bound, and which list ships. After it ships, you get to see next week’s help desk inbox: the list’s true risk.
+In the lab below you choose how to share out the confidence budget. By size, with a weight function: the signed one, \(2^{-n}\), everything on size 20, or an even 1/20 for each of sizes 1 to 20. Or by bits, with MDL and the list code. Then you choose how many labels to buy, your plan locks, the labels are drawn, and the lab shows the candidates’ fit, gap and bound, and which list ships. After it ships, you get to see next week’s help desk inbox: the list’s true risk.
 
 Before your first try, a prediction. You switch to MDL but buy only 300 labels. What ships, and does the reviewer sign?
 

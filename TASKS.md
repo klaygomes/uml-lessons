@@ -240,7 +240,7 @@ Folder: `07b-description-length/`
 - [x] 2 gates: book check (book-checked 2026-11-21; m^NUL vs m^CON slip in sheet; ch.7 exercises 1-2 set in neither half)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: kraft-tree (animated), two-prices, commit-order (animated), quantifiers (animated); 8 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences; the page builder makes act 2 earned beyond what lines 252 and 256 already show
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Nested Span (each bit halves a stretch) for both acts; act 2 needs the cheapest MDL plan that clears 0.20 on 9 batches in 10 (exact binomial m*: 1,360 for 18 bits, 1,250 for 16), so the prose's MDL at 1,500 is not the answer; build.py exits 0 (320 formulas, 6 slots), fit.mjs exits 0, impeccable layout clean, type 10 KaTeX findings; check_prose fails only fence 15, the build-it stub; rerun by the lead (2026-11-27). Lead: prose states the cheapest-plan deal, sheet records the as-built lab. Open: act 1 at 300 labels shows act 2's 0.2701
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
