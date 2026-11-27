@@ -299,7 +299,7 @@ Folder: `10a-adaboost/`
 - [x] 1 prose and sheet (split from lesson 10 on 2026-11-20; original in `_archive/10-boosting`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Example 10.1 any-pair step slip confirmed; Act 1 bound 0.62)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: stump, weak, three-piece, sweep (animated), reweight (animated), telescope; 12 files pass self_check and verify-geometry, numbers checked by the lead; committed by the builder as b9ba32f (2026-11-27). Sheet records the as-built differences. For the page: act 1's answer (0.2 after round 2) at prose lines 417, 441, 445; act 2's is only set up above the lab (lines 662 to 686)
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
