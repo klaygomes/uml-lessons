@@ -19,6 +19,8 @@ The lab must be earned:
 - The fix is never reachable by luck or by trying every option. Decide success from exact values where possible, and require the fewest resources (labels, rounds) within a small margin when a budget alone would pass everything.
 - Early hints name the learner's own number, never the answer. Success also works under reduced motion.
 
+Every claim about the book that the prose does not already state (in lab text, hints, feedback or success panels) is checked in the book PDF first: `pdftotext -f FIRST -l LAST "$HOME/Library/Mobile Documents/3L68KQB4HG~com~readdle~CommonDocuments/Documents/understanding-machine-learning-theory-algorithms.pdf" -`, with page ranges from `book/map.md`. List each such claim in your report with its page. The page itself never cites the book.
+
 Rules: every number computed and matching the sheet and prose; tokens only (no raw px or hex outside `tokens.css`, except the 520px breakpoint); canvas text at least 12px; no book references, no em dashes, curly quotes, no code comments except the MIT notice; KaTeX as in earlier lessons.
 
 Checks (report the actual output):

@@ -21,6 +21,7 @@ Rules:
 - Readable in grayscale: series differ by line style or marker shape too.
 - At most seven primary elements, one reading direction. Text never below 12px. Real subscripts or words, never "h U".
 - Animate processes; the finished frame shows under reduced motion; run `verify-motion.py` on animated files.
+- Every claim about the book that the prose does not already state (a definition, a theorem's statement, an example, a name, a constant) is checked in the book PDF before it goes into a figure: `pdftotext -f FIRST -l LAST "$HOME/Library/Mobile Documents/3L68KQB4HG~com~readdle~CommonDocuments/Documents/understanding-machine-learning-theory-algorithms.pdf" -`, with page ranges from `book/map.md`. List each such claim in your report with its page. The figure itself never cites the book.
 - Every number comes from the sheet or prose, or from a script you run with `python3 -I` in your own folder under `/private/tmp/claude-502/-Users-cleiton-loiola/6e75637c-1553-4aef-a231-46f1845e9e46/scratchpad/`.
 - No book references, no em dashes, no code comments.
 

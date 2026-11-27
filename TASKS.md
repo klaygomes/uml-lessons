@@ -806,6 +806,9 @@ Skipped on purpose to keep writing and save CPU (user, 2026-11-20: "keep writing
 
 - Paused 2026-11-20 by the usage limit, resumed after reset in waves (load rule). Stopped mid-task and resumable by message: walkthrough passes 10 and 11; writers 20 to 27 (20, 22, 24 had partial prose on disk). Resumed first: reviews 2 and 4, walkthroughs 5 to 9. If a later session finds these unfinished, restart each from its brief (scratchpad briefs may be gone: rebuild from docs/writer-brief.md, docs/reviewer-brief.md and the walkthrough rule in the learner's rules).
 
+- Book-claim rule (user, 2026-11-27): any claim about the book in a figure or lab that the prose does not already state is checked in the PDF first, with its page in the builder's report; both builder briefs carry it. Catch-up: figures and labs built before the rule (lessons 2 to 10a) get a PDF audit, findings applied by the lead.
+
+
 - Builders commit and push their own folder when their checks pass (user, 2026-11-27), following `docs/builder-git.md`: own folder only, push as klaygomes through a credential helper, never `gh auth switch` (parallel pushes). The lead still rechecks, applies prose and sheet changes, ticks TASKS.md and commits those.
 
 
