@@ -1,0 +1,20 @@
+{
+  "decision-list": {
+    "title": "A list, its sizes, and five messages",
+    "caption": "A message goes down the list until a test fires: this one has FREE and a link but a known sender, so test 1 passes it on and test 2 says keep. Each size class holds the one before, and there is no last size. The list with tests on features 1 to 5 copies any labelling of the five one-feature messages, all 32 of them.",
+    "animated": true,
+    "phone": true
+  },
+  "budget": {
+    "title": "One budget, six shares",
+    "caption": "The confidence budget of 0.05 split with the weights 6/(π²n²). Each size certifies its lists with only its own share, so its gap at 300 labels is wider than with the whole budget, and the smaller the share, the more it widens.",
+    "animated": true,
+    "phone": true
+  },
+  "srm-curve": {
+    "title": "The bound picks a size",
+    "caption": "At 300 labels, longer lists fit the labels better but pay a wider gap. The bound, the two added, is smallest at size 3, 0.2714, so SRM ships the three-test list even though size 5 fits the labels best.",
+    "animated": true,
+    "phone": true
+  }
+}

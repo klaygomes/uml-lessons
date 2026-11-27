@@ -224,7 +224,7 @@ Folder: `07a-nonuniform-learnability/`
 - [x] 1 prose and sheet (split from lesson 7 on 2026-11-20; original in `_archive/07-nonuniform-learnability`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; SRM proof second-delta slip in sheet)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: decision-list, budget, srm-curve (all animated); 6 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences; the page builder handles prose that answers act 2 (lines 126, 239, 246)
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
