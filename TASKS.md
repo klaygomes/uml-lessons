@@ -269,7 +269,7 @@ Folder: `09a-halfspaces-perceptron/`
 - [x] 1 prose and sheet (split from lesson 9 on 2026-11-20; original in `_archive/09-linear-predictors`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; no book slips, choices recorded)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: counts, halfspace, perceptron (animated), margin (schematic), vc; 10 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as 6ab7169 (2026-11-27). Lead moved the counts slot below its puzzle; sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification

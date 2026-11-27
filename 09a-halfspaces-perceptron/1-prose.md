@@ -36,8 +36,6 @@ Let’s make it concrete with a vocabulary of just two words, so you can draw ev
 | G | free coffee at the meeting; agenda for the meeting; meeting notes | 2 | 3 | keep, \(-1\) |
 | H | see you tomorrow | 0 | 0 | keep, \(-1\) |
 
-[[diagram:counts]]
-
 Before reading on, try to find a single-feature rule that gets all eight right. You may pick either word, any threshold, and either direction (“junk above the threshold” or “junk below it”).
 
 You can’t. The junk message D and the keep message E both contain “free” exactly once, so any rule that looks only at “free” gives them the same label, and one of them is wrong. Likewise the junk message A and the keep message H both contain “meeting” zero times, so no rule on “meeting” alone can tell them apart, whatever its threshold or direction. The best single-feature rule is the one in production, junk when “free” is at least 1, and it gets two of the eight wrong: E and G, the free lunch and the free coffee.
@@ -63,6 +61,8 @@ print(sum(sign(s) != y for s, (_, y) in zip(score, S)))
 ```
 
 It prints `2`, then `[5, 1, 3, 1, -3, -3, -3, -1]`, then `0`. The best single-feature rule makes two mistakes; the weighted score makes none. Notice something else about those scores: every positive one is at least 1, and every negative one is at most \(-1\). Hold on to that; it is about to matter.
+
+[[diagram:counts]]
 
 ## Weighing the evidence
 
