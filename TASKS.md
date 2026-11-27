@@ -239,7 +239,7 @@ Folder: `07b-description-length/`
 - [x] 1 prose and sheet (split from lesson 7 on 2026-11-20; original in `_archive/07-nonuniform-learnability`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; m^NUL vs m^CON slip in sheet; ch.7 exercises 1-2 set in neither half)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: kraft-tree (animated), two-prices, commit-order (animated), quantifiers (animated); 8 files pass self_check and verify-geometry, rerun by the lead (2026-11-27). Sheet records the as-built differences; the page builder makes act 2 earned beyond what lines 252 and 256 already show
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification

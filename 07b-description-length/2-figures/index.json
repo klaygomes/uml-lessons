@@ -1,0 +1,26 @@
+{
+  "kraft-tree": {
+    "title": "Codewords own stretches of the line",
+    "caption": "Each codeword owns the toss sequences that start with it, a stretch of the line from 0 to 1 that halves with every bit. Prefix-free codewords own stretches that never overlap, so their widths add to at most 1. When 0 is a prefix of 01, the stretch of 01 sits inside the stretch of 0 and the sum passes 1.",
+    "animated": true,
+    "phone": true
+  },
+  "two-prices": {
+    "title": "One list, two prices",
+    "caption": "SRM prices the help desk list as one of the 8.4 × 10²⁴ lists of size at most 20; MDL prices it by its own 18 bits. At 1,500 labels that is a gap of 0.1501 against 0.085. The five-test list f is cheaper by size than by bits, so neither price wins everywhere.",
+    "animated": false,
+    "phone": true
+  },
+  "commit-order": {
+    "title": "Fix the language before the labels",
+    "caption": "The guarantee covers any language, as long as it is fixed before the labels are drawn. A language chosen after looking at the labels makes the weights depend on the training sequence, and the union bound no longer covers the events it was budgeted for.",
+    "animated": true,
+    "phone": true
+  },
+  "quantifiers": {
+    "title": "Where the sample size sits",
+    "caption": "Each definition is a string of choices read left to right, and the sample size may depend on everything chosen before it. It moves right from PAC to nonuniform learning to consistency. No-Free-Lunch fixes m before the world; consistency fixes the world before m, so the two never clash.",
+    "animated": true,
+    "phone": true
+  }
+}
