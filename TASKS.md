@@ -6,7 +6,7 @@ To resume: read **Session handoff** near the end first (every skill, tool, refer
 
 ## To do next (in order)
 
-Last updated 2026-11-20. Tick here and in **Status** as each lands; commit and push after every step (user: "commit and push as you go").
+Last updated 2026-11-27. Tick here and in **Status** as each lands; commit and push after every step (user: "commit and push as you go").
 
 - [x] Split lesson 23: done 2026-11-21 (23a, 23b)
 - [x] Split lesson 24 the same way (done 2026-11-21: 24a, 24b)
@@ -18,6 +18,39 @@ Last updated 2026-11-20. Tick here and in **Status** as each lands; commit and p
 - [ ] Figures (diagram-design) and labs (named iwrzwr studies) lesson by lesson from lesson 2: `2-figures/`, `3-page/`, `build.py`, `fit.mjs`, impeccable pass
 - [x] Commit the `klay-learning-ladder` skill changes in ~/dotfiles: done 2026-11-21 as dd6d3e4 (KaTeX `math.mjs`, `shot.mjs`, `prose.py` fixes, phases and rules in SKILL.md, series template synced with the kit)
 - [ ] Waiting on the user: review of the prose (live index), lesson 1 concept-check answers
+
+### What is missing (2026-11-27, after the user stopped the builders)
+
+Done through the page (steps 1, 2, 4, 5): lessons 1 to 9b. Lessons 10a and 10b have figures. Lesson 1 also has steps 6 to 8.
+
+Unfinished work committed as work in progress (`dc2f7af`), resume first:
+- [ ] Lesson 10a page: resume from `docs/page-brief.md`; the builder had written `shell.html`, `lab-act2.html` and `build.py` and was writing `lab.html`. Giveaways to handle: act 1's 0.2 at prose lines 417, 441, 445
+- [ ] Lesson 10b page: resume from `docs/page-brief.md`; `3-page/run.py` holds the new seeded boosting run. Then report its full replacement table and lowest-certified T and window, and the lead updates the prose table (lines ~219 to 232), the sheet and the `tradeoff` figure to that one run, since the original seed-7 scripts are gone
+- [ ] Lesson 11 figures: all nine built (`winner`, `srm`, `holdout`, `union`, `selection-curve`, `kfold`, `split`, `decomposition`, `learning-curves`) but not rendered or checked: run `self_check.py`, `verify-geometry.py`, `verify-motion.py`, light and dark renders, the PDF rule, then the lead's recheck and sheet notes
+
+Not started:
+- [ ] PDF audit of figures and labs for lessons 2 to 10a (`docs/figure-lab-bookcheck-brief.md`, a few lessons per agent, load permitting); the lead applies the wrong-marked fixes
+- [ ] Figures and pages for lessons 11 (page), 12a to 31: `docs/figures-brief.md` then `docs/page-brief.md` per lesson
+- [ ] Step 3, the user's prose review, for lessons 3 to 31 (lesson 2 approved 2026-11-27; the user said "just keep working", so figures and pages went ahead)
+- [ ] Step 6, learner judge, for lessons 2 onward: CPU heavy, ask the user first
+- [ ] Step 7, verification (prose, figures and page tell one mental model), for lessons 2 onward
+- [ ] Step 8, delivery, for lessons 2 onward: `series.md` lesson rows, glossary terms, next bug (only lesson 1 has a row)
+- [ ] Steps 9 and 10 for every lesson: the learner answers the concept check in chat, then the end-of-chapter problems; lesson 1 first
+
+Series decisions waiting on the user:
+- [ ] Figure sizing (600 wide and 320 phone in lessons 3 onward, 720 and 360 in lessons 1 and 2) and lesson 1's inline `font-size` px
+- [ ] A stroke-width token such as `--line-chart` for the raw stroke widths in `fig.css` and figures
+- [ ] What hatching means: the kit README says "made by the system", lessons 3, 6b, 10a use it for error or disagreement, 10b uses its own lined pattern
+- [ ] Move the tokenised `.katex` line-height override from each lesson's shell into `_kit/page.css`
+- [ ] Builder git permissions: the permission system denied the lesson 8 builder's commit; allow `git commit` and `git push` for builders, or keep the lead committing
+
+Open lab questions for a learner judge:
+- [ ] Lesson 2 act 2: the class can be found by trying all four at 300 labels
+- [ ] Lesson 6a act 2: the certificate panel shows 148, so only the class choice is earned
+- [ ] Lesson 7a act 2: on week 1 the π preset at 1,000 labels passes
+- [ ] Lesson 7b: act 1 at 300 labels shows 0.2701, act 2's answer
+- [ ] Lesson 9a act 2: the live margin readout allows hill climbing
+- [ ] Lesson 9b: act 2 practises the same expansion as concept check 1
 
 ## Source rule
 
