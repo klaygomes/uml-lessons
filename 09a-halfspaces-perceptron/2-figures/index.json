@@ -1,0 +1,32 @@
+{
+  "counts": {
+    "title": "One word is not enough",
+    "caption": "The best single-feature rule still gets E and G wrong. The weighted rule 2 free − 2 meeting − 1 > 0 puts every junk message on one side of a slanted line and every keep message on the other.",
+    "animated": false,
+    "phone": true
+  },
+  "halfspace": {
+    "title": "A line through the origin, then shifted",
+    "caption": "The boundary is perpendicular to w, and the sign of the score says which side a message is on: an acute angle with w gives +1, an obtuse one −1. A bias term moves the same line off the origin without turning it.",
+    "animated": false,
+    "phone": true
+  },
+  "perceptron": {
+    "title": "Three updates",
+    "caption": "Each update adds a junk message to w or subtracts a keep message, and the line turns and shifts. After A, E and H, nothing is wrong: the weights are the hand-made rule 2 free − 2 meeting − 1.",
+    "animated": true,
+    "phone": true
+  },
+  "margin": {
+    "title": "Radius and margin",
+    "caption": "Updates ≤ (R / γ)²: the radius is fixed by the data, so a wider band certifies fewer updates. The widest band gives the theorem’s (RB)².",
+    "animated": false,
+    "phone": true
+  },
+  "vc": {
+    "title": "Two points shattered, three not",
+    "caption": "w = (y₁, y₂) realizes every labeling of e₁ and e₂. Three vectors in the plane are always dependent: here x₁ + x₂ = x₃, so two positive scores force a positive third, and (+1, +1, −1) never happens.",
+    "animated": false,
+    "phone": true
+  }
+}
