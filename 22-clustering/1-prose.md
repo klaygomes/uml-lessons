@@ -769,7 +769,7 @@ So you go back to the manager, and instead of three plots you bring a question: 
 2. The grouping must not depend on units: the scores are about to be re-scaled from tenths to hundredths, and nobody wants the desks reshuffled by a change of units.
 3. Each group should be as tight as possible around its centre, and you must hand in an audit log showing that your method never made the grouping worse on that measure, and stopped only where no single step could improve it.
 
-Each line is now a property you can prove, not a picture you hope looks right. In the lab you choose a method and its settings, and it runs on five fresh batches of mail in a row. For each batch, the lab checks every line: it counts the groups, it reruns your method on the same messages with every score multiplied by 10 and compares, and it checks your log step by step. A method passes only if it meets all three lines on all five batches. Average linkage often draws four groups that look exactly like the four kinds. Does it meet line 3?
+Each line is now a property you can prove, not a picture you hope looks right. In the lab you choose a method and its settings, and it runs on five fresh batches of mail in a row. For each batch, the lab checks every line: it counts the groups, it reruns your method on the same messages with every score multiplied by 10 and compares, and it checks your log step by step. A method passes only if it meets all three lines on all five batches. Average linkage often draws four groups that look exactly like the four kinds. Does it meet every line of the spec?
 
 [[lab-act2]]
 
