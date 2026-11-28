@@ -618,7 +618,7 @@ Folder: `21b-online-regret/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Expert/SOA tie-break and pp.296-297 range slips confirmed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: cover, weights (animated), ogd, surrogate; 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), the 96.0 bound checked; committed by the builder as 83d721d, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Routed Emphasis (the adversary charging a set of experts) for both acts; act 1 prediction kept with its later passage locked; act 2 four weeks, certificate on submit, three tries a week; act 2 prediction reworded (week 3's certificate is √15 times week 1's, checked by the lead); lab_data.py --check matches (rerun by the lead); build.py exits 0 (572 formulas, 6 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 23, the build-it stub; committed by the builder as e8f015a, pushed by the lead after the builder's push was denied (2026-11-28). Lead: prose line 762 asks the new question; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

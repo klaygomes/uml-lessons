@@ -759,7 +759,7 @@ Back to the newsletter week. You now have learners whose promises survive mail t
 
 Each week has a rule and a budget. In the first three weeks no hypothesis is perfect, and your regret against the best expert over the week must stay under a budget; the weeks grow from ten experts over 2,000 rounds to a thousand experts over 10,000. In the last, the filter is a halfspace over word counts, the spammers can only promise a margin, and you must certify the number of mistakes. For each week you choose the learner and its parameters, and the lab first checks that the bound you just proved, with your parameters, is within the budget. Only then does it run the week. A filter that happens to do well against a lazy adversary earns nothing; the adversary here is not lazy, and the certificate is what ships.
 
-Before you start, work out what each budget allows. If the adversary sees your prediction before choosing the label, what is the least regret it can force on any deterministic learner over 2,000 rounds? Which \(\eta\) makes \(\log(d)/\eta + \eta T/2\) smallest, and what is the smallest value? For the halfspace week, which of the three terms of the Perceptron’s bound grows when you pick a comparison vector with a bigger norm, and which when you pick one with a bigger shortfall?
+Before you start, work out what each budget allows. How many times larger is the best certificate with 1,000 experts over 10,000 rounds than with ten experts over 2,000? Which \(\eta\) makes \(\log(d)/\eta + \eta T/2\) smallest, and what is the smallest value? For the halfspace week, which of the three terms of the Perceptron’s bound grows when you pick a comparison vector with a bigger norm, and which when you pick one with a bigger shortfall?
 
 [[lab-act2]]
 
