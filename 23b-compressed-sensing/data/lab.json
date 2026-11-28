@@ -1,0 +1,215 @@
+{
+ "act1": {
+  "y": [
+   -1.314,
+   2.127,
+   0.0
+  ],
+  "back": [
+   0.559,
+   -0.559,
+   0.559,
+   1.25,
+   -0.559,
+   -0.559
+  ],
+  "smear_l1": 4.0451,
+  "smear_len": 1.7678,
+  "true_l1": 2.5,
+  "true_len": 2.5,
+  "uw_diag": 0.5,
+  "uw_off": [
+   0.224
+  ],
+  "twin_y": [
+   0.8507,
+   0.5257,
+   1.3764
+  ],
+  "twin_same": true,
+  "twin_l1": [
+   2,
+   3.2361
+  ],
+  "twin_l1_decodes": [
+   1.0,
+   -0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "twin_sparsest_decodes": [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "mercedes_y": [
+   0.0,
+   2.0
+  ],
+  "mercedes_rows": [
+   [
+    0,
+    2.0,
+    2
+   ],
+   [
+    -0.3333,
+    1.732,
+    2.333
+   ],
+   [
+    -0.6667,
+    1.633,
+    2.667
+   ],
+   [
+    -1,
+    1.732,
+    3
+   ],
+   [
+    -2,
+    2.828,
+    4
+   ]
+  ],
+  "mercedes_touch": {
+   "t": -0.666667,
+   "x": [
+    1.333,
+    -0.667,
+    -0.667
+   ],
+   "len": 1.633,
+   "l1": 2.6667
+  }
+ },
+ "act2": {
+  "limit": 0.41421,
+  "three": {
+   "rows": 3,
+   "constant": 0.44721,
+   "certified_l1": false,
+   "pairs": {
+    "0.44721": 15
+   },
+   "tests": {
+    "shortest": 0,
+    "sparsest": 30,
+    "l1": 30,
+    "l1_ties": 0
+   },
+   "two_word": {
+    "exact": 9,
+    "of": 15,
+    "ties": 0,
+    "failed": [
+     [
+      "free",
+      "wire"
+     ],
+     [
+      "prize",
+      "winner"
+     ],
+     [
+      "prize",
+      "urgent"
+     ],
+     [
+      "prize",
+      "wire"
+     ],
+     [
+      "urgent",
+      "claim"
+     ],
+     [
+      "urgent",
+      "wire"
+     ]
+    ]
+   },
+   "shortest_urgent": [
+    0.559,
+    -0.559,
+    0.559,
+    1.25,
+    -0.559,
+    -0.559
+   ]
+  },
+  "four": {
+   "rows": 4,
+   "constant": 0.40825,
+   "certified_l1": true,
+   "pairs": {
+    "0.0": 1,
+    "0.33333": 6,
+    "0.40825": 8
+   },
+   "tests": {
+    "shortest": 0,
+    "sparsest": 30,
+    "l1": 30,
+    "l1_ties": 0
+   },
+   "two_word": {
+    "exact": 13,
+    "of": 15,
+    "ties": 8,
+    "failed": [
+     [
+      "free",
+      "urgent"
+     ],
+     [
+      "prize",
+      "winner"
+     ]
+    ]
+   },
+   "shortest_urgent": [
+    -0.893,
+    0.357,
+    0.357,
+    1.607,
+    0.437,
+    -0.437
+   ]
+  },
+  "five": {
+   "rows": 5,
+   "constant": 0.2,
+   "certified_l1": true,
+   "pairs": {
+    "0.2": 15
+   },
+   "tests": {
+    "shortest": 0,
+    "sparsest": 30,
+    "l1": 30,
+    "l1_ties": 0
+   },
+   "two_word": {
+    "exact": 15,
+    "of": 15,
+    "ties": 0,
+    "failed": []
+   },
+   "shortest_urgent": [
+    -0.417,
+    -0.417,
+    -0.417,
+    2.083,
+    -0.417,
+    -0.417
+   ]
+  }
+ }
+}
