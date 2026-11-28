@@ -782,7 +782,7 @@ Folder: `30-compression-bounds/`
 - [x] 1 prose and sheet (about 13,700 words with code, 18 snippets run by the lead; the failing fence is the build-it stub; no book references; written with both rules; 2026-11-20). No exercises in the chapter: three problems written for the lesson. Writer's own: proof of a Bernstein lemma part the book skips, Carathéodory with proof, Gilbert's algorithm, the Moran–Yehudayoff 2016 result (verify the citation)
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book-checked 2026-11-21; Lemma B.10 part 1 slip recorded in sheet)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: compress-rebuild, variance, union-over-indices, agnostic-upgrade, min-norm, caratheodory, lift, replay (five animated); 16 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), spot values checked; committed by the builder as d81b0ca, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
