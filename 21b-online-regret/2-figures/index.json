@@ -1,0 +1,26 @@
+{
+  "cover": {
+    "title": "The flipping adversary forces regret",
+    "caption": "Whatever a deterministic learner predicts, the adversary declares the opposite, and one of the two constant hypotheses is right on at least half the rounds. A coin it cannot see in advance changes the game.",
+    "animated": false,
+    "phone": true
+  },
+  "weights": {
+    "title": "Trust that the punisher cannot pin down",
+    "caption": "Every round the punisher charges the five most trusted experts, so trust flows to the other five and the target moves. The regret after 2,000 rounds is 12.0, well under the bound of 96.0.",
+    "animated": true,
+    "phone": true
+  },
+  "ogd": {
+    "title": "The projection step",
+    "caption": "The half step may leave the set; the projection returns to the closest point of the set, and that never moves the vector away from any point inside it, such as the comparison vector.",
+    "animated": false,
+    "phone": true
+  },
+  "surrogate": {
+    "title": "Hinge on mistakes, zero otherwise",
+    "caption": "Charge the hinge only when the filter was wrong. On a mistake round the surrogate at the current vector is at least 1, on a correct round it is 0, so it never falls below the 0-1 loss.",
+    "animated": false,
+    "phone": true
+  }
+}
