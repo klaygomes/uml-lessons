@@ -1,0 +1,26 @@
+{
+  "tree": {
+    "title": "Three questions, four rules",
+    "caption": "Each box at the bottom is reached by exactly one chain of answers, and that chain, read from the top, is the rule printed under it.",
+    "animated": false,
+    "phone": true
+  },
+  "code": {
+    "title": "Twenty-four bits for seven nodes",
+    "caption": "The preorder visits the root, then the whole yes subtree, then the whole no subtree; each node becomes one block, and a final block marks the end.",
+    "animated": true,
+    "phone": true
+  },
+  "gain-curves": {
+    "title": "The gain is the gap above the chord",
+    "caption": "A gain is the curve at the parent's junk fraction minus the chord between the children's. On the tent the chord lies on the curve, so the gain is 0; the entropy bends above its chord by 0.311.",
+    "animated": false,
+    "phone": true
+  },
+  "prune": {
+    "title": "Five candidates at the root",
+    "caption": "Each candidate is the whole tree with node j replaced, scored by its description-length bound; the walk keeps the smallest. Here no cut helps: a leaf is wrong too often, and lifting the yes subtree drops the sender question the junk rule needs.",
+    "animated": false,
+    "phone": true
+  }
+}
