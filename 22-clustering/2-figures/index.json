@@ -1,0 +1,38 @@
+{
+  "two-answers": {
+    "title": "Two engineers, two splits",
+    "caption": "The same twelve messages split two ways. Solid dots form one group and hollow dots the other: the rows keep every 1-apart neighbour together, and the halves keep the 5-apart ends of each row apart.",
+    "animated": false,
+    "phone": true
+  },
+  "dendrogram": {
+    "title": "A dendrogram of five messages",
+    "caption": "Each merge sits at the height where it happened. A horizontal cut through the tree gives a partition: the clusters are the branches it crosses.",
+    "animated": true,
+    "phone": true
+  },
+  "zigzag": {
+    "title": "The k-means cost only goes down",
+    "caption": "Each assign step and each update step either lowers the cost or leaves it alone. Both runs stop at a fixed point, but only the first one reaches the best possible cost.",
+    "animated": true,
+    "phone": true
+  },
+  "graph-cut": {
+    "title": "The cheapest cut slices off one message",
+    "caption": "The cut counts each edge it crosses twice, once from each side. Slicing off vertex 6 costs 0.3, less than the 0.4 of cutting the bridge between the two triangles, so the mincut picks the lonely vertex.",
+    "animated": false,
+    "phone": true
+  },
+  "bottleneck": {
+    "title": "Squeeze the message, keep the words",
+    "caption": "The cluster should forget which message it was but still say a lot about its words. At β = 2 the two kinds have the lowest objective of the four.",
+    "animated": false,
+    "phone": true
+  },
+  "impossibility": {
+    "title": "Three properties cannot all hold",
+    "caption": "Scale invariance ties d₃ to d₂ and consistency ties it to d₁, so a function with both and with richness would give two different partitions the same output. In the example the function keeps the first tie and breaks the second.",
+    "animated": false,
+    "phone": true
+  }
+}
