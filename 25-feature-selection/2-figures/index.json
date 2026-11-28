@@ -1,0 +1,44 @@
+{
+  "selection-map": {
+    "title": "Three ways to shape features",
+    "caption": "Selection keeps a few of the given features, manipulation changes the scale or shape of one feature, and feature learning lets the data build a new feature vector.",
+    "animated": false,
+    "phone": true
+  },
+  "filter-blind": {
+    "title": "Zero correlation, indispensable",
+    "caption": "On its own, link splits the messages into two columns with the same mix of junk and keep, so its correlation is zero. Next to old, link + 2·old equals the label in every cell.",
+    "animated": false,
+    "phone": true
+  },
+  "omp-projection": {
+    "title": "The new part of X₁",
+    "caption": "X₁ splits into a piece along X₂, which X₂ could already make, and a new part u₁ at a right angle to it. Their squared lengths add up: 3.0 = 0.4 + 2.6.",
+    "animated": true,
+    "phone": true
+  },
+  "soft-threshold": {
+    "title": "Shrink, then stop at zero",
+    "caption": "Soft thresholding moves x towards zero by λ and stops at zero, so every x between −λ and λ gives w = 0. For x = 0.1 the lowest point of the objective is the kink at w = 0; for x = 0.6 it is the smooth bottom at 0.35.",
+    "animated": false,
+    "phone": true
+  },
+  "scales": {
+    "title": "Same data, other units",
+    "caption": "In raw units the perfect predictor is too long for ridge’s price, and ridge settles near the noisy feature. After normalizing, the perfect predictor has length 1 and ridge lands on it.",
+    "animated": false,
+    "phone": true
+  },
+  "transforms": {
+    "title": "One outlier sets the scale",
+    "caption": "With centering, unit range and standardization the 900,000-byte message sets the scale, and the five ordinary lengths pile up together. Clipping, the sigmoid and the logarithm keep them apart.",
+    "animated": false,
+    "phone": true
+  },
+  "autoencoder": {
+    "title": "k-means as an auto-encoder",
+    "caption": "The k-means encoder writes down which centre is nearest, and the decoder returns that centre. The squared lengths of the dotted lines add up to the reconstruction error, 2.85, which is the k-means cost.",
+    "animated": true,
+    "phone": true
+  }
+}
