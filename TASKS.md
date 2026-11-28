@@ -24,7 +24,7 @@ Last updated 2026-11-27. Tick here and in **Status** as each lands; commit and p
 Done through the page (figures and page, rechecked by the lead, pushed): lessons 1 to 17a. Figures done: 17b, 18. PDF audit of figures and labs for lessons 2 to 10a: done.
 
 Stopped mid-work by the limit (uncommitted, resume each by messaging its builder, or restart from the brief):
-- [ ] Lesson 17b page (`docs/page-brief.md`, folder `17b-ranking/3-page/`)
+- [x] Lesson 17b page (resumed and finished 2026-11-28)
 - [ ] Lesson 18 page (was about to write prose and sheet proposals; folder `18-decision-trees/3-page/`)
 - [ ] Lesson 19 figures (`docs/figures-brief.md`, folder `19-nearest-neighbor/2-figures/`)
 
@@ -543,7 +543,7 @@ Folder: `17b-ranking/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Kendall rewrite, p.245 zero-one and Ex 5 slips confirmed; V>=k argmax fixed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: ranking-losses, assignment, threshold (stills); 6 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), NDCG, blend and measures checked; committed by the builder as 1dc5884 (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Voice Vacancy (seats filled in order) for both acts; both predictions reworded (act 1: precision stays 0.5 when message 6 is flagged, checked by the lead; act 2: the filter's certificate cannot reach 0.6); act 2 ships precision at 5 at the planned fresh-set size within 2%, three submissions per inbox, three inboxes in a row; lab_data.py rerun by the lead (identical); build.py exits 0 (524 formulas, 5 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 30, the build-it stub; committed by the builder as 61338f3 (2026-11-28). Lead: line 483 states what always holds on a step; lab paragraph states the planning rule; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

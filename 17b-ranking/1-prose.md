@@ -480,7 +480,7 @@ It prints `2 2 1 5 10`.
 
 The **recall** (also called sensitivity) is \(a/(a + c)\), the fraction of important messages the ranker catches. The **precision** is \(a/(a + b)\), the fraction of flagged messages that are important. The **specificity** is \(d/(d + b)\), the fraction of unimportant messages correctly left alone. The zero-one loss is \((b + c)/(a + b + c + d)\).
 
-Lower the threshold and you flag more: recall rises, reaching 1 at \(\theta = -\infty\), while precision and specificity usually fall. These measures combine precision and recall in different ways.
+Lower the threshold and you flag more, so \(a\) and \(b\) can only grow: recall never falls and reaches 1 at \(\theta = -\infty\), while specificity never rises. That is the tradeoff, and these measures combine precision and recall in different ways.
 
 - **Averaging sensitivity and specificity:** \(\frac12\left( \frac{a}{a+c} + \frac{d}{d+b} \right)\), the accuracy on important messages averaged with the accuracy on the others, at \(\theta = 0\); the loss is 1 minus it.
 - **F₁ score:** the harmonic mean of precision and recall, \(\frac{2}{1/\text{precision} + 1/\text{recall}} = \frac{2a}{2a + b + c}\), at \(\theta = 0\); loss \(1 - F_1\). It is 1 when both are 1, and 0 as soon as either is 0.
@@ -730,7 +730,7 @@ if __name__ == "__main__":
 
 ## Fix the bug
 
-Time to ship the inbox. In the lab’s second act the mornings are realistic: each one is a day’s inbox of 100 messages, about one in twenty of them important, and each message is described by two scores. You have a budget of fresh labelled mornings that the learner never trains on, each a whole inbox with its important messages marked.
+Time to ship the inbox. In the lab’s second act the mornings are realistic: each one is a day’s inbox of 100 messages, about one in twenty of them important, and each message is described by two scores. You can label up to 1,000 fresh mornings per inbox, each a whole inbox with its important messages marked, that no learner has trained on. Operations plans as if precision at 5 on fresh mornings came in 0.02 below its training value, pays for the fewest fresh mornings that would still certify 0.6 at that planning value, and refuses a request more than 2% above that.
 
 You make one choice: what the inbox ranker is trained and judged by. The options are the accuracy of an “important?” filter, with the flagged messages on top and the rest in arrival order; F₁ at threshold 0; the AUC; or precision at 5, the share of important messages among the top five each morning, which is what your users read.
 
@@ -747,7 +747,7 @@ for n in (50, 300, 500):
     print(n, round(margin(n), 4))
 ```
 
-It prints `50 0.1921`, `300 0.0784` and `500 0.0607`. Your users’ condition, with 95% confidence: the certified precision at 5, measured minus margin, at least 0.6. Work out which choices can meet it before you spend the fresh mornings.
+It prints `50 0.1921`, `300 0.0784` and `500 0.0607`. Your users’ condition, with 95% confidence: the certified precision at 5, measured minus margin, at least 0.6. Work out which choices can meet it before you spend the fresh mornings. Three submissions per inbox; ship three inboxes in a row.
 
 [[lab-act2]]
 
