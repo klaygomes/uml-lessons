@@ -1,0 +1,38 @@
+{
+  "hidden-features": {
+    "title": "Three lines, one AND",
+    "caption": "Each feature neuron answers 1 on the arrow side of its line. The output says junk only when all three answer 1, which happens exactly inside the triangle.",
+    "animated": false,
+    "phone": true
+  },
+  "layered-graph": {
+    "title": "A layered graph, and one neuron inside it",
+    "caption": "Every neuron does the same two things: add up the outputs wired into it, each times its weight, then apply σ. A constant neuron has no edges in and always outputs 1.",
+    "animated": false,
+    "phone": true
+  },
+  "boolean-depth-two": {
+    "title": "One detector per junk input",
+    "caption": "A solid detector fires on its own input and nowhere else; the OR says 1 when any of them fires. Change f and only the weights change, never the wiring.",
+    "animated": false,
+    "phone": true
+  },
+  "polytopes": {
+    "title": "One polytope, then a union of two",
+    "caption": "One AND over k lines carves a convex polytope with k faces. A second layer of ANDs and an OR on top carves a union of polytopes.",
+    "animated": false,
+    "phone": true
+  },
+  "growth-layers": {
+    "title": "Counts multiply, exponents add",
+    "caption": "Each neuron contributes (em) to the power of its in-degree, so the exponents add up to |E| = 13. Past m = 106, 2 to the m labellings would need more than the network can produce.",
+    "animated": false,
+    "phone": true
+  },
+  "backprop": {
+    "title": "Forward for values, backward for rates",
+    "caption": "The forward pass fills in every a and o from the bottom up; the backward pass passes the rates δ down. Each slope is then one product of three numbers.",
+    "animated": true,
+    "phone": true
+  }
+}
