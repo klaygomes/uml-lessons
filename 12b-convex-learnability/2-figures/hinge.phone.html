@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The hinge sits above the 0-1 loss</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 360px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-hinge-style">.k-fig .l12b-sub { font-size: var(--text-fig); } .k-fig .l12b-name-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); } .k-fig .l12b-dot { fill: var(--ink); } .k-fig .l12b-dot-accent { fill: var(--accent); } .k-fig .l12b-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12b-sq { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l12b-zo { stroke: var(--ink-soft); stroke-width: var(--line-mark); stroke-dasharray: 8 5; fill: none; } .k-fig .l12b-gap { stroke: var(--accent); stroke-width: var(--line-strong); stroke-dasharray: 2 4; stroke-linecap: round; } .k-fig .l12b-cut { stroke: var(--ink); stroke-width: var(--line-mark); } .k-fig .l12b-approx { fill: var(--ink); } .k-fig .l12b-opt { fill: var(--paper-2); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12b-est { fill: var(--ink-soft); } .k-fig .l12b-target { stroke: var(--ink); stroke-width: var(--line-strong); stroke-dasharray: 4 3; } .k-fig .l12b-brace { stroke: var(--ink-soft); stroke-width: var(--line-strong); }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 12b · convex learnability</p>
+<h1>The hinge sits above the 0-1 loss</h1>
+<div class="diagram"><svg class="k-fig k-narrow" id="fig-hinge-phone" viewBox="0 0 320 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hinge-phone-title hinge-phone-desc"><title id="hinge-phone-title">The hinge sits above the 0-1 loss</title><desc id="hinge-phone-desc">Loss against the signed score from minus 4 to 5. The 0-1 loss is 1 up to and including score 0 and 0 after. The hinge loss, max of 0 and 1 minus the score, is above it everywhere: it falls along a line to 0 at score 1 and stays 0. The ten messages at w circle: B, D and H at score 1, C, E, F and G at score 3, A at score 5, all with loss 0; B prime at score minus 1 with hinge 2 and E prime at score minus 3 with hinge 4, each with 0-1 loss 1.</desc><defs><marker id="hinge-phone-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="hinge-phone-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="hinge-phone-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="hinge-phone-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="320" height="410"/><line class="k-grid" x1="40" y1="248" x2="304" y2="248"/>,<line class="k-grid" x1="40" y1="208" x2="304" y2="208"/>,<line class="k-grid" x1="40" y1="168" x2="304" y2="168"/>,<line class="k-grid" x1="40" y1="128" x2="304" y2="128"/>,<line class="k-grid" x1="40" y1="88" x2="304" y2="88"/>,<line class="k-grid" x1="40" y1="48" x2="304" y2="48"/><text class="k-tick" x="32" y="252" text-anchor="end">0</text>,<text class="k-tick" x="32" y="212" text-anchor="end">1</text>,<text class="k-tick" x="32" y="172" text-anchor="end">2</text>,<text class="k-tick" x="32" y="132" text-anchor="end">3</text>,<text class="k-tick" x="32" y="92" text-anchor="end">4</text>,<text class="k-tick" x="32" y="52" text-anchor="end">5</text><line class="k-axis" x1="40" y1="260" x2="304" y2="260"/><text class="k-tick" x="79.6" y="278" text-anchor="middle">−3</text>,<text class="k-tick" x="132.4" y="278" text-anchor="middle">−1</text>,<text class="k-tick" x="158.8" y="278" text-anchor="middle">0</text>,<text class="k-tick" x="185.2" y="278" text-anchor="middle">1</text>,<text class="k-tick" x="238" y="278" text-anchor="middle">3</text>,<text class="k-tick" x="290.8" y="278" text-anchor="middle">5</text><text class="k-tick" x="0" y="22" text-anchor="start">loss</text><text x="304" y="296" text-anchor="end" class="k-tick">signed score y⟨w, x⟩</text><line class="l12b-zo" x1="40" y1="208" x2="158.8" y2="208"/><line class="l12b-zo" x1="158.8" y1="248" x2="304" y2="248"/><path class="k-curve" d="M53.2 48L53.86 49L54.52 50L55.18 51L55.84 52L56.5 53L57.16 54L57.82 55L58.48 56L59.14 57L59.8 58L60.46 59L61.12 60L61.78 61L62.44 62L63.1 63L63.76 64L64.42 65L65.08 66L65.74 67L66.4 68L67.06 69L67.72 70L68.38 71L69.04 72L69.7 73L70.36 74L71.02 75L71.68 76L72.34 77L73 78L73.66 79L74.32 80L74.98 81L75.64 82L76.3 83L76.96 84L77.62 85L78.28 86L78.94 87L79.6 88L80.26 89L80.92 90L81.58 91L82.24 92L82.9 93L83.56 94L84.22 95L84.88 96L85.54 97L86.2 98L86.86 99L87.52 100L88.18 101L88.84 102L89.5 103L90.16 104L90.82 105L91.48 106L92.14 107L92.8 108L93.46 109L94.12 110L94.78 111L95.44 112L96.1 113L96.76 114L97.42 115L98.08 116L98.74 117L99.4 118L100.06 119L100.72 120L101.38 121L102.04 122L102.7 123L103.36 124L104.02 125L104.68 126L105.34 127L106 128L106.66 129L107.32 130L107.98 131L108.64 132L109.3 133L109.96 134L110.62 135L111.28 136L111.94 137L112.6 138L113.26 139L113.92 140L114.58 141L115.24 142L115.9 143L116.56 144L117.22 145L117.88 146L118.54 147L119.2 148L119.86 149L120.52 150L121.18 151L121.84 152L122.5 153L123.16 154L123.82 155L124.48 156L125.14 157L125.8 158L126.46 159L127.12 160L127.78 161L128.44 162L129.1 163L129.76 164L130.42 165L131.08 166L131.74 167L132.4 168L133.06 169L133.72 170L134.38 171L135.04 172L135.7 173L136.36 174L137.02 175L137.68 176L138.34 177L139 178L139.66 179L140.32 180L140.98 181L141.64 182L142.3 183L142.96 184L143.62 185L144.28 186L144.94 187L145.6 188L146.26 189L146.92 190L147.58 191L148.24 192L148.9 193L149.56 194L150.22 195L150.88 196L151.54 197L152.2 198L152.86 199L153.52 200L154.18 201L154.84 202L155.5 203L156.16 204L156.82 205L157.48 206L158.14 207L158.8 208L159.46 209L160.12 210L160.78 211L161.44 212L162.1 213L162.76 214L163.42 215L164.08 216L164.74 217L165.4 218L166.06 219L166.72 220L167.38 221L168.04 222L168.7 223L169.36 224L170.02 225L170.68 226L171.34 227L172 228L172.66 229L173.32 230L173.98 231L174.64 232L175.3 233L175.96 234L176.62 235L177.28 236L177.94 237L178.6 238L179.26 239L179.92 240L180.58 241L181.24 242L181.9 243L182.56 244L183.22 245L183.88 246L184.54 247L185.2 248L185.86 248L186.52 248L187.18 248L187.84 248L188.5 248L189.16 248L189.82 248L190.48 248L191.14 248L191.8 248L192.46 248L193.12 248L193.78 248L194.44 248L195.1 248L195.76 248L196.42 248L197.08 248L197.74 248L198.4 248L199.06 248L199.72 248L200.38 248L201.04 248L201.7 248L202.36 248L203.02 248L203.68 248L204.34 248L205 248L205.66 248L206.32 248L206.98 248L207.64 248L208.3 248L208.96 248L209.62 248L210.28 248L210.94 248L211.6 248L212.26 248L212.92 248L213.58 248L214.24 248L214.9 248L215.56 248L216.22 248L216.88 248L217.54 248L218.2 248L218.86 248L219.52 248L220.18 248L220.84 248L221.5 248L222.16 248L222.82 248L223.48 248L224.14 248L224.8 248L225.46 248L226.12 248L226.78 248L227.44 248L228.1 248L228.76 248L229.42 248L230.08 248L230.74 248L231.4 248L232.06 248L232.72 248L233.38 248L234.04 248L234.7 248L235.36 248L236.02 248L236.68 248L237.34 248L238 248L238.66 248L239.32 248L239.98 248L240.64 248L241.3 248L241.96 248L242.62 248L243.28 248L243.94 248L244.6 248L245.26 248L245.92 248L246.58 248L247.24 248L247.9 248L248.56 248L249.22 248L249.88 248L250.54 248L251.2 248L251.86 248L252.52 248L253.18 248L253.84 248L254.5 248L255.16 248L255.82 248L256.48 248L257.14 248L257.8 248L258.46 248L259.12 248L259.78 248L260.44 248L261.1 248L261.76 248L262.42 248L263.08 248L263.74 248L264.4 248L265.06 248L265.72 248L266.38 248L267.04 248L267.7 248L268.36 248L269.02 248L269.68 248L270.34 248L271 248L271.66 248L272.32 248L272.98 248L273.64 248L274.3 248L274.96 248L275.62 248L276.28 248L276.94 248L277.6 248L278.26 248L278.92 248L279.58 248L280.24 248L280.9 248L281.56 248L282.22 248L282.88 248L283.54 248L284.2 248L284.86 248L285.52 248L286.18 248L286.84 248L287.5 248L288.16 248L288.82 248L289.48 248L290.14 248L290.8 248L291.46 248L292.12 248L292.78 248L293.44 248L294.1 248L294.76 248L295.42 248L296.08 248L296.74 248L297.4 248L298.06 248L298.72 248L299.38 248L300.04 248L300.7 248L301.36 248L302.02 248L302.68 248L303.34 248L304 248" fill="none"/><circle class="l12b-dot" cx="158.8" cy="208" r="4"/><circle class="l12b-hollow" cx="158.8" cy="248" r="4"/><circle class="l12b-dot" cx="185.2" cy="248" r="4.5"/>,<g ><rect class="k-mask" x="189.2" y="226" width="22.88" height="17"/><text x="193.2" y="238" text-anchor="start" class="k-num">×3</text></g>,<circle class="l12b-dot" cx="238" cy="248" r="4.5"/>,<g ><rect class="k-mask" x="242" y="226" width="22.88" height="17"/><text x="246" y="238" text-anchor="start" class="k-num">×4</text></g>,<circle class="l12b-dot" cx="290.8" cy="248" r="4.5"/>,<g ><rect class="k-mask" x="294.8" y="226" width="22.88" height="17"/><text x="298.8" y="238" text-anchor="start" class="k-num">×1</text></g><line class="l12b-gap" x1="132.4" y1="203" x2="132.4" y2="174"/>,<rect class="l12b-sq" x="128.4" y="204" width="8" height="8"/>,<circle class="l12b-dot-accent" cx="132.4" cy="168" r="5"/>,<g ><rect class="k-mask" x="142.4" y="146" width="89.84" height="17"/><text x="146.4" y="158" text-anchor="start" class="k-num-accent">B′: hinge 2</text></g>,<line class="l12b-gap" x1="79.6" y1="203" x2="79.6" y2="94"/>,<rect class="l12b-sq" x="75.6" y="204" width="8" height="8"/>,<circle class="l12b-dot-accent" cx="79.6" cy="88" r="5"/>,<g ><rect class="k-mask" x="89.6" y="66" width="89.84" height="17"/><text x="93.6" y="78" text-anchor="start" class="k-num-accent">E′: hinge 4</text></g><g ><line class="k-curve" x1="12" y1="318" x2="40" y2="318"/><text x="50" y="322" text-anchor="start" class="k-label">hinge max{0, 1 − z}</text></g>,<g ><line class="l12b-zo" x1="12" y1="340" x2="40" y2="340"/><text x="50" y="344" text-anchor="start" class="k-label">0-1 loss</text></g>,<g ><circle class="l12b-dot" cx="26" cy="362" r="4.5"/><text x="50" y="366" text-anchor="start" class="k-label">message at w°, ×count</text></g>,<g ><rect class="l12b-sq" x="22" y="380" width="8" height="8"/><text x="50" y="388" text-anchor="start" class="k-label">0-1 loss of B′, E′</text></g></svg></div>
+</div>
+</body>
+</html>

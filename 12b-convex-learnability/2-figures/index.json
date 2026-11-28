@@ -1,0 +1,20 @@
+{
+  "two-worlds": {
+    "title": "Two worlds, one training sequence",
+    "caption": "Both worlds almost always show the learner the same sequence, so it answers with the same ŵ in both. Whichever side of the cut ŵ lands on, one world charges it a large excess.",
+    "animated": true,
+    "phone": true
+  },
+  "hinge": {
+    "title": "The hinge sits above the 0-1 loss",
+    "caption": "The hinge loss is never below the 0-1 loss. The eight undisputed messages cost nothing under either; B′ and E′ cost 1 each in mistakes but 2 and 4 in hinge loss.",
+    "animated": false,
+    "phone": true
+  },
+  "decomposition": {
+    "title": "Three terms of the bound",
+    "caption": "The certified 0-1 risk is the best possible mistakes, plus the price of the hinge surrogate, plus the price of 3,000 labels: 0.05 + 0.1738 + 0.1255 = 0.349, under the target of 0.36.",
+    "animated": false,
+    "phone": true
+  }
+}
