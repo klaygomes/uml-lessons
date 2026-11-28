@@ -45,6 +45,7 @@ Series decisions waiting on the user:
 - [ ] Builder git permissions: the permission system denied the lesson 8 builder's commit; allow `git commit` and `git push` for builders, or keep the lead committing
 
 - [ ] Kit: the `check` mark in `_kit/fig.mjs` is drawn in `--input`, which is reserved for learner control; lessons 8 and 16 drew their own ink tick. Fix it in the kit for every lesson
+- [ ] Lesson 18: the sheet lists a `thresholds` figure (hours 0 to 24) with no `[[diagram:thresholds]]` slot in the prose; decide whether the prose needs the slot or the sheet should drop it
 - [ ] iwrzwr study collisions: lesson 14a's page uses Pursuit Orbit and Error Escrow, which the 24b and 24a sheets also plan; pick other studies for 24a and 24b when their pages are built
 
 Open lab questions for a learner judge:
@@ -545,7 +546,7 @@ Folder: `18-decision-trees/`
 - [x] 1 prose and sheet (about 9,700 words with code, 10 snippets run by the lead; the 2 failing fences are build-it stubs, by design; no book references, 2026-11-20). Writer's claims to verify: the book's threshold indexing is off by one, and its ID3 pseudocode has a check that never triggers; opening still to align with lesson 17's cliffhanger
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: threshold off-by-one, dead ID3 check and missing ceiling confirmed; three prose fixes; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: tree, code (animated), gain-curves, prune; 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), entropy gain checked; committed by the builder as a0e4b29 (2026-11-28). Sheet records the as-built differences; the sheet's thresholds figure has no prose slot (open item)
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
