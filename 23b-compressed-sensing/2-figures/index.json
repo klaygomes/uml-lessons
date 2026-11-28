@@ -1,0 +1,26 @@
+{
+  "smear": {
+    "title": "One word in, six words out",
+    "caption": "The shortest message that matches the three stored numbers uses all six words, gives urgent half its count and makes three counts negative. It still squeezes back to exactly the stored numbers.",
+    "animated": true,
+    "phone": true
+  },
+  "sparse": {
+    "title": "Pairs or a running sum",
+    "caption": "Storing the pairs means seeing the whole message before choosing what to keep. The squeeze adds each word’s column of W as the word is read, with one W fixed for every message.",
+    "animated": true,
+    "phone": true
+  },
+  "rip": {
+    "title": "Six columns, one constant",
+    "caption": "Every two columns meet at the same angle, so the constant is 0.447. That is below 1, so the sparsest search is certified, but just above 0.414, so the linear program’s result does not cover this matrix.",
+    "animated": false,
+    "phone": true
+  },
+  "net": {
+    "title": "Counting a net by area",
+    "caption": "The small disks never overlap and all fit inside the dashed circle, so their areas cap the count at 81; the greedy net needs only 25. Even the point farthest from the net is within ε of it.",
+    "animated": true,
+    "phone": true
+  }
+}
