@@ -1,0 +1,44 @@
+{
+  "two-choices": {
+    "title": "Two candidates, four mixtures",
+    "caption": "Each message gets two candidate folders, and each cell is one mixture of them. Urgency levels achieve all four, each with its own cut points, so the two messages are shattered.",
+    "animated": true,
+    "phone": true
+  },
+  "natarajan-split": {
+    "title": "One trace, several completions",
+    "caption": "Each trace counts once among the traces and once more for every pair of folders it can take at x₀. Three completions add 3 on the left and 1 + 3 = 4 on the right, so the splitting step holds.",
+    "animated": false,
+    "phone": true
+  },
+  "theorem-bounds": {
+    "title": "Floor and ceiling for 300 folders",
+    "caption": "For the 300-folder filter at ε = δ = 0.05, each row runs from the theorem’s floor to its ceiling, both times unknown constants. In the agnostic row the gap is the factor log 300.",
+    "animated": false,
+    "phone": true
+  },
+  "disguise": {
+    "title": "The disguise",
+    "caption": "A two-label problem on the shattered set, disguised as a multiclass one: whatever the multiclass learner achieves, the disguised learner achieves at least as well.",
+    "animated": false,
+    "phone": true
+  },
+  "ova-count": {
+    "title": "Many filter choices, few rules",
+    "caption": "Of the 2,401 ways to choose four filters, only 204 give different folder rules. The brute-force Natarajan dimension, 4, sits far below the lemma’s 16.6.",
+    "animated": false,
+    "phone": true
+  },
+  "difference-vector": {
+    "title": "Who wins is a half-plane question",
+    "caption": "The first candidate wins exactly when ρ(x) lies in w’s shaded half-plane. Turn w until ρ(x) leaves it, and the filed folder flips.",
+    "animated": true,
+    "phone": true
+  },
+  "good-bad-erm": {
+    "title": "Same labels, two ERMs",
+    "caption": "Both ERMs see the same 60 labels from 9 senders and make no training errors. The good one leaves the other senders in the inbox; the bad one hides the mail of all 991, about 9.9% of the mail.",
+    "animated": true,
+    "phone": true
+  }
+}
