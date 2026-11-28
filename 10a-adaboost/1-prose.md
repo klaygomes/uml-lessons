@@ -685,7 +685,7 @@ print(math.floor(ceiling * m))
 
 It prints `0.0556 0.1353` and `40`. The last piece you met on the ten messages: the empirical risk on 300 messages is a whole number of mistakes divided by 300, so a ceiling below \(1/300\) leaves room for exactly zero.
 
-In the lab you set \(T\) and run nights, one after another. You see tonight’s empirical risk after every round, tonight’s product bound \(Z_T\), the theorem’s ceiling \(e^{-T/18}\), and the line at \(1/300\). Before you settle on a number, watch a night closely. Suppose tonight’s vote is perfect after three rounds. Is three rounds a schedule? Run it and see. Then find the smallest \(T\) the manager can sign for every night, and schedule it.
+In the lab you set \(T\) and run nights, one after another. You see tonight’s empirical risk after every round, tonight’s product bound \(Z_T\), and the line at \(1/300\); the theorem’s ceiling \(e^{-T/18}\) is yours to work out, and the lab draws it once you sign. Before you settle on a number, watch a night closely. Suppose tonight’s vote is perfect after three rounds. Is three rounds a schedule? Run it and see. Then find the smallest \(T\) the manager can sign for every night, and schedule it. Two more shared inboxes follow the desk, each with its own number of labels a night, and the manager wants all three signed right the first time.
 
 [[lab-act2]]
 

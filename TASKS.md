@@ -333,7 +333,7 @@ Folder: `10a-adaboost/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Example 10.1 any-pair step slip confirmed; Act 1 bound 0.62)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: stump, weak, three-piece, sweep (animated), reweight (animated), telescope; 12 files pass self_check and verify-geometry, numbers checked by the lead; committed by the builder as b9ba32f (2026-11-27). Sheet records the as-built differences. For the page: act 1's answer (0.2 after round 2) at prose lines 417, 441, 445; act 2's is only set up above the lab (lines 662 to 686)
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Series Product (one factor per round on a shrinking chain) for both acts; both predictions reworded (act 1: round 4 returns round 1's stump; act 2: T = 3 promises at most 253 of 300), act 2 signs the exact smallest T for three inboxes in a row on the first try (all answers checked by the lead as ceil(18 ln m)); mail world on seed 607, which matches every number the prose quotes; myth paragraph and recap locked until solved; build.py exits 0 (746 formulas, 8 slots), fit.mjs exits 0; check_prose fails only fences 11 and 24, the build-it stubs; committed by the builder as 9043335, pushed by the lead after the builder's push was denied (2026-11-28). Lead: lab paragraph says the ceiling is drawn after signing and names the three inboxes
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
