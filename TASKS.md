@@ -530,7 +530,7 @@ Folder: `17b-ranking/`
 - [x] 1 prose and sheet (split from lesson 17 on 2026-11-20; original in `_archive/17-multiclass-ranking`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Kendall rewrite, p.245 zero-one and Ex 5 slips confirmed; V>=k argmax fixed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: ranking-losses, assignment, threshold (stills); 6 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), NDCG, blend and measures checked; committed by the builder as 1dc5884 (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
