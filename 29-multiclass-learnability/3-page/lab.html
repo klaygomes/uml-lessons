@@ -1,0 +1,107 @@
+<style>
+.lab [data-k="explore-controls"]:not([hidden]), .lab [data-k="fix-controls"]:not([hidden]) { display: grid; gap: var(--space-3); }
+.lab .k-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lab .k-group > span { font-weight: var(--weight-bold); margin-right: var(--space-1); }
+.lab button.k-primary, .act2 button.k-primary { background: var(--input); border-color: var(--input); color: var(--paper); font-weight: var(--weight-bold); }
+.lab button.k-primary:hover, .act2 button.k-primary:hover { background: var(--ink); border-color: var(--ink); }
+.lab button.k-primary:disabled:hover { background: var(--input); border-color: var(--input); }
+.act2 { display: grid; }
+.act2 button.k-primary { justify-self: start; padding: var(--space-4) var(--space-6); font-size: var(--text-h3); line-height: var(--leading-ui); }
+.lab .story { font-weight: var(--weight-medium); }
+.lab p, .lab .k-q, .lab .k-feedback { max-width: var(--layout-measure); }
+.lab .task { display: grid; gap: var(--space-2); }
+.lab .k-streak { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-soft); }
+.lab .ends { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--text-fig); color: var(--ink-soft); }
+.lab .k-cands { display: grid; grid-template-columns: repeat(4, minmax(0, max-content)); gap: var(--space-2) var(--space-4); align-items: end; }
+.lab .k-cands label { display: grid; gap: var(--space-1); font-size: var(--text-caption); color: var(--ink-soft); }
+.lab select { font: var(--weight-medium) var(--text-ui)/var(--leading-ui) var(--font-ui); color: var(--input); background: var(--paper); border: var(--line-strong) solid var(--input); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); min-height: calc(var(--space-10) + var(--space-1)); }
+.lab select:disabled { opacity: 0.45; }
+.lab .k-steps { display: flex; gap: var(--space-2); align-items: center; }
+.lab .k-steps input[type="range"] { flex: 1; }
+.lab .k-steps button { min-width: calc(var(--space-10) + var(--space-1)); min-height: calc(var(--space-10) + var(--space-1)); padding: 0; font-family: var(--font-mono); }
+.lab .result { display: grid; gap: var(--space-1); font-family: var(--font-ui); font-size: var(--text-ui); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.lab .result b { font-family: var(--font-mono); font-weight: var(--weight-medium); }
+.lab .result .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+.lab .result .k-pass { color: var(--ok); font-weight: var(--weight-bold); }
+.lab .k-why { display: grid; gap: var(--space-2); }
+.lab .k-why ul { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-1); max-width: var(--layout-measure); }
+.lab .k-why .k-bad { color: var(--accent-ink); }
+.lab .k-win { display: grid; gap: var(--space-2); border: var(--line-strong) solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); padding: var(--space-4); }
+.lab .k-win p { margin: 0; }
+.lab .k-win .k-win-head { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-h3); line-height: var(--leading-heading); color: var(--ink); }
+.lab .k-win b { color: var(--ok); font-family: var(--font-mono); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.lab .k-win .k-story { color: var(--ink-soft); font-size: var(--text-caption); }
+.k-predict { display: grid; gap: var(--space-2); border-left: var(--line-mark) solid var(--input); padding-left: var(--space-4); }
+.k-ask button .k-not { font-weight: var(--weight-regular); }
+.key i { display: inline-block; vertical-align: middle; margin-right: var(--space-2); }
+.key .k-cell { width: var(--space-4); height: var(--space-4); border: var(--line-strong) solid var(--ink); }
+.key .k-cell-no { width: var(--space-4); height: var(--space-4); border: var(--line-strong) solid var(--accent); }
+.key .k-cell-pin { width: var(--space-4); height: var(--space-4); border: var(--line-strong) dashed var(--input); }
+.key .k-cut { width: 0; height: var(--space-4); border-left: var(--line-strong) dashed var(--ink); }
+.key .k-tall { width: var(--space-1); height: var(--space-4); background: var(--ink); }
+.key .k-short { width: var(--space-1); height: var(--space-2); background: var(--ink); }
+.key .k-seen { width: var(--space-3); height: var(--space-3); border-radius: 50%; background: var(--ink); }
+.key .k-unseen { width: var(--space-3); height: var(--space-3); border-radius: 50%; border: var(--line-hair) solid var(--ink-soft); }
+.key .k-hidden { width: var(--space-3); height: var(--space-3); border-radius: 50%; background: var(--accent); }
+.key .k-group-mark { width: var(--space-3); height: var(--space-3); border: var(--line-strong) solid var(--ink); }
+@media (max-width: 520px) {
+  .lab .k-group { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab .k-group > span { grid-column: 1 / -1; }
+  .lab .k-group.k-four { grid-template-columns: repeat(4, 1fr); }
+  .lab .k-cands { grid-template-columns: 1fr 1fr; }
+  .lab .k-group button, .lab .row button, .k-ask .row button { min-height: calc(var(--space-10) + var(--space-1)); line-height: var(--leading-ui); text-align: left; }
+  .k-ask .row { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab .result { font-size: var(--text-small); }
+}
+</style>
+<template id="nd-lab">
+  <div class="task" data-k="task" hidden>
+    <p class="story" data-k="task-text"></p>
+    <p class="k-streak" data-k="streak"></p>
+  </div>
+  <div class="k-predict" data-k="ask"></div>
+  <p class="note" data-k="world-note"></p>
+  <div data-k="explore-controls">
+    <div class="control">
+      <label data-for="in-k">Urgency folders, k <output data-k="out-k">3</output></label>
+      <input type="range" data-k="in-k" min="2" max="5" step="1" value="3">
+      <div class="ends" aria-hidden="true"><span>2</span><span>5</span></div>
+    </div>
+    <div class="k-group k-four" role="group" aria-label="Messages on the urgency line" data-k="rs"><span>Messages</span></div>
+    <div class="k-cands" data-k="cands"></div>
+  </div>
+  <div data-k="fix-controls" hidden>
+    <div class="k-group" role="group" aria-label="Which ERM" data-k="erms"><span>ERM on all-inbox samples</span></div>
+    <div class="control">
+      <label data-for="in-m">Labels, m <output data-k="out-m">60</output></label>
+      <div class="k-steps">
+        <button type="button" data-k="m-down" aria-label="One label fewer">−</button>
+        <input type="range" data-k="in-m" min="10" max="120" step="1" value="60">
+        <button type="button" data-k="m-up" aria-label="One label more">+</button>
+      </div>
+      <div class="ends" aria-hidden="true"><span>10</span><span>120, the budget</span></div>
+    </div>
+  </div>
+  <canvas data-k="stage" class="stage" role="img"></canvas>
+  <div class="key" data-k="key"></div>
+  <div class="readout" aria-live="polite">
+    <div class="result" data-k="result"></div>
+    <div class="k-why" data-k="why"></div>
+  </div>
+  <div class="k-win" data-k="win" hidden>
+    <p class="k-win-head">Certified three cases in a row</p>
+    <p data-k="win-text"></p>
+    <p>Mail hidden in the mystery folder: <b data-k="win-now">9.92%</b></p>
+    <p class="k-story" data-k="win-story"></p>
+  </div>
+  <div class="row" data-k="actions">
+    <button type="button" class="k-primary" data-k="train" hidden>Train and certify</button>
+    <button type="button" class="k-primary" data-k="next" hidden>Next case</button>
+    <button type="button" data-k="search">Search every choice</button>
+    <button type="button" data-k="pin">Pin this</button>
+    <button type="button" class="quiet k-toggle" data-k="pause" aria-pressed="false">Pause the motion</button>
+    <button type="button" class="quiet" data-k="another" hidden>Try another three cases</button>
+  </div>
+  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+</template>
+<div class="lab" id="lab"></div>
