@@ -633,7 +633,7 @@ Folder: `22-clustering/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: k-means consistency contradiction and two book slips confirmed; one NP-hardness overclaim fixed; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: two-answers, dendrogram (animated), zigzag (animated), graph-cut, bottleneck, impossibility; 12 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), merge heights checked; committed by the builder as 72a0c56 (2026-11-28). Prose line 772 reworded so it no longer names act 2's answer; sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Factor Constellation (groups re-forming one at a time) for both acts; act 1 prediction reworded (single linkage's biggest group holds 77); act 2 passes only k-means from random messages with k = 4, plus a certificate question on why it is unit-free; lab_check.mjs all checks pass (rerun by the lead); build.py exits 0 (680 formulas, 8 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fences 4 and 10, the build-it stubs; committed by the builder as 92d524a (2026-11-28). Sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
