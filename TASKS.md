@@ -469,7 +469,7 @@ Folder: `15a-hard-svm/`
 - [x] 1 prose and sheet (split from lesson 15 on 2026-11-20; original in `_archive/15-support-vector-machines`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; no book slips, choices recorded)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: graze, distance, margin-band, scale, safety (animated); 10 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), margins checked; committed by the builder as de05ada, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
