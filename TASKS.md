@@ -515,7 +515,7 @@ Folder: `17a-multiclass/`
 - [x] 1 prose and sheet (split from lesson 17 on 2026-11-20; original in `_archive/17-multiclass-ranking`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Cor 17.1 lambda, DP pseudocode and TF-IDF slips confirmed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: ova-trap, multivector, cost, hinge-margin, trellis (animated); 10 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as dcb1722 (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
