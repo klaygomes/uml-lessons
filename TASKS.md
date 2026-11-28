@@ -678,7 +678,7 @@ Folder: `24a-maximum-likelihood/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Eq 24.15 prior, p.346 variance, p.354 equality slips confirmed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: generative, likelihood, logloss, zero, pseudocounts (animated), bayes, naive-bayes; 14 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), entropy, log-loss and the 173 threshold checked; committed by the builder as 0181e60, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Raster Comb (combs of word estimates swept by a scan line) for both acts; act 1 prediction kept with line 128 locked; act 2 prediction reworded (250 million nats, checked by the lead); three weeks needing both certificates at the fewest labels within 2%, three tries a week; lab checks match (rerun by the lead); build.py exits 0 (817 formulas, 9 slots), fit.mjs exits 0; check_prose fails only fence 16, the build-it stub; committed by the builder as 69454f1 (2026-11-28). Lead: lab paragraph states the weekly rules; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

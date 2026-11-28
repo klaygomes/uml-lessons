@@ -49,7 +49,7 @@ button.k-toggle[aria-pressed="true"]::before { content: "\2713\00a0"; }
 .k-still-text { display: none; }
 @media (prefers-reduced-motion: reduce) { .k-motion-text { display: none; } .k-still-text { display: inline; } }
 @media (max-width: 520px) { .k-meter { grid-template-columns: 1fr auto; } .k-meter > span:first-child { grid-column: 1 / -1; } .k-meter .bar { grid-column: 1; grid-row: 2; } .k-meter output { grid-column: 2; grid-row: 2; } .k-meter .scale { grid-column: 1; grid-row: 3; } }
-p .katex, li .katex, td .katex { white-space: nowrap; }
+p .katex, li .katex, td .katex { white-space: normal; }
 p .katex-display, li .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 pre.code .c-keyword { color: var(--code-keyword); font-weight: var(--weight-medium); }
 pre.code .c-string { color: var(--code-string); }
@@ -717,7 +717,7 @@ d, delta = <span class="c-number">200</span>, <span class="c-number">0.05</span>
 <span class="c-number">400</span> <span class="c-number">1</span> <span class="c-number">0.1125</span> <span class="c-number">0.2519</span>
 <span class="c-number">600</span> <span class="c-number">20</span> <span class="c-number">0.1211</span> <span class="c-number">0.0444</span></code></pre>
 <p>Read the rows before you open the lab. Maximum likelihood is accurate and has no certificate at all on unseen words. Half a pseudo-count is not enough. Too few labels break the accuracy certificate, and so do too many pseudo-counts.</p>
-<p>In the lab, each round draws a fresh set of true frequencies and a fresh training sequence. A setting that happens to classify this round’s test messages well does not pass; only a setting whose certificates meet both targets does.</p>
+<p>In the lab, each round draws a fresh set of true frequencies and a fresh training sequence. A setting that happens to classify this round’s test messages well does not pass; only a setting whose certificates meet both targets does. The lab runs three weeks with different targets, and labels are the expensive part: certify the fewest labels that carry both certificates, within 2%, with three certificates a week.</p>
 <p class="pending">[lab-act2: built on the lesson page]</p>
 </section>
 

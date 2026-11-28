@@ -843,7 +843,7 @@ It prints:
 
 Read the rows before you open the lab. Maximum likelihood is accurate and has no certificate at all on unseen words. Half a pseudo-count is not enough. Too few labels break the accuracy certificate, and so do too many pseudo-counts.
 
-In the lab, each round draws a fresh set of true frequencies and a fresh training sequence. A setting that happens to classify this round’s test messages well does not pass; only a setting whose certificates meet both targets does.
+In the lab, each round draws a fresh set of true frequencies and a fresh training sequence. A setting that happens to classify this round’s test messages well does not pass; only a setting whose certificates meet both targets does. The lab runs three weeks with different targets, and labels are the expensive part: certify the fewest labels that carry both certificates, within 2%, with three certificates a week.
 
 [[lab-act2]]
 
