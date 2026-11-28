@@ -1,0 +1,113 @@
+<style>
+.lab [data-k="explore-controls"]:not([hidden]), .lab [data-k="fix-controls"]:not([hidden]) { display: grid; gap: var(--space-3); }
+.lab .k-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lab .k-group > span { font-weight: var(--weight-bold); margin-right: var(--space-1); }
+.lab .k-m { display: flex; align-items: center; gap: var(--space-3); }
+.lab .k-m input[type="range"] { flex: 1; min-width: 0; }
+.lab .k-m input[type="number"] { width: 7.5em; font-family: var(--font-mono); font-size: var(--text-ui); font-variant-numeric: tabular-nums; padding: var(--space-1) var(--space-2); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); accent-color: var(--input); }
+.lab button.k-primary, .act2 button.k-primary { background: var(--input); border-color: var(--input); color: var(--paper); font-weight: var(--weight-bold); }
+.lab button.k-primary:hover, .act2 button.k-primary:hover { background: var(--ink); border-color: var(--ink); }
+.lab button.k-primary:disabled:hover { background: var(--input); border-color: var(--input); }
+.act2 { display: grid; }
+.act2 button.k-primary { justify-self: start; padding: var(--space-4) var(--space-6); font-size: var(--text-h3); line-height: var(--leading-ui); }
+.lab .k-streak { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-soft); }
+.lab .k-win { display: grid; gap: var(--space-2); border: var(--line-strong) solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); padding: var(--space-4); }
+.lab .k-win p { margin: 0; }
+.lab .k-win .k-win-head { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-h3); line-height: var(--leading-heading); color: var(--ink); }
+.lab .k-win b { color: var(--ok); font-family: var(--font-mono); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.lab .k-win ol { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
+.lab .k-win .k-story { color: var(--ink-soft); font-size: var(--text-caption); }
+.lab .result { display: grid; gap: var(--space-1); font-size: var(--text-ui); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.lab .result .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+.lab .result .k-pass { color: var(--ok); font-weight: var(--weight-bold); }
+.lab .result .k-measured { color: var(--ink-soft); }
+.lab .story { font-weight: var(--weight-medium); }
+.lab p, .lab .k-q, .lab .k-feedback { max-width: var(--layout-measure); }
+.lab .task { display: grid; gap: var(--space-2); }
+.lab .ends { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--text-fig); color: var(--ink-soft); }
+.k-predict { display: grid; gap: var(--space-2); border-left: var(--line-mark) solid var(--input); padding-left: var(--space-4); }
+.k-ask button .k-not { font-weight: var(--weight-regular); }
+.key i { display: inline-block; vertical-align: middle; margin-right: var(--space-2); }
+.key .k-step { width: var(--space-5); height: var(--space-2); border: var(--line-hair) solid var(--ink-soft); border-left: 0; border-bottom: 0; }
+.key .k-bar { width: var(--space-2); height: var(--space-3); background: var(--ink); }
+.key .k-line { width: var(--space-5); height: 0; border-top: var(--line-strong) solid var(--ink); }
+.key .k-pin { width: var(--space-5); height: 0; border-top: var(--line-strong) dashed var(--input); }
+.key .k-ref { width: var(--space-5); height: 0; border-top: var(--line-strong) dotted var(--ink-soft); }
+.key .k-dot { width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--ink-soft); }
+.key .k-ramp { width: var(--space-3); height: var(--space-3); background: var(--ink-soft); opacity: 0.45; }
+.key .k-cx { width: var(--space-3); height: var(--space-3); border: var(--line-strong) solid var(--ink); }
+.key .k-target { width: var(--space-5); height: 0; border-top: var(--line-strong) dashed var(--ink); }
+@media (max-width: 520px) {
+  .lab .k-group { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab .k-group > span { grid-column: 1 / -1; }
+  .lab .k-group button, .lab .row button, .k-ask .row button { min-height: calc(var(--space-10) + var(--space-1)); line-height: var(--leading-ui); text-align: left; }
+  .k-ask .row { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab .result { font-size: var(--text-small); }
+}
+</style>
+<template id="rad-lab">
+  <div class="task" data-k="task" hidden>
+    <p class="story" data-k="task-text"></p>
+    <p class="k-streak" data-k="streak"></p>
+  </div>
+  <div data-k="ask"></div>
+  <div data-k="explore-controls">
+    <p class="note">Messages are lists of words from the vocabulary, 5 to 25 words each. Length means Euclidean length, \(\sqrt{\sum_j w_j^2}\); the third class bounds \(\sum_j |w_j|\) instead. A weight-vector class fits its scores \(\langle \mathbf w, \mathbf x_i\rangle\) to the signs, and the lab finds the best \(\mathbf w\) exactly for each draw.</p>
+    <div class="k-group" role="group" aria-label="Class" data-k="classes"><span>Class</span></div>
+    <div class="k-group" role="group" aria-label="Vocabulary" data-k="vocabs"><span>Vocabulary</span></div>
+    <div class="control">
+      <label data-for="m">Messages m: <output data-k="m-out">400</output></label>
+      <input data-k="m" type="range" min="0" max="7" step="1" value="5">
+      <div class="ends" aria-hidden="true"><span>10</span><span>2,000</span></div>
+    </div>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="draw">Draw signs</button>
+      <button type="button" data-k="draw50">Draw 50 more</button>
+    </div>
+  </div>
+  <div data-k="fix-controls" hidden>
+    <div class="k-group" role="group" aria-label="Norm" data-k="norms"><span>Norm</span></div>
+    <div class="k-group" role="group" aria-label="Budget B" data-k="budgets"><span>Budget B</span></div>
+    <div class="control">
+      <label data-for="labels">Labels m</label>
+      <div class="k-m"><input data-k="labels" type="range" min="1000" max="50000" step="100" value="20000"><input data-k="labels-num" type="number" min="1000" max="50000" step="100" value="20000" aria-label="Labels m, typed"></div>
+      <div class="ends" aria-hidden="true"><span>1,000</span><span>50,000, the budget</span></div>
+    </div>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="check">Issue the certificate</button>
+    </div>
+  </div>
+  <canvas data-k="stage" class="stage" role="img" tabindex="-1"></canvas>
+  <div class="key" data-k="key-explore">
+    <span><i class="k-step"></i>the drawn signs, up for +1</span>
+    <span><i class="k-bar"></i>each example’s entry \(a_i\) under the best fit: its loss, or its score</span>
+    <span><i class="k-line"></i>the class’s fit, averaged over 300 draws</span>
+    <span><i class="k-dot"></i>your draws</span>
+    <span><i class="k-ref"></i>every labelling, 0.5</span>
+    <span data-k="key-pin" hidden><i class="k-pin"></i>pinned class</span>
+  </div>
+  <div class="key" data-k="key-fix" hidden>
+    <span><i class="k-ramp"></i>training ramp risk, measured at the full budget</span>
+    <span><i class="k-cx"></i>complexity and confidence terms, once issued</span>
+    <span><i class="k-target"></i>the 0.15 target, marked on the scale</span>
+  </div>
+  <div class="k-win" data-k="win" hidden>
+    <p class="k-win-head">Fixed: operations has its written promise</p>
+    <ol data-k="win-list"></ol>
+    <p>The certified gap on top of training risk: <b data-k="win-now">37.1</b></p>
+    <p class="k-story" data-k="win-story"></p>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div class="result" data-k="result"></div>
+    <p data-k="why"></p>
+    <p class="compare" data-k="compare" hidden></p>
+  </div>
+  <div class="row">
+    <button type="button" data-k="pin">Pin this</button>
+    <button type="button" data-k="retry" hidden>Try a new filter</button>
+    <button type="button" class="quiet" data-k="another" hidden>Try another</button>
+    <button type="button" data-k="reset">Reset</button>
+  </div>
+  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+</template>
+<div class="lab" id="lab"></div>
