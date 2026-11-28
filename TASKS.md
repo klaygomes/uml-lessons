@@ -437,7 +437,7 @@ Folder: `14a-gradient-descent/`
 - [x] 1 prose and sheet (split from lesson 14 on 2026-11-20; original in `_archive/14-stochastic-gradient-descent`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; p.193 conditioning step noted; 13a->13b pointer fixed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: descent, telescope, sgd, stream (animated), subgradient, tradeoff; 12 files pass self_check and verify-geometry; data/figures_data.py rerun by the lead (identical); committed by the builder as 6ba9d25 (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
