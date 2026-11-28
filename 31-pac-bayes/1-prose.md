@@ -218,7 +218,7 @@ Now go back to the committee on the dial. The team’s prior is flat inside the 
 
 ## Try it: the window and its price
 
-In the lab below, the team’s prior is drawn as a profile over the dial, and the posterior is a window you drag and stretch. Before you touch anything, predict: as you shrink the window from the whole band down to a single threshold around 0.62, what happens to the committee’s empirical risk, and what happens to its relative entropy?
+In the lab below, the team’s prior is drawn as a profile over the dial, and the posterior is a window you stretch and slide. Before you touch anything, predict: the committee’s window [0.60, 0.64] costs 0.9253; halve it to [0.61, 0.63], still centred on 0.62, and what does its relative entropy become?
 
 [[lab]]
 
@@ -695,9 +695,9 @@ if __name__ == "__main__":
 
 Back to the reviewer. You now hold the tool the team was missing, and the lab hands you the whole job.
 
-The rules of the game are the reviewer’s. You write the prior first: flat over the dial, or a band of trust you place and size yourself, with whatever share of the trust you choose inside it. The prior locks. Then the week’s labels arrive, at most 650 of them, and you choose the posterior, a window on the dial, after looking at them. The lab computes the window’s empirical risk, its price under your prior, and the certificate at \(\delta = 0.05\). To ship, the certificate must be at most 0.13. And because the reviewer has learned to distrust a lucky week, your recipe (the same prior, and the same rule for placing the window) must certify at least 19 of 20 fresh weeks.
+The rules of the game are the reviewer’s, and the lab brings them three times, for three streams of mail, each with its own record: last year’s threshold, tuned on mail from the known-bad senders, and the largest drift the threshold has ever made in a year. For each stream you write the prior first: flat, or a band of trust you place and size yourself, with whatever share of the trust you choose inside it. The prior locks. Then the week’s 650 labels arrive and you choose the posterior after looking at them: a window centred each week on that week’s best threshold, whose width you choose. The lab computes the window’s empirical risk, its price under your prior, and the certificate at \(\delta = 0.05\). To ship, the certificate must be at most 0.13, and because the reviewer distrusts a lucky week, your recipe must certify at least 19 of 20 fresh weeks, and at least 95% of 1,000 more that the lab runs behind the scenes. Three streams in a row fix the bug.
 
-Remember what the team knows: last year’s threshold, tuned on mail from the known-bad senders, was 0.60, and the threshold has never drifted more than 0.05 in a year. Then think about the trade from the act 1 lab: a window too wide is inaccurate, a window too narrow is expensive.
+Remember how the team wrote its own prior, from last year’s threshold and the largest drift on record. Then think about the trade from the act 1 lab: a window too wide is inaccurate, a window too narrow is expensive.
 
 [[lab-act2]]
 

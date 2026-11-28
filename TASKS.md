@@ -798,7 +798,7 @@ Folder: `31-pac-bayes/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book-checked 2026-11-21; Exercise 1 counterexample and 31.2 slips in sheet)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: dial, gibbs (animated), prior-posterior (animated), relative-entropy, tradeoff (animated), proof-map, change-of-measure, special-cases, journey; 18 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), D(Q‖P) and the Gibbs risk checked; committed by the builder as 2fe2bc0, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences. All 31 lessons now have figures
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Phase Aperture (a window's edges and log density) for both acts; act 1 prediction reworded (halving the window adds log 2: 1.6185, checked by the lead) with line 225 locked; act 2 six mail streams where the prior is written before the labels, pass on 19 of 20 weeks and 95% of 1,000, three runs each, three streams in a row; check.mjs all pass (rerun by the lead); build.py exits 0 (592 formulas, 11 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 20, the build-it stub; committed by the builder as 9153ef0 (2026-11-28). Lead: lab paragraphs match the build; sheet records it. All 31 lessons now have figures and pages
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
