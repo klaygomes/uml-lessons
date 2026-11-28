@@ -362,7 +362,7 @@ Folder: `11-model-selection/`
 - [x] 1 prose and sheet (8,580 words, 9 snippets plus the build-it stub run by the lead, no book references; check its boosting terms against lesson 10 when it lands, 2026-11-20)
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: all matches pp. 144 to 155, writer choices valid; one prose fix (10a to 10b); sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: winner, srm, holdout, union, selection-curve, kfold (animated), split, decomposition, learning-curves; 18 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as 4f3ba5d (2026-11-28). Simulation moved into `data/` and reproduced by the lead. For the page: act 1's answer at prose lines 33, 35, 53 and the winner figure; act 2's (738) at lines 411, 426 and the split figure
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification

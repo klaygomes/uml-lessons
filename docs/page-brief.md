@@ -21,6 +21,8 @@ The lab must be earned:
 
 Every claim about the book that the prose does not already state (in lab text, hints, feedback or success panels) is checked in the book PDF first: `pdftotext -f FIRST -l LAST "$HOME/Library/Mobile Documents/3L68KQB4HG~com~readdle~CommonDocuments/Documents/understanding-machine-learning-theory-algorithms.pdf" -`, with page ranges from `book/map.md`. List each such claim in your report with its page. The page itself never cites the book.
 
+Any script that generates data or numbers the lab shows lives in the lesson folder (`{FOLDER}/3-page/` or `{FOLDER}/data/`), standard library where possible, otherwise with exact versions in `{FOLDER}/data/requirements.txt`, never only in the scratchpad.
+
 Rules: every number computed and matching the sheet and prose; tokens only (no raw px or hex outside `tokens.css`, except the 520px breakpoint); canvas text at least 12px; no book references, no em dashes, curly quotes, no code comments except the MIT notice; KaTeX as in earlier lessons.
 
 Checks (report the actual output):
