@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lifting the line onto a parabola</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-lift-style">.k-fig .l16-sub { font-size: var(--text-fig); } .k-fig .l16-bold { font-weight: var(--weight-bold); font-style: normal; } .k-fig .l16-pos { fill: var(--ink); } .k-fig .l16-neg { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l16-up { stroke-dasharray: 4 4; } .k-fig .l16-sep { stroke: var(--ink); stroke-width: var(--line-mark); } .k-fig .l16-plane { fill: var(--paper-2); stroke: var(--rule); stroke-width: var(--line-hair); } .k-fig .l16-vec { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l16-star { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; } .k-fig .l16-w { stroke-width: var(--line-strong); } .k-fig .l16-u { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 3; } .k-fig .l16-right { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l16-code { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink); } .k-fig .l16-edge { stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l16-cell { fill: var(--paper); stroke: var(--rule); stroke-width: var(--line-hair); } .k-fig .l16-val { font-family: var(--font-mono); font-size: var(--text-fig-name); fill: var(--ink); text-anchor: middle; } .k-fig .l16-tick { stroke: var(--ink); stroke-width: var(--line-strong); fill: none; stroke-linecap: round; stroke-linejoin: round; } .k-fig .l16-ghost { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; } .k-fig .l16-joint { fill: var(--ink-soft); }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 16 · kernel methods</p>
+<h1>Lifting the line onto a parabola</h1>
+<div class="diagram"><svg class="k-fig k-wide" id="fig-lift" viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="lift-title lift-desc" data-motion-root data-motion-mode="reveal" data-step-count="3"><title id="lift-title">Lifting the line onto a parabola</title><desc id="lift-desc">Bottom, the 21 points from −10 to 10 on a line: the sixteen with |x| &gt; 2 are filled, the five in the middle are hollow, so the filled points sit on both sides. Each point then rises to the height x squared, landing on the parabola (x, x²); dashed arrows show the rise for x = −3, −2, 2 and 3. The height axis is broken above 10, so the middle points, at heights 0, 1 and 4, stay readable. A horizontal line at height 5 separates them: every filled point is at height 9 or more, every hollow one at 4 or less, so the rule makes 0 mistakes.</desc><defs><marker id="lift-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="lift-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="lift-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="lift-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="600" height="420"/><text x="24" y="26" text-anchor="start" class="k-tick">height: the second coordinate x<tspan class="l16-sub" baseline-shift="super">2</tspan></text><line class="k-axis" x1="64" y1="290" x2="64" y2="167"/><line class="k-axis" x1="64" y1="159" x2="64" y2="48"/><line class="k-axis" x1="58" y1="164" x2="70" y2="158"/><line class="k-axis" x1="58" y1="170" x2="70" y2="164"/><line class="k-axis" x1="64" y1="290" x2="560" y2="290"/><text class="k-tick" x="54" y="294" text-anchor="end">0</text>,<text class="k-tick" x="54" y="246" text-anchor="end">4</text>,<text class="k-tick" x="54" y="186" text-anchor="end">9</text>,<text class="k-tick" x="54" y="142" text-anchor="end">25</text>,<text class="k-tick" x="54" y="52" text-anchor="end">100</text><path class="k-curve-soft" d="M237.31 156L239.8 177.87L242.29 185.47L244.78 192.8L247.27 199.87L249.76 206.67L252.25 213.2L254.74 219.47L257.23 225.47L259.72 231.2L262.21 236.67L264.7 241.87L267.19 246.8L269.68 251.47L272.17 255.87L274.66 260L277.14 263.87L279.63 267.47L282.12 270.8L284.61 273.87L287.1 276.67L289.59 279.2L292.08 281.47L294.57 283.47L297.06 285.2L299.55 286.67L302.04 287.87L304.53 288.8L307.02 289.47L309.51 289.87L312 290L314.49 289.87L316.98 289.47L319.47 288.8L321.96 287.87L324.45 286.67L326.94 285.2L329.43 283.47L331.92 281.47L334.41 279.2L336.9 276.67L339.39 273.87L341.88 270.8L344.37 267.47L346.86 263.87L349.34 260L351.83 255.87L354.32 251.47L356.81 246.8L359.3 241.87L361.79 236.67L364.28 231.2L366.77 225.47L369.26 219.47L371.75 213.2L374.24 206.67L376.73 199.87L379.22 192.8L381.71 185.47L384.2 177.87L386.69 156" fill="none"/><path class="k-curve-soft" d="M68.72 40.69L71.51 43.6L74.3 46.47L77.09 49.3L79.88 52.1L82.67 54.87L85.46 57.61L88.25 60.31L91.04 62.98L93.83 65.62L96.62 68.22L99.41 70.79L102.2 73.32L104.99 75.82L107.79 78.29L110.58 80.73L113.37 83.13L116.16 85.5L118.95 87.83L121.74 90.13L124.53 92.4L127.32 94.63L130.11 96.83L132.9 99L135.69 101.13L138.48 103.23L141.27 105.3L144.06 107.33L146.85 109.33L149.64 111.29L152.43 113.23L155.22 115.12L158.01 116.99L160.8 118.82L163.59 120.62L166.38 122.38L169.17 124.12L171.96 125.81L174.75 127.48L177.54 129.11L180.33 130.71L183.12 132.27L185.91 133.8L188.7 135.3L191.49 136.76L194.28 138.19L197.07 139.59L199.86 140.95L202.65 142.28L205.44 143.57L208.23 144.84L211.02 146.06L213.81 147.26L216.6 148.42L219.39 149.55L222.18 150.65L224.97 151.71L227.76 152.73L230.55 153.73L233.34 154.69L236.13 155.62" fill="none"/><path class="k-curve-soft" d="M387.87 155.62L390.66 154.69L393.45 153.73L396.24 152.73L399.03 151.71L401.82 150.65L404.61 149.55L407.4 148.42L410.19 147.26L412.98 146.06L415.77 144.84L418.56 143.57L421.35 142.28L424.14 140.95L426.93 139.59L429.72 138.19L432.51 136.76L435.3 135.3L438.09 133.8L440.88 132.27L443.67 130.71L446.46 129.11L449.25 127.48L452.04 125.81L454.83 124.12L457.62 122.38L460.41 120.62L463.2 118.82L465.99 116.99L468.78 115.12L471.57 113.23L474.36 111.29L477.15 109.33L479.94 107.33L482.73 105.3L485.52 103.23L488.31 101.13L491.1 99L493.89 96.83L496.68 94.63L499.47 92.4L502.26 90.13L505.05 87.83L507.84 85.5L510.63 83.13L513.42 80.73L516.21 78.29L519.01 75.82L521.8 73.32L524.59 70.79L527.38 68.22L530.17 65.62L532.96 62.98L535.75 60.31L538.54 57.61L541.33 54.87L544.12 52.1L546.91 49.3L549.7 46.47L552.49 43.6L555.28 40.69" fill="none"/><line class="k-axis" x1="64" y1="346" x2="560" y2="346"/><g ><line class="k-axis" x1="75.81" y1="346" x2="75.81" y2="351"/><text class="k-tick" x="75.81" y="366" text-anchor="middle">−10</text></g>,<g ><line class="k-axis" x1="193.9" y1="346" x2="193.9" y2="351"/><text class="k-tick" x="193.9" y="366" text-anchor="middle">−5</text></g>,<g ><line class="k-axis" x1="312" y1="346" x2="312" y2="351"/><text class="k-tick" x="312" y="366" text-anchor="middle">0</text></g>,<g ><line class="k-axis" x1="430.1" y1="346" x2="430.1" y2="351"/><text class="k-tick" x="430.1" y="366" text-anchor="middle">5</text></g>,<g ><line class="k-axis" x1="548.19" y1="346" x2="548.19" y2="351"/><text class="k-tick" x="548.19" y="366" text-anchor="middle">10</text></g><text class="k-tick" x="560" y="384" text-anchor="end">x, a point on the line</text><g data-motion-item="" data-step="1" aria-label="the 21 points on the line: positives on both sides of the five negatives"><g class="k-a-in" style="--d:0.2;--len:0.8"><circle class="l16-pos" cx="75.81" cy="346" r="4.5"/><circle class="l16-pos" cx="99.43" cy="346" r="4.5"/><circle class="l16-pos" cx="123.05" cy="346" r="4.5"/><circle class="l16-pos" cx="146.67" cy="346" r="4.5"/><circle class="l16-pos" cx="170.29" cy="346" r="4.5"/><circle class="l16-pos" cx="193.9" cy="346" r="4.5"/><circle class="l16-pos" cx="217.52" cy="346" r="4.5"/><circle class="l16-pos" cx="241.14" cy="346" r="4.5"/><circle class="l16-neg" cx="264.76" cy="346" r="4.5"/><circle class="l16-neg" cx="288.38" cy="346" r="4.5"/><circle class="l16-neg" cx="312" cy="346" r="4.5"/><circle class="l16-neg" cx="335.62" cy="346" r="4.5"/><circle class="l16-neg" cx="359.24" cy="346" r="4.5"/><circle class="l16-pos" cx="382.86" cy="346" r="4.5"/><circle class="l16-pos" cx="406.48" cy="346" r="4.5"/><circle class="l16-pos" cx="430.1" cy="346" r="4.5"/><circle class="l16-pos" cx="453.71" cy="346" r="4.5"/><circle class="l16-pos" cx="477.33" cy="346" r="4.5"/><circle class="l16-pos" cx="500.95" cy="346" r="4.5"/><circle class="l16-pos" cx="524.57" cy="346" r="4.5"/><circle class="l16-pos" cx="548.19" cy="346" r="4.5"/></g></g><g data-motion-item="" data-step="2" aria-label="each point rises to its height x squared on the parabola"><g ><g class="k-a-move" style="--dy:298px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="75.81" cy="48" r="4.5"/></g><g class="k-a-move" style="--dy:275.2px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="99.43" cy="70.8" r="4.5"/></g><g class="k-a-move" style="--dy:254.8px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="123.05" cy="91.2" r="4.5"/></g><g class="k-a-move" style="--dy:236.8px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="146.67" cy="109.2" r="4.5"/></g><g class="k-a-move" style="--dy:221.2px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="170.29" cy="124.8" r="4.5"/></g><g class="k-a-move" style="--dy:208px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="193.9" cy="138" r="4.5"/></g><g class="k-a-move" style="--dy:197.2px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="217.52" cy="148.8" r="4.5"/></g><g class="k-a-move" style="--dy:164px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="241.14" cy="182" r="4.5"/></g><g class="k-a-move" style="--dy:104px;--d:1.2;--len:1.4"><circle class="l16-neg" cx="264.76" cy="242" r="4.5"/></g><g class="k-a-move" style="--dy:68px;--d:1.2;--len:1.4"><circle class="l16-neg" cx="288.38" cy="278" r="4.5"/></g><g class="k-a-move" style="--dy:56px;--d:1.2;--len:1.4"><circle class="l16-neg" cx="312" cy="290" r="4.5"/></g><g class="k-a-move" style="--dy:68px;--d:1.2;--len:1.4"><circle class="l16-neg" cx="335.62" cy="278" r="4.5"/></g><g class="k-a-move" style="--dy:104px;--d:1.2;--len:1.4"><circle class="l16-neg" cx="359.24" cy="242" r="4.5"/></g><g class="k-a-move" style="--dy:164px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="382.86" cy="182" r="4.5"/></g><g class="k-a-move" style="--dy:197.2px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="406.48" cy="148.8" r="4.5"/></g><g class="k-a-move" style="--dy:208px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="430.1" cy="138" r="4.5"/></g><g class="k-a-move" style="--dy:221.2px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="453.71" cy="124.8" r="4.5"/></g><g class="k-a-move" style="--dy:236.8px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="477.33" cy="109.2" r="4.5"/></g><g class="k-a-move" style="--dy:254.8px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="500.95" cy="91.2" r="4.5"/></g><g class="k-a-move" style="--dy:275.2px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="524.57" cy="70.8" r="4.5"/></g><g class="k-a-move" style="--dy:298px;--d:1.2;--len:1.4"><circle class="l16-pos" cx="548.19" cy="48" r="4.5"/></g></g><g class="k-a-in" style="--d:2.4;--len:0.8"><path class="k-arrow l16-up" d="M241.14 338L241.14 190" fill="none" marker-end="url(#lift-arrow)"/><path class="k-arrow l16-up" d="M264.76 338L264.76 250" fill="none" marker-end="url(#lift-arrow)"/><path class="k-arrow l16-up" d="M359.24 338L359.24 250" fill="none" marker-end="url(#lift-arrow)"/><path class="k-arrow l16-up" d="M382.86 338L382.86 190" fill="none" marker-end="url(#lift-arrow)"/></g></g><g data-motion-item="" data-step="3" aria-label="the horizontal line at height 5 splits them: 0 mistakes"><g class="k-a-in" style="--d:3.4;--len:0.8"><line class="l16-sep" x1="64" y1="230" x2="560" y2="230"/><g ><rect class="k-mask" x="403.2" y="208" width="156.8" height="17"/><text x="556" y="220" text-anchor="end" class="k-num">height 5: 0 mistakes</text></g></g></g><g ><circle class="l16-pos" cx="70" cy="402" r="4.5"/><text class="k-label" x="82" y="406" text-anchor="start">+1, |x| &gt; 2</text><circle class="l16-neg" cx="210" cy="402" r="4.5"/><text class="k-label" x="222" y="406" text-anchor="start">−1, |x| ≤ 2</text><line class="k-curve-soft k-legend-line" x1="346" y1="402" x2="372" y2="402"/><text class="k-label" x="382" y="406" text-anchor="start">the parabola (x, x²)</text></g></svg></div>
+</div>
+</body>
+</html>

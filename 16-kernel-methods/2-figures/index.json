@@ -1,0 +1,38 @@
+{
+  "lift": {
+    "title": "Lifting the line onto a parabola",
+    "caption": "Send each point x to ψ(x) = (x, x²). On the line no threshold splits the points; on the parabola the line at height 5, w = (0, 1) and b = 5, splits them with 0 mistakes. The height axis is broken above 10.",
+    "animated": true,
+    "phone": true
+  },
+  "representer": {
+    "title": "The part no training message sees",
+    "caption": "Removing u, the part perpendicular to the span, changes no training score and shortens the vector: Pythagoras, 20 = 14 + 6. The shorter w lies in the span.",
+    "animated": true,
+    "phone": true
+  },
+  "kernel-trick": {
+    "title": "Two routes to one score",
+    "caption": "Both routes give 4. The kernel route needs only the coefficients and kernel values, never the coordinates of w, which for the mail with triples would fill 167 TB.",
+    "animated": true,
+    "phone": true
+  },
+  "prior": {
+    "title": "What each kernel calls similar",
+    "caption": "The Gaussian kernel finds the middle line equally close to a junk line and a keep line; the pair coordinate tells them apart. Right: a few rows of the substring embedding, where a signature is one row.",
+    "animated": false,
+    "phone": true
+  },
+  "gram": {
+    "title": "One α is enough to rule out a kernel",
+    "caption": "Weight each entry of G by αᵢαⱼ and add. The maximum fails at α = (1, −1), so no embedding has it as an inner product. A pass at one α proves nothing.",
+    "animated": false,
+    "phone": true
+  },
+  "kernel-sgd": {
+    "title": "Soft-SVM with kernels as a loop",
+    "caption": "The loop stores m numbers in β and reads one row of the Gram matrix per step. The faint loop below is never built: adding y_i to β_i is adding y_i ψ(x_i) to θ.",
+    "animated": true,
+    "phone": true
+  }
+}
