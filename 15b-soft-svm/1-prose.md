@@ -254,7 +254,7 @@ for m in (10_000, 50_000):
           round(grid, 4), round(closed, 4))
 ```
 
-It prints `10000 0.0354 0.3228 0.3228 0.3228` and `50000 0.0158 0.1665 0.1665 0.1665`. The formula’s \(\lambda\), a brute-force search over \(\lambda\), and the closed form all agree: with 50,000 labels the expected 0-1 true risk is certified below 0.1665.
+It prints `10000 0.0354 0.3228 0.3228 0.3228` and `50000 0.0158 0.1665 0.1665 0.1665`. The formula’s \(\lambda\), a brute-force search over \(\lambda\), and the closed form all agree: with 50,000 labels the expected 0-1 true risk is certified at most 0.1665.
 
 ## Margins against dimension
 
@@ -614,7 +614,7 @@ The margin route is open, because the soft-SVM theorem has no \(d\) in it. In th
 
 \[ L_{\mathcal D}^{\text{hinge}}(\mathbf u) + \lambda \|\mathbf u\|^2 + \frac{2\rho^2}{\lambda m}. \]
 
-It is the right side of the soft-SVM theorem, exactly what `soft_svm_bound` computed. Only a certificate at most 0.18, within the budget, ships the filter. Then the lab trains soft-SVM by SGD with your \(\lambda\) on your \(m\) labels and shows its error on fresh mail, but the training run does not count: what ships is the certificate, because tomorrow’s training sequence will be different. Before you touch the sliders, work out which comparator can possibly make it, and roughly where \(\lambda\) must be.
+It is the right side of the soft-SVM theorem, exactly what `soft_svm_bound` computed. Only a certificate at most 0.18, within the budget, ships the filter, and since labels cost money, operations refuses a request more than 2% above the fewest labels that certify. The inbox is one of three streams this month; the lab gives each its own radius, target, budget and measured comparators. Then the lab trains soft-SVM by SGD with your \(\lambda\) on your \(m\) labels in a small simulated stand-in world and shows its error on fresh mail, but the training run does not count: what ships is the certificate, because tomorrow’s training sequence will be different. Before you touch the sliders, work out which comparator can possibly make it, the fewest labels it needs, and where \(\lambda\) must be.
 
 [[lab-act2]]
 

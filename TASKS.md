@@ -486,7 +486,7 @@ Folder: `15b-soft-svm/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Cor 15.7 labels, Sec 15.5 step and Fritz John qualification slips confirmed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: slack, bounds, hinge, support, duality, sgd (last three animated); 12 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as 13f7b32 (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Duration Receipt for both acts; act 2 has three streams, three submissions each, certificate shown only on submit, shipping only within 2% of the fewest certifying labels; build.py exits 0 (639 formulas, 8 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 17, the build-it stub; committed by the builder as 2fe32d7 (2026-11-28). Lead: lab paragraph states the rules and the stand-in world; sheet corrects the hard-SVM threshold to λ ≤ 0.03 (checked) and records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
