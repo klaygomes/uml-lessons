@@ -1,0 +1,44 @@
+{
+  "split": {
+    "title": "The split as signs",
+    "caption": "Writing the split as signs turns the gap between the two halves into a signed sum of the losses. For h₃ it is 2/3: wrong on two of three in the first half, right on all of the second.",
+    "animated": false,
+    "phone": true
+  },
+  "fit-noise": {
+    "title": "Fitting one draw of noise",
+    "caption": "Rich classes fit noise. On this draw the best of three hypotheses scores 1/3, while the class of every loss vector puts a 1 under every up arrow and scores 2/3. R is the average best fit over all draws.",
+    "animated": false,
+    "phone": true
+  },
+  "ghost": {
+    "title": "Swapping a pair",
+    "caption": "Swapping a pair flips the sign of its term but leaves the distribution of all 2m examples unchanged, so putting a random sign in front of each term costs nothing.",
+    "animated": true,
+    "phone": true
+  },
+  "bounded-differences": {
+    "title": "Revealing the inputs one at a time",
+    "caption": "Each revealed input moves the average of f inside a band whose height is at most c, and the possible moves average to zero. Here the bands have heights 0, 2/3 and 1 = c.",
+    "animated": true,
+    "phone": true
+  },
+  "calculus": {
+    "title": "Four rules for R",
+    "caption": "Four rules build the complexity of a complicated set from simple pieces: moving adds nothing and stretching multiplies, mixing adds nothing, a finite set grows only like √(log N), and squashing every entry can only lower R.",
+    "animated": false,
+    "phone": true
+  },
+  "balls": {
+    "title": "The best weight vector on each ball",
+    "caption": "The largest score ⟨w, u⟩ over the disc is reached along u and equals ‖u‖₂; over the diamond it is reached at a corner and equals ‖u‖∞, the largest entry of u.",
+    "animated": true,
+    "phone": true
+  },
+  "certificate": {
+    "title": "What the certificate is made of",
+    "caption": "A certificate is three terms stacked: training ramp risk, complexity term and confidence term. For the ℓ1 budget B = 4 they add up to 0.2169, past the 0.15 target; the VC route, 37.1, is off the scale.",
+    "animated": false,
+    "phone": true
+  }
+}
