@@ -677,7 +677,7 @@ Folder: `24a-maximum-likelihood/`
 - [x] 1 prose and sheet (split from lesson 24 on 2026-11-21; original in `_archive/24-generative-models`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Eq 24.15 prior, p.346 variance, p.354 equality slips confirmed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: generative, likelihood, logloss, zero, pseudocounts (animated), bayes, naive-bayes; 14 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), entropy, log-loss and the 173 threshold checked; committed by the builder as 0181e60, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
