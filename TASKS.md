@@ -26,7 +26,7 @@ Done through the page (figures and page, rechecked by the lead, pushed): lessons
 Stopped mid-work by the limit (uncommitted, resume each by messaging its builder, or restart from the brief):
 - [x] Lesson 17b page (resumed and finished 2026-11-28)
 - [ ] Lesson 18 page (was about to write prose and sheet proposals; folder `18-decision-trees/3-page/`)
-- [ ] Lesson 19 figures (`docs/figures-brief.md`, folder `19-nearest-neighbor/2-figures/`)
+- [x] Lesson 19 figures (resumed and finished 2026-11-28)
 
 Then continue: lesson 19 page, lessons 20 to 31 figures and pages, and the open items below.
 
@@ -572,7 +572,7 @@ Folder: `19-nearest-neighbor/`
 - [x] 1 prose and sheet (about 9,050 words with code, 13 snippets run by the lead; the failing fence is the build-it stub; no book references, 2026-11-20). Writer's claims to verify: the 1-NN proof's parameter choice made rigorous; a possible book error (exercise 4 gives 2k, not k, unless m^{1/(d+1)}/2 is whole); the weighted-average formula looks like a typo. Align opening with lesson 18's cliffhanger
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: 1-NN parameter and exercise 4 constant confirmed; Θ now introduced in the lesson; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: voronoi, lipschitz, boxes, curse (stills); 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as 744a46b (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
