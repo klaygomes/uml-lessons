@@ -692,7 +692,7 @@ Folder: `24b-discriminant-em/`
 - [x] 1 prose and sheet (split from lesson 24 on 2026-11-21; original in `_archive/24-generative-models`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Ex 3 nu_y=0 slip confirmed; Eq 24.8 is a transpose, not a slip)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: lda, em (animated), soft-kmeans, downhill (animated); 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as 07c16e0 (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
