@@ -19,6 +19,14 @@ Last updated 2026-11-27. Tick here and in **Status** as each lands; commit and p
 - [x] Commit the `klay-learning-ladder` skill changes in ~/dotfiles: done 2026-11-21 as dd6d3e4 (KaTeX `math.mjs`, `shot.mjs`, `prose.py` fixes, phases and rules in SKILL.md, series template synced with the kit)
 - [ ] Waiting on the user: review of the prose (live index), lesson 1 concept-check answers
 
+### Status 2026-11-28, end of day: every lesson has figures and a page
+
+Steps 1, 2, 4 and 5 are done for all 31 lessons (lesson 1 also has steps 6 to 8), every page linked from the index, every builder report rechecked by the lead and committed. The PDF audit of figures and labs for lessons 2 to 10a is done; lessons 10b to 31 were built under the book-claim rule.
+
+Still to do, in order: step 3 (the user's prose review) for lessons 3 to 31; step 6 (learner judge, ask first: CPU); step 7 (verification) and step 8 (delivery: `series.md` rows, glossary, next bug) for lessons 2 onward; steps 9 and 10 (concept check in chat, then problems) for every lesson, lesson 1 first; the series decisions and open lab questions below.
+
+### Earlier status (kept for the record)
+
 ### Status 2026-11-28 (paused: the org's monthly spend limit was hit; resets 7am Europe/Stockholm)
 
 Done through the page (figures and page, rechecked by the lead, pushed): lessons 1 to 17a. Figures done: 17b, 18. PDF audit of figures and labs for lessons 2 to 10a: done.
