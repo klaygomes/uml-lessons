@@ -1,0 +1,44 @@
+{
+  "generative": {
+    "title": "Draw a boundary, or learn the producers",
+    "caption": "The discriminative learner keeps only a boundary. The generative learner describes how each kind of message is produced, then asks which producer more likely wrote the new one.",
+    "animated": false,
+    "phone": true
+  },
+  "likelihood": {
+    "title": "The likelihood peaks at three quarters",
+    "caption": "Among the four values tried, and over the whole range, the log-likelihood of the pattern 1, 0, 1, 1 is highest at θ = 3/4, the counted fraction. A word with no hits has its highest point at θ = 0: the most likely world never says the word.",
+    "animated": false,
+    "phone": true
+  },
+  "logloss": {
+    "title": "Entropy is the floor",
+    "caption": "Every parameter pays the entropy, the surprise the data carries by itself. A wrong parameter pays its relative entropy on top, and only the true parameter pays nothing extra.",
+    "animated": false,
+    "phone": true
+  },
+  "zero": {
+    "title": "A zero is a veto",
+    "caption": "For a word in 1 junk message out of 500, every training sequence of up to 173 messages misses it with probability at least one half. And the log loss of a probability of 0 is infinite: a zero is a veto.",
+    "animated": false,
+    "phone": true
+  },
+  "pseudocounts": {
+    "title": "Pseudo-counts pull toward one half",
+    "caption": "Each pseudo-count moves the estimate toward one half, and never past it. A word seen 0 times no longer gets 0; the pull is at most α/(m + 2α), which fades as m grows.",
+    "animated": true,
+    "phone": true
+  },
+  "bayes": {
+    "title": "Prior times likelihood",
+    "caption": "The posterior is the prior times the likelihood, rescaled. With no hits and a flat prior, its mean is 1/6, Laplace’s rule. A strong prior can overrule weak data: with 3 of 10, the posterior is highest at 0.5, not at 0.3.",
+    "animated": false,
+    "phone": true
+  },
+  "naive-bayes": {
+    "title": "Independent given the label",
+    "caption": "Once the label is known, each word is its own coin with its own probability, and no word tells you anything more about another. That is the naive Bayes assumption: independent given the label.",
+    "animated": false,
+    "phone": true
+  }
+}
