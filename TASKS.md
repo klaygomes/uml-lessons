@@ -602,7 +602,7 @@ Folder: `21a-online-mistake-bounds/`
 - [x] 1 prose and sheet (split from lesson 21 on 2026-11-20; original in `_archive/21-online-learning`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; tree-child, Def 21.1 and depth-count slips confirmed; depth wording fixed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: protocol (animated), version-space (animated), shattered-tree; 6 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as dd1f1e8 (its push was denied; carried to origin by the lead's next push) (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
