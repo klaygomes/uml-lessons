@@ -617,7 +617,7 @@ Folder: `21b-online-regret/`
 - [x] 1 prose and sheet (split from lesson 21 on 2026-11-20; original in `_archive/21-online-learning`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Expert/SOA tie-break and pp.296-297 range slips confirmed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: cover, weights (animated), ogd, surrogate; 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), the 96.0 bound checked; committed by the builder as 83d721d, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
