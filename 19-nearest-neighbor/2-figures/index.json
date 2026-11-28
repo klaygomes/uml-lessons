@@ -1,0 +1,26 @@
+{
+  "voronoi": {
+    "title": "One cell per labelled invoice",
+    "caption": "The 1-NN rule gives every point the label of the cell it falls in. Inside each dashed circle sit the three nearest neighbours, and for q3 and q5 their vote disagrees with the single nearest one.",
+    "animated": false,
+    "phone": true
+  },
+  "lipschitz": {
+    "title": "Close messages, close probabilities",
+    "caption": "Moving a distance r changes the probability of junk by at most c times r. Around any message the curve stays inside the cone of slopes plus and minus c, and on the ramp it runs along the cone's edge, so c = 2.83 cannot be made smaller.",
+    "animated": false,
+    "phone": true
+  },
+  "boxes": {
+    "title": "Boxes the sample missed",
+    "caption": "A fresh message in a box that holds a training message has a neighbour within one box diagonal. One that lands in a missed box may have to reach much further, up to the diagonal of the whole square.",
+    "animated": false,
+    "phone": true
+  },
+  "curse": {
+    "title": "Exponential from both sides",
+    "caption": "Each grid has (c + 1) to the power d points, all at least 1/c apart, so any labelling of them is c-Lipschitz. On a log scale both the labels that suffice for the 1-NN rule and the labels below which every learner can fail climb at least in a straight line with d: both grow exponentially.",
+    "animated": false,
+    "phone": true
+  }
+}
