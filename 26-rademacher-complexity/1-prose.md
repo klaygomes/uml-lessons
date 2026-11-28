@@ -140,7 +140,7 @@ The subscript \(\sigma \sim \{\pm 1\}^m\) says the signs are drawn uniformly fro
 
 [[diagram:fit-noise]]
 
-Try it before we prove anything. In the lab below you pick a class (a handful of fixed hypotheses, short weight vectors, long weight vectors, every labelling), you draw random signs over your labelled messages, and you watch the class’s best fit. Slide the number of messages up and see which classes stop being able to fit noise, and how fast.
+Try it before we prove anything. In the lab below you pick a class (a handful of fixed hypotheses, short weight vectors, long weight vectors, weight vectors with \(\sum_j |w_j| \le 1\), every labelling) and a vocabulary of 50 or 50,000 words, you draw random signs over your labelled messages, and you watch the class’s best fit. Slide the number of messages from 10 up to 2,000 and see which classes stop being able to fit noise, and how fast.
 
 [[lab]]
 
@@ -638,7 +638,7 @@ Now assemble the pieces. In this section \(R\) stands for the radius of the mess
 
 \[ \text{for all } \mathbf w \in \mathcal H: \quad L_{\mathcal D}(\mathbf w) \le L_S(\mathbf w) + \frac{2\rho BR}{\sqrt m} + c\sqrt{\frac{2\log(2/\delta)}{m}}. \]
 
-Read it term by term: \(L_S(\mathbf w)\) is what you measure on your labels, \(2\rho BR/\sqrt m\) is the complexity term (Lipschitz constant, norm budget, radius, over \(\sqrt m\)), and the last term is the confidence term. In plain words: **every weight vector within the norm budget has true risk at most its training risk plus \(2\rho BR/\sqrt m\) plus a confidence term, and the number of features appears nowhere.** For the ramp loss (\(\rho = 1\), \(c = 1\)), \(B = 2\), \(R = 5\), \(m = 50{,}000\), \(\delta = 0.05\): \(20/223.6 + 0.0121 = 0.0894 + 0.0121 = 0.1016\) on top of the training risk.
+Read it term by term: \(L_S(\mathbf w)\) is what you measure on your labels, \(2\rho BR/\sqrt m\) is the complexity term (Lipschitz constant, norm budget, radius, over \(\sqrt m\)), and the last term is the confidence term. In plain words: **every weight vector within the norm budget has true risk at most its training risk plus \(2\rho BR/\sqrt m\) plus a confidence term, and the number of features appears nowhere.** For the ramp loss (\(\rho = 1\), \(c = 1\)), \(B = 3\), \(R = 5\), \(m = 50{,}000\), \(\delta = 0.05\): \(30/223.6 + 0.0121 = 0.1342 + 0.0121 = 0.1463\) on top of the training risk.
 
 *Proof.* Let \(\mathcal F\) be the loss class. Its vectors on \(S\) are \((\phi(\langle\mathbf w, \mathbf x_1\rangle, y_1), \dots, \phi(\langle\mathbf w, \mathbf x_m\rangle, y_m))\). Each is the score vector of \(\mathbf w\) with \(\phi_i(a) = \phi(a, y_i)\) applied to entry \(i\), and each \(\phi_i\) is \(\rho\)-Lipschitz, so the contraction lemma gives \(R(\mathcal F \circ S) \le \rho R(\mathcal H \circ S)\). The score vectors of the ball of radius \(B\) are \(B\) times those of the unit ball, so by the scale rule and the Euclidean-ball lemma, \(R(\mathcal H\circ S) = BR(\mathcal H_2 \circ S) \le BR/\sqrt m\). This holds for every \(S\) the distribution can produce, so also for the average over \(S'\). Every score satisfies \(|\langle\mathbf w, \mathbf x\rangle| \le BR\) by Cauchy–Schwarz, so every loss is at most \(c\) in absolute value, and part 1 of the Rademacher theorem applies. \(\blacksquare\)
 
@@ -794,7 +794,7 @@ It prints `l2 1 0.3099`, `l2 2 0.1396`, `l2 4 0.2021`, `l2 8 0.377`, `l1 1 0.458
 
 [[diagram:certificate]]
 
-In the lab below, you choose the norm (Euclidean or \(\ell_1\)), the budget \(B\), and the number of labels up to 50,000. The certificate is computed from the theorem, split into its three terms, next to the VC route, which certifies nothing at any budget on the slider (37.1 at the full 50,000). You pass when the certificate is at most 0.15 within the budget; no random draw can pass for you.
+In the lab below, you choose the norm (Euclidean or \(\ell_1\)), the budget \(B\), and the number of labels up to 50,000. The certificate is computed from the theorem, split into its three terms, next to the VC route, which certifies nothing at any budget on the slider (37.1 at the full 50,000). You pass only with the one class that reaches 0.15, at the fewest labels that do it (within 2%), with three certificates per filter; “Try another” brings other filters. No random draw can pass for you.
 
 [[lab-act2]]
 

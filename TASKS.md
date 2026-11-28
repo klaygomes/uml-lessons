@@ -723,7 +723,7 @@ Folder: `26-rademacher-complexity/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: prose needed no change; three book slips confirmed, sharper constants valid; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: split, fit-noise, ghost (animated), bounded-differences (animated), calculus, balls (animated), certificate; 14 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), 19/9 and the certificate sum checked; committed by the builder as c32fb8d (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Step Weave (rows of random signs) for both acts, rebuilding the prose's draws exactly; act 2 five filters, one passing class each at its fewest labels within 2%, three certificates per filter; menu code and a myth locked until act 2; check.mjs all equal (rerun by the lead); build.py exits 0 (917 formulas, 9 slots), fit.mjs exits 0; check_prose fails only fence 19, the build-it stub; committed by the builder as 426e865 (2026-11-28). Lead: line 641's example moved to B = 3 (checked) so it no longer names the answer; lab paragraphs match the build; sheet records it and corrects the VC route range
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
