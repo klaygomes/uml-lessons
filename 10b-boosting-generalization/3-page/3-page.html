@@ -905,6 +905,8 @@ window.LAB_DATA = {"m":20000,"fresh":50000,"weeks":[{"seed":7,"low":39,"pass":[2
     const pitchX = Math.min((w - 12 - gx0) / widest, 14 * n + 16), bit = Math.max(3, Math.min(12, Math.floor((pitchX - 8) / n) - 1));
     return { pitchX, bit, rowH: Math.max(bit + 8, 15) };
   }
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const sup = v => String(v).split('').map(d => SUP[d]).join('');
   function binom(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
 
   function rich(el, parts) {
@@ -1042,7 +1044,7 @@ window.LAB_DATA = {"m":20000,"fresh":50000,"weeks":[{"seed":7,"low":39,"pass":[2
       const G = phone ? { L: 52, R: w - 14, T: h / 2 + 22, B: h - 40 } : { L: w / 2 + 52, R: w - 14, T: 28, B: h - 44 };
       const yMax = Math.max(xMax * Math.LN2, logCount(xMax, T)) * 1.05;
       const ax = m => A.L + (A.R - A.L) * m / xMax, ay = v => A.B - (A.B - A.T) * v / yMax;
-      pen.text(`T = ${T}: count against 2^m`, A.L, A.T - 12, { align: 'left', color: c.ink, size: micro, font: 'ui', weight: 600 });
+      pen.text(`T = ${T}: count against 2ᵐ`, A.L, A.T - 12, { align: 'left', color: c.ink, size: micro, font: 'ui', weight: 600 });
       pen.line([[A.L, A.B], [A.R, A.B]], c.soft, 1);
       pen.line([[A.L, A.T], [A.L, A.B]], c.soft, 1);
       pen.text('0', A.L, A.B + 16, { color: c.soft, size: fig });
@@ -1067,8 +1069,9 @@ window.LAB_DATA = {"m":20000,"fresh":50000,"weeks":[{"seed":7,"low":39,"pass":[2
       });
       [3, 25, 50, 75, 100].forEach(t => pen.text(String(t), gx(t), G.B + 16, { color: c.soft, size: fig }));
       pen.text('rounds T', G.R, G.B + 32, { align: 'right', color: c.soft, size: fig });
-      const q1 = [], q2 = [];
-      for (let t = 3; t <= T; t++) { q1.push([gx(t), gy(crossover(t))]); q2.push([gx(t), gy(lemma(t))]); }
+      const q1 = [], q2 = [], r1 = [], r2 = [];
+      for (let t = 3; t <= TM; t++) { (t <= T ? q1 : r1).push([gx(t), gy(crossover(t))]); (t <= T ? q2 : r2).push([gx(t), gy(lemma(t))]); }
+      if (r1.length) { r1.unshift(q1[q1.length - 1]); r2.unshift(q2[q2.length - 1]); pen.line(r2, c.rule, 1.5, [6, 4]); pen.line(r1, c.rule, 2); }
       pen.line(q2, c.soft, 1.5, [6, 4]);
       pen.line(q1, c.accent, 2);
       pen.line([[gx(T), G.T], [gx(T), G.B]], c.input, 2);
@@ -1096,11 +1099,10 @@ window.LAB_DATA = {"m":20000,"fresh":50000,"weeks":[{"seed":7,"low":39,"pass":[2
       (phone ? [1, 25, 50, 75, 100] : [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]).forEach(t => pen.text(String(t), X(t), A.B + 18, { color: c.soft, size: fig }));
       pen.text('rounds T', A.R, A.B + 34, { align: 'right', color: c.soft, size: fig });
       pen.line([[A.L, Y(BAR)], [A.R, Y(BAR)]], c.soft, 1.5, [6, 4]);
-      plate(s, 'the promise, 0.20', A.R, Y(BAR) - 6, c.soft, 'right');
       const gp = [];
       for (let t = 1; t <= 100; t++) gp.push([X(t), Y(gap(t))]);
       pen.line(gp, c.soft, 2, [2, 3]);
-      if (!phone) plate(s, 'gap(T)', X(100) - 4, Y(gap(100)) - 8, c.soft, 'right');
+      plate(s, 'gap(T)', X(phone ? 40 : 30), Y(gap(phone ? 40 : 30)) + 18, c.soft, 'left');
       pen.line([[X(st.T), A.T - 6], [X(st.T), A.B]], c.input, 2);
       const week = D.weeks[st.week], bw = Math.max(4, Math.min(9, (A.R - A.L) / 100 * 1.6));
       st.runs.forEach((r, i) => {
@@ -1116,7 +1118,7 @@ window.LAB_DATA = {"m":20000,"fresh":50000,"weeks":[{"seed":7,"low":39,"pass":[2
         if (g >= 1) {
           const col = last ? (r.ok ? c.ok : c.accentInk) : c.soft;
           pen.line([[X(r.T) - 6, Y(top)], [X(r.T), Y(top) - 6], [X(r.T) + 6, Y(top)], [X(r.T), Y(top) + 6], [X(r.T) - 6, Y(top)]], col, 2);
-          if (last || !phone) plate(s, f3(top), X(r.T), Y(top) - 12, last ? col : c.soft);
+          if (last || !phone) plate(s, f3(top), clamp(X(r.T), A.L + 22, A.R - 22), Y(top) - 12, last ? col : c.soft);
         }
       });
       if (!st.predicted) plate(s, 'answer the question above to start training', (A.L + A.R) / 2, A.T + 40, c.soft);
@@ -1156,7 +1158,7 @@ window.LAB_DATA = {"m":20000,"fresh":50000,"weeks":[{"seed":7,"low":39,"pass":[2
       let tail = '';
       if (T === 3) tail = ' T = 3 is the smallest the lemma allows.';
       else if (T === 100) tail = ' At 100 rounds, the far end: both numbers have grown roughly in step with T, since the logarithm grows slowly.';
-      return `With ${T} rounds and d = 3, the count (em/3)^${3 * T}(em/${T})^${T} stays at least 2^m up to m = ${num(xo)}, so no set of ${num(xo + 1)} points is shattered. The lemma’s simpler bound, ${T} · 4 · (3 log ${4 * T} + 2), gives ${num(Math.round(lb))}: looser, the same shape.${tail}`;
+      return `With ${T} rounds and d = 3, the count (em/3)${sup(3 * T)}(em/${T})${sup(T)} stays at least 2ᵐ up to m = ${num(xo)}, so no set of ${num(xo + 1)} points is shattered. The lemma’s simpler bound, ${T} · 4 · (3 log ${4 * T} + 2), gives ${num(Math.round(lb))}: looser, the same shape.${tail}`;
     }
 
     function pointsUI() {
@@ -1205,13 +1207,13 @@ window.LAB_DATA = {"m":20000,"fresh":50000,"weeks":[{"seed":7,"low":39,"pass":[2
         canvas.setAttribute('aria-label', `${st.n} messages labelled ${st.a.map(word).join(', ')}; ${voteFor(st.a, st.T) ? 'a vote of T stumps draws it' : 'no vote of T stumps draws it'}. ${k} of ${2 ** st.n} labellings are lit for T = ${st.T}.`);
       } else {
         const xo = crossover(st.T2), lb = Math.round(lemma(st.T2));
-        $('result').replaceChildren(div([`T = ${st.T2} · 2^m ≤ count up to m = `, ['span', num(xo), 'num'], ' · lemma ', ['span', num(lb), 'num']]));
+        $('result').replaceChildren(div([`T = ${st.T2} · 2ᵐ ≤ count up to m = `, ['span', num(xo), 'num'], ' · lemma ', ['span', num(lb), 'num']]));
         $('why').textContent = sizeWhy();
         const P = st.pin2;
         $('compare').hidden = !P;
         if (P) $('compare').textContent = P.T === st.T2 ? `Pinned T = ${P.T}: ${num(P.xo)} and ${num(P.lb)}. Move T to compare.`
           : `Pinned T = ${P.T}: ${num(P.xo)} and ${num(P.lb)}. Now T = ${st.T2}: ${num(xo)} and ${num(lb)}, ${(xo / P.xo).toFixed(2)} times the pinned crossover for ${(st.T2 / P.T).toFixed(2)} times the rounds.`;
-        canvas.setAttribute('aria-label', `With ${st.T2} rounds, 2^m stays at most the count up to m = ${xo}; the lemma's bound is ${lb}.`);
+        canvas.setAttribute('aria-label', `With ${st.T2} rounds, 2ᵐ stays at most the count up to m = ${xo}; the lemma's bound is ${lb}.`);
       }
     }
 
