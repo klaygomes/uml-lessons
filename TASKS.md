@@ -663,7 +663,7 @@ Folder: `23b-compressed-sensing/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Lemma 23.11 heuristic, Thm 23.9 constant 216, Lemma 23.10, Claim 2, p.331 slips confirmed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: smear, sparse, net (animated), rip; 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), 0.447, 0.414 and 81 checked; committed by the builder as e3cf290, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Transcode Window for both acts; all three predictions reworded (smear ℓ₁ total 4.045; ball touches at t = −2/3; simplex returns 0 of 30, all checked by the lead); act 2 has the learner type the constant from the dot table and cite a result, three certificates per desk, three disguised extra desks; check.mjs 21 of 21 (rerun by the lead); build.py exits 0 (622 formulas, 6 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 18, the build-it stub; committed by the builder as 21ae3fa (2026-11-28). Sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
