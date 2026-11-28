@@ -516,7 +516,7 @@ Folder: `17a-multiclass/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Cor 17.1 lambda, DP pseudocode and TF-IDF slips confirmed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: ova-trap, multivector, cost, hinge-margin, trellis (animated); 10 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as dcb1722 (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Section Gate for both acts; act 1 prediction reworded (random ties misfile 13.3%, checked by the lead); act 2 ships multiclass on the users' cost at the planned fresh-set size within 2%, three tries a week, three weeks in a row; lab_data.py rerun by the lead (identical); build.py exits 0 (835 formulas, 7 slots), fit.mjs exits 0; check_prose fails only fences 34 and 35, the build-it stubs; committed by the builder as 3814589 (2026-11-28). Lead: prose corrected (one-versus-all loses junk, not work, in act 2's world), lab paragraphs state the planning rule; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

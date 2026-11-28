@@ -239,7 +239,7 @@ print(f"{best / len(S):.3f} {work / len(S):.3f}")
 
 It prints `0.210 0.210`: the best halfspace on the sample errs on exactly the fraction of the sample that is work mail, which is what saying no to everything costs.
 
-Now play with it. In the lab you can move the discs and their shares of the mail, switch between one-versus-all and a learner that picks one weight vector per folder, and drag those weight vectors yourself.
+Now play with it. In the lab you can move the discs and change the work share of the mail, switch between one-versus-all and a learner that picks one weight vector per folder, change how one-versus-all breaks ties, and drag those weight vectors yourself.
 
 [[lab]]
 
@@ -1036,9 +1036,11 @@ Tags are 0 greeting, 1 body, 2 signature. `x[i][t]` is feature \(i\) of line \(t
 
 ## Fix the bug
 
-Time to ship the folders. In the lab’s second act the mail room is realistic: messages are word counts, and the four folders overlap at their edges, with work squeezed between personal and junk the way it was squeezed between personal and promotions in the three-disc world. You have a budget of fresh labelled mail that the learner never trains on: a stream of single messages, each with its folder.
+Time to ship the folders. In the lab’s second act the mail room is realistic: messages are word counts, and the four folders overlap at their edges, with junk, the smallest folder, squeezed between work and promotions the way work was squeezed between personal and promotions in the three-disc world. You have a budget of fresh labelled mail that the learner never trains on: a stream of single messages, each with its folder.
 
 You make two choices. First, how the folders are learned: four yes/no filters with one-versus-all, multiclass SGD with the zero-one cost, or multiclass SGD with your users’ cost table. Second, which number you certify: the zero-one error, or the users’ cost, their cost table averaged over fresh mail.
+
+Each week’s folders are trained on 10,000 labelled messages, and the lab shows their cost and error on that training mail. Your team plans the fresh set from it: it assumes fresh mail will measure 0.005 worse than the training mail, and operations pays for at most 2% more fresh mail than that plan needs. Each certificate spends new fresh mail, three a week, and the folders ship three weeks in a row.
 
 Then you certify on fresh mail. Lesson 11’s hold-out guarantee applies to any loss with values in \([0, 1]\): if \(\hat h\) was fixed before the \(m_t\) fresh examples were drawn, then with probability at least \(1 - \delta\) its true risk is within \(\sqrt{\log(2/\delta)/(2m_t)}\) of its average loss on them. The users’ cost lies in \([0, 1]\), since the largest entry of their table is 1, so the guarantee covers it directly.
 
@@ -1053,7 +1055,7 @@ for m in (500, 2_000, 5_000):
     print(m, round(margin(m), 4))
 ```
 
-It prints `500 0.0607`, `2000 0.0304` and `5000 0.0192`. Your users’ condition, with 95% confidence: the certified folder cost, measured cost plus margin, at most 0.06. Work out which choices can meet it before you spend the fresh mail.
+It prints `500 0.0607`, `2000 0.0304` and `5000 0.0192`. Your users’ condition, with 95% confidence: the certified folder cost, measured cost plus margin, at most 0.06. Work out which choices can meet it, and how much fresh mail they need, before you spend any.
 
 [[lab-act2]]
 
