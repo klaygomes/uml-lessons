@@ -378,7 +378,7 @@ Folder: `12a-convexity/`
 - [x] 2 gates: book check (book-checked 2026-11-21; lesson pointers 9a/6b fixed, Act 1 signs fixed in sheet)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: staircase, convex-set, chord, tangent, lipschitz, sandwich (animated); 12 files pass self_check and verify-geometry, numbers checked by the lead; committed by the builder as ef4297d (2026-11-28). Sandwich slot moved below its paragraph; sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Ricochet Register for both acts; act 1 predicts the hinge bowl's bottom (0.50); act 2 redesigned as inbox jobs where the learner picks loss and step and types the job's β, accepted only for logistic, step 1/β and β within 0.01, three first-report acceptances in a row; build.py exits 0 (793 formulas, 8 slots), fit.mjs exits 0, impeccable rendered scans 0, check_prose clean; committed by the builder as 958b572 (2026-11-28). Lead: lab paragraph, sigmoid sentence and concept check 2 match the built lab; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
