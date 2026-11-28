@@ -1,0 +1,14 @@
+{
+  "projection": {
+    "title": "Projecting never moves you further",
+    "caption": "Projection pulls w back to the nearest point v of the disc. The angle at v towards any point u of the disc is at least a right angle, so v is never further from u than w was.",
+    "animated": true,
+    "phone": true
+  },
+  "rates": {
+    "title": "Two rates, side by side",
+    "caption": "To halve the gap, lesson 14a’s rate needs four times the steps. The strongly convex rate needs about twice: 2.2 times, starting from 1,000 steps.",
+    "animated": false,
+    "phone": true
+  }
+}
