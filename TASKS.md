@@ -422,7 +422,7 @@ Folder: `13b-strong-convexity/`
 - [x] 1 prose and sheet (split from lesson 13 on 2026-11-20; original in `_archive/13-regularization-stability`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; strong-convexity lemma part 3 and Cor 13.11 slips confirmed; norm 0.984)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: strong-convexity, tradeoff (stills); 4 files pass self_check and verify-geometry, numbers checked by the lead; committed by the builder as 1e0f38b (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
