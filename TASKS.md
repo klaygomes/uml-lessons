@@ -452,7 +452,7 @@ Folder: `14b-sgd-variants/`
 - [x] 1 prose and sheet (split from lesson 14 on 2026-11-20; original in `_archive/14-stochastic-gradient-descent`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; telescoped remainder and t in [t] slips confirmed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: projection (animated), rates; 4 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), angle and halving point checked; committed by the builder as 49b4e6e (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
