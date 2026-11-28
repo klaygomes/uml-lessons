@@ -68,6 +68,14 @@ def analyse(S, hist):
     ones = sum(c1)
     d = [c0[i] - c1[i] for i in range(64)]
     wrong = [ones + sum(d[i] for i in bits) for _, _, _, bits in MASKS]
+    if not hist:
+        rows = []
+        for n in range(1, 7):
+            inside = [(v, k) for k, v in enumerate(wrong) if MASKS[k][1]["count"][n]]
+            best = min(v for v, _ in inside)
+            pick = min(k for v, k in inside if v == best)
+            rows.append({"wrong": best, "ship": show(MASKS[pick][1]["rep"][n]), "own": n, "p": MASKS[pick][2]})
+        return rows
     caps = []
     for n in range(1, 7):
         inside = [(v, k) for k, v in enumerate(wrong) if any(MASKS[k][1]["count"][1:n + 1])]

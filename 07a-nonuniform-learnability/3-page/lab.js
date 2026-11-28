@@ -24,7 +24,8 @@
   const fmtGap = (g, d = f4) => (Number.isFinite(g) ? d(g) : '∞');
   const listName = s => (s === '((); 1)' ? '“everything is junk”, ((); 1)'
     : s === '(((3, 1), (1, 0), (2, 1)); 0)' ? `the three-test list from the opening, ${s}`
-    : s === F_LIST ? `the five-test list f, ${s}` : `the list ${s}`);
+    : s === F_LIST ? `the five-test list f, ${s}`
+    : s === '(((3, 1), (1, 0), (2, 1), (5, 0), (4, 1), (6, 0)); 0)' ? `f with a test on feature 6 that never changes a label, ${s}` : `the list ${s}`);
 
   function rich(el, parts) {
     el.replaceChildren();
@@ -70,7 +71,7 @@
     const L = 46, R = s.w - 12, T = 78, B = s.h - (s.w < 560 ? 30 : 44);
     return { L, R, T, B, col: (R - L) / 6, X: k => L + (k - 0.5) * (R - L) / 6, Y: v => B - (B - T) * clamp(v / YMAX) };
   }
-  function axes(s, A, phone) {
+  function axes(s, A, phone, exact) {
     const { pen, c } = s, fig = size('--text-fig');
     for (let v = 0; v <= YMAX + 1e-9; v += 0.1) {
       pen.line([[A.L, A.Y(v)], [A.R, A.Y(v)]], c.rule, 1);
@@ -78,8 +79,8 @@
     }
     pen.text('risk', A.L - 8, A.T - 8, { align: 'right', color: c.soft, size: fig });
     for (let k = 1; k <= 6; k++) {
-      pen.text(phone ? String(k) : `n = ${k}`, A.X(k), A.B + 18, { color: c.ink, size: fig });
-      if (!phone) pen.text(`${num(SIZES[k])} lists`, A.X(k), A.B + 34, { color: c.soft, size: fig });
+      pen.text(phone ? String(k) : exact ? `size ${k}` : `n = ${k}`, A.X(k), A.B + 18, { color: c.ink, size: fig });
+      if (!phone) pen.text(`${num(exact ? SIZES[k] - SIZES[k - 1] : SIZES[k])} lists`, A.X(k), A.B + 34, { color: c.soft, size: fig });
     }
   }
   function gapBar(s, A, k, ls, top, color) {
@@ -179,7 +180,7 @@
         L: A.L, title: 'confidence budget δ = 0.05, shared out',
         label: (i, v, width) => (i === 6 ? (width > 34 ? '7 and up' : width > 16 ? '7+' : '') : width > 44 ? `${i + 1}: ${f3(v)}` : width > 12 ? String(i + 1) : ''),
       });
-      axes(s, A, phone);
+      axes(s, A, phone, true);
       pen.line([[A.L, A.Y(BAR)], [A.R, A.Y(BAR)]], c.soft, 1.5, [6, 4]);
       const run = st.run;
       if (!st.predicted || !run) {
@@ -325,7 +326,7 @@
       const parts = [];
       if (done) {
         const S = fixBounds(run)[run.ship - 1];
-        parts.push(div([`${num(run.m)} labels · SRM ships size ${S.r.own}${run.ship !== S.r.own ? ` (certified through size ${run.ship})` : ''} · bound `, ['span', f4(S.b), run.solved ? 'num ok' : 'num changed'], ` (bar 0.20)`]));
+        parts.push(div([`${num(run.m)} labels · SRM ships a list of size ${S.k} · its bound `, ['span', f4(S.b), run.solved ? 'num ok' : 'num changed'], ` (bar 0.20)`]));
         parts.push(div(['the list: ', ['span', S.r.ship, 'num'], ' · true risk ', ['span', f3(risk(S.r.p)), 'num']]));
       } else parts.push(div([locked ? 'drawing labels…' : 'no labels drawn yet']));
       $('result').replaceChildren(...parts);
