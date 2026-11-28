@@ -662,7 +662,7 @@ Folder: `23b-compressed-sensing/`
 - [x] 1 prose and sheet (split from lesson 23 on 2026-11-21; original in `_archive/23-dimensionality-reduction`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Lemma 23.11 heuristic, Thm 23.9 constant 216, Lemma 23.10, Claim 2, p.331 slips confirmed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: smear, sparse, net (animated), rip; 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), 0.447, 0.414 and 81 checked; committed by the builder as e3cf290, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
