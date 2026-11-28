@@ -206,7 +206,7 @@ It prints `2 0.14` and `30 0.32`. Same messages, same labels, same rule; the onl
 
 You can already guess the mechanism. For two independent uniform scores, the average squared difference is \(1/6\). With thirty scores, the two that matter contribute about \(2/6\) to the squared distance on average, and the twenty-eight that don’t contribute about \(28/6\). The nearest neighbour in thirty dimensions is chosen mostly by noise, so it is often a message whose payment and sender scores look nothing like the new one’s. We will make this precise, but first, play with it.
 
-In the lab below you control the number of labelled messages \(m\), the number of scores the distance uses (the first \(d\) of the thirty), and \(k\). You see the filter’s measured true risk, along with the cells of the 1-NN rule when \(d = 2\).
+In the lab below you control the number of labelled messages \(m\), the number of scores the distance uses (the first \(d\) of the thirty), and \(k\). You see the filter’s measured risk on 1,000 fresh invoices, the regions where it says junk when \(d\) is 1 or 2, and, at every \(d\), links from fresh invoices to their nearest neighbours.
 
 [[lab]]
 
@@ -785,7 +785,7 @@ print(round(certificate(30, 1, 10**6), 1))
 print(round(certificate(1, 10, 10**6), 3))
 ```
 
-It prints `39.9` and `0.515`. All thirty scores and one neighbour: a “risk at most 39.9”, which certifies nothing. One score and ten neighbours: 0.515, also too high. Before you open the lab, work out which \(d\) and \(k\) can meet 0.40 within the budget, and how many labels each choice would need. Then watch what happens to that number as you add scores.
+It prints `39.9` and `0.515`. All thirty scores and one neighbour: a “risk at most 39.9”, which certifies nothing. One score and ten neighbours: 0.515, also too high. Before you open the lab, work out which \(d\) and \(k\) can meet 0.40 within the budget, and how many labels each choice would need. Then watch what happens to that number as you add scores. The lab gives you four kinds of mail, each with its own budget, target and data-team constants. Operations pays for the fewest labels any choice of \(d\) and \(k\) needs to certify the target, and refuses a request more than 2% above that. Three requests per kind of mail; ship three in a row.
 
 [[lab-act2]]
 

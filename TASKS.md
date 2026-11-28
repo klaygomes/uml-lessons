@@ -573,7 +573,7 @@ Folder: `19-nearest-neighbor/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: 1-NN parameter and exercise 4 constant confirmed; Θ now introduced in the lesson; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: voronoi, lipschitz, boxes, curse (stills); 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as 744a46b (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Euclidean Packing (links gliding to new neighbours) for both acts; act 1 prediction reworded (one score: 0.346); act 2 has four kinds of mail, each shipping only its cheapest (d, k) within 2% of the fewest labels, three requests each, three in a row; lab_data.py --check rerun by the lead; build.py exits 0 (651 formulas, 6 slots), fit.mjs exits 0; check_prose fails only fence 25, the build-it stub; committed by the builder as 461351c (2026-11-28). Lead: lab paragraphs state the picture and the rules; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
