@@ -1,0 +1,14 @@
+{
+  "strong-convexity": {
+    "title": "Below the chord by a margin",
+    "caption": "At the midpoint the graph sags 3.5625 below the chord, more than the 1.5625 the definition asks for with σ = 0.5. Under the whole graph runs a parabola that touches it only at the minimizer, the kink at w = 1.",
+    "animated": false,
+    "phone": true
+  },
+  "tradeoff": {
+    "title": "Fit against stability",
+    "caption": "The fit rises with λ while the certified bound falls steeply, bottoms out near λ = 0.1 and rises again. The true risk is lowest at the smallest λ: the bound picks the λ it can prove things about, not the truly best one.",
+    "animated": false,
+    "phone": true
+  }
+}
