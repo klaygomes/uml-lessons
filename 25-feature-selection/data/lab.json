@@ -1,0 +1,618 @@
+{
+ "act1": {
+  "risks": {
+   "old": 0.5,
+   "bangs": 0.75,
+   "link": 1.0,
+   "old+bangs": 0.428571,
+   "link+bangs": 0.75,
+   "link+old": 0.0,
+   "link+old+bangs": 0.0
+  },
+  "link_kept_k4_m500": 0.06595,
+  "two_in_31": 0.06451612903225806
+ },
+ "gaps": {
+  "1": 0.0697,
+  "2": 0.0895,
+  "3": 0.1049,
+  "4": 0.1179,
+  "5": 0.1293
+ },
+ "weeks": [
+  {
+   "seed": 1,
+   "junk": 853,
+   "words": [
+    "claim",
+    "winner",
+    "verify",
+    "meeting",
+    "lunch",
+    "report"
+   ],
+   "rho": [
+    0.6084,
+    0.6061,
+    0.589,
+    0.0735,
+    0.0721,
+    0.0687
+   ],
+   "rhoLength": -0.0497,
+   "rhoVolume": -0.0045,
+   "lengthRange": [
+    108,
+    5981400
+   ],
+   "clipAtCap": 1570,
+   "bestOther": [
+    0.1959,
+    "w0,w2,L3"
+   ],
+   "table": {
+    "claim + winner": {
+     "ls": 0.122,
+     "gap": 0.0895,
+     "cert": 0.2115,
+     "fresh": 0.1165
+    },
+    "claim + winner + verify": {
+     "ls": 0.1005,
+     "gap": 0.1049,
+     "cert": 0.2054,
+     "fresh": 0.0943
+    },
+    "claim + winner + verify + length raw": {
+     "ls": 0.4265,
+     "gap": 0.1179,
+     "cert": 0.5444,
+     "fresh": 0.3994
+    },
+    "claim + winner + verify + length unit": {
+     "ls": 0.099,
+     "gap": 0.1179,
+     "cert": 0.2169,
+     "fresh": 0.0936
+    },
+    "claim + winner + verify + length clip": {
+     "ls": 0.093,
+     "gap": 0.1179,
+     "cert": 0.2109,
+     "fresh": 0.0869
+    },
+    "claim + winner + verify + length log": {
+     "ls": 0.069,
+     "gap": 0.1179,
+     "cert": 0.1869,
+     "fresh": 0.0653
+    },
+    "claim + winner + length log": {
+     "ls": 0.1065,
+     "gap": 0.1049,
+     "cert": 0.2114,
+     "fresh": 0.1017
+    },
+    "claim + winner + verify + length log + volume log": {
+     "ls": 0.0935,
+     "gap": 0.1293,
+     "cert": 0.2228,
+     "fresh": 0.0897
+    },
+    "claim + winner + verify + meeting + length log": {
+     "ls": 0.0685,
+     "gap": 0.1293,
+     "cert": 0.1978,
+     "fresh": 0.066
+    },
+    "claim + winner + length clip": {
+     "ls": 0.0965,
+     "gap": 0.1049,
+     "cert": 0.2014,
+     "fresh": 0.0901
+    },
+    "claim + winner + verify + length clip + volume raw": {
+     "ls": 0.4265,
+     "gap": 0.1293,
+     "cert": 0.5558,
+     "fresh": 0.3994
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "junk": 819,
+   "words": [
+    "prize",
+    "urgent",
+    "refund",
+    "photos",
+    "notes",
+    "travel"
+   ],
+   "rho": [
+    0.6194,
+    0.6032,
+    0.5944,
+    0.075,
+    0.0714,
+    0.0712
+   ],
+   "rhoLength": -0.0394,
+   "rhoVolume": 0.025,
+   "lengthRange": [
+    124,
+    4138500
+   ],
+   "clipAtCap": 1569,
+   "bestOther": [
+    0.1939,
+    "w0,w1,L3"
+   ],
+   "table": {
+    "prize + urgent": {
+     "ls": 0.1145,
+     "gap": 0.0895,
+     "cert": 0.204,
+     "fresh": 0.1154
+    },
+    "prize + urgent + refund": {
+     "ls": 0.0985,
+     "gap": 0.1049,
+     "cert": 0.2034,
+     "fresh": 0.093
+    },
+    "prize + urgent + refund + length raw": {
+     "ls": 0.4095,
+     "gap": 0.1179,
+     "cert": 0.5274,
+     "fresh": 0.4019
+    },
+    "prize + urgent + refund + length unit": {
+     "ls": 0.0975,
+     "gap": 0.1179,
+     "cert": 0.2154,
+     "fresh": 0.0927
+    },
+    "prize + urgent + refund + length clip": {
+     "ls": 0.091,
+     "gap": 0.1179,
+     "cert": 0.2089,
+     "fresh": 0.0864
+    },
+    "prize + urgent + refund + length log": {
+     "ls": 0.0695,
+     "gap": 0.1179,
+     "cert": 0.1874,
+     "fresh": 0.0678
+    },
+    "prize + urgent + length log": {
+     "ls": 0.1015,
+     "gap": 0.1049,
+     "cert": 0.2064,
+     "fresh": 0.1022
+    },
+    "prize + urgent + refund + length log + volume log": {
+     "ls": 0.0955,
+     "gap": 0.1293,
+     "cert": 0.2248,
+     "fresh": 0.091
+    },
+    "prize + urgent + refund + photos + length log": {
+     "ls": 0.0715,
+     "gap": 0.1293,
+     "cert": 0.2008,
+     "fresh": 0.0694
+    },
+    "prize + urgent + length clip": {
+     "ls": 0.089,
+     "gap": 0.1049,
+     "cert": 0.1939,
+     "fresh": 0.0906
+    },
+    "prize + urgent + refund + length clip + volume raw": {
+     "ls": 0.4095,
+     "gap": 0.1293,
+     "cert": 0.5388,
+     "fresh": 0.4019
+    }
+   }
+  },
+  {
+   "seed": 5,
+   "junk": 835,
+   "words": [
+    "unlock",
+    "bonus",
+    "wire",
+    "agenda",
+    "friday",
+    "thanks"
+   ],
+   "rho": [
+    0.62,
+    0.6068,
+    0.5864,
+    0.0938,
+    0.0761,
+    0.0749
+   ],
+   "rhoLength": -0.0737,
+   "rhoVolume": -0.0129,
+   "lengthRange": [
+    149,
+    3338400
+   ],
+   "clipAtCap": 1578,
+   "bestOther": [
+    0.1959,
+    "w1,w2,L3"
+   ],
+   "table": {
+    "unlock + bonus": {
+     "ls": 0.121,
+     "gap": 0.0895,
+     "cert": 0.2105,
+     "fresh": 0.1174
+    },
+    "unlock + bonus + wire": {
+     "ls": 0.0965,
+     "gap": 0.1049,
+     "cert": 0.2014,
+     "fresh": 0.0957
+    },
+    "unlock + bonus + wire + length raw": {
+     "ls": 0.4175,
+     "gap": 0.1179,
+     "cert": 0.5354,
+     "fresh": 0.4031
+    },
+    "unlock + bonus + wire + length unit": {
+     "ls": 0.0965,
+     "gap": 0.1179,
+     "cert": 0.2144,
+     "fresh": 0.0959
+    },
+    "unlock + bonus + wire + length clip": {
+     "ls": 0.089,
+     "gap": 0.1179,
+     "cert": 0.2069,
+     "fresh": 0.0883
+    },
+    "unlock + bonus + wire + length log": {
+     "ls": 0.0715,
+     "gap": 0.1179,
+     "cert": 0.1894,
+     "fresh": 0.0702
+    },
+    "unlock + bonus + length log": {
+     "ls": 0.107,
+     "gap": 0.1049,
+     "cert": 0.2119,
+     "fresh": 0.1052
+    },
+    "unlock + bonus + wire + length log + volume log": {
+     "ls": 0.0915,
+     "gap": 0.1293,
+     "cert": 0.2208,
+     "fresh": 0.0945
+    },
+    "unlock + bonus + wire + agenda + length log": {
+     "ls": 0.0735,
+     "gap": 0.1293,
+     "cert": 0.2028,
+     "fresh": 0.0752
+    },
+    "unlock + bonus + length clip": {
+     "ls": 0.0945,
+     "gap": 0.1049,
+     "cert": 0.1994,
+     "fresh": 0.0914
+    },
+    "unlock + bonus + wire + length clip + volume raw": {
+     "ls": 0.4175,
+     "gap": 0.1293,
+     "cert": 0.5468,
+     "fresh": 0.4031
+    }
+   }
+  },
+  {
+   "seed": 6,
+   "junk": 811,
+   "words": [
+    "transfer",
+    "agent",
+    "lottery",
+    "school",
+    "invoice",
+    "weekend"
+   ],
+   "rho": [
+    0.5931,
+    0.5926,
+    0.5859,
+    -0.068,
+    -0.0679,
+    0.0677
+   ],
+   "rhoLength": -0.0422,
+   "rhoVolume": -0.0104,
+   "lengthRange": [
+    107,
+    3376200
+   ],
+   "clipAtCap": 1608,
+   "bestOther": [
+    0.1993,
+    "w0,w1,w2,L2,V3"
+   ],
+   "table": {
+    "transfer + agent": {
+     "ls": 0.125,
+     "gap": 0.0895,
+     "cert": 0.2145,
+     "fresh": 0.1136
+    },
+    "transfer + agent + lottery": {
+     "ls": 0.099,
+     "gap": 0.1049,
+     "cert": 0.2039,
+     "fresh": 0.0935
+    },
+    "transfer + agent + lottery + length raw": {
+     "ls": 0.4055,
+     "gap": 0.1179,
+     "cert": 0.5234,
+     "fresh": 0.4051
+    },
+    "transfer + agent + lottery + length unit": {
+     "ls": 0.099,
+     "gap": 0.1179,
+     "cert": 0.2169,
+     "fresh": 0.0936
+    },
+    "transfer + agent + lottery + length clip": {
+     "ls": 0.095,
+     "gap": 0.1179,
+     "cert": 0.2129,
+     "fresh": 0.0868
+    },
+    "transfer + agent + lottery + length log": {
+     "ls": 0.07,
+     "gap": 0.1179,
+     "cert": 0.1879,
+     "fresh": 0.0683
+    },
+    "transfer + agent + length log": {
+     "ls": 0.109,
+     "gap": 0.1049,
+     "cert": 0.2139,
+     "fresh": 0.1022
+    },
+    "transfer + agent + lottery + length log + volume log": {
+     "ls": 0.093,
+     "gap": 0.1293,
+     "cert": 0.2223,
+     "fresh": 0.09
+    },
+    "transfer + agent + lottery + school + length log": {
+     "ls": 0.072,
+     "gap": 0.1293,
+     "cert": 0.2013,
+     "fresh": 0.0695
+    },
+    "transfer + agent + length clip": {
+     "ls": 0.104,
+     "gap": 0.1049,
+     "cert": 0.2089,
+     "fresh": 0.0896
+    },
+    "transfer + agent + lottery + length clip + volume raw": {
+     "ls": 0.4055,
+     "gap": 0.1293,
+     "cert": 0.5348,
+     "fresh": 0.4051
+    }
+   }
+  },
+  {
+   "seed": 7,
+   "junk": 808,
+   "words": [
+    "expires",
+    "deal",
+    "reward",
+    "parking",
+    "coffee",
+    "office"
+   ],
+   "rho": [
+    0.6118,
+    0.6104,
+    0.5714,
+    0.0903,
+    0.0766,
+    0.072
+   ],
+   "rhoLength": -0.0572,
+   "rhoVolume": 0.005,
+   "lengthRange": [
+    175,
+    2847300
+   ],
+   "clipAtCap": 1577,
+   "bestOther": [
+    0.1948,
+    "w0,w1,w2,w3,L2"
+   ],
+   "table": {
+    "expires + deal": {
+     "ls": 0.114,
+     "gap": 0.0895,
+     "cert": 0.2035,
+     "fresh": 0.1192
+    },
+    "expires + deal + reward": {
+     "ls": 0.095,
+     "gap": 0.1049,
+     "cert": 0.1999,
+     "fresh": 0.0955
+    },
+    "expires + deal + reward + length raw": {
+     "ls": 0.404,
+     "gap": 0.1179,
+     "cert": 0.5219,
+     "fresh": 0.4064
+    },
+    "expires + deal + reward + length unit": {
+     "ls": 0.094,
+     "gap": 0.1179,
+     "cert": 0.2119,
+     "fresh": 0.095
+    },
+    "expires + deal + reward + length clip": {
+     "ls": 0.0885,
+     "gap": 0.1179,
+     "cert": 0.2064,
+     "fresh": 0.0896
+    },
+    "expires + deal + reward + length log": {
+     "ls": 0.0665,
+     "gap": 0.1179,
+     "cert": 0.1844,
+     "fresh": 0.0668
+    },
+    "expires + deal + length log": {
+     "ls": 0.1015,
+     "gap": 0.1049,
+     "cert": 0.2064,
+     "fresh": 0.1032
+    },
+    "expires + deal + reward + length log + volume log": {
+     "ls": 0.092,
+     "gap": 0.1293,
+     "cert": 0.2213,
+     "fresh": 0.0897
+    },
+    "expires + deal + reward + parking + length log": {
+     "ls": 0.0655,
+     "gap": 0.1293,
+     "cert": 0.1948,
+     "fresh": 0.0677
+    },
+    "expires + deal + length clip": {
+     "ls": 0.09,
+     "gap": 0.1049,
+     "cert": 0.1949,
+     "fresh": 0.0943
+    },
+    "expires + deal + reward + length clip + volume raw": {
+     "ls": 0.404,
+     "gap": 0.1293,
+     "cert": 0.5333,
+     "fresh": 0.4064
+    }
+   }
+  },
+  {
+   "seed": 11,
+   "junk": 846,
+   "words": [
+    "voucher",
+    "payout",
+    "casino",
+    "summer",
+    "meeting",
+    "lunch"
+   ],
+   "rho": [
+    0.6173,
+    0.6124,
+    0.6075,
+    -0.0793,
+    0.074,
+    0.0729
+   ],
+   "rhoLength": -0.0663,
+   "rhoVolume": 0.045,
+   "lengthRange": [
+    133,
+    9246600
+   ],
+   "clipAtCap": 1564,
+   "bestOther": [
+    0.1949,
+    "w0,w1,L3"
+   ],
+   "table": {
+    "voucher + payout": {
+     "ls": 0.11,
+     "gap": 0.0895,
+     "cert": 0.1995,
+     "fresh": 0.1176
+    },
+    "voucher + payout + casino": {
+     "ls": 0.0955,
+     "gap": 0.1049,
+     "cert": 0.2004,
+     "fresh": 0.0979
+    },
+    "voucher + payout + casino + length raw": {
+     "ls": 0.423,
+     "gap": 0.1179,
+     "cert": 0.5409,
+     "fresh": 0.4027
+    },
+    "voucher + payout + casino + length unit": {
+     "ls": 0.0945,
+     "gap": 0.1179,
+     "cert": 0.2124,
+     "fresh": 0.097
+    },
+    "voucher + payout + casino + length clip": {
+     "ls": 0.089,
+     "gap": 0.1179,
+     "cert": 0.2069,
+     "fresh": 0.0898
+    },
+    "voucher + payout + casino + length log": {
+     "ls": 0.071,
+     "gap": 0.1179,
+     "cert": 0.1889,
+     "fresh": 0.0716
+    },
+    "voucher + payout + length log": {
+     "ls": 0.096,
+     "gap": 0.1049,
+     "cert": 0.2009,
+     "fresh": 0.1042
+    },
+    "voucher + payout + casino + length log + volume log": {
+     "ls": 0.091,
+     "gap": 0.1293,
+     "cert": 0.2203,
+     "fresh": 0.095
+    },
+    "voucher + payout + casino + summer + length log": {
+     "ls": 0.071,
+     "gap": 0.1293,
+     "cert": 0.2003,
+     "fresh": 0.072
+    },
+    "voucher + payout + length clip": {
+     "ls": 0.09,
+     "gap": 0.1049,
+     "cert": 0.1949,
+     "fresh": 0.0921
+    },
+    "voucher + payout + casino + length clip + volume raw": {
+     "ls": 0.423,
+     "gap": 0.1293,
+     "cert": 0.5523,
+     "fresh": 0.4027
+    }
+   }
+  }
+ ]
+}
