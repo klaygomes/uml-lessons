@@ -111,7 +111,9 @@ print(objective([[0.5, 0], [0.5, 0], [0, 1]],
                 [[1, 1, 0], [0, 0, 1]]))
 ```
 
-It prints `48`, `32.0` and `2.0`. The hand-made two-number squeeze is already good, losing only 2. But is it the best two-number squeeze? And what is the best one-number squeeze? We need the method that answers both, and it turns out the answers are 28.13 for one number and 1.19 for two, both read off one small \(3 \times 3\) matrix built from the archive.
+It prints `48`, `32.0` and `2.0`. The hand-made two-number squeeze is already good, losing only 2. But is it the best two-number squeeze? And what is the best one-number squeeze?
+
+We need the method that answers both, and it turns out the answers are 28.13 for one number and 1.19 for two, both read off one small \(3 \times 3\) matrix built from the archive.
 
 [[lab]]
 
@@ -744,7 +746,7 @@ if __name__ == "__main__":
 
 ## Fix the bug
 
-Back to the slow mail room. The nearest-neighbour filter needs the distances between this week’s messages, and your manager wants a promise, not a hope: every one of the pairwise squared distances among this week’s 200 messages must stay within 30% of its true value (\(\varepsilon = 0.3\)), with probability at least 95% (\(\delta = 0.05\)). The budget is at most 1,000 stored numbers per message. And there is a rule of the house: the squeeze is chosen on Monday morning, before this week’s messages arrive, and each message is squeezed as soon as it comes in.
+Back to the slow mail room. The nearest-neighbour filter needs the distances between this week’s messages, and your manager wants a promise, not a hope: every one of the pairwise squared distances among this week’s 200 messages must stay within 30% of its true value (\(\varepsilon = 0.3\)), with probability at least 95% (\(\delta = 0.05\)). The budget is at most 1,000 stored numbers per message. Storage is billed per number, so the squeeze must use the fewest numbers that carry the promise. The challenge runs three weeks, each with its own archive and requirements. And there is a rule of the house: the squeeze is chosen on Monday morning, before this week’s messages arrive, and each message is squeezed as soon as it comes in.
 
 You have two candidates. PCA, fitted on last week’s 200 messages, with up to 199 components. Or a random projection, with \(n\) of your choice. Before you open the lab, decide which one the theory can certify and which \(n\) it needs. Then think about this: the lab also shows the measured worst distortion on this week’s actual messages, and at \(n = 500\) it happens to come out at 0.243, under 0.3. Is \(n = 500\) good enough?
 

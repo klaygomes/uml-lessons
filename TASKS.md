@@ -648,7 +648,7 @@ Folder: `23a-pca-random-projections/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Lemma B.12 upper tail false, Ex 6.1 and Ex 4 hint slips confirmed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: squeeze (animated), pca, distortion (animated), jl; 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as b71b7d0 (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Bearing Fan (dials remembering the last angles) for both acts; act 1 prediction kept with its giveaway sentence locked; act 2 three weeks, certificate on submit, fewest n within 2%, three tries a week; data/lab_data.py --check matches (rerun by the lead); build.py exits 0 (803 formulas, 6 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fences 11 and 22, the build-it stubs; committed by the builder as 21d0e9e, pushed by the lead after the builder's push was denied (2026-11-28). Lead: line 114 split so only its last sentence is locked; lab paragraph states the storage rule and the three weeks; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
