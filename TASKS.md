@@ -407,7 +407,7 @@ Folder: `13a-stability/`
 - [x] 1 prose and sheet (split from lesson 13 on 2026-11-20; original in `_archive/13-regularization-stability`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Eq 13.6 parenthesis slip in sheet; 12a->12b pointer fixed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: valley, penalty, replace-one (all animated); 6 files pass self_check and verify-geometry; data/figures.py rerun by the lead; committed by the builder as 1a6bbad, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences and corrects the off-slice lengths
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
