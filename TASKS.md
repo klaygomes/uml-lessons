@@ -603,7 +603,7 @@ Folder: `21a-online-mistake-bounds/`
 - [x] 2 gates: book check (book-checked 2026-11-21; tree-child, Def 21.1 and depth-count slips confirmed; depth wording fixed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: protocol (animated), version-space (animated), shattered-tree; 6 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as dd1f1e8 (its push was denied; carried to origin by the lead's next push) (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Causal Relay (the adversary's tree) for both acts; act 1 prediction reworded (thresholds on 15 scores: 4 forced mistakes, checked by the lead), later passages locked until it; act 2 asks for all three learners' bounds each week; lab_check.py all equal (rerun by the lead); build.py exits 0 (408 formulas, 5 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 12, the build-it stub; committed by the builder as 7d49929 (2026-11-28). Lead: lab paragraph names the all-three rule; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
