@@ -708,7 +708,7 @@ Folder: `25-feature-selection/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: prose needed no change; five of six book slips confirmed, one a loose but true bound; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: selection-map, filter-blind, omp-projection (animated), soft-threshold, scales, transforms, autoencoder (animated); 14 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as 7df5558, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Masked Recall for both acts; act 1 prediction reworded (link is kept with chance 2/31); act 2 six weekly draws where only three words + log length certifies, three fits a week, three weeks in a row; lab_check.mjs 7,140 fits, 0 failures (rerun by the lead); build.py exits 0 (810 formulas, 9 slots), fit.mjs exits 0; check_prose fails only fence 17, the build-it stub; committed by the builder as 47a3f4e, pushed by the lead after the builder's push was denied (2026-11-28). Lead: prose fixes a false claim about transforming 0/1 words (checked), states the weekly rules, and the recap's first sentence alone is locked; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

@@ -297,7 +297,7 @@ print(E([yi * q for yi, q in zip(y, x2)]))
 
 It prints `0.0 0.0 0.0`, then `1.0 -1.0 0.0` (the two pieces and their sum), then `0.5` for \(\mathbb E[y x_2]\). On a large training sequence, link’s Pearson score will be close to zero and it will almost surely not be selected. The mutual-information and ROC scores share the blindness: no score that looks at one feature at a time can see a feature whose value lies only in combination.
 
-The lab below puts you in this world, with link, old, bangs and a few dozen noise words, and lets you run the filter method with any \(k\) and compare it with a set of features you pick by hand.
+The lab below puts you in this world, with link, old, bangs and 30 noise words, and lets you run the filter method with \(k\) from 1 to 4 and compare it with a set of features you pick by hand.
 
 [[lab]]
 
@@ -877,7 +877,7 @@ Back to the mail. You can now select features and fix their scales. But the open
 Lesson 4 gave you one for any finite class: for every \(h\) in \(\mathcal H\) at once, the training error and the true risk are close. Its size enters only through a logarithm, and that is what makes few features affordable. Let’s count a class of small filters. A filter in \(\mathcal H_k\) does four things, each chosen from a fixed menu:
 
 - it picks \(k\) of the \(d = 20{,}002\) features (20,000 words, the length, the sender volume);
-- for each picked feature it picks one of four transformations with constants fixed in advance: raw, unit range on the fixed span \([0, 10^7]\), logarithm \(\log_{10}(1 + \min\{f, 10^7\})/7\), or clipping \(\min\{1, f/1000\}\) (on a 0/1 word all four give back the word, which only makes the count generous);
+- for each picked feature it picks one of four transformations with constants fixed in advance: raw, unit range on the fixed span \([0, 10^7]\), logarithm \(\log_{10}(1 + \min\{f, 10^7\})/7\), or clipping \(\min\{1, f/1000\}\) (a 0/1 word is used as it is, which only makes the count generous);
 - it gives each picked feature a sign, \(+1\) or \(-1\);
 - it picks a threshold \(\theta\) from the grid \(-k, -k + 0.1, \dots, k\), which has \(20k + 1\) values;
 
@@ -918,7 +918,7 @@ Notice what the bound does *not* require: that you pick the features in any part
 
 ## Fix the bug
 
-The lab below gives you the real mail stream: 20,000 words, the length in bytes and the sender volume, and a fixed budget of 2,000 labelled messages, already drawn. You choose up to five features, a transformation for each, and the lab fits the signs and the threshold that minimize the training error and prints \(L_S\), the gap and their sum. Your goal: a filter whose **certified** true risk, \(L_S(h)\) plus the gap, is at most 0.19. A filter whose fresh-message error happens to be low but whose certificate is above 0.19 does not count.
+The lab below gives you the real mail stream: 20,000 words, the length in bytes and the sender volume, and a budget of 2,000 labelled messages a week, each week a new draw with its own junk words. You choose up to five features, a transformation for each, and the lab fits the signs and the threshold that minimize the training error and prints \(L_S\), the gap and their sum. Your goal: a filter whose **certified** true risk, \(L_S(h)\) plus the gap, is at most 0.19. You get three fits a week; the bug is fixed when three weeks in a row certify. A filter whose fresh-message error happens to be low but whose certificate is above 0.19 does not count.
 
 Before you start, think about three things. Which of the transformations in the toolbox survive a 900,000-byte outlier? What does adding a fifth feature cost you in gap, and what must it buy in training error to pay for itself? And what will the filter-method score of the sender volume look like when its values run into the millions?
 
@@ -947,7 +947,9 @@ Before you start, think about three things. Which of the transformations in the 
 7. **Feature learning** builds \(\psi\) from data. Auto-encoders minimize reconstruction error under restrictions: PCA (a compression and a recovery matrix, \(k < d\)), k-means (the one-hot code of the nearest centre), sparse coding (at most \(s\) dictionary vectors, or an \(\ell_1\) price).
 8. With a finite class of \(k\)-feature filters, the gap in the uniform-convergence bound grows like \(\sqrt{k \log d / m}\): few features can be certified with 2,000 labels, all 20,002 cannot.
 
-Your filter now reads three words and a log-scaled length, carries a certificate below 0.19, and touches four features per message instead of twenty thousand. Then a colleague from the research team looks at the certificate and frowns. “You counted every filter you *could* have built. Most of them behave identically on the mail you actually have. Your bound pays for richness your data never sees.” She is right, and the problem is older than this lesson: every guarantee so far measured a class’s richness before seeing any data (its size in lesson 2, its VC dimension in lesson 6a, its description length in lesson 7b), as a worst case over every possible set of messages. Can a class’s richness be measured on the very data in hand? That is the next lesson: Rademacher complexity.
+Your filter now reads three words and a log-scaled length, carries a certificate below 0.19, and touches four features per message instead of twenty thousand.
+
+Then a colleague from the research team looks at the certificate and frowns. “You counted every filter you *could* have built. Most of them behave identically on the mail you actually have. Your bound pays for richness your data never sees.” She is right, and the problem is older than this lesson: every guarantee so far measured a class’s richness before seeing any data (its size in lesson 2, its VC dimension in lesson 6a, its description length in lesson 7b), as a worst case over every possible set of messages. Can a class’s richness be measured on the very data in hand? That is the next lesson: Rademacher complexity.
 
 ## Concept check
 
