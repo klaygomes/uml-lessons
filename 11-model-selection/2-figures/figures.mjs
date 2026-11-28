@@ -146,7 +146,7 @@ export default k => {
       return out;
     };
     if (ph) return [panel(16, 30, 148, 124, false), panel(16, 400, 148, 124, true)];
-    return [panel(16, 30, 132, 120, false), panel(312, 30, 132, 120, true)];
+    return [panel(12, 30, 140, 124, false), panel(308, 30, 140, 124, true)];
   };
 
   const UNION = [[6, 0.23, 0.25], [7, 0.19, 0.225], [8, 0.225, 0.2375], [9, 0.18, 0.2], [10, 0.185, 0.2094], [11, 0.165, 0.2078], [12, 0.21, 0.2133]];
@@ -209,17 +209,15 @@ export default k => {
       : plot({ x: 120, y: 40, w: 456, h: 200, xs: [0, 65], ys: [0.1, 0.4] });
     const at = arr => arr.map((v, i) => [i + 1, v]);
     const xT = ph ? [1, 16, 32, 48, 64] : [1, 8, 16, 24, 32, 40, 48, 56, 64];
-    const g0 = P.y1 + 66, gp = ph ? 46 : 30;
+    const g0 = P.y1 + 86, gp = 46, lx = ph ? 8 : 16;
     const rows = GRIDS.map((G, i) => {
-      const y = g0 + i * gp;
-      const ty = ph ? y + 20 : y;
-      const last = Math.max(...G.Ts);
+      const y = g0 + i * gp, ty = y + 18;
       return g({},
-        ph ? text(8, y - 4, G.name, { anchor: 'start', cls: 'k-label' }) : text(16, ty + 4, G.name, { anchor: 'start', cls: 'k-label' }),
+        text(lx, y, `${G.name}:`, { anchor: 'start', cls: 'k-label' }),
+        text(lx + (G.name.length + 2) * 7.44, y, G.say, { anchor: 'start', cls: 'k-num-accent' }),
         line(P.x0, ty, P.x1, ty, { cls: 'k-grid' }),
         G.Ts.map(T => line(P.X(T), ty - 6, P.X(T), ty + 6, { cls: 'l11-tick' })),
-        ring(P.X(G.pick), ty, 7),
-        k.masked(ph && G.pick === 30 ? P.X(G.pick) - 12 : P.X(G.pick === 30 ? 30 : last) + 12, ty + 4, G.say, { anchor: ph && G.pick === 30 ? 'end' : 'start', cls: 'k-num-accent' }));
+        ring(P.X(G.pick), ty, 7));
     });
     return [
       yAxis(P, [0.1, 0.2, 0.3, 0.4]),
@@ -229,21 +227,21 @@ export default k => {
       path(poly(P, at(TRUE)), { cls: 'k-curve-soft' }),
       path(poly(P, at(EMP)), { cls: 'l11-ls' }),
       path(poly(P, at(VAL)), { cls: 'k-curve' }),
-      text(ph ? 8 : 16, g0 - 30, ph ? 'three grids, each pick ringed' : 'three grids of T, each one’s pick ringed', { anchor: 'start', cls: 'k-tick' }),
+      text(ph ? 8 : 16, g0 - 26, ph ? 'three grids, each pick ringed' : 'three grids of T, each one’s pick ringed', { anchor: 'start', cls: 'k-tick' }),
       rows,
       keyRow([
         [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'l11-ls' })], ['empirical risk ', ...LS]],
         [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'k-curve' })], ['validation risk ', ...LV, ', 1,000 messages']],
         [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'k-curve-soft' })], ['true risk ', ...LD]],
-      ], ph ? 8 : 16, g0 + 3 * gp + (ph ? 10 : 20), ph ? 0 : 200, 22, ph ? 1 : 2),
+      ], ph ? 8 : 16, g0 + 3 * gp + 12, ph ? 0 : 280, 22, ph ? 1 : 2),
     ];
   };
 
   const FOLDS = [0.05, 0.05, 0.15, 0.15, 0.0];
   const kfold = L => {
     const ph = L.phone;
-    const bw = ph ? 36 : 52, bh = 22, x0 = ph ? 70 : 140, top = ph ? 60 : 56, pitch = 32;
-    const ex = x0 + 5 * bw + (ph ? 46 : 80);
+    const bw = ph ? 36 : 52, bh = 22, x0 = ph ? 70 : 140, top = ph ? 76 : 72, pitch = 32;
+    const ex = x0 + 5 * bw + (ph ? 46 : 140);
     const rows = FOLDS.map((e, i) => {
       const y = top + i * pitch;
       return step(i + 1, `fold ${i + 1} held out, the other four train; error ${f2(e)}`,
@@ -255,8 +253,9 @@ export default k => {
     const ay = top + 5 * pitch + 18;
     const ry = ay + 40;
     return [
-      text(x0, top - 18, ph ? 'S: 5 folds of 20' : 'S: 100 examples in 5 folds of 20', { anchor: 'start', cls: 'k-tick' }),
-      text(ex, top - 18, 'error', { anchor: 'end', cls: 'k-tick' }),
+      text(ph ? 12 : x0, top - 18, ph ? 'S: 5 folds of 20' : 'S: 100 examples in 5 folds of 20', { anchor: 'start', cls: 'k-tick' }),
+      text(ex, top - 38, ph ? 'one-feature' : 'one-feature learner', { anchor: 'end', cls: 'k-tick' }),
+      text(ex, top - 18, 'held-out error', { anchor: 'end', cls: 'k-tick' }),
       rows,
       step(6, 'average 0.08, then retrain the winner on all of S',
         g({ anim: { k: 'in', d: 5, len: 0.8 } },
@@ -290,7 +289,7 @@ export default k => {
       const segs = s.parts.map((n, i) => {
         const w = n * sc, sx = x; x += w;
         const label = n.toLocaleString('en-US');
-        const inside = w > 60 ? `${ph ? '' : names[i] + ' '}${label}` : label;
+        const inside = w > 60 ? `${ph ? '' : names[i] + ' '}${label}` : w > 30 ? label : '';
         return g({},
           rect(sx, y, w, bh, { cls: cls[i] }),
           text(sx + w / 2, y + 20, inside, { cls: i === 0 && s.acc ? 'k-num-accent' : 'k-num' }),
@@ -300,7 +299,7 @@ export default k => {
       const mid = (lo, n) => x0 + (lo + n / 2) * sc;
       const notes = ph ? [
         text(x0, y + bh + 24, s.acc ? 'train: only 192 examples left' : 'train: fits the 7 candidates', { anchor: 'start', cls: s.acc ? 'k-num-accent' : 'k-label' }),
-        text(x0, y + bh + 44, `validation: ${s.val[0]} ${s.val[1].replace('of the ', '')}`, { anchor: 'start', cls: 'k-label' }),
+        text(x0, y + bh + 44, `validation: within 0.1 ${s.val[1]}`, { anchor: 'start', cls: 'k-label' }),
         text(x0, y + bh + 64, 'test: report within 0.05', { anchor: 'start', cls: 'k-label' }),
       ] : [
         text(x0, y + bh + 22, s.acc ? 'only 192 left' : 'fits the 7', { anchor: 'start', cls: s.acc ? 'k-num-accent' : 'k-label' }),
@@ -320,9 +319,9 @@ export default k => {
   ];
   const decomposition = L => {
     const ph = L.phone;
-    const P = ph ? plot({ x: 44, y: 40, w: 260, h: 220, xs: [0, 3], ys: [0, 0.4] })
-      : plot({ x: 60, y: 40, w: 420, h: 230, xs: [0, 3], ys: [0, 0.4] });
-    const bw = ph ? 40 : 64;
+    const P = ph ? plot({ x: 40, y: 40, w: 240, h: 220, xs: [0, 3], ys: [0, 0.4] })
+      : plot({ x: 60, y: 40, w: 380, h: 230, xs: [0, 3], ys: [0, 0.4] });
+    const bw = ph ? 34 : 60;
     const bars = DEC.map((d, i) => {
       const cx = P.X(i + 0.5), l = cx - bw / 2, lx = cx + bw / 2 + 6;
       const y1 = P.Y(d.s), y2 = P.Y(d.s + d.gap), y3 = P.Y(d.tot);
@@ -331,13 +330,14 @@ export default k => {
         rect(l, y1, bw, P.y1 - y1, { cls: 'l11-seg-s' }),
         rect(l, y2, bw, y1 - y2, { cls: 'l11-seg-gap' }),
         rect(l, y3, bw, y2 - y3, { cls: 'l11-seg-top' }),
-        text(lx, midS + 4, d.tag === 'under' ? `${f2(d.s)} underfit` : f2(d.s), { anchor: 'start', cls: d.tag === 'under' ? 'k-num-accent' : 'k-num' }),
-        text(lx, midG + 4, d.tag === 'over' ? `${f3(d.gap)} overfit` : f3(d.gap), { anchor: 'start', cls: d.tag === 'over' ? 'k-num-accent' : 'k-num' }),
+        text(lx, midS + 4, f2(d.s), { anchor: 'start', cls: d.tag === 'under' ? 'k-num-accent' : 'k-num' }),
+        text(lx, midG + 4, f3(d.gap), { anchor: 'start', cls: d.tag === 'over' ? 'k-num-accent' : 'k-num' }),
         text(lx, midT + 4, f3(d.top), { anchor: 'start', cls: 'k-num' }),
-        rich(cx, y3 - 10, ph ? [f3(d.tot)] : [...LD, ' = ', f3(d.tot)], 'k-num', 'middle'),
-        text(cx, P.y1 + 18, `T = ${d.T}`, { cls: 'k-tick' }));
+        rich(cx, y3 - 14, ph ? [f3(d.tot)] : [...LD, ' = ', f3(d.tot)], 'k-num', 'middle'),
+        text(cx, P.y1 + 18, `T = ${d.T}`, { cls: 'k-tick' }),
+        d.tag ? text(cx, P.y1 + 38, d.tag === 'under' ? 'underfit' : 'overfit', { cls: 'k-num-accent' }) : '');
     });
-    const kx = ph ? 12 : P.x1 + 20, ky = ph ? P.y1 + 56 : 80;
+    const kx = ph ? 12 : P.x1 + 24, ky = ph ? P.y1 + 72 : 80;
     const sw = (c, x, y) => rect(x + 2, y - 11, 24, 14, { cls: c });
     return [
       yAxis(P, [0, 0.1, 0.2, 0.3, 0.4], 1),
@@ -349,7 +349,7 @@ export default k => {
         [(x, y) => sw('l11-seg-s', x, y), [...LS]],
       ], kx, ky, ph ? 0 : 0, ph ? 22 : 28, 1),
       ph ? [rich(kx + 160, ky, ['top: small, the'], 'k-label', 'start'), rich(kx + 160, ky + 22, ['hold-out margin'], 'k-label', 'start')]
-        : [text(kx, ky + 104, 'top piece: small,', { anchor: 'start', cls: 'k-note' }), text(kx, ky + 126, 'bounded by the', { anchor: 'start', cls: 'k-note' }), text(kx, ky + 148, 'hold-out guarantee', { anchor: 'start', cls: 'k-note' })],
+        : [text(kx, ky + 104, 'top: small, the', { anchor: 'start', cls: 'k-label' }), text(kx, ky + 124, 'hold-out margin', { anchor: 'start', cls: 'k-label' })],
     ];
   };
 
@@ -362,7 +362,7 @@ export default k => {
     const ph = L.phone;
     const panels = LC.map((c, i) => {
       const P = ph ? plot({ x: 48, y: 64 + i * 270, w: 248, h: 150, xs: [0, 3], ys: [0, 0.5] })
-        : plot({ x: 56 + i * 288, y: 72, w: 232, h: 170, xs: [0, 3], ys: [0, 0.5] });
+        : plot({ x: 56 + i * 300, y: 72, w: 220, h: 170, xs: [0, 3], ys: [0, 0.5] });
       const sp = c.s.map((v, j) => [j, v]), vp = c.v.map((v, j) => [j, v]);
       const refY = P.Y(c.ref);
       return g({},
@@ -375,7 +375,8 @@ export default k => {
         path(poly(P, vp), { cls: 'k-curve' }),
         sp.map(([j, v]) => square(P.X(j), P.Y(v))),
         vp.map(([j, v]) => dot(P.X(j), P.Y(v))),
-        plate(P.x1, i === 0 ? refY - 10 : refY - 16, [c.refLab], 'k-label', 'end'),
+        plate(P.x1, i === 0 ? refY - 10 : refY + 20, [c.refLab], 'k-label', 'end'),
+        i === 0 ? plate(P.x1, P.Y(0.48) + 20, ['0.48 at every size'], 'k-num', 'end') : '',
         i === 0 ? plate(P.x1, P.Y(0) - 10, ['0.00 at every size'], 'k-num', 'end') : plate(P.X(0) + 10, P.Y(0.16) - 10, ['0.16 at 25'], 'k-num', 'start'));
     });
     const ky = ph ? 64 + 2 * 270 - 32 : 310;
@@ -427,7 +428,7 @@ export default k => {
       'A schematic over the class index d, with richer classes to the right. The empirical risk falls as d grows, the complexity term rises, and their sum, the ceiling on the true risk, is U-shaped. Its lowest point is ringed: SRM picks this d. No numbers are shown.',
       'Empirical risk falls and the complexity term rises with the class index; SRM picks the class where their sum is smallest.',
       srm),
-    fig('holdout', [392, 800], 'One set, one job',
+    fig('holdout', [424, 800], 'One set, one job',
       'Two pipelines. Left, the honest one: the training sequence S goes to the learner, which outputs one hypothesis h; the validation set V never reaches the learner and meets h only at count mistakes. Its output, L sub V of h, is within the square root of log of 2 over delta, over 2 m sub v, of the true risk, with probability at least 1 minus delta. Right, the team’s: S goes to the learner, which outputs sixty filters; the test set feeds both pick smallest and report it, which reports 0.165. A note says the test set chose the hypothesis it grades.',
       'A validation set that never influenced h measures it honestly. The team’s test set both picked the filter and graded it.',
       holdout),
@@ -435,11 +436,11 @@ export default k => {
       'Seven candidates, the filters after 6 to 12 rounds, scored on 200 messages. Each is a row with a filled dot at its validation risk and an interval of plus or minus epsilon, 0.119, around it; each interval contains a hollow dot at the candidate’s true risk. The candidate with the smallest validation risk, h hat, is h 11 at 0.165, ringed. The candidate with the smallest true risk, h circle, is h 9 at 0.200. Below, a bracket from 0.200 to 0.200 plus 2 epsilon, 0.438, contains h hat’s true risk, 0.208.',
       'With seven candidates on 200 messages every interval is ±0.119, and all seven hold together with probability at least 1 − δ. So ĥ’s true risk lands within 2ε of the best candidate’s.',
       union),
-    fig('selection-curve', [452, 560], 'The model-selection curve and three grids',
+    fig('selection-curve', [516, 540], 'The model-selection curve and three grids',
       'Over T = 1 to 64 rounds: the empirical risk on the 100 training examples drops quickly and flattens near 0.13; the validation risk on 1,000 messages falls, bottoms near T = 9 at 0.191 and climbs to about 0.23; the true risk, dashed, follows it. Below, three grids as rows of ticks with each pick ringed: {1, 30, 60} picks 30, true risk 0.242; the doubling grid 1, 2, 4 up to 64 picks 16, true risk 0.231; 6 to 12 picks 9, true risk 0.200.',
       'The validation risk bottoms out near T = 9 and climbs while the empirical risk stays flat. A grid that misses the bottom picks a worse filter and never knows it.',
       selectionCurve),
-    fig('kfold', [320, 360], 'Five folds, five runs',
+    fig('kfold', [360, 400], 'Five folds, five runs',
       'The training sequence of 100 examples split into five folds of 20, drawn as five blocks per row. In run i, fold i is held out and measured while the other four train. The one-feature learner’s held-out errors are 0.05, 0.05, 0.15, 0.15 and 0.00, average 0.08. Then the chosen learner is retrained on all 100 examples.',
       'Every example is held out once and trained on four times. The five held-out errors average to 0.08; the shipped hypothesis is retrained on all of S.',
       kfold, 6),
@@ -447,7 +448,7 @@ export default k => {
       'Two bars of 2,500 labels. With the doubling grid, 7 candidates: train 635, validation 1,127, test 738. The validation set guarantees the pick is within 0.1 of the best of the 7; the test set reports within 0.05 of the truth. With every round, 64 candidates: train only 192, validation 1,570, test 738. The test set is the same size in both.',
       'Validation pays for every candidate, so 64 candidates leave only 192 labels to train on. The test set checks one hypothesis and costs 738 either way.',
       split),
-    fig('decomposition', [318, 420], 'Three pieces of the true risk',
+    fig('decomposition', [330, 440], 'Three pieces of the true risk',
       'Stacked bars for T = 1, 11 and 64. Bottom, the empirical risk: 0.27, 0.15, 0.15. Middle, validation minus empirical: 0.081, 0.044, 0.081. Top, true minus validation: 0.024, 0.014, 0.018. Totals, the true risk: 0.375, 0.208, 0.249. T = 1 underfits, with a tall empirical risk; T = 64 overfits, with a middle piece nearly double that of T = 11.',
       'True risk = (true − validation) + (validation − empirical) + empirical. One round underfits; sixty-four rounds overfit.',
       decomposition),
