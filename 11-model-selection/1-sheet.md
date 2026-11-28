@@ -99,4 +99,4 @@ Assumptions:
 - "Rogers and Wagner" is named in the prose as in the book (Rogers & Wagner 1978), without the year.
 - The book's 11.1 complexity uses \(\log(1/\delta)\) (Equation 11.1's assumed form), not \(\log(2/\delta)\); the prose keeps the book's form.
 - The book has a 10% to 100% prefix example; the prose's 5.5\(m\) count assumes ten prefixes.
-- Simulated percentages from 2,000 draws carry about \(\pm 0.01\) Monte Carlo error on the about 78% (strictly above on 77.6% over 20,000 test sets; at or above on about 80%) figure.
+- Simulated percentages from 2,000 draws carry about \(\pm 0.01\) Monte Carlo error on the 78% (strictly above on 77.6% over 20,000 test sets; at or above on about 80%) figure.
