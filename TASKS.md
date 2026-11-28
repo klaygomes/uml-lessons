@@ -423,7 +423,7 @@ Folder: `13b-strong-convexity/`
 - [x] 2 gates: book check (book-checked 2026-11-21; strong-convexity lemma part 3 and Cor 13.11 slips confirmed; norm 0.984)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: strong-convexity, tradeoff (stills); 4 files pass self_check and verify-geometry, numbers checked by the lead; committed by the builder as 1e0f38b (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: act 1 adapts iwrzwr Clipped Travel, act 2 Revision Strata; act 2 has four measured weeks per budget and targets 0.362 and 0.3468 set so neither the opening's old 0.18 nor lesson 13a's 0.1 passes both rounds; act 2 prediction reworded (doubling the budget lowers the best certificate by under 5%, 3.7% checked by the lead); recap locked until solved; build.py exits 0 (632 formulas, 4 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 14, the build-it stub; committed by the builder as 13ad98a (2026-11-28). Lead: opening now uses λ = 0.1 (280 swaps; 278 checked), lab paragraph and prediction match; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

@@ -6,7 +6,7 @@ Lesson 13a ended with a fix you could defend. The ridge filter with \(\lambda = 
 
 Then the auditor read the certificate and asked one question: where did the 20,000 nights come from? From the simulator, the little program that draws campaign messages by flipping the campaign’s own coins. “So your certificate is a fact about the simulator,” she said. “The real campaign does not come with its coins.”
 
-Could you measure the replace-one change on real mail instead? Each swap costs one fresh labelled message and one full retrain. The label budget has just grown to 2,000 messages a night, and at that size, with \(\lambda = 0.18\), a single swap changes the loss by about 0.00023 on average, while individual swaps scatter around that by about 0.00037. To pin the average down to within a tenth of itself, you need about \((0.00037/0.000023)^2 \approx 260\) swaps: 260 extra labels and 260 retrains of a 2,000-message filter every night, just to check the filter. And the answer would still say nothing about next month’s campaign, whose coins nobody knows either.
+Could you measure the replace-one change on real mail instead? Each swap costs one fresh labelled message and one full retrain. The label budget has just grown to 2,000 messages a night, and at that size, with \(\lambda = 0.1\), a single swap changes the loss by about 0.00027 on average, while individual swaps scatter around that by about 0.00045. To pin the average down to within a tenth of itself, you need about \((0.00045/0.000027)^2 \approx 280\) swaps: 280 extra labels and 280 retrains of a 2,000-message filter every night, just to check the filter. And the answer would still say nothing about next month’s campaign, whose coins nobody knows either.
 
 So here is the bug. The fix works, but the only evidence for it comes from a world you made up. The manager wants a number she can sign *before* the data arrive: a bound on the expected production error that holds for every distribution, computed only from things you actually know, namely \(\lambda\), the label budget \(m\), one property of the loss, and the training fit you see every night.
 
@@ -596,9 +596,9 @@ You have the tool. In the campaign world the half square loss is convex, nonnega
 
 \[ \mathbb E[\text{production error}] \le \left(1 + \frac{24 \cdot 0.968}{\lambda m}\right) \times \mathbb E[\text{fit}]. \]
 
-The lab measures the expected fit by averaging the training fit over many nightly retrains, the one number the real mail room gets for free every night, with no extra labels and no swaps, and it computes the factor from your \(\lambda\) and the label budget \(m\). Twenty labels a night was never going to certify anything: at \(m = 20\) and \(\lambda = 0.1\), the factor alone is about 12.6. That is why the manager approved the bigger budget of 2,000 labels a night, and she has set a target. Your job is to choose \(\lambda\) so that the certificate meets the target. Then the budget changes, and so does the target, and you do it again.
+The lab measures the expected fit by averaging the training fit over many nightly retrains, the one number the real mail room gets for free every night, with no extra labels and no swaps, and it computes the factor from your \(\lambda\) and the label budget \(m\). Twenty labels a night was never going to certify anything: at \(m = 20\) and \(\lambda = 0.1\), the factor alone is about 12.6. That is why the manager approved the bigger budget of 2,000 labels a night, and she has set a target. Your job is to choose \(\lambda\) so that the certificate meets the target. Then the budget changes, and so does the target, and you do it again. Each budget gets four weeks of measuring.
 
-Before you start, write down a prediction: when the budget doubles, should the best \(\lambda\) go up, go down, or stay the same? Then use the oracle inequalities to check your answer before you touch the slider.
+Before you start, the lab asks for one prediction: when the budget doubles, how far can the lowest certificate you can sign fall? Write your answer down with a reason; the certificate’s formula above is all you need.
 
 [[lab-act2]]
 
