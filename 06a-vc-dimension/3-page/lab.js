@@ -339,7 +339,7 @@
       if (n <= 3) return shattered ? `${count}: shattered. Fewer dots than the VC dimension, so a spread-out placement works; three dots in one straight row would not.` : `${count}: this placement is not shattered. Spread the dots out: a dot inside the box of the others cannot be left out when they are all junk.`;
       if (n === 4) return shattered ? `${count}: shattered. Each dot sticks out in its own direction, so pulling in one edge of the rectangle leaves just that dot out. The VC dimension of rectangles is at least 4.` : `${count}: this placement of four is not shattered. One shattered set of four is enough to prove the VC dimension is at least 4: try top, right, bottom, left.`;
       if (n === 5) return `Above the VC dimension: ${count}, wherever you drag the dots. Find the labelling that proves it: which dot can no rectangle leave out?`;
-      return `The far end: ${count}. Six dots, and rectangles make fewer than half of the labellings.`;
+      return `The far end: ${count}. Six dots, and no placement lets rectangles make all 64 labellings: their VC dimension is 4.`;
     }
 
     function exploreRender() {
