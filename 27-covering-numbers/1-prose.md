@@ -571,7 +571,7 @@ Now the real job. The board’s rule, from lesson 26: with a loss between 0 and 
 
 where \(S'\) is a fresh set of \(m\) labelled messages. In plain words: **the gap between true and empirical risk is at most twice the loss class’s fit to noise plus a confidence term.** At \(m = 9{,}900\) and \(\delta = 0.05\), the confidence term is \(\sqrt{2 \log 40 / 9{,}900} \approx 0.0273\). Our bounds on \(R\) hold for every set of \(m\) messages, because every score stays in \([-1, 1]\) and so \(c = \sqrt m\) whatever the messages; a bound that holds for every \(S'\) also bounds the average. The ramp loss is 1-Lipschitz, so by lesson 26’s contraction lemma the loss vectors fit noise no better than the score vectors, and any bound on \(R(A)\) for the score set serves. To ship, the gap must be at most \(\varepsilon = 0.25\) with \(\delta = 0.05\), using the chaining bound, and you can buy at most 12,000 labels.
 
-In the lab you choose the number of labels \(m\), and you build the chain: for each level, a grid cover at the radius you pick. The lab checks every claimed cover against its radius and shows two numbers side by side. One is a **measured** Rademacher complexity, estimated from random sign vectors. It looks wonderful, and it is not a certificate: it is a random estimate of the thing you were asked to bound. The other is the chaining bound computed from your covers, and only that one counts.
+In the lab you choose the number of labels \(m\), how many grid points per axis each level’s grid gets, and how deep the chain goes; the lab checks that every level’s grid really covers at its radius \(c \cdot 2^{-k}\). The lab checks every claimed cover against its radius and shows two numbers side by side. One is a **measured** Rademacher complexity, estimated from random sign vectors. It looks wonderful, and it is not a certificate: it is a random estimate of the thing you were asked to bound. The other is the chaining bound computed from your covers, and only that one counts.
 
 Before you start, work it out on paper. The closed formula from the flat-filter example says \(R(A) \le 25.62/\sqrt m\). Is 12,000 labels enough with that formula? And what does the chaining bound with the actual grid sizes, at the depth the theory justifies, need?
 
@@ -592,7 +592,7 @@ m = next(m for m in range(100, 10 ** 6, 100) if gap(m) <= target)
 print(m, round(chain(m), 4), round(gap(m), 4))
 ```
 
-It prints `9900 0.1107 0.2488`: with the actual grid sizes at the best depth, 9,900 labels certify a gap of \(0.2488\). The closed formula, by contrast, would need 46,600 labels, far over budget. Shallow chains fail too: at 12,000 labels, a chain of 6 levels still leaves the gap at \(0.2514\).
+It prints `9900 0.1107 0.2488`: with the actual grid sizes at the best depth, 9,900 labels certify a gap of \(0.2488\). The closed formula, by contrast, would need 46,600 labels, far over budget. Shallow chains fail too: at 12,000 labels, a chain of 6 levels still leaves the gap at \(0.2514\). The lab then hands you other queues, each with its own \(\varepsilon\), \(\delta\) and label budget: ship the fewest labels that certify, within 2%, at the depth the refinement rule picks, with three signatures per queue.
 
 [[lab-act2]]
 

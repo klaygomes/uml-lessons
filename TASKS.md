@@ -738,7 +738,7 @@ Folder: `27-covering-numbers/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: prose needed no change; lemma 27.2 direction and example 27.1 grid count confirmed as slips; a wrong lab gap fixed in the sheet; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: cover, grid (animated), chain (animated); 6 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), grid numbers checked; committed by the builder as 1fa6a9d (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Slice Loupe (a loupe zooming into the chain) for both acts; both predictions reworded (c/16 needs 529 representatives, checked by the lead; δ 0.001 needs about 10% more labels); act 2 six queues, chaining at the rule's depth with the fewest labels within 2%, three signatures each; check.mjs 72 of 72 (rerun by the lead); build.py exits 0 (718 formulas, 5 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 14, the build-it stub; committed by the builder as f87f6fe (2026-11-28). Lead: lab paragraphs match the build; sheet records it
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
