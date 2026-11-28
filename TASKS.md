@@ -588,7 +588,7 @@ Folder: `20-neural-networks/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: three writer choices valid, two prose overclaims fixed; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: hidden-features, layered-graph, boolean-depth-two, polytopes, growth-layers, backprop (animated); 12 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), backprop values checked; committed by the builder as fa6d94d (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Coupled Nodes (markers along network edges) for both acts, training live in the browser; both predictions reworded (act 1: OR calls the whole square junk; act 2: k = 8 needs 19,049 labels, checked by the lead); act 2: one size and purchase a month, five runs, three certified months in a row; build.py exits 0 (695 formulas, 8 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 25, the build-it stub; committed by the builder as d1225e3 (2026-11-28). Lead: lab intro and paragraph match the build; sheet records it. Open: 4 of 36 simulated months were dropped to keep the plan stable
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

@@ -54,7 +54,7 @@ Notice what happened. Four tiny machines, each doing nothing smarter than “wei
 
 [[diagram:hidden-features]]
 
-Try it in the lab before we formalize anything. You drag three lines across the square of raw signals; each line is one feature machine. A last machine combines them, and you choose its weights. Predict first how many lines the triangle needs, then find out what a second triangle costs.
+Try it in the lab before we formalize anything. You drag three lines across the square of raw signals; each line is one feature machine. A last machine combines them, and you choose its weights. Predict first what happens when the last machine switches from AND to OR, then find out what a second triangle costs.
 
 [[lab]]
 
@@ -842,6 +842,8 @@ if __name__ == "__main__":
 Back to the new wave. Your users can label 12,000 messages this month, and every message comes with its two raw signals. Remember the world: junk fills the triangle, 16% of the mail, and about 2% of labels are careless. A filter that says keep to everything is wrong on \(0.16 \cdot 0.98 + 0.84 \cdot 0.02 \approx 17.4\%\) of messages. Your manager wants a filter whose true risk is at most 10%, **certified**: with confidence 95% (\(\delta = 0.05\)), the certificate from “Sigmoid networks and the bits of a weight” must come out at 0.10 or less. A low error on one test set does not count. Measuring is not certifying, as lesson 11 taught you.
 
 In the lab you choose the number of feature neurons \(k\) in a depth 2 sigmoid network, and how many labels to spend. The lab trains your network with SGD and backpropagation, from random starts, exactly as above. It then rounds every weight to 8 bits (one of 256 values between −16 and 15.875, in steps of 1/8), so that the network belongs to the finite class the certificate covers. It reports the training error \(L_S\), the margin, and the certificate. You may train again from new random starts and keep the run with the lowest training error. That is allowed, and it is worth seeing why: the certificate holds for every network in the class at once, so it is not fooled by choosing among runs.
+
+You choose the size and buy the labels once a month: the certificate covers one class fixed before the labels arrive, so a different size waits for next month’s labels. Your users can label 12,000 messages in some months and 10,000 in others, and your manager wants three certified months in a row.
 
 Before you start, use the table of margins. Which values of \(k\) can carve the triangle at all? Which leave enough room under 0.10 for a training error of about 3 to 4%, given that 2% of labels are wrong no matter what? And what happens to the instinct “bigger network, better filter”?
 
