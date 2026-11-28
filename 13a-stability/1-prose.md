@@ -141,7 +141,7 @@ Then why does production suffer? Because the valley is only *nearly* flat, and f
 
 [[diagram:valley]]
 
-Over many independent training sequences of twenty, ERM’s production error averages 0.427, far above the best possible 0.320. Play with the retrain yourself before we fix anything. The lab runs the campaign world with twenty labels a night. You can step through nights, replace a single label, and watch the five weights and the production error. The slider \(\lambda\) does nothing until the next section explains it; leave it at 0 for now.
+Over many independent training sequences of twenty, ERM’s production error averages 0.427, far above the best possible 0.320. Play with the retrain yourself before we fix anything. The lab runs the campaign world with twenty labels a night. You can step through nights, replace a single label, and watch the five weights and the production error. The slider \(\lambda\) belongs to the next section; leave it at 0 for now.
 
 [[lab]]
 
@@ -476,9 +476,9 @@ print(round((fit + swap) / N, 3), round(prod / N, 3))
 
 It prints `0.24 0.184`, then `0.424 0.425`. ERM fails both promises: its gap is six times the allowance, and its production error is far above 0.34.
 
-The lab runs the same measurement for the \(\lambda\) you choose: it averages the fit and the replace-one change over 20,000 simulated nights of twenty labels, each with one fresh message swapped in, and shows the two promises next to their targets, with the formula’s production error beside them as a check. Success needs both averages inside their targets. Tonight’s production error is shown too, but it never counts: one lucky night proves nothing.
+The lab runs the same measurement for a \(\lambda\) you choose: each “Measure” averages the fit and the replace-one change over 20,000 simulated nights of the campaign, with one fresh message swapped in each night. The simulator is shared, so you get four measurements per campaign. Sign one \(\lambda\) you measured; the manager then checks it against the formula’s production error. A campaign counts only if your first signature keeps both promises, and the filter ships after three campaigns in a row, each with its own promises. Tonight’s production error is shown too, but it never counts: one lucky night proves nothing.
 
-Before you touch the slider, a prediction. If you push \(\lambda\) all the way up to 1, what happens to the replace-one change, and what happens to the expected production error? Write both down, then find a \(\lambda\) that keeps both promises.
+Before you touch the slider, a prediction. Push \(\lambda\) all the way to 1 on night 1’s twenty messages, so that the ridge system adds \(2\lambda m = 40\) to every diagonal entry. Where do the five weights land, and what does that do to the two promises? Then find a \(\lambda\) that keeps both.
 
 [[lab-act2]]
 

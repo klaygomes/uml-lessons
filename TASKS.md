@@ -408,7 +408,7 @@ Folder: `13a-stability/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Eq 13.6 parenthesis slip in sheet; 12a->12b pointer fixed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: valley, penalty, replace-one (all animated); 6 files pass self_check and verify-geometry; data/figures.py rerun by the lead; committed by the builder as 1a6bbad, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences and corrects the off-slice lengths
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Flare Stem (a shared total fanning out to five uncertain weights) for both acts; both predictions reworded (one changed label moves free by 0.81; at λ = 1 the weights land near 0.10); act 2 has four campaigns with two promises each, four measurements, sign only a measured λ, three first-signature campaigns in a row; lab_data.py rerun by the lead (identical); build.py exits 0 (358 formulas, 5 slots), fit.mjs exits 0, impeccable rendered scans 0, check_prose clean; committed by the builder as 60a38c4, pushed by the lead after the builder's push was denied (2026-11-28). Lead: prose lab paragraphs and prediction match the build; sheet records it and the new gift table
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
