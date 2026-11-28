@@ -1,0 +1,38 @@
+{
+  "descent": {
+    "title": "Walking downhill on the risk",
+    "caption": "The gradient at the start points uphill, across the contour lines; each step goes the other way, by step size times slope. On the whole landscape the walk curves towards the lowest point, and the average of the iterates trails behind it.",
+    "animated": true,
+    "phone": true
+  },
+  "telescope": {
+    "title": "The drops in distance telescope",
+    "caption": "Every step’s progress is paid for by a drop in distance, plus (η/2)‖vₜ‖². Summed over the steps, the drops telescope to the first squared distance minus the last, never more than ‖w*‖².",
+    "animated": true,
+    "phone": true
+  },
+  "subgradient": {
+    "title": "A fan of supporting lines at a crease",
+    "caption": "At a crease no single tangent exists, but a whole fan of lines touches the graph there and never rises above it: slopes from −1 to 1 for |x|, from −1 to 0 for the hinge loss. A slope of 1.1 climbs above the V.",
+    "animated": false,
+    "phone": true
+  },
+  "sgd": {
+    "title": "Exact steps against one-message steps",
+    "caption": "With all six messages, every step heads downhill. With one random message per step the path zigzags, but its running average glides towards the bottom.",
+    "animated": true,
+    "phone": true
+  },
+  "tradeoff": {
+    "title": "Timid against bold step sizes",
+    "caption": "The timid term falls as η grows and the noise term rises; their sum bottoms out at 0.05 when η = 0.05. Halving or doubling η costs the same: 0.0625.",
+    "animated": false,
+    "phone": true
+  },
+  "stream": {
+    "title": "From a nightly retrain to a stream",
+    "caption": "The exact solver reads the whole archive at every step. SGD reads one fresh label per step, keeps a running average, and ships after T steps.",
+    "animated": true,
+    "phone": true
+  }
+}
