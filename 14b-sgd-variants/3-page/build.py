@@ -17,7 +17,7 @@ ok = page.build(
     Path(__file__).resolve().parents[1],
     working=[
         {"section": "the-regularized-solver-as-code", "from": "Build it yourself.", "through": "Does the certificate still apply?", **BUILD},
-        {"section": "fix-the-bug", "from": "own numbers were", "through": "certified, every night.", **STORY},
+        {"section": "fix-the-bug", "from": "Thursday’s job in the lab, were", "through": "certified, every night.", **STORY},
     ],
 )
 sys.exit(0 if ok else 1)

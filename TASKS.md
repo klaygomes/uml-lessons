@@ -455,7 +455,7 @@ Folder: `14b-sgd-variants/`
 - [x] 2 gates: book check (book-checked 2026-11-21; telescoped remainder and t in [t] slips confirmed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: projection (animated), rates; 4 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), angle and halving point checked; committed by the builder as 49b4e6e (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: act 1 adapts iwrzwr Range Reduction, act 2 Delay Vernier; act 1 prediction kept (nothing above answers it); act 2 jobs ship only with 1/(λt), the slot, and T within 5% of the fewest certified steps, three nights per job, three jobs in a row (all four jobs checked by the lead); act 2 prediction options changed so the table no longer gives the answer; build-it block and auditor paragraph locked until solved; build.py exits 0 (498 formulas, 4 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 10, the build-it stub; committed by the builder as 55243d6 (2026-11-28). Lead: lab paragraphs match the build; lock anchor moved with the prose edit; sheet records the build and corrects 1.455 to 1.456
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
