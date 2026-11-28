@@ -470,7 +470,7 @@ Folder: `15a-hard-svm/`
 - [x] 2 gates: book check (book-checked 2026-11-21; no book slips, choices recorded)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: graze, distance, margin-band, scale, safety (animated); 10 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), margins checked; committed by the builder as de05ada, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Stepped Throat (jaws at ± the margin) for both acts; predictions as written; act 1 shows all 40,320 orders' margins after the prediction; act 2 shows the exact margin only on check, three checks a week, three weeks in a row; lab_data.py rerun by the lead (identical); build.py exits 0 (335 formulas, 7 slots), fit.mjs exits 0, impeccable rendered scans 0, check_prose clean; committed by the builder as cf4bd48 (2026-11-28). Lead: lab paragraph states the checks; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
