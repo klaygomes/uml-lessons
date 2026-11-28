@@ -1,0 +1,112 @@
+<style>
+.lab [data-k="explore-controls"]:not([hidden]), .lab [data-k="fix-controls"]:not([hidden]) { display: grid; gap: var(--space-3); }
+.lab .k-steprow { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3) var(--space-5); align-items: end; }
+.lab .k-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lab button.k-primary, .act2 button.k-primary { background: var(--input); border-color: var(--input); color: var(--paper); font-weight: var(--weight-bold); }
+.lab button.k-primary:hover, .act2 button.k-primary:hover { background: var(--ink); border-color: var(--ink); }
+.lab button.k-primary:disabled:hover { background: var(--input); border-color: var(--input); }
+.act2 { display: grid; }
+.act2 button.k-primary { justify-self: start; padding: var(--space-4) var(--space-6); font-size: var(--text-h3); line-height: var(--leading-ui); }
+.lab .k-streak, .lab .k-budget { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-soft); }
+.lab .k-promises { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-1); }
+.lab .k-win { display: grid; gap: var(--space-2); border: var(--line-strong) solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); padding: var(--space-4); }
+.lab .k-win p { margin: 0; }
+.lab .k-win .k-win-head { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-h3); line-height: var(--leading-heading); color: var(--ink); }
+.lab .k-win b { color: var(--ok); font-family: var(--font-mono); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.lab .k-win .k-story { color: var(--ink-soft); font-size: var(--text-caption); }
+.lab .result { display: grid; gap: var(--space-1); font-family: var(--font-mono); font-size: var(--text-caption); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lab .result .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+.lab .result .k-pass { color: var(--ok); font-weight: var(--weight-bold); }
+.lab .story { font-weight: var(--weight-medium); }
+.lab p, .lab .k-q, .lab .k-feedback { max-width: var(--layout-measure); }
+.lab .task { display: grid; gap: var(--space-2); }
+.lab .ends { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--text-fig); color: var(--ink-soft); }
+.k-predict { display: grid; gap: var(--space-2); border-left: var(--line-mark) solid var(--input); padding-left: var(--space-4); }
+.k-ask button .k-not { font-weight: var(--weight-regular); }
+.key i { display: inline-block; vertical-align: middle; margin-right: var(--space-2); }
+.key .k-track { width: var(--space-5); height: 0; border-top: var(--line-strong) solid var(--ink); }
+.key .k-stem { width: var(--space-5); height: 0; border-top: var(--line-mark) solid var(--ink); }
+.key .k-notch { width: var(--space-2); height: 0; border-top: var(--line-strong) solid var(--ink-soft); }
+.key .k-pin { width: var(--space-5); height: 0; border-top: var(--focus-ring) dashed var(--input); }
+.key .k-best { width: var(--space-5); height: 0; border-top: var(--line-hair) dashed var(--ink-soft); }
+.key .k-target { width: var(--space-5); height: 0; border-top: var(--line-strong) dashed var(--ink); }
+.key .k-fit { width: var(--space-2); height: var(--space-2); border: var(--line-strong) solid var(--ink); border-radius: 50%; }
+.key .k-sum { width: var(--space-2); height: var(--space-2); background: var(--accent); border-radius: 50%; }
+.key .k-now { width: 0; height: var(--space-4); border-left: var(--line-strong) solid var(--input); }
+.key .k-formula { width: var(--space-3); height: var(--space-3); background: linear-gradient(45deg, transparent 44%, var(--ink) 44%, var(--ink) 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--ink) 44%, var(--ink) 56%, transparent 56%); }
+@media (max-width: 520px) {
+  .lab .k-steprow { grid-template-columns: 1fr; }
+  .lab .k-acts { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab .k-acts button, .lab .row button, .k-ask .row button { min-height: calc(var(--space-10) + var(--space-1)); line-height: var(--leading-ui); text-align: left; }
+  .lab .result { font-size: var(--text-small); }
+}
+</style>
+<template id="rs-lab">
+  <div class="task" data-k="task" hidden>
+    <p class="story" data-k="task-text"></p>
+    <ul class="k-promises" data-k="promises"></ul>
+    <p class="k-streak" data-k="streak"></p>
+  </div>
+  <div data-k="ask"></div>
+  <div data-k="explore-controls">
+    <p class="note">The campaign world of this lesson, seeded as in the table above: night 1 is the table’s night 1, and each “Next night” replaces the same three messages the table did. The five lines leave one stem, which sits at the total weight shared out evenly (s/5), and fan out to each word’s weight. The fan’s width is the split the data cannot decide.</p>
+    <div class="k-steprow">
+      <div class="k-acts">
+        <button type="button" class="k-primary" data-k="night">Next night</button>
+        <button type="button" data-k="one">Replace one label</button>
+      </div>
+      <div class="control">
+        <label data-for="lam">Regularization weight λ: <output data-k="lam-out">0</output></label>
+        <input data-k="lam" type="range" min="0" max="16" step="1" value="0">
+        <div class="ends" aria-hidden="true"><span>0</span><span>0.3</span></div>
+      </div>
+    </div>
+  </div>
+  <div data-k="fix-controls" hidden>
+    <div class="control">
+      <label data-for="stop">Regularization weight λ: <output data-k="stop-out">0</output></label>
+      <input data-k="stop" type="range" min="0" max="13" step="1" value="0">
+      <div class="ends" aria-hidden="true"><span>0</span><span>1</span></div>
+    </div>
+    <div class="k-acts">
+      <button type="button" data-k="measure">Measure this λ</button>
+      <button type="button" class="k-primary" data-k="sign">Sign this λ</button>
+    </div>
+    <p class="k-budget" data-k="budget"></p>
+  </div>
+  <canvas data-k="stage" class="stage" role="img" tabindex="-1"></canvas>
+  <div class="key" data-k="key-ex">
+    <span><i class="k-stem"></i>stem: the total s shared evenly, s/5</span>
+    <span><i class="k-track"></i>one line per word, ending at its weight</span>
+    <span><i class="k-notch"></i>where each weight was one step ago</span>
+    <span><i class="k-best"></i>best weight 0.30</span>
+    <span data-k="key-pin" hidden><i class="k-pin"></i>pinned filter</span>
+  </div>
+  <div class="key" data-k="key-fix" hidden>
+    <span><i class="k-fit"></i>measured fit</span>
+    <span><i class="k-sum"></i>fit plus replace-one change</span>
+    <span><i class="k-target"></i>a promise’s limit</span>
+    <span><i class="k-now"></i>the λ on the slider</span>
+    <span data-k="key-formula" hidden><i class="k-formula"></i>the formula’s production error, after signing</span>
+  </div>
+  <div class="k-win" data-k="win" hidden>
+    <p class="k-win-head">Fixed: the nightly filter ships with both promises kept</p>
+    <p data-k="win-camps"></p>
+    <p data-k="win-label"></p>
+    <p><b data-k="win-now"></b></p>
+    <p class="k-story" data-k="win-story"></p>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div class="result" data-k="result"></div>
+    <p data-k="why"></p>
+    <p class="compare" data-k="compare" hidden></p>
+  </div>
+  <div class="row">
+    <button type="button" data-k="pin">Pin this</button>
+    <button type="button" class="k-primary" data-k="advance" hidden>Next campaign</button>
+    <button type="button" class="quiet" data-k="another" hidden>Try another</button>
+    <button type="button" data-k="reset">Reset</button>
+  </div>
+  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+</template>
+<div class="lab" id="lab"></div>
