@@ -71,7 +71,7 @@ export default k => {
 
   const RUN = JSON.parse(readFileSync(new URL('../3-page/lab-data.js', import.meta.url), 'utf8')
     .replace(/^[^=]*=\s*/, '').replace(/;\s*$/, ''));
-  const WEEK = RUN.weeks.find(w => w.seed === 7);
+  const WEEK = RUN.weeks[0];
   const gapOf = T => {
     const logH = T * (Math.log(102) + 1 + 10 * Math.log(6) - Math.log(T));
     return Math.sqrt((logH + Math.log(200 / 0.05)) / (2 * RUN.m));
@@ -234,8 +234,8 @@ export default k => {
       'With votes 0.5, 1, −1, 1, every cut a point passes swings the score by 2, up or down in turn. The score never reaches 0, and its sign alternates on the four pieces.',
       staircase, 6),
     fig('tradeoff', [430, 476], 'The dial T',
-      'For rounds T from 1 to 100 on the lab’s mail: the empirical risk falls from 0.366 at T = 1 to 0.008 at T = 100; the bound Z_T sits above it and falls from 0.963 to 0.167; gap(T) rises from 0.028 to 0.218. The certified risk, their sum, is 0.394 at T = 1, lowest at 0.168 at T = 39, and 0.227 at T = 100. It is at most 0.20 for every T from 21 to 62 and for T = 72, 73 and 77, shaded.',
-      'The empirical risk falls and gap(T) rises, so their sum, the certified risk, is lowest in the middle: 0.168 at 39 rounds. It stays at most 0.20 from 21 to 62 rounds, and by a hair at 72, 73 and 77.',
+      'For rounds T from 1 to 100 on the lab’s mail: the empirical risk falls from 0.370 at T = 1 to 0.009 at T = 100; the bound Z_T sits above it and falls from 0.966 to 0.168; gap(T) rises from 0.028 to 0.218. The certified risk, their sum, is 0.398 at T = 1, lowest at 0.173 at T = 39, and 0.227 at T = 100. It is at most 0.20 for every T from 23 to 74 and for T = 76, shaded.',
+      'The empirical risk falls and gap(T) rises, so their sum, the certified risk, is lowest in the middle: 0.173 at 39 rounds. It stays at most 0.20 from 23 to 74 rounds, and by a hair at 76.',
       tradeoff),
     fig('haar', [464, 870], 'Four masks and a rectangle',
       'The four mask types: A, two halves side by side; B, two stacked halves; C, three vertical strips, the centre added and the two outer ones subtracted; D, four quarters, one diagonal pair added and the other subtracted. Added regions are plain and marked +, subtracted regions are lined and marked −. Below, a 24 by 24 pixel grid with a rectangle R, and mask B stretched to fill it: g is the sum of the pixels in the + half minus the sum in the − half.',

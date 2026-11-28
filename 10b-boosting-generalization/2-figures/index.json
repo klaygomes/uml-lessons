@@ -7,7 +7,7 @@
   },
   "tradeoff": {
     "title": "The dial T",
-    "caption": "The empirical risk falls and gap(T) rises, so their sum, the certified risk, is lowest in the middle: 0.168 at 39 rounds. It stays at most 0.20 from 21 to 62 rounds, and by a hair at 72, 73 and 77.",
+    "caption": "The empirical risk falls and gap(T) rises, so their sum, the certified risk, is lowest in the middle: 0.173 at 39 rounds. It stays at most 0.20 from 23 to 74 rounds, and by a hair at 76.",
     "animated": false,
     "phone": true
   },

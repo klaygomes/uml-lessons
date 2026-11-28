@@ -7,12 +7,12 @@ from pathlib import Path
 WORDS = ["free", "win", "click", "offer", "cash", "now", "prize", "urgent", "meeting", "lunch"]
 K, CAP, LINE = 10, 5, 21
 M, FRESH, ROUNDS, DELTA = 20_000, 50_000, 100, 0.05
-SEEDS = [7, 8, 9, 10, 11, 12]
+SEEDS = [607, 7, 8, 9, 10, 11]
 ROWS = [1, 10, 20, 30, 40, 60, 80, 100]
 
 
 def draw(rng, n):
-    xs = [[rng.randrange(CAP + 1) for _ in range(K)] for _ in range(n)]
+    xs = [[rng.randint(0, CAP) for _ in range(K)] for _ in range(n)]
     ys = [1 if sum(x[:8]) >= LINE else -1 for x in xs]
     return xs, ys
 
