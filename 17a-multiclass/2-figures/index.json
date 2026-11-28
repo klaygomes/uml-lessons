@@ -1,0 +1,32 @@
+{
+  "ova-trap": {
+    "title": "The folder in the middle",
+    "caption": "Left, two of the three yes/no filters cut their folder off perfectly; the work disc sits between them. Right, one weight vector per folder: each message goes to the folder whose vector it reaches furthest along, and every disc lies in its own region.",
+    "animated": false,
+    "phone": true
+  },
+  "multivector": {
+    "title": "One block per label",
+    "caption": "Ψ(x, y) copies the message into block y and leaves every other block zero, so only block y of w takes part in the inner product. The score of label y is the inner product of block y of w with x, and the largest score wins.",
+    "animated": false,
+    "phone": true
+  },
+  "cost": {
+    "title": "What each mistake costs",
+    "caption": "Rows are the correct folder, columns the predicted one, and the shading grows with the cost. Losing work or personal mail to junk costs the most; a promotion costs 0.2 wherever it lands.",
+    "animated": false,
+    "phone": true
+  },
+  "hinge-margin": {
+    "title": "A margin as wide as the cost",
+    "caption": "Each rival’s bracket is its score plus the cost of mistaking work for it. When work clears every bracket the loss is 0; otherwise the loss is how far work falls short of the worst bracket’s end.",
+    "animated": false,
+    "phone": true
+  },
+  "trellis": {
+    "title": "Tagging five lines by a table",
+    "caption": "The table fills one line at a time, each cell adding the best predecessor; the arrows remember which one. Tracing back from the largest last cell, 17, recovers the tags.",
+    "animated": true,
+    "phone": true
+  }
+}
