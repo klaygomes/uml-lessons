@@ -393,7 +393,7 @@ Folder: `12b-convex-learnability/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Example 12.11 radius slip confirmed; logistic floor 0.3675)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: two-worlds (animated), hinge, decomposition; 6 files pass self_check and verify-geometry, numbers checked by the lead; committed by the builder as 6883fbc (2026-11-28). Decomposition slot moved below the numbers it shows; sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Compression Treaty for both acts; act 1 giveaway paragraphs locked until the prediction; act 2 has six weekly worlds where the learner picks surrogate and B, types the fewest labels within 2% and writes the certificate before the bound shows, three first-try weeks in a row; act 2 prediction reworded (B = 3 certifies 0.4135, checked by the lead); build.py exits 0 (499 formulas, 5 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fence 10, the build-it stub; numbers.py rerun by the lead (identical); committed by the builder as a8a2c71 (2026-11-28). Lead: lab paragraph and tradeoff paragraph match the built lab; sheet records the build and corrects five label counts
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
