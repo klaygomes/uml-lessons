@@ -44,6 +44,8 @@ Series decisions waiting on the user:
 - [ ] Move the tokenised `.katex` line-height override from each lesson's shell into `_kit/page.css`
 - [ ] Builder git permissions: the permission system denied the lesson 8 builder's commit; allow `git commit` and `git push` for builders, or keep the lead committing
 
+- [ ] iwrzwr study collisions: lesson 14a's page uses Pursuit Orbit and Error Escrow, which the 24b and 24a sheets also plan; pick other studies for 24a and 24b when their pages are built
+
 Open lab questions for a learner judge:
 - [ ] Lesson 2 act 2: the class can be found by trying all four at 300 labels
 - [ ] Lesson 6a act 2: the certificate panel shows 148, so only the class choice is earned
@@ -438,7 +440,7 @@ Folder: `14a-gradient-descent/`
 - [x] 2 gates: book check (book-checked 2026-11-21; p.193 conditioning step noted; 13a->13b pointer fixed)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: descent, telescope, sgd, stream (animated), subgradient, tradeoff; 12 files pass self_check and verify-geometry; data/figures_data.py rerun by the lead (identical); committed by the builder as 6ba9d25 (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: act 1 adapts iwrzwr Pursuit Orbit, act 2 Error Escrow; act 1 prediction kept with prose lines 148 to 176 locked until answered; act 2 has six waves where the learner types T and η, three proposals each, shipping only the earliest certified filter (T within 2% of ⌈B²/ε²⌉, all six checked by the lead), three waves in a row; act 2 prediction reworded (B = 10 needs 40,000); build.py exits 0 (758 formulas, 8 slots), fit.mjs exits 0; check_prose fails only fence 19, the build-it stub; committed by the builder as 1dcb5cf (2026-11-28). Lead: lab paragraph states the earliest-filter rule; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

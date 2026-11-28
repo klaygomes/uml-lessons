@@ -175,7 +175,7 @@ for T in (100, 400, 2500):
 
 It prints `[3.102, -3.393] 0.474`, the bottom \(\mathbf w^\star\) and its height \(f(\mathbf w^\star)\), then `100 0.07 0.5`, `400 0.032 0.25` and `2500 0.007 0.1`. The middle column is the gap \(f(\bar{\mathbf w}) - f(\mathbf w^\star)\), and it shrinks as \(T\) grows. The last column is a number we have not explained yet, and the gap always sits below it. That last column is a guarantee, and proving it is the next job.
 
-Before the proof, play with the walk yourself. In the lab below you set \(\eta\) and \(T\) and watch the path of iterates on the landscape of \(f\), with the average marked. Try a tiny \(\eta\), then a huge one. Which goes wrong, and how?
+Before the proof that follows, play with the walk yourself. In the lab below you set \(\eta\) and \(T\) and watch the path of iterates on the landscape of \(f\), with the average marked. Try a tiny \(\eta\), then a huge one. Which goes wrong, and how?
 
 [[lab]]
 
@@ -739,7 +739,7 @@ if __name__ == "__main__":
 
 Back to the mail room. The new plan is to retrain continuously with SGD on the hinge loss, one fresh message per step. The constraint is fresh messages. Only messages your users label after the spammers’ latest change describe today’s junk, and they arrive at a fixed rate: so many per hour. The new filter must ship within the retrain window, so the number of steps \(T\) cannot exceed the rate times the window. That is your budget.
 
-In the lab below, each round gives you the norm bound \(B\), the Lipschitz constant \(\rho = 1\) (messages are scaled to length at most 1), the target \(\varepsilon\), the labelling rate and the window. You choose the step size \(\eta\) and the number of steps \(T\). The filter ships only if the SGD guarantee certifies it: \(T\) within the budget, and the certified gap \(B^2/(2\eta T) + \eta\rho^2/2\) at most \(\varepsilon\). The lab then runs SGD on a stream of fresh messages, so you can watch the measured excess sit under your certificate. But the measurement does not ship the filter; the certificate does. Work out the smallest \(T\) and the best \(\eta\) for it before you press train.
+In the lab below, each round gives you the norm bound \(B\), the Lipschitz constant \(\rho = 1\) (messages are scaled to length at most 1), the target \(\varepsilon\), the labelling rate and the window. You choose the step size \(\eta\) and the number of steps \(T\). The filter ships only if the SGD guarantee certifies it: \(T\) within the budget, and the certified gap \(B^2/(2\eta T) + \eta\rho^2/2\) at most \(\varepsilon\). The filter ships the moment its \(T\) labels have arrived, so the manager takes the earliest certified filter: \(T\) within 2% of the fewest fresh labels the guarantee allows. You get three proposals per wave; ship three waves in a row. The lab then runs SGD on a stream of fresh messages, so you can watch the measured excess sit under your certificate. But the measurement does not ship the filter; the certificate does. Work out the smallest \(T\) and the best \(\eta\) for it before you press train.
 
 [[lab-act2]]
 
