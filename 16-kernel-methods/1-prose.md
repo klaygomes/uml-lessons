@@ -783,9 +783,9 @@ One honest caveat. The bound is about the exact soft-SVM solution, and KernelSGD
 
 ## Fix the bug
 
-Time to ship. In the lab below, the filter reads three-word subject lines from a vocabulary of 1,000 words, and this month’s junk is marked by winner with claim, or verify with password. The archive holds 20,000 labelled subject lines, which is your label budget. You choose a kernel (linear, polynomial of degree 2, 3 or 4, or Gaussian with a choice of \(\sigma\)) and how many labels to use. The lab sets \(\lambda\) from the bound and trains KernelSGD-SoftSVM.
+Time to ship. In the lab below, the filter reads three-word subject lines from a vocabulary of 1,000 words, and this month’s junk is marked by winner with claim, or verify with password. The archive holds 20,000 labelled subject lines, which is your label budget. You choose a kernel (linear, polynomial of degree 2, 3 or 4, or Gaussian with \(\sigma\) = 2, 8, 32 or 128) and how many labels to use. The lab sets \(\lambda\) from the bound, runs KernelSGD-SoftSVM with \(T = m\) and twice that \(\lambda\) (its \(\lambda/2\) convention), and measures the error on 10,000 fresh lines.
 
-The goal is a filter whose expected true risk is certified to be at most 0.2 by the margin bound, using a certificate the lab can check, within the budget, and whose measured error on fresh subject lines agrees. A filter that happens to do well without a certificate does not count: next month’s junk will not ask whether you were lucky.
+A month ships when the margin bound certifies the month’s target \(\varepsilon\) with a certificate the lab can check, using no more than 5% over the fewest labels that certificate needs, and the measured error agrees: operations pays for every label. This month’s target is 0.2; later months ask for others, so you will need the rule, not only the table. You get three checks a month, and the filter ships after two months in a row. A filter that happens to do well without a certificate does not count: next month’s junk will not ask whether you were lucky.
 
 Before you train, work out each kernel’s label count from the table above, and ask what the linear kernel can possibly certify. For the Gaussian kernel, think about the three subject lines from “Kernels are prior knowledge” before you trust it.
 

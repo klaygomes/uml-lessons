@@ -501,7 +501,7 @@ Folder: `16-kernel-methods/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: exercise 1 margin and characterization-proof gaps confirmed, two new book slips noted; two prose fixes; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: lift, representer, kernel-trick, kernel-sgd (animated), prior, gram; 12 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as e30071b (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Folding Topology (the line folding onto the parabola) for both acts; both predictions reworded (act 1: linear mislabels 16 of 56; act 2: the best Gaussian certificate needs more labels than there are lines, checked by the lead); act 2 months ship only with degree 2 within 5% of the fewest labels, three checks a month, two months in a row; lab_data.py rerun by the lead (identical); build.py exits 0 (834 formulas, 8 slots), fit.mjs exits 0; check_prose fails only fence 20, the build-it stub; committed by the builder as 011fde4 (2026-11-28). Lead: lab paragraphs state the months and rules; sheet corrects the linear and Gaussian claims the build disproved. Open: verify the builder's linear hinge-floor 1/4 argument at the verification step
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
