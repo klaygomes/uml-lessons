@@ -176,7 +176,7 @@ print(all(shatters(H, C, 2) == vc_shatters(H, C)
 
 It prints `True`. So the Natarajan dimension is a genuine generalization: on two labels it *is* the VC dimension.
 
-Before the formulas take over, play with it. In the lab below, drop messages on the urgency line, choose two candidate folders for each, and watch the grid of mixtures light up as the class achieves them. Then switch to two folders and see lesson 6a come back.
+Before the formulas take over, play with it. In the lab below, choose how many messages sit on the urgency line and two candidate folders for each, and watch the grid of mixtures fill in as the class achieves them. Then slide down to two folders and see lesson 6a come back.
 
 [[lab]]
 
@@ -812,7 +812,7 @@ if __name__ == "__main__":
 
 Two bugs, two fixes. The review gets its answer from the multiclass fundamental theorem: your 300-folder filter has Natarajan dimension between 8,671 and 9,000, so its sample complexity is sandwiched between constant multiples of the shapes printed earlier, with \(\log 300\) between floor and ceiling.
 
-The auto-folder filter is yours to fix in the lab. There are 1,000 senders, the all-staff sender sends 90% of the mail, and your users have a budget of 120 labels. You must hit \(\varepsilon = \delta = 0.05\), and not by luck: you have to pick a label budget and an ERM whose true risk this lesson has *proved* is at most \(\varepsilon\) with probability at least \(1 - \delta\). First you will compute the Natarajan dimension of the auto-folder class, because the every-ERM certificate needs it. Then choose your ERM and your budget, and watch the folders.
+The auto-folder filter is yours to fix in the lab. There are 1,000 senders, the all-staff sender sends 90% of the mail, and your users have a budget of 120 labels. Each case names its own \(\varepsilon\) and \(\delta\), and you must meet them not by luck: pick an ERM and the fewest labels for which this lesson has *proved* the true risk is at most \(\varepsilon\) with probability at least \(1 - \delta\). The every-ERM certificate is shown for comparison. Three certified cases in a row fix the bug.
 
 [[lab-act2]]
 

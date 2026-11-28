@@ -768,7 +768,7 @@ Folder: `29-multiclass-learnability/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book-checked 2026-11-21; Lemma 29.5 and bad-ERM wording slips in sheet)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: two-choices (animated), natarajan-split, theorem-bounds, disguise, ova-count, difference-vector (animated), good-bad-erm (animated); 14 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as 6be2c02, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Impression Press for both acts; both predictions reworded (1 of 9 candidate choices achieves all mixtures; the team's ERM at 120 labels is at least 8.8% wrong, checked by the lead); act 2 twelve cases with their own ε and δ, the good ERM at the fewest labels plus up to 3, three in a row; lab_check.mjs all checks pass (rerun by the lead); build.py exits 0 (1,022 formulas, 9 slots), fit.mjs exits 0; check_prose fails only fence 21, the build-it stub; committed by the builder as e314d43 (2026-11-28). Lead: lab paragraphs match the build; sheet records it
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
