@@ -484,7 +484,7 @@ Folder: `15b-soft-svm/`
 - [x] 1 prose and sheet (split from lesson 15 on 2026-11-20; original in `_archive/15-support-vector-machines`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Cor 15.7 labels, Sec 15.5 step and Fritz John qualification slips confirmed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: slack, bounds, hinge, support, duality, sgd (last three animated); 12 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as 13f7b32 (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
