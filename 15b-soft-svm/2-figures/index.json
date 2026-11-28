@@ -1,0 +1,38 @@
+{
+  "slack": {
+    "title": "Slack: the shortfall below 1",
+    "caption": "Each bar runs from a message to the dashed line on its own side, and its slack is how far the signed score falls short of 1. I sits exactly on G, so one of them must pay.",
+    "animated": false,
+    "phone": true
+  },
+  "bounds": {
+    "title": "Labels against dictionary size",
+    "caption": "The VC route needs more labels as the dictionary grows; the margin route does not see the dictionary. At 100,000 words the gap is a factor of 10.",
+    "animated": false,
+    "phone": true
+  },
+  "hinge": {
+    "title": "Three losses, one signed score",
+    "caption": "On a mistake the ramp charges 1, like the 0-1 loss, while the hinge keeps growing. They part only in the tinted strip: right, but inside the margin.",
+    "animated": false,
+    "phone": true
+  },
+  "support": {
+    "title": "Built from the support vectors",
+    "caption": "Only the three messages on the edge of the band take part: 5/18 of B, minus 10/9 of E and minus 1/6 of G add up to hard-SVM’s weight vector. Each message is lifted to (1, x₁, x₂).",
+    "animated": true,
+    "phone": true
+  },
+  "duality": {
+    "title": "Who moves first",
+    "caption": "When the minimizer commits first, the maximizer answers and the game is worth 4. When the maximizer commits first, it is worth 2. Moving second never hurts.",
+    "animated": true,
+    "phone": true
+  },
+  "sgd": {
+    "title": "Soft-SVM by SGD as a loop",
+    "caption": "Every step shrinks the weights by dividing by λt and, when the picked message has signed score below 1, adds it to θ: a Perceptron that insists on a margin. The output is the average of the weights.",
+    "animated": true,
+    "phone": true
+  }
+}
