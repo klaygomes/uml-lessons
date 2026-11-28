@@ -615,7 +615,7 @@ In the lab you choose the gain measure, a depth limit or none, whether to prune,
 
 ## Random forests: accuracy for readability
 
-The auditors signed. Before we leave trees, though, there is another way to fight overfitting that is worth knowing, partly because it is popular and partly because of what it costs.
+The auditors signed. Your team’s rule: plan as if the tree you ship will come out at empirical risk 0.12, the noise floor plus a cushion of 0.02, buy the fewest labels at which that tree’s bound reaches 0.25, and operations refuses more than 2% above that plan. You get three submissions a week. Before we leave trees, though, there is another way to fight overfitting that is worth knowing, partly because it is popular and partly because of what it costs.
 
 Instead of one tree, grow many and let them vote. A **random forest** is a hypothesis built from a collection of decision trees. Each tree is grown by running an algorithm \(A\) on the training sequence \(S\) together with an extra random vector \(\theta\), with a fresh, independent \(\theta\) for every tree. (In this section \(A\) is a learning algorithm, not a feature set, and \(\theta\) is the random choices it makes, not a threshold.) The forest predicts by a majority vote of its trees.
 

@@ -25,7 +25,7 @@ Done through the page (figures and page, rechecked by the lead, pushed): lessons
 
 Stopped mid-work by the limit (uncommitted, resume each by messaging its builder, or restart from the brief):
 - [x] Lesson 17b page (resumed and finished 2026-11-28)
-- [ ] Lesson 18 page (was about to write prose and sheet proposals; folder `18-decision-trees/3-page/`)
+- [x] Lesson 18 page (resumed and finished 2026-11-28)
 - [x] Lesson 19 figures (resumed and finished 2026-11-28)
 
 Then continue: lesson 19 page, lessons 20 to 31 figures and pages, and the open items below.
@@ -558,7 +558,7 @@ Folder: `18-decision-trees/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: threshold off-by-one, dead ID3 check and missing ceiling confirmed; three prose fixes; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: tree, code (animated), gain-curves, prune; 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), entropy gain checked; committed by the builder as a0e4b29 (2026-11-28). Sheet records the as-built differences; the sheet's thresholds figure has no prose slot (open item)
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Cell Courier (messages walking to their leaf) for both acts, running ID3, the bound and pruning live (lab_check.py all equal, rerun by the lead); act 1 prediction kept, later answer blocks locked until it; act 2 prediction reworded (depth 2 never reaches 0.25); act 2 ships the pruned tree at the planned 1,293 to 1,318 labels (checked), three submissions a week; build.py exits 0 (584 formulas, 6 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fences 18 and 21, by design; committed by the builder as 0aeb685 (2026-11-28). Lead: lab paragraph states the planning rule; sheet records the build and two corrections
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
