@@ -392,7 +392,7 @@ Folder: `12b-convex-learnability/`
 - [x] 1 prose and sheet (split from lesson 12 on 2026-11-20; original in `_archive/12-convex-learning`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Example 12.11 radius slip confirmed; logistic floor 0.3675)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: two-worlds (animated), hinge, decomposition; 6 files pass self_check and verify-geometry, numbers checked by the lead; committed by the builder as 6883fbc (2026-11-28). Decomposition slot moved below the numbers it shows; sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification

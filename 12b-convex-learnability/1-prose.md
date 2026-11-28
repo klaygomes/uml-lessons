@@ -245,8 +245,6 @@ Each underbrace just labels the term above it, and the first two terms add back 
 - **Estimation error**, \(\varepsilon\): the price of seeing only a training sequence and not \(\mathcal D\). Also lesson 5.
 - **Optimization error**, \(\min_{\mathbf w \in \mathcal H} L^{\text{hinge}}_{\mathcal D}(\mathbf w) - \min_{\mathbf w \in \mathcal H} L^{0-1}_{\mathcal D}(\mathbf w)\): the gap between the best achievable surrogate risk and the best achievable 0-1 risk. It is the price of our inability to minimize the 0-1 loss directly. Its size depends on the distribution and on which surrogate you use.
 
-[[diagram:decomposition]]
-
 Let’s see the three terms in a concrete world, the one the lab uses. Messages arrive as the eight undisputed types of the ten messages, A to H, each with probability \(1/8\). Each carries its usual label with probability 0.95, and the opposite label with probability 0.05 (your users misclick). Every message has \(\|\mathbf x\| \le R = \sqrt{21}\). No hypothesis can do better than 0.05 here, and \(\mathbf w^\circ\) achieves it, so the approximation error is 0.05. Take the class \(\|\mathbf w\| \le B\) with \(B = 1.5\). A numerical minimization of the hinge risk over that ball (the build-it challenge asks you to reproduce it) lands on \(\mathbf w = (-0.2, 1.1, -1.0)\). Let’s evaluate it, then plug in lesson 14a’s rate with \(\rho = R\) and \(m = 3{,}000\) labels.
 
 ```python
@@ -272,6 +270,8 @@ print(math.ceil((R * B / (0.36 - Lh)) ** 2))
 ```
 
 It prints `1.5 0.05 0.2238`, then `0.1255 0.349`, then `2546`. The vector sits on the edge of the ball, its 0-1 risk is the best possible 0.05, and its hinge risk is 0.2238. So the optimization error is \(0.2238 - 0.05 = 0.1738\). With 3,000 labels the estimation term is \(RB/\sqrt m = 0.1255\), and the certified bound on the expected 0-1 risk of the learned filter is \(0.05 + 0.1738 + 0.1255 = 0.349\), the three underbraced terms in order. To certify 0.36 with \(B = 1.5\) you need at least 2,546 labels.
+
+[[diagram:decomposition]]
 
 Is 0.349 a disappointing number, when the best halfspace makes only 5% mistakes? It is a *bound*, and a loose one, just like lesson 9a’s mistake bound that promised 142 updates when the Perceptron used 3. The actual filter will usually do far better, and the lab shows you that. What the bound buys is a promise you can write down before you train, with no NP-hard search anywhere in sight.
 
