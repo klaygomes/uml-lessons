@@ -1,0 +1,20 @@
+{
+  "ranking-losses": {
+    "title": "Two losses, one order",
+    "caption": "Each crossing is a pair in the wrong order, and Kendall tau counts all 5 alike. NDCG looks only at the shaded top three, where message 2 has taken the place of message 3.",
+    "animated": false,
+    "phone": true
+  },
+  "assignment": {
+    "title": "A blend is never cheaper than its best corner",
+    "caption": "A blend costs the weighted average of its corners, so a corner is at least as cheap.",
+    "animated": false,
+    "phone": true
+  },
+  "threshold": {
+    "title": "Four counts at one threshold",
+    "caption": "The threshold cuts the sorted morning into the four counts a, b, c and d. Every measure in the box is built from them, and precision at 3 reads only the bracketed top three.",
+    "animated": false,
+    "phone": true
+  }
+}
