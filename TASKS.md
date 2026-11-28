@@ -29,7 +29,7 @@ Unfinished work committed as work in progress (`dc2f7af`), resume first:
 - [ ] Lesson 11 figures: all nine built (`winner`, `srm`, `holdout`, `union`, `selection-curve`, `kfold`, `split`, `decomposition`, `learning-curves`) but not rendered or checked: run `self_check.py`, `verify-geometry.py`, `verify-motion.py`, light and dark renders, the PDF rule, then the lead's recheck and sheet notes
 
 Not started:
-- [ ] PDF audit of figures and labs for lessons 2 to 10a (`docs/figure-lab-bookcheck-brief.md`, a few lessons per agent, load permitting); the lead applies the wrong-marked fixes
+- [ ] PDF audit of figures and labs for lessons 2 to 10a. Done 2 to 5 (2026-11-28): no wrong theorem, constant or name; fixed by the lead after checking p. 36 himself: the memorizer says tasty only at tasted papayas that were tasty (lesson 2 overfit caption), ERM “may return” the memorizer (lesson 2 lab), the union-bound sum is an upper bound (lesson 2 lab), “more examples do not close it” instead of “no learner closes it” (lesson 3 ladder; learners outside the class can), Chebyshev covers a variance and Hoeffding a range (lesson 4 concentration), the union sum “can never be smaller” (lesson 4 union). Lesson 5: nothing wrong. Next: 6a to 7b (running), 8 to 10a (`docs/figure-lab-bookcheck-brief.md`, a few lessons per agent, load permitting); the lead applies the wrong-marked fixes
 - [ ] Figures and pages for lessons 11 (page), 12a to 31: `docs/figures-brief.md` then `docs/page-brief.md` per lesson
 - [ ] Step 3, the user's prose review, for lessons 3 to 31 (lesson 2 approved 2026-11-27; the user said "just keep working", so figures and pages went ahead)
 - [ ] Step 6, learner judge, for lessons 2 onward: CPU heavy, ask the user first

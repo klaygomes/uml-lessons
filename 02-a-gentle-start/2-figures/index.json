@@ -7,7 +7,7 @@
   },
   "overfit": {
     "title": "A perfect memory, a coin on the world",
-    "caption": "Left, the truth: a papaya is tasty exactly inside the inner square, half the area. Right, the memorizer: tasty only at the papayas it tasted, which have no area at all. It gets every tasted papaya right, and is wrong on the whole inner square.",
+    "caption": "Left, the truth: a papaya is tasty exactly inside the inner square, half the area. Right, the memorizer: tasty only at the tasted papayas that were tasty, which have no area at all. It gets every tasted papaya right, and is wrong on the whole inner square.",
     "animated": false,
     "phone": true
   },

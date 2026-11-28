@@ -13,13 +13,13 @@
   },
   "concentration": {
     "title": "Polynomial against exponential",
-    "caption": "The chance that one row with true risk 0.3 is off by more than 0.1, on a log scale. Chebyshev falls like 1/m and Hoeffding falls exponentially: Hoeffding starts worse and is the lower bound from m = 124 on. Both stay above the exact tail, because they must hold for every distribution with that range.",
+    "caption": "The chance that one row with true risk 0.3 is off by more than 0.1, on a log scale. Chebyshev falls like 1/m and Hoeffding falls exponentially: Hoeffding starts worse and is the lower bound from m = 124 on. Both stay above the exact tail, because each must hold for every distribution it covers: Chebyshev for every one with that variance, Hoeffding for every one with that range.",
     "animated": false,
     "phone": true
   },
   "union": {
     "title": "Some row off, at most the sum",
-    "caption": "Each column is one week, each line one row of the dashboard. A week is bad when some row is off, so the bad weeks are the union of the rows’ bad weeks. Added up row by row, the filled cells count every overlap again, which is why the sum can only be larger.",
+    "caption": "Each column is one week, each line one row of the dashboard. A week is bad when some row is off, so the bad weeks are the union of the rows’ bad weeks. Added up row by row, the filled cells count every overlap again, which is why the sum can never be smaller.",
     "animated": true,
     "phone": true
   },

@@ -512,7 +512,7 @@
           15: 'That is closer to m = 20. The closest wrong hypotheses survive one example with chance 0.75. Multiply that by itself 30 times.',
           0: 'Rare, but not that rare. 58 wrong hypotheses are wrong only a quarter of the time. Add up their chances of surviving 30 examples.',
         },
-        explain: 'The 58 wrong hypotheses closest to the truth are wrong on a quarter of all messages, so each survives 30 examples with chance 0.75³⁰, about 0.00018. Adding up every wrong hypothesis’s chance of surviving gives 0.0106, so about 1 sequence in 100 is misleading. Now move m and watch the ovals fill and empty.',
+        explain: 'The 58 wrong hypotheses closest to the truth are wrong on a quarter of all messages, so each survives 30 examples with chance 0.75³⁰, about 0.00018. Adding up every wrong hypothesis’s chance of surviving gives 0.0106, an upper bound by the union bound, so at most about 1 sequence in 100 is misleading. Now move m and watch the ovals fill and empty.',
         onSolved: () => { st.predicted = true; draw1(true); render(); },
         focusAfter: () => $('m'),
       });

@@ -205,7 +205,7 @@ export default k => {
       mark(0.175, 'l3-mark', ph ? ['best, h', { sub: 'F' }, '  0.175'] : ['best in the class, h', { sub: 'F' }, '  0.175']),
       mark(0.125, 'l3-mark', ['Bayes risk  0.125']),
       bracket(0.175, 0.225, 'l3-br-input', ph ? ['ε = 0.05,', 'allowed'] : ['ε = 0.05: what the', 'learner is allowed'], 'k-num-input'),
-      bracket(0.125, 0.175, 'l3-br-accent', ph ? ['price of', 'the bias'] : ['price of the bias:', 'no learner closes it'], 'k-num-accent'),
+      bracket(0.125, 0.175, 'l3-br-accent', ph ? ['price of', 'the bias'] : ['price of the bias:', 'more examples do not close it'], 'k-num-accent'),
       bracket(0, 0.125, 'l3-br', ph ? ['no', 'hypothesis', 'gets here'] : ['unreachable for', 'every hypothesis'], 'k-label'),
     ];
   };
