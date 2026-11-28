@@ -693,7 +693,7 @@ Folder: `24b-discriminant-em/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Ex 3 nu_y=0 slip confirmed; Eq 24.8 is a transpose, not a slip)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: lda, em (animated), soft-kmeans, downhill (animated); 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as 07c16e0 (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Reversible Detour (falling rounds drawn as detours) for both acts; act 1 prediction kept with line 359 locked; act 2 prediction reworded (the shares-ignoring loop falls on none of 40); act 2 ships exact E and M at the fewest rounds or one more, four certificates per case; certificate code locked until solved; check.mjs and lab_data.py --check match (rerun by the lead); build.py exits 0 (383 formulas, 6 slots), fit.mjs exits 0, impeccable rendered scans 0; check_prose fails only fences 3 and 7, the build-it stubs; committed by the builder as cb94394 (2026-11-28). Lead: prose qualifies the never-separate claim as exact arithmetic (floating point breaks the tie on 96 of 200), states the fewest-rounds rule and the locked code; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

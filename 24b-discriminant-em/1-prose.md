@@ -8,7 +8,7 @@ Ines takes the hunch seriously and builds the obvious loop. Start with a guess f
 
 She tries it on a test archive of 200 messages, 140 personal notes centred on a length score of 1 and 60 newsletters centred on 4, with the kinds hidden from the loop. Before the first round the log-likelihood is \(-711.7\). After round one it is \(-422.2\), a huge improvement. Then the dashboard turns red. After round two it is \(-423.2\), then \(-424.3\), then \(-426.5\), and by round forty it has sunk to \(-433.7\). The model gets worse every round it is given. Look at where it ends up: the centres are at \(-1.1\) and \(2.04\), nowhere near the 1 and 4 that made the archive, and one of the two kinds claims 98% of all messages.
 
-A colleague shows her a second loop that differs from the first by one small change. On the very same archive it climbs every single round, to \(-364.0\), and lands on centres 1.18 and 3.98. There is a third oddity, too: when Ines starts both centres at the same score, her loop never pulls them apart.
+A colleague shows her a second loop that differs from the first by one small change. On the very same archive it climbs every single round, to \(-364.0\), and lands on centres 1.18 and 3.98. There is a third oddity, too: when Ines starts both centres at the same score, her loop, worked exactly, never pulls them apart.
 
 Why does one sensible-sounding loop go downhill while its cousin never does? What is the one change that makes the cousin safe, and what can you promise about it? To find out you need two ideas. The first is how a generative model describes measured scores that move together, which gives a classifier you will recognise. The second is how it describes a kind of message that nobody ever observes.
 
@@ -356,7 +356,7 @@ Make the prediction first, then count: how often does the line dip, and which lo
 
 [[lab]]
 
-On 200 archives drawn like this one, with the starting guess of the story (centres 0 and 0.5, shares one half each), Ines’s loop dipped at least once on 133 of them, and the soft loop on none. Started with both centres at the same score, neither loop ever separated the kinds. The next section explains both facts.
+On 200 archives drawn like this one, with the starting guess of the story (centres 0 and 0.5, shares one half each), Ines’s loop dipped at least once on 133 of them, and the soft loop on none. Started with both centres at the same score, neither loop ever separates the kinds in exact arithmetic; on a computer, rounding can break the tie, and with shares 0.6 and 0.4 it does on 96 of the 200 archives. The next section explains both facts.
 
 ## Why Ines’s loop went downhill
 
@@ -516,7 +516,7 @@ Ines has the safe loop, and the product team wants to ship it on the live archiv
 
 The 40 test archives are 200-score archives like the one above, drawn with seeds 0 to 39, and every run starts from the same guess: centres 0 and 0.5, shares one half each.
 
-You choose three things. The **E step**: the exact posterior, Ines’s hard assignment, or the posterior computed as if both shares were one half. The **M step**: the exact maximizer; a half-way step, which moves every parameter half the distance from its old value to the maximizer; refitting only the centres and keeping the shares; or the exact maximizer plus a random jitter of up to 0.3 on each centre. And the number of rounds \(T\), at most 40. Here are the three parts as code, for some of the settings, so that you can work out which to try before you open the lab:
+You choose three things. The **E step**: the exact posterior, Ines’s hard assignment, or the posterior computed as if both shares were one half. The **M step**: the exact maximizer; a half-way step, which moves every parameter half the distance from its old value to the maximizer; refitting only the centres and keeping the shares; or the exact maximizer plus a random jitter of up to 0.3 on each centre. And the number of rounds \(T\), at most 40. Every round is a full pass over the live archive, so ship the fewest rounds that carry the certificate. The code that checks all three parts, and a table for some of the settings, opens once you have certified a loop in the lab.
 
 ```python
 import math, random
@@ -577,7 +577,7 @@ hard+exact 40 22 0.0 -104.97
 
 Read the rows before you open the lab. The exact steps need 19 rounds to settle on every archive, and 18 are not enough. The half-way step never lets the likelihood fall, but it is slow: it needs 37 rounds. Refitting only the centres is safe and settles quickly, and it fits 15.5 nats worse than the truth, because the shares can never move. And a hard assignment fails the first part on 22 of the 40 archives.
 
-In the lab, each round draws a fresh archive for the readouts under the certificate. A setting that happens to climb on this round’s archive does not pass; only a setting that meets all three parts on the 40 test archives does.
+In the lab, each case draws a fresh archive for the readouts under the certificate. A setting that happens to climb on this round’s archive does not pass; only a setting that meets all three parts on the 40 test archives does.
 
 [[lab-act2]]
 
