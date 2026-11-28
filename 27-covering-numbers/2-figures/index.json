@@ -1,0 +1,20 @@
+{
+  "cover": {
+    "title": "Three representatives for six score vectors",
+    "caption": "Each score vector is joined to its nearest representative, and every one of those distances is within 0.5. The middle representative, (0, 0), is not one of the six score vectors, and it does not need to be.",
+    "animated": false,
+    "phone": true
+  },
+  "grid": {
+    "title": "A 4 by 4 grid over the disc",
+    "caption": "Rounding moves each coordinate by at most half a cell, c/n = 0.35, so the score vector lands within √d·c/n = 0.5 of a grid point, inside the radius r = 0.6.",
+    "animated": true,
+    "phone": true
+  },
+  "chain": {
+    "title": "A chain of shrinking links",
+    "caption": "Each level’s grid is finer, and each link of the chain from 0 to a* is shorter than the one before and well inside its limit. The last rounding, from b⁽³⁾ to a*, is the shortest of all.",
+    "animated": true,
+    "phone": true
+  }
+}
