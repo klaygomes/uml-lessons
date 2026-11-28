@@ -363,7 +363,7 @@ Folder: `11-model-selection/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: all matches pp. 144 to 155, writer choices valid; one prose fix (10a to 10b); sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: winner, srm, holdout, union, selection-curve, kfold (animated), split, decomposition, learning-curves; 18 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as 4f3ba5d (2026-11-28). Simulation moved into `data/` and reproduced by the lead. For the page: act 1's answer at prose lines 33, 35, 53 and the winner figure; act 2's (738) at lines 411, 426 and the split figure
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Rank Sieve (the winner's curse as a sieve) for both acts; both predictions reworded (act 1: a bigger test set shrinks the gap but the report stays low; act 2: 1,373 labels left to train); act 2 margins shown only after shipping, smallest honest sets within 2% and a 95% certification rate, three first-try weeks in a row; build.py exits 0 (592 formulas, 11 slots), fit.mjs exits 0; check_prose fails only fence 21, the build-it stub; committed by the builder as b295669 (2026-11-28). Lead: prose 80% to about 78% (77.6% strictly above), lab paragraph states the manager's rules, sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
