@@ -1,0 +1,20 @@
+{
+  "valley": {
+    "title": "The data pin down the total, not the split",
+    "caption": "The valley of the empirical risk is about 20 times longer than it is wide. Night after night the ERM weights land at nearly the same total but slide along the valley.",
+    "animated": true,
+    "phone": true
+  },
+  "penalty": {
+    "title": "The penalty puts a floor under the valley",
+    "caption": "Along the shuffle direction the empirical risk barely bends, so its lowest point sits wherever the jitter tilts it. Adding the penalty gives the sum a clear bottom near 0.",
+    "animated": true,
+    "phone": true
+  },
+  "replace-one": {
+    "title": "The replace-one change",
+    "caption": "The two sequences differ in one example. The learner trained without z₃ pays 1.3047 on it, the learner trained with it pays 0.7262: a replace-one change of 0.5786.",
+    "animated": true,
+    "phone": true
+  }
+}

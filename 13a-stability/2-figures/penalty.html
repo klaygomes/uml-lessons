@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The penalty puts a floor under the valley</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-penalty-style">.k-fig .l13a-sub { font-size: var(--text-fig); } .k-fig .l13a-name-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); } .k-fig .l13a-dot { fill: var(--ink); } .k-fig .l13a-dot-accent { fill: var(--accent); } .k-fig .l13a-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l13a-best { fill: var(--ok-soft); stroke: var(--ok); stroke-width: var(--line-strong); } .k-fig .l13a-contour { stroke: var(--ink-soft); stroke-width: var(--line-hair); fill: none; } .k-fig .l13a-path { stroke: var(--ink-soft); stroke-width: var(--line-hair); stroke-dasharray: 3 3; } .k-fig .l13a-sum { stroke: var(--accent); stroke-width: var(--line-mark); stroke-dasharray: 1 5; stroke-linecap: round; fill: none; } .k-fig .l13a-brace { stroke: var(--accent); stroke-width: var(--line-strong); fill: none; }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 13a · regularization and stability</p>
+<h1>The penalty puts a floor under the valley</h1>
+<div class="diagram"><svg class="k-fig k-wide" id="fig-penalty" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="penalty-title penalty-desc" data-motion-root data-motion-mode="reveal" data-step-count="3"><title id="penalty-title">The penalty puts a floor under the valley</title><desc id="penalty-desc">Three curves along the shuffle direction, with the total held at 0.78, for shuffle coordinates from minus 2.5 to 2.5. The empirical risk L_S is nearly flat near 0.25, with curvature 0.0019 and its lowest point at minus 1.98. The penalty lambda times the squared norm, with lambda 0.1, is a parabola with curvature 0.2. Their sum f_S has curvature 0.2019 and a clear lowest point at minus 0.02.</desc><defs><marker id="penalty-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="penalty-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="penalty-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="penalty-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="600" height="400"/><line class="k-grid" x1="60" y1="264" x2="360" y2="264"/>,<line class="k-grid" x1="60" y1="209" x2="360" y2="209"/>,<line class="k-grid" x1="60" y1="154" x2="360" y2="154"/>,<line class="k-grid" x1="60" y1="99" x2="360" y2="99"/>,<line class="k-grid" x1="60" y1="44" x2="360" y2="44"/><text class="k-tick" x="52" y="268" text-anchor="end">0.00</text>,<text class="k-tick" x="52" y="213" text-anchor="end">0.25</text>,<text class="k-tick" x="52" y="158" text-anchor="end">0.50</text>,<text class="k-tick" x="52" y="103" text-anchor="end">0.75</text>,<text class="k-tick" x="52" y="48" text-anchor="end">1.00</text><line class="k-axis" x1="60" y1="264" x2="360" y2="264"/><text class="k-tick" x="90" y="282" text-anchor="middle">−2</text>,<text class="k-tick" x="150" y="282" text-anchor="middle">−1</text>,<text class="k-tick" x="210" y="282" text-anchor="middle">0</text>,<text class="k-tick" x="270" y="282" text-anchor="middle">1</text>,<text class="k-tick" x="330" y="282" text-anchor="middle">2</text><text class="k-tick" x="360" y="300" text-anchor="end">shuffle coordinate, total held at 0.78</text><text class="k-tick" x="20" y="28" text-anchor="start">objective value</text><g data-motion-item="" data-step="1" aria-label="the empirical risk along the shuffle direction is nearly flat"><g class="k-a-in" style="--d:0;--len:0.8"><path class="k-curve" d="M60 208.02L61.5 208.02L63 208.03L64.5 208.03L66 208.04L67.5 208.04L69 208.05L70.5 208.05L72 208.05L73.5 208.06L75 208.06L76.5 208.06L78 208.07L79.5 208.07L81 208.07L82.5 208.07L84 208.07L85.5 208.07L87 208.07L88.5 208.08L90 208.08L91.5 208.08L93 208.08L94.5 208.08L96 208.07L97.5 208.07L99 208.07L100.5 208.07L102 208.07L103.5 208.07L105 208.06L106.5 208.06L108 208.06L109.5 208.06L111 208.05L112.5 208.05L114 208.05L115.5 208.04L117 208.04L118.5 208.03L120 208.03L121.5 208.02L123 208.02L124.5 208.01L126 208L127.5 208L129 207.99L130.5 207.99L132 207.98L133.5 207.97L135 207.96L136.5 207.96L138 207.95L139.5 207.94L141 207.93L142.5 207.92L144 207.91L145.5 207.9L147 207.89L148.5 207.88L150 207.87L151.5 207.86L153 207.85L154.5 207.84L156 207.83L157.5 207.82L159 207.81L160.5 207.79L162 207.78L163.5 207.77L165 207.76L166.5 207.74L168 207.73L169.5 207.72L171 207.7L172.5 207.69L174 207.67L175.5 207.66L177 207.64L178.5 207.63L180 207.61L181.5 207.6L183 207.58L184.5 207.57L186 207.55L187.5 207.53L189 207.51L190.5 207.5L192 207.48L193.5 207.46L195 207.44L196.5 207.43L198 207.41L199.5 207.39L201 207.37L202.5 207.35L204 207.33L205.5 207.31L207 207.29L208.5 207.27L210 207.25L211.5 207.23L213 207.21L214.5 207.18L216 207.16L217.5 207.14L219 207.12L220.5 207.1L222 207.07L223.5 207.05L225 207.03L226.5 207L228 206.98L229.5 206.95L231 206.93L232.5 206.9L234 206.88L235.5 206.85L237 206.83L238.5 206.8L240 206.78L241.5 206.75L243 206.72L244.5 206.7L246 206.67L247.5 206.64L249 206.62L250.5 206.59L252 206.56L253.5 206.53L255 206.5L256.5 206.47L258 206.44L259.5 206.41L261 206.38L262.5 206.35L264 206.32L265.5 206.29L267 206.26L268.5 206.23L270 206.2L271.5 206.17L273 206.14L274.5 206.1L276 206.07L277.5 206.04L279 206.01L280.5 205.97L282 205.94L283.5 205.91L285 205.87L286.5 205.84L288 205.8L289.5 205.77L291 205.73L292.5 205.7L294 205.66L295.5 205.63L297 205.59L298.5 205.55L300 205.52L301.5 205.48L303 205.44L304.5 205.41L306 205.37L307.5 205.33L309 205.29L310.5 205.25L312 205.22L313.5 205.18L315 205.14L316.5 205.1L318 205.06L319.5 205.02L321 204.98L322.5 204.94L324 204.9L325.5 204.86L327 204.81L328.5 204.77L330 204.73L331.5 204.69L333 204.65L334.5 204.6L336 204.56L337.5 204.52L339 204.47L340.5 204.43L342 204.39L343.5 204.34L345 204.3L346.5 204.25L348 204.21L349.5 204.16L351 204.12L352.5 204.07L354 204.02L355.5 203.98L357 203.93L358.5 203.88L360 203.84" fill="none"/><circle class="l13a-hollow" cx="91.2" cy="208.08" r="4.5"/><g ><rect class="k-mask" x="31.4" y="218.08" width="119.6" height="17"/><text x="91.2" y="230.08" text-anchor="middle" class="k-num">lowest at −1.98</text></g><text x="378" y="207.84" text-anchor="start" class="k-num">L<tspan class="l13a-sub" baseline-shift="sub">S</tspan>: curvature 0.0019</text></g></g><g data-motion-item="" data-step="2" aria-label="the penalty is a parabola with curvature 0.2"><g class="k-a-in" style="--d:1;--len:0.8"><path class="k-curve-soft" d="M60 113.01L61.5 115.75L63 118.46L64.5 121.14L66 123.79L67.5 126.42L69 129.02L70.5 131.59L72 134.13L73.5 136.65L75 139.14L76.5 141.6L78 144.03L79.5 146.44L81 148.82L82.5 151.17L84 153.49L85.5 155.79L87 158.06L88.5 160.3L90 162.51L91.5 164.7L93 166.86L94.5 168.99L96 171.09L97.5 173.17L99 175.22L100.5 177.24L102 179.23L103.5 181.2L105 183.14L106.5 185.05L108 186.93L109.5 188.79L111 190.62L112.5 192.42L114 194.19L115.5 195.94L117 197.66L118.5 199.35L120 201.01L121.5 202.65L123 204.26L124.5 205.84L126 207.39L127.5 208.92L129 210.42L130.5 211.89L132 213.33L133.5 214.75L135 216.14L136.5 217.5L138 218.83L139.5 220.14L141 221.42L142.5 222.67L144 223.89L145.5 225.09L147 226.26L148.5 227.4L150 228.51L151.5 229.6L153 230.66L154.5 231.69L156 232.69L157.5 233.67L159 234.62L160.5 235.54L162 236.43L163.5 237.3L165 238.14L166.5 238.95L168 239.73L169.5 240.49L171 241.22L172.5 241.92L174 242.59L175.5 243.24L177 243.86L178.5 244.45L180 245.01L181.5 245.55L183 246.06L184.5 246.54L186 246.99L187.5 247.42L189 247.82L190.5 248.19L192 248.53L193.5 248.85L195 249.14L196.5 249.4L198 249.63L199.5 249.84L201 250.02L202.5 250.17L204 250.29L205.5 250.39L207 250.46L208.5 250.5L210 250.51L211.5 250.5L213 250.46L214.5 250.39L216 250.29L217.5 250.17L219 250.02L220.5 249.84L222 249.63L223.5 249.4L225 249.14L226.5 248.85L228 248.53L229.5 248.19L231 247.82L232.5 247.42L234 246.99L235.5 246.54L237 246.06L238.5 245.55L240 245.01L241.5 244.45L243 243.86L244.5 243.24L246 242.59L247.5 241.92L249 241.22L250.5 240.49L252 239.73L253.5 238.95L255 238.14L256.5 237.3L258 236.43L259.5 235.54L261 234.62L262.5 233.67L264 232.69L265.5 231.69L267 230.66L268.5 229.6L270 228.51L271.5 227.4L273 226.26L274.5 225.09L276 223.89L277.5 222.67L279 221.42L280.5 220.14L282 218.83L283.5 217.5L285 216.14L286.5 214.75L288 213.33L289.5 211.89L291 210.42L292.5 208.92L294 207.39L295.5 205.84L297 204.26L298.5 202.65L300 201.01L301.5 199.35L303 197.66L304.5 195.94L306 194.19L307.5 192.42L309 190.62L310.5 188.79L312 186.93L313.5 185.05L315 183.14L316.5 181.2L318 179.23L319.5 177.24L321 175.22L322.5 173.17L324 171.09L325.5 168.99L327 166.86L328.5 164.7L330 162.51L331.5 160.3L333 158.06L334.5 155.79L336 153.49L337.5 151.17L339 148.82L340.5 146.44L342 144.03L343.5 141.6L345 139.14L346.5 136.65L348 134.13L349.5 131.59L351 129.02L352.5 126.42L354 123.79L355.5 121.14L357 118.46L358.5 115.75L360 113.01" fill="none"/><text x="378" y="117.01" text-anchor="start" class="k-num">λ‖w‖²: curvature 0.2</text></g></g><g data-motion-item="" data-step="3" aria-label="their sum has a clear lowest point near 0"><g class="k-a-in" style="--d:2;--len:0.8"><path class="l13a-sum" d="M60 57.03L61.5 59.77L63 62.49L64.5 65.17L66 67.83L67.5 70.46L69 73.06L70.5 75.64L72 78.19L73.5 80.71L75 83.2L76.5 85.66L78 88.1L79.5 90.51L81 92.89L82.5 95.24L84 97.57L85.5 99.86L87 102.13L88.5 104.37L90 106.59L91.5 108.77L93 110.93L94.5 113.06L96 115.17L97.5 117.24L99 119.29L100.5 121.31L102 123.3L103.5 125.27L105 127.2L106.5 129.11L108 130.99L109.5 132.84L111 134.67L112.5 136.47L114 138.24L115.5 139.98L117 141.69L118.5 143.38L120 145.04L121.5 146.67L123 148.27L124.5 149.85L126 151.4L127.5 152.92L129 154.41L130.5 155.87L132 157.31L133.5 158.72L135 160.1L136.5 161.45L138 162.78L139.5 164.08L141 165.35L142.5 166.59L144 167.8L145.5 168.99L147 170.15L148.5 171.28L150 172.39L151.5 173.46L153 174.51L154.5 175.53L156 176.52L157.5 177.49L159 178.42L160.5 179.33L162 180.21L163.5 181.07L165 181.89L166.5 182.69L168 183.46L169.5 184.2L171 184.92L172.5 185.61L174 186.27L175.5 186.9L177 187.5L178.5 188.08L180 188.63L181.5 189.15L183 189.64L184.5 190.1L186 190.54L187.5 190.95L189 191.33L190.5 191.69L192 192.01L193.5 192.31L195 192.58L196.5 192.82L198 193.04L199.5 193.23L201 193.39L202.5 193.52L204 193.62L205.5 193.7L207 193.75L208.5 193.77L210 193.76L211.5 193.73L213 193.66L214.5 193.57L216 193.45L217.5 193.31L219 193.13L220.5 192.93L222 192.7L223.5 192.45L225 192.16L226.5 191.85L228 191.51L229.5 191.14L231 190.75L232.5 190.32L234 189.87L235.5 189.39L237 188.89L238.5 188.35L240 187.79L241.5 187.2L243 186.58L244.5 185.94L246 185.26L247.5 184.56L249 183.83L250.5 183.08L252 182.29L253.5 181.48L255 180.64L256.5 179.77L258 178.88L259.5 177.95L261 177L262.5 176.02L264 175.02L265.5 173.98L267 172.92L268.5 171.83L270 170.71L271.5 169.57L273 168.39L274.5 167.19L276 165.96L277.5 164.71L279 163.42L280.5 162.11L282 160.77L283.5 159.4L285 158.01L286.5 156.59L288 155.14L289.5 153.66L291 152.15L292.5 150.62L294 149.06L295.5 147.47L297 145.85L298.5 144.2L300 142.53L301.5 140.83L303 139.1L304.5 137.35L306 135.56L307.5 133.75L309 131.91L310.5 130.04L312 128.15L313.5 126.23L315 124.27L316.5 122.3L318 120.29L319.5 118.26L321 116.19L322.5 114.11L324 111.99L325.5 109.84L327 107.67L328.5 105.47L330 103.24L331.5 100.99L333 98.7L334.5 96.39L336 94.05L337.5 91.69L339 89.29L340.5 86.87L342 84.42L343.5 81.94L345 79.43L346.5 76.9L348 74.34L349.5 71.75L351 69.13L352.5 66.49L354 63.82L355.5 61.12L357 58.39L358.5 55.63L360 52.85" fill="none"/><circle class="l13a-dot-accent" cx="208.87" cy="193.77" r="5"/><g ><rect class="k-mask" x="149.07" y="167.77" width="119.6" height="17"/><text x="208.87" y="179.77" text-anchor="middle" class="k-num-accent">lowest at −0.02</text></g><text x="378" y="56.85" text-anchor="start" class="k-num-accent">f<tspan class="l13a-sub" baseline-shift="sub">S</tspan>: curvature 0.2019</text></g></g><text class="k-tick" x="378" y="282" text-anchor="start">λ = 0.1</text>,<g ><line class="k-curve" x1="20" y1="326" x2="48" y2="326"/><text x="58" y="330" text-anchor="start" class="k-label">empirical risk</text></g>,<g ><line class="k-curve-soft" x1="190" y1="326" x2="218" y2="326"/><text x="228" y="330" text-anchor="start" class="k-label">penalty</text></g>,<g ><line class="l13a-sum" x1="360" y1="326" x2="388" y2="326"/><text x="398" y="330" text-anchor="start" class="k-label">sum</text></g></svg></div>
+</div>
+</body>
+</html>

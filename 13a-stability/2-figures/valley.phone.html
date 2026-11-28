@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The data pin down the total, not the split</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 360px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-valley-style">.k-fig .l13a-sub { font-size: var(--text-fig); } .k-fig .l13a-name-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); } .k-fig .l13a-dot { fill: var(--ink); } .k-fig .l13a-dot-accent { fill: var(--accent); } .k-fig .l13a-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l13a-best { fill: var(--ok-soft); stroke: var(--ok); stroke-width: var(--line-strong); } .k-fig .l13a-contour { stroke: var(--ink-soft); stroke-width: var(--line-hair); fill: none; } .k-fig .l13a-path { stroke: var(--ink-soft); stroke-width: var(--line-hair); stroke-dasharray: 3 3; } .k-fig .l13a-sum { stroke: var(--accent); stroke-width: var(--line-mark); stroke-dasharray: 1 5; stroke-linecap: round; fill: none; } .k-fig .l13a-brace { stroke: var(--accent); stroke-width: var(--line-strong); fill: none; }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 13a · regularization and stability</p>
+<h1>The data pin down the total, not the split</h1>
+<div class="diagram"><svg class="k-fig k-narrow" id="fig-valley-phone" viewBox="0 0 320 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="valley-phone-title valley-phone-desc" data-motion-root data-motion-mode="reveal" data-step-count="7"><title id="valley-phone-title">The data pin down the total, not the split</title><desc id="valley-phone-desc">Contour lines of night 1 empirical risk over a two-dimensional slice of weight space, both axes in the same units. The horizontal axis is the shuffle direction, weight moved from gift to free, from minus 4.5 to 1; the vertical axis is the total direction, all five words raised together, from 0.4 to 1.15. The contours are ellipses about 20 times longer than wide. The ERM weights of nights 1 to 6 appear one by one at shuffle coordinates minus 2.44, minus 3.51, minus 3.46, minus 0.35, minus 0.08 and minus 0.99, all with total coordinate between 0.68 and 0.76. The best weights, 0.3 on every word, sit at shuffle 0, total 0.67.</desc><defs><marker id="valley-phone-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="valley-phone-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="valley-phone-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="valley-phone-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="320" height="600"/><defs><clipPath id="valley-phone-clip"><rect x="112" y="64" width="46.5" height="341"/></clipPath></defs><rect class="k-frame" x="112" y="64" width="46.5" height="341" fill="none"/>,<text class="k-tick" x="104" y="378" text-anchor="end">−4</text>,<text class="k-tick" x="104" y="316" text-anchor="end">−3</text>,<text class="k-tick" x="104" y="254" text-anchor="end">−2</text>,<text class="k-tick" x="104" y="192" text-anchor="end">−1</text>,<text class="k-tick" x="104" y="130" text-anchor="end">0</text>,<text class="k-tick" x="104" y="68" text-anchor="end">1</text>,<text class="k-tick" x="118.2" y="423" text-anchor="middle">0.5</text>,<text class="k-tick" x="149.2" y="423" text-anchor="middle">1.0</text>,<text class="k-tick" x="104" y="34" text-anchor="start">shuffle: weight moved</text>,<text class="k-tick" x="104" y="50" text-anchor="start">from gift to free</text>,<text class="k-tick" x="135.25" y="441" text-anchor="middle">total: all five words</text><g data-motion-item="" data-step="1" aria-label="contours of night 1 empirical risk: a long thin valley"><g class="k-a-in" style="--d:0;--len:0.8"><path class="l13a-contour" d="M140.09 248.73L140.08 246.37L140.06 244.01L140.04 241.66L140.01 239.31L139.98 236.96L139.95 234.63L139.92 232.3L139.88 229.99L139.85 227.68L139.8 225.4L139.76 223.12L139.71 220.87L139.66 218.64L139.61 216.42L139.55 214.23L139.5 212.06L139.44 209.92L139.37 207.8L139.31 205.71L139.24 203.65L139.17 201.62L139.1 199.63L139.02 197.66L138.94 195.74L138.86 193.85L138.78 191.99L138.7 190.18L138.61 188.4L138.53 186.67L138.44 184.98L138.35 183.33L138.25 181.73L138.16 180.18L138.06 178.67L137.96 177.21L137.86 175.79L137.76 174.43L137.66 173.12L137.56 171.86L137.45 170.65L137.35 169.5L137.24 168.4L137.13 167.36L137.02 166.37L136.91 165.44L136.8 164.57L136.69 163.75L136.58 162.99L136.46 162.29L136.35 161.65L136.24 161.07L136.12 160.55L136.01 160.09L135.89 159.69L135.78 159.36L135.66 159.08L135.55 158.86L135.43 158.71L135.32 158.62L135.21 158.59L135.09 158.62L134.98 158.71L134.87 158.87L134.76 159.08L134.64 159.36L134.53 159.7L134.42 160.1L134.32 160.56L134.21 161.08L134.1 161.67L133.99 162.31L133.89 163.01L133.79 163.77L133.69 164.59L133.58 165.46L133.49 166.39L133.39 167.38L133.29 168.43L133.2 169.53L133.11 170.68L133.02 171.89L132.93 173.15L132.84 174.46L132.76 175.82L132.67 177.24L132.59 178.7L132.51 180.21L132.44 181.77L132.36 183.37L132.29 185.02L132.22 186.71L132.16 188.44L132.09 190.22L132.03 192.03L131.97 193.89L131.91 195.78L131.86 197.71L131.81 199.67L131.76 201.67L131.71 203.7L131.67 205.76L131.63 207.85L131.59 209.96L131.56 212.11L131.53 214.28L131.5 216.47L131.47 218.68L131.45 220.92L131.43 223.17L131.41 225.45L131.4 227.73L131.38 230.04L131.38 232.35L131.37 234.68L131.37 237.02L131.37 239.36L131.37 241.71L131.38 244.07L131.39 246.43L131.4 248.79L131.42 251.15L131.44 253.51L131.46 255.86L131.48 258.21L131.51 260.56L131.54 262.89L131.57 265.22L131.61 267.53L131.65 269.84L131.69 272.12L131.73 274.4L131.78 276.65L131.83 278.88L131.88 281.1L131.94 283.29L132 285.46L132.06 287.6L132.12 289.72L132.18 291.81L132.25 293.87L132.32 295.9L132.4 297.89L132.47 299.86L132.55 301.78L132.63 303.67L132.71 305.53L132.79 307.34L132.88 309.12L132.97 310.85L133.06 312.54L133.15 314.19L133.24 315.79L133.33 317.34L133.43 318.85L133.53 320.31L133.63 321.73L133.73 323.09L133.83 324.4L133.94 325.66L134.04 326.87L134.15 328.02L134.25 329.12L134.36 330.16L134.47 331.15L134.58 332.08L134.69 332.95L134.8 333.77L134.92 334.53L135.03 335.23L135.14 335.87L135.26 336.45L135.37 336.97L135.48 337.43L135.6 337.83L135.71 338.16L135.83 338.44L135.94 338.66L136.06 338.81L136.17 338.9L136.29 338.93L136.4 338.9L136.51 338.81L136.62 338.65L136.74 338.44L136.85 338.16L136.96 337.82L137.07 337.42L137.18 336.96L137.28 336.44L137.39 335.85L137.5 335.21L137.6 334.51L137.7 333.75L137.81 332.93L137.91 332.06L138.01 331.13L138.1 330.14L138.2 329.09L138.29 327.99L138.39 326.84L138.48 325.63L138.56 324.37L138.65 323.06L138.74 321.7L138.82 320.28L138.9 318.82L138.98 317.31L139.05 315.75L139.13 314.15L139.2 312.5L139.27 310.81L139.34 309.08L139.4 307.3L139.46 305.49L139.52 303.63L139.58 301.74L139.63 299.81L139.68 297.85L139.73 295.85L139.78 293.82L139.82 291.76L139.86 289.67L139.9 287.56L139.93 285.41L139.97 283.24L140 281.05L140.02 278.84L140.04 276.6L140.07 274.35L140.08 272.07L140.1 269.79L140.11 267.48L140.12 265.17L140.12 262.84L140.12 260.5L140.12 258.16L140.12 255.81L140.11 253.45L140.1 251.09L140.09 248.73Z" fill="none" clip-path="url(#valley-phone-clip)"/><path class="l13a-contour" d="M144.44 248.71L144.4 243.99L144.37 239.27L144.32 234.56L144.28 229.86L144.22 225.17L144.16 220.5L144.09 215.84L144.02 211.21L143.94 206.61L143.86 202.03L143.77 197.49L143.68 192.98L143.58 188.51L143.47 184.08L143.36 179.7L143.25 175.36L143.13 171.07L143 166.84L142.87 162.66L142.73 158.54L142.59 154.49L142.45 150.49L142.3 146.57L142.14 142.71L141.98 138.93L141.82 135.22L141.65 131.6L141.48 128.05L141.31 124.58L141.13 121.2L140.95 117.91L140.76 114.7L140.57 111.59L140.38 108.57L140.18 105.65L139.98 102.83L139.78 100.1L139.57 97.48L139.37 94.96L139.16 92.55L138.94 90.24L138.73 88.05L138.51 85.96L138.3 83.98L138.07 82.12L137.85 80.37L137.63 78.74L137.41 77.22L137.18 75.83L136.95 74.55L136.73 73.38L136.5 72.34L136.27 71.42L136.04 70.63L135.81 69.95L135.58 69.4L135.35 68.97L135.12 68.66L134.9 68.47L134.67 68.41L134.44 68.48L134.21 68.66L133.99 68.97L133.76 69.41L133.54 69.96L133.32 70.64L133.1 71.44L132.88 72.37L132.67 73.41L132.45 74.57L132.24 75.86L132.03 77.26L131.83 78.78L131.62 80.41L131.42 82.16L131.23 84.03L131.03 86L130.84 88.09L130.65 90.29L130.47 92.6L130.29 95.02L130.11 97.54L129.93 100.16L129.77 102.89L129.6 105.71L129.44 108.64L129.28 111.66L129.13 114.77L128.98 117.98L128.84 121.27L128.7 124.66L128.57 128.12L128.44 131.67L128.31 135.31L128.2 139.01L128.08 142.8L127.97 146.65L127.87 150.58L127.77 154.57L127.68 158.63L127.59 162.75L127.51 166.93L127.44 171.17L127.37 175.45L127.3 179.79L127.25 184.18L127.19 188.61L127.15 193.08L127.11 197.59L127.07 202.13L127.04 206.71L127.02 211.31L127 215.95L126.99 220.6L126.99 225.27L126.99 229.96L127 234.66L127.01 239.37L127.03 244.09L127.06 248.81L127.09 253.53L127.12 258.25L127.17 262.96L127.22 267.66L127.27 272.35L127.33 277.02L127.4 281.68L127.47 286.31L127.55 290.91L127.63 295.49L127.72 300.03L127.81 304.54L127.91 309.01L128.02 313.44L128.13 317.82L128.25 322.16L128.37 326.45L128.49 330.68L128.62 334.86L128.76 338.98L128.9 343.03L129.05 347.03L129.2 350.95L129.35 354.81L129.51 358.59L129.67 362.3L129.84 365.92L130.01 369.47L130.19 372.94L130.36 376.32L130.55 379.61L130.73 382.82L130.92 385.93L131.12 388.95L131.31 391.87L131.51 394.69L131.71 397.42L131.92 400.04L132.13 402.56L132.34 404.97L132.55 407.28L132.76 409.47L132.98 411.56L133.2 413.54L133.42 415.4L133.64 417.15L133.86 418.78L134.09 420.3L134.31 421.69L134.54 422.97L134.77 424.14L134.99 425.18L135.22 426.1L135.45 426.89L135.68 427.57L135.91 428.12L136.14 428.55L136.37 428.86L136.6 429.05L136.82 429.11L137.05 429.04L137.28 428.86L137.5 428.55L137.73 428.11L137.95 427.56L138.17 426.88L138.39 426.08L138.61 425.15L138.82 424.11L139.04 422.95L139.25 421.66L139.46 420.26L139.66 418.74L139.87 417.11L140.07 415.36L140.27 413.49L140.46 411.52L140.65 409.43L140.84 407.23L141.03 404.92L141.21 402.5L141.38 399.98L141.56 397.36L141.73 394.63L141.89 391.81L142.05 388.88L142.21 385.86L142.36 382.75L142.51 379.54L142.65 376.25L142.79 372.86L142.93 369.4L143.05 365.85L143.18 362.21L143.3 358.51L143.41 354.72L143.52 350.87L143.62 346.94L143.72 342.95L143.81 338.89L143.9 334.77L143.98 330.59L144.05 326.35L144.12 322.07L144.19 317.73L144.25 313.34L144.3 308.91L144.34 304.44L144.38 299.93L144.42 295.39L144.45 290.81L144.47 286.21L144.49 281.57L144.5 276.92L144.5 272.25L144.5 267.56L144.49 262.86L144.48 258.15L144.46 253.43L144.44 248.71Z" fill="none" clip-path="url(#valley-phone-clip)"/><path class="l13a-contour" d="M152.57 248.66L152.51 239.52L152.44 230.38L152.36 221.26L152.26 212.15L152.16 203.08L152.04 194.03L151.91 185.02L151.77 176.05L151.62 167.13L151.46 158.27L151.29 149.47L151.1 140.74L150.91 132.09L150.71 123.51L150.49 115.02L150.27 106.62L150.04 98.32L149.79 90.12L149.54 82.03L149.28 74.05L149 66.2L148.72 58.47L148.43 50.87L148.13 43.4L147.82 36.08L147.51 28.9L147.19 21.87L146.85 15L146.51 8.29L146.17 1.74L145.81 -4.64L145.45 -10.84L145.09 -16.87L144.71 -22.71L144.33 -28.37L143.95 -33.84L143.56 -39.11L143.16 -44.19L142.76 -49.07L142.35 -53.74L141.94 -58.2L141.52 -62.46L141.11 -66.5L140.68 -70.33L140.26 -73.93L139.83 -77.32L139.39 -80.48L138.96 -83.42L138.52 -86.13L138.08 -88.6L137.64 -90.85L137.2 -92.87L136.76 -94.65L136.32 -96.19L135.87 -97.5L135.43 -98.58L134.98 -99.41L134.54 -100L134.1 -100.36L133.66 -100.48L133.22 -100.36L132.78 -99.99L132.34 -99.39L131.91 -98.55L131.48 -97.48L131.05 -96.16L130.63 -94.61L130.2 -92.83L129.79 -90.81L129.37 -88.55L128.96 -86.07L128.56 -83.35L128.16 -80.41L127.77 -77.25L127.38 -73.86L126.99 -70.24L126.62 -66.41L126.24 -62.37L125.88 -58.11L125.52 -53.64L125.17 -48.96L124.83 -44.08L124.49 -39L124.16 -33.72L123.84 -28.25L123.53 -22.59L123.23 -16.74L122.93 -10.71L122.65 -4.5L122.37 1.88L122.1 8.43L121.84 15.15L121.59 22.02L121.35 29.06L121.12 36.24L120.9 43.56L120.69 51.03L120.5 58.64L120.31 66.37L120.13 74.23L119.96 82.21L119.8 90.3L119.66 98.5L119.52 106.8L119.4 115.21L119.29 123.7L119.19 132.28L119.1 140.94L119.02 149.67L118.95 158.47L118.9 167.33L118.85 176.25L118.82 185.22L118.8 194.23L118.79 203.28L118.79 212.35L118.81 221.46L118.83 230.58L118.87 239.72L118.92 248.86L118.98 258L119.05 267.14L119.13 276.26L119.23 285.37L119.33 294.44L119.45 303.49L119.58 312.5L119.72 321.47L119.87 330.39L120.03 339.25L120.2 348.05L120.39 356.78L120.58 365.43L120.78 374.01L121 382.5L121.22 390.9L121.46 399.2L121.7 407.4L121.95 415.49L122.22 423.47L122.49 431.32L122.77 439.05L123.06 446.65L123.36 454.12L123.67 461.44L123.98 468.62L124.31 475.65L124.64 482.52L124.98 489.23L125.32 495.78L125.68 502.16L126.04 508.36L126.41 514.39L126.78 520.23L127.16 525.89L127.54 531.36L127.94 536.63L128.33 541.71L128.73 546.59L129.14 551.26L129.55 555.72L129.97 559.98L130.39 564.02L130.81 567.85L131.24 571.45L131.67 574.84L132.1 578L132.53 580.94L132.97 583.65L133.41 586.12L133.85 588.37L134.29 590.39L134.73 592.17L135.18 593.71L135.62 595.02L136.06 596.1L136.51 596.93L136.95 597.52L137.39 597.88L137.83 598L138.27 597.88L138.71 597.51L139.15 596.91L139.58 596.07L140.01 595L140.44 593.68L140.87 592.13L141.29 590.35L141.71 588.33L142.12 586.07L142.53 583.59L142.93 580.87L143.33 577.93L143.73 574.77L144.12 571.38L144.5 567.76L144.88 563.93L145.25 559.89L145.61 555.63L145.97 551.16L146.32 546.48L146.66 541.6L147 536.52L147.33 531.24L147.65 525.77L147.96 520.11L148.26 514.26L148.56 508.23L148.84 502.02L149.12 495.64L149.39 489.09L149.65 482.37L149.9 475.5L150.14 468.46L150.37 461.28L150.59 453.96L150.8 446.49L151 438.88L151.19 431.15L151.36 423.29L151.53 415.31L151.69 407.22L151.83 399.02L151.97 390.72L152.09 382.31L152.2 373.82L152.31 365.24L152.4 356.58L152.47 347.85L152.54 339.05L152.6 330.19L152.64 321.27L152.67 312.3L152.69 303.29L152.7 294.24L152.7 285.17L152.69 276.06L152.66 266.94L152.62 257.8L152.57 248.66Z" fill="none" clip-path="url(#valley-phone-clip)"/></g></g><path class="l13a-best" d="M128.68 120L134.68 126L128.68 132L122.68 126Z" fill="none"/><text class="k-num" x="166.5" y="124" text-anchor="start">best</text><g data-motion-item="" data-step="2" aria-label="night 1: ERM weights land at shuffle −2.44"><g class="k-a-in" style="--d:1;--len:0.8"><circle class="l13a-dot" cx="132.09" cy="277.28" r="4"/><text class="k-num" x="166.5" y="281.28" text-anchor="start">1</text></g></g>,<g data-motion-item="" data-step="3" aria-label="night 2: ERM weights land at shuffle −3.51"><g class="k-a-in" style="--d:2;--len:0.8"><line class="l13a-path" x1="132.09" y1="277.28" x2="131.72" y2="343.87"/><circle class="l13a-dot" cx="131.72" cy="343.87" r="4"/><text class="k-num" x="166.5" y="355.87" text-anchor="start">2</text></g></g>,<g data-motion-item="" data-step="4" aria-label="night 3: ERM weights land at shuffle −3.46"><g class="k-a-in" style="--d:3;--len:0.8"><line class="l13a-path" x1="131.72" y1="343.87" x2="130.91" y2="340.4"/><circle class="l13a-dot" cx="130.91" cy="340.4" r="4"/><text class="k-num" x="166.5" y="336.4" text-anchor="start">3</text></g></g>,<g data-motion-item="" data-step="5" aria-label="night 4: ERM weights land at shuffle −0.35"><g class="k-a-in" style="--d:4;--len:0.8"><line class="l13a-path" x1="130.91" y1="340.4" x2="132.83" y2="147.45"/><circle class="l13a-dot" cx="132.83" cy="147.45" r="4"/><text class="k-num" x="166.5" y="155.45" text-anchor="start">4</text></g></g>,<g data-motion-item="" data-step="6" aria-label="night 5: ERM weights land at shuffle −0.08"><g class="k-a-in" style="--d:5;--len:0.8"><line class="l13a-path" x1="132.83" y1="147.45" x2="134.26" y2="131.21"/><circle class="l13a-dot" cx="134.26" cy="131.21" r="4"/><text class="k-num" x="166.5" y="137.21" text-anchor="start">5</text></g></g>,<g data-motion-item="" data-step="7" aria-label="night 6: ERM weights land at shuffle −0.99"><g class="k-a-in" style="--d:6;--len:0.8"><line class="l13a-path" x1="134.26" y1="131.21" x2="129.3" y2="187.44"/><circle class="l13a-dot" cx="129.3" cy="187.44" r="4"/><text class="k-num" x="166.5" y="191.44" text-anchor="start">6</text></g></g><g ><circle class="l13a-dot" cx="26" cy="471" r="4"/><text x="50" y="475" text-anchor="start" class="k-label">ERM weights, nights 1 to 6</text></g>,<g ><path class="l13a-best" d="M26 488L31 493L26 498L21 493Z" fill="none"/><text x="50" y="497" text-anchor="start" class="k-label">best: 0.3 on every word</text></g>,<g ><line class="l13a-contour" x1="12" y1="515" x2="40" y2="515"/><text x="50" y="519" text-anchor="start" class="k-label">night 1: L<tspan class="l13a-sub" baseline-shift="sub">S</tspan> + 0.002, 0.008, 0.03</text></g><text class="k-tick" x="12" y="549" text-anchor="start">Both axes in the same units.</text>,<text class="k-tick" x="12" y="567" text-anchor="start">Each ERM vector has length 8.9</text>,<text class="k-tick" x="12" y="585" text-anchor="start">to 19.7, mostly off this slice.</text></svg></div>
+</div>
+</body>
+</html>
