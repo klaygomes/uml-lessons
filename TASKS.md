@@ -647,7 +647,7 @@ Folder: `23a-pca-random-projections/`
 - [x] 1 prose and sheet (split from lesson 23 on 2026-11-21; original in `_archive/23-dimensionality-reduction`; clean-context review carried over)
 - [x] 2 gates: book check (book-checked 2026-11-21; Lemma B.12 upper tail false, Ex 6.1 and Ex 4 hint slips confirmed)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: squeeze (animated), pca, distortion (animated), jl; 8 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as b71b7d0 (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
