@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+
 export default k => {
-  const { g, line, path, rect, circle, text, step, plot } = k;
+  const { g, line, path, rect, text, step, plot } = k;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const r2 = v => Math.round(v * 100) / 100;
   const rich = (x, y, parts, cls = 'k-label', anchor = 'start') =>
@@ -67,21 +69,34 @@ export default k => {
     ];
   };
 
-  const ROWS = [
-    [1, 0.3683, 0.965, 0.397], [10, 0.1583, 0.599, 0.233], [20, 0.1056, 0.446, 0.208], [30, 0.0669, 0.349, 0.191],
-    [40, 0.0330, 0.290, 0.175], [60, 0.0232, 0.233, 0.195], [80, 0.0064, 0.196, 0.203], [100, 0.0086, 0.173, 0.227],
-  ];
-  const BEST = [39, 0.0298, 0.170];
-  const WINDOW = [23, 64];
+  const RUN = JSON.parse(readFileSync(new URL('../3-page/lab-data.js', import.meta.url), 'utf8')
+    .replace(/^[^=]*=\s*/, '').replace(/;\s*$/, ''));
+  const WEEK = RUN.weeks.find(w => w.seed === 7);
   const gapOf = T => {
     const logH = T * (Math.log(102) + 1 + 10 * Math.log(6) - Math.log(T));
-    return Math.sqrt((logH + Math.log(200 / 0.05)) / (2 * 20000));
+    return Math.sqrt((logH + Math.log(200 / 0.05)) / (2 * RUN.m));
   };
-  const LS = [...ROWS.slice(0, 4).map(r => [r[0], r[1]]), [BEST[0], BEST[1]], ...ROWS.slice(4).map(r => [r[0], r[1]])];
-  const CERT = [...ROWS.slice(0, 4).map(r => [r[0], r[3]]), [BEST[0], BEST[2]], ...ROWS.slice(4).map(r => [r[0], r[3]])];
+  const TS = k.range(1, 100);
+  const LS = TS.map(T => [T, WEEK.wrong[T - 1] / RUN.m]);
+  const ZT = TS.map(T => [T, WEEK.z[T - 1]]);
+  const CERT = LS.map(([T, v]) => [T, v + gapOf(T)]);
+  const PASS = TS.filter(T => CERT[T - 1][1] <= 0.2);
+  const LOW = CERT.reduce((b, c) => (c[1] < b[1] ? c : b));
+  if (PASS.join() !== WEEK.pass.join() || LOW[0] !== WEEK.low) throw new Error('tradeoff: run data disagrees with the certificate');
+  const RUNS = PASS.reduce((rs, T) => {
+    const last = rs[rs.length - 1];
+    if (last && last[1] === T - 1) last[1] = T; else rs.push([T, T]);
+    return rs;
+  }, []);
   const YMAX = 0.6;
-  const square = (x, y, s = 4.5) => rect(x - s, y - s, 2 * s, 2 * s, { cls: 'l10b-zt' });
+  const f3 = v => v.toFixed(3);
   const diamond = (x, y, s = 6) => path(`M${r2(x)} ${r2(y - s)}L${r2(x + s)} ${r2(y)}L${r2(x)} ${r2(y + s)}L${r2(x - s)} ${r2(y)}Z`, { cls: 'l10b-cert' });
+  const clipTop = pts => {
+    const i = pts.findIndex(([, v]) => v <= YMAX);
+    if (i <= 0) return pts;
+    const [[t0, v0], [t1, v1]] = [pts[i - 1], pts[i]];
+    return [[t0 + (v0 - YMAX) / (v0 - v1) * (t1 - t0), YMAX], ...pts.slice(i)];
+  };
 
   const tradeoff = L => {
     const ph = L.phone;
@@ -89,14 +104,15 @@ export default k => {
       : plot({ x: 64, y: 40, w: 512, h: 260, xs: [0, 100], ys: [0, YMAX] });
     const yT = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6];
     const xT = ph ? [1, 20, 40, 60, 80, 100] : [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-    const gapPts = k.range(1, 100).map(T => [T, gapOf(T)]);
-    const zPts = ROWS.filter(r => r[2] <= YMAX).map(r => [r[0], r[2]]);
     const legY = P.y1 + (ph ? 62 : 64);
+    const main = RUNS.reduce((b, r) => (r[1] - r[0] > b[1] - b[0] ? r : b));
+    const rest = RUNS.filter(r => r !== main);
+    const restT = rest.flatMap(([a, b]) => k.range(a, b));
     const items = [
-      [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'k-curve' }), circle(x + 14, y - 4, 3.5, { cls: 'l10b-ls' })], ['empirical risk L', { sub: 'S' }]],
-      [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'l10b-zline' }), square(x + 14, y - 4, 4)], ['bound Z', { sub: 'T' }]],
+      [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'k-curve' })], ['empirical risk L', { sub: 'S' }]],
+      [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'l10b-zline' })], ['bound Z', { sub: 'T' }]],
       [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'l10b-gap' })], ['gap(T)']],
-      [(x, y) => [diamond(x + 14, y - 4, 5.5)], ['certified risk L', { sub: 'S' }, ' + gap']],
+      [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'l10b-cert-line' })], ['certified risk L', { sub: 'S' }, ' + gap']],
       [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'l10b-promise' })], ['the promise, 0.20']],
       [(x, y) => [rect(x + 2, y - 11, 24, 14, { cls: 'l10b-window' })], ['T with certified risk ≤ 0.20']],
     ];
@@ -105,26 +121,25 @@ export default k => {
       const x = ph ? 16 : 24 + col * 288, y = legY + row * 22;
       return g({}, mark(x, y), rich(x + 38, y, parts, 'k-label', 'start'));
     });
+    const restMid = rest.length ? (P.X(rest[0][0] - 0.5) + P.X(rest[rest.length - 1][1] + 0.5)) / 2 : 0;
     return [
-      rect(P.X(WINDOW[0]), P.y0, P.X(WINDOW[1]) - P.X(WINDOW[0]), P.h, { cls: 'l10b-window' }),
+      RUNS.map(([a, b]) => rect(P.X(a - 0.5), P.y0, P.X(b + 0.5) - P.X(a - 0.5), P.h, { cls: 'l10b-window' })),
       yT.map(v => line(P.x0, P.Y(v), P.x1, P.Y(v), { cls: 'k-grid' })),
       line(P.x0, P.y1, P.x1, P.y1, { cls: 'k-axis' }),
       yT.map(v => text(P.x0 - 8, P.Y(v) + 4, v.toFixed(1), { anchor: 'end', cls: 'k-tick' })),
       xT.map(v => text(P.X(v), P.y1 + 18, String(v), { cls: 'k-tick' })),
       text(P.x1, P.y1 + 38, 'rounds T', { anchor: 'end', cls: 'k-tick' }),
       text(P.x0 - 8, P.y0 - 14, 'risk', { anchor: 'end', cls: 'k-tick' }),
-      text(P.X(WINDOW[1]) - 6, P.y0 + 16, `T = ${WINDOW[0]} to ${WINDOW[1]}`, { anchor: 'end', cls: 'k-num-ok' }),
+      text(P.X(main[1] + 0.5) - 6, P.y0 + 16, `T = ${main[0]} to ${main[1]}`, { anchor: 'end', cls: 'k-num-ok' }),
+      rest.length ? text(restMid, P.y0 + (ph ? 34 : 16), restT.join(', '), { cls: 'k-num-ok' }) : '',
       line(P.x0, P.Y(0.2), P.x1, P.Y(0.2), { cls: 'l10b-promise' }),
-      path(poly(P, gapPts), { cls: 'l10b-gap' }),
-      path(poly(P, zPts), { cls: 'l10b-zline' }),
-      zPts.map(([T, v]) => square(P.X(T), P.Y(v))),
-      g({}, path(`M${r2(P.X(1))} ${r2(P.y0 + 14)}L${r2(P.X(1))} ${r2(P.y0 + 2)}`, { cls: 'l10b-zline' }),
-        path(`M${r2(P.X(1) - 4)} ${r2(P.y0 + 7)}L${r2(P.X(1))} ${r2(P.y0 + 1)}L${r2(P.X(1) + 4)} ${r2(P.y0 + 7)}`, { cls: 'l10b-thin' }),
-        rich(P.X(1) + 8, P.y0 - 14, ['Z', { sub: 'T' }, ' = 0.965 at T = 1, above the chart'], 'k-label', 'start')),
+      path(poly(P, TS.map(T => [T, gapOf(T)])), { cls: 'l10b-gap' }),
+      path(poly(P, clipTop(ZT)), { cls: 'l10b-zline' }),
+      rich(P.X(1) + 8, P.y0 - 14, ['Z', { sub: 'T' }, ` = ${f3(ZT[0][1])} at T = 1, above the chart`], 'k-label', 'start'),
       path(poly(P, LS), { cls: 'k-curve' }),
-      LS.map(([T, v]) => circle(P.X(T), P.Y(v), 3.5, { cls: 'l10b-ls' })),
-      CERT.map(([T, v]) => diamond(P.X(T), P.Y(v))),
-      k.masked(P.X(41), P.Y(0.075), ph ? 'lowest: 0.170 at 39' : 'lowest certified: 0.170 at T = 39', { anchor: 'start', cls: 'k-num-accent' }),
+      path(poly(P, CERT), { cls: 'l10b-cert-line' }),
+      diamond(P.X(LOW[0]), P.Y(LOW[1])),
+      k.masked(P.X(LOW[0] + 2), P.Y(0.075), ph ? `lowest: ${f3(LOW[1])} at ${LOW[0]}` : `lowest certified: ${f3(LOW[1])} at T = ${LOW[0]}`, { anchor: 'start', cls: 'k-num-accent' }),
       legend,
     ];
   };
@@ -192,14 +207,12 @@ export default k => {
   const css = [
     '.k-fig .l10b-sub { font-size: var(--text-fig); }',
     '.k-fig .l10b-stump { stroke: var(--ink); stroke-width: var(--line-strong); fill: none; }',
-    '.k-fig .l10b-ls { fill: var(--ink); }',
-    '.k-fig .l10b-zt { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); }',
     '.k-fig .l10b-zline { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 7 5; fill: none; }',
     '.k-fig .l10b-gap { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 1 4; stroke-linecap: round; fill: none; }',
     '.k-fig .l10b-cert { fill: var(--accent); stroke: var(--paper); stroke-width: var(--line-hair); }',
+    '.k-fig .l10b-cert-line { stroke: var(--accent); stroke-width: var(--line-mark); fill: none; stroke-linejoin: round; }',
     '.k-fig .l10b-promise { stroke: var(--ink); stroke-width: var(--line-hair); stroke-dasharray: 10 3 2 3; fill: none; }',
     '.k-fig .l10b-window { fill: var(--ok-soft); }',
-    '.k-fig .l10b-thin { stroke: var(--ink-soft); stroke-width: var(--line-hair); fill: none; }',
     '.k-fig .l10b-plus { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-hair); }',
     '.k-fig .l10b-minus { stroke: var(--ink-soft); stroke-width: var(--line-hair); }',
     '.k-fig .l10b-minus-bg { fill: var(--paper-2); }',
@@ -221,8 +234,8 @@ export default k => {
       'With votes 0.5, 1, −1, 1, every cut a point passes swings the score by 2, up or down in turn. The score never reaches 0, and its sign alternates on the four pieces.',
       staircase, 6),
     fig('tradeoff', [430, 476], 'The dial T',
-      'For rounds T from 1 to 100 on the lab’s mail: the empirical risk falls from 0.368 to under 0.01; the bound Z_T sits above it and falls from 0.965 to 0.173; gap(T), computed from the formula, rises from 0.028 to 0.218. The certified risk, their sum, is 0.397 at T = 1, lowest at 0.170 at T = 39, and 0.227 at T = 100. It is at most 0.20 exactly for T from 23 to 64, shaded.',
-      'The empirical risk falls and gap(T) rises, so their sum, the certified risk, is lowest in the middle: 0.170 at 39 rounds. Points are the table’s rows; the shaded window comes from checking every T.',
+      'For rounds T from 1 to 100 on the lab’s mail: the empirical risk falls from 0.366 at T = 1 to 0.008 at T = 100; the bound Z_T sits above it and falls from 0.963 to 0.167; gap(T) rises from 0.028 to 0.218. The certified risk, their sum, is 0.394 at T = 1, lowest at 0.168 at T = 39, and 0.227 at T = 100. It is at most 0.20 for every T from 21 to 62 and for T = 72, 73 and 77, shaded.',
+      'The empirical risk falls and gap(T) rises, so their sum, the certified risk, is lowest in the middle: 0.168 at 39 rounds. It stays at most 0.20 from 21 to 62 rounds, and by a hair at 72, 73 and 77.',
       tradeoff),
     fig('haar', [464, 870], 'Four masks and a rectangle',
       'The four mask types: A, two halves side by side; B, two stacked halves; C, three vertical strips, the centre added and the two outer ones subtracted; D, four quarters, one diagonal pair added and the other subtracted. Added regions are plain and marked +, subtracted regions are lined and marked −. Below, a 24 by 24 pixel grid with a rectangle R, and mask B stretched to fill it: g is the sum of the pixels in the + half minus the sum in the − half.',
