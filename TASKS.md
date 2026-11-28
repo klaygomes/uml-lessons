@@ -348,7 +348,7 @@ Folder: `10b-boosting-generalization/`
 - [x] 2 gates: book check (book-checked 2026-11-21; Eq 10.5 and VC>=T+1 slips confirmed; best certified risk 0.170 at 39 rounds)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: staircase (animated), tradeoff, haar; 6 files pass self_check and verify-geometry, rerun by the lead; committed by the builder as ef88d13 (2026-11-27). Sheet records the as-built differences. For the page: the seed-7 boosting run behind the table cannot be reproduced (lab.py and labfull.py are in no git ref, branch, stash or worktree, nowhere on disk and in no session scratchpad; searched by the lead 2026-11-27), so the lab must compute its own run and the prose table may need regenerating from it; act 1's answer (7) at prose lines 95 and 153, act 2's (about 40) at 219 to 232
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Parity Bloom for both acts; both predictions reworded (act 1: 11 of 16 labellings on four messages; act 2: the gap is the bigger part); act 2 signs a certified risk of at most 0.20 within 0.01 of the week's lowest, 4 runs a week, 6 seeded weeks; run table, misconceptions and recap locked until solved; build.py exits 0 (417 formulas, 5 slots), fit.mjs exits 0, impeccable rendered scans 0, check_prose clean; committed by the builder as f37f1b5 (2026-11-28). The lost seed-7 run is replaced by `3-page/run.py` (rerun by the lead, identical); prose table, sheet and lab now use it; the tradeoff figure is being rebuilt from it
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

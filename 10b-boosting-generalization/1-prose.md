@@ -2,11 +2,11 @@
 
 ## A promise nobody can sign
 
-The boosted filter shipped at the end of lesson 10a with a cheerful release note: “wrong on 0.9% of messages.” A week later a customer’s legal team asks to put that number into their contract, and then asks the obvious question. Which messages?
+The boosted filter shipped at the end of lesson 10a with a cheerful release note: “wrong on 0.8% of messages.” A week later a customer’s legal team asks to put that number into their contract, and then asks the obvious question. Which messages?
 
-The 0.9% was measured on the twenty thousand messages the vote was trained on. It is the empirical risk. Every guarantee lesson 10a proved about the vote is about the empirical risk: the theorem drives it down exponentially, and says nothing whatsoever about the next message to arrive. You have met a hypothesis with a spotless empirical risk before. Lesson 1’s memorizer was right on every message it had seen and no better than a coin on every other.
+The 0.8% was measured on the twenty thousand messages the vote was trained on. It is the empirical risk. Every guarantee lesson 10a proved about the vote is about the empirical risk: the theorem drives it down exponentially, and says nothing whatsoever about the next message to arrive. You have met a hypothesis with a spotless empirical risk before. Lesson 1’s memorizer was right on every message it had seen and no better than a coin on every other.
 
-So the manager rewrites the request. With probability at least 95%, the filter’s true risk on fresh mail must be at most 0.20. Not 0.9%. Just 0.20, but in writing, computed from the labelled messages alone, with nothing measured on mail you do not have.
+So the manager rewrites the request. With probability at least 95%, the filter’s true risk on fresh mail must be at most 0.20. Not 0.8%. Just 0.20, but in writing, computed from the labelled messages alone, with nothing measured on mail you do not have.
 
 The team’s first answer is more rounds, since more rounds kept pushing the empirical risk down. But every round also makes the vote a member of a bigger class, and lesson 4 taught you that the bigger the class, the further its empirical risks can stray from its true risks. So what does a vote of \(T\) stumps cost you on fresh mail, and which \(T\) can you sign for? That is this lesson’s hunt.
 
@@ -152,7 +152,7 @@ It prints `307 468 523`, then `40 2756` and `100 7990`. Each step of the proof l
 
 Now the parity puzzle from the last section. Put \(T\) stumps on the line, all with genuine thresholds between \(T + 1\) points, and fold each stump’s sign \(b\) into its vote, so every stump says \(+1\) above its threshold. Left of every threshold, every stump says \(-1\) and the score is \(-\sum_t w_t\); right of every threshold it is \(+\sum_t w_t\). So the two ends always get opposite signs (or both \(-1\), if the votes sum to zero). With two stumps and three points \(x_1 < x_2 < x_3\), the labelling \(+, -, +\) needs two sign changes, so both thresholds must sit between the points, and then it needs both ends positive, which is impossible; and three points are not shattered. With an odd number of stumps the two ends of an alternating labelling have opposite signs anyway, which is why the parity of \(T\) decides the exact VC dimension.
 
-Now play with both ideas yourself. In the lab, you put a few messages on a line, give them labels, and ask whether some vote of \(T\) stumps can draw that labelling. Before you start, a prediction: of the eight ways to label three points, how many can a vote of two stumps draw? Then switch tabs and watch the lemma’s count of labellings race against \(2^m\) as you add rounds.
+Now play with both ideas yourself. In the lab, you put a few messages on a line, give them labels, and ask whether some vote of \(T\) stumps can draw that labelling. Before you start, a prediction: of the sixteen ways to label four points, how many can a vote of two stumps draw? Then switch tabs and watch the lemma’s count of labellings race against \(2^m\) as you add rounds.
 
 [[lab]]
 
@@ -218,18 +218,18 @@ Here is one run of AdaBoost with stumps on 20,000 messages from the lab’s mail
 
 | rounds \(T\) | \(L_S(h_s)\) | bound \(Z_T\) | gap\((T)\) | certified risk | fresh error |
 |---|---|---|---|---|---|
-| 1 | 0.368 | 0.965 | 0.028 | 0.397 | 0.377 |
-| 10 | 0.158 | 0.599 | 0.074 | 0.233 | 0.155 |
-| 20 | 0.106 | 0.446 | 0.102 | 0.208 | 0.103 |
-| 30 | 0.067 | 0.349 | 0.124 | 0.191 | 0.069 |
-| 40 | 0.033 | 0.290 | 0.142 | 0.175 | 0.032 |
-| 60 | 0.023 | 0.233 | 0.171 | 0.195 | 0.024 |
-| 80 | 0.006 | 0.196 | 0.196 | 0.203 | 0.006 |
-| 100 | 0.009 | 0.173 | 0.218 | 0.227 | 0.009 |
+| 1 | 0.366 | 0.963 | 0.028 | 0.394 | 0.375 |
+| 10 | 0.153 | 0.593 | 0.074 | 0.227 | 0.157 |
+| 20 | 0.099 | 0.436 | 0.102 | 0.201 | 0.104 |
+| 30 | 0.064 | 0.345 | 0.124 | 0.187 | 0.064 |
+| 40 | 0.029 | 0.285 | 0.142 | 0.170 | 0.030 |
+| 60 | 0.024 | 0.228 | 0.171 | 0.195 | 0.026 |
+| 80 | 0.008 | 0.191 | 0.196 | 0.204 | 0.007 |
+| 100 | 0.008 | 0.167 | 0.218 | 0.227 | 0.009 |
 
 [[diagram:tradeoff]]
 
-Read it column by column. The empirical risk falls fast and then crawls; it even goes up between 80 and 100 rounds, the same wobble lesson 10a saw on the ten messages. The bound \(Z_T\) sits above it every time, and falls every time, as lesson 10a’s theorem promised. The gap climbs steadily. The certified risk, their sum, falls to its lowest, about 0.170 at 39 rounds (0.175 at 40), and climbs again. In this run, any \(T\) from 23 to 64 certifies a true risk of at most 0.20.
+Read it column by column. The empirical risk falls fast and then crawls; it even goes up between 80 and 100 rounds, the same wobble lesson 10a saw on the ten messages. The bound \(Z_T\) sits above it every time, and falls every time, as lesson 10a’s theorem promised. The gap climbs steadily. The certified risk, their sum, falls to its lowest, about 0.168 at 39 rounds (0.170 at 40), and climbs again. In this run, every \(T\) from 21 to 62 certifies a true risk of at most 0.20 (and, by a hair, 72, 73 and 77).
 
 And the fresh error? It keeps falling all the way to 80 rounds. The certificate holds for *every* distribution and *every* vote in the class, so it charges you for the class’s size even when, as here, the extra rounds happen not to hurt. It is what you can promise in writing, not a prediction.
 
@@ -237,17 +237,17 @@ And the fresh error? It keeps falling all the way to 80 rounds. The certificate 
 
 Back to the inbox. Your manager wants the filter shipped with a written promise: with probability at least 95%, its true risk on fresh mail is at most 0.20. You have the twenty thousand labelled messages and the stump learner. The only dial is the number of rounds.
 
-In the lab you set \(T\), from 1 to 100, and train. You see the empirical risk, the bound \(Z_T\) falling under it, the gap growing, and the certified risk. Too few rounds, and the vote can’t express the true labelling: the empirical risk alone is above 0.20. Too many, and the class is so large that the gap alone eats your margin. Find a \(T\) whose certified risk is at most 0.20, and ship.
+In the lab you set \(T\), from 1 to 100, and train. You see the empirical risk, the bound \(Z_T\) above it, the gap growing, and the certified risk. Too few rounds, and the vote can’t express the true labelling: the empirical risk alone is above 0.20. Too many, and the class is so large that the gap alone eats your margin. The legal team signs the tightest promise the labels allow: a certified risk of at most 0.20, within 0.01 of the lowest any \(T\) gives. Training is slow, so you get four runs a week. Find that \(T\), and ship.
 
 [[lab-act2]]
 
 ## What people get wrong
 
-**“More rounds means a better filter.”** More rounds means a lower empirical risk and a bigger class, whose VC dimension grows roughly linearly with \(T\). In the lab’s run, 100 rounds have a smaller empirical risk than 40, and a certified risk of 0.227 instead of 0.175.
+**“More rounds means a better filter.”** More rounds means a lower empirical risk and a bigger class, whose VC dimension grows roughly linearly with \(T\). In the lab’s run, 100 rounds have a smaller empirical risk than 40, and a certified risk of 0.227 instead of 0.170.
 
 **“The theorem says AdaBoost learns.”** The theorem from lesson 10a is about the empirical risk only. It says nothing about fresh mail. That part needs the size of \(L(B, T)\), and the two together make the tradeoff you just navigated.
 
-**“The certified risk is what the filter will score on fresh mail.”** It is a ceiling, not a forecast. At 80 rounds the certified risk is 0.203 and the fresh error in the lab is 0.006. The certificate has to hold for every distribution and every vote in the class, so it charges you for the class’s size even when the extra rounds happen not to hurt.
+**“The certified risk is what the filter will score on fresh mail.”** It is a ceiling, not a forecast. At 80 rounds the certified risk is 0.204 and the fresh error in the lab is 0.007. The certificate has to hold for every distribution and every vote in the class, so it charges you for the class’s size even when the extra rounds happen not to hurt.
 
 ## Faces: boosting in the wild
 
@@ -279,7 +279,7 @@ And what does AdaBoost pick? The first feature it chooses compares the band acro
 2. Votes of \(T\) stumps on the line draw staircases with \(T\) steps, so \(\operatorname{VCdim}(L(B, T)) \ge T\); the exact value is \(T + 1\) for odd \(T\) and \(T\) for even \(T\), because the two ends of the line always get opposite signs or both \(-1\).
 3. In the other direction, \(\operatorname{VCdim}(L(B, T)) \le T(d + 1)\big(3\log(T(d + 1)) + 2\big)\): up to a logarithm, \(T\) times the base class’s VC dimension. The proof applies Sauer’s lemma twice, once to the stumps and once to the halfspace on top.
 4. On the mail room’s finite domain, the same count bounds the number of distinct votes, and the finite-class bound with a union bound over \(T = 1, \dots, 100\) gives the **certified risk** \(L_S(h) + \operatorname{gap}(T)\), which the true risk exceeds with probability at most \(\delta\).
-5. The number of rounds is a dial for the tradeoff between approximation and estimation error. On the lab’s mail, the empirical risk keeps falling while the certified risk is U-shaped, lowest at about 0.170 at 39 rounds, 0.175 at 40 and 0.227 at 100.
+5. The number of rounds is a dial for the tradeoff between approximation and estimation error. On the lab’s mail, the empirical risk keeps falling while the certified risk is U-shaped, lowest at about 0.168 at 39 rounds, 0.170 at 40 and 0.227 at 100.
 
 Your filter ships with its promise, and the inbox is quiet. Then the questions start. Why stumps, and not small trees two levels deep? Why these ten words, and not fifty? Why 40 rounds? The certificate you used covered your choice of \(T\), because you paid for all hundred values up front. But for every other knob you turned, you looked at the same twenty thousand labels, tried several settings, and kept whichever looked best on them. Each choice tuned on the same labels makes those labels look better than fresh mail will. Pay for every knob up front, and the certificate becomes too loose to say anything. So how do you choose the rounds, the depth and the features without fooling yourself? That is the next lesson: model selection and validation.
 
