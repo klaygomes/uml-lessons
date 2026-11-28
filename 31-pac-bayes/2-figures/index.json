@@ -1,0 +1,56 @@
+{
+  "dial": {
+    "title": "The dial",
+    "caption": "One threshold t splits the score line: below t the filter keeps the message, at or above t it calls it junk. Choosing the filter means choosing t.",
+    "animated": false,
+    "phone": true
+  },
+  "gibbs": {
+    "title": "A filter that rolls a die",
+    "caption": "Every message gets its own draw from Q, so the same score can get different answers. The chance of a mistake is the posterior-weighted average of the two thresholds’ true risks.",
+    "animated": true,
+    "phone": true
+  },
+  "prior-posterior": {
+    "title": "Trust before, belief after",
+    "caption": "The prior is fixed before any label exists. The posterior is chosen afterwards and may depend on the labels in any way.",
+    "animated": true,
+    "phone": true
+  },
+  "relative-entropy": {
+    "title": "What the committee pays",
+    "caption": "The price is the posterior’s average log-factor of belief beyond the prior. Moving belief away from a threshold is free, and spreading it over a trusted window costs far less than pinning it on one threshold.",
+    "animated": false,
+    "phone": true
+  },
+  "tradeoff": {
+    "title": "Accurate against cheap",
+    "caption": "Narrowing the window buys accuracy and costs price. The certificate is lowest in the middle, at a window about 0.01 wide.",
+    "animated": true,
+    "phone": true
+  },
+  "proof-map": {
+    "title": "The proof in seven steps",
+    "caption": "Steps 1 to 4 spend the randomness on the prior alone. Steps 5 to 7 hold for every training sequence, which is why the result covers every posterior at once.",
+    "animated": false,
+    "phone": true
+  },
+  "change-of-measure": {
+    "title": "Gain minus price has a ceiling",
+    "caption": "Whatever posterior you pick, its average score minus its price stays under a ceiling set by the prior alone. The tilted posterior reaches the ceiling exactly.",
+    "animated": false,
+    "phone": true
+  },
+  "special-cases": {
+    "title": "Old certificates inside the new one",
+    "caption": "With all of Q on one hypothesis, PAC-Bayes recovers the older certificates and is slightly looser. It wins when the posterior spreads over many hypotheses the prior trusted together.",
+    "animated": false,
+    "phone": true
+  },
+  "journey": {
+    "title": "The end of the road",
+    "caption": "Every stop committed to something before the data and paid for it in examples.",
+    "animated": false,
+    "phone": true
+  }
+}
