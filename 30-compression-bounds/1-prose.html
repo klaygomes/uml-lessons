@@ -49,7 +49,7 @@ button.k-toggle[aria-pressed="true"]::before { content: "\2713\00a0"; }
 .k-still-text { display: none; }
 @media (prefers-reduced-motion: reduce) { .k-motion-text { display: none; } .k-still-text { display: inline; } }
 @media (max-width: 520px) { .k-meter { grid-template-columns: 1fr auto; } .k-meter > span:first-child { grid-column: 1 / -1; } .k-meter .bar { grid-column: 1; grid-row: 2; } .k-meter output { grid-column: 2; grid-row: 2; } .k-meter .scale { grid-column: 1; grid-row: 3; } }
-p .katex, li .katex, td .katex { white-space: nowrap; }
+p .katex, li .katex, td .katex { white-space: normal; }
 p .katex-display, li .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 pre.code .c-keyword { color: var(--code-keyword); font-weight: var(--weight-medium); }
 pre.code .c-string { color: var(--code-string); }
@@ -108,7 +108,7 @@ I = [<span class="c-call">f</span>(P, key=<span class="c-keyword">lambda</span> 
 <p>It prints <code>[1, 4, 1, 2] 3</code>: four slots, three distinct examples.</p>
 <p>There are two halves to what just happened, and they deserve names. The first half looked at the whole training sequence and <em>chose</em> a short list of positions. The second half looked <em>only</em> at the examples at those positions and built a hypothesis. A pair like that, where the hypothesis built from the short list is consistent with the whole sequence, is a <strong>compression scheme</strong>, and the length of the list is its <strong>size</strong>. For boxes in two scores the size is 4. We will make all of this precise soon; first, play with it.</p>
 <p class="pending">[diagram:compress-rebuild: built on the lesson page]</p>
-<p>In the lab below, the dots are training messages. Drag them around, delete them, add new ones, and watch which ones light up as kept. Before you touch anything, predict: if you delete a message that is not lit, can the box change?</p>
+<p>In the lab below, the dots are training messages. Drag them around, delete them, add new ones, and watch which ones light up as kept. Before you touch anything, predict: message 1 fills two slots, so if you delete it, how many different messages will the new list of four keep?</p>
 <p class="pending">[lab: built on the lesson page]</p>
 </section>
 
@@ -1080,7 +1080,7 @@ S3 = [((<span class="c-number">0.4</span>, <span class="c-number">0.5</span>, <s
         m += <span class="c-number">1</span>
     <span class="c-keyword">return</span> m
 <span class="c-builtin">print</span>([<span class="c-call">min_labels</span>(k, <span class="c-number">0.05</span>, <span class="c-number">0.05</span>) <span class="c-keyword">for</span> k <span class="c-keyword">in</span> (<span class="c-number">4</span>, <span class="c-number">6</span>, <span class="c-number">8</span>, <span class="c-number">12</span>)])</code></pre>
-<p>It prints <code>[7640, 11884, 16245, 25212]</code>. A scheme of size 4 would fit the budget easily, but can four examples always pin down a box in three scores? A cautious scheme that keeps two examples per end of each interval has size 12 and needs 25,212 labels. Somewhere in between is the smallest size your scheme can <em>guarantee</em>, and only that one fits.</p>
+<p>It prints <code>[7640, 11884, 16245, 25212]</code>. A scheme of size 4 would fit the budget easily, but can four examples always pin down a box in three scores? A cautious scheme that keeps two examples per end of each interval has size 12 and needs 25,212 labels. Somewhere in between is the smallest size your scheme can <em>guarantee</em>, and only that one fits. The lab checks your scheme against every training sequence, prints the certificate only after you file, and accepts the fewest labels it needs, up to 2% more and never past the budget. Its toggles keep the smallest, next smallest, largest and next largest junk value of each score. Three filings per case, and the auditor wants three cases signed in a row, the three-score filter first, then other teams’ box filters with other <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span> and numbers of scores.</p>
 <p class="pending">[lab-act2: built on the lesson page]</p>
 </section>
 

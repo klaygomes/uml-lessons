@@ -783,7 +783,7 @@ Folder: `30-compression-bounds/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book-checked 2026-11-21; Lemma B.10 part 1 slip recorded in sheet)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: compress-rebuild, variance, union-over-indices, agnostic-upgrade, min-norm, caratheodory, lift, replay (five animated); 16 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), spot values checked; committed by the builder as d81b0ca, pushed by the lead after the builder's push was denied (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: lab adapts iwrzwr Compression Atlas for both acts; both predictions reworded (deleting message 1 leaves 3 distinct kept messages; dropping one slot fails 89 of 300 runs); act 2 seven cases, a valid smallest scheme at the fewest labels within 2%, three filings each, three in a row; check.mjs and lab.py --check match (rerun by the lead); build.py exits 0 (834 formulas, 10 slots), fit.mjs exits 0; check_prose fails only fence 19, the build-it stub; committed by the builder as eb72533, pushed by the lead after the builder's push was denied (2026-11-28). Lead: both lab paragraphs match the build; sheet records it
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html

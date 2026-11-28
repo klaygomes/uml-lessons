@@ -78,7 +78,7 @@ There are two halves to what just happened, and they deserve names. The first ha
 
 [[diagram:compress-rebuild]]
 
-In the lab below, the dots are training messages. Drag them around, delete them, add new ones, and watch which ones light up as kept. Before you touch anything, predict: if you delete a message that is not lit, can the box change?
+In the lab below, the dots are training messages. Drag them around, delete them, add new ones, and watch which ones light up as kept. Before you touch anything, predict: message 1 fills two slots, so if you delete it, how many different messages will the new list of four keep?
 
 [[lab]]
 
@@ -769,7 +769,7 @@ def min_labels(k, eps, delta):
 print([min_labels(k, 0.05, 0.05) for k in (4, 6, 8, 12)])
 ```
 
-It prints `[7640, 11884, 16245, 25212]`. A scheme of size 4 would fit the budget easily, but can four examples always pin down a box in three scores? A cautious scheme that keeps two examples per end of each interval has size 12 and needs 25,212 labels. Somewhere in between is the smallest size your scheme can *guarantee*, and only that one fits.
+It prints `[7640, 11884, 16245, 25212]`. A scheme of size 4 would fit the budget easily, but can four examples always pin down a box in three scores? A cautious scheme that keeps two examples per end of each interval has size 12 and needs 25,212 labels. Somewhere in between is the smallest size your scheme can *guarantee*, and only that one fits. The lab checks your scheme against every training sequence, prints the certificate only after you file, and accepts the fewest labels it needs, up to 2% more and never past the budget. Its toggles keep the smallest, next smallest, largest and next largest junk value of each score. Three filings per case, and the auditor wants three cases signed in a row, the three-score filter first, then other teams’ box filters with other \(\varepsilon\), \(\delta\) and numbers of scores.
 
 [[lab-act2]]
 
