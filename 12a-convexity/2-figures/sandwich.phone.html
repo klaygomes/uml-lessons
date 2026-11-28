@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Floor below, ceiling above</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 360px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-sandwich-style">.k-fig .l12a-sub { font-size: var(--text-fig); } .k-fig .l12a-dot { fill: var(--ink); } .k-fig .l12a-dot-accent { fill: var(--accent); } .k-fig .l12a-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12a-sq { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l12a-risk { stroke: var(--ink); stroke-width: var(--line-mark); fill: none; } .k-fig .l12a-gap { stroke: var(--accent); stroke-width: var(--line-mark); } .k-fig .l12a-bracket { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12a-disc { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 4 3; } .k-fig .l12a-set { fill: var(--paper-2); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12a-seg { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12a-seg-out { stroke: var(--accent); stroke-width: var(--line-mark); stroke-dasharray: 2 4; stroke-linecap: round; } .k-fig .l12a-epi { fill: var(--paper-2); } .k-fig .l12a-cone { fill: var(--paper-2); } .k-fig .l12a-cone-edge { stroke: var(--ink-soft); stroke-width: var(--line-hair); stroke-dasharray: 5 4; fill: none; } .k-fig .l12a-band { fill: var(--rule); opacity: 0.6; } .k-fig .l12a-ceil { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 1 4; stroke-linecap: round; fill: none; }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 12a · convexity</p>
+<h1>Floor below, ceiling above</h1>
+<div class="diagram"><svg class="k-fig k-narrow" id="fig-sandwich-phone" viewBox="0 0 320 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sandwich-phone-title sandwich-phone-desc" data-motion-root data-motion-mode="reveal" data-step-count="4"><title id="sandwich-phone-title">Floor below, ceiling above</title><desc id="sandwich-phone-desc">Softplus with beta one quarter around w equal 2: its tangent at w below the graph, and the tangent plus one eighth of the squared distance above it. A step of four times the slope 0.8808 to the left lands at v equal minus 1.523, the bottom of the ceiling. The ceiling guarantees a drop of 1.5516 from f of w; the function actually drops by 1.9297.</desc><defs><marker id="sandwich-phone-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="sandwich-phone-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="sandwich-phone-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="sandwich-phone-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="320" height="470"/><line class="k-grid" x1="36" y1="260" x2="300" y2="260"/>,<line class="k-grid" x1="36" y1="193.33" x2="300" y2="193.33"/>,<line class="k-grid" x1="36" y1="126.67" x2="300" y2="126.67"/>,<line class="k-grid" x1="36" y1="60" x2="300" y2="60"/>,<text class="k-tick" x="28" y="264" text-anchor="end">−2</text>,<text class="k-tick" x="28" y="197.33" text-anchor="end">0</text>,<text class="k-tick" x="28" y="130.67" text-anchor="end">2</text>,<text class="k-tick" x="28" y="64" text-anchor="end">4</text><line class="k-axis" x1="36" y1="280" x2="300" y2="280"/>,<text class="k-tick" x="36" y="298" text-anchor="middle">−3</text>,<text class="k-tick" x="95.07" y="298" text-anchor="middle">v</text>,<text class="k-tick" x="156" y="298" text-anchor="middle">0</text>,<text class="k-tick" x="236" y="298" text-anchor="middle">w = 2</text><g data-motion-item="" data-step="1" aria-label="softplus, solid"><path class="k-curve k-a-draw" style="--d:0;--len:1.2" d="M36 191.71L37.32 191.66L38.64 191.61L39.96 191.55L41.28 191.49L42.6 191.43L43.92 191.37L45.24 191.31L46.56 191.24L47.88 191.17L49.2 191.1L50.52 191.03L51.84 190.95L53.16 190.88L54.48 190.8L55.8 190.72L57.12 190.63L58.44 190.55L59.76 190.46L61.08 190.36L62.4 190.27L63.72 190.17L65.04 190.07L66.36 189.96L67.68 189.86L69 189.75L70.32 189.63L71.64 189.52L72.96 189.39L74.28 189.27L75.6 189.14L76.92 189.01L78.24 188.87L79.56 188.73L80.88 188.59L82.2 188.44L83.52 188.29L84.84 188.13L86.16 187.97L87.48 187.81L88.8 187.64L90.12 187.46L91.44 187.28L92.76 187.1L94.08 186.91L95.4 186.71L96.72 186.51L98.04 186.3L99.36 186.09L100.68 185.87L102 185.65L103.32 185.42L104.64 185.18L105.96 184.94L107.28 184.7L108.6 184.44L109.92 184.18L111.24 183.91L112.56 183.64L113.88 183.36L115.2 183.07L116.52 182.77L117.84 182.47L119.16 182.16L120.48 181.85L121.8 181.52L123.12 181.19L124.44 180.85L125.76 180.5L127.08 180.15L128.4 179.78L129.72 179.41L131.04 179.03L132.36 178.64L133.68 178.25L135 177.84L136.32 177.43L137.64 177.01L138.96 176.58L140.28 176.14L141.6 175.69L142.92 175.23L144.24 174.77L145.56 174.3L146.88 173.81L148.2 173.32L149.52 172.82L150.84 172.31L152.16 171.79L153.48 171.26L154.8 170.72L156.12 170.18L157.44 169.62L158.76 169.06L160.08 168.49L161.4 167.9L162.72 167.31L164.04 166.71L165.36 166.1L166.68 165.48L168 164.85L169.32 164.22L170.64 163.57L171.96 162.92L173.28 162.26L174.6 161.59L175.92 160.91L177.24 160.22L178.56 159.52L179.88 158.81L181.2 158.1L182.52 157.38L183.84 156.65L185.16 155.91L186.48 155.17L187.8 154.41L189.12 153.65L190.44 152.88L191.76 152.1L193.08 151.32L194.4 150.53L195.72 149.73L197.04 148.92L198.36 148.11L199.68 147.29L201 146.46L202.32 145.63L203.64 144.79L204.96 143.94L206.28 143.09L207.6 142.23L208.92 141.36L210.24 140.49L211.56 139.61L212.88 138.73L214.2 137.84L215.52 136.95L216.84 136.05L218.16 135.14L219.48 134.23L220.8 133.31L222.12 132.39L223.44 131.47L224.76 130.54L226.08 129.6L227.4 128.66L228.72 127.72L230.04 126.77L231.36 125.82L232.68 124.86L234 123.9L235.32 122.93L236.64 121.97L237.96 120.99L239.28 120.02L240.6 119.04L241.92 118.05L243.24 117.07L244.56 116.08L245.88 115.08L247.2 114.09L248.52 113.09L249.84 112.09L251.16 111.08L252.48 110.07L253.8 109.06L255.12 108.05L256.44 107.03L257.76 106.01L259.08 104.99L260.4 103.97L261.72 102.94L263.04 101.91L264.36 100.88L265.68 99.85L267 98.82L268.32 97.78L269.64 96.74L270.96 95.7L272.28 94.66L273.6 93.62L274.92 92.57L276.24 91.52L277.56 90.47L278.88 89.42L280.2 88.37L281.52 87.32L282.84 86.26L284.16 85.21L285.48 84.15L286.8 83.09L288.12 82.03L289.44 80.97L290.76 79.91L292.08 78.84L293.4 77.78L294.72 76.71L296.04 75.64L297.36 74.57L298.68 73.51L300 72.43" fill="none" pathLength="1"/></g><g data-motion-item="" data-step="2" aria-label="tangent floor below, quadratic ceiling above"><g class="k-a-in" style="--d:1.2;--len:1"><path class="k-curve-soft" d="M36 269.24L37.32 268.27L38.64 267.3L39.96 266.33L41.28 265.36L42.6 264.39L43.92 263.42L45.24 262.45L46.56 261.48L47.88 260.52L49.2 259.55L50.52 258.58L51.84 257.61L53.16 256.64L54.48 255.67L55.8 254.7L57.12 253.73L58.44 252.76L59.76 251.8L61.08 250.83L62.4 249.86L63.72 248.89L65.04 247.92L66.36 246.95L67.68 245.98L69 245.01L70.32 244.04L71.64 243.08L72.96 242.11L74.28 241.14L75.6 240.17L76.92 239.2L78.24 238.23L79.56 237.26L80.88 236.29L82.2 235.32L83.52 234.36L84.84 233.39L86.16 232.42L87.48 231.45L88.8 230.48L90.12 229.51L91.44 228.54L92.76 227.57L94.08 226.6L95.4 225.64L96.72 224.67L98.04 223.7L99.36 222.73L100.68 221.76L102 220.79L103.32 219.82L104.64 218.85L105.96 217.88L107.28 216.92L108.6 215.95L109.92 214.98L111.24 214.01L112.56 213.04L113.88 212.07L115.2 211.1L116.52 210.13L117.84 209.16L119.16 208.2L120.48 207.23L121.8 206.26L123.12 205.29L124.44 204.32L125.76 203.35L127.08 202.38L128.4 201.41L129.72 200.44L131.04 199.48L132.36 198.51L133.68 197.54L135 196.57L136.32 195.6L137.64 194.63L138.96 193.66L140.28 192.69L141.6 191.73L142.92 190.76L144.24 189.79L145.56 188.82L146.88 187.85L148.2 186.88L149.52 185.91L150.84 184.94L152.16 183.97L153.48 183.01L154.8 182.04L156.12 181.07L157.44 180.1L158.76 179.13L160.08 178.16L161.4 177.19L162.72 176.22L164.04 175.25L165.36 174.29L166.68 173.32L168 172.35L169.32 171.38L170.64 170.41L171.96 169.44L173.28 168.47L174.6 167.5L175.92 166.53L177.24 165.57L178.56 164.6L179.88 163.63L181.2 162.66L182.52 161.69L183.84 160.72L185.16 159.75L186.48 158.78L187.8 157.81L189.12 156.85L190.44 155.88L191.76 154.91L193.08 153.94L194.4 152.97L195.72 152L197.04 151.03L198.36 150.06L199.68 149.09L201 148.13L202.32 147.16L203.64 146.19L204.96 145.22L206.28 144.25L207.6 143.28L208.92 142.31L210.24 141.34L211.56 140.37L212.88 139.41L214.2 138.44L215.52 137.47L216.84 136.5L218.16 135.53L219.48 134.56L220.8 133.59L222.12 132.62L223.44 131.65L224.76 130.69L226.08 129.72L227.4 128.75L228.72 127.78L230.04 126.81L231.36 125.84L232.68 124.87L234 123.9L235.32 122.93L236.64 121.97L237.96 121L239.28 120.03L240.6 119.06L241.92 118.09L243.24 117.12L244.56 116.15L245.88 115.18L247.2 114.21L248.52 113.25L249.84 112.28L251.16 111.31L252.48 110.34L253.8 109.37L255.12 108.4L256.44 107.43L257.76 106.46L259.08 105.5L260.4 104.53L261.72 103.56L263.04 102.59L264.36 101.62L265.68 100.65L267 99.68L268.32 98.71L269.64 97.74L270.96 96.78L272.28 95.81L273.6 94.84L274.92 93.87L276.24 92.9L277.56 91.93L278.88 90.96L280.2 89.99L281.52 89.02L282.84 88.06L284.16 87.09L285.48 86.12L286.8 85.15L288.12 84.18L289.44 83.21L290.76 82.24L292.08 81.27L293.4 80.3L294.72 79.34L296.04 78.37L297.36 77.4L298.68 76.43L300 75.46" fill="none"/><path class="l12a-ceil" d="M36 165.07L37.32 165.47L38.64 165.86L39.96 166.25L41.28 166.62L42.6 166.99L43.92 167.34L45.24 167.69L46.56 168.03L47.88 168.36L49.2 168.68L50.52 168.99L51.84 169.29L53.16 169.58L54.48 169.86L55.8 170.14L57.12 170.4L58.44 170.66L59.76 170.91L61.08 171.15L62.4 171.38L63.72 171.6L65.04 171.81L66.36 172.01L67.68 172.2L69 172.39L70.32 172.56L71.64 172.73L72.96 172.88L74.28 173.03L75.6 173.17L76.92 173.3L78.24 173.42L79.56 173.53L80.88 173.63L82.2 173.72L83.52 173.81L84.84 173.88L86.16 173.95L87.48 174.01L88.8 174.05L90.12 174.09L91.44 174.12L92.76 174.14L94.08 174.15L95.4 174.16L96.72 174.15L98.04 174.13L99.36 174.11L100.68 174.07L102 174.03L103.32 173.98L104.64 173.92L105.96 173.85L107.28 173.77L108.6 173.68L109.92 173.58L111.24 173.48L112.56 173.36L113.88 173.23L115.2 173.1L116.52 172.96L117.84 172.81L119.16 172.65L120.48 172.47L121.8 172.3L123.12 172.11L124.44 171.91L125.76 171.7L127.08 171.49L128.4 171.26L129.72 171.03L131.04 170.79L132.36 170.54L133.68 170.27L135 170L136.32 169.73L137.64 169.44L138.96 169.14L140.28 168.83L141.6 168.52L142.92 168.19L144.24 167.86L145.56 167.52L146.88 167.17L148.2 166.81L149.52 166.44L150.84 166.06L152.16 165.67L153.48 165.27L154.8 164.87L156.12 164.45L157.44 164.03L158.76 163.59L160.08 163.15L161.4 162.7L162.72 162.24L164.04 161.77L165.36 161.29L166.68 160.8L168 160.31L169.32 159.8L170.64 159.28L171.96 158.76L173.28 158.23L174.6 157.69L175.92 157.13L177.24 156.57L178.56 156L179.88 155.43L181.2 154.84L182.52 154.24L183.84 153.64L185.16 153.02L186.48 152.4L187.8 151.76L189.12 151.12L190.44 150.47L191.76 149.81L193.08 149.14L194.4 148.46L195.72 147.78L197.04 147.08L198.36 146.37L199.68 145.66L201 144.94L202.32 144.2L203.64 143.46L204.96 142.71L206.28 141.95L207.6 141.18L208.92 140.4L210.24 139.62L211.56 138.82L212.88 138.01L214.2 137.2L215.52 136.38L216.84 135.54L218.16 134.7L219.48 133.85L220.8 132.99L222.12 132.12L223.44 131.24L224.76 130.36L226.08 129.46L227.4 128.56L228.72 127.64L230.04 126.72L231.36 125.79L232.68 124.84L234 123.89L235.32 122.93L236.64 121.96L237.96 120.99L239.28 120L240.6 119L241.92 118L243.24 116.99L244.56 115.96L245.88 114.93L247.2 113.89L248.52 112.84L249.84 111.78L251.16 110.71L252.48 109.63L253.8 108.55L255.12 107.45L256.44 106.34L257.76 105.23L259.08 104.11L260.4 102.98L261.72 101.83L263.04 100.68L264.36 99.53L265.68 98.36L267 97.18L268.32 95.99L269.64 94.8L270.96 93.59L272.28 92.38L273.6 91.16L274.92 89.92L276.24 88.68L277.56 87.43L278.88 86.17L280.2 84.91L281.52 83.63L282.84 82.34L284.16 81.05L285.48 79.74L286.8 78.43L288.12 77.11L289.44 75.77L290.76 74.43L292.08 73.08L293.4 71.72L294.72 70.36L296.04 68.98L297.36 67.59L298.68 66.2L300 64.79" fill="none"/></g></g><circle class="l12a-dot" cx="236" cy="122.44" r="4"/><g data-motion-item="" data-step="3" aria-label="the step from w = 2 to v = −1.523"><g class="k-a-in" style="--d:2.4;--len:0.8"><line class="k-guide" x1="95.07" y1="122.44" x2="230" y2="122.44"/><path class="k-arrow" d="M228 108.44L103.07 108.44" fill="none" marker-end="url(#sandwich-phone-arrow)"/><g ><rect class="k-mask" x="87.14" y="86.44" width="156.8" height="17"/><text x="165.54" y="98.44" text-anchor="middle" class="k-num">step 4 · 0.8808 left</text></g><circle class="l12a-dot" cx="95.07" cy="186.76" r="4"/><rect class="l12a-sq" x="91.07" y="170.16" width="8" height="8"/></g></g><g data-motion-item="" data-step="4" aria-label="guaranteed drop 1.5516, actual drop 1.9297"><g class="k-a-in" style="--d:3.4;--len:0.8"><line class="l12a-bracket" x1="85.07" y1="122.44" x2="85.07" y2="174.16"/><line class="l12a-bracket" x1="81.07" y1="174.16" x2="89.07" y2="174.16"/><line class="l12a-gap" x1="105.07" y1="122.44" x2="105.07" y2="186.76"/><line class="l12a-gap" x1="101.07" y1="186.76" x2="109.07" y2="186.76"/><g ><rect class="k-mask" x="113.07" y="123" width="171.68" height="17"/><text x="117.07" y="135" text-anchor="start" class="k-num">guaranteed drop 1.5516</text></g><g ><rect class="k-mask" x="113.07" y="141" width="141.92" height="17"/><text x="117.07" y="153" text-anchor="start" class="k-num-accent">actual drop 1.9297</text></g></g></g><g ><line class="k-curve" x1="12" y1="332" x2="40" y2="332"/><text x="50" y="336" text-anchor="start" class="k-label">softplus f</text></g>,<g ><line class="k-curve-soft" x1="12" y1="354" x2="40" y2="354"/><text x="50" y="358" text-anchor="start" class="k-label">tangent at w: floor</text></g>,<g ><line class="l12a-ceil" x1="12" y1="376" x2="40" y2="376"/><text x="50" y="380" text-anchor="start" class="k-label">tangent + (β/2)(v − w)<tspan class="l12a-sub" baseline-shift="super">2</tspan>: ceiling</text></g><text class="k-tick" x="12" y="406" text-anchor="start">β = 1/4</text></svg></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "staircase": {
+    "title": "The 0-1 risk on a straight walk",
+    "caption": "Along the walk the risk sits on two flat terraces with a spike between them. At the midpoint it is 1.0, twice the chord’s 0.5, and every point near −w° has risk 0.8.",
+    "animated": false,
+    "phone": true
+  },
+  "convex-set": {
+    "title": "Convex and not convex",
+    "caption": "Every segment between two points of a convex set stays inside it. In the crescent and the ring, a segment between two members crosses the hole.",
+    "animated": false,
+    "phone": true
+  },
+  "chord": {
+    "title": "Below the chord, and an epigraph with a dent",
+    "caption": "A convex graph lies on or below every chord. A function with two dips has an epigraph with a dent, and a segment between two of its points leaves it.",
+    "animated": false,
+    "phone": true
+  },
+  "tangent": {
+    "title": "The tangent is a floor",
+    "caption": "The tangent at one point stays under the whole graph of a convex function, not just near the point. Where the tangent is flat, nothing is lower.",
+    "animated": false,
+    "phone": true
+  },
+  "lipschitz": {
+    "title": "Cones of slope ρ",
+    "caption": "A ρ-Lipschitz graph never leaves the cone of slope ±ρ through any of its points. |x| and softplus fit the ρ = 1 cone; x² escapes the ρ = 3 cone, 16 against 12 at x = 4.",
+    "animated": false,
+    "phone": true
+  },
+  "sandwich": {
+    "title": "Floor below, ceiling above",
+    "caption": "Convexity puts the tangent under the graph and smoothness puts a bowl over it. The step of size 1/β to the bottom of the bowl is guaranteed to drop 1.5516; softplus actually drops 1.9297.",
+    "animated": true,
+    "phone": true
+  }
+}
