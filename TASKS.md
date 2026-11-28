@@ -19,6 +19,17 @@ Last updated 2026-11-27. Tick here and in **Status** as each lands; commit and p
 - [x] Commit the `klay-learning-ladder` skill changes in ~/dotfiles: done 2026-11-21 as dd6d3e4 (KaTeX `math.mjs`, `shot.mjs`, `prose.py` fixes, phases and rules in SKILL.md, series template synced with the kit)
 - [ ] Waiting on the user: review of the prose (live index), lesson 1 concept-check answers
 
+### Status 2026-11-28 (paused: the org's monthly spend limit was hit; resets 7am Europe/Stockholm)
+
+Done through the page (figures and page, rechecked by the lead, pushed): lessons 1 to 17a. Figures done: 17b, 18. PDF audit of figures and labs for lessons 2 to 10a: done.
+
+Stopped mid-work by the limit (uncommitted, resume each by messaging its builder, or restart from the brief):
+- [ ] Lesson 17b page (`docs/page-brief.md`, folder `17b-ranking/3-page/`)
+- [ ] Lesson 18 page (was about to write prose and sheet proposals; folder `18-decision-trees/3-page/`)
+- [ ] Lesson 19 figures (`docs/figures-brief.md`, folder `19-nearest-neighbor/2-figures/`)
+
+Then continue: lesson 19 page, lessons 20 to 31 figures and pages, and the open items below.
+
 ### What is missing (2026-11-27, after the user stopped the builders)
 
 Done through the page (steps 1, 2, 4, 5): lessons 1 to 9b. Lessons 10a and 10b have figures. Lesson 1 also has steps 6 to 8.
