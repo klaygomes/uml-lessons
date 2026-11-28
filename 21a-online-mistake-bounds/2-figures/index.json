@@ -1,0 +1,20 @@
+{
+  "protocol": {
+    "title": "One round of online learning",
+    "caption": "One round: a message arrives, the filter predicts, the user reveals the label, and the filter updates. The spammers see every prediction before they choose the next message, and nothing is drawn from a fixed distribution.",
+    "animated": true,
+    "phone": true
+  },
+  "version-space": {
+    "title": "One survivor or a vote",
+    "caption": "Each mistake removes the hypotheses that predicted wrong. Consistent loses one per mistake, so the count goes 4, 3, 2, 1; a mistake by Halving removes the majority, so it goes 4, 2, 1.",
+    "animated": true,
+    "phone": true
+  },
+  "shattered-tree": {
+    "title": "A depth-2 plan for four hypotheses",
+    "caption": "Whichever labels the adversary announces on the two rounds, one hypothesis agrees with both, so it can say the opposite of every prediction twice and stay honest.",
+    "animated": false,
+    "phone": true
+  }
+}
