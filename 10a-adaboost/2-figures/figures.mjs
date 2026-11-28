@@ -71,7 +71,7 @@ export default k => {
     const eps = 0.05, half = 0.5, weakAt = 0.375;
     const rowS = ph ? 70 : 56, rowW = ph ? 172 : 136, ax = ph ? 226 : 190, bh = 16;
     const bar = (y, to) => rect(P.X(0), y - bh / 2, P.X(to) - P.X(0), bh, { cls: 'l10a-reach' });
-    const lab1 = ph ? ['strong learner: true risk at most', 'any ε you name'] : ['strong learner: true risk at most any ε you name'];
+    const lab1 = ph ? ['strong learner: true risk at most', 'any ε you name, with probability ≥ 1 − δ'] : ['strong learner: true risk at most any ε you name, with probability ≥ 1 − δ'];
     const lab2 = ph ? ['weak learner: true risk at most', '1/2 − γ, with probability ≥ 1 − δ'] : ['weak learner: true risk at most 1/2 − γ, with probability ≥ 1 − δ'];
     const head = (y, lines) => lines.map((s, i) => text(P.x0, y - 18 - (lines.length - 1 - i) * 18, s, { anchor: 'start', cls: 'k-label' }));
     return [
@@ -359,8 +359,8 @@ export default k => {
       'The stump junk if free > 0.5 cuts straight across one axis. It is wrong on messages 4 and 5, which are keep.',
       stump),
     fig('weak', [298, 352], 'Weak and strong learners',
-      'A true-risk axis from 0 to 0.6. A coin sits at one half. Top row, the strong learner: its true risk lands at most at any epsilon you name, drawn near 0 with an arrow saying as small as you like. Bottom row, the weak learner: its true risk lands at most at one half minus gamma, with probability at least 1 minus delta; the gap gamma between one half minus gamma and one half is marked as the edge. For the team’s stump gamma is 0.125, so one half minus gamma is 0.375.',
-      'A strong learner reaches any accuracy you name. A weak learner only promises to beat a coin by its edge γ, with probability at least 1 − δ.',
+      'A true-risk axis from 0 to 0.6. A coin sits at one half. Top row, the strong learner: its true risk lands at most at any epsilon you name, with probability at least 1 minus delta, drawn near 0 with an arrow saying as small as you like. Bottom row, the weak learner: its true risk lands at most at one half minus gamma, with probability at least 1 minus delta; the gap gamma between one half minus gamma and one half is marked as the edge. For the team’s stump gamma is 0.125, so one half minus gamma is 0.375.',
+      'A strong learner reaches any accuracy you name; a weak learner only promises to beat a coin by its edge γ. Both promises hold with probability at least 1 − δ.',
       weak),
     fig('three-piece', [518, 658], 'Three pieces, three stumps',
       'Top: the chance that a point lands in each of the three pieces of the line, cut at theta 1 and theta 2, drawn as bars of 0.25, 0.45 and 0.30, with a dashed line at one third; the lightest piece, the left one, is below it. The three-piece hypothesis says plus b on the outer pieces and minus b on the middle one. Below, three stumps. The stump b times sign of x minus theta 2 disagrees with it only on the left piece. A stump with its threshold far to the left disagrees on the middle piece and a thin sliver at the left end. A stump minus b times sign of x minus theta, with theta just below theta 1, disagrees on the right piece and a thin sliver just below theta 1. Each disagreement is hatched.',

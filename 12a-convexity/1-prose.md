@@ -494,13 +494,13 @@ Put this next to the tangent inequality. When \(f\) is convex and \(\beta\)-smoo
 
 The middle is the height of the graph above its tangent: for softplus at \(w = 0\), \(v = 2\), it is \(2.1269 - 1.6931 = 0.4338\), between 0 and the bowl’s 0.5.
 
-[[diagram:sandwich]]
-
 The ceiling says something practical about stepping downhill. Choose \(\mathbf v = \mathbf w - \frac{1}{\beta}\nabla f(\mathbf w)\), a step against the gradient of length \(\|\nabla f(\mathbf w)\|/\beta\). Then \(\mathbf v - \mathbf w = -\frac1\beta \nabla f(\mathbf w)\), and the quadratic upper bound becomes
 
 \[ f(\mathbf v) \le f(\mathbf w) - \frac1\beta \|\nabla f(\mathbf w)\|^2 + \frac{\beta}{2} \cdot \frac{1}{\beta^2} \|\nabla f(\mathbf w)\|^2 = f(\mathbf w) - \frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2. \]
 
 Each term is the quadratic upper bound with \(\mathbf v - \mathbf w\) replaced by the step: the inner product of the gradient with \(-\frac1\beta \nabla f(\mathbf w)\) is \(-\frac1\beta\) times the squared length \(\|\nabla f(\mathbf w)\|^2\), and the bowl term shrinks to half that size. Rearranged: \(\frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2 \le f(\mathbf w) - f(\mathbf v)\). In plain words: **one step of size \(1/\beta\) against the gradient is *guaranteed* to lower \(f\) by at least \(\|\nabla f(\mathbf w)\|^2/(2\beta)\).** For softplus at \(w = 2\), the slope is 0.8808, so the guarantee is \(0.8808^2 / (2 \cdot \frac14) = 1.5516\); the last line of the snippet below takes the step and finds an actual drop of 1.9297. If, in addition, \(f(\mathbf v) \ge 0\) for all \(\mathbf v\), the right side is at most \(f(\mathbf w)\), and we get
+
+[[diagram:sandwich]]
 
 \[ \|\nabla f(\mathbf w)\|^2 \le 2\beta f(\mathbf w). \]
 

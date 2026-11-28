@@ -7,7 +7,7 @@
   },
   "weak": {
     "title": "Weak and strong learners",
-    "caption": "A strong learner reaches any accuracy you name. A weak learner only promises to beat a coin by its edge γ, with probability at least 1 − δ.",
+    "caption": "A strong learner reaches any accuracy you name; a weak learner only promises to beat a coin by its edge γ. Both promises hold with probability at least 1 − δ.",
     "animated": false,
     "phone": true
   },

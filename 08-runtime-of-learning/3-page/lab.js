@@ -340,7 +340,10 @@
       const tset = new Set(st.truth.map(([i, v]) => 2 * i + v));
       if (flipped) {
         const lost = crossed.filter(l => tset.has(l)).map(l => litName(n, l >> 1, l & 1));
-        return `You fed a keep message labelled junk. It crossed out ${names.join(', ')}, and ${lost.join(' and ')} belong${lost.length === 1 ? 's' : ''} to the truth. Crossed-out literals never come back, so the true risk can no longer reach 0: without realizability, crossing out literals is not an ERM.`;
+        const what = names.length ? `It crossed out ${names.join(', ')}` : 'It crossed out nothing new';
+        const hit = lost.length ? `, and ${lost.join(' and ')} belong${lost.length === 1 ? 's' : ''} to the truth` : (names.length ? ', none of them in the truth' : '');
+        const tail = lost.length ? ' Crossed-out literals never come back, so the true risk can no longer reach 0: without realizability, crossing out literals is no longer guaranteed to be an ERM.' : ' Without realizability, crossing out literals is no longer guaranteed to be an ERM.';
+        return `You fed a keep message labelled junk. ${what}${hit}.${tail}`;
       }
       const week = st.B > WEEK && st.B - (3 ** n + 1) <= WEEK ? ` Exhaustive search just passed one week of compute, on example ${st.seen}.` : '';
       if (!y) return `Keep: crossing out reads nothing for a keep example. Exhaustive search still checked all ${num(3 ** n + 1)} conjunctions on it.${week}`;
