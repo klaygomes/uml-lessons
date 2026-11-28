@@ -1,0 +1,132 @@
+<style>
+.lab [data-k="explore-controls"]:not([hidden]), .lab [data-k="fix-controls"]:not([hidden]), .lab [data-k="play"]:not([hidden]) { display: grid; gap: var(--space-3); }
+.lab .k-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lab .k-group > span { font-weight: var(--weight-bold); margin-right: var(--space-1); }
+.lab .k-picker { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lab .k-picker button { font-family: var(--font-mono); min-width: calc(var(--space-10) + var(--space-1)); }
+.lab .k-labels { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lab .k-said { font-weight: var(--weight-medium); }
+.lab .k-said b { font-family: var(--font-mono); font-weight: var(--weight-medium); }
+.lab button.k-primary, .act2 button.k-primary { background: var(--input); border-color: var(--input); color: var(--paper); font-weight: var(--weight-bold); }
+.lab button.k-primary:hover, .act2 button.k-primary:hover { background: var(--ink); border-color: var(--ink); }
+.lab button.k-primary:disabled:hover { background: var(--input); border-color: var(--input); }
+.act2 { display: grid; }
+.act2 button.k-primary { justify-self: start; padding: var(--space-4) var(--space-6); font-size: var(--text-h3); line-height: var(--leading-ui); }
+.lab .k-tiles { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-family: var(--font-mono); font-size: var(--text-caption); }
+.lab .k-tiles li { border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); font-variant-numeric: tabular-nums; }
+.lab .k-tiles li.k-out { border-color: var(--rule); color: var(--ink-soft); text-decoration: line-through; }
+.lab .k-tiles li.k-gone { border-color: var(--accent); color: var(--accent-ink); text-decoration: line-through; }
+.lab .k-tiles li.k-truth { border-color: var(--ok); background: var(--ok-soft); }
+.lab .k-tiles-head { font-weight: var(--weight-bold); }
+.lab .k-vs { display: grid; gap: var(--space-2); }
+.lab table.k-board { border-collapse: collapse; font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.lab table.k-board th, .lab table.k-board td { text-align: left; padding: var(--space-1) var(--space-4) var(--space-1) 0; border-bottom: var(--line-hair) solid var(--rule); }
+.lab table.k-board th { font-weight: var(--weight-medium); color: var(--ink-soft); }
+.lab table.k-board td + td { font-family: var(--font-mono); }
+.lab .k-cert { display: grid; grid-template-columns: auto auto 1fr; gap: var(--space-2) var(--space-4); align-items: center; }
+.lab .k-cert > span { font-weight: var(--weight-bold); }
+.lab .k-cert input[type="text"] { width: 5.5em; font: var(--weight-medium) var(--text-ui)/1 var(--font-mono); color: var(--input); background: var(--paper); border: var(--line-strong) solid var(--input); border-radius: var(--radius-sm); padding: var(--space-3); }
+.lab .k-cert input[aria-invalid="true"] { border-color: var(--accent); }
+.lab .k-cert .k-row-note { font-size: var(--text-caption); color: var(--ink-soft); }
+.lab .k-cert .k-row-note.k-bad { color: var(--accent-ink); }
+.lab .k-streak { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-soft); }
+.lab .k-win { display: grid; gap: var(--space-2); border: var(--line-strong) solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); padding: var(--space-4); }
+.lab .k-win p, .lab .k-win ol { margin: 0; }
+.lab .k-win ol { padding-left: 1.3em; display: grid; gap: var(--space-1); }
+.lab .k-win .k-win-head { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-h3); line-height: var(--leading-heading); color: var(--ink); }
+.lab .k-win b { color: var(--ok); font-family: var(--font-mono); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.lab .k-win .k-story { color: var(--ink-soft); font-size: var(--text-caption); }
+.lab .result { display: grid; gap: var(--space-1); font-size: var(--text-ui); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.lab .result .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+.lab .result .k-pass { color: var(--ok); font-weight: var(--weight-bold); }
+.lab .story { font-weight: var(--weight-medium); }
+.lab p, .lab .k-q, .lab .k-feedback { max-width: var(--layout-measure); }
+.lab .task { display: grid; gap: var(--space-2); }
+.k-predict { display: grid; gap: var(--space-2); border-left: var(--line-mark) solid var(--input); padding-left: var(--space-4); }
+.k-ask button .k-not { font-weight: var(--weight-regular); }
+.key i { display: inline-block; vertical-align: middle; margin-right: var(--space-2); }
+.key .k-station { width: var(--space-3); height: var(--space-3); border: var(--line-strong) solid var(--ink); }
+.key .k-miss { width: var(--space-3); height: var(--space-3); background: var(--accent); }
+.key .k-trace { width: var(--space-5); height: 0; border-top: var(--line-strong) solid var(--rule); }
+.key .k-budget { width: 0; height: var(--space-4); border-left: var(--line-strong) dashed var(--ink); }
+@media (max-width: 520px) {
+  .lab .k-group { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab .k-group > span { grid-column: 1 / -1; }
+  .lab .k-picker { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .lab .k-group button, .lab .row button, .lab .k-labels button, .k-ask .row button { min-height: calc(var(--space-10) + var(--space-1)); line-height: var(--leading-ui); text-align: left; }
+  .lab .k-picker button { min-height: calc(var(--space-10) + var(--space-1)); text-align: center; padding-inline: 0; }
+  .lab .k-cert { grid-template-columns: auto 1fr; }
+  .lab .k-cert .k-row-note { grid-column: 1 / -1; }
+  .lab .result { font-size: var(--text-small); }
+}
+</style>
+<template id="adversary-lab">
+  <div class="task" data-k="task" hidden>
+    <p class="story" data-k="task-text"></p>
+    <p data-k="task-rule"></p>
+    <p class="k-streak" data-k="streak"></p>
+  </div>
+  <div data-k="ask"></div>
+  <p class="note" data-k="world-note">You are the adversary. Pick a class and a learner, send a message, read the learner’s prediction, then announce the label. A label that no surviving hypothesis gives is switched off: the labels must stay honest. The third learner is one this lesson meets two sections from here; for now it is a sealed box.</p>
+  <div data-k="explore-controls">
+    <div class="k-group" role="group" aria-label="Class" data-k="classes"><span>Class</span></div>
+    <div class="k-group" role="group" aria-label="Learner" data-k="learners"><span>Learner</span></div>
+    <p class="note" data-k="class-note"></p>
+  </div>
+  <div data-k="play">
+    <div class="k-group" role="group" aria-label="Message" data-k="picker-group"><span data-k="picker-head">Message</span><div class="k-picker" data-k="picker"></div></div>
+    <div class="row">
+      <button type="button" data-k="send">Send this message</button>
+    </div>
+    <p class="k-said" data-k="said" aria-live="polite"></p>
+    <div class="k-labels" role="group" aria-label="Label" data-k="labels">
+      <button type="button" data-k="y0">Call it keep (0)</button>
+      <button type="button" data-k="y1">Call it junk (1)</button>
+    </div>
+  </div>
+  <div data-k="fix-controls" hidden>
+    <div class="k-cert" data-k="cert" role="group" aria-label="Proved mistake bounds"></div>
+    <div class="k-group" role="group" aria-label="Learner to ship" data-k="ship"><span>Ship</span></div>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="submit">Check the bounds and run the week</button>
+    </div>
+  </div>
+  <canvas data-k="stage" class="stage" role="img"></canvas>
+  <div class="key" data-k="key">
+    <span><i class="k-station"></i>a round: its message</span>
+    <span><i class="k-miss"></i>a mistake</span>
+    <span>up: called keep (0) · down: called junk (1)</span>
+    <span data-k="key-trace"><i class="k-trace"></i>earlier games</span>
+    <span data-k="key-budget" hidden><i class="k-budget"></i>mistake budget</span>
+  </div>
+  <div class="k-vs">
+    <p class="k-tiles-head" data-k="tiles-head">Version space</p>
+    <ul class="k-tiles" data-k="tiles" aria-label="Version space"></ul>
+  </div>
+  <div class="k-win" data-k="win" hidden>
+    <p class="k-win-head" data-k="win-head"></p>
+    <p data-k="win-text"></p>
+    <ol data-k="win-weeks" hidden></ol>
+    <p>Messages filtered since the last mistake: <b data-k="win-now">0</b></p>
+    <p class="k-story" data-k="win-story"></p>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div class="result" data-k="result"></div>
+    <p data-k="why"></p>
+  </div>
+  <table class="k-board" data-k="board">
+    <caption class="note" data-k="board-cap"></caption>
+    <thead><tr><th scope="col">Learner</th><th scope="col">Most you forced</th><th scope="col">Best adversary</th></tr></thead>
+    <tbody data-k="board-body"></tbody>
+  </table>
+  <div class="row">
+    <button type="button" data-k="best">Let the best adversary play</button>
+    <button type="button" class="quiet k-toggle" data-k="pause" aria-pressed="false">Pause the motion</button>
+    <button type="button" data-k="reset">New game</button>
+    <button type="button" class="k-primary" data-k="advance" hidden>Next week</button>
+    <button type="button" data-k="retry" hidden>Start this week again</button>
+    <button type="button" class="quiet" data-k="another" hidden>Try another week</button>
+  </div>
+  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+</template>
+<div class="lab" id="lab"></div>
