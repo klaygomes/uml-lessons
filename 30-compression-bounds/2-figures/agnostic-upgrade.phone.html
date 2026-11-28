@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discard the mistakes, then compress</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 360px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-agnostic-upgrade-style">.k-fig .l30-sub { font-size: var(--text-fig); } .k-fig .l30-junk { fill: var(--ink); } .k-fig .l30-keep { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l30-ring { fill: none; stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l30-faint { opacity: 0.16; } .k-fig .l30-ref { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; } .k-fig .l30-box { stroke: var(--ink); stroke-width: var(--line-mark); } .k-fig .l30-slot { fill: var(--paper-2); stroke: var(--rule); stroke-width: var(--line-hair); } .k-fig .l30-rule { stroke: var(--rule); stroke-width: var(--line-hair); } .k-fig .l30-big { font-family: var(--font-mono); font-size: var(--text-fig-name); fill: var(--ink); font-weight: var(--weight-medium); } .k-fig .l30-brk { stroke: var(--ink); stroke-width: var(--line-hair); } .k-fig .l30-marker { stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l30-cell { fill: var(--paper); stroke: var(--rule); stroke-width: var(--line-hair); } .k-fig .l30-past { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l30-outline { fill: none; stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l30-thr { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l30-hull { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l30-origin { fill: var(--ink); } .k-fig .l30-walk { stroke: var(--ink-soft); stroke-width: var(--line-hair); fill: none; } .k-fig .l30-walk2 { stroke: var(--ink-soft); stroke-width: var(--line-strong); fill: none; } .k-fig .l30-w { fill: var(--accent); } .k-fig .l30-bnd { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l30-seg { stroke: var(--ink); stroke-width: var(--line-mark); } .k-fig .l30-sqr { fill: none; stroke: var(--rule); stroke-width: var(--line-strong); } .k-fig .l30-ghost { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-hair); stroke-dasharray: 3 3; } .k-fig .l30-wt { fill: var(--ink); opacity: 0.85; } .k-fig .l30-band { fill: var(--paper-2); } .k-fig .l30-sep { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l30-m-fill { fill: var(--ink); } .k-fig .l30-m-open { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 30 · compression bounds</p>
+<h1>Discard the mistakes, then compress</h1>
+<div class="diagram"><svg class="k-fig k-narrow" id="fig-agnostic-upgrade-phone" viewBox="0 0 320 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agnostic-upgrade-phone-title agnostic-upgrade-phone-desc"><title id="agnostic-upgrade-phone-title">Discard the mistakes, then compress</title><desc id="agnostic-upgrade-phone-desc">Three rows of the same 200 capitals scores, junk dots above the line and keep dots below. Row 1: an ERM threshold with its 13 mistakes crossed. Row 2: those 13 faded out, 187 left, now realizable. Row 3: one kept example, number 186, ringed, and the threshold rebuilt from it, which makes the same 13 mistakes as the ERM threshold.</desc><defs><marker id="agnostic-upgrade-phone-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="agnostic-upgrade-phone-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="agnostic-upgrade-phone-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="agnostic-upgrade-phone-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="320" height="448"/><g ><text class="k-name" x="20" y="30" text-anchor="start">1. ERM threshold:</text>,<text class="k-label" x="20" y="48" text-anchor="start">13 mistakes</text><line class="k-axis" x1="20" y1="92" x2="300" y2="92"/><text class="k-tick" x="14" y="84" text-anchor="end"></text><text class="k-tick" x="14" y="108" text-anchor="end"></text><circle class="l30-keep" cx="83.48" cy="104" r="2.5"/>,<circle class="l30-junk" cx="289.44" cy="80" r="2.5"/>,<circle class="l30-keep" cx="55.36" cy="104" r="2.5"/>,<circle class="l30-junk" cx="217.34" cy="80" r="2.5"/>,<circle class="l30-keep" cx="43.86" cy="104" r="2.5"/>,<circle class="l30-keep" cx="89.27" cy="104" r="2.5"/>,<circle class="l30-junk" cx="299.75" cy="80" r="2.5"/>,<circle class="l30-keep" cx="78.63" cy="104" r="2.5"/>,<circle class="l30-junk" cx="199.73" cy="80" r="2.5"/>,<circle class="l30-keep" cx="148.55" cy="104" r="2.5"/>,<circle class="l30-keep" cx="146.87" cy="104" r="2.5"/>,<circle class="l30-keep" cx="158.6" cy="104" r="2.5"/>,<circle class="l30-keep" cx="73.82" cy="104" r="2.5"/>,<circle class="l30-junk" cx="252.54" cy="80" r="2.5"/>,<circle class="l30-keep" cx="45.09" cy="104" r="2.5"/>,<circle class="l30-keep" cx="85.58" cy="104" r="2.5"/>,<circle class="l30-keep" cx="25.6" cy="104" r="2.5"/>,<circle class="l30-keep" cx="94.7" cy="104" r="2.5"/>,<circle class="l30-keep" cx="134.16" cy="104" r="2.5"/>,<circle class="l30-junk" cx="272.59" cy="80" r="2.5"/>,<circle class="l30-keep" cx="126.15" cy="104" r="2.5"/>,<circle class="l30-keep" cx="51.84" cy="104" r="2.5"/>,<circle class="l30-keep" cx="92.35" cy="104" r="2.5"/>,<circle class="l30-junk" cx="297.65" cy="80" r="2.5"/>,<circle class="l30-keep" cx="37.67" cy="104" r="2.5"/>,<circle class="l30-keep" cx="193.66" cy="104" r="2.5"/>,<circle class="l30-keep" cx="125.62" cy="104" r="2.5"/>,<circle class="l30-junk" cx="205.02" cy="80" r="2.5"/>,<circle class="l30-keep" cx="114.75" cy="104" r="2.5"/>,<circle class="l30-junk" cx="213.56" cy="80" r="2.5"/>,<circle class="l30-junk" cx="159.33" cy="80" r="2.5"/>,<circle class="l30-junk" cx="201.92" cy="80" r="2.5"/>,<circle class="l30-junk" cx="272.39" cy="80" r="2.5"/>,<circle class="l30-keep" cx="182.82" cy="104" r="2.5"/>,<circle class="l30-keep" cx="59.79" cy="104" r="2.5"/>,<circle class="l30-junk" cx="38.03" cy="80" r="2.5"/>,<circle class="l30-junk" cx="284.91" cy="80" r="2.5"/>,<circle class="l30-keep" cx="156.84" cy="104" r="2.5"/>,<circle class="l30-keep" cx="74.29" cy="104" r="2.5"/>,<circle class="l30-junk" cx="284.88" cy="80" r="2.5"/>,<circle class="l30-keep" cx="182.12" cy="104" r="2.5"/>,<circle class="l30-junk" cx="224.09" cy="80" r="2.5"/>,<circle class="l30-junk" cx="266.68" cy="80" r="2.5"/>,<circle class="l30-keep" cx="100" cy="104" r="2.5"/>,<circle class="l30-keep" cx="119.88" cy="104" r="2.5"/>,<circle class="l30-junk" cx="265.87" cy="80" r="2.5"/>,<circle class="l30-keep" cx="57.8" cy="104" r="2.5"/>,<circle class="l30-junk" cx="234" cy="80" r="2.5"/>,<circle class="l30-keep" cx="47.33" cy="104" r="2.5"/>,<circle class="l30-junk" cx="213.26" cy="80" r="2.5"/>,<circle class="l30-junk" cx="216.59" cy="80" r="2.5"/>,<circle class="l30-junk" cx="286" cy="80" r="2.5"/>,<circle class="l30-junk" cx="256.18" cy="80" r="2.5"/>,<circle class="l30-keep" cx="161.01" cy="104" r="2.5"/>,<circle class="l30-keep" cx="75.33" cy="104" r="2.5"/>,<circle class="l30-keep" cx="62.06" cy="104" r="2.5"/>,<circle class="l30-keep" cx="168.04" cy="104" r="2.5"/>,<circle class="l30-junk" cx="162.74" cy="80" r="2.5"/>,<circle class="l30-keep" cx="39.99" cy="104" r="2.5"/>,<circle class="l30-junk" cx="272.9" cy="80" r="2.5"/>,<circle class="l30-keep" cx="162.07" cy="104" r="2.5"/>,<circle class="l30-junk" cx="216.36" cy="80" r="2.5"/>,<circle class="l30-keep" cx="81.6" cy="104" r="2.5"/>,<circle class="l30-junk" cx="88.29" cy="80" r="2.5"/>,<circle class="l30-keep" cx="23.33" cy="104" r="2.5"/>,<circle class="l30-keep" cx="116.1" cy="104" r="2.5"/>,<circle class="l30-keep" cx="94.7" cy="104" r="2.5"/>,<circle class="l30-keep" cx="138.55" cy="104" r="2.5"/>,<circle class="l30-keep" cx="125.53" cy="104" r="2.5"/>,<circle class="l30-junk" cx="253.6" cy="80" r="2.5"/>,<circle class="l30-junk" cx="269.62" cy="80" r="2.5"/>,<circle class="l30-keep" cx="69.08" cy="104" r="2.5"/>,<circle class="l30-keep" cx="130.96" cy="104" r="2.5"/>,<circle class="l30-keep" cx="66.54" cy="104" r="2.5"/>,<circle class="l30-junk" cx="205.7" cy="80" r="2.5"/>,<circle class="l30-junk" cx="292.94" cy="80" r="2.5"/>,<circle class="l30-keep" cx="76.5" cy="104" r="2.5"/>,<circle class="l30-junk" cx="234.62" cy="80" r="2.5"/>,<circle class="l30-keep" cx="104" cy="104" r="2.5"/>,<circle class="l30-keep" cx="23.7" cy="104" r="2.5"/>,<circle class="l30-junk" cx="234" cy="80" r="2.5"/>,<circle class="l30-junk" cx="115.7" cy="80" r="2.5"/>,<circle class="l30-keep" cx="67.66" cy="104" r="2.5"/>,<circle class="l30-keep" cx="141.97" cy="104" r="2.5"/>,<circle class="l30-keep" cx="84.88" cy="104" r="2.5"/>,<circle class="l30-keep" cx="134.83" cy="104" r="2.5"/>,<circle class="l30-keep" cx="144.91" cy="104" r="2.5"/>,<circle class="l30-keep" cx="137.04" cy="104" r="2.5"/>,<circle class="l30-keep" cx="184.78" cy="104" r="2.5"/>,<circle class="l30-keep" cx="100.84" cy="104" r="2.5"/>,<circle class="l30-keep" cx="46.63" cy="104" r="2.5"/>,<circle class="l30-keep" cx="43.88" cy="104" r="2.5"/>,<circle class="l30-keep" cx="49.82" cy="104" r="2.5"/>,<circle class="l30-keep" cx="165.85" cy="104" r="2.5"/>,<circle class="l30-keep" cx="120.86" cy="104" r="2.5"/>,<circle class="l30-junk" cx="246.16" cy="80" r="2.5"/>,<circle class="l30-keep" cx="161.37" cy="104" r="2.5"/>,<circle class="l30-junk" cx="218.3" cy="80" r="2.5"/>,<circle class="l30-junk" cx="294.43" cy="80" r="2.5"/>,<circle class="l30-keep" cx="37.64" cy="104" r="2.5"/>,<circle class="l30-keep" cx="24.73" cy="104" r="2.5"/>,<circle class="l30-keep" cx="59.31" cy="104" r="2.5"/>,<circle class="l30-keep" cx="128.16" cy="104" r="2.5"/>,<circle class="l30-keep" cx="180.64" cy="104" r="2.5"/>,<circle class="l30-junk" cx="228.26" cy="80" r="2.5"/>,<circle class="l30-keep" cx="118.39" cy="104" r="2.5"/>,<circle class="l30-junk" cx="290.2" cy="80" r="2.5"/>,<circle class="l30-keep" cx="20.81" cy="104" r="2.5"/>,<circle class="l30-junk" cx="254" cy="80" r="2.5"/>,<circle class="l30-keep" cx="78.83" cy="104" r="2.5"/>,<circle class="l30-junk" cx="265.06" cy="80" r="2.5"/>,<circle class="l30-keep" cx="29.27" cy="104" r="2.5"/>,<circle class="l30-junk" cx="290.26" cy="80" r="2.5"/>,<circle class="l30-keep" cx="232.63" cy="104" r="2.5"/>,<circle class="l30-junk" cx="297.34" cy="80" r="2.5"/>,<circle class="l30-keep" cx="182.4" cy="104" r="2.5"/>,<circle class="l30-keep" cx="69.78" cy="104" r="2.5"/>,<circle class="l30-junk" cx="291.57" cy="80" r="2.5"/>,<circle class="l30-keep" cx="143.62" cy="104" r="2.5"/>,<circle class="l30-keep" cx="43.35" cy="104" r="2.5"/>,<circle class="l30-junk" cx="189.51" cy="80" r="2.5"/>,<circle class="l30-junk" cx="159.22" cy="80" r="2.5"/>,<circle class="l30-keep" cx="152.5" cy="104" r="2.5"/>,<circle class="l30-keep" cx="63.26" cy="104" r="2.5"/>,<circle class="l30-keep" cx="54.16" cy="104" r="2.5"/>,<circle class="l30-keep" cx="182.6" cy="104" r="2.5"/>,<circle class="l30-keep" cx="146.76" cy="104" r="2.5"/>,<circle class="l30-keep" cx="55.42" cy="104" r="2.5"/>,<circle class="l30-keep" cx="143.06" cy="104" r="2.5"/>,<circle class="l30-junk" cx="223.14" cy="80" r="2.5"/>,<circle class="l30-junk" cx="220.34" cy="80" r="2.5"/>,<circle class="l30-junk" cx="151.96" cy="80" r="2.5"/>,<circle class="l30-keep" cx="130.26" cy="104" r="2.5"/>,<circle class="l30-keep" cx="121.02" cy="104" r="2.5"/>,<circle class="l30-keep" cx="83.14" cy="104" r="2.5"/>,<circle class="l30-keep" cx="75.3" cy="104" r="2.5"/>,<circle class="l30-keep" cx="144.94" cy="104" r="2.5"/>,<circle class="l30-keep" cx="50.3" cy="104" r="2.5"/>,<circle class="l30-junk" cx="223.03" cy="80" r="2.5"/>,<circle class="l30-junk" cx="218.32" cy="80" r="2.5"/>,<circle class="l30-junk" cx="191.22" cy="80" r="2.5"/>,<circle class="l30-keep" cx="26.33" cy="104" r="2.5"/>,<circle class="l30-keep" cx="121.95" cy="104" r="2.5"/>,<circle class="l30-keep" cx="141.07" cy="104" r="2.5"/>,<circle class="l30-keep" cx="46.12" cy="104" r="2.5"/>,<circle class="l30-junk" cx="290.98" cy="80" r="2.5"/>,<circle class="l30-junk" cx="231.57" cy="80" r="2.5"/>,<circle class="l30-junk" cx="160.73" cy="80" r="2.5"/>,<circle class="l30-junk" cx="217.46" cy="80" r="2.5"/>,<circle class="l30-keep" cx="76.2" cy="104" r="2.5"/>,<circle class="l30-keep" cx="84.23" cy="104" r="2.5"/>,<circle class="l30-keep" cx="167.2" cy="104" r="2.5"/>,<circle class="l30-keep" cx="228.32" cy="104" r="2.5"/>,<circle class="l30-junk" cx="201.24" cy="80" r="2.5"/>,<circle class="l30-keep" cx="21.88" cy="104" r="2.5"/>,<circle class="l30-junk" cx="191.7" cy="80" r="2.5"/>,<circle class="l30-junk" cx="274.49" cy="80" r="2.5"/>,<circle class="l30-junk" cx="228.12" cy="80" r="2.5"/>,<circle class="l30-junk" cx="279.73" cy="80" r="2.5"/>,<circle class="l30-junk" cx="294.88" cy="80" r="2.5"/>,<circle class="l30-keep" cx="82.64" cy="104" r="2.5"/>,<circle class="l30-keep" cx="102.99" cy="104" r="2.5"/>,<circle class="l30-keep" cx="173.24" cy="104" r="2.5"/>,<circle class="l30-junk" cx="293.5" cy="80" r="2.5"/>,<circle class="l30-keep" cx="123.4" cy="104" r="2.5"/>,<circle class="l30-junk" cx="283.59" cy="80" r="2.5"/>,<circle class="l30-junk" cx="258.14" cy="80" r="2.5"/>,<circle class="l30-keep" cx="164.56" cy="104" r="2.5"/>,<circle class="l30-junk" cx="195.03" cy="80" r="2.5"/>,<circle class="l30-junk" cx="287.99" cy="80" r="2.5"/>,<circle class="l30-junk" cx="239.32" cy="80" r="2.5"/>,<circle class="l30-keep" cx="102.82" cy="104" r="2.5"/>,<circle class="l30-junk" cx="256.8" cy="80" r="2.5"/>,<circle class="l30-keep" cx="74.8" cy="104" r="2.5"/>,<circle class="l30-keep" cx="123.6" cy="104" r="2.5"/>,<circle class="l30-junk" cx="288.41" cy="80" r="2.5"/>,<circle class="l30-junk" cx="257.19" cy="80" r="2.5"/>,<circle class="l30-keep" cx="107.36" cy="104" r="2.5"/>,<circle class="l30-keep" cx="101.34" cy="104" r="2.5"/>,<circle class="l30-junk" cx="191.64" cy="80" r="2.5"/>,<circle class="l30-junk" cx="255.93" cy="80" r="2.5"/>,<circle class="l30-junk" cx="211.6" cy="80" r="2.5"/>,<circle class="l30-junk" cx="282.08" cy="80" r="2.5"/>,<circle class="l30-junk" cx="223.84" cy="80" r="2.5"/>,<circle class="l30-keep" cx="249.85" cy="104" r="2.5"/>,<circle class="l30-junk" cx="189.37" cy="80" r="2.5"/>,<circle class="l30-keep" cx="121.42" cy="104" r="2.5"/>,<circle class="l30-keep" cx="139.7" cy="104" r="2.5"/>,<circle class="l30-keep" cx="157.17" cy="104" r="2.5"/>,<circle class="l30-keep" cx="168.09" cy="104" r="2.5"/>,<circle class="l30-junk" cx="254.7" cy="80" r="2.5"/>,<circle class="l30-keep" cx="95.26" cy="104" r="2.5"/>,<circle class="l30-keep" cx="39.21" cy="104" r="2.5"/>,<circle class="l30-keep" cx="225.27" cy="104" r="2.5"/>,<circle class="l30-keep" cx="95.85" cy="104" r="2.5"/>,<circle class="l30-keep" cx="137.52" cy="104" r="2.5"/>,<circle class="l30-keep" cx="52.76" cy="104" r="2.5"/>,<circle class="l30-junk" cx="252.2" cy="80" r="2.5"/>,<circle class="l30-keep" cx="96.69" cy="104" r="2.5"/>,<circle class="l30-keep" cx="101.65" cy="104" r="2.5"/><line class="l30-thr" x1="189.38" y1="68" x2="189.38" y2="116"/><g class="k-cross"><path class="k-mark-bad" d="M187.656 98L199.656 110M199.656 98L187.656 110" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M153.328 74L165.328 86M165.328 74L153.328 86" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M32.032 74L44.032 86M44.032 74L32.032 86" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M156.744 74L168.744 86M168.744 74L156.744 86" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M82.292 74L94.292 86M94.292 74L82.292 86" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M109.704 74L121.704 86M121.704 74L109.704 86" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M226.63199999999998 98L238.63199999999998 110M238.63199999999998 98L226.63199999999998 110" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M153.21599999999998 74L165.21599999999998 86M165.21599999999998 74L153.21599999999998 86" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M145.964 74L157.964 86M157.964 74L145.964 86" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M154.728 74L166.728 86M166.728 74L154.728 86" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M222.32 98L234.32 110M234.32 98L222.32 110" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M243.85199999999998 98L255.85199999999998 110M255.85199999999998 98L243.85199999999998 110" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M219.268 98L231.268 110M231.268 98L219.268 110" fill="none"/></g></g>,<g ><text class="k-name" x="20" y="162" text-anchor="start">2. discard them:</text>,<text class="k-label" x="20" y="180" text-anchor="start">187 left, realizable</text><line class="k-axis" x1="20" y1="224" x2="300" y2="224"/><text class="k-tick" x="14" y="216" text-anchor="end"></text><text class="k-tick" x="14" y="240" text-anchor="end"></text><g class="l30-faint"><circle class="l30-keep" cx="193.66" cy="236" r="2.5"/><circle class="l30-junk" cx="159.33" cy="212" r="2.5"/><circle class="l30-junk" cx="38.03" cy="212" r="2.5"/><circle class="l30-junk" cx="162.74" cy="212" r="2.5"/><circle class="l30-junk" cx="88.29" cy="212" r="2.5"/><circle class="l30-junk" cx="115.7" cy="212" r="2.5"/><circle class="l30-keep" cx="232.63" cy="236" r="2.5"/><circle class="l30-junk" cx="159.22" cy="212" r="2.5"/><circle class="l30-junk" cx="151.96" cy="212" r="2.5"/><circle class="l30-junk" cx="160.73" cy="212" r="2.5"/><circle class="l30-keep" cx="228.32" cy="236" r="2.5"/><circle class="l30-keep" cx="249.85" cy="236" r="2.5"/><circle class="l30-keep" cx="225.27" cy="236" r="2.5"/></g><circle class="l30-keep" cx="83.48" cy="236" r="2.5"/>,<circle class="l30-junk" cx="289.44" cy="212" r="2.5"/>,<circle class="l30-keep" cx="55.36" cy="236" r="2.5"/>,<circle class="l30-junk" cx="217.34" cy="212" r="2.5"/>,<circle class="l30-keep" cx="43.86" cy="236" r="2.5"/>,<circle class="l30-keep" cx="89.27" cy="236" r="2.5"/>,<circle class="l30-junk" cx="299.75" cy="212" r="2.5"/>,<circle class="l30-keep" cx="78.63" cy="236" r="2.5"/>,<circle class="l30-junk" cx="199.73" cy="212" r="2.5"/>,<circle class="l30-keep" cx="148.55" cy="236" r="2.5"/>,<circle class="l30-keep" cx="146.87" cy="236" r="2.5"/>,<circle class="l30-keep" cx="158.6" cy="236" r="2.5"/>,<circle class="l30-keep" cx="73.82" cy="236" r="2.5"/>,<circle class="l30-junk" cx="252.54" cy="212" r="2.5"/>,<circle class="l30-keep" cx="45.09" cy="236" r="2.5"/>,<circle class="l30-keep" cx="85.58" cy="236" r="2.5"/>,<circle class="l30-keep" cx="25.6" cy="236" r="2.5"/>,<circle class="l30-keep" cx="94.7" cy="236" r="2.5"/>,<circle class="l30-keep" cx="134.16" cy="236" r="2.5"/>,<circle class="l30-junk" cx="272.59" cy="212" r="2.5"/>,<circle class="l30-keep" cx="126.15" cy="236" r="2.5"/>,<circle class="l30-keep" cx="51.84" cy="236" r="2.5"/>,<circle class="l30-keep" cx="92.35" cy="236" r="2.5"/>,<circle class="l30-junk" cx="297.65" cy="212" r="2.5"/>,<circle class="l30-keep" cx="37.67" cy="236" r="2.5"/>,<circle class="l30-keep" cx="125.62" cy="236" r="2.5"/>,<circle class="l30-junk" cx="205.02" cy="212" r="2.5"/>,<circle class="l30-keep" cx="114.75" cy="236" r="2.5"/>,<circle class="l30-junk" cx="213.56" cy="212" r="2.5"/>,<circle class="l30-junk" cx="201.92" cy="212" r="2.5"/>,<circle class="l30-junk" cx="272.39" cy="212" r="2.5"/>,<circle class="l30-keep" cx="182.82" cy="236" r="2.5"/>,<circle class="l30-keep" cx="59.79" cy="236" r="2.5"/>,<circle class="l30-junk" cx="284.91" cy="212" r="2.5"/>,<circle class="l30-keep" cx="156.84" cy="236" r="2.5"/>,<circle class="l30-keep" cx="74.29" cy="236" r="2.5"/>,<circle class="l30-junk" cx="284.88" cy="212" r="2.5"/>,<circle class="l30-keep" cx="182.12" cy="236" r="2.5"/>,<circle class="l30-junk" cx="224.09" cy="212" r="2.5"/>,<circle class="l30-junk" cx="266.68" cy="212" r="2.5"/>,<circle class="l30-keep" cx="100" cy="236" r="2.5"/>,<circle class="l30-keep" cx="119.88" cy="236" r="2.5"/>,<circle class="l30-junk" cx="265.87" cy="212" r="2.5"/>,<circle class="l30-keep" cx="57.8" cy="236" r="2.5"/>,<circle class="l30-junk" cx="234" cy="212" r="2.5"/>,<circle class="l30-keep" cx="47.33" cy="236" r="2.5"/>,<circle class="l30-junk" cx="213.26" cy="212" r="2.5"/>,<circle class="l30-junk" cx="216.59" cy="212" r="2.5"/>,<circle class="l30-junk" cx="286" cy="212" r="2.5"/>,<circle class="l30-junk" cx="256.18" cy="212" r="2.5"/>,<circle class="l30-keep" cx="161.01" cy="236" r="2.5"/>,<circle class="l30-keep" cx="75.33" cy="236" r="2.5"/>,<circle class="l30-keep" cx="62.06" cy="236" r="2.5"/>,<circle class="l30-keep" cx="168.04" cy="236" r="2.5"/>,<circle class="l30-keep" cx="39.99" cy="236" r="2.5"/>,<circle class="l30-junk" cx="272.9" cy="212" r="2.5"/>,<circle class="l30-keep" cx="162.07" cy="236" r="2.5"/>,<circle class="l30-junk" cx="216.36" cy="212" r="2.5"/>,<circle class="l30-keep" cx="81.6" cy="236" r="2.5"/>,<circle class="l30-keep" cx="23.33" cy="236" r="2.5"/>,<circle class="l30-keep" cx="116.1" cy="236" r="2.5"/>,<circle class="l30-keep" cx="94.7" cy="236" r="2.5"/>,<circle class="l30-keep" cx="138.55" cy="236" r="2.5"/>,<circle class="l30-keep" cx="125.53" cy="236" r="2.5"/>,<circle class="l30-junk" cx="253.6" cy="212" r="2.5"/>,<circle class="l30-junk" cx="269.62" cy="212" r="2.5"/>,<circle class="l30-keep" cx="69.08" cy="236" r="2.5"/>,<circle class="l30-keep" cx="130.96" cy="236" r="2.5"/>,<circle class="l30-keep" cx="66.54" cy="236" r="2.5"/>,<circle class="l30-junk" cx="205.7" cy="212" r="2.5"/>,<circle class="l30-junk" cx="292.94" cy="212" r="2.5"/>,<circle class="l30-keep" cx="76.5" cy="236" r="2.5"/>,<circle class="l30-junk" cx="234.62" cy="212" r="2.5"/>,<circle class="l30-keep" cx="104" cy="236" r="2.5"/>,<circle class="l30-keep" cx="23.7" cy="236" r="2.5"/>,<circle class="l30-junk" cx="234" cy="212" r="2.5"/>,<circle class="l30-keep" cx="67.66" cy="236" r="2.5"/>,<circle class="l30-keep" cx="141.97" cy="236" r="2.5"/>,<circle class="l30-keep" cx="84.88" cy="236" r="2.5"/>,<circle class="l30-keep" cx="134.83" cy="236" r="2.5"/>,<circle class="l30-keep" cx="144.91" cy="236" r="2.5"/>,<circle class="l30-keep" cx="137.04" cy="236" r="2.5"/>,<circle class="l30-keep" cx="184.78" cy="236" r="2.5"/>,<circle class="l30-keep" cx="100.84" cy="236" r="2.5"/>,<circle class="l30-keep" cx="46.63" cy="236" r="2.5"/>,<circle class="l30-keep" cx="43.88" cy="236" r="2.5"/>,<circle class="l30-keep" cx="49.82" cy="236" r="2.5"/>,<circle class="l30-keep" cx="165.85" cy="236" r="2.5"/>,<circle class="l30-keep" cx="120.86" cy="236" r="2.5"/>,<circle class="l30-junk" cx="246.16" cy="212" r="2.5"/>,<circle class="l30-keep" cx="161.37" cy="236" r="2.5"/>,<circle class="l30-junk" cx="218.3" cy="212" r="2.5"/>,<circle class="l30-junk" cx="294.43" cy="212" r="2.5"/>,<circle class="l30-keep" cx="37.64" cy="236" r="2.5"/>,<circle class="l30-keep" cx="24.73" cy="236" r="2.5"/>,<circle class="l30-keep" cx="59.31" cy="236" r="2.5"/>,<circle class="l30-keep" cx="128.16" cy="236" r="2.5"/>,<circle class="l30-keep" cx="180.64" cy="236" r="2.5"/>,<circle class="l30-junk" cx="228.26" cy="212" r="2.5"/>,<circle class="l30-keep" cx="118.39" cy="236" r="2.5"/>,<circle class="l30-junk" cx="290.2" cy="212" r="2.5"/>,<circle class="l30-keep" cx="20.81" cy="236" r="2.5"/>,<circle class="l30-junk" cx="254" cy="212" r="2.5"/>,<circle class="l30-keep" cx="78.83" cy="236" r="2.5"/>,<circle class="l30-junk" cx="265.06" cy="212" r="2.5"/>,<circle class="l30-keep" cx="29.27" cy="236" r="2.5"/>,<circle class="l30-junk" cx="290.26" cy="212" r="2.5"/>,<circle class="l30-junk" cx="297.34" cy="212" r="2.5"/>,<circle class="l30-keep" cx="182.4" cy="236" r="2.5"/>,<circle class="l30-keep" cx="69.78" cy="236" r="2.5"/>,<circle class="l30-junk" cx="291.57" cy="212" r="2.5"/>,<circle class="l30-keep" cx="143.62" cy="236" r="2.5"/>,<circle class="l30-keep" cx="43.35" cy="236" r="2.5"/>,<circle class="l30-junk" cx="189.51" cy="212" r="2.5"/>,<circle class="l30-keep" cx="152.5" cy="236" r="2.5"/>,<circle class="l30-keep" cx="63.26" cy="236" r="2.5"/>,<circle class="l30-keep" cx="54.16" cy="236" r="2.5"/>,<circle class="l30-keep" cx="182.6" cy="236" r="2.5"/>,<circle class="l30-keep" cx="146.76" cy="236" r="2.5"/>,<circle class="l30-keep" cx="55.42" cy="236" r="2.5"/>,<circle class="l30-keep" cx="143.06" cy="236" r="2.5"/>,<circle class="l30-junk" cx="223.14" cy="212" r="2.5"/>,<circle class="l30-junk" cx="220.34" cy="212" r="2.5"/>,<circle class="l30-keep" cx="130.26" cy="236" r="2.5"/>,<circle class="l30-keep" cx="121.02" cy="236" r="2.5"/>,<circle class="l30-keep" cx="83.14" cy="236" r="2.5"/>,<circle class="l30-keep" cx="75.3" cy="236" r="2.5"/>,<circle class="l30-keep" cx="144.94" cy="236" r="2.5"/>,<circle class="l30-keep" cx="50.3" cy="236" r="2.5"/>,<circle class="l30-junk" cx="223.03" cy="212" r="2.5"/>,<circle class="l30-junk" cx="218.32" cy="212" r="2.5"/>,<circle class="l30-junk" cx="191.22" cy="212" r="2.5"/>,<circle class="l30-keep" cx="26.33" cy="236" r="2.5"/>,<circle class="l30-keep" cx="121.95" cy="236" r="2.5"/>,<circle class="l30-keep" cx="141.07" cy="236" r="2.5"/>,<circle class="l30-keep" cx="46.12" cy="236" r="2.5"/>,<circle class="l30-junk" cx="290.98" cy="212" r="2.5"/>,<circle class="l30-junk" cx="231.57" cy="212" r="2.5"/>,<circle class="l30-junk" cx="217.46" cy="212" r="2.5"/>,<circle class="l30-keep" cx="76.2" cy="236" r="2.5"/>,<circle class="l30-keep" cx="84.23" cy="236" r="2.5"/>,<circle class="l30-keep" cx="167.2" cy="236" r="2.5"/>,<circle class="l30-junk" cx="201.24" cy="212" r="2.5"/>,<circle class="l30-keep" cx="21.88" cy="236" r="2.5"/>,<circle class="l30-junk" cx="191.7" cy="212" r="2.5"/>,<circle class="l30-junk" cx="274.49" cy="212" r="2.5"/>,<circle class="l30-junk" cx="228.12" cy="212" r="2.5"/>,<circle class="l30-junk" cx="279.73" cy="212" r="2.5"/>,<circle class="l30-junk" cx="294.88" cy="212" r="2.5"/>,<circle class="l30-keep" cx="82.64" cy="236" r="2.5"/>,<circle class="l30-keep" cx="102.99" cy="236" r="2.5"/>,<circle class="l30-keep" cx="173.24" cy="236" r="2.5"/>,<circle class="l30-junk" cx="293.5" cy="212" r="2.5"/>,<circle class="l30-keep" cx="123.4" cy="236" r="2.5"/>,<circle class="l30-junk" cx="283.59" cy="212" r="2.5"/>,<circle class="l30-junk" cx="258.14" cy="212" r="2.5"/>,<circle class="l30-keep" cx="164.56" cy="236" r="2.5"/>,<circle class="l30-junk" cx="195.03" cy="212" r="2.5"/>,<circle class="l30-junk" cx="287.99" cy="212" r="2.5"/>,<circle class="l30-junk" cx="239.32" cy="212" r="2.5"/>,<circle class="l30-keep" cx="102.82" cy="236" r="2.5"/>,<circle class="l30-junk" cx="256.8" cy="212" r="2.5"/>,<circle class="l30-keep" cx="74.8" cy="236" r="2.5"/>,<circle class="l30-keep" cx="123.6" cy="236" r="2.5"/>,<circle class="l30-junk" cx="288.41" cy="212" r="2.5"/>,<circle class="l30-junk" cx="257.19" cy="212" r="2.5"/>,<circle class="l30-keep" cx="107.36" cy="236" r="2.5"/>,<circle class="l30-keep" cx="101.34" cy="236" r="2.5"/>,<circle class="l30-junk" cx="191.64" cy="212" r="2.5"/>,<circle class="l30-junk" cx="255.93" cy="212" r="2.5"/>,<circle class="l30-junk" cx="211.6" cy="212" r="2.5"/>,<circle class="l30-junk" cx="282.08" cy="212" r="2.5"/>,<circle class="l30-junk" cx="223.84" cy="212" r="2.5"/>,<circle class="l30-junk" cx="189.37" cy="212" r="2.5"/>,<circle class="l30-keep" cx="121.42" cy="236" r="2.5"/>,<circle class="l30-keep" cx="139.7" cy="236" r="2.5"/>,<circle class="l30-keep" cx="157.17" cy="236" r="2.5"/>,<circle class="l30-keep" cx="168.09" cy="236" r="2.5"/>,<circle class="l30-junk" cx="254.7" cy="212" r="2.5"/>,<circle class="l30-keep" cx="95.26" cy="236" r="2.5"/>,<circle class="l30-keep" cx="39.21" cy="236" r="2.5"/>,<circle class="l30-keep" cx="95.85" cy="236" r="2.5"/>,<circle class="l30-keep" cx="137.52" cy="236" r="2.5"/>,<circle class="l30-keep" cx="52.76" cy="236" r="2.5"/>,<circle class="l30-junk" cx="252.2" cy="212" r="2.5"/>,<circle class="l30-keep" cx="96.69" cy="236" r="2.5"/>,<circle class="l30-keep" cx="101.65" cy="236" r="2.5"/></g>,<g ><text class="k-name" x="20" y="294" text-anchor="start">3. keep example 186, rebuild:</text>,<text class="k-label" x="20" y="312" text-anchor="start">13 mistakes, same as ERM</text><line class="k-axis" x1="20" y1="356" x2="300" y2="356"/><text class="k-tick" x="14" y="348" text-anchor="end"></text><text class="k-tick" x="14" y="372" text-anchor="end"></text><g class="l30-faint"><circle class="l30-keep" cx="83.48" cy="368" r="2.5"/><circle class="l30-junk" cx="289.44" cy="344" r="2.5"/><circle class="l30-keep" cx="55.36" cy="368" r="2.5"/><circle class="l30-junk" cx="217.34" cy="344" r="2.5"/><circle class="l30-keep" cx="43.86" cy="368" r="2.5"/><circle class="l30-keep" cx="89.27" cy="368" r="2.5"/><circle class="l30-junk" cx="299.75" cy="344" r="2.5"/><circle class="l30-keep" cx="78.63" cy="368" r="2.5"/><circle class="l30-junk" cx="199.73" cy="344" r="2.5"/><circle class="l30-keep" cx="148.55" cy="368" r="2.5"/><circle class="l30-keep" cx="146.87" cy="368" r="2.5"/><circle class="l30-keep" cx="158.6" cy="368" r="2.5"/><circle class="l30-keep" cx="73.82" cy="368" r="2.5"/><circle class="l30-junk" cx="252.54" cy="344" r="2.5"/><circle class="l30-keep" cx="45.09" cy="368" r="2.5"/><circle class="l30-keep" cx="85.58" cy="368" r="2.5"/><circle class="l30-keep" cx="25.6" cy="368" r="2.5"/><circle class="l30-keep" cx="94.7" cy="368" r="2.5"/><circle class="l30-keep" cx="134.16" cy="368" r="2.5"/><circle class="l30-junk" cx="272.59" cy="344" r="2.5"/><circle class="l30-keep" cx="126.15" cy="368" r="2.5"/><circle class="l30-keep" cx="51.84" cy="368" r="2.5"/><circle class="l30-keep" cx="92.35" cy="368" r="2.5"/><circle class="l30-junk" cx="297.65" cy="344" r="2.5"/><circle class="l30-keep" cx="37.67" cy="368" r="2.5"/><circle class="l30-keep" cx="193.66" cy="368" r="2.5"/><circle class="l30-keep" cx="125.62" cy="368" r="2.5"/><circle class="l30-junk" cx="205.02" cy="344" r="2.5"/><circle class="l30-keep" cx="114.75" cy="368" r="2.5"/><circle class="l30-junk" cx="213.56" cy="344" r="2.5"/><circle class="l30-junk" cx="159.33" cy="344" r="2.5"/><circle class="l30-junk" cx="201.92" cy="344" r="2.5"/><circle class="l30-junk" cx="272.39" cy="344" r="2.5"/><circle class="l30-keep" cx="182.82" cy="368" r="2.5"/><circle class="l30-keep" cx="59.79" cy="368" r="2.5"/><circle class="l30-junk" cx="38.03" cy="344" r="2.5"/><circle class="l30-junk" cx="284.91" cy="344" r="2.5"/><circle class="l30-keep" cx="156.84" cy="368" r="2.5"/><circle class="l30-keep" cx="74.29" cy="368" r="2.5"/><circle class="l30-junk" cx="284.88" cy="344" r="2.5"/><circle class="l30-keep" cx="182.12" cy="368" r="2.5"/><circle class="l30-junk" cx="224.09" cy="344" r="2.5"/><circle class="l30-junk" cx="266.68" cy="344" r="2.5"/><circle class="l30-keep" cx="100" cy="368" r="2.5"/><circle class="l30-keep" cx="119.88" cy="368" r="2.5"/><circle class="l30-junk" cx="265.87" cy="344" r="2.5"/><circle class="l30-keep" cx="57.8" cy="368" r="2.5"/><circle class="l30-junk" cx="234" cy="344" r="2.5"/><circle class="l30-keep" cx="47.33" cy="368" r="2.5"/><circle class="l30-junk" cx="213.26" cy="344" r="2.5"/><circle class="l30-junk" cx="216.59" cy="344" r="2.5"/><circle class="l30-junk" cx="286" cy="344" r="2.5"/><circle class="l30-junk" cx="256.18" cy="344" r="2.5"/><circle class="l30-keep" cx="161.01" cy="368" r="2.5"/><circle class="l30-keep" cx="75.33" cy="368" r="2.5"/><circle class="l30-keep" cx="62.06" cy="368" r="2.5"/><circle class="l30-keep" cx="168.04" cy="368" r="2.5"/><circle class="l30-junk" cx="162.74" cy="344" r="2.5"/><circle class="l30-keep" cx="39.99" cy="368" r="2.5"/><circle class="l30-junk" cx="272.9" cy="344" r="2.5"/><circle class="l30-keep" cx="162.07" cy="368" r="2.5"/><circle class="l30-junk" cx="216.36" cy="344" r="2.5"/><circle class="l30-keep" cx="81.6" cy="368" r="2.5"/><circle class="l30-junk" cx="88.29" cy="344" r="2.5"/><circle class="l30-keep" cx="23.33" cy="368" r="2.5"/><circle class="l30-keep" cx="116.1" cy="368" r="2.5"/><circle class="l30-keep" cx="94.7" cy="368" r="2.5"/><circle class="l30-keep" cx="138.55" cy="368" r="2.5"/><circle class="l30-keep" cx="125.53" cy="368" r="2.5"/><circle class="l30-junk" cx="253.6" cy="344" r="2.5"/><circle class="l30-junk" cx="269.62" cy="344" r="2.5"/><circle class="l30-keep" cx="69.08" cy="368" r="2.5"/><circle class="l30-keep" cx="130.96" cy="368" r="2.5"/><circle class="l30-keep" cx="66.54" cy="368" r="2.5"/><circle class="l30-junk" cx="205.7" cy="344" r="2.5"/><circle class="l30-junk" cx="292.94" cy="344" r="2.5"/><circle class="l30-keep" cx="76.5" cy="368" r="2.5"/><circle class="l30-junk" cx="234.62" cy="344" r="2.5"/><circle class="l30-keep" cx="104" cy="368" r="2.5"/><circle class="l30-keep" cx="23.7" cy="368" r="2.5"/><circle class="l30-junk" cx="234" cy="344" r="2.5"/><circle class="l30-junk" cx="115.7" cy="344" r="2.5"/><circle class="l30-keep" cx="67.66" cy="368" r="2.5"/><circle class="l30-keep" cx="141.97" cy="368" r="2.5"/><circle class="l30-keep" cx="84.88" cy="368" r="2.5"/><circle class="l30-keep" cx="134.83" cy="368" r="2.5"/><circle class="l30-keep" cx="144.91" cy="368" r="2.5"/><circle class="l30-keep" cx="137.04" cy="368" r="2.5"/><circle class="l30-keep" cx="184.78" cy="368" r="2.5"/><circle class="l30-keep" cx="100.84" cy="368" r="2.5"/><circle class="l30-keep" cx="46.63" cy="368" r="2.5"/><circle class="l30-keep" cx="43.88" cy="368" r="2.5"/><circle class="l30-keep" cx="49.82" cy="368" r="2.5"/><circle class="l30-keep" cx="165.85" cy="368" r="2.5"/><circle class="l30-keep" cx="120.86" cy="368" r="2.5"/><circle class="l30-junk" cx="246.16" cy="344" r="2.5"/><circle class="l30-keep" cx="161.37" cy="368" r="2.5"/><circle class="l30-junk" cx="218.3" cy="344" r="2.5"/><circle class="l30-junk" cx="294.43" cy="344" r="2.5"/><circle class="l30-keep" cx="37.64" cy="368" r="2.5"/><circle class="l30-keep" cx="24.73" cy="368" r="2.5"/><circle class="l30-keep" cx="59.31" cy="368" r="2.5"/><circle class="l30-keep" cx="128.16" cy="368" r="2.5"/><circle class="l30-keep" cx="180.64" cy="368" r="2.5"/><circle class="l30-junk" cx="228.26" cy="344" r="2.5"/><circle class="l30-keep" cx="118.39" cy="368" r="2.5"/><circle class="l30-junk" cx="290.2" cy="344" r="2.5"/><circle class="l30-keep" cx="20.81" cy="368" r="2.5"/><circle class="l30-junk" cx="254" cy="344" r="2.5"/><circle class="l30-keep" cx="78.83" cy="368" r="2.5"/><circle class="l30-junk" cx="265.06" cy="344" r="2.5"/><circle class="l30-keep" cx="29.27" cy="368" r="2.5"/><circle class="l30-junk" cx="290.26" cy="344" r="2.5"/><circle class="l30-keep" cx="232.63" cy="368" r="2.5"/><circle class="l30-junk" cx="297.34" cy="344" r="2.5"/><circle class="l30-keep" cx="182.4" cy="368" r="2.5"/><circle class="l30-keep" cx="69.78" cy="368" r="2.5"/><circle class="l30-junk" cx="291.57" cy="344" r="2.5"/><circle class="l30-keep" cx="143.62" cy="368" r="2.5"/><circle class="l30-keep" cx="43.35" cy="368" r="2.5"/><circle class="l30-junk" cx="189.51" cy="344" r="2.5"/><circle class="l30-junk" cx="159.22" cy="344" r="2.5"/><circle class="l30-keep" cx="152.5" cy="368" r="2.5"/><circle class="l30-keep" cx="63.26" cy="368" r="2.5"/><circle class="l30-keep" cx="54.16" cy="368" r="2.5"/><circle class="l30-keep" cx="182.6" cy="368" r="2.5"/><circle class="l30-keep" cx="146.76" cy="368" r="2.5"/><circle class="l30-keep" cx="55.42" cy="368" r="2.5"/><circle class="l30-keep" cx="143.06" cy="368" r="2.5"/><circle class="l30-junk" cx="223.14" cy="344" r="2.5"/><circle class="l30-junk" cx="220.34" cy="344" r="2.5"/><circle class="l30-junk" cx="151.96" cy="344" r="2.5"/><circle class="l30-keep" cx="130.26" cy="368" r="2.5"/><circle class="l30-keep" cx="121.02" cy="368" r="2.5"/><circle class="l30-keep" cx="83.14" cy="368" r="2.5"/><circle class="l30-keep" cx="75.3" cy="368" r="2.5"/><circle class="l30-keep" cx="144.94" cy="368" r="2.5"/><circle class="l30-keep" cx="50.3" cy="368" r="2.5"/><circle class="l30-junk" cx="223.03" cy="344" r="2.5"/><circle class="l30-junk" cx="218.32" cy="344" r="2.5"/><circle class="l30-junk" cx="191.22" cy="344" r="2.5"/><circle class="l30-keep" cx="26.33" cy="368" r="2.5"/><circle class="l30-keep" cx="121.95" cy="368" r="2.5"/><circle class="l30-keep" cx="141.07" cy="368" r="2.5"/><circle class="l30-keep" cx="46.12" cy="368" r="2.5"/><circle class="l30-junk" cx="290.98" cy="344" r="2.5"/><circle class="l30-junk" cx="231.57" cy="344" r="2.5"/><circle class="l30-junk" cx="160.73" cy="344" r="2.5"/><circle class="l30-junk" cx="217.46" cy="344" r="2.5"/><circle class="l30-keep" cx="76.2" cy="368" r="2.5"/><circle class="l30-keep" cx="84.23" cy="368" r="2.5"/><circle class="l30-keep" cx="167.2" cy="368" r="2.5"/><circle class="l30-keep" cx="228.32" cy="368" r="2.5"/><circle class="l30-junk" cx="201.24" cy="344" r="2.5"/><circle class="l30-keep" cx="21.88" cy="368" r="2.5"/><circle class="l30-junk" cx="191.7" cy="344" r="2.5"/><circle class="l30-junk" cx="274.49" cy="344" r="2.5"/><circle class="l30-junk" cx="228.12" cy="344" r="2.5"/><circle class="l30-junk" cx="279.73" cy="344" r="2.5"/><circle class="l30-junk" cx="294.88" cy="344" r="2.5"/><circle class="l30-keep" cx="82.64" cy="368" r="2.5"/><circle class="l30-keep" cx="102.99" cy="368" r="2.5"/><circle class="l30-keep" cx="173.24" cy="368" r="2.5"/><circle class="l30-junk" cx="293.5" cy="344" r="2.5"/><circle class="l30-keep" cx="123.4" cy="368" r="2.5"/><circle class="l30-junk" cx="283.59" cy="344" r="2.5"/><circle class="l30-junk" cx="258.14" cy="344" r="2.5"/><circle class="l30-keep" cx="164.56" cy="368" r="2.5"/><circle class="l30-junk" cx="195.03" cy="344" r="2.5"/><circle class="l30-junk" cx="287.99" cy="344" r="2.5"/><circle class="l30-junk" cx="239.32" cy="344" r="2.5"/><circle class="l30-keep" cx="102.82" cy="368" r="2.5"/><circle class="l30-junk" cx="256.8" cy="344" r="2.5"/><circle class="l30-keep" cx="74.8" cy="368" r="2.5"/><circle class="l30-keep" cx="123.6" cy="368" r="2.5"/><circle class="l30-junk" cx="288.41" cy="344" r="2.5"/><circle class="l30-junk" cx="257.19" cy="344" r="2.5"/><circle class="l30-keep" cx="107.36" cy="368" r="2.5"/><circle class="l30-keep" cx="101.34" cy="368" r="2.5"/><circle class="l30-junk" cx="191.64" cy="344" r="2.5"/><circle class="l30-junk" cx="255.93" cy="344" r="2.5"/><circle class="l30-junk" cx="211.6" cy="344" r="2.5"/><circle class="l30-junk" cx="282.08" cy="344" r="2.5"/><circle class="l30-junk" cx="223.84" cy="344" r="2.5"/><circle class="l30-keep" cx="249.85" cy="368" r="2.5"/><circle class="l30-junk" cx="189.37" cy="344" r="2.5"/><circle class="l30-keep" cx="121.42" cy="368" r="2.5"/><circle class="l30-keep" cx="139.7" cy="368" r="2.5"/><circle class="l30-keep" cx="157.17" cy="368" r="2.5"/><circle class="l30-keep" cx="168.09" cy="368" r="2.5"/><circle class="l30-junk" cx="254.7" cy="344" r="2.5"/><circle class="l30-keep" cx="95.26" cy="368" r="2.5"/><circle class="l30-keep" cx="39.21" cy="368" r="2.5"/><circle class="l30-keep" cx="225.27" cy="368" r="2.5"/><circle class="l30-keep" cx="95.85" cy="368" r="2.5"/><circle class="l30-keep" cx="137.52" cy="368" r="2.5"/><circle class="l30-keep" cx="52.76" cy="368" r="2.5"/><circle class="l30-junk" cx="252.2" cy="344" r="2.5"/><circle class="l30-keep" cx="96.69" cy="368" r="2.5"/><circle class="l30-keep" cx="101.65" cy="368" r="2.5"/></g><circle class="l30-junk" cx="189.37" cy="344" r="2.5"/><circle class="l30-ring" cx="189.37" cy="344" r="7"/><line class="l30-thr" x1="189.38" y1="332" x2="189.38" y2="380"/><g class="k-cross"><path class="k-mark-bad" d="M187.656 362L199.656 374M199.656 362L187.656 374" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M153.328 338L165.328 350M165.328 338L153.328 350" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M32.032 338L44.032 350M44.032 338L32.032 350" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M156.744 338L168.744 350M168.744 338L156.744 350" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M82.292 338L94.292 350M94.292 338L82.292 350" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M109.704 338L121.704 350M121.704 338L109.704 350" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M226.63199999999998 362L238.63199999999998 374M238.63199999999998 362L226.63199999999998 374" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M153.21599999999998 338L165.21599999999998 350M165.21599999999998 338L153.21599999999998 350" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M145.964 338L157.964 350M157.964 338L145.964 350" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M154.728 338L166.728 350M166.728 338L154.728 350" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M222.32 362L234.32 374M234.32 362L222.32 374" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M243.85199999999998 362L255.85199999999998 374M255.85199999999998 362L243.85199999999998 374" fill="none"/></g>,<g class="k-cross"><path class="k-mark-bad" d="M219.268 362L231.268 374M231.268 362L219.268 374" fill="none"/></g></g><text class="k-tick" x="20" y="388" text-anchor="middle">0</text>,<text class="k-tick" x="160" y="388" text-anchor="middle">0.5</text>,<text class="k-tick" x="300" y="388" text-anchor="middle">1</text><text class="k-tick" x="16" y="412" text-anchor="start">capitals score; junk dots above</text>,<text class="k-tick" x="16" y="432" text-anchor="start">the line, keep dots below</text></svg></div>
+</div>
+</body>
+</html>

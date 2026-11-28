@@ -1,0 +1,50 @@
+{
+  "compress-rebuild": {
+    "title": "Four slots, three messages, one box",
+    "caption": "Each end of each interval is set by one junk example. The box rebuilt from the list (1, 4, 1, 2) alone lands on the tightest box.",
+    "animated": true,
+    "phone": true
+  },
+  "variance": {
+    "title": "A quiet count and a loud one",
+    "caption": "Both have mean 20. The mistake count at error rate 0.02 swings about 4.4 either way; the worst-case quantity swings about 16.",
+    "animated": false,
+    "phone": true
+  },
+  "union-over-indices": {
+    "title": "Every list, one outline",
+    "caption": "Whatever list the learner picks after looking, it is one of the cells inside the outline. For ten thousand messages and lists of four, the log of the count is about 36.8.",
+    "animated": true,
+    "phone": true
+  },
+  "agnostic-upgrade": {
+    "title": "Discard the mistakes, then compress",
+    "caption": "The ERM threshold makes 13 mistakes. Without them the 187 that remain are realizable, and the threshold rebuilt from one kept example makes the same 13.",
+    "animated": false,
+    "phone": true
+  },
+  "min-norm": {
+    "title": "The shortest vector rests on two points",
+    "caption": "The point of the hull nearest the origin sits on the edge between two of the six points. Those two alone give the same w.",
+    "animated": true,
+    "phone": true
+  },
+  "caratheodory": {
+    "title": "Four corners down to two",
+    "caption": "Sliding the weights along μ keeps the same point and the same total. At τ = 1/4 two corners drop out, and the centre is the midpoint of the diagonal.",
+    "animated": true,
+    "phone": true
+  },
+  "lift": {
+    "title": "A band becomes a line",
+    "caption": "No threshold on the line picks out a middle band. After the lift to (x, x²) a straight line does, and the rule rebuilt from the three ringed points is p(x) = 0.034 − 0.016x − 0.148x².",
+    "animated": false,
+    "phone": true
+  },
+  "replay": {
+    "title": "The Perceptron’s notebook",
+    "caption": "The list keeps the position of every update, repeats included: 21 entries from 5 messages. Adding y x over the list rebuilds w, which makes no mistake.",
+    "animated": true,
+    "phone": true
+  }
+}
