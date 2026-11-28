@@ -34,7 +34,7 @@ python3 -I _kit/check_prose.py {FOLDER}
 ```
 Drive both acts once in headless Chrome by script, one browser at a time. No judge agents, no agent-voice.
 
-When every check passes, commit and push only `{FOLDER}/3-page` following `docs/builder-git.md` (message `lesson {N}: page and lab`).
+When every check passes, commit and push only `{FOLDER}/3-page` (and `{FOLDER}/data` if you added scripts there) following `docs/builder-git.md` (message `lesson {N}: page and lab`).
 
 You own only `{FOLDER}/3-page/`. Propose exact prose and sheet changes in your report: the study name, number corrections with how you computed them, reworded predictions, and wording that disagrees with the lab or reads badly while locked.
 

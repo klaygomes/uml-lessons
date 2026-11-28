@@ -28,6 +28,6 @@ Rules:
 
 Build and check: `node _kit/build-figures.mjs {FOLDER}/2-figures/figures.mjs`, then `self_check.py` and `verify-geometry.py` (under `~/.local/share/klay-learning-ladder/diagram-design`) on every `.html`. Render each in light and dark and fix collisions. Keep CPU modest (one browser at a time). No judge agents.
 
-When every check passes, commit and push only `{FOLDER}/2-figures` following `docs/builder-git.md` (message `lesson {N}: figures`).
+When every check passes, commit and push only `{FOLDER}/2-figures` (and `{FOLDER}/data` if you added scripts there) following `docs/builder-git.md` (message `lesson {N}: figures`).
 
 You own only `{FOLDER}/2-figures/`. Report: per figure what it shows and whether it animates; check output; numbers and how you got them; exact differences from the sheet's figure notes; prose before `[[lab]]` or `[[lab-act2]]` that answers a prediction (line numbers); the commit hash; open issues.
