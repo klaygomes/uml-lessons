@@ -1,0 +1,26 @@
+{
+  "squeeze": {
+    "title": "Two messages, one stored pair",
+    "caption": "Both messages are squeezed to (5, 0), so no recovery can tell them apart. They differ by (1, −1, 0), a vector of the null space, which the squeeze turns into 0.",
+    "animated": true,
+    "phone": true
+  },
+  "pca": {
+    "title": "The best plane for six messages",
+    "caption": "The six messages lie close to a plane through the origin. Two stored numbers per message lose only the short distances to that plane, 1.19 in total, which is the eigenvalue PCA throws away.",
+    "animated": false,
+    "phone": true
+  },
+  "distortion": {
+    "title": "The band tightens as n grows",
+    "caption": "More rows, a tighter spread around 1. The bound is always above the exact share outside the band, and both shrink exponentially in n.",
+    "animated": true,
+    "phone": true
+  },
+  "jl": {
+    "title": "The vocabulary never enters",
+    "caption": "The dimension grows only with the logarithm of the number of distances. The vocabulary size never enters, so the curves for 50,000 and 5,000,000 words coincide.",
+    "animated": false,
+    "phone": true
+  }
+}
