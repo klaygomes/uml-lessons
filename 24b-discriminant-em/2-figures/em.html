@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Touch, then climb</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-em-style">.k-fig .l24b-sub, .k-fig .l24b-sup { font-size: var(--text-fig); } .k-fig .l24b-keep { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l24b-junk { fill: var(--ink); } .k-fig .l24b-keep-ring { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 5 4; } .k-fig .l24b-junk-ring { fill: none; stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l24b-boundary { stroke: var(--ink); stroke-width: var(--line-mark); } .k-fig .l24b-diff { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 3; fill: none; } .k-fig .l24b-w { stroke-width: var(--line-mark); } .k-fig .l24b-w-key { stroke: var(--accent); stroke-width: var(--line-mark); } .k-fig .l24b-g1 { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; } .k-fig .l24b-g2 { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 3; fill: none; } .k-fig .l24b-climb { stroke-width: var(--line-mark); } .k-fig .l24b-touch { fill: var(--ink); } .k-fig .l24b-top { fill: var(--paper); stroke: var(--accent); stroke-width: var(--line-strong); } .k-fig .l24b-hist { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l24b-bell1 { stroke: var(--ink); stroke-width: var(--line-strong); fill: none; } .k-fig .l24b-bell2 { stroke: var(--ink); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; } .k-fig .l24b-qdot { fill: var(--ink); opacity: 0.7; } .k-fig .l24b-step { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 5 4; fill: none; } .k-fig .l24b-hard { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; } .k-fig .l24b-sdot { fill: var(--ink); } .k-fig .l24b-hdot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l24b-fall { stroke: var(--accent); stroke-width: var(--line-mark); stroke-linecap: round; fill: none; } .k-fig .l24b-gap { stroke: var(--ink); stroke-width: var(--line-strong); }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 24b · discriminant analysis and EM</p>
+<h1>Touch, then climb</h1>
+<div class="diagram"><svg class="k-fig k-wide" id="fig-em" viewBox="0 0 600 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="em-title em-desc" data-motion-root data-motion-mode="reveal" data-step-count="5"><title id="em-title">Touch, then climb</title><desc id="em-desc">A log-likelihood curve L over one parameter θ, the newsletter centre of the archive, with the shares 0.7 and 0.3 and the other centre 1 held fixed. A dashed lower curve, G after the E step at θ(t) = 1.50, lies below L and touches it at θ(t); an arrow climbs along it to its top at θ(t+1) = 2.69, labelled M: climb. A second lower curve, dotted, touches L at θ(t+1) and climbs to its top at θ(t+2) = 3.40. L rises from −493.9 to −397.3 to −370.6 nats. In motion: L appears, then each touch and each climb in turn.</desc><defs><marker id="em-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="em-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="em-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="em-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="600" height="328"/><line class="k-curve k-legend-line" x1="16" y1="22" x2="40" y2="22"/><text class="k-label" x="48" y="26" text-anchor="start">log-likelihood L(θ)</text><line class="l24b-g1 k-legend-line" x1="206" y1="22" x2="230" y2="22"/><text x="238" y="26" text-anchor="start" class="k-label"><tspan>G(Q</tspan><tspan class="l24b-sup" dy="-7">(t+1)</tspan><tspan dy="7">, ·)</tspan></text><line class="l24b-g2 k-legend-line" x1="346" y1="22" x2="370" y2="22"/><text x="378" y="26" text-anchor="start" class="k-label"><tspan>G(Q</tspan><tspan class="l24b-sup" dy="-7">(t+2)</tspan><tspan dy="7">, ·)</tspan></text><g ><line class="k-grid" x1="66" y1="264" x2="466" y2="264"/><line class="k-grid" x1="66" y1="214" x2="466" y2="214"/><line class="k-grid" x1="66" y1="164" x2="466" y2="164"/><line class="k-grid" x1="66" y1="114" x2="466" y2="114"/><line class="k-grid" x1="66" y1="64" x2="466" y2="64"/><line class="k-axis" x1="66" y1="274" x2="466" y2="274"/><text class="k-tick" x="58" y="268" text-anchor="end">−550</text><text class="k-tick" x="58" y="218" text-anchor="end">−500</text><text class="k-tick" x="58" y="168" text-anchor="end">−450</text><text class="k-tick" x="58" y="118" text-anchor="end">−400</text><text class="k-tick" x="58" y="68" text-anchor="end">−350</text></g><text class="k-tick" x="22" y="50" text-anchor="start">nats</text><text x="154.89" y="294" text-anchor="middle" class="k-tick"><tspan>θ</tspan><tspan class="l24b-sup" dy="-7">(t)</tspan></text><text x="260.49" y="294" text-anchor="middle" class="k-tick"><tspan>θ</tspan><tspan class="l24b-sup" dy="-7">(t+1)</tspan></text><text x="323.33" y="294" text-anchor="middle" class="k-tick"><tspan>θ</tspan><tspan class="l24b-sup" dy="-7">(t+2)</tspan></text><line class="k-axis" x1="154.89" y1="274" x2="154.89" y2="270"/><line class="k-axis" x1="260.49" y1="274" x2="260.49" y2="270"/><line class="k-axis" x1="323.33" y1="274" x2="323.33" y2="270"/><text class="k-tick" x="466" y="314" text-anchor="end">θ: the newsletter centre (shares and other centre fixed)</text><g data-motion-item="" data-step="1" aria-label="the log-likelihood L over θ"><g class="k-a-in" style="--d:0.2;--len:0.8"><path class="k-curve" d="M66 267.71L68.22 266.99L70.44 266.24L72.67 265.47L74.89 264.67L77.11 263.85L79.33 263.01L81.56 262.13L83.78 261.22L86 260.28L88.22 259.3L90.44 258.29L92.67 257.23L94.89 256.14L97.11 255L99.33 253.82L101.56 252.59L103.78 251.3L106 249.97L108.22 248.59L110.44 247.16L112.67 245.67L114.89 244.12L117.11 242.52L119.33 240.87L121.56 239.15L123.78 237.39L126 235.57L128.22 233.7L130.44 231.77L132.67 229.8L134.89 227.78L137.11 225.72L139.33 223.61L141.56 221.46L143.78 219.28L146 217.07L148.22 214.82L150.44 212.55L152.67 210.25L154.89 207.93L157.11 205.59L159.33 203.24L161.56 200.88L163.78 198.5L166 196.12L168.22 193.74L170.44 191.36L172.67 188.98L174.89 186.6L177.11 184.22L179.33 181.86L181.56 179.5L183.78 177.16L186 174.83L188.22 172.52L190.44 170.22L192.67 167.94L194.89 165.69L197.11 163.45L199.33 161.23L201.56 159.04L203.78 156.87L206 154.73L208.22 152.61L210.44 150.51L212.67 148.45L214.89 146.41L217.11 144.4L219.33 142.43L221.56 140.48L223.78 138.56L226 136.67L228.22 134.81L230.44 132.98L232.67 131.18L234.89 129.41L237.11 127.68L239.33 125.97L241.56 124.3L243.78 122.66L246 121.05L248.22 119.47L250.44 117.93L252.67 116.42L254.89 114.94L257.11 113.49L259.33 112.07L261.56 110.68L263.78 109.33L266 108.01L268.22 106.72L270.44 105.46L272.67 104.24L274.89 103.04L277.11 101.88L279.33 100.74L281.56 99.64L283.78 98.57L286 97.53L288.22 96.52L290.44 95.55L292.67 94.6L294.89 93.68L297.11 92.79L299.33 91.94L301.56 91.11L303.78 90.31L306 89.55L308.22 88.81L310.44 88.1L312.67 87.42L314.89 86.77L317.11 86.15L319.33 85.56L321.56 85L323.78 84.46L326 83.96L328.22 83.48L330.44 83.03L332.67 82.61L334.89 82.21L337.11 81.85L339.33 81.51L341.56 81.2L343.78 80.91L346 80.65L348.22 80.43L350.44 80.22L352.67 80.04L354.89 79.89L357.11 79.77L359.33 79.67L361.56 79.6L363.78 79.55L366 79.53L368.22 79.54L370.44 79.57L372.67 79.62L374.89 79.7L377.11 79.8L379.33 79.93L381.56 80.08L383.78 80.26L386 80.46L388.22 80.69L390.44 80.93L392.67 81.2L394.89 81.5L397.11 81.81L399.33 82.15L401.56 82.52L403.78 82.9L406 83.31L408.22 83.73L410.44 84.18L412.67 84.65L414.89 85.14L417.11 85.66L419.33 86.19L421.56 86.74L423.78 87.32L426 87.91L428.22 88.52L430.44 89.15L432.67 89.81L434.89 90.48L437.11 91.17L439.33 91.87L441.56 92.6L443.78 93.34L446 94.1L448.22 94.88L450.44 95.67L452.67 96.48L454.89 97.31L457.11 98.16L459.33 99.02L461.56 99.89L463.78 100.79L466 101.69" fill="none"/><text class="k-name" x="474" y="107.69" text-anchor="start">L(θ)</text><text class="k-note" x="474" y="134" text-anchor="start">each G</text><text class="k-note" x="474" y="154" text-anchor="start">stays</text><text class="k-note" x="474" y="174" text-anchor="start">below L</text></g></g><g data-motion-item="" data-step="2" aria-label="E step: a lower curve touches L at the current θ"><g class="k-a-in" style="--d:1.2;--len:0.8"><path class="l24b-g1" d="M106 271.01L108.22 267.63L110.44 264.3L112.67 261.01L114.89 257.78L117.11 254.59L119.33 251.46L121.56 248.37L123.78 245.33L126 242.34L128.22 239.4L130.44 236.51L132.67 233.66L134.89 230.87L137.11 228.13L139.33 225.43L141.56 222.78L143.78 220.18L146 217.64L148.22 215.14L150.44 212.68L152.67 210.28L154.89 207.93L157.11 205.63L159.33 203.37L161.56 201.16L163.78 199.01L166 196.9L168.22 194.84L170.44 192.83L172.67 190.87L174.89 188.96L177.11 187.09L179.33 185.28L181.56 183.51L183.78 181.8L186 180.13L188.22 178.51L190.44 176.94L192.67 175.42L194.89 173.95L197.11 172.53L199.33 171.16L201.56 169.83L203.78 168.56L206 167.33L208.22 166.15L210.44 165.02L212.67 163.95L214.89 162.92L217.11 161.93L219.33 161L221.56 160.12L223.78 159.28L226 158.5L228.22 157.76L230.44 157.07L232.67 156.44L234.89 155.85L237.11 155.31L239.33 154.82L241.56 154.37L243.78 153.98L246 153.64L248.22 153.34L250.44 153.09L252.67 152.89L254.89 152.75L257.11 152.65L259.33 152.6L261.56 152.6L263.78 152.64L266 152.74L268.22 152.89L270.44 153.08L272.67 153.32L274.89 153.62L277.11 153.96L279.33 154.35L281.56 154.79L283.78 155.27L286 155.81L288.22 156.4L290.44 157.03L292.67 157.72L294.89 158.45L297.11 159.23L299.33 160.07L301.56 160.95L303.78 161.87L306 162.85L308.22 163.88L310.44 164.96L312.67 166.08L314.89 167.26L317.11 168.48L319.33 169.75L321.56 171.07L323.78 172.44L326 173.86L328.22 175.33L330.44 176.85L332.67 178.41L334.89 180.03L337.11 181.69L339.33 183.4L341.56 185.17L343.78 186.98L346 188.84L348.22 190.75L350.44 192.71L352.67 194.71L354.89 196.77L357.11 198.87L359.33 201.03L361.56 203.23L363.78 205.48L366 207.78L368.22 210.13L370.44 212.53L372.67 214.98L374.89 217.48L377.11 220.02L379.33 222.62L381.56 225.26L383.78 227.96L386 230.7L388.22 233.49L390.44 236.33L392.67 239.22L394.89 242.15L397.11 245.14L399.33 248.18L401.56 251.26L403.78 254.4L406 257.58L408.22 260.81L410.44 264.09L412.67 267.42L414.89 270.8" fill="none"/><line class="k-guide" x1="154.89" y1="207.93" x2="154.89" y2="274"/><circle class="l24b-touch" cx="154.89" cy="207.93" r="4.5"/><g ><rect class="k-mask" x="83.37" y="186.93" width="67.52" height="14"/><text class="k-num" x="146.89" y="197.93" text-anchor="end">E: touch</text></g></g></g><g data-motion-item="" data-step="3" aria-label="M step: climb the lower curve to its top"><g class="k-a-in" style="--d:2.2;--len:0.8"><path class="spoke k-arrow k-accent l24b-climb" d="M161.56 196.16L163.78 194.01L166 191.9L168.22 189.84L170.44 187.83L172.67 185.87L174.89 183.96L177.11 182.09L179.33 180.28L181.56 178.51L183.78 176.8L186 175.13L188.22 173.51L190.44 171.94L192.67 170.42L194.89 168.95L197.11 167.53L199.33 166.16L201.56 164.83L203.78 163.56L206 162.33L208.22 161.15L210.44 160.02L212.67 158.95L214.89 157.92L217.11 156.93L219.33 156L221.56 155.12L223.78 154.28L226 153.5L228.22 152.76L230.44 152.07L232.67 151.44L234.89 150.85L237.11 150.31L239.33 149.82L241.56 149.37L243.78 148.98L246 148.64L248.22 148.34L250.44 148.09L252.67 147.89L254.89 147.75" fill="none" marker-end="url(#em-arrow-accent)"/><circle class="l24b-top" cx="260.49" cy="152.6" r="4.5"/><g ><rect class="k-mask" x="203.93" y="203.26" width="67.52" height="14"/><text class="k-num-accent" x="237.69" y="214.26" text-anchor="middle">M: climb</text></g></g></g><g data-motion-item="" data-step="4" aria-label="E step again: a new lower curve touches L at the new θ"><g class="k-a-in" style="--d:3.2;--len:0.8"><path class="l24b-g2" d="M132.67 271.94L134.89 267.76L137.11 263.64L139.33 259.56L141.56 255.53L143.78 251.55L146 247.62L148.22 243.74L150.44 239.91L152.67 236.13L154.89 232.39L157.11 228.71L159.33 225.07L161.56 221.48L163.78 217.95L166 214.46L168.22 211.01L170.44 207.62L172.67 204.28L174.89 200.99L177.11 197.74L179.33 194.54L181.56 191.4L183.78 188.3L186 185.25L188.22 182.25L190.44 179.3L192.67 176.4L194.89 173.54L197.11 170.74L199.33 167.98L201.56 165.27L203.78 162.62L206 160.01L208.22 157.45L210.44 154.94L212.67 152.47L214.89 150.06L217.11 147.7L219.33 145.38L221.56 143.11L223.78 140.9L226 138.73L228.22 136.61L230.44 134.54L232.67 132.52L234.89 130.54L237.11 128.62L239.33 126.74L241.56 124.92L243.78 123.14L246 121.41L248.22 119.73L250.44 118.1L252.67 116.52L254.89 114.99L257.11 113.51L259.33 112.07L261.56 110.69L263.78 109.35L266 108.06L268.22 106.82L270.44 105.63L272.67 104.49L274.89 103.4L277.11 102.36L279.33 101.36L281.56 100.42L283.78 99.52L286 98.67L288.22 97.88L290.44 97.13L292.67 96.43L294.89 95.77L297.11 95.17L299.33 94.62L301.56 94.11L303.78 93.66L306 93.25L308.22 92.89L310.44 92.58L312.67 92.32L314.89 92.11L317.11 91.95L319.33 91.83L321.56 91.77L323.78 91.76L326 91.79L328.22 91.87L330.44 92L332.67 92.18L334.89 92.41L337.11 92.69L339.33 93.02L341.56 93.39L343.78 93.82L346 94.29L348.22 94.81L350.44 95.39L352.67 96.01L354.89 96.68L357.11 97.39L359.33 98.16L361.56 98.98L363.78 99.84L366 100.76L368.22 101.72L370.44 102.73L372.67 103.79L374.89 104.9L377.11 106.06L379.33 107.27L381.56 108.53L383.78 109.83L386 111.19L388.22 112.59L390.44 114.04L392.67 115.54L394.89 117.1L397.11 118.69L399.33 120.34L401.56 122.04L403.78 123.79L406 125.58L408.22 127.42L410.44 129.32L412.67 131.26L414.89 133.25L417.11 135.29L419.33 137.38L421.56 139.52L423.78 141.7L426 143.94L428.22 146.22L430.44 148.56L432.67 150.94L434.89 153.37L437.11 155.85L439.33 158.38L441.56 160.95L443.78 163.58L446 166.26L448.22 168.98L450.44 171.76L452.67 174.58L454.89 177.45L457.11 180.37L459.33 183.34L461.56 186.36L463.78 189.43L466 192.54" fill="none"/><line class="k-guide" x1="260.49" y1="111.33" x2="260.49" y2="274"/><circle class="l24b-touch" cx="260.49" cy="111.33" r="4.5"/><g ><rect class="k-mask" x="188.97" y="90.33" width="67.52" height="14"/><text class="k-num" x="252.49" y="101.33" text-anchor="end">E: touch</text></g></g></g><g data-motion-item="" data-step="5" aria-label="M step again: climb to the new top"><g class="k-a-in" style="--d:4.2;--len:0.8"><path class="spoke k-arrow k-accent l24b-climb" d="M266 103.06L268.22 101.82L270.44 100.63L272.67 99.49L274.89 98.4L277.11 97.36L279.33 96.36L281.56 95.42L283.78 94.52L286 93.67L288.22 92.88L290.44 92.13L292.67 91.43L294.89 90.77L297.11 90.17L299.33 89.62L301.56 89.11L303.78 88.66L306 88.25L308.22 87.89L310.44 87.58L312.67 87.32L314.89 87.11L317.11 86.95" fill="none" marker-end="url(#em-arrow-accent)"/><circle class="l24b-top" cx="323.33" cy="91.76" r="4.5"/><line class="k-guide" x1="323.33" y1="84.56" x2="323.33" y2="274"/></g></g></svg></div>
+</div>
+</body>
+</html>

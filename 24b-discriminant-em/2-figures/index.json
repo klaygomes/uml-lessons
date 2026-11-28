@@ -1,0 +1,26 @@
+{
+  "lda": {
+    "title": "The boundary ignores the link score",
+    "caption": "The junk centre sits up and to the right of the keep centre, yet w points straight across and the boundary is the vertical line x₁ = 2. The tilt of the shared cloud shape already accounts for the extra links.",
+    "animated": false,
+    "phone": true
+  },
+  "em": {
+    "title": "Touch, then climb",
+    "caption": "Each E step builds a lower curve G that touches the log-likelihood at the current θ. Each M step climbs to the top of that curve, and the next E step lifts G back up to touch L at the new θ, so L can only rise.",
+    "animated": true,
+    "phone": true
+  },
+  "soft-kmeans": {
+    "title": "Soft beliefs, not a cut",
+    "caption": "Soft k-means gives every message a belief in each kind, rising smoothly between the two centres. k-means gives each message wholly to its nearest centre, a cut at the midpoint.",
+    "animated": false,
+    "phone": true
+  },
+  "downhill": {
+    "title": "One climbs, one slides",
+    "caption": "The soft loop climbs every round and settles at −364.0. Ines’s loop jumps to −422.2, loses ground on every round from 2 to 9, and stops 69.7 nats lower.",
+    "animated": true,
+    "phone": true
+  }
+}
