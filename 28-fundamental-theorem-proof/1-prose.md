@@ -304,7 +304,7 @@ It prints
 
 With 10 labels, the vote is wrong almost 38% of the time. With 80, still 19%. Only around 300 does it drop below 5%. Here `k` counts the labels pointing the wrong way, `vote_loss` is 1 when they win the vote and one half on a tie, and the simulation lands on the exact value each time.
 
-Is the majority vote just a poor learner? No, and this is the heart of the floor: we will prove that *no* learner, however clever, can beat a certain bound in one of the two worlds. The lab lets you play the game first.
+Is the majority vote just a poor learner? No, and this is the heart of the floor: we will prove that *no* learner, however clever, can beat a certain bound in one of the two worlds. The lab lets you play the game first, with one message or with ten.
 
 [[diagram:two-worlds]]
 
@@ -864,7 +864,7 @@ It prints `81 547743 2240`. Read it as the auditor will.
 - **Noisy line, ceiling**: 547,743 labels are proved to be enough for ERM. The current 500 is in the band where nobody has a proof. Not certifiable.
 - **Clean line, ceiling**: 2,240 labels are proved to be enough. The current 76 is not certifiable either.
 
-In the lab below, the certificate has both lines on sliders, and the company will pay for at most 600,000 labels in total. Before you move anything, answer one question: finance proposes cutting the noisy line to 60 labels to save money. What does the floor say about that? Then set a budget for each line that the auditor can sign.
+In the lab below, the certificate has both lines on sliders, and the company will pay for at most 600,000 labels in total. Before you move anything, answer one question: the shared-mailbox team asks what the floor would become at confidence 0.99. Then file each line at the fewest labels its ceiling theorem certifies (finance accepts 2% more): three filings per case, and the auditor wants this certificate and two other teams’ signed in a row.
 
 [[lab-act2]]
 

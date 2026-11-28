@@ -753,7 +753,7 @@ Folder: `28-fundamental-theorem-proof/`
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book-checked 2026-11-21; B.11 tie, p.395 typos, dimension floor, eps-net chain slips in sheet)
 - [ ] 3 review stop: user approved the prose
 - [x] 4 figures: ceiling-floor, ceiling-chain, two-worlds (animated), d-coins (animated), symmetric-difference, ghost-swap (animated), eps-net; 14 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical), the swap count checked; committed by the builder as 6964fbd (2026-11-28). Sheet records the as-built differences
-- [ ] 5 page
+- [x] 5 page: act 1 adapts iwrzwr State Boxes, act 2 Schmitt Memory; act 1 prediction kept (exact 0.369) with the d-coins passage locked until it; act 2 prediction reworded (δ = 0.01 floor 160.94, checked by the lead); eight cases filed at the fewest certified labels within 2%, three filings each, three in a row; check.mjs and lab_data.py --check match (rerun by the lead); build.py exits 0 (919 formulas, 9 slots), fit.mjs exits 0; check_prose fails only fence 25, the build-it stub; committed by the builder as 56cdcd3 (2026-11-28). Lead: lab paragraphs state the new question and filing rules; sheet records the build
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
 - [ ] 8 delivery: series.md, index.html
