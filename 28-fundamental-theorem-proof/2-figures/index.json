@@ -1,0 +1,44 @@
+{
+  "ceiling-floor": {
+    "title": "A floor, a ceiling and a gap",
+    "caption": "Below the floor no learner can reach ε = 0.1 with confidence 0.95; above the ceiling ERM is proved to. The certificate’s 500 and 76 both sit where nobody has a proof, so the auditor cannot sign either line.",
+    "animated": false,
+    "phone": true
+  },
+  "ceiling-chain": {
+    "title": "From counting to a sample size",
+    "caption": "The noisy ceiling as a chain: count the loss vectors, bound the count, turn it into a Rademacher complexity, then into a gap between true and empirical risk on both sides, and solve for m.",
+    "animated": false,
+    "phone": true
+  },
+  "two-worlds": {
+    "title": "Two worlds that look alike",
+    "caption": "With few labels, both worlds produce mostly the same counts, and no rule can tell which world made them. The shapes pull apart only slowly: the majority vote is wrong 0.379 of the time at 10 labels, 0.186 at 80 and 0.041 at 300.",
+    "animated": true,
+    "phone": true
+  },
+  "d-coins": {
+    "title": "Ten beams, thirty labels",
+    "caption": "Thirty labels spread over ten messages leave about three per beam, and each beam tips toward its larger pile. That tip is the majority vote’s guess, made from a handful of labels that each lean only slightly the right way.",
+    "animated": true,
+    "phone": true
+  },
+  "symmetric-difference": {
+    "title": "Where h and c disagree",
+    "caption": "The mistake region h △ c holds the messages where exactly one of h and c says junk. Here h overshoots c on both sides, so the region comes in two pieces, and the true risk of h is the mass of both.",
+    "animated": false,
+    "phone": true
+  },
+  "ghost-swap": {
+    "title": "A random half rarely misses",
+    "caption": "Since all 20 points are drawn the same way, every split into two halves of 10 is equally likely, and almost every split puts some marked point into S. A half that misses all five, as the original S did, is rare.",
+    "animated": true,
+    "phone": true
+  },
+  "eps-net": {
+    "title": "Hitting every heavy interval",
+    "caption": "With scores uniform on [0, 1], an interval of mass 0.1 is missed exactly when it fits inside a gap between neighbouring scores. Twenty scores leave such a gap; a hundred usually do not.",
+    "animated": false,
+    "phone": true
+  }
+}

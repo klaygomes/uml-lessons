@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two worlds that look alike</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE4;
+  --ink: #1F2226;
+  --ink-soft: #585C63;
+  --rule: #D8D5CD;
+  --accent: #C47A0A;
+  --accent-ink: #8C5300;
+  --accent-soft: #F6E7C8;
+  --input: #1F5BA8;
+  --input-soft: #DCE6F4;
+  --ok: #25774A;
+  --ok-soft: #DCEFE2;
+  --selection: var(--input-soft);
+  --code-bg: var(--paper-2);
+  --code-text: var(--ink);
+  --code-keyword: #83339A;
+  --code-string: #2E6B1E;
+  --code-number: #8C5300;
+  --code-function: #0B6470;
+  --code-call: #264F8C;
+  --code-builtin: #0B6470;
+  --code-comment: #61646A;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 600;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15.5px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 19px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.3vw, 23px);
+  --text-h2: clamp(25px, 2.9vw, 29px);
+  --text-h1: clamp(36px, 5.4vw, 50px);
+  --text-table: 14px;
+  --text-code: 14.5px;
+  --text-math: 1.02em;
+  --text-math-display: 1.15em;
+
+  --leading-body: 1.62;
+  --leading-ui: 1.4;
+  --leading-caption: 1.5;
+  --leading-code: 1.5;
+  --leading-heading: 1.18;
+  --leading-title: 1.08;
+  --tracking-title: -0.022em;
+  --tracking-heading: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-4);
+  --space-block: var(--space-5);
+  --space-section: var(--space-18);
+  --space-heading-after: var(--space-3);
+  --space-header-gap: var(--space-4);
+  --space-crumbs-top: var(--space-8);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-14);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 35em;
+  --layout-breakout: 780px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --line-hair: 1px;
+  --line-strong: 1.5px;
+  --line-mark: 3px;
+  --focus-ring: 2px;
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.82em;
+    --space-cell-x: var(--space-3);
+    --space-crumbs-top: var(--space-5);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17181B; --paper-2: #222429; --ink: #ECEAE5; --ink-soft: #A4A39E; --rule: #35373C;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #79A6E6; --input-soft: #233A5C; --ok: #5FC28E; --ok-soft: #15301F;
+    --code-keyword: #D3A2F2; --code-string: #A3D58F; --code-number: #F4BD68; --code-function: #7CCAD3; --code-call: #A9C4F0; --code-builtin: #7CCAD3; --code-comment: #9C9C97;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--input); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--input); text-decoration-thickness: var(--line-hair); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: var(--focus-ring); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding-top: var(--space-crumbs-top); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.crumbs a { color: var(--ink-soft); }
+header { display: grid; gap: var(--space-header-gap); padding-top: var(--space-header-top); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); }
+.question { font-size: var(--text-lead); line-height: var(--leading-ui); color: var(--ink-soft); }
+header + * { margin-top: var(--space-header-after); }
+
+section { margin-top: var(--space-section); display: grid; gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; gap: var(--space-2); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); }
+.diagram { overflow-x: auto; }
+section > figure, section > .lab, section > .k-wide { width: min(var(--column), calc(100vw - 2 * var(--space-gutter))); margin-left: calc((100% - min(var(--column), calc(100vw - 2 * var(--space-gutter)))) / 2); }
+
+.lab { display: grid; gap: var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); padding: var(--space-lab); background: var(--paper); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-medium) var(--text-ui)/1 var(--font-ui); color: var(--ink); background: var(--paper); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); cursor: pointer; }
+button:hover { background: var(--paper-2); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); }
+button.quiet { border-color: var(--rule); color: var(--ink-soft); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+canvas.stage { width: 100%; display: block; background: var(--paper); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; border: var(--line-strong) solid var(--ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-size: var(--text-ui); }
+table.alt th { text-align: left; font-family: var(--font-ui); font-size: var(--text-micro); font-weight: var(--weight-medium); color: var(--ink-soft); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-3); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+.toc { margin-top: var(--space-header-after); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.toc + section { margin-top: var(--space-section); }
+.toc summary { cursor: pointer; width: fit-content; font-weight: var(--weight-bold); color: var(--ink); }
+.toc ol { margin: var(--space-3) 0 0; padding-left: 1.6em; columns: 2 16em; column-gap: var(--space-8); }
+.toc li { break-inside: avoid; padding-block: calc(var(--space-1) / 2); color: var(--ink-soft); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); }
+figcaption { text-wrap: pretty; }
+section > figure > figcaption { width: 100%; max-width: var(--measure); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; gap: var(--space-2); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+
+body { padding: 40px 16px; }
+.frame { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-two-worlds-style">.k-fig .l28-sub { font-size: var(--text-fig); } .k-fig .l28-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-name); fill: var(--ink); } .k-fig .l28-math .l28-sub { font-size: var(--text-fig); } .k-fig .l28-math-s { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-tick); fill: var(--ink); } .k-fig .l28-plain { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l28-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: var(--line-strong); } .k-fig .l28-check .k-mark-ok { stroke: var(--ok); } .k-fig .l28-cert { stroke: var(--accent); stroke-width: var(--line-mark); } .k-fig .l28-shared { stroke: none; } .k-fig .l28-junk { fill: var(--ink); } .k-fig .l28-keep { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l28-beam { stroke: var(--ink); stroke-width: var(--line-mark); stroke-linecap: round; } .k-fig .l28-pivot { fill: var(--ink-soft); } .k-fig .l28-hidden { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); stroke-dasharray: 3 3; } .k-fig .l28-truth { fill: var(--ok-soft); stroke: var(--ok); stroke-width: var(--line-strong); } .k-fig .l28-ghost { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 5 4; } .k-fig .l28-mark { fill: var(--ink); } .k-fig .l28-rug { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l28-bracket { stroke: var(--accent); stroke-width: var(--line-strong); fill: none; } .k-fig .l28-bracket-ok { stroke: var(--ink-soft); stroke-width: var(--line-strong); fill: none; stroke-dasharray: 4 3; } .k-fig .l28-miss { fill: var(--accent); }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 28 · proving the fundamental theorem</p>
+<h1>Two worlds that look alike</h1>
+<div class="diagram"><svg class="k-fig k-wide" id="fig-two-worlds" viewBox="0 0 600 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="two-worlds-title two-worlds-desc" data-motion-root data-motion-mode="reveal" data-step-count="3"><title id="two-worlds-title">Two worlds that look alike</title><desc id="two-worlds-desc">Three panels for m = 10, 80 and 300 labels. In each, the chance of every fraction of junk labels is drawn twice: solid for the junk world, centred at 0.55, dashed for the keep world, centred at 0.45. The counts both worlds produce are shaded. As m grows the two shapes pull apart and the shaded part shrinks; the majority vote is wrong 0.379, 0.186 and 0.041 of the time.</desc><defs><marker id="two-worlds-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="two-worlds-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="two-worlds-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="two-worlds-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="600" height="312"/><g data-motion-item="" data-step="1" aria-label="m = 10 labels: the two worlds overlap; the majority vote is wrong 0.379 of the time"><g class="k-a-in" style="--d:0.2;--len:0.8"><text class="k-name" x="16" y="48" text-anchor="start">m = 10</text><path class="l28-shared" d="M16 166L16 165.86L24.8 165.86L24.8 164.29L42.4 164.29L42.4 156.59L60 156.59L60 135.33L77.6 135.33L77.6 100.4L95.2 100.4L95.2 69.78L112.8 69.78L112.8 100.4L130.4 100.4L130.4 135.33L148 135.33L148 156.59L165.6 156.59L165.6 164.29L183.2 164.29L183.2 165.86L192 165.86L192 166Z" fill="url(#two-worlds-hatch)"/><path class="k-curve" d="M16 166L16 165.86L24.8 165.86L24.8 164.29L42.4 164.29L42.4 156.59L60 156.59L60 135.33L77.6 135.33L77.6 100.4L95.2 100.4L95.2 69.78L112.8 69.78L112.8 68L130.4 68L130.4 97.56L148 97.56L148 134.63L165.6 134.63L165.6 157.48L183.2 157.48L183.2 164.96L192 164.96L192 166" fill="none"/><path class="k-curve-soft" d="M16 166L16 164.96L24.8 164.96L24.8 157.48L42.4 157.48L42.4 134.63L60 134.63L60 97.56L77.6 97.56L77.6 68L95.2 68L95.2 69.78L112.8 69.78L112.8 100.4L130.4 100.4L130.4 135.33L148 135.33L148 156.59L165.6 156.59L165.6 164.29L183.2 164.29L183.2 165.86L192 165.86L192 166" fill="none"/><line class="k-axis" x1="16" y1="166" x2="192" y2="166"/><g ><line class="k-axis" x1="16" y1="166" x2="16" y2="170"/><text class="k-tick" x="16" y="184" text-anchor="start">0</text></g><g ><line class="k-axis" x1="104" y1="166" x2="104" y2="170"/><text class="k-tick" x="104" y="184" text-anchor="middle">0.5</text></g><g ><line class="k-axis" x1="192" y1="166" x2="192" y2="170"/><text class="k-tick" x="192" y="184" text-anchor="end">1</text></g><text class="k-label" x="16" y="204" text-anchor="start">majority vote</text><text class="k-num" x="16" y="222" text-anchor="start">wrong: 0.379</text></g></g><g data-motion-item="" data-step="2" aria-label="m = 80 labels: the two worlds overlap; the majority vote is wrong 0.186 of the time"><g class="k-a-in" style="--d:1.5999999999999999;--len:0.8"><text class="k-name" x="212" y="48" text-anchor="start">m = 80</text><path class="l28-shared" d="M212 166L212 166L213.1 166L213.1 166L215.3 166L215.3 166L217.5 166L217.5 166L219.7 166L219.7 166L221.9 166L221.9 166L224.1 166L224.1 166L226.3 166L226.3 166L228.5 166L228.5 166L230.7 166L230.7 166L232.9 166L232.9 166L235.1 166L235.1 166L237.3 166L237.3 166L239.5 166L239.5 166L241.7 166L241.7 166L243.9 166L243.9 166L246.1 166L246.1 166L248.3 166L248.3 166L250.5 166L250.5 166L252.7 166L252.7 166L254.9 166L254.9 166L257.1 166L257.1 166L259.3 166L259.3 166L261.5 166L261.5 166L263.7 166L263.7 166L265.9 166L265.9 165.99L268.1 165.99L268.1 165.97L270.3 165.97L270.3 165.93L272.5 165.93L272.5 165.84L274.7 165.84L274.7 165.65L276.9 165.65L276.9 165.28L279.1 165.28L279.1 164.57L281.3 164.57L281.3 163.33L283.5 163.33L283.5 161.25L285.7 161.25L285.7 157.98L287.9 157.98L287.9 153.12L290.1 153.12L290.1 146.32L292.3 146.32L292.3 137.4L294.5 137.4L294.5 126.44L296.7 126.44L296.7 113.93L298.9 113.93L298.9 100.77L301.1 100.77L301.1 113.93L303.3 113.93L303.3 126.44L305.5 126.44L305.5 137.4L307.7 137.4L307.7 146.32L309.9 146.32L309.9 153.12L312.1 153.12L312.1 157.98L314.3 157.98L314.3 161.25L316.5 161.25L316.5 163.33L318.7 163.33L318.7 164.57L320.9 164.57L320.9 165.28L323.1 165.28L323.1 165.65L325.3 165.65L325.3 165.84L327.5 165.84L327.5 165.93L329.7 165.93L329.7 165.97L331.9 165.97L331.9 165.99L334.1 165.99L334.1 166L336.3 166L336.3 166L338.5 166L338.5 166L340.7 166L340.7 166L342.9 166L342.9 166L345.1 166L345.1 166L347.3 166L347.3 166L349.5 166L349.5 166L351.7 166L351.7 166L353.9 166L353.9 166L356.1 166L356.1 166L358.3 166L358.3 166L360.5 166L360.5 166L362.7 166L362.7 166L364.9 166L364.9 166L367.1 166L367.1 166L369.3 166L369.3 166L371.5 166L371.5 166L373.7 166L373.7 166L375.9 166L375.9 166L378.1 166L378.1 166L380.3 166L380.3 166L382.5 166L382.5 166L384.7 166L384.7 166L386.9 166L386.9 166L388 166L388 166Z" fill="url(#two-worlds-hatch)"/><path class="k-curve" d="M212 166L212 166L213.1 166L213.1 166L215.3 166L215.3 166L217.5 166L217.5 166L219.7 166L219.7 166L221.9 166L221.9 166L224.1 166L224.1 166L226.3 166L226.3 166L228.5 166L228.5 166L230.7 166L230.7 166L232.9 166L232.9 166L235.1 166L235.1 166L237.3 166L237.3 166L239.5 166L239.5 166L241.7 166L241.7 166L243.9 166L243.9 166L246.1 166L246.1 166L248.3 166L248.3 166L250.5 166L250.5 166L252.7 166L252.7 166L254.9 166L254.9 166L257.1 166L257.1 166L259.3 166L259.3 166L261.5 166L261.5 166L263.7 166L263.7 166L265.9 166L265.9 165.99L268.1 165.99L268.1 165.97L270.3 165.97L270.3 165.93L272.5 165.93L272.5 165.84L274.7 165.84L274.7 165.65L276.9 165.65L276.9 165.28L279.1 165.28L279.1 164.57L281.3 164.57L281.3 163.33L283.5 163.33L283.5 161.25L285.7 161.25L285.7 157.98L287.9 157.98L287.9 153.12L290.1 153.12L290.1 146.32L292.3 146.32L292.3 137.4L294.5 137.4L294.5 126.44L296.7 126.44L296.7 113.93L298.9 113.93L298.9 100.77L301.1 100.77L301.1 88.21L303.3 88.21L303.3 77.72L305.5 77.72L305.5 70.65L307.7 70.65L307.7 68L309.9 68L309.9 70.18L312.1 70.18L312.1 76.89L314.3 76.89L314.3 87.21L316.5 87.21L316.5 99.8L318.7 99.8L318.7 113.16L320.9 113.16L320.9 125.96L323.1 125.96L323.1 137.21L325.3 137.21L325.3 146.38L327.5 146.38L327.5 153.33L329.7 153.33L329.7 158.26L331.9 158.26L331.9 161.53L334.1 161.53L334.1 163.56L336.3 163.56L336.3 164.74L338.5 164.74L338.5 165.39L340.7 165.39L340.7 165.72L342.9 165.72L342.9 165.88L345.1 165.88L345.1 165.95L347.3 165.95L347.3 165.98L349.5 165.98L349.5 165.99L351.7 165.99L351.7 166L353.9 166L353.9 166L356.1 166L356.1 166L358.3 166L358.3 166L360.5 166L360.5 166L362.7 166L362.7 166L364.9 166L364.9 166L367.1 166L367.1 166L369.3 166L369.3 166L371.5 166L371.5 166L373.7 166L373.7 166L375.9 166L375.9 166L378.1 166L378.1 166L380.3 166L380.3 166L382.5 166L382.5 166L384.7 166L384.7 166L386.9 166L386.9 166L388 166L388 166" fill="none"/><path class="k-curve-soft" d="M212 166L212 166L213.1 166L213.1 166L215.3 166L215.3 166L217.5 166L217.5 166L219.7 166L219.7 166L221.9 166L221.9 166L224.1 166L224.1 166L226.3 166L226.3 166L228.5 166L228.5 166L230.7 166L230.7 166L232.9 166L232.9 166L235.1 166L235.1 166L237.3 166L237.3 166L239.5 166L239.5 166L241.7 166L241.7 166L243.9 166L243.9 166L246.1 166L246.1 166L248.3 166L248.3 165.99L250.5 165.99L250.5 165.98L252.7 165.98L252.7 165.95L254.9 165.95L254.9 165.88L257.1 165.88L257.1 165.72L259.3 165.72L259.3 165.39L261.5 165.39L261.5 164.74L263.7 164.74L263.7 163.56L265.9 163.56L265.9 161.53L268.1 161.53L268.1 158.26L270.3 158.26L270.3 153.33L272.5 153.33L272.5 146.38L274.7 146.38L274.7 137.21L276.9 137.21L276.9 125.96L279.1 125.96L279.1 113.16L281.3 113.16L281.3 99.8L283.5 99.8L283.5 87.21L285.7 87.21L285.7 76.89L287.9 76.89L287.9 70.18L290.1 70.18L290.1 68L292.3 68L292.3 70.65L294.5 70.65L294.5 77.72L296.7 77.72L296.7 88.21L298.9 88.21L298.9 100.77L301.1 100.77L301.1 113.93L303.3 113.93L303.3 126.44L305.5 126.44L305.5 137.4L307.7 137.4L307.7 146.32L309.9 146.32L309.9 153.12L312.1 153.12L312.1 157.98L314.3 157.98L314.3 161.25L316.5 161.25L316.5 163.33L318.7 163.33L318.7 164.57L320.9 164.57L320.9 165.28L323.1 165.28L323.1 165.65L325.3 165.65L325.3 165.84L327.5 165.84L327.5 165.93L329.7 165.93L329.7 165.97L331.9 165.97L331.9 165.99L334.1 165.99L334.1 166L336.3 166L336.3 166L338.5 166L338.5 166L340.7 166L340.7 166L342.9 166L342.9 166L345.1 166L345.1 166L347.3 166L347.3 166L349.5 166L349.5 166L351.7 166L351.7 166L353.9 166L353.9 166L356.1 166L356.1 166L358.3 166L358.3 166L360.5 166L360.5 166L362.7 166L362.7 166L364.9 166L364.9 166L367.1 166L367.1 166L369.3 166L369.3 166L371.5 166L371.5 166L373.7 166L373.7 166L375.9 166L375.9 166L378.1 166L378.1 166L380.3 166L380.3 166L382.5 166L382.5 166L384.7 166L384.7 166L386.9 166L386.9 166L388 166L388 166" fill="none"/><line class="k-axis" x1="212" y1="166" x2="388" y2="166"/><g ><line class="k-axis" x1="212" y1="166" x2="212" y2="170"/><text class="k-tick" x="212" y="184" text-anchor="start">0</text></g><g ><line class="k-axis" x1="300" y1="166" x2="300" y2="170"/><text class="k-tick" x="300" y="184" text-anchor="middle">0.5</text></g><g ><line class="k-axis" x1="388" y1="166" x2="388" y2="170"/><text class="k-tick" x="388" y="184" text-anchor="end">1</text></g><text class="k-label" x="212" y="204" text-anchor="start">majority vote</text><text class="k-num" x="212" y="222" text-anchor="start">wrong: 0.186</text></g></g><g data-motion-item="" data-step="3" aria-label="m = 300 labels: the two worlds overlap; the majority vote is wrong 0.041 of the time"><g class="k-a-in" style="--d:3;--len:0.8"><text class="k-name" x="408" y="48" text-anchor="start">m = 300</text><path class="l28-shared" d="M408 166L408 166L408.29 166L408.29 166L408.88 166L408.88 166L409.47 166L409.47 166L410.05 166L410.05 166L410.64 166L410.64 166L411.23 166L411.23 166L411.81 166L411.81 166L412.4 166L412.4 166L412.99 166L412.99 166L413.57 166L413.57 166L414.16 166L414.16 166L414.75 166L414.75 166L415.33 166L415.33 166L415.92 166L415.92 166L416.51 166L416.51 166L417.09 166L417.09 166L417.68 166L417.68 166L418.27 166L418.27 166L418.85 166L418.85 166L419.44 166L419.44 166L420.03 166L420.03 166L420.61 166L420.61 166L421.2 166L421.2 166L421.79 166L421.79 166L422.37 166L422.37 166L422.96 166L422.96 166L423.55 166L423.55 166L424.13 166L424.13 166L424.72 166L424.72 166L425.31 166L425.31 166L425.89 166L425.89 166L426.48 166L426.48 166L427.07 166L427.07 166L427.65 166L427.65 166L428.24 166L428.24 166L428.83 166L428.83 166L429.41 166L429.41 166L430 166L430 166L430.59 166L430.59 166L431.17 166L431.17 166L431.76 166L431.76 166L432.35 166L432.35 166L432.93 166L432.93 166L433.52 166L433.52 166L434.11 166L434.11 166L434.69 166L434.69 166L435.28 166L435.28 166L435.87 166L435.87 166L436.45 166L436.45 166L437.04 166L437.04 166L437.63 166L437.63 166L438.21 166L438.21 166L438.8 166L438.8 166L439.39 166L439.39 166L439.97 166L439.97 166L440.56 166L440.56 166L441.15 166L441.15 166L441.73 166L441.73 166L442.32 166L442.32 166L442.91 166L442.91 166L443.49 166L443.49 166L444.08 166L444.08 166L444.67 166L444.67 166L445.25 166L445.25 166L445.84 166L445.84 166L446.43 166L446.43 166L447.01 166L447.01 166L447.6 166L447.6 166L448.19 166L448.19 166L448.77 166L448.77 166L449.36 166L449.36 166L449.95 166L449.95 166L450.53 166L450.53 166L451.12 166L451.12 166L451.71 166L451.71 166L452.29 166L452.29 166L452.88 166L452.88 166L453.47 166L453.47 166L454.05 166L454.05 166L454.64 166L454.64 166L455.23 166L455.23 166L455.81 166L455.81 166L456.4 166L456.4 166L456.99 166L456.99 166L457.57 166L457.57 166L458.16 166L458.16 166L458.75 166L458.75 166L459.33 166L459.33 166L459.92 166L459.92 166L460.51 166L460.51 166L461.09 166L461.09 166L461.68 166L461.68 166L462.27 166L462.27 166L462.85 166L462.85 166L463.44 166L463.44 166L464.03 166L464.03 166L464.61 166L464.61 166L465.2 166L465.2 166L465.79 166L465.79 166L466.37 166L466.37 166L466.96 166L466.96 166L467.55 166L467.55 166L468.13 166L468.13 166L468.72 166L468.72 166L469.31 166L469.31 166L469.89 166L469.89 166L470.48 166L470.48 166L471.07 166L471.07 166L471.65 166L471.65 166L472.24 166L472.24 166L472.83 166L472.83 166L473.41 166L473.41 166L474 166L474 166L474.59 166L474.59 166L475.17 166L475.17 166L475.76 166L475.76 166L476.35 166L476.35 166L476.93 166L476.93 166L477.52 166L477.52 166L478.11 166L478.11 166L478.69 166L478.69 166L479.28 166L479.28 166L479.87 166L479.87 166L480.45 166L480.45 166L481.04 166L481.04 166L481.63 166L481.63 166L482.21 166L482.21 165.99L482.8 165.99L482.8 165.99L483.39 165.99L483.39 165.98L483.97 165.98L483.97 165.97L484.56 165.97L484.56 165.96L485.15 165.96L485.15 165.93L485.73 165.93L485.73 165.9L486.32 165.9L486.32 165.84L486.91 165.84L486.91 165.76L487.49 165.76L487.49 165.65L488.08 165.65L488.08 165.48L488.67 165.48L488.67 165.25L489.25 165.25L489.25 164.94L489.84 164.94L489.84 164.51L490.43 164.51L490.43 163.93L491.01 163.93L491.01 163.17L491.6 163.17L491.6 162.17L492.19 162.17L492.19 160.9L492.77 160.9L492.77 159.29L493.36 159.29L493.36 157.3L493.95 157.3L493.95 154.86L494.53 154.86L494.53 151.92L495.12 151.92L495.12 148.45L495.71 148.45L495.71 144.41L496.29 144.41L496.29 148.45L496.88 148.45L496.88 151.92L497.47 151.92L497.47 154.86L498.05 154.86L498.05 157.3L498.64 157.3L498.64 159.29L499.23 159.29L499.23 160.9L499.81 160.9L499.81 162.17L500.4 162.17L500.4 163.17L500.99 163.17L500.99 163.93L501.57 163.93L501.57 164.51L502.16 164.51L502.16 164.94L502.75 164.94L502.75 165.25L503.33 165.25L503.33 165.48L503.92 165.48L503.92 165.65L504.51 165.65L504.51 165.76L505.09 165.76L505.09 165.84L505.68 165.84L505.68 165.9L506.27 165.9L506.27 165.93L506.85 165.93L506.85 165.96L507.44 165.96L507.44 165.97L508.03 165.97L508.03 165.98L508.61 165.98L508.61 165.99L509.2 165.99L509.2 165.99L509.79 165.99L509.79 166L510.37 166L510.37 166L510.96 166L510.96 166L511.55 166L511.55 166L512.13 166L512.13 166L512.72 166L512.72 166L513.31 166L513.31 166L513.89 166L513.89 166L514.48 166L514.48 166L515.07 166L515.07 166L515.65 166L515.65 166L516.24 166L516.24 166L516.83 166L516.83 166L517.41 166L517.41 166L518 166L518 166L518.59 166L518.59 166L519.17 166L519.17 166L519.76 166L519.76 166L520.35 166L520.35 166L520.93 166L520.93 166L521.52 166L521.52 166L522.11 166L522.11 166L522.69 166L522.69 166L523.28 166L523.28 166L523.87 166L523.87 166L524.45 166L524.45 166L525.04 166L525.04 166L525.63 166L525.63 166L526.21 166L526.21 166L526.8 166L526.8 166L527.39 166L527.39 166L527.97 166L527.97 166L528.56 166L528.56 166L529.15 166L529.15 166L529.73 166L529.73 166L530.32 166L530.32 166L530.91 166L530.91 166L531.49 166L531.49 166L532.08 166L532.08 166L532.67 166L532.67 166L533.25 166L533.25 166L533.84 166L533.84 166L534.43 166L534.43 166L535.01 166L535.01 166L535.6 166L535.6 166L536.19 166L536.19 166L536.77 166L536.77 166L537.36 166L537.36 166L537.95 166L537.95 166L538.53 166L538.53 166L539.12 166L539.12 166L539.71 166L539.71 166L540.29 166L540.29 166L540.88 166L540.88 166L541.47 166L541.47 166L542.05 166L542.05 166L542.64 166L542.64 166L543.23 166L543.23 166L543.81 166L543.81 166L544.4 166L544.4 166L544.99 166L544.99 166L545.57 166L545.57 166L546.16 166L546.16 166L546.75 166L546.75 166L547.33 166L547.33 166L547.92 166L547.92 166L548.51 166L548.51 166L549.09 166L549.09 166L549.68 166L549.68 166L550.27 166L550.27 166L550.85 166L550.85 166L551.44 166L551.44 166L552.03 166L552.03 166L552.61 166L552.61 166L553.2 166L553.2 166L553.79 166L553.79 166L554.37 166L554.37 166L554.96 166L554.96 166L555.55 166L555.55 166L556.13 166L556.13 166L556.72 166L556.72 166L557.31 166L557.31 166L557.89 166L557.89 166L558.48 166L558.48 166L559.07 166L559.07 166L559.65 166L559.65 166L560.24 166L560.24 166L560.83 166L560.83 166L561.41 166L561.41 166L562 166L562 166L562.59 166L562.59 166L563.17 166L563.17 166L563.76 166L563.76 166L564.35 166L564.35 166L564.93 166L564.93 166L565.52 166L565.52 166L566.11 166L566.11 166L566.69 166L566.69 166L567.28 166L567.28 166L567.87 166L567.87 166L568.45 166L568.45 166L569.04 166L569.04 166L569.63 166L569.63 166L570.21 166L570.21 166L570.8 166L570.8 166L571.39 166L571.39 166L571.97 166L571.97 166L572.56 166L572.56 166L573.15 166L573.15 166L573.73 166L573.73 166L574.32 166L574.32 166L574.91 166L574.91 166L575.49 166L575.49 166L576.08 166L576.08 166L576.67 166L576.67 166L577.25 166L577.25 166L577.84 166L577.84 166L578.43 166L578.43 166L579.01 166L579.01 166L579.6 166L579.6 166L580.19 166L580.19 166L580.77 166L580.77 166L581.36 166L581.36 166L581.95 166L581.95 166L582.53 166L582.53 166L583.12 166L583.12 166L583.71 166L583.71 166L584 166L584 166Z" fill="url(#two-worlds-hatch)"/><path class="k-curve" d="M408 166L408 166L408.29 166L408.29 166L408.88 166L408.88 166L409.47 166L409.47 166L410.05 166L410.05 166L410.64 166L410.64 166L411.23 166L411.23 166L411.81 166L411.81 166L412.4 166L412.4 166L412.99 166L412.99 166L413.57 166L413.57 166L414.16 166L414.16 166L414.75 166L414.75 166L415.33 166L415.33 166L415.92 166L415.92 166L416.51 166L416.51 166L417.09 166L417.09 166L417.68 166L417.68 166L418.27 166L418.27 166L418.85 166L418.85 166L419.44 166L419.44 166L420.03 166L420.03 166L420.61 166L420.61 166L421.2 166L421.2 166L421.79 166L421.79 166L422.37 166L422.37 166L422.96 166L422.96 166L423.55 166L423.55 166L424.13 166L424.13 166L424.72 166L424.72 166L425.31 166L425.31 166L425.89 166L425.89 166L426.48 166L426.48 166L427.07 166L427.07 166L427.65 166L427.65 166L428.24 166L428.24 166L428.83 166L428.83 166L429.41 166L429.41 166L430 166L430 166L430.59 166L430.59 166L431.17 166L431.17 166L431.76 166L431.76 166L432.35 166L432.35 166L432.93 166L432.93 166L433.52 166L433.52 166L434.11 166L434.11 166L434.69 166L434.69 166L435.28 166L435.28 166L435.87 166L435.87 166L436.45 166L436.45 166L437.04 166L437.04 166L437.63 166L437.63 166L438.21 166L438.21 166L438.8 166L438.8 166L439.39 166L439.39 166L439.97 166L439.97 166L440.56 166L440.56 166L441.15 166L441.15 166L441.73 166L441.73 166L442.32 166L442.32 166L442.91 166L442.91 166L443.49 166L443.49 166L444.08 166L444.08 166L444.67 166L444.67 166L445.25 166L445.25 166L445.84 166L445.84 166L446.43 166L446.43 166L447.01 166L447.01 166L447.6 166L447.6 166L448.19 166L448.19 166L448.77 166L448.77 166L449.36 166L449.36 166L449.95 166L449.95 166L450.53 166L450.53 166L451.12 166L451.12 166L451.71 166L451.71 166L452.29 166L452.29 166L452.88 166L452.88 166L453.47 166L453.47 166L454.05 166L454.05 166L454.64 166L454.64 166L455.23 166L455.23 166L455.81 166L455.81 166L456.4 166L456.4 166L456.99 166L456.99 166L457.57 166L457.57 166L458.16 166L458.16 166L458.75 166L458.75 166L459.33 166L459.33 166L459.92 166L459.92 166L460.51 166L460.51 166L461.09 166L461.09 166L461.68 166L461.68 166L462.27 166L462.27 166L462.85 166L462.85 166L463.44 166L463.44 166L464.03 166L464.03 166L464.61 166L464.61 166L465.2 166L465.2 166L465.79 166L465.79 166L466.37 166L466.37 166L466.96 166L466.96 166L467.55 166L467.55 166L468.13 166L468.13 166L468.72 166L468.72 166L469.31 166L469.31 166L469.89 166L469.89 166L470.48 166L470.48 166L471.07 166L471.07 166L471.65 166L471.65 166L472.24 166L472.24 166L472.83 166L472.83 166L473.41 166L473.41 166L474 166L474 166L474.59 166L474.59 166L475.17 166L475.17 166L475.76 166L475.76 166L476.35 166L476.35 166L476.93 166L476.93 166L477.52 166L477.52 166L478.11 166L478.11 166L478.69 166L478.69 166L479.28 166L479.28 166L479.87 166L479.87 166L480.45 166L480.45 166L481.04 166L481.04 166L481.63 166L481.63 166L482.21 166L482.21 165.99L482.8 165.99L482.8 165.99L483.39 165.99L483.39 165.98L483.97 165.98L483.97 165.97L484.56 165.97L484.56 165.96L485.15 165.96L485.15 165.93L485.73 165.93L485.73 165.9L486.32 165.9L486.32 165.84L486.91 165.84L486.91 165.76L487.49 165.76L487.49 165.65L488.08 165.65L488.08 165.48L488.67 165.48L488.67 165.25L489.25 165.25L489.25 164.94L489.84 164.94L489.84 164.51L490.43 164.51L490.43 163.93L491.01 163.93L491.01 163.17L491.6 163.17L491.6 162.17L492.19 162.17L492.19 160.9L492.77 160.9L492.77 159.29L493.36 159.29L493.36 157.3L493.95 157.3L493.95 154.86L494.53 154.86L494.53 151.92L495.12 151.92L495.12 148.45L495.71 148.45L495.71 144.41L496.29 144.41L496.29 139.78L496.88 139.78L496.88 134.59L497.47 134.59L497.47 128.86L498.05 128.86L498.05 122.67L498.64 122.67L498.64 116.12L499.23 116.12L499.23 109.33L499.81 109.33L499.81 102.48L500.4 102.48L500.4 95.73L500.99 95.73L500.99 89.3L501.57 89.3L501.57 83.39L502.16 83.39L502.16 78.2L502.75 78.2L502.75 73.92L503.33 73.92L503.33 70.72L503.92 70.72L503.92 68.72L504.51 68.72L504.51 68L505.09 68L505.09 68.59L505.68 68.59L505.68 70.47L506.27 70.47L506.27 73.57L506.85 73.57L506.85 77.76L507.44 77.76L507.44 82.89L508.03 82.89L508.03 88.78L508.61 88.78L508.61 95.21L509.2 95.21L509.2 101.99L509.79 101.99L509.79 108.9L510.37 108.9L510.37 115.75L510.96 115.75L510.96 122.38L511.55 122.38L511.55 128.65L512.13 128.65L512.13 134.46L512.72 134.46L512.72 139.72L513.31 139.72L513.31 144.41L513.89 144.41L513.89 148.51L514.48 148.51L514.48 152.02L515.07 152.02L515.07 154.98L515.65 154.98L515.65 157.44L516.24 157.44L516.24 159.44L516.83 159.44L516.83 161.04L517.41 161.04L517.41 162.31L518 162.31L518 163.29L518.59 163.29L518.59 164.03L519.17 164.03L519.17 164.6L519.76 164.6L519.76 165.01L520.35 165.01L520.35 165.31L520.93 165.31L520.93 165.53L521.52 165.53L521.52 165.68L522.11 165.68L522.11 165.79L522.69 165.79L522.69 165.86L523.28 165.86L523.28 165.91L523.87 165.91L523.87 165.94L524.45 165.94L524.45 165.96L525.04 165.96L525.04 165.98L525.63 165.98L525.63 165.99L526.21 165.99L526.21 165.99L526.8 165.99L526.8 166L527.39 166L527.39 166L527.97 166L527.97 166L528.56 166L528.56 166L529.15 166L529.15 166L529.73 166L529.73 166L530.32 166L530.32 166L530.91 166L530.91 166L531.49 166L531.49 166L532.08 166L532.08 166L532.67 166L532.67 166L533.25 166L533.25 166L533.84 166L533.84 166L534.43 166L534.43 166L535.01 166L535.01 166L535.6 166L535.6 166L536.19 166L536.19 166L536.77 166L536.77 166L537.36 166L537.36 166L537.95 166L537.95 166L538.53 166L538.53 166L539.12 166L539.12 166L539.71 166L539.71 166L540.29 166L540.29 166L540.88 166L540.88 166L541.47 166L541.47 166L542.05 166L542.05 166L542.64 166L542.64 166L543.23 166L543.23 166L543.81 166L543.81 166L544.4 166L544.4 166L544.99 166L544.99 166L545.57 166L545.57 166L546.16 166L546.16 166L546.75 166L546.75 166L547.33 166L547.33 166L547.92 166L547.92 166L548.51 166L548.51 166L549.09 166L549.09 166L549.68 166L549.68 166L550.27 166L550.27 166L550.85 166L550.85 166L551.44 166L551.44 166L552.03 166L552.03 166L552.61 166L552.61 166L553.2 166L553.2 166L553.79 166L553.79 166L554.37 166L554.37 166L554.96 166L554.96 166L555.55 166L555.55 166L556.13 166L556.13 166L556.72 166L556.72 166L557.31 166L557.31 166L557.89 166L557.89 166L558.48 166L558.48 166L559.07 166L559.07 166L559.65 166L559.65 166L560.24 166L560.24 166L560.83 166L560.83 166L561.41 166L561.41 166L562 166L562 166L562.59 166L562.59 166L563.17 166L563.17 166L563.76 166L563.76 166L564.35 166L564.35 166L564.93 166L564.93 166L565.52 166L565.52 166L566.11 166L566.11 166L566.69 166L566.69 166L567.28 166L567.28 166L567.87 166L567.87 166L568.45 166L568.45 166L569.04 166L569.04 166L569.63 166L569.63 166L570.21 166L570.21 166L570.8 166L570.8 166L571.39 166L571.39 166L571.97 166L571.97 166L572.56 166L572.56 166L573.15 166L573.15 166L573.73 166L573.73 166L574.32 166L574.32 166L574.91 166L574.91 166L575.49 166L575.49 166L576.08 166L576.08 166L576.67 166L576.67 166L577.25 166L577.25 166L577.84 166L577.84 166L578.43 166L578.43 166L579.01 166L579.01 166L579.6 166L579.6 166L580.19 166L580.19 166L580.77 166L580.77 166L581.36 166L581.36 166L581.95 166L581.95 166L582.53 166L582.53 166L583.12 166L583.12 166L583.71 166L583.71 166L584 166L584 166" fill="none"/><path class="k-curve-soft" d="M408 166L408 166L408.29 166L408.29 166L408.88 166L408.88 166L409.47 166L409.47 166L410.05 166L410.05 166L410.64 166L410.64 166L411.23 166L411.23 166L411.81 166L411.81 166L412.4 166L412.4 166L412.99 166L412.99 166L413.57 166L413.57 166L414.16 166L414.16 166L414.75 166L414.75 166L415.33 166L415.33 166L415.92 166L415.92 166L416.51 166L416.51 166L417.09 166L417.09 166L417.68 166L417.68 166L418.27 166L418.27 166L418.85 166L418.85 166L419.44 166L419.44 166L420.03 166L420.03 166L420.61 166L420.61 166L421.2 166L421.2 166L421.79 166L421.79 166L422.37 166L422.37 166L422.96 166L422.96 166L423.55 166L423.55 166L424.13 166L424.13 166L424.72 166L424.72 166L425.31 166L425.31 166L425.89 166L425.89 166L426.48 166L426.48 166L427.07 166L427.07 166L427.65 166L427.65 166L428.24 166L428.24 166L428.83 166L428.83 166L429.41 166L429.41 166L430 166L430 166L430.59 166L430.59 166L431.17 166L431.17 166L431.76 166L431.76 166L432.35 166L432.35 166L432.93 166L432.93 166L433.52 166L433.52 166L434.11 166L434.11 166L434.69 166L434.69 166L435.28 166L435.28 166L435.87 166L435.87 166L436.45 166L436.45 166L437.04 166L437.04 166L437.63 166L437.63 166L438.21 166L438.21 166L438.8 166L438.8 166L439.39 166L439.39 166L439.97 166L439.97 166L440.56 166L440.56 166L441.15 166L441.15 166L441.73 166L441.73 166L442.32 166L442.32 166L442.91 166L442.91 166L443.49 166L443.49 166L444.08 166L444.08 166L444.67 166L444.67 166L445.25 166L445.25 166L445.84 166L445.84 166L446.43 166L446.43 166L447.01 166L447.01 166L447.6 166L447.6 166L448.19 166L448.19 166L448.77 166L448.77 166L449.36 166L449.36 166L449.95 166L449.95 166L450.53 166L450.53 166L451.12 166L451.12 166L451.71 166L451.71 166L452.29 166L452.29 166L452.88 166L452.88 166L453.47 166L453.47 166L454.05 166L454.05 166L454.64 166L454.64 166L455.23 166L455.23 166L455.81 166L455.81 166L456.4 166L456.4 166L456.99 166L456.99 166L457.57 166L457.57 166L458.16 166L458.16 166L458.75 166L458.75 166L459.33 166L459.33 166L459.92 166L459.92 166L460.51 166L460.51 166L461.09 166L461.09 166L461.68 166L461.68 166L462.27 166L462.27 166L462.85 166L462.85 166L463.44 166L463.44 166L464.03 166L464.03 166L464.61 166L464.61 166L465.2 166L465.2 165.99L465.79 165.99L465.79 165.99L466.37 165.99L466.37 165.98L466.96 165.98L466.96 165.96L467.55 165.96L467.55 165.94L468.13 165.94L468.13 165.91L468.72 165.91L468.72 165.86L469.31 165.86L469.31 165.79L469.89 165.79L469.89 165.68L470.48 165.68L470.48 165.53L471.07 165.53L471.07 165.31L471.65 165.31L471.65 165.01L472.24 165.01L472.24 164.6L472.83 164.6L472.83 164.03L473.41 164.03L473.41 163.29L474 163.29L474 162.31L474.59 162.31L474.59 161.04L475.17 161.04L475.17 159.44L475.76 159.44L475.76 157.44L476.35 157.44L476.35 154.98L476.93 154.98L476.93 152.02L477.52 152.02L477.52 148.51L478.11 148.51L478.11 144.41L478.69 144.41L478.69 139.72L479.28 139.72L479.28 134.46L479.87 134.46L479.87 128.65L480.45 128.65L480.45 122.38L481.04 122.38L481.04 115.75L481.63 115.75L481.63 108.9L482.21 108.9L482.21 101.99L482.8 101.99L482.8 95.21L483.39 95.21L483.39 88.78L483.97 88.78L483.97 82.89L484.56 82.89L484.56 77.76L485.15 77.76L485.15 73.57L485.73 73.57L485.73 70.47L486.32 70.47L486.32 68.59L486.91 68.59L486.91 68L487.49 68L487.49 68.72L488.08 68.72L488.08 70.72L488.67 70.72L488.67 73.92L489.25 73.92L489.25 78.2L489.84 78.2L489.84 83.39L490.43 83.39L490.43 89.3L491.01 89.3L491.01 95.73L491.6 95.73L491.6 102.48L492.19 102.48L492.19 109.33L492.77 109.33L492.77 116.12L493.36 116.12L493.36 122.67L493.95 122.67L493.95 128.86L494.53 128.86L494.53 134.59L495.12 134.59L495.12 139.78L495.71 139.78L495.71 144.41L496.29 144.41L496.29 148.45L496.88 148.45L496.88 151.92L497.47 151.92L497.47 154.86L498.05 154.86L498.05 157.3L498.64 157.3L498.64 159.29L499.23 159.29L499.23 160.9L499.81 160.9L499.81 162.17L500.4 162.17L500.4 163.17L500.99 163.17L500.99 163.93L501.57 163.93L501.57 164.51L502.16 164.51L502.16 164.94L502.75 164.94L502.75 165.25L503.33 165.25L503.33 165.48L503.92 165.48L503.92 165.65L504.51 165.65L504.51 165.76L505.09 165.76L505.09 165.84L505.68 165.84L505.68 165.9L506.27 165.9L506.27 165.93L506.85 165.93L506.85 165.96L507.44 165.96L507.44 165.97L508.03 165.97L508.03 165.98L508.61 165.98L508.61 165.99L509.2 165.99L509.2 165.99L509.79 165.99L509.79 166L510.37 166L510.37 166L510.96 166L510.96 166L511.55 166L511.55 166L512.13 166L512.13 166L512.72 166L512.72 166L513.31 166L513.31 166L513.89 166L513.89 166L514.48 166L514.48 166L515.07 166L515.07 166L515.65 166L515.65 166L516.24 166L516.24 166L516.83 166L516.83 166L517.41 166L517.41 166L518 166L518 166L518.59 166L518.59 166L519.17 166L519.17 166L519.76 166L519.76 166L520.35 166L520.35 166L520.93 166L520.93 166L521.52 166L521.52 166L522.11 166L522.11 166L522.69 166L522.69 166L523.28 166L523.28 166L523.87 166L523.87 166L524.45 166L524.45 166L525.04 166L525.04 166L525.63 166L525.63 166L526.21 166L526.21 166L526.8 166L526.8 166L527.39 166L527.39 166L527.97 166L527.97 166L528.56 166L528.56 166L529.15 166L529.15 166L529.73 166L529.73 166L530.32 166L530.32 166L530.91 166L530.91 166L531.49 166L531.49 166L532.08 166L532.08 166L532.67 166L532.67 166L533.25 166L533.25 166L533.84 166L533.84 166L534.43 166L534.43 166L535.01 166L535.01 166L535.6 166L535.6 166L536.19 166L536.19 166L536.77 166L536.77 166L537.36 166L537.36 166L537.95 166L537.95 166L538.53 166L538.53 166L539.12 166L539.12 166L539.71 166L539.71 166L540.29 166L540.29 166L540.88 166L540.88 166L541.47 166L541.47 166L542.05 166L542.05 166L542.64 166L542.64 166L543.23 166L543.23 166L543.81 166L543.81 166L544.4 166L544.4 166L544.99 166L544.99 166L545.57 166L545.57 166L546.16 166L546.16 166L546.75 166L546.75 166L547.33 166L547.33 166L547.92 166L547.92 166L548.51 166L548.51 166L549.09 166L549.09 166L549.68 166L549.68 166L550.27 166L550.27 166L550.85 166L550.85 166L551.44 166L551.44 166L552.03 166L552.03 166L552.61 166L552.61 166L553.2 166L553.2 166L553.79 166L553.79 166L554.37 166L554.37 166L554.96 166L554.96 166L555.55 166L555.55 166L556.13 166L556.13 166L556.72 166L556.72 166L557.31 166L557.31 166L557.89 166L557.89 166L558.48 166L558.48 166L559.07 166L559.07 166L559.65 166L559.65 166L560.24 166L560.24 166L560.83 166L560.83 166L561.41 166L561.41 166L562 166L562 166L562.59 166L562.59 166L563.17 166L563.17 166L563.76 166L563.76 166L564.35 166L564.35 166L564.93 166L564.93 166L565.52 166L565.52 166L566.11 166L566.11 166L566.69 166L566.69 166L567.28 166L567.28 166L567.87 166L567.87 166L568.45 166L568.45 166L569.04 166L569.04 166L569.63 166L569.63 166L570.21 166L570.21 166L570.8 166L570.8 166L571.39 166L571.39 166L571.97 166L571.97 166L572.56 166L572.56 166L573.15 166L573.15 166L573.73 166L573.73 166L574.32 166L574.32 166L574.91 166L574.91 166L575.49 166L575.49 166L576.08 166L576.08 166L576.67 166L576.67 166L577.25 166L577.25 166L577.84 166L577.84 166L578.43 166L578.43 166L579.01 166L579.01 166L579.6 166L579.6 166L580.19 166L580.19 166L580.77 166L580.77 166L581.36 166L581.36 166L581.95 166L581.95 166L582.53 166L582.53 166L583.12 166L583.12 166L583.71 166L583.71 166L584 166L584 166" fill="none"/><line class="k-axis" x1="408" y1="166" x2="584" y2="166"/><g ><line class="k-axis" x1="408" y1="166" x2="408" y2="170"/><text class="k-tick" x="408" y="184" text-anchor="start">0</text></g><g ><line class="k-axis" x1="496" y1="166" x2="496" y2="170"/><text class="k-tick" x="496" y="184" text-anchor="middle">0.5</text></g><g ><line class="k-axis" x1="584" y1="166" x2="584" y2="170"/><text class="k-tick" x="584" y="184" text-anchor="end">1</text></g><text class="k-label" x="408" y="204" text-anchor="start">majority vote</text><text class="k-num" x="408" y="222" text-anchor="start">wrong: 0.041</text></g></g><text class="k-tick" x="16" y="18" text-anchor="start">Across: the fraction of the m labels that say junk. Up: how likely it is.</text><line class="k-curve k-legend-line" x1="16" y1="258" x2="42" y2="258"/><text class="k-label" x="50" y="262" text-anchor="start">junk world: 55% of labels say junk</text><line class="k-curve-soft k-legend-line" x1="308" y1="258" x2="334" y2="258"/><text class="k-label" x="342" y="262" text-anchor="start">keep world: 45% of labels say junk</text><rect class="k-bar-hatch" x="20" y="275" width="18" height="13" fill="url(#two-worlds-hatch)"/><text class="k-label" x="50" y="286" text-anchor="start">counts both worlds produce: no rule can dodge this</text></svg></div>
+</div>
+</body>
+</html>
