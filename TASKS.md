@@ -44,6 +44,7 @@ Series decisions waiting on the user:
 - [ ] Move the tokenised `.katex` line-height override from each lesson's shell into `_kit/page.css`
 - [ ] Builder git permissions: the permission system denied the lesson 8 builder's commit; allow `git commit` and `git push` for builders, or keep the lead committing
 
+- [ ] Kit: the `check` mark in `_kit/fig.mjs` is drawn in `--input`, which is reserved for learner control; lessons 8 and 16 drew their own ink tick. Fix it in the kit for every lesson
 - [ ] iwrzwr study collisions: lesson 14a's page uses Pursuit Orbit and Error Escrow, which the 24b and 24a sheets also plan; pick other studies for 24a and 24b when their pages are built
 
 Open lab questions for a learner judge:
@@ -499,7 +500,7 @@ Folder: `16-kernel-methods/`
 - [x] 1 prose and sheet (about 10,100 words with code, 12 snippets run by the lead; the failing fence is the build-it stub; no book references, 2026-11-20). Writer's claims to verify: exercise 1's "norm 1, margin 1" looks unattainable with 0/1 substring features (prose uses norm 2); filled gaps in the kernel characterization proof. Align recaps with lessons 12 to 15
 - [x] 2 gates: writer's PDF self-check, scripts and greps done; book-check agents, read-aloud and fresh reader deferred (book check: exercise 1 margin and characterization-proof gaps confirmed, two new book slips noted; two prose fixes; sheet resynced; 2026-11-21)
 - [ ] 3 review stop: user approved the prose
-- [ ] 4 figures
+- [x] 4 figures: lift, representer, kernel-trick, kernel-sgd (animated), prior, gram; 12 files pass self_check and verify-geometry; data/figures.py rerun by the lead (identical); committed by the builder as e30071b (2026-11-28). Sheet records the as-built differences
 - [ ] 5 page
 - [ ] 6 learner judge: ready
 - [ ] 7 verification
