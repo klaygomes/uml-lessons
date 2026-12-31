@@ -245,9 +245,50 @@ const sizes = Kit.tones(block, 8000);
 python3 _kit/check_terms.py
 node _kit/check_look.mjs
 node _kit/check_look.mjs NN-slug/3-page/3-page.html
+node _kit/check_python.mjs
+node _kit/check_runner.mjs
 ```
 
+`check_python.mjs` runs every complete program of every lesson in Pyodide and in `python3` and compares what they print. `check_runner.mjs` serves the built demo and presses the buttons: a program that works, one that fails, one that never ends, and a stub.
+
 `check_look.mjs` fails on sideways scrolling, blocks off the column, uneven space between blocks, overlapping or cut off text in figures, a tip that leaves the screen, and console errors.
+
+## Running Python in the page
+
+Every `python` block on a lesson page gets Run, Change it and Copy by itself. Nothing is written in the lesson, and nothing is downloaded before the first press. The plain-text pages get no buttons.
+
+```mermaid
+sequenceDiagram
+  participant P as page (python.js)
+  participant W as worker (python-worker.js)
+  participant C as Cache Storage
+  P->>W: code (first press creates the worker)
+  W->>C: Python already here?
+  C-->>W: no: fetch from site/pyodide/, check SHA-384, keep
+  W-->>P: progress, running, output, error, checks
+  P--xW: Stop ends the worker; the next run starts a new one
+```
+
+The interface is small, so labs and the formula reader can use it: `await Python.run(code, { onStatus })` resolves to `{ out, error: { line, last, full }, checks }`, or `{ stopped }` or `{ unavailable }`; `Python.stop()`; `Python.supported()`.
+
+- Each run has fresh globals and a freshly seeded `random`.
+- A program with a function whose body is `...` is a "build it yourself": the button says Check my work, and every `assert` reports on its own instead of stopping at the first.
+- What the reader types stays in `localStorage`, per page and per original program. Reset forgets it.
+- It needs a web server: opened as a file, the page says so and offers Copy.
+
+### Where Python comes from
+
+Pyodide is served from our own site, in `site/pyodide/VERSION/`.
+
+| | jsDelivr | Our own site (chosen) |
+|---|---|---|
+| Download, first time | about 6.2 MB (Brotli) | about 6.3 MB (gzip, which GitHub Pages applies to `.wasm` too) |
+| Caching | a year | GitHub Pages says ten minutes, so the worker keeps the files in Cache Storage |
+| Privacy | a third party sees every reader who presses Run | no third party |
+| Integrity | the module script Pyodide imports cannot be checked | same origin as the page; the big files are also checked against `manifest.json` |
+| Cost | none | 13 MB of binaries in the repository per version |
+
+To move to another version: copy `pyodide.mjs`, `pyodide.asm.mjs`, `pyodide.asm.wasm`, `python_stdlib.zip` and `pyodide-lock.json` from the npm package into a new folder, rewrite `manifest.json` (size and base64 SHA-384 of the last three), change `site/pyodide/version.json` and `VERSION` in `python-worker.js`, then run both checks below.
 
 ## Site files
 
@@ -256,6 +297,8 @@ node _kit/check_look.mjs NN-slug/3-page/3-page.html
 | `site/site.css` | Layout and components shared by all pages. Values come from `tokens.css`. |
 | `site/site.js` | Chapter drawer, page contents, search, tips, previews, folds. |
 | `site/search-index.js` | Written by `index.py`. Loaded the first time search opens, so it works from disk and on GitHub Pages. |
+| `site/python.js`, `site/python-worker.js` | Run buttons, editor, and the worker that holds Python. |
+| `site/pyodide/` | Python for the page. See above and `NOTICE`. |
 | `site/fonts/`, `site/art/` | Fonts and the characters. See `NOTICE`. |
 
 ## Credits

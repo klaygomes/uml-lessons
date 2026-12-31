@@ -12,6 +12,8 @@ Not covered by that license
 - The vegetable characters (site/art/romanesco.webp, broccoli.webp, cauliflower.webp) belong to the author, from estacouveflor.com. All rights reserved: do not reuse them.
 - The fonts in site/fonts/ keep their own licenses, the SIL Open Font License 1.1: Rubik, Literata, and JetBrains Mono.
 
+- Pyodide 314.0.8 in site/pyodide/, the Python that runs in the page: Mozilla Public License 2.0, https://github.com/pyodide/pyodide (unmodified files). It contains CPython and its standard library, under the Python Software Foundation License.
+
 Also by the same author
 - Styling and the behaviour of term tips, search, and the layout check are adapted from stm32-lessons (https://github.com/klaygomes/stm32-lessons), MITNC-1.1.
 

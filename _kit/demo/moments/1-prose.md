@@ -172,6 +172,40 @@ Why: there is at least one.
 A quokka is only here so the search has something to find inside a fold.
 :::
 
+## Programs you can run
+
+This one just works.
+
+```python
+print(sum(range(10)))
+```
+
+This one has a slip in it.
+
+```python
+S = [1, 2, 3]
+total = sum(S)
+print(total / len(T))
+```
+
+This one never ends, so there’s a Stop button.
+
+```python
+while True:
+    pass
+```
+
+And this one waits for you to write the function.
+
+```python
+def double(x): ...
+def half(x): ...
+
+assert double(2) == 4
+assert double(0) == 0
+assert half(8) == 4
+```
+
 ## A fold and a side road
 
 This paragraph starts a side road that the story can do without.

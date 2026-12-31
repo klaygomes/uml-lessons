@@ -179,3 +179,30 @@ section ol.course { padding: 0; max-width: none; }
 .guess .k-feedback:empty { min-height: 0; }
 .k-credit { margin-top: var(--space-4); padding-top: var(--space-3); border-top: var(--line-hair) solid var(--rule); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); }
 .k-credit a { color: inherit; }
+.k-runbox { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.k-runbox > pre[hidden] { display: none; }
+.k-run-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.k-run-bar button { font-size: var(--text-small); }
+.k-run-bar button[aria-disabled="true"] { opacity: 0.45; }
+.k-run-status, .k-run-label { font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-ui); color: var(--ink-soft); }
+.k-run-status:empty { display: none; }
+.k-run-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.k-run-result:empty { display: none; }
+.k-run-error { font-family: var(--font-mono); font-size: var(--text-code); line-height: var(--leading-code); padding-left: var(--space-4); border-left: var(--line-mark) solid var(--accent); color: var(--accent-ink); overflow-wrap: anywhere; }
+.k-run-result summary { cursor: pointer; font-family: var(--font-ui); font-size: var(--text-small); color: var(--brand); }
+.k-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); max-width: none; font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-ui); }
+.k-checks li { padding-left: var(--space-4); border-left: var(--line-mark) solid var(--ok); overflow-wrap: anywhere; }
+.k-checks li.failed { border-left-style: dashed; border-left-color: var(--accent); }
+.k-checks .passed b { color: var(--ok); }
+.k-checks .failed b { color: var(--accent-ink); }
+.k-editor { display: grid; grid-template-columns: minmax(0, 1fr); }
+.k-editor > * { grid-area: 1 / 1; min-width: 0; }
+.k-editor pre.code, .k-editor textarea { font-family: var(--font-mono); font-size: var(--text-code); line-height: var(--leading-code); padding: var(--space-4) var(--space-panel-x); white-space: pre; tab-size: 4; letter-spacing: 0; font-variant-ligatures: none; }
+.k-editor pre.code { overflow: hidden; }
+.k-editor pre.code code { font-size: 1em; }
+.k-editor textarea { margin: 0; width: 100%; height: 100%; resize: none; overflow: auto hidden; border: 0; border-radius: var(--radius); background: transparent; color: transparent; caret-color: var(--code-text); }
+.k-editor textarea::selection { background: rgb(250 211 11 / 0.35); color: transparent; }
+@media (max-width: 640px) { .k-editor pre.code, .k-editor textarea { font-size: 16px; } }
+@media print { .k-run-bar, .k-run-status { display: none; } }
+.k-editor .k-bad-line { align-self: start; pointer-events: none; height: calc(var(--leading-code) * 1em); margin-top: calc(var(--space-4) + var(--line, 0) * var(--leading-code) * 1em); background: rgb(250 211 11 / 0.18); border-left: var(--line-mark) solid var(--yellow); font-size: var(--text-code); }
+@media (max-width: 640px) { .k-editor .k-bad-line { font-size: 16px; } }

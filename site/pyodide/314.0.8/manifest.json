@@ -1,0 +1,17 @@
+{
+ "version": "314.0.8",
+ "files": {
+  "pyodide.asm.wasm": {
+   "bytes": 9597892,
+   "sha384": "L3e25SSwmf8Q0I8qcgGD/PNkK1wyivO8lWFSko3xXQZ8uLNcYkZXJlX8LU3oVH/o"
+  },
+  "python_stdlib.zip": {
+   "bytes": 2545550,
+   "sha384": "ShW1Tjb4ytDLumQGuwRa/PTLxHcN6agBzp2wIRZSJNK8tEt2QMRDnG69N58KhHqM"
+  },
+  "pyodide-lock.json": {
+   "bytes": 119077,
+   "sha384": "o8SQQvpVlZnOl04+3dFTJipKxul9GbViVusA379wlOrfHSgxbzt0yPiqCTxOiYES"
+  }
+ }
+}

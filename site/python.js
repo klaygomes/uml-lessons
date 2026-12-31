@@ -1,0 +1,200 @@
+(() => {
+  const here = document.currentScript.src;
+  let worker, waiting, queue = Promise.resolve();
+
+  const supported = () => location.protocol !== 'file:' && typeof Worker === 'function' && typeof WebAssembly === 'object' && 'caches' in window;
+
+  function stop(reason = 'stopped') {
+    worker?.terminate();
+    worker = null;
+    waiting?.done({ stopped: reason, out: '', error: null, checks: [] });
+    waiting = null;
+  }
+
+  function start(code, onStatus) {
+    return new Promise(done => {
+      if (!supported()) return done({ unavailable: location.protocol === 'file:' ? 'the page was opened from a file' : 'this browser is missing something Python needs', out: '', error: null, checks: [] });
+      if (!worker) {
+        worker = new Worker(new URL('python-worker.js', here), { type: 'module' });
+        worker.onerror = () => { waiting?.done({ unavailable: 'it did not load', out: '', error: null, checks: [] }); waiting = null; worker = null; };
+        worker.onmessage = ({ data }) => {
+          if (!waiting) return;
+          if (data.type === 'done') { waiting.done(data); waiting = null; }
+          else if (data.type === 'unavailable') { waiting.done({ unavailable: navigator.onLine ? 'it did not load' : 'there is no connection', out: '', error: null, checks: [] }); waiting = null; }
+          else waiting.status(data);
+        };
+      }
+      waiting = { done, status: onStatus };
+      worker.postMessage({ id: 1, code });
+    });
+  }
+
+  const Python = {
+    run: (code, { onStatus = () => {} } = {}) => (queue = queue.then(() => start(code, onStatus))),
+    stop,
+    supported,
+  };
+  window.Python = Python;
+
+  const make = (tag, props = {}, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node; };
+  const KEYWORDS = new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
+  const BUILTINS = new Set('abs all any bin bool dict enumerate filter float format frozenset int isinstance len list map max min next pow print range repr reversed round set sorted str sum tuple type zip'.split(' '));
+  const TOKEN = /(#[^\n]*)|([rbfRBF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
+  const colour = source => {
+    const out = [];
+    let at = 0, previous = '';
+    for (const m of source.matchAll(TOKEN)) {
+      const [text, comment, string, number, name] = m;
+      const kind = comment ? 'comment' : string ? 'string' : number ? 'number'
+        : KEYWORDS.has(name) ? 'keyword' : previous === 'def' || previous === 'class' ? 'function'
+        : BUILTINS.has(name) ? 'builtin' : source[m.index + text.length] === '(' ? 'call' : '';
+      out.push(source.slice(at, m.index), kind ? make('span', { className: `c-${kind}`, textContent: text }) : text);
+      at = m.index + text.length;
+      previous = name || '';
+    }
+    out.push(`${source.slice(at)}\n`);
+    return out;
+  };
+
+  const store = {
+    get: key => { try { return localStorage.getItem(key); } catch { return null; } },
+    set: (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch { } },
+  };
+  const hash = text => { let h = 5381; for (let i = 0; i < text.length; i++) h = (h * 33 ^ text.charCodeAt(i)) >>> 0; return h.toString(36); };
+
+  let running = null;
+
+  function attach(pre, number) {
+    const original = pre.textContent.replace(/\n$/, '');
+    const fixed = pre.classList.contains('k-src');
+    const stub = /def [^\n]*:\s*\.\.\.\s*$/m.test(original) || /def [^\n]*:\n(\s+"""[\s\S]*?"""\n)?\s+\.\.\.\s*$/m.test(original);
+    const key = `mailroom.code:${location.pathname}:${hash(original)}`;
+    const label = `Python program ${number}`;
+    const runButton = make('button', { type: 'button', textContent: stub ? 'Check my work' : 'Run' });
+    const stopButton = make('button', { type: 'button', textContent: 'Stop', hidden: true });
+    const change = make('button', { type: 'button', className: 'quiet', textContent: 'Change it', hidden: fixed });
+    const reset = make('button', { type: 'button', className: 'quiet', textContent: 'Reset', hidden: true });
+    const copy = make('button', { type: 'button', className: 'quiet', textContent: 'Copy', hidden: !navigator.clipboard || fixed });
+    const status = make('p', { className: 'k-run-status' });
+    status.setAttribute('role', 'status');
+    const bar = make('div', { className: 'k-run-bar' }, runButton, stopButton, change, reset, copy);
+    const result = make('div', { className: 'k-run-result' });
+    const box = make('div', { className: 'k-runbox' });
+    pre.before(box);
+    box.append(pre, bar, status, result);
+
+    let area = null, mirror = null;
+    const bad = make('div', { className: 'k-bad-line', hidden: true });
+    const current = () => (area ? area.value : original);
+    const paint = () => { mirror.replaceChildren(...colour(area.value)); };
+    const edit = text => {
+      if (area) return;
+      mirror = make('code');
+      area = make('textarea', { value: text, wrap: 'off', spellcheck: false, rows: 1 });
+      for (const [name, value] of [['autocapitalize', 'off'], ['autocomplete', 'off'], ['autocorrect', 'off'], ['aria-label', `${label}, yours to change. Tab leaves the editor.`]]) area.setAttribute(name, value);
+      const shown = make('pre', { className: 'code' }, mirror);
+      shown.setAttribute('aria-hidden', 'true');
+      pre.hidden = true;
+      pre.after(make('div', { className: 'k-editor' }, shown, bad, area));
+      area.addEventListener('input', () => { bad.hidden = true; paint(); store.set(key, area.value === original ? null : area.value); reset.hidden = area.value === original; });
+      area.addEventListener('scroll', () => { shown.scrollLeft = area.scrollLeft; });
+      area.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { runButton.focus(); return; }
+        if (e.key !== 'Enter') return;
+        if (e.ctrlKey || e.metaKey) { e.preventDefault(); runButton.click(); return; }
+        const before = area.value.slice(0, area.selectionStart);
+        const line = before.slice(before.lastIndexOf('\n') + 1);
+        const indent = line.match(/^ */)[0] + (/:\s*$/.test(line) ? '    ' : '');
+        if (!indent) return;
+        e.preventDefault();
+        area.setRangeText(`\n${indent}`, area.selectionStart, area.selectionEnd, 'end');
+        area.dispatchEvent(new Event('input'));
+      });
+      paint();
+      change.hidden = true;
+      reset.hidden = text === original;
+    };
+    change.addEventListener('click', () => { edit(original); area.focus(); });
+    reset.addEventListener('click', () => {
+      store.set(key, null);
+      area.value = original;
+      bad.hidden = true;
+      paint();
+      reset.hidden = true;
+      result.replaceChildren();
+      status.textContent = 'Back to the lesson’s version. Yours is forgotten.';
+      area.focus();
+    });
+    copy.addEventListener('click', () => navigator.clipboard.writeText(`${current()}\n`).then(() => { status.textContent = 'Copied.'; }, () => { status.textContent = 'Copying did not work here.'; }));
+    const saved = fixed ? null : store.get(key);
+    if (saved !== null) { edit(saved); status.textContent = 'This is your version, saved in this browser.'; }
+
+    const markLine = line => {
+      edit(current());
+      const lines = area.value.split('\n');
+      const start = lines.slice(0, line - 1).join('\n').length + (line > 1 ? 1 : 0);
+      area.setSelectionRange(start, start + (lines[line - 1] || '').length);
+      bad.style.setProperty('--line', line - 1);
+      bad.hidden = false;
+    };
+    const report = answer => {
+      result.replaceChildren();
+      bad.hidden = true;
+      if (answer.unavailable) {
+        status.textContent = `Python can’t run here (${answer.unavailable}). The program is still yours: copy it and run it with python3.`;
+        copy.hidden = !navigator.clipboard;
+        return;
+      }
+      if (answer.stopped) { status.textContent = 'Stopped. Nothing is kept from that run.'; return; }
+      status.textContent = '';
+      if (answer.out) result.append(make('p', { className: 'k-run-label', textContent: 'Your run printed' }), make('pre', { className: 'output' }, make('code', { textContent: answer.out.replace(/\n$/, '') })));
+      if (answer.checks.length) {
+        const passed = answer.checks.filter(c => c.ok).length;
+        const all = answer.checks.length;
+        status.textContent = passed === all && !answer.error ? `All ${all} checks pass. You built that, and it works!` : `${passed} of ${all} checks pass so far. Keep going.`;
+        result.append(make('ul', { className: 'k-checks' }, ...answer.checks.map(c => make('li', { className: c.ok ? 'passed' : 'failed' },
+          make('b', { textContent: c.ok ? '✓ Passes' : '✗ Not yet' }), ' ', make('code', { textContent: c.text }),
+          c.why ? make('span', { textContent: ` It stopped with: ${c.why}` }) : ''))));
+      }
+      if (answer.error) {
+        const where = answer.error.line ? `Line ${answer.error.line}: ` : '';
+        const full = make('details', {}, make('summary', { textContent: 'The whole traceback' }), make('pre', { className: 'output' }, make('code', { textContent: answer.error.full.replace(/\n$/, '') })));
+        result.append(make('p', { className: 'k-run-error' }, `${where}${answer.error.last}`), full);
+        if (answer.error.line && !fixed) markLine(answer.error.line);
+      }
+      if (!answer.out && !answer.error && !answer.checks.length) status.textContent = 'It ran, and printed nothing.';
+    };
+
+    stopButton.addEventListener('click', () => stop());
+    runButton.addEventListener('click', async () => {
+      if (running) { stop(); }
+      running = box;
+      runButton.setAttribute('aria-disabled', 'true');
+      stopButton.hidden = false;
+      result.replaceChildren();
+      status.textContent = 'Waking Python up…';
+      let timers = [];
+      const answer = await Python.run(current(), {
+        onStatus: data => {
+          if (data.type === 'progress') status.textContent = `Fetching Python, about 6 MB, only this once: ${Math.round(data.share * 100)}%`;
+          if (data.type === 'starting') status.textContent = 'Starting Python…';
+          if (data.type === 'running') {
+            status.textContent = 'Running…';
+            timers = [setTimeout(() => { status.textContent = 'Still counting…'; }, 2000), setTimeout(() => { status.textContent = 'Still counting… Some of these try thousands of cases. Stop works if you’d rather not wait.'; }, 10000)];
+          }
+        },
+      });
+      timers.forEach(clearTimeout);
+      running = null;
+      runButton.removeAttribute('aria-disabled');
+      const focused = document.activeElement === stopButton;
+      stopButton.hidden = true;
+      report(answer);
+      if (focused) runButton.focus({ preventScroll: true });
+    });
+  }
+
+  document.querySelectorAll('main pre.code[data-lang="python"]').forEach((pre, i) => {
+    if (!pre.closest('.lab')) attach(pre, i + 1);
+  });
+})();
