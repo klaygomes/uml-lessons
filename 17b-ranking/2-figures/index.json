@@ -1,4 +1,16 @@
 {
+  "pairs": {
+    "title": "Each crossing is a pair the wrong way round",
+    "caption": "A line joins each message to its place in the ranker’s inbox. Every crossing is one pair the wrong way round.",
+    "animated": false,
+    "phone": true
+  },
+  "worst": {
+    "title": "The worst list, and what one step does",
+    "caption": "A filled square is a flag. The worst list is the one with the largest cost plus lead; the step pulls it down.",
+    "animated": false,
+    "phone": true
+  },
   "ranking-losses": {
     "title": "Two losses, one order",
     "caption": "Each crossing is a pair in the wrong order, and Kendall tau counts all 5 alike. NDCG looks only at the shaded top three, where message 2 has taken the place of message 3.",
@@ -13,7 +25,7 @@
   },
   "threshold": {
     "title": "Four counts at one threshold",
-    "caption": "The threshold cuts the sorted morning into the four counts a, b, c and d. Every measure in the box is built from them, and precision at 3 reads only the bracketed top three.",
+    "caption": "The threshold cuts the sorted morning into the four counts a, b, c and d. Recall and precision are built from them; precision at 3 reads only the bracketed top three.",
     "animated": false,
     "phone": true
   }

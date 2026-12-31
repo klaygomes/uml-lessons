@@ -1,0 +1,140 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+score:
+  also: [scores]
+  kind: idea
+  tip: "The number a model gives to one thing, such as a message. Higher means more of whatever the model is looking for."
+ranking hypothesis:
+  also: [ranking hypotheses, ranker, rankers]
+  kind: idea
+  tip: "A function that takes a whole list of messages and gives each a score. Sorting the scores gives the order."
+  formal: \(h : \mathcal X^* \to \mathbb R^r\) for a sequence of length \(r\).
+relevance:
+  kind: idea
+  only: ["17b"]
+  tip: "How much a message really mattered to the reader, as the reader reports it."
+Kendall tau loss:
+  also: [Kendall loss]
+  kind: idea
+  tip: "The share of all pairs that the order puts the wrong way round."
+0-1 ranking loss:
+  kind: idea
+  tip: "1 unless the whole order is exactly right."
+bipartite ranking:
+  kind: idea
+  tip: "Ranking when each message is only important or not: the important ones should come first."
+threshold:
+  also: [thresholds]
+  kind: idea
+  tip: "A cut-off a number is compared with: one answer above it, the other below."
+precision:
+  kind: idea
+  not: ["number precision"]
+  tip: "Of the messages you flagged, the share that are important."
+  formal: \(a/(a+b)\).
+recall:
+  kind: idea
+  only: ["17b"]
+  tip: "Of the important messages, the share you flagged. Also called sensitivity."
+  formal: \(a/(a+c)\).
+specificity:
+  kind: idea
+  tip: "Of the unimportant messages, the share you left alone."
+  formal: \(d/(d+b)\).
+precision at 5:
+  also: [precision at k, precision at 3, precision at \(k\)]
+  kind: idea
+  tip: "Look only at the top few messages. What share of them are important?"
+recall at k:
+  also: [recall at 3, recall at \(k\)]
+  kind: idea
+  tip: "The share of important messages you catch when you may flag only a few."
+AUC:
+  kind: idea
+  tip: "Take one important and one unimportant message: how often is the important one higher? Averaged over all such pairs."
+  formal: The area under the ROC curve.
+NDCG:
+  also: [NDCG loss]
+  kind: idea
+  tip: "A grade for an order where mistakes near the top cost more and those far down cost nothing."
+  formal: Normalized discounted cumulative gain.
+discount:
+  kind: idea
+  tip: "The weight a position in the list is worth. Higher places are worth more."
+multivariate performance measures:
+  also: [multivariate performance measure]
+  kind: idea
+  tip: "A grade computed from the whole list at once, not message by message."
+assignment problem:
+  kind: idea
+  tip: "Hand out tasks to workers, one each, at the lowest total cost."
+permutation matrix:
+  also: [permutation matrices]
+  kind: idea
+  tip: "A table of 0s and 1s with exactly one 1 in every row and every column."
+doubly stochastic:
+  kind: idea
+  tip: "A table of numbers, none negative, where every row and every column adds up to 1."
+convex hull:
+  kind: idea
+  tip: "Everything you can get by taking weighted averages of the given points."
+generalized hinge loss:
+  kind: idea
+  tip: "The worst rival’s cost plus how far that rival outscores the right answer."
+"symbol pi":
+  symbol: "π"
+  kind: symbol
+  only: ["17b"]
+  tip: "“pi”: the list of positions a score vector induces. The largest position number is the top."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  only: ["17b"]
+  tip: "“theta”: the threshold. Scores above it are flagged."
+"symbol mu":
+  symbol: "μ"
+  kind: symbol
+  only: ["17b"]
+  tip: "“mu”: the score the ranker gives a message."
+certificate:
+  also: [certificates, certified, certify, certifies]
+  kind: idea
+  tip: "A check that comes with a proof: when it passes, a promise about how well the filter does follows, on average or except on rare unlucky draws."
+linear program:
+  also: [linear programs]
+  kind: idea
+  tip: "Find unknown numbers that make one weighted sum as large, or as small, as possible while other sums stay within given limits."
+"formula ranker list":
+  tex: \mathbf b
+  kind: symbol
+  only: ["17b"]
+  tip: "The ranker’s own list of flags: its highest scores."
+"formula happy list":
+  tex: \mathbf u
+  kind: symbol
+  only: ["17b"]
+  tip: "A list of flags you’d be happy with: all on important messages, when there are enough."
+"formula any list":
+  tex: \mathbf v
+  kind: symbol
+  only: ["17b"]
+  tip: "One candidate answer, with an entry per message: a list of flags, or, where whole orders are compared, a list of positions."
+"formula allowed lists":
+  tex: V
+  kind: symbol
+  only: ["17b"]
+  tip: "The lists you are allowed to choose from."
+"formula one score":
+  tex: \mu_i = \langle \mathbf w, \mathbf x_i \rangle
+  kind: symbol
+  only: ["17b"]
+  tip: "The score of message i under the weights w."
+"formula truth list":
+  tex: \mathbf y
+  kind: symbol
+  only: ["17b"]
+  tip: "What really mattered: one entry per message."
+"formula list total":
+  tex: \sum_i v_i \mu_i
+  kind: symbol
+  only: ["17b"]
+  tip: "A list’s score total: flagged scores added, the others subtracted."

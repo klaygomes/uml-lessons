@@ -263,6 +263,9 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
             args += ["--slot", f"{name}={path}"]
         body = subprocess.run([sys.executable, str(LADDER / "scripts/prose.py"), str(flat), *args],
                               capture_output=True, text=True, check=True).stdout
+    if course.TRANSLATED:
+        original = course.ASSETS / lesson.name / "1-prose.md"
+        body = same_anchors(body, original.read_text(encoding="utf-8"))
     if drop_heading:
         body = re.sub(rf'(<section id="{re.escape(drop_heading)}">\n)<h2>.*?</h2>\n', r"\1", body, count=1)
     blocks.check_held(body)
@@ -271,9 +274,6 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     body = wrap_working(body, working)
     body = motion_text(body, still_text)
     number = number or course.number_of(lesson)
-    original = course.ASSETS / lesson.name / "1-prose.md"
-    if course.TRANSLATED:
-        body = same_anchors(body, original.read_text(encoding="utf-8"))
     root = chrome.relative_root(here)
     assets = chrome.relative_assets(here)
     entries = chrome.contents(body)

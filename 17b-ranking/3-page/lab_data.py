@@ -1,304 +1,154 @@
-import contextlib
-import importlib.util
-import io
 import json
-import math
 import random
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location("figures", HERE.parent / "data" / "figures.py")
-F = importlib.util.module_from_spec(spec)
-with contextlib.redirect_stdout(io.StringIO()):
-    spec.loader.exec_module(F)
-
-R, SHARE, MEAN, TRAIN = 100, 0.05, 2.0, 400
-ETA, T_MSG, T_MORNING = 0.01, 30_000, 3_000
-TARGET, DELTA, CUSHION, WITHIN, FRESH, TRIES, AUDIT = 0.6, 0.05, 0.02, 1.02, 1000, 3, 10_000
-WEEKS = [
-    ("Sales", "the sales team’s shared inbox", 14),
-    ("Support", "the support queue", 12),
-    ("Legal", "the legal team’s inbox", 19),
-    ("Finance", "the finance inbox", 23),
-    ("Recruiting", "the recruiting inbox", 13),
-    ("Operations", "the operations inbox", 18),
-]
-B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+R, ALERT, COLLEAGUE, LOUD, QUIET = 100, 0.05, 0.10, 4.0, 1.0
+TRAIN, ETA, T_MSG, T_PAIR, T_MORNING, K = 400, 0.01, 30_000, 30_000, 4_000, 5
+AUDIT = 4_000
 
 
 def morning(rng):
     out = []
     for _ in range(R):
-        y = 1 if rng.random() < SHARE else -1
-        m = MEAN if y == 1 else 0.0
-        out.append(((rng.gauss(m, 1), rng.gauss(m, 1), 1.0), y))
+        u = rng.random()
+        if u < ALERT:
+            out.append((rng.gauss(LOUD, 1), rng.gauss(0, 1), 1))
+        elif u < ALERT + COLLEAGUE:
+            out.append((rng.gauss(0, 1), rng.gauss(QUIET, 1), 1))
+        else:
+            out.append((rng.gauss(0, 1), rng.gauss(0, 1), -1))
     return out
 
 
-def dot(u, v):
-    return u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+def score(w, m):
+    return w[0] * m[0] + w[1] * m[1] + w[2]
 
 
-def averaged(steps, update):
-    w, wbar = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+def averaged(steps, gradient):
+    w, mean = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
     for _ in range(steps):
         for j in range(3):
-            wbar[j] += w[j] / steps
-        g = update(w)
+            mean[j] += w[j] / steps
+        g = gradient(w)
         if g:
             for j in range(3):
                 w[j] -= ETA * g[j]
-    return wbar
+    return mean
 
 
-def filter_sgd(mornings, rng):
-    msgs = [m for day in mornings for m in day]
+def important_filter(mornings, rng):
+    messages = [m for day in mornings for m in day]
 
-    def update(w):
-        x, y = rng.choice(msgs)
-        return [-y * c for c in x] if y * dot(w, x) < 1 else None
-    return averaged(T_MSG, update)
-
-
-def auc_sgd(mornings, rng):
-    days = [d for d in mornings if any(y == 1 for _, y in d) and any(y == -1 for _, y in d)]
-
-    def update(w):
-        d = rng.choice(days)
-        xi = rng.choice([x for x, y in d if y == 1])
-        xj = rng.choice([x for x, y in d if y == -1])
-        diff = [a - b for a, b in zip(xi, xj)]
-        return [-c for c in diff] if dot(w, diff) < 1 else None
-    return averaged(T_MSG, update)
+    def gradient(w):
+        m = rng.choice(messages)
+        y = m[2]
+        return [-y * m[0], -y * m[1], -y] if y * score(w, m) < 1 else None
+    return averaged(T_MSG, gradient)
 
 
-def f1_delta(a, b, P, N):
-    den = 2 * a + b + (P - a)
-    return 0.0 if den == 0 else 1 - 2 * a / den
+def pair_ranker(mornings, rng):
+    mixed = [d for d in mornings if {m[2] for m in d} == {1, -1}]
+
+    def gradient(w):
+        day = rng.choice(mixed)
+        a = rng.choice([m for m in day if m[2] == 1])
+        b = rng.choice([m for m in day if m[2] == -1])
+        dx, dz = a[0] - b[0], a[1] - b[1]
+        return [-dx, -dz, 0.0] if w[0] * dx + w[1] * dz < 1 else None
+    return averaged(T_PAIR, gradient)
 
 
-def p5_delta(a, b, P, N):
-    return 1 - a / (a + b)
+def top_five_ranker(mornings, rng):
+    def gradient(w):
+        day = rng.choice(mornings)
+        mu = [score(w, m) for m in day]
+        order = sorted(range(len(day)), key=lambda i: -mu[i])
+        good = [i for i in order if day[i][2] == 1]
+        rest = [i for i in order if day[i][2] == -1]
+        best = None
+        for a in range(min(K, len(good)) + 1):
+            flagged = good[:a] + rest[:K - a]
+            value = 1 - a / K + 2 * sum(mu[i] for i in flagged)
+            if best is None or value >= best[0]:
+                best = (value, flagged)
+        happy = good[:K] + rest[:max(0, K - len(good))]
+        g = [0.0, 0.0, 0.0]
+        for sign, chosen in ((2, best[1]), (-2, happy)):
+            for i in chosen:
+                g[0] += sign * day[i][0]
+                g[1] += sign * day[i][1]
+        return g
+    return averaged(T_MORNING, gradient)
 
 
-def bipartite_argmax(day, w, delta, allowed):
-    mu = [dot(w, x) for x, _ in day]
-    pos = sorted((i for i, (_, y) in enumerate(day) if y == 1), key=lambda i: -mu[i])
-    neg = sorted((i for i, (_, y) in enumerate(day) if y == -1), key=lambda i: -mu[i])
-    P, N = len(pos), len(neg)
-    pp, pn = [0.0], [0.0]
-    for i in pos:
-        pp.append(pp[-1] + mu[i])
-    for i in neg:
-        pn.append(pn[-1] + mu[i])
-    total = sum(mu)
-    best, arg = -math.inf, None
-    for a in range(P + 1):
-        for b in range(N + 1):
-            if not allowed(a, b):
-                continue
-            val = delta(a, b, P, N) + 2 * (pp[a] + pn[b]) - total
-            if val >= best:
-                best, arg = val, (a, b)
-    a, b = arg
-    v = [-1] * len(day)
-    for i in pos[:a] + neg[:b]:
-        v[i] = 1
-    return v
+def pairs_right(day, w):
+    good = total = below = 0
+    for _, y in sorted((score(w, m), m[2]) for m in day):
+        if y == -1:
+            below += 1
+        else:
+            good += below
+            total += 1
+    others = len(day) - total
+    return good / (total * others) if total and others else 1.0
 
 
-def bipartite_sgd(mornings, rng, delta, allowed):
-    def update(w):
-        d = rng.choice(mornings)
-        v = bipartite_argmax(d, w, delta, allowed)
-        return [sum((vi - y) * x[j] for vi, (x, y) in zip(v, d)) for j in range(3)]
-    return averaged(T_MORNING, update)
-
-
-def top5_bits(order, day):
-    return sum(1 << k for k, i in enumerate(order[:5]) if day[i][1] == 1)
-
-
-def sorted_order(day, w):
-    return sorted(range(len(day)), key=lambda i: -dot(w, day[i][0]))
+def top_five(day, w):
+    return sum(m[2] == 1 for m in sorted(day, key=lambda m: -score(w, m))[:K]) / K
 
 
 def flagged_first(day, w, rng):
-    flagged = [i for i in range(len(day)) if dot(w, day[i][0]) > 0]
+    flagged = [m for m in day if score(w, m) > 0]
     rng.shuffle(flagged)
-    return flagged + [i for i in range(len(day)) if dot(w, day[i][0]) <= 0]
+    order = flagged + [m for m in day if score(w, m) <= 0]
+    return sum(m[2] == 1 for m in order[:K]) / K
 
 
-def f1_at_zero(day, w):
-    a = sum(1 for x, y in day if y == 1 and dot(w, x) > 0)
-    b = sum(1 for x, y in day if y == -1 and dot(w, x) > 0)
-    c = sum(1 for x, y in day if y == 1) - a
-    return 1.0 if 2 * a + b + c == 0 else 2 * a / (2 * a + b + c)
+def spread(values):
+    mean = sum(values) / len(values)
+    return mean, (sum((v - mean) ** 2 for v in values) / len(values)) ** 0.5
 
 
-def auc(day, w):
-    pos = [dot(w, x) for x, y in day if y == 1]
-    neg = [dot(w, x) for x, y in day if y == -1]
-    if not pos or not neg:
-        return 1.0
-    return sum(p > q for p in pos for q in neg) / (len(pos) * len(neg))
-
-
-def accuracy(day, w):
-    return sum((dot(w, x) > 0) == (y == 1) for x, y in day) / len(day)
-
-
-def popcount(v):
-    return bin(v).count("1")
-
-
-def measures(day, W, rng):
-    filt, f1w, aucw, p5w = W
-    return {
-        "acc": accuracy(day, filt),
-        "bits": [top5_bits(flagged_first(day, filt, rng), day), top5_bits(sorted_order(day, f1w), day),
-                 top5_bits(sorted_order(day, aucw), day), top5_bits(sorted_order(day, p5w), day)],
-        "flagged": sum(1 for x, _ in day if dot(filt, x) > 0),
-        "f1": f1_at_zero(day, f1w),
-        "auc": auc(day, aucw),
-    }
-
-
-def train_week(seed):
-    rng = random.Random(seed)
-    mornings = [morning(rng) for _ in range(TRAIN)]
-    W = [
-        filter_sgd(mornings, random.Random(100 + seed)),
-        bipartite_sgd(mornings, random.Random(200 + seed), f1_delta, lambda a, b: True),
-        auc_sgd(mornings, random.Random(300 + seed)),
-        bipartite_sgd(mornings, random.Random(400 + seed), p5_delta, lambda a, b: a + b >= 5),
-    ]
-    return mornings, W
-
-
-def summary(mornings, W, rng):
-    ms = [measures(d, W, rng) for d in mornings]
-    n = len(ms)
-    p5 = [sum(popcount(m["bits"][k]) for m in ms) / (5 * n) for k in range(4)]
-    return {
-        "acc": sum(m["acc"] for m in ms) / n, "f1": sum(m["f1"] for m in ms) / n,
-        "auc": sum(m["auc"] for m in ms) / n, "p5": p5,
-        "flagged": sum(m["flagged"] for m in ms) / n,
-        "dist": [sum(popcount(m["bits"][3]) == c for m in ms) / n for c in range(6)],
-    }
-
-
-def margin(n):
-    return math.sqrt(math.log(2 / DELTA) / (2 * n))
-
-
-def plan(p_train):
-    goal = p_train - CUSHION - TARGET
-    if goal <= 0:
-        return None
-    n = math.ceil(math.log(2 / DELTA) / (2 * goal ** 2))
-    while p_train - CUSHION - margin(n) < TARGET:
-        n += 1
-    while n > 1 and p_train - CUSHION - margin(n - 1) >= TARGET:
-        n -= 1
-    return n
-
-
-def pass_chance(dist, n):
-    need = math.ceil(round((TARGET + margin(n)) * 5 * n, 9))
-    if need > 5 * n:
-        return 0.0
-    dp = [1.0]
-    for _ in range(n):
-        nd = [0.0] * (len(dp) + 5)
-        for s, p in enumerate(dp):
-            if p > 1e-300:
-                for c, q in enumerate(dist):
-                    nd[s + c] += p * q
-        dp = nd
-    return sum(dp[need:])
-
-
-def enc12(v):
-    k = round(v * 1000)
-    return B64[k // 64] + B64[k % 64]
-
-
-def stream(W, seed):
-    rng = random.Random(seed)
-    days = [measures(morning(rng), W, rng) for _ in range(FRESH)]
-    return {
-        "bits": ["".join(B64[d["bits"][k]] for d in days) for k in range(4)],
-        "acc": "".join(B64[round(d["acc"] * 100) // 64] + B64[round(d["acc"] * 100) % 64] for d in days),
-        "f1": "".join(enc12(d["f1"]) for d in days),
-        "auc": "".join(enc12(d["auc"]) for d in days),
-        "flagged": sum(d["flagged"] for d in days) / FRESH,
-    }
-
-
-def r4(v):
-    return round(v + 0.0, 4)
-
-
-def week(name, what, seed):
-    mornings, W = train_week(seed)
-    tr = summary(mornings, W, random.Random(500 + seed))
-    au = summary([morning(random.Random(10_000 * seed + i)) for i in range(AUDIT)], W, random.Random(600 + seed))
-    p_train = round(tr["p5"][3], 3)
-    n_star = plan(p_train)
-    return {
-        "name": name, "what": what, "seed": seed, "w": [[r4(c) for c in w] for w in W],
-        "train": {"acc": r4(tr["acc"]), "f1": r4(tr["f1"]), "auc": r4(tr["auc"]),
-                  "p5": [round(v, 3) for v in tr["p5"]], "flagged": round(tr["flagged"], 2)},
-        "audit": {"acc": r4(au["acc"]), "f1": r4(au["f1"]), "auc": r4(au["auc"]),
-                  "p5": [r4(v) for v in au["p5"]], "flagged": round(au["flagged"], 2)},
-        "dist": [round(q, 5) for q in au["dist"]],
-        "plan": n_star, "top": math.floor(n_star * WITHIN) if n_star else None,
-        "streams": [stream(W, 20_000 * seed + t) for t in range(TRIES)],
-    }
-
-
-def act1_checks():
-    t = F.threshold()
-    yp, imp = t["score"], t["important"]
-    out = {}
-    for theta in (0, -0.5):
-        flag = [s > theta for s in yp]
-        a = sum(f and i for f, i in zip(flag, imp))
-        b = sum(f and not i for f, i in zip(flag, imp))
-        c, d = sum(imp) - a, len(imp) - sum(imp) - b
-        out[theta] = {"abcd": [a, b, c, d], "recall": r4(a / (a + c)), "precision": r4(a / (a + b)),
-                      "specificity": r4(d / (d + b)), "f1": r4(2 * a / (2 * a + b + c)),
-                      "zero_one": (b + c) / len(yp)}
-    return t, out
-
-
-def measured_p5(s, k, n):
-    return sum(popcount(B64.index(ch)) for ch in s["bits"][k][:n]) / (5 * n)
+def measure(mornings, weights):
+    rng = random.Random(7)
+    filt, pair, top = weights
+    out = []
+    values = [flagged_first(d, filt, rng) for d in mornings]
+    out.append({"p5": spread(values)[0], "sd": spread(values)[1], "pairs": None})
+    for w in (filt, pair, top):
+        values = [top_five(d, w) for d in mornings]
+        out.append({"p5": spread(values)[0], "sd": spread(values)[1],
+                    "pairs": sum(pairs_right(d, w) for d in mornings) / len(mornings)})
+    n = len(mornings)
+    out[0]["accuracy"] = sum((score(filt, m) > 0) == (m[2] == 1) for d in mornings for m in d) / (n * R)
+    out[0]["flagged"] = sum(score(filt, m) > 0 for d in mornings for m in d) / n
+    return out
 
 
 def main():
-    weeks = [week(*w) for w in WEEKS]
-    data = {"target": TARGET, "delta": DELTA, "cushion": CUSHION, "within": WITHIN, "fresh": FRESH,
-            "tries": TRIES, "r": R, "train": TRAIN, "weeks": weeks}
-    (HERE / "lab-data.js").write_text("window.LAB_DATA = " + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + ";\n", encoding="utf-8")
-    t, a1 = act1_checks()
-    print("act 1 at theta 0:", a1[0], "precision at 3", t["precision_at_3"])
-    print("act 1 just below -0.4:", a1[-0.5])
-    for w in weeks:
-        k = 3
-        print(f"{w['name']} seed {w['seed']}: train {w['train']} audit {w['audit']}")
-        print(f"  plan {w['plan']} top {w['top']} dist {w['dist']}")
-        if w["plan"]:
-            print(f"  pass chance at plan {pass_chance(w['dist'], w['plan']):.3f}, at top {pass_chance(w['dist'], w['top']):.3f}, at 500 {pass_chance(w['dist'], 500):.3f}")
-        for t_, s in enumerate(w["streams"]):
-            print(f"  stream {t_ + 1}: certified at plan {measured_p5(s, k, w['plan']) - margin(w['plan']):.4f}, "
-                  f"at top {measured_p5(s, k, w['top']) - margin(w['top']):.4f}, filter at 1000 {measured_p5(s, 0, 1000) - margin(1000):.4f}, "
-                  f"flagged {s['flagged']:.2f}")
-        window = range(w["plan"], w["top"] + 1)
-        low = min(measured_p5(s, k, n) - margin(n) for s in w["streams"] for n in window)
-        print(f"  lowest certificate in the window on any stream {low:.4f}")
-    print("margins", {n: round(margin(n), 4) for n in (20, 50, 200, 289, 300, 500)})
+    rng = random.Random(2)
+    mornings = [morning(rng) for _ in range(TRAIN)]
+    weights = [important_filter(mornings, random.Random(3)),
+               pair_ranker(mornings, random.Random(4)),
+               top_five_ranker(mornings, random.Random(5))]
+    train = measure(mornings, weights)
+    fresh = random.Random(99)
+    audit = measure([morning(fresh) for _ in range(AUDIT)], weights)
+
+    def clean(d):
+        return {k: None if v is None else round(v, 4) for k, v in d.items()}
+
+    data = {
+        "world": {"r": R, "alert": ALERT, "colleague": COLLEAGUE, "loud": LOUD, "quiet": QUIET, "train": TRAIN, "audit": AUDIT},
+        "w": [[round(c, 4) for c in w] for w in weights],
+        "train": [clean(d) for d in train],
+        "audit": [clean(d) for d in audit],
+    }
+    (HERE / "lab-data.js").write_text("window.LAB_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")
+    print("weights", data["w"])
+    print("train", data["train"])
+    print("audit", data["audit"])
 
 
 if __name__ == "__main__":

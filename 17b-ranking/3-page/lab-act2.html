@@ -1,3 +1,28 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: certify this week’s inboxes</button>
+<div class="lab" id="lab-ship">
+  <div data-k="ask"></div>
+  <div data-after="guess">
+    <div class="table"><table class="k-train" data-k="train"></table></div>
+    <p class="task">Promise Ana <b>at least 0.73</b> precision at 5 on the mornings to come. You get three certificates, so each one is allowed to fail with probability δ/3 = 0.05/3. Then the promise holds for whichever you show, with 95% confidence.</p>
+    <div class="k-group" role="group" aria-label="Which sorter to certify" data-k="objs">
+      <span>Sorter to certify</span>
+    </div>
+    <div class="control">
+      <label data-for="n">Fresh mornings to label, n: <output data-k="n-out"></output></label>
+      <input data-k="n" type="range" min="50" max="800" step="10" value="100">
+      <div class="ends" aria-hidden="true"><span>50</span><span>800</span></div>
+    </div>
+    <pre data-k="code"></pre>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="submit"></button>
+      <button type="button" data-k="reset">Reset</button>
+    </div>
+    <canvas data-k="stage" class="stage" role="img"></canvas>
+    <div class="key">
+      <span>● at the right: measured. Left end: the certificate (green dot passes, amber square doesn’t).</span>
+      <span>■ important, ○ not.</span>
+    </div>
+    <div class="readout" aria-live="polite">
+      <p data-k="why"></p>
+    </div>
+  </div>
 </div>
