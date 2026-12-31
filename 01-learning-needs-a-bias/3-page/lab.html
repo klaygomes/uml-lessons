@@ -42,7 +42,7 @@
       <button type="button" data-cls="three" aria-pressed="false">One of the first three</button>
       <button type="button" data-cls="pairs" aria-pressed="false">One or two features (55)</button>
     </div>
-    <p class="note" data-note="any">Anything goes: every one of the 2<sup>1,024</sup> ways to label the messages is allowed, so the learner returns the memorizer.</p>
+    <p class="note" data-note="any">Anything goes: all 2<sup>1,024</sup> ways to label the messages are allowed, and this learner picks the memorizer.</p>
     <p class="note" data-note="ten" hidden>One feature of ten: h<sub>j</sub> says junk exactly when feature j is present, for j from 1 to 10. Ten hypotheses.</p>
     <p class="note" data-note="three" hidden>One of the first three: only h<sub>1</sub>, h<sub>2</sub> and h<sub>3</sub> are allowed. Three hypotheses.</p>
     <p class="note" data-note="pairs" hidden>One or two features: h<sub>j</sub> alone, or h<sub>j</sub> ∧ h<sub>k</sub>, which says junk only when both feature j and feature k are present. The 10 one-feature hypotheses plus the 45 pairs make 55.</p>
@@ -58,6 +58,7 @@
   <canvas data-k="stage" class="stage" role="img"></canvas>
   <div class="key" data-k="key">
     <span><i class="k-seen"></i>seen in the training sequence</span>
+    <span>each little square of a grid is one of the 1,024 messages</span>
     <span><i class="k-wrong"></i>a message the hypothesis gets wrong</span>
     <span data-k="key-out"><b class="num">#3</b> under a hypothesis: example 3 ruled it out</span>
     <span data-k="key-pin" hidden><i class="k-pin"></i>pinned run</span>
@@ -69,7 +70,7 @@
     <div class="scale" aria-hidden="true"><span>0%</span><span>50%</span></div>
   </div>
   <div class="k-win" data-k="win" hidden>
-    <p class="k-win-head">Fixed: the inbox is clean</p>
+    <p class="k-win-head">Fixed! The inbox is clean</p>
     <p>True risk of the returned hypothesis: <b data-k="win-risk">0%</b></p>
     <p>Junk reaching the inbox: <span data-k="win-before"></span> of 1,024 messages with version one, <b data-k="win-after"></b> now.</p>
     <canvas data-k="inbox" class="k-inbox" role="img"></canvas>
@@ -86,6 +87,7 @@
     <button type="button" class="quiet" data-k="another" hidden>Try another</button>
     <button type="button" data-k="reset">Reset</button>
   </div>
-  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+  <pre data-k="code" aria-label="The same settings as a program"></pre>
+  <p class="jump" data-k="jump"><a href="#fix-the-bug">Itching for the real bug? Jump to the challenge.</a></p>
 </template>
 <div class="lab" id="lab"></div>

@@ -1,6 +1,6 @@
 /* Sieve drawing adapted from the iwrzwr visual archive, Rank Sieve. MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
 (() => {
-  const K = window.Kit, D = 10, N = 1 << D, M_MAX = 200, BUDGET = 12, SEED = 20261120;
+  const K = window.Kit, D = 10, N = 1 << D, M_MAX = 200, BUDGET = 12, SEED = 20261120, FIRST_DRAW = 20261541, START_M = 4;
   const SUB = '₀₁₂₃₄₅₆₇₈₉';
   const sub = n => String(n).split('').map(d => SUB[Number(d)]).join('');
   const hName = hy => hy.map(j => `h${sub(j + 1)}`).join(' ∧ ');
@@ -52,7 +52,7 @@
 
   function guarantee(H, js, m) {
     const risks = H.map(hy => riskOf(hy, js)).filter(r => r > 0);
-    return { count: risks.length, chance: 1 - risks.reduce((t, r) => t * (1 - (1 - r) ** m), 1) };
+    return { count: risks.length, chance: Math.min(1, risks.reduce((t, r) => t + (1 - r) ** m, 0)) };
   }
 
   function supText(s, base, power, x, y, color) {
@@ -152,8 +152,9 @@
         s.ctx.strokeStyle = o.solved ? c.ok : c.accent; s.ctx.lineWidth = 2.5; s.ctx.strokeRect(x - 2, y - 2, cs + 2, cs + 2);
       }
     });
-    pen.text(w < 480 ? 'diagonal: one feature; row j, column k: hj ∧ hk' : 'diagonal: one feature, hj; row j, column k: two features, hj ∧ hk', w / 2, y0 + D * cs + 18, { color: c.soft, size: 12 });
-    return y0 + D * cs + 26;
+    const lines = w < 480 ? ['diagonal: one feature', 'row j, column k: features j and k'] : ['diagonal: one feature; row j, column k: features j and k together'];
+    lines.forEach((t, i) => pen.text(t, w / 2, y0 + D * cs + 18 + i * 16, { color: c.soft, size: 12 }));
+    return y0 + D * cs + 26 + (lines.length - 1) * 16;
   }
 
   function grid(s, o) {
@@ -192,8 +193,11 @@
     host.querySelectorAll('[data-k]').forEach(el => { el.id = uid + el.dataset.k; });
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
     const explore = mode === 'explore';
-    let resets = 0;
-    const fresh1 = () => { const seed = SEED + 7919 * resets, r = rng(seed); return { js: Math.floor(r() * D), seed, xs: draw(r, M_MAX) }; };
+    const fresh1 = () => { const r = rng(FIRST_DRAW); return { js: Math.floor(r() * D), seed: FIRST_DRAW, xs: draw(r, M_MAX) }; };
+    const showCode = K.code($('code'), explore
+      ? ['m = {m}  # messages your users label', 'S = training_sequence(m)', 'h_mem = memorize(S)', 'h_one = consistent_feature(S, d=10, rng=rng)']
+      : ['H = {H}', 'm = {m}  # messages your users label', 'h = learn(H, training_sequence(m))']);
+    const CODE_H = { any: 'all_labellings(d=10)', ten: 'one_feature(range(1, 11))', three: 'one_feature(range(1, 4))', pairs: 'one_or_two_features(range(1, 11))' };
     const st = explore
       ? { ...fresh1(), m: 100, p: 100, predicted: false, revealed: false, pinned: null, resamples: 0 }
       : { predicted: false, cls: 'any', labels: 5, caseIx: 0, run: null, solved: false, r: rng(SEED + 7), p: 0 };
@@ -233,7 +237,7 @@
         const under = gy + gw + 16;
         pen.text(show ? `wrong on ${num(r.mem.wrong)}` : `${num(r.mem.k)} seen`, gx[0], under, { align: 'left', color: c.soft, size: 12 });
         pen.text(show ? `wrong on ${num(Math.round(r.one.risk * N))}` : `${num(r.mem.k)} seen`, gx[1], under, { align: 'left', color: c.soft, size: 12 });
-        riskScale(s, { y: under + 44, mem: show ? r.mem.risk : null, one: show ? r.one.risk : null, pinned: st.predicted ? st.pinned : null });
+        if (st.pinned) riskScale(s, { y: under + 44, mem: show ? r.mem.risk : null, one: show ? r.one.risk : null, pinned: st.pinned });
         return;
       }
       const cls = CLASSES[st.cls], run = st.run, done = run && st.p >= run.m;
@@ -262,9 +266,9 @@
       grid(s, { x: gx, y: y + 20, cs, seenAt, p: run ? st.p : 0, wrong });
     }, { height: w => {
       const phone = w < 560;
-      if (explore) return 150 + 32 * Math.min(7, (w - 48) / 64) + 16 + 96 + (phone ? 0 : 0);
+      if (explore) return 150 + 32 * Math.min(7, (w - 48) / 64) + 16 + (st.pinned ? 96 : 8);
       const cs = Math.min(7, (w - 24) / 32), grid = 32 * cs + 36;
-      if (st.cls === 'pairs') return 40 + 14 + D * Math.min(24, Math.floor((w - 60) / D)) + 26 + grid;
+      if (st.cls === 'pairs') return 40 + 14 + D * Math.min(24, Math.floor((w - 60) / D)) + (w < 480 ? 42 : 26) + grid;
       return (st.cls === 'any' ? 90 : 130) + grid;
     } });
 
@@ -276,23 +280,30 @@
     function exploreWhy(r) {
       const m = st.m, k = r.one.alive.length;
       const impostors = k - 1, p = impostorChance(m);
-      if (m <= 3) return `With ${m} example${m === 1 ? '' : 's'}, each impostor survives with chance 1 in ${2 ** m}, but there are nine of them, so the chance that at least one survives is about ${chanceText(impostorChance(m))}. ${k > 1 ? `This run, ${k} of the 10 survive, and the one-feature learner picks one of them blindly.` : 'This run, only the truth survives: a lucky draw. Press Resample to see a typical one.'}`;
-      if (m <= 10) return `An impostor sometimes survives: the chance that some wrong feature is still consistent after ${m} examples is ${chanceText(p)}. This run, ${impostors ? `${impostors} impostor${impostors === 1 ? '' : 's'} survive${impostors === 1 ? 's' : ''} beside the truth` : 'only the truth survives'}. Press Resample a few times and watch impostors appear and vanish.`;
-      const memo = `The memorizer has seen ${num(r.mem.k)} different messages and says keep for the other ${num(N - r.mem.k)}, about half of them junk, so it is wrong on ${riskText(r.mem.risk)}.`;
-      if (m === M_MAX) return `The far end, 200 examples. ${memo} ${lastOut(r) ? `In this run the last impostor was ruled out by example ${lastOut(r)}, and from then on the one-feature learner returned the truth.` : ''}`;
-      return `Impostors are all but gone: the chance one survives ${m} examples is ${chanceText(p)}. The one-feature learner sits at 0%. ${memo}`;
+      if (m <= 10) {
+        const odds = `The chance that some wrong feature is still consistent after ${m} example${m === 1 ? '' : 's'} is ${chanceText(p)}.`;
+        if (!impostors) return `Only the truth is left in this run. ${odds} Press Resample for another draw, or drag m down.`;
+        return `${impostors} impostor${impostors === 1 ? ' is' : 's are'} still alive beside the truth, and the learner returned ${hName(r.one.hy)}, ${r.one.truth ? 'the truth, by luck' : 'one of them'}. Drag m up one step at a time and watch ${impostors === 1 ? 'it' : 'them'} die. ${odds}`;
+      }
+      const memo = `The memorizer has seen ${num(r.mem.k)} different messages and says keep to the other ${num(N - r.mem.k)}, about half of them junk, so it is wrong on ${riskText(r.mem.risk)}.`;
+      if (m === M_MAX) return `The far end, 200 examples. ${memo} ${lastOut(r) ? `In this run the last impostor was thrown out by example ${lastOut(r)}, and from then on the one-feature learner returned the truth.` : ''}`;
+      return `The impostors are all but gone: the chance one survives ${m} examples is ${chanceText(p)}. Here the one-feature learner’s true risk is ${riskText(r.one.risk)}. ${memo}`;
     }
 
     function act1Render() {
       const r = act1(), shown = st.predicted, open = st.revealed;
       $('m').value = st.m; $('m-out').textContent = st.m;
       ['m', 'resample', 'pin'].forEach(k => { $(k).disabled = !shown; });
-      const memLine = line('memorizer · consistent: ', shown ? sup('2', num(N - r.mem.k)) : '?', ' · true risk ', shown ? riskPart(r.mem.risk) : '?');
+      const memLine = line('memorizer · true risk ', shown ? riskPart(r.mem.risk) : '?', ' · hypotheses that still fit: ', shown ? sup('2', num(N - r.mem.k)) : '?', shown ? `, a ${Math.floor((N - r.mem.k) * Math.log10(2)) + 1}-digit number` : '');
       const role = r.one.truth ? ', the truth' : ', an impostor';
-      const oneLine = line(`one-feature · consistent: ${shown ? r.one.alive.length : '?'} of 10 · returns ${shown ? hName(r.one.hy) : '?'}${open ? role : ''} · true risk `, shown ? riskPart(r.one.risk) : '?');
+      const oneLine = line('one-feature · true risk ', shown ? riskPart(r.one.risk) : '?', ` · returns ${shown ? hName(r.one.hy) : '?'}${open ? role : ''} · still fit: ${shown ? r.one.alive.length : '?'} of 10`);
       $('result').replaceChildren(memLine, oneLine);
-      $('why').textContent = !shown ? 'Answer the question above to unlock the slider. The lab has already drawn 100 examples.'
+      $('why').textContent = !shown ? 'Make your guess above to unlock the slider. The lab has already drawn 100 examples.'
         : exploreWhy(r);
+      $('explore-controls').hidden = !shown;
+      ['stage', 'result', 'why'].forEach(k => { $(k).hidden = !shown; });
+      ['resample', 'pin', 'reset'].forEach(k => { $(k).hidden = !st.touched; });
+      ['key', 'code'].forEach(k => { $(k).hidden = !st.touched; });
       $('key-pin').hidden = !st.pinned;
       $('compare').hidden = !st.pinned;
       if (st.pinned) {
@@ -318,26 +329,26 @@
 
     function bigNote(run) {
       if (run.cls !== 'pairs' || run.m > BUDGET) return '';
-      return `This class cannot reach the guarantee within this week’s budget of ${BUDGET} labels: its impostors include 9 pairs, each containing the junk feature, that survive each example with probability 3/4.`;
+      return `This class can’t reach the guarantee within this week’s budget of ${BUDGET} labels: among its impostors are 9 pairs, each containing the junk feature, and they survive each example with probability 3/4.`;
     }
 
     function fixWhy() {
-      if (!st.predicted) return 'Answer the question above to unlock the controls.';
+      if (!st.predicted) return 'Place your bet above to unlock the controls.';
       const run = st.run;
-      if (!run) return 'Choose a hypothesis class and a number of labels, then press “Label and train”.';
-      const over = run.m > BUDGET, tail = over ? ` And ${labelsText(run.m)} is over this week’s budget of ${BUDGET}: your users will not click that many.` : '';
-      if (!run.sieve) return `Consistent with all your examples, wrong on ${riskText(run.mem.risk)} of fresh messages: half the consistent hypotheses say junk for every message it has not seen.${tail}`;
+      if (!run) return 'Pick a hypothesis class and a number of labels, then press “Label and train”.';
+      const over = run.m > BUDGET, tail = over ? ` And ${labelsText(run.m)} is over this week’s budget of ${BUDGET}: your users won’t click that many.` : '';
+      if (!run.sieve) return `Consistent with all your examples, and wrong on ${riskText(run.mem.risk)} of fresh messages. Half the consistent hypotheses say junk to every message it hasn’t seen.${tail}`;
       const sv = run.sieve, k = sv.alive.length;
-      if (!sv.hy) return `No hypothesis in this class is consistent with the examples: the real junk feature is not one this class can see.${tail}`;
+      if (!sv.hy) return `No hypothesis in this class is consistent with the examples: the real junk feature isn’t one this class can see.${tail}`;
       if (sv.risk >= 0.01) return `${k} hypothes${k === 1 ? 'is is' : 'es are'} consistent, and the one returned is wrong on ${riskText(sv.risk)} of fresh messages.${bigNote(run) ? ` ${bigNote(run)}` : ''}${tail}`;
-      if (run.cls === 'three') return `The learner returned ${hName(sv.hy)}, true risk ${riskText(sv.risk)}: this class happened to contain this week’s junk feature. That is the rat’s gamble. Next week the spammers can move to any of the ten features, and this class cannot be guaranteed to contain it. The guarantee needs a class that contains every possible junk feature.${tail}`;
+      if (run.cls === 'three') return `The learner returned ${hName(sv.hy)}, true risk ${riskText(sv.risk)}: this class happened to contain this week’s junk feature. That’s the rat’s gamble. Next week the spammers can move to any of the ten features, and nothing promises this class will have it. The guarantee needs a class that contains every possible junk feature.${tail}`;
       const g = run.sure, many = g.count === 1 ? 'the one wrong hypothesis' : `one of the ${g.count} wrong hypotheses`;
-      if (g.chance > 0.01) return `The learner returned the truth, true risk ${riskText(sv.risk)}, but that was luck${k > 1 ? `: ${k} hypotheses were consistent and it picked one blindly` : ''}. With ${labelsText(run.m)}, the chance that ${many} in this class was still consistent is about ${chanceText(g.chance)}. ${bigNote(run) || 'How many labels does this class need before that chance falls under 1%? Work it out with the lesson’s formula, then train again.'}${tail}`;
-      if (over) return `Only ${hName(sv.hy)} is consistent and its true risk is 0%, but ${labelsText(run.m)} is over this week’s budget of ${BUDGET}: your users will not click that many.`;
+      if (g.chance > 0.01) return `The learner returned the truth, true risk ${riskText(sv.risk)}, but that was luck${k > 1 ? `: ${k} hypotheses were consistent and it picked one blindfolded` : ''}. With ${labelsText(run.m)}, the chance that ${many} in this class was still consistent is at most ${chanceText(g.chance)}. ${bigNote(run) || 'How many labels does this class need before that chance falls under 1%? Work it out with the formula from above, then train again.'}${tail}`;
+      if (over) return `Only ${hName(sv.hy)} is consistent and its true risk is 0%, but ${labelsText(run.m)} is over this week’s budget of ${BUDGET}: your users won’t click that many.`;
       const name = hName(sv.hy), f = CASES[st.caseIx] + 1;
       return st.caseIx === 0
-        ? `Fixed. The learner returns ${name}, true risk 0% on all 1,024 messages, and with ${labelsText(run.m)} the chance that a wrong hypothesis in this class is still consistent is under 1% (${chanceText(g.chance)}). This week’s junk feature was feature ${f}. The inbox empties of junk.`
-        : `Fixed for this week too. ${name} survives your ${labelsText(run.m)}: the junk feature was feature ${f}, the true risk is 0%, and the chance of a surviving impostor is ${chanceText(g.chance)}. The inbox empties of junk.`;
+        ? `Fixed. The learner returns ${name}, true risk 0% on all 1,024 messages, and with ${labelsText(run.m)} the chance that a wrong hypothesis in this class is still consistent is at most ${chanceText(g.chance)}, under your 1%. This week’s junk feature was feature ${f}. Watch the inbox empty out.`
+        : `Fixed for this week too. ${name} survives your ${labelsText(run.m)}: the junk feature was feature ${f}, the true risk is 0%, and the chance of a surviving impostor is at most ${chanceText(g.chance)}. Out goes the junk.`;
     }
 
     function act2Render() {
@@ -346,9 +357,11 @@
       $('labels').value = st.labels; $('labels').disabled = !st.predicted;
       $('labels-out').textContent = st.labels > BUDGET ? `${st.labels}, over the budget of ${BUDGET}` : `${st.labels} of a budget of ${BUDGET}`;
       $('train').disabled = !st.predicted;
-      $('task-text').textContent = st.caseIx === 0
-        ? `The spammers changed feature. This week a different feature marks junk, and nobody knows which. Pick a hypothesis class and a number of labels within the budget of ${BUDGET}, then train. Goal: true risk under 1%, and a chance under 1% that a wrong hypothesis is still consistent.`
-        : 'The spammers moved again: another feature marks junk this week. Same budget, same goal.';
+      $('task-text').textContent = !st.predicted
+        ? 'The spammers changed their trick: some other feature marks junk now, and nobody knows which. Before you get the controls, a bet.'
+        : st.caseIx === 0
+        ? `Now it’s your move. Pick a hypothesis class and a number of labels within the budget of ${BUDGET}, then train. Your goal: true risk under 1%, and a chance under 1% that a wrong hypothesis is still consistent.`
+        : 'The spammers moved again! Another feature marks junk this week. Same budget, same goal.';
       const known = Boolean(run && (run.sieve ? run.sieve.hy : true));
       K.meter($('meter'), known ? run.risk : 0, { max: 0.5, known: Boolean(run), text: !known ? 'none returned' : riskText(run.risk) });
       const parts = [];
@@ -361,7 +374,7 @@
       $('result').replaceChildren(...parts);
       $('why').textContent = fixWhy();
       host.querySelectorAll('[data-note]').forEach(el => { el.hidden = el.dataset.note !== st.cls; });
-      $('key-out').hidden = !cls.H;
+      $('key-out').hidden = !cls.H || st.cls === 'pairs';
       $('another').hidden = !st.solved;
       $('meter').classList.toggle('k-ok', st.solved);
       $('win').hidden = !st.solved;
@@ -374,6 +387,10 @@
         $('inbox').setAttribute('aria-label', `This week’s 1,024 fresh messages: ${num(run.mem.wrong)} junk messages reached the inbox with version one, ${num(after)} now.`);
         document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
       }
+      ['fix-controls', 'stage', 'code', 'reset'].forEach(k => { $(k).hidden = !st.predicted; });
+      $('key').hidden = !run;
+      ['meter', 'result'].forEach(k => { $(k).hidden = !run; });
+      $('why').hidden = !st.predicted;
       $('stage').setAttribute('aria-label', run ? `${cls.name}, ${labelsText(run.m)}: ${run.sieve ? `${run.sieve.alive.length} consistent hypotheses` : 'the memorizer'}, true risk ${run.sieve && !run.sieve.hy ? 'none' : riskText(run.risk)}.` : `${cls.name}: no examples yet.`);
     }
 
@@ -422,6 +439,7 @@
 
     function render() {
       if (explore) act1Render(); else act2Render();
+      showCode(explore ? { m: st.m } : { H: CODE_H[st.cls], m: st.labels });
       stage.resize();
     }
 
@@ -430,20 +448,20 @@
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'Predict first. The memorizer has seen 100 examples and is consistent with all of them. About what fraction of fresh messages will it get wrong?',
+        question: 'Guess first! The memorizer has seen 100 examples and gets every one of them right. About what fraction of fresh messages will it get wrong?',
         options: [['0', 'About 0%'], ['10', 'About 10%'], ['45', 'About 45%'], ['90', 'About 90%']], right: '45',
         hints: {
-          0: 'It is right on the messages it saw. How many of the 1,024 can 100 examples cover, and what does it say for the rest?',
-          10: 'Count the unseen messages first: at most 100 of the 1,024 are seen. It says keep for every unseen one. How many of those are junk?',
-          90: 'It says keep for every message it has not seen, and junk is half of all messages. Can it be wrong on more than half?',
+          0: 'It’s right on the messages it saw, sure. How many of the 1,024 can 100 examples cover, and what does it say about the rest?',
+          10: 'Count the unseen ones first: at most 100 of the 1,024 have been seen. It says keep to every other one. How many of those are junk?',
+          90: 'It says keep to every message it hasn’t seen, and junk is half of all messages. Can it be wrong on more than half?',
         },
-        explain: 'On average, 100 random examples cover about 95 different messages (the readout below gives this run’s exact count), so about 929 are unseen. The memorizer says keep for all of them, and half are junk: 0.5 × 929 / 1,024, about 45%. Now move the slider and watch how little it moves.',
-        onSolved: () => { st.predicted = true; animate(st.m); render(); },
+        explain: 'On average, 100 random examples cover about 95 different messages, so about 929 are unseen. The memorizer says keep to all of them, and half are junk: 0.5 × 929 / 1,024, about 45%. The slider is now down at 4, where the fun is. Drag it up one step at a time.',
+        onSolved: () => { Object.assign(st, { predicted: true, revealed: true, touched: true, m: START_M }); animate(st.m); render(); },
         focusAfter: () => $('m'),
       });
-      $('m').addEventListener('input', () => { st.m = Number($('m').value); st.p = st.m + 0.01; st.revealed = true; render(); });
+      $('m').addEventListener('input', () => { st.m = Number($('m').value); st.p = st.m + 0.01; st.revealed = true; st.touched = true; render(); });
       $('resample').addEventListener('click', () => {
-        st.resamples++; st.seed = SEED + 7919 * resets + 1000 * st.resamples;
+        st.resamples++; st.seed = FIRST_DRAW + 1000 * st.resamples;
         const r = rng(st.seed); st.xs = draw(r, M_MAX);
         animate(st.m); render();
       });
@@ -453,25 +471,24 @@
         render();
       });
       $('reset').addEventListener('click', () => {
-        resets++;
-        Object.assign(st, fresh1(), { m: 100, pinned: null, resamples: 0, revealed: false });
+        Object.assign(st, fresh1(), { m: START_M, pinned: null, resamples: 0 });
         st.p = st.m + 0.01; render(); $('reset').focus();
       });
     } else {
       ['explore-controls', 'resample', 'pin', 'jump', 'key-pin'].forEach(k => { $(k).hidden = true; });
-      ['task', 'fix-controls', 'meter'].forEach(k => { $(k).hidden = false; });
+      $('task').hidden = false;
       $('reset').classList.add('quiet');
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'One prediction before you start. Suppose you pick “one of the first three”, and suppose this week’s junk feature were feature 7. Your users label plenty of messages. What would the learner return?',
+        question: 'Say the spammers use feature 7, and your learner may only look at features 1, 2 and 3. After plenty of labels, what does it hand back?',
         options: [['truth', 'The truth, h₇'], ['impostor', 'An impostor'], ['none', 'No consistent hypothesis'], ['mem', 'The memorizer’s answer']], right: 'none',
         hints: {
-          truth: 'The learner only ever returns a hypothesis from its class. Is h₇ one of h₁, h₂, h₃?',
-          impostor: 'With one or two examples, maybe. But each example rules out each wrong feature with chance one half. What is left after a dozen?',
-          mem: 'The learner never strays outside its class, and the memorizer’s hypothesis is not one of h₁, h₂, h₃.',
+          truth: 'The learner only ever returns a hypothesis from its own class. Is h₇ one of h₁, h₂, h₃?',
+          impostor: 'With one or two examples, maybe. But each example throws out each wrong feature with chance one half. What’s left after a dozen?',
+          mem: 'The learner never strays outside its class, and the memorizer’s hypothesis isn’t one of h₁, h₂, h₃.',
         },
-        explain: 'In that week, features 1 to 3 would have nothing to do with junk, so each one would disagree with about half the examples. After a handful of examples all three would be ruled out and the learner would have nothing to return. That is the rat’s failure: more labels cannot help.',
+        explain: 'Features 1 to 3 have nothing to do with junk then, so each of them would disagree with about half the examples. A handful of examples later all three are out, and the learner has nothing to hand back. That’s the rat’s failure, and more labels can’t help.',
         onSolved: () => { st.predicted = true; render(); },
         focusAfter: () => host.querySelector('[data-cls="ten"]'),
       });

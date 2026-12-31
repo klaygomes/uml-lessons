@@ -1,0 +1,60 @@
+# Coverage of the rewrite, lesson 1
+
+Two layers: the main path (about 4,400 words) is complete as a story; folds (about 2,550 words) hold proofs, readings, code and the build-it challenge; three survey sections (about 600 words) come after the recap. "Fold" below means a `::: fold` in the section named.
+
+## Where a first-time reader gets lost, and what changed
+
+| Place | What goes wrong | What I did |
+|---|---|---|
+| Two risks | Two scores, two symbols and "consistent" in one paragraph | Counts first (0 of 8, 4 of 16), then the names |
+| Funnel figure | Two ideas at once; showed the bias before it was defined; log widths and a middle column to decode | Split: `funnel` (halving only, linear bars) and a new `bias` figure (three examples throw out three hypotheses, each with its reason) |
+| The formal section | A third of the lesson, one wall of notation before the payoff | Removed as a section: scores in A world small enough, Proposition 1 in How many explanations fit?, Proposition 2 in its own short section; readings and proofs folded |
+| Empirical risk formula | Set-builder, bars and `[m]` with nothing counted first | Three examples counted by hand, then the formula |
+| Proposition 1 | General statement and a flip map cold | Point in one sentence, a two-unseen-messages table, then the proof in five steps with reasons |
+| Flip figure | 96 squares, faint and solid, to decode | One pair of survivors on the eight unseen messages, in words |
+| Proposition 2 | Hardest stretch, unannounced; independence bookkeeping | Says it is hard and what to skip; one impostor, then three on one message (7/8); six steps; bookkeeping stays in the fold with a one-line reason outside |
+| 55 hypotheses | Two kinds of impostor argued in one paragraph | What a pair is, on one message; a four-row table (wrong 2 of 4 against 1 of 4); a table counting 9, 9 and 36 |
+| `2^(2^d)` | Double exponent first | 65,536 at d = 4 first |
+| Messages figure | Row and column headers, marks and words, five-item key | Words only, three-item key |
+| Taxonomy figure | Ten boxes of small text repeating the prose | Names only, four questions in words |
+| Lab, act 1 | Slider, sieve, grids, scale, readouts and buttons before the first touch | Only the question at first; then slider, picture and result; buttons, key and code after the first slider move; the risk scale only when a run is pinned |
+| Lab, act 1, impostors | The impostors the text asked you to watch were gone at once | A chosen first draw: two impostors alive at m = 4, the learner returns one; the slider drops to 4 after the guess |
+| Lab, act 2 | Bet about controls nobody had seen; the lab's chance disagreed with the text | The bet is self-contained; `guarantee()` is the union bound, shown as "at most" |
+| Pairs triangle on a phone | Caption cut off; key about numbers it doesn't show | Two-line caption; that key entry hidden |
+
+## Point by point
+
+| # | Point | Status | Where |
+|---|---|---|---|
+| 1-4 | Mail room, version one, 100% against a coin, the opening question | kept | The filter that learned nothing |
+| 5-10 | Bait shyness, generalization, memorization, inductive reasoning, Skinner's pigeons, "generalized too, but from a coincidence", the question | kept | A rat, a pigeon, and a feeder |
+| 11-15 | Features, domain and label sets, truth, example, training sequence, table, hypothesis, learner, memorizer | kept | A world small enough to hold in your hand |
+| 16-17 | 4 of 8 unseen wrong; messages figure | moved | pencil and figure, same section |
+| 18-19 | Empirical and true risk, uniform assumption, 0 and 0.25, consistent | kept | A world small enough |
+| 20-23 | 65,536, halving, 256, 128/128, funnel | kept | How many explanations fit? |
+| 24 | Lab intro, impostor | kept | How many explanations fit? |
+| 25-31 | Garcia and Koelling, flaw or not, inductive bias, hypothesis class, memorizer as pigeon, price of a bias, No-Free-Lunch | kept | What the rat knows (talk) |
+| 32-33 | H_1, h_j(x) = x_j, consistent-feature | kept | A bias, one example at a time |
+| 34 | Survivor table and Python replay | moved | fold there |
+| 35-37 | Only the truth left, U survives, two failures | kept | A bias, one example at a time |
+| 38 | Examples were chosen on purpose | moved | How long does a coincidence last? |
+| 39 | Setting: sets, f, D, z_i, S, A(S) | moved | fold in A world small enough |
+| 39 | S ~ D^m, i.i.d. | moved | How long does a coincidence last? |
+| 40-41 | Both formulas, bold sentence, small number | kept | A world small enough |
+| 40-43 | Symbol-by-symbol readings, L_(D,f), 2/8, 8/16, other names, Python | moved | fold in A world small enough |
+| 44 | Proposition 1 statement | kept | How many explanations fit? |
+| 44-47 | Proof in five steps, what it does not say, brute force | moved | two folds there |
+| 45 | Flip figure | kept | How many explanations fit? |
+| 48-49 | 1/4, 7/8, Proposition 2 statement | kept | How long does a coincidence last? |
+| 50-52 | Six-step proof, independence argument, 1.167% and 1.172%, simulation | moved | three folds there |
+| 51, 53 | 4.6%, shape of the bound, union bound, what comes next | kept | How long does a coincidence last? |
+| new | 3 impostors under 1%: m = 9 | added | same section, so concept check 3 is reachable |
+| 54-56 | Pseudocode, costs, ERM remark, build-it | moved | two folds in The two learners as code (broccoli outside) |
+| 57-58 | Why learn, adaptivity | kept | Why learn it at all? (one sentence also in Fix the bug) |
+| 59-62 | Fix the bug, budget of 12, narrow and pair classes, bound, Python | kept | Fix the bug |
+| 63-64 | Three misconceptions, "probably" | kept | What people get wrong; romanesco in the coincidence section |
+| 65 | Four dimensions, reinforcement | kept | Kinds of learning |
+| 65-66 | Chess, data miner, stockbroker, student, scientist, patients, fraud, smoking examples | dropped or replaced | they followed the book's lists; own examples instead (board game, heap of mail, night mail) |
+| 66-69 | Course focus, neighbors, AI, four differences with statistics | kept, in new words | Kinds of learning; Where learning theory sits |
+| 70 | Recap points and next bug | kept | Recap (four points; the fifth is said in the survey); The next bug |
+| 71 | Three concept checks | kept; 1 is a new question | Concept check |
