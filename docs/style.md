@@ -23,6 +23,8 @@ It should feel like the sibling of the STM32 course (https://www.estacouveflor.c
 - Admit what's strange or ugly. Before a long proof, say why it's worth it and what the trick is.
 - Jokes come from the subject (the pigeon, the spammers, the manager's budget). One is enough, and never the same one twice in a lesson.
 - A title sounds like something you'd say, and keeps the word that people search for.
+- Give credit: the kit puts one line about the book at the end of every lesson. The story itself still never mentions it.
+- Facts from outside (experiments, history, numbers about the world) are checked at a source other than the book, and the sheet says which one.
 - Nothing taken from the book: no sentence, no list of examples in its order, no close paraphrase. Close the book, then tell it your way.
 - Never invent an experience or a measurement of the author. The mail room is a story, and the reader knows it.
 - Don't point ahead: "Later on" is enough. Only the last lines tease the next lesson. Links back are welcome.
@@ -73,6 +75,7 @@ A moment replaces explanation. It never repeats it. Turn a paragraph into a scen
 | Moment | When | Write |
 |---|---|---|
 | Talk | Two things that people mix up, or that disagree. Six to eight lines, everything they say is true, and somebody learns something | `::: talk`, paragraphs starting with `**Name:**` |
+| Guess | A choice the reader can get wrong for a good reason, before the answer is on screen. Every option gets its own friendly reaction | `::: guess`: the question, `- label: reaction` lines with `+` on the right one, `---`, the reveal. `::: /guess` further down holds back what comes in between |
 | Questions | What a newcomer would really ask here | `::: questions`, paragraphs starting with `**The question?**`, each followed by its answer |
 | Your move | Something the reader can work out now, on paper or in Python | `::: pencil`, with the answer in `:::: answer Check your answer` … `::::` |
 | Stop for a second | A question worth a thought, without an answer yet | `::: think` |
