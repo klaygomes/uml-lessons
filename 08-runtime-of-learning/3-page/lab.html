@@ -55,7 +55,7 @@
   <div class="task" data-k="task" hidden><p class="story" data-k="task-text"></p></div>
   <div data-k="ask"></div>
   <div data-k="explore-controls">
-    <p class="note">The card holds the current conjunction: one column per feature, the literal x<sub>i</sub> on top and ¬x<sub>i</sub> below, solid while it is still in. Above each column sits the bit of the message being read. Each junk example sends the reading head across the card, checking 2n literals and crossing out the ones the message falsifies. Messages are uniform; a hidden conjunction of 2 to 4 literals labels them.</p>
+    <p class="note">A hidden conjunction of 2 to 4 literals labels random messages. The card holds your conjunction: x<sub>i</sub> on top, ¬x<sub>i</sub> below, solid while still in.</p>
     <div class="k-train-row">
       <div class="control">
         <label data-for="n">Features, n: <output data-k="n-out">30</output></label>
@@ -65,10 +65,9 @@
     </div>
     <div class="k-actions">
       <button type="button" class="k-primary" data-k="next">Next example</button>
-      <button type="button" data-k="run">Run 100</button>
-      <button type="button" data-k="flip">Flip a label</button>
-      <button type="button" class="k-toggle" data-k="truth" aria-pressed="false">Show the truth</button>
-      <button type="button" data-k="eight">Load the eight</button>
+      <button type="button" data-k="run" data-after="fed">Run 100</button>
+      <button type="button" data-k="flip" data-after="fed">Flip a label</button>
+      <button type="button" class="k-toggle" data-k="truth" aria-pressed="false" data-after="fed">Show the truth</button>
     </div>
   </div>
   <div data-k="fix-controls" hidden>
@@ -101,34 +100,25 @@
     <span><i class="k-bar-a"></i>crossing out</span>
     <span><i class="k-bar-b"></i>exhaustive search</span>
     <span><i class="k-week"></i>one week at 10⁹/s</span>
-    <span data-k="key-pin" hidden><i class="k-pin"></i>pinned</span>
   </div>
   <div class="key" data-k="key2" hidden>
     <span><i class="k-bar-in"></i>your labels</span>
     <span><i class="k-bar-a"></i>runtime within the week</span>
     <span><i class="k-bar-b"></i>runtime past the week</span>
     <span><i class="k-week"></i>a budget</span>
-    <span><i class="k-alive"></i>literal still in</span>
   </div>
   <div class="k-win" data-k="win" hidden>
-    <p class="k-win-head">Fixed: all three kinds of junk are caught</p>
+    <p class="k-win-head">Fixed: a promise inside both budgets</p>
     <p data-k="win-promise"></p>
     <p data-k="win-cost"></p>
-    <ul>
-      <li>prize draws, “FREE” and a link · <span>caught</span></li>
-      <li>night blasts, unknown sender at night · <span>caught</span></li>
-      <li>fake invoices, a link from an unknown sender · <span>caught</span></li>
-    </ul>
     <p class="k-story" data-k="win-story"></p>
   </div>
   <div class="readout" aria-live="polite">
     <div class="result" data-k="result"></div>
     <p data-k="why"></p>
     <p data-k="region"></p>
-    <p class="compare" data-k="compare" hidden></p>
   </div>
-  <div class="row">
-    <button type="button" data-k="pin">Pin this</button>
+  <div class="row" data-k="foot">
     <button type="button" class="quiet" data-k="another" hidden>Try another</button>
     <button type="button" data-k="reset">Reset</button>
   </div>

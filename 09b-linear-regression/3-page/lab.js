@@ -20,7 +20,6 @@
     { team: 'design', xs: [1, 2, 3, 4, 4], ys: [11, 36, 68, 88, 90] },
   ].map(b => ({ kind: 'twin', ...b }));
   const SEQ = [0, 1, 2, 3].flatMap(k => [LINES[2 * k], LINES[2 * k + 1], TWINS[k]]);
-  const BEST1 = [-17 / 7, 734 / 35];
 
   const root = document.documentElement;
   const size = k => parseFloat(getComputedStyle(root).getPropertyValue(k));
@@ -71,6 +70,7 @@
     host.querySelectorAll('[data-k]').forEach(el => { el.id = uid + el.dataset.k; });
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
     const explore = mode === 'explore', canvas = $('stage');
+    const reveal = K.hold(host);
 
     const st = explore
       ? { predicted: false, D: model(SIX), w: [0, 20], from: null, to: null, u: 1, pinned: null, step: null }
@@ -154,7 +154,7 @@
         pen.dot(L.X(hx), L.Y(hy), 7, c.paper); pen.ring(L.X(hx), L.Y(hy), 7, c.input, 2);
       });
       const names = D.kind === 'line' ? ['g₀', 'g₁'] : ['g₁', 'g₂'];
-      pen.text('the gradient', L.left - 30, L.strip - 8, { align: 'left', color: c.ink, size: micro, font: 'ui', weight: 600 });
+      pen.text(explore || D.kind === 'line' ? 'the gradient (g₀, g₁)' : 'the gradient (g₁, g₂)', L.left - 30, L.strip - 8, { align: 'left', color: c.ink, size: micro, font: 'ui', weight: 600 });
       let g = null, color = c.ink, grow = 1;
       if (explore && open) g = D.grad(W);
       if (!explore && st.result && st.result.finite) { g = st.result.g; grow = 1 - (1 - st.u) ** 3; color = st.result.pass ? c.ok : c.accent; }
@@ -177,6 +177,7 @@
 
     function setW(w, how) {
       const prev = st.w.slice();
+      st.stopped = false;
       st.w = w.map(v => (Math.abs(v) < 1e-12 ? 0 : v));
       if (explore) {
         st.step = { from: prev, to: st.w.slice() };
@@ -218,24 +219,25 @@
 
     function exploreWhy() {
       const D = st.D, w = st.w, g = D.grad(w), Lw = D.risk(w), parts = [];
-      if (!st.predicted) return 'Answer the question above to open the lab. It starts on the teammate’s line, (0, 20).';
       if (w[1] <= 0) parts.push('The slope is at its smallest, 0: a flat line that gives every message the same score, whatever its “free”s.');
       else if (w[1] >= 40) parts.push('The slope is at its largest, 40 points per “free”, twice the teammate’s 20.');
       if (w[0] <= -30 || w[0] >= 30) parts.push(`The bias term is at the end of its range, ${fx(w[0], 0)}.`);
-      const near = Math.max(Math.abs(g[0]), Math.abs(g[1])) < 0.05;
-      if (near) parts.push(`Both gradient entries are within rounding of 0: this is the least-squares line, risk ${Lw.toFixed(3)}. By the expansion every step from here adds its average squared change in prediction, so no line, tried or not, does better.`);
-      else if (Math.abs(w[1] - 20) < 0.005) parts.push(`Slope 20 with bias term t = ${fx(w[0], 2)}: every prediction moves by t from the teammate’s line, so the risk is 53 + t² = ${Lw.toFixed(3)}. The first entry, ${fx(g[0])}, is twice the average miss; it is 0 only at t = 0.`);
-      else if (Math.abs(g[0]) < 0.02) parts.push(`The average miss is 0: the common shift is gone, so no move of the bias term alone helps. The second entry, ${fx(g[1])}, says the slope can still help: ${g[1] < 0 ? 'raising' : 'lowering'} it lowers the risk.`);
-      else parts.push(`Gradient ${pair(g[0], g[1])}: nudging a weight against the sign of its entry lowers the risk, so a better line exists. “Remove the common shift” zeroes the first entry.`);
+      const near = D.gap(w) <= TOL;
+      if (near) parts.push(`Both arrows are as good as gone: risk ${Lw.toFixed(3)}, and no line at all, tried or not, gets these six messages below ${(Math.floor(D.Lmin * 1e4) / 1e4).toFixed(4)}.`);
+      else if (Math.abs(w[1] - 20) < 0.005 && Math.abs(w[0]) < 0.005) parts.push(`This is the teammate’s line, risk 53. The first entry is 0: sliding it up or down gains nothing. The second, ${fx(g[1])}, says raising the slope lowers the risk.`);
+      else if (Math.abs(w[1] - 20) < 0.005) parts.push(`Slope 20 with bias term t = ${fx(w[0], 2)}: every prediction moves by t from the teammate’s line, so the risk is 53 + t² = ${Lw.toFixed(3)}. The first entry, ${fx(g[0])}, is twice the average miss, and it is 0 only at t = 0.`);
+      else if (Math.abs(g[0]) < 0.02) parts.push(`The average miss is as good as 0, so moving the bias term alone gains next to nothing. The second entry, ${fx(g[1])}, says the slope can still help: ${g[1] < 0 ? 'raising' : 'lowering'} it lowers the risk.`);
+      else parts.push(`Gradient ${pair(g[0], g[1])}: nudging a weight against the sign of its entry lowers the risk, so a better line exists.`);
       const lo = D.at(w, 0), hi = D.at(w, 5);
       if (!near && (lo < 0 || hi > 100)) parts.push(`${lo < 0 ? `At 0 “free”s the line predicts ${fx(lo, 1)}%, below 0.` : ''}${lo < 0 && hi > 100 ? ' ' : ''}${hi > 100 ? `At 5 it predicts ${hi.toFixed(1)}%, past 100.` : ''}`);
+      if (st.stopped) parts.push('To bring the average miss to 0 the bias term would have to leave its range, so it stopped at the end.');
       return parts.join(' ');
     }
 
     function exploreRender() {
       const D = st.D, on = st.predicted, w = st.w;
       host.querySelectorAll('[data-preset]').forEach(b => {
-        const target = b.dataset.preset === 'team' ? [0, 20] : b.dataset.preset === 'other' ? [5, 18] : BEST1;
+        const target = b.dataset.preset === 'team' ? [0, 20] : [5, 18];
         b.disabled = !on; b.setAttribute('aria-pressed', String(Math.abs(target[0] - w[0]) < 1e-9 && Math.abs(target[1] - w[1]) < 1e-9));
       });
       $('shift').disabled = !on;
@@ -249,7 +251,7 @@
         const sp = st.step;
         if (sp && (sp.from[0] !== sp.to[0] || sp.from[1] !== sp.to[1])) {
           const d = [sp.to[0] - sp.from[0], sp.to[1] - sp.from[1]], g0 = D.grad(sp.from), quad = D.X.reduce((a, x) => a + dot(d, x) ** 2, 0) / D.m;
-          lines.push(div([`last step Δ = ${pair(d[0], d[1])}: ${D.risk(sp.from).toFixed(3)} + (${fx(dot(g0, d))}) + ${quad.toFixed(3)} = ${(D.risk(sp.from) + dot(g0, d) + quad).toFixed(3)}, and the risk there is ${D.risk(sp.to).toFixed(3)}`]));
+          lines.push(div([`last move: old risk ${D.risk(sp.from).toFixed(3)}, gradient × move ${fx(dot(g0, d))}, average squared change in prediction ${quad.toFixed(3)}. Sum ${(D.risk(sp.from) + dot(g0, d) + quad).toFixed(3)}. New risk ${D.risk(sp.to).toFixed(3)}.`]));
         }
       }
       $('result').replaceChildren(...lines);
@@ -295,11 +297,11 @@
         ? 'Type the bias term and the slope, or drag the line, then press Certify. The lab shows no risk until you do: a line that merely looks good will not pass.'
         : 'Type the two weights, or drag the line, then press Certify.';
       if (!r.finite) return D.kind === 'twin'
-        ? 'The determinant is 0, so Cramer’s rule divides by zero. Is there another way to solve A w = b?'
+        ? 'Subtract one equation from the other and you get 0 = 0. Is there another way to solve A w = b?'
         : 'Type two numbers, the bias term and the slope, then press Certify.';
       const gtxt = `Gradient ${pair(r.g[0], r.g[1])}`;
       if (r.pass) {
-        const head = `${gtxt}. Certified: your risk is ${tiny(r.gap)} above the smallest any line can reach, so no line on this batch has a risk below ${(r.risk - r.gap).toFixed(4)}.`;
+        const head = `${gtxt}. Certified: your risk is ${tiny(r.gap)} above the smallest any line can reach, so no line on this batch has a risk below ${(Math.floor((r.risk - r.gap) * 1e4) / 1e4).toFixed(4)}.`;
         if (st.solved) return head;
         if (!r.first) return `${head} This batch had a failed try, so it does not count toward the streak; the next batch starts it again.`;
         return `${head} ${st.streak} of ${STREAK} in a row.`;
@@ -331,8 +333,14 @@
       $('task-text').textContent = 'Three teams want the junk score for their own inboxes, and the product manager signs off only on weights that come with a certificate: a risk within 0.01 of the smallest any line can reach on the team’s batch. Three batches in a row, each certified on its first try, and the junk score ships.';
       $('streak').textContent = st.solved ? `Certified in a row: ${STREAK} of ${STREAK}.` : `Batch ${k + 1}: the ${D.team} inbox, ${D.m} messages · certified in a row: ${st.streak} of ${STREAK}`;
       $('batch-note').textContent = twin
-        ? `Twin words: the ${D.team} templates always pair “free” with “gift”, so both counts are equal and there is no constant 1. The weights are w₁ on “free” and w₂ on “gift”, and a message with count c gets (w₁ + w₂) × c. The batch, ready to paste into the snippets of “When A cannot be inverted”:`
-        : 'Each message has a “free” count x and a junk score y; the line is ŷ = w₀ + w₁x. The batch, ready to paste into the solving snippet of “Least squares”:';
+        ? `Twin words: the ${D.team} templates always pair “free” with “gift”, so both counts are equal and there is no constant 1. The weights are w₁ on “free” and w₂ on “gift”, and a message with count c gets (w₁ + w₂) × c. Only the sum matters, so there is one equation: Σc² × (w₁ + w₂) = Σcy. The batch:`
+        : 'Each message has a “free” count x and a junk score y; the line is ŷ = w₀ + w₁x. The batch, ready to paste over the first line of the solving program (in the fold “Let the computer solve it”):';
+      if (!twin) {
+        const link = document.createElement('a');
+        link.href = '#set-both-to-zero';
+        link.textContent = 'Take me there.';
+        $('batch-note').append(' ', link);
+      }
       $('batch').textContent = batchCode(D);
       $('t0-label').textContent = twin ? 'Weight on “free” w₁' : 'Bias term w₀';
       $('t1-label').textContent = twin ? 'Weight on “gift” w₂' : 'Slope w₁';
@@ -359,12 +367,12 @@
       $('win').hidden = !st.solved;
       if (st.solved) {
         const last = st.passes[st.passes.length - 1], teams = st.passes.slice(-STREAK).map(p => p.team);
-        $('win-teams').textContent = `Three batches in a row, each certified on its first try: the ${teams[0]}, ${teams[1]} and ${teams[2]} inboxes, one of them with twin words and a determinant of 0.`;
+        $('win-teams').textContent = `Three batches in a row, each certified on its first try: the ${teams[0]}, ${teams[1]} and ${teams[2]} inboxes, one of them with twin words that can’t be told apart.`;
         const D0 = last.D, first = D0.risk([0, 20]);
         $('win-first').textContent = first.toFixed(3);
-        $('win-min').textContent = D0.Lmin.toFixed(4);
+        $('win-min').textContent = (Math.floor(D0.Lmin * 1e4) / 1e4).toFixed(4);
         countDown($('win-now'), first, D0.risk(last.w), st.passes.length);
-        $('win-story').textContent = 'The product manager signs off, and the junk score goes live in three more inboxes. When someone asks whether a line nobody tried could do better, the answer is the gradient: zero up to the rounding of the typed weights, checked on their own messages.';
+        $('win-story').textContent = 'The product manager signs off, and the junk score goes live in three more inboxes. When someone asks whether a line nobody tried could do much better, you have the answer: not by more than 0.01, checked on their own messages.';
         document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
       }
       canvas.setAttribute('aria-label', `The ${D.team} batch: ${D.m} messages with counts ${D.xs.join(', ')} and junk scores ${D.ys.join(', ')}, and your line${twin ? ` with weights ${pair(st.w[0], st.w[1], 2)}` : ` ŷ = ${fx(st.w[0], 2)} + ${fx(st.w[1], 2)}x`}.${r && r.finite ? ` Gradient at your try ${pair(r.g[0], r.g[1])}.` : ''}`);
@@ -381,21 +389,22 @@
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
         question: 'Predict first. The teammate’s line, 20 points per “free” with bias term 0, has an average squared miss of 53 on the six messages. Keep the slope at 20 and move only the bias term, up or down. What is the smallest average squared miss you can reach?',
-        options: [['53', '53: no bias term does better'], ['50', 'About 50.25, the best line’s risk'], ['45', 'About 45'], ['0', 'Close to 0']], right: '53',
+        options: [['53', '53: no bias term does better'], ['50', 'A little under 53, about 50'], ['45', 'About 45'], ['0', 'Close to 0']], right: '53',
         hints: {
-          50: '50.25 belongs to the least-squares line, whose slope is 20.971, not 20. With the slope held at 20 the only steps are Δ = (t, 0). Put that into the expansion from (0, 20): what is the gradient’s first entry there?',
-          45: 'Moving the bias term by t moves every prediction by t, so by the expansion the risk becomes 53 plus the gradient’s first entry times t plus t². What is that first entry at (0, 20)?',
+          50: 'A little under 53 is where the slope can take you. With the slope held at 20, sliding the line by t changes the risk by 2 × (average miss) × t + t². What is the average miss of the teammate’s line?',
+          45: 'Sliding the line by t changes the risk by 2 × (average miss) × t + t². Work out the average miss of the teammate’s line first: predictions 0, 20, 40, 60, 80, 100 against the six scores.',
           0: 'A line with slope 20 cannot follow the S-shape. Shifting it up or down only trades the misses on one side for misses on the other.',
         },
-        explain: 'At (0, 20) the misses −2, 10, 5, −10, −8, 5 add to 0, so the gradient’s first entry is 0. With the step Δ = (t, 0) the expansion from “Least squares” gives 53 + 0 · t + t², because moving the bias term by t moves every prediction by t. That is never below 53: the teammate’s bias term is already the best one for slope 20, and only the slope can help, as the second entry, −5.667, says. The lab is open: try “Remove the common shift”, then move the slope.',
-        onSolved: () => { st.predicted = true; render(); },
+        explain: 'The misses of (0, 20) are −2, 10, 5, −10, −8 and 5, and they add to 0. So sliding the line by t gives a risk of 53 + 2 · 0 · t + t², never below 53. Her bias term is already the best one for slope 20. Only the slope can help: the second gradient entry, −5.667, says to raise it.',
+        onSolved: () => { st.predicted = true; reveal('open'); render(); },
         focusAfter: () => $('shift'),
       });
-      const PRE = { team: [0, 20], other: [5, 18], best: BEST1 };
+      const PRE = { team: [0, 20], other: [5, 18] };
       host.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { setW(PRE[b.dataset.preset].slice(), 'tween'); render(); }));
       $('shift').addEventListener('click', () => {
         const D = st.D, mean = D.ys.reduce((a, y, i) => a + (D.at(st.w, D.xs[i]) - y), 0) / D.m;
-        setW([Math.max(-30, Math.min(30, st.w[0] - mean)), st.w[1]], 'tween'); render();
+        const w0 = st.w[0] - mean;
+        setW([Math.max(-30, Math.min(30, w0)), st.w[1]], 'tween'); st.stopped = Math.abs(w0) > 30; render();
       });
       ['w0', 'w1'].forEach((k, i) => $(k).addEventListener('input', () => { const w = st.w.slice(); w[i] = Number($(k).value); setW(w, 'slide'); render(); }));
       $('pin').addEventListener('click', () => { st.pinned = { w: st.w.slice() }; render(); });
@@ -406,15 +415,15 @@
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'One prediction before your first try. Take the support batch above, and suppose you type its best line exactly except for one slip of 0.1: once in the bias term, once in the slope. Which slip raises the risk more, and by how much?',
+        question: 'One prediction before your first try. The first batch comes from the support team: 8 messages with “free” counts 1, 4, 6, 6, 6, 0, 2 and 0 (their squares add to 129). Suppose you type its best line exactly except for one slip of 0.1: once in the bias term, once in the slope. Which slip raises the risk more, and by how much?',
         options: [['same', 'The same: both slips are 0.1'], ['bias', 'The bias term slip'], ['four', 'The slope slip, about 4 times more'], ['sixteen', 'The slope slip, about 16 times more']], right: 'sixteen',
         hints: {
           same: 'Both slips are 0.1 in the weights, but not in the predictions. A bias slip moves every prediction by 0.1; a slope slip moves message i’s by 0.1 × xᵢ, and the support batch has counts up to 6.',
           bias: 'A bias slip moves every prediction by 0.1. A slope slip moves message i’s by 0.1 × xᵢ, which is more for every count above 1, and five of the support batch’s eight counts are above 1.',
-          four: 'About 4 is how much more the predictions move on average. The expansion adds the squares of those changes, not the changes themselves.',
+          four: 'The predictions move about 3 times more on average. But the expansion squares each change before averaging, and the big counts then weigh far more.',
         },
-        explain: 'At the best line the gradient is 0, so by the expansion a slip Δ adds only the average squared change in prediction, (1/8) Σ ⟨Δ, xᵢ⟩². A bias slip of 0.1 moves every prediction by 0.1 and adds 0.1² = 0.01. A slope slip of 0.1 moves message i’s prediction by 0.1 xᵢ, and the support batch’s counts squared add to 129, so it adds 0.01 × 129/8 = 0.161, 16.1 times more. The lab certifies within 0.01, so the slope needs its second decimal. Now solve the batch.',
-        onSolved: () => { st.predicted = true; render(); },
+        explain: 'At the best line the gradient is 0, so by the expansion a slip Δ adds only the average squared change in prediction, (1/8) Σ ⟨Δ, xᵢ⟩². A bias slip of 0.1 moves every prediction by 0.1 and adds 0.1² = 0.01. A slope slip of 0.1 moves message i’s prediction by 0.1 xᵢ, and the support batch’s counts squared add to 129, so it adds 0.01 × 129/8 = 0.161, 16.1 times more. The lab certifies within 0.01, so be fussier with the slope: a slip of 0.03 there already fails. Now solve the batch.',
+        onSolved: () => { st.predicted = true; reveal('open'); render(); },
         focusAfter: () => $('t0'),
       });
       ['t0', 't1'].forEach((key, i) => $(key).addEventListener('input', () => {

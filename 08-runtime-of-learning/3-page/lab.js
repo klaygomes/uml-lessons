@@ -6,12 +6,11 @@
   const LOGH = { dnf: n => 3 * n * Math.log(3), cnf: n => (2 * n) ** 3 * Math.log(3), all: n => 2 ** n * Math.log(2), conj: n => n * Math.log(3) };
   const WORK = { dnf: n => 3 ** (3 * n), cnf: n => 2 * (2 * n) ** 3, all: n => n, conj: n => 2 * n };
   const CASES = [
-    { n: 30, eps: 0.05, delta: 0.01, budget: 5000000, text: 'This week’s challenge: the security team’s three kinds of junk, over the real system’s 30 features. Your manager wants true risk at most ε = 0.05 with probability at least 0.99 (δ = 0.01). Budgets: 5,000,000 labels, a year of clicks, and one week of compute at 10⁹ operations a second. The labellers bill every click, so ask for no more than 10% above the fewest labels the guarantee stands behind.' },
+    { n: 30, eps: 0.05, delta: 0.01, budget: 5000000, text: 'This week’s challenge: the security team’s three kinds of junk, over lesson 2’s filter with 30 features. Your manager wants true risk at most ε = 0.05 with probability at least 0.99 (δ = 0.01). Budgets: 5,000,000 labels, a year of clicks, and one week of compute at 10⁹ operations a second. The labellers bill every click, so ask for no more than 10% above the fewest labels the guarantee stands behind.' },
     { n: 20, eps: 0.05, delta: 0.01, budget: 5000000, text: 'New case. A smaller product line uses 20 features, with the same three kinds of junk. Same promise (ε = 0.05, δ = 0.01), same budgets: 5,000,000 labels and one week. Same billing: no more than 10% above the fewest labels the guarantee stands behind.' },
     { n: 25, eps: 0.1, delta: 0.05, budget: 2000000, text: 'New case. A trial inbox with 25 features; the manager settles for ε = 0.1 at δ = 0.05, but has only 2,000,000 labels to spend. One week of compute, and no more than 10% above the fewest labels the guarantee stands behind.' },
     { n: 22, eps: 0.1, delta: 0.01, budget: 2000000, text: 'New case. 22 features, ε = 0.1 at δ = 0.01, 2,000,000 labels and one week. No more than 10% above the fewest labels the guarantee stands behind.' },
   ];
-  const EIGHT = [['1100', 1], ['0110', 0], ['1110', 1], ['1001', 0], ['0010', 0], ['1010', 1], ['0101', 0], ['1011', 0]];
   const DEMO = [34, 216, 195, 65, 126, 115, 166, 201, 24, 7, 213, 110, 195, 0, 114, 184, 58, 241, 230, 7, 6, 138, 240, 97, 55, 108, 7, 56, 112, 126, 59, 59, 56, 117, 74, 5, 214, 142, 164, 47, 254, 220, 30, 85, 184, 182, 239, 108, 212, 171, 77, 150, 225, 216, 129, 150, 8, 62, 204, 106, 44, 140, 179, 172, 95, 112, 130, 199, 133, 100, 125, 7, 11, 180, 251, 151, 100, 43, 128, 251, 197, 138, 220, 59, 131, 243, 147, 117, 68, 140, 245, 1, 200, 210, 226, 189, 207, 132, 143, 109];
 
   const num = n => Math.round(n).toLocaleString('en-US');
@@ -34,7 +33,7 @@
     const y = s / YEAR_S;
     return y < 100 ? `${y.toFixed(1)} years` : y < 1e6 ? `${num(y)} years` : `${sci(y)} years`;
   }
-  const epsText = e => (e >= 1 ? `${e.toFixed(1)}, past 1, so no promise at all` : e.toFixed(4));
+  const epsText = e => (e >= 1 ? 'past 1, so no promise at all' : (Math.ceil(e * 1e4 - 1e-6) / 1e4).toFixed(4));
   const sig3 = v => { const k = 10 ** (Math.floor(Math.log10(v)) - 2); return Math.round(v / k) * k; };
   const labelsAt = p => sig3(L_MIN * 10 ** (p / 100));
   const posOf = m => clamp(Math.round(100 * Math.log10(m / L_MIN)), 0, STEPS);
@@ -104,7 +103,7 @@
     });
     const keptCnf = []; cnfAt.forEach((e, l) => { if (e === 999) keptCnf.push(l); });
     let cnfWrong = 0;
-    X.forEach(x => { const z = psi(x); const p = keptCnf.every(l => z[l >> 1] === (l & 1)) ? 1 : 0; if (p !== junk8(x)) cnfWrong++; });
+    const cnfPred = X.map(x => { const z = psi(x); const p = keptCnf.every(l => z[l >> 1] === (l & 1)) ? 1 : 0; if (p !== junk8(x)) cnfWrong++; return p; });
     const seenAt = new Int16Array(256).fill(999);
     DEMO.forEach((k, e) => { if (seenAt[k] === 999) seenAt[k] = e; });
     let allWrong = 0, unseen = 0;
@@ -112,7 +111,7 @@
     const keptConj = []; conjAt.forEach((e, l) => { if (e === 999) keptConj.push(l); });
     let conjWrong = 0;
     X.forEach(x => { const p = keptConj.every(l => x[l >> 1] === (l & 1)) ? 1 : 0; if (p !== junk8(x)) conjWrong++; });
-    demoCache = { cnfAt, conjAt, seenAt, X, kept: keptCnf.length, distinct: 256 - unseen, unseen,
+    demoCache = { cnfAt, cnfPred, conjAt, seenAt, X, kept: keptCnf.length, distinct: 256 - unseen, unseen,
       risk: { cnf: cnfWrong / 256, all: allWrong / 256, conj: conjWrong / 256 }, conjKept: keptConj };
     return demoCache;
   }
@@ -126,7 +125,7 @@
     let draws = 0;
 
     const st = explore
-      ? { predicted: false, n: 30, truth: [], h: null, seen: 0, junk: 0, A: 0, B: 0, msg: null, label: 0, fresh: new Set(), sweep: 1, queue: [], showTruth: false, flipped: 0, pinned: null, event: '' }
+      ? { predicted: false, n: 30, truth: [], h: null, seen: 0, junk: 0, A: 0, B: 0, msg: null, label: 0, fresh: new Set(), sweep: 1, showTruth: false, flipped: 0, event: '' }
       : { predicted: false, round: 0, rep: 'dnf', m: 2070, run: null, shown: 1, solved: false, first: null };
 
     function freshWorld() {
@@ -138,7 +137,7 @@
     }
     function clearRun() {
       st.h = new Uint8Array(2 * st.n).fill(1);
-      Object.assign(st, { seen: 0, junk: 0, A: 0, B: 0, msg: null, label: 0, fresh: new Set(), sweep: 1, queue: [], flipped: 0, lastFlip: false, event: '' });
+      Object.assign(st, { seen: 0, junk: 0, A: 0, B: 0, msg: null, label: 0, fresh: new Set(), sweep: 1, flipped: 0, lastFlip: false, event: '' });
     }
     const truthSays = x => (st.truth.every(([i, v]) => x[i] === v) ? 1 : 0);
     const risk = () => trueRisk(st.h, st.truth, st.n);
@@ -156,7 +155,6 @@
       return crossed;
     }
     function draw1() {
-      if (st.queue.length) { const [b, y] = st.queue.shift(); return [b.split('').map(Number), y]; }
       const x = Array.from({ length: st.n }, () => (st.r() < 0.5 ? 1 : 0));
       return [x, truthSays(x)];
     }
@@ -209,7 +207,6 @@
         pen.text(label, g.left, y + 10, { align: 'left', color: c.ink, size: 12, font: 'ui' });
         if (k === 1 && !st.predicted) { pen.text('hidden until you predict', bl + 4, y + 10, { align: 'left', color: c.soft, size: 12, font: 'ui' }); return; }
         if (v > 0) pen.rect(bl, y, Math.max(2, LX(v) - bl), 12, col);
-        if (st.pinned) { const px = LX(k ? st.pinned.B : st.pinned.A); pen.line([[px, y - 3], [px, y + 15]], c.input, 2, [3, 3]); }
       });
       const wx = LX(WEEK);
       pen.line([[wx, yA + 8], [wx, yA + 56]], c.soft, 1.5, [4, 3]);
@@ -259,12 +256,23 @@
         return;
       }
       if (run.rep === 'cnf') {
-        const cols = g.phone ? 64 : 128, rowsN = 4096 / cols, cw = W / cols, ch = H / rowsN, mh = Math.max(1, ch / 2 - 0.5);
-        pen.rect(g.left, top, W, H, c.paper2);
-        for (let j = 0; j < 4096; j++) {
-          const x = g.left + (j % cols) * cw, y = top + Math.floor(j / cols) * ch;
-          if (D.cnfAt[2 * j + 1] >= k) pen.rect(x + 0.25, y, Math.max(1, cw - 0.75), mh, c.ink);
-          if (D.cnfAt[2 * j] >= k) pen.rect(x + 0.25, y + ch / 2, Math.max(1, cw - 0.75), mh, c.ink);
+        let still = 0; for (let l = 0; l < 8192; l++) if (D.cnfAt[l] >= k) still++;
+        pen.text(`${num(still)} of 8,192 literals still in`, g.left, top + 8, { align: 'left', color: c.ink, size: 12, font: 'ui' });
+        pen.rect(g.left, top + 16, W, 10, c.paper2);
+        pen.rect(g.left, top + 16, W * still / 8192, 10, c.ink);
+        const cell = 8.5, x0 = g.left, y0 = top + 38, done = st.shown >= 1;
+        for (let q = 0; q < 256; q++) {
+          const x = x0 + (q % 16) * cell, y = y0 + Math.floor(q / 16) * cell;
+          if (done && D.cnfPred[q] === 1) pen.rect(x + 1, y + 1, cell - 2, cell - 2, c.ink);
+          else { ctx.strokeStyle = c.soft; ctx.lineWidth = 1; ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3); }
+        }
+        const tx = x0 + 16 * cell + 14, note = (t, dy, col) => pen.text(t, tx, y0 + dy, { align: 'left', color: col || c.ink, size: 12, font: 'ui' });
+        note('all 256 messages', 12);
+        if (done) {
+          const wrong = Math.round(D.risk.cnf * 256);
+          note('filled: called junk', 36, c.soft);
+          note('empty: called keep', 56, c.soft);
+          note(`labelled wrong: ${wrong}`, 84);
         }
         return;
       }
@@ -278,6 +286,7 @@
         }
         return;
       }
+      pen.text('literals still in after crossing out', g.left, top + 140, { align: 'left', color: c.soft, size: 12, font: 'ui' });
       const pitch = W / 8;
       for (let i = 0; i < 8; i++) for (let v = 1; v >= 0; v--) {
         const x = g.left + (i + 0.5) * pitch, y = v ? top + 30 : top + 80, alive = D.conjAt[2 * i + v] >= k;
@@ -303,20 +312,28 @@
     });
     const animate = () => { if (K.reduced.matches) { st.sweep = 1; st.shown = 1; } else loop.start(); };
 
+    const show = K.hold(host);
+    const unlock = on => {
+      const own = explore ? ['explore-controls', 'key1', 'region', 'jump'] : ['task', 'fix-controls', 'key2'];
+      own.concat(['stage', 'foot']).forEach(k => { $(k).hidden = !on; });
+      host.querySelector('.readout').hidden = !on;
+    };
+
     function region() {
       const n = st.n, H = 3 ** n + 1, m = Math.ceil(Math.log(H / 0.01) / 0.05), total = H * m;
       const lead = `The guarantee (ε = 0.05, δ = 0.01) asks for ${num(m)} examples. Exhaustive search over the ${num(H)} conjunctions makes ${sci(total)} evaluations on them, ${dur(total / RATE)} at 10⁹ a second; crossing out makes at most ${num(2 * n * m)} literal checks.`;
-      if (n === 4) return `Four features, the worked example’s world: 82 conjunctions, so exhaustive search is no burden here. ${lead} Press “Load the eight” to replay the table.`;
-      if (n <= 12) return `n = ${n}: exhaustive search costs ${num(H)} evaluations per example, under a millisecond. ${lead} Both learners finish at once; the gap is there, but nobody would notice it.`;
-      if (total <= WEEK) return `n = ${n}: one example costs exhaustive search ${dur(H / RATE)}. ${lead} Slow, but still within a week; each extra feature multiplies the search by 3 and adds only about 22 examples.`;
+      if (n === 4) return `Four features, the worked example’s world: 82 conjunctions, so exhaustive search is no burden here. ${lead}`;
+      if (n <= 12) return `n = ${n}: exhaustive search costs ${num(H)} evaluations per example, under a millisecond. ${lead} Both learners finish within a second; the gap is there, but you’d hardly notice.`;
+      if (total <= WEEK) return `n = ${n}: one example costs exhaustive search ${dur(H / RATE)}. ${lead} Still within a week. Each extra feature multiplies the number of conjunctions by about 3 and adds only about 22 examples.`;
       if (n < 30) return `n = ${n}, past the week. ${lead} The search grows like 3ⁿ while the examples grow like n.`;
-      return `n = 30, the real mail system: one example costs exhaustive search ${dur(H / RATE)}. ${lead} The search outlives the job; crossing out finishes in a blink.`;
+      return `n = 30, lesson 2’s filter: one example costs exhaustive search ${dur(H / RATE)}. ${lead} Trying them all takes years; crossing out is done in a blink.`;
     }
 
     function exploreRender() {
       $('n').value = st.n; $('n-out').textContent = String(st.n);
-      ['n', 'next', 'run', 'flip', 'eight', 'pin'].forEach(k => { $(k).disabled = !st.predicted; });
-      $('truth').disabled = !st.predicted || st.seen === 0;
+      unlock(st.predicted);
+      if (st.seen) show('fed');
+      $('truth').disabled = st.seen === 0;
       $('truth').setAttribute('aria-pressed', String(st.showTruth));
       $('key-truth').hidden = !st.showTruth;
       const n = st.n, left = st.h.reduce((a, b) => a + b, 0), r = risk();
@@ -324,14 +341,8 @@
       parts.push(line(`crossing out: ${num(st.A)} literal checks · exhaustive search: ${st.predicted ? `${sci(st.B)} evaluations, ${st.B ? dur(st.B / RATE) : 'none yet'}` : '?'}`));
       if (st.showTruth) parts.push(line(`the truth: ${st.truth.map(([i, v]) => litName(n, i, v)).join(' ∧ ')}`));
       $('result').replaceChildren(...parts);
-      rich($('why'), !st.predicted ? 'Answer the question above to unlock the lab.' : st.event || 'Press “Next example” to feed one labelled message, or “Run 100”.');
+      rich($('why'), !st.predicted ? 'Answer the question above to unlock the lab.' : st.event || 'Press “Next example” to feed one labelled message.');
       rich($('region'), st.predicted ? region() : '');
-      $('key-pin').hidden = !st.pinned;
-      $('compare').hidden = !st.pinned;
-      if (st.pinned) {
-        const P = st.pinned;
-        rich($('compare'), `Pinned: n = ${P.n}, ${num(P.seen)} examples, crossing out ${num(P.A)} checks, exhaustive ${sci(P.B)}${P.A ? `, ratio ${sci(P.B / P.A)}` : ''}. Now: n = ${n}, ${num(st.seen)} examples, ${num(st.A)} against ${sci(st.B)}${st.A ? `, ratio ${sci(st.B / st.A)}` : ''}.`);
-      }
       $('stage').setAttribute('aria-label', `Card of ${2 * n} literals, ${left} still in. Crossing out has made ${num(st.A)} checks; exhaustive search ${st.predicted ? sci(st.B) : 'is hidden'}; one week is ${sci(WEEK)}.`);
     }
 
@@ -340,7 +351,7 @@
       const tset = new Set(st.truth.map(([i, v]) => 2 * i + v));
       if (flipped) {
         const lost = crossed.filter(l => tset.has(l)).map(l => litName(n, l >> 1, l & 1));
-        const what = names.length ? `It crossed out ${names.join(', ')}` : 'It crossed out nothing new';
+        const what = names.length ? `It crossed out ${names.slice(0, 8).join(', ')}${names.length > 8 ? ', …' : ''}` : 'It crossed out nothing new';
         const hit = lost.length ? `, and ${lost.join(' and ')} belong${lost.length === 1 ? 's' : ''} to the truth` : (names.length ? ', none of them in the truth' : '');
         const tail = lost.length ? ' Crossed-out literals never come back, so the true risk can no longer reach 0: without realizability, crossing out literals is no longer guaranteed to be an ERM.' : ' Without realizability, crossing out literals is no longer guaranteed to be an ERM.';
         return `You fed a keep message labelled junk. ${what}${hit}.${tail}`;
@@ -360,11 +371,11 @@
     }
     function run100() {
       st.fresh = new Set();
-      const before = st.seen, wasWeek = st.B > WEEK;
+      const wasWeek = st.B > WEEK;
       for (let i = 0; i < 100; i++) { const [x, y] = draw1(); feed(x, y, true); }
       st.sweep = 1; st.lastFlip = false;
       const r = risk();
-      st.event = `100 more examples (${num(st.seen - before)} in all this run, ${num(st.junk)} junk so far). True risk ${r.toFixed(4)}.${!wasWeek && st.B > WEEK ? ' Exhaustive search passed one week of compute along the way.' : ''}${r === 0 && !st.flipped ? ' The conjunction matches the truth.' : ''}`;
+      st.event = `100 more examples: ${num(st.seen)} seen, ${num(st.junk)} of them junk. True risk ${r.toFixed(4)}.${!wasWeek && st.B > WEEK ? ' Exhaustive search passed one week of compute along the way.' : ''}${r === 0 && !st.flipped ? ' The conjunction matches the truth.' : ''}`;
       render();
     }
     function flip() {
@@ -389,18 +400,19 @@
       if (!st.predicted) return 'Answer the question above to unlock the controls.';
       if (!run) return 'Choose a representation and a number of labels, then press “Train this week’s filter”.';
       const at = `At your ${num(run.m)} labels`;
-      const g = `the guarantee covers true risk at most ε = ${epsText(run.e)}`;
+      const g = run.e >= 1 ? 'the guarantee promises nothing, since its ε is past 1' : `the guarantee covers true risk at most ε = ${epsText(run.e)}`;
+      const short = run.e >= 1 ? g : `${g}, not ${cs.eps}`;
       const D = demo(), lucky = run.rep === 'cnf' && !run.enough ? ` The scaled-down run below reaches true risk ${D.risk.cnf.toFixed(3)} on its 256 messages, but one good run is luck, not a promise.` : '';
-      if (run.rep === 'conj') return `Cheap, and wrong: the security team’s rule is three conjunctions joined by OR, and no single conjunction is consistent with this week’s examples, so the guarantee says nothing. On the scaled-down run, the conjunction left after crossing out is wrong on ${(D.risk.conj * 100).toFixed(1)}% of messages.`;
-      if (run.rep === 'dnf') return `${at}, ${g}${run.enough ? ', so the labels fit' : ` (needs at most ${cs.eps})`}. But the search would finish in about ${dur(run.runtime)}, and no proper learner is known to do better.`;
+      if (run.rep === 'conj') return `Cheap, and wrong: the security team’s rule is three conjunctions joined by OR, and no single conjunction can say what those three say. No rule in this class is always right, so this guarantee says nothing. On the scaled-down run, the conjunction left after crossing out is wrong on ${(D.risk.conj * 100).toFixed(1)}% of messages.`;
+      if (run.rep === 'dnf') return `${at}, ${g}${run.enough ? (run.inBudget ? ', so the labels fit' : ' and the labels are past the budget') : ` (needs at most ${cs.eps})`}. But the search would finish in about ${dur(run.runtime)}, and unless RP = NP, no proper learner is fast on every number of features.`;
       if (run.rep === 'all') {
-        if (!run.enough) return `The search takes ${dur(run.runtime)}, and the memorizer is fast. But ${at.toLowerCase()} ${g}, not ${cs.eps}: the class of all rules is so large that its guarantee needs labels by the billion.`;
-        return `Certified, but ${num(run.m)} labels is ${num(run.m / cs.budget)} times the budget, about ${num(run.m / 5000000)} years of clicks at 5,000,000 a year.`;
+        if (!run.enough) return `The search takes ${dur(run.runtime)}, and the memorizer is fast. But ${at.toLowerCase()} ${short}: the class of all rules is so large that its guarantee needs ${num(run.nd)} labels.`;
+        return `Certified, but ${num(run.m)} labels is ${run.m / cs.budget < 100 ? (run.m / cs.budget).toFixed(1) : num(run.m / cs.budget)} times the budget.`;
       }
-      if (!run.enough) return `The class is right, and the search takes ${dur(run.runtime)}. But ${at.toLowerCase()} ${g}, not ${cs.eps}.${lucky}`;
+      if (!run.enough) return `The class is right, and the search takes ${dur(run.runtime)}. But ${at.toLowerCase()} ${short}.${lucky}`;
       if (!run.inBudget) return `Certified: ${g}. But ${num(run.m)} labels is past the ${num(cs.budget)} you have.`;
       if (!run.lean) return `Certified, within the budget, and the search takes ${dur(run.runtime)}. But ${num(run.m)} labels is more than 10% above the fewest the guarantee stands behind, and the labellers bill every click.`;
-      return `Fixed. ${at}, ${g}, at most ${cs.eps}, with probability at least ${1 - cs.delta}. Crossing out literals over the clause features takes ${dur(run.runtime)}, well inside the week.`;
+      return 'Fixed: the guarantee covers this choice, and it’s inside both budgets.';
     }
 
     function fixRender() {
@@ -410,13 +422,14 @@
       $('labels').value = posOf(st.m);
       $('labels-out').textContent = num(st.m);
       if (document.activeElement !== $('exact')) $('exact').value = String(st.m);
+      unlock(st.predicted);
       $('task-text').textContent = cs.text;
       const runtime = st.m * WORK[st.rep](cs.n) / RATE;
       const parts = [line(`${NAME[st.rep]} · n = ${cs.n} · log|H| = ${LOGH[st.rep](cs.n) < 1e6 ? LOGH[st.rep](cs.n).toFixed(1) : sci(LOGH[st.rep](cs.n))} · m = ${num(st.m)} labels`)];
       parts.push(line(st.predicted ? `runtime at m: ${dur(runtime)} (budget one week) · labels ${st.m <= cs.budget ? 'within' : 'past'} the ${num(cs.budget)} budget` : 'runtime at m: ?'));
       if (run) {
         const d = document.createElement('div');
-        if (run.rep === 'conj') d.append(`last training: ${NAME[run.rep]}, ${num(run.m)} labels · no guarantee: no conjunction is consistent with the examples`); else {
+        if (run.rep === 'conj') d.append(`last training: ${NAME[run.rep]}, ${num(run.m)} labels · no guarantee: no conjunction is always right here`); else {
         d.append(`last training: ${NAME[run.rep]}, ${num(run.m)} labels · guarantee ε = `);
         const v = document.createElement('span'); v.className = run.ok ? 'ok' : run.enough ? '' : 'changed'; v.textContent = epsText(run.e);
         d.append(v, ` (needs at most ${cs.eps})`); }
@@ -441,9 +454,9 @@
         const m = document.createElement('b'); m.textContent = num(run.m);
         const t = document.createElement('b'); t.textContent = dur(run.runtime);
         $('win-cost').replaceChildren(m, ` labels (the guarantee needs ${num(run.nd)}), trained in `, t, ' by crossing out literals over the clause features.');
-        const f = st.first;
-        $('win-story').textContent = f.id === run.id ? 'Fixed on the first try: the filter is learned as a 3-CNF, outside the class the security team wrote down, and it predicts just as well.'
-          : `Your first try was ${NAME[f.rep]} with ${num(f.m)} labels${f.rep === 'dnf' ? `, a search of ${dur(f.runtime)}` : f.rep === 'all' ? `, a guarantee of ε = ${epsText(f.e)}` : f.rep === 'conj' ? ', with no guarantee at all' : `, a guarantee of ε = ${epsText(f.e)}`}. Learning in a larger class traded labels for time.`;
+        const f = st.first, promise = f.e >= 1 ? ', with no promise at all' : `, a guarantee of ε = ${epsText(f.e)}`;
+        $('win-story').textContent = f.id === run.id ? 'Fixed on the first try: the filter is learned as a 3-CNF, outside the class the security team wrote down, and carries the same kind of promise.'
+          : `Your first try was ${NAME[f.rep]} with ${num(f.m)} labels${f.rep === 'dnf' ? `, a search of ${dur(f.runtime)}` : f.rep === 'conj' ? ', with no guarantee at all' : promise}. 3-CNF pays extra labels for a search you can wait for.`;
         document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
       }
       $('stage').setAttribute('aria-label', `${NAME[st.rep]} with ${num(st.m)} labels against a budget of ${num(cs.budget)}; runtime ${dur(runtime)} against one week.${done && run.rep !== 'dnf' ? ' The scaled-down run has finished.' : ''}`);
@@ -476,7 +489,7 @@
           '600k': '600,000 is about the seconds in a week, as if each example cost one second, a billion checks. How many checks does one example cost when every conjunction is checked?',
         },
         explain: '3³⁰ + 1 ≈ 2.06 × 10¹⁴ checks per example, and a week at 10⁹ a second is 6.05 × 10¹⁴ checks: 2.94 examples. The search is most of the way through the third example when the week runs out. Watch the exhaustive bar pass the week line on example 3.',
-        onSolved: () => { st.predicted = true; render(); },
+        onSolved: () => { st.predicted = true; render(); document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' })); },
         focusAfter: () => $('next'),
       });
       $('n').addEventListener('input', () => { st.n = Number($('n').value); st.showTruth = false; freshWorld(); render(); });
@@ -484,15 +497,9 @@
       $('run').addEventListener('click', run100);
       $('flip').addEventListener('click', flip);
       $('truth').addEventListener('click', () => { st.showTruth = !st.showTruth; render(); });
-      $('eight').addEventListener('click', () => {
-        st.n = 4; freshWorld(); st.truth = [[0, 1], [3, 0]]; st.queue = EIGHT.slice(); st.showTruth = false;
-        st.event = 'Loaded the worked example: truth F ∧ ¬N, and the eight messages queued in the table’s order. Press “Next example” eight times; the true risk goes 0.25, 0.1875, 0.125, 0.';
-        render();
-      });
-      $('pin').addEventListener('click', () => { st.pinned = { n: st.n, seen: st.seen, A: st.A, B: st.B }; render(); });
-      $('reset').addEventListener('click', () => { st.n = 30; st.showTruth = false; st.pinned = null; freshWorld(); render(); $('reset').focus(); });
+      $('reset').addEventListener('click', () => { st.n = 30; st.showTruth = false; freshWorld(); render(); $('reset').focus(); });
     } else {
-      ['explore-controls', 'pin', 'jump', 'key1', 'region'].forEach(k => { $(k).hidden = true; });
+      ['explore-controls', 'jump', 'key1', 'region'].forEach(k => { $(k).hidden = true; });
       ['task', 'fix-controls', 'key2'].forEach(k => { $(k).hidden = false; });
       $('reset').classList.add('quiet');
       const q = document.createElement('div');

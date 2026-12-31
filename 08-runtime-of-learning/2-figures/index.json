@@ -1,7 +1,7 @@
 {
   "lazy": {
     "title": "The lazy learner moves its work",
-    "caption": "The lazy learner trains in no time and pays at every prediction. The rule measures each prediction against the learner's own training time, so its work cannot hide in its output.",
+    "caption": "The lazy learner trains in no time and pays at every prediction. Whatever budget it claims for training, each prediction has to fit in it too, so the work cannot hide in the output.",
     "animated": false,
     "phone": true
   },

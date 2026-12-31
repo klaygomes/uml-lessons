@@ -1,4 +1,10 @@
 {
+  "three-points": {
+    "title": "Share the big miss",
+    "caption": "Each square has a miss as its side. One large square costs more than three small ones, and the three new misses add up to zero.",
+    "animated": true,
+    "phone": true
+  },
   "least-squares": {
     "title": "Each miss, squared",
     "caption": "Each square has a miss as its side, so its area is that message’s square loss. The misses change sign in runs, the mark of a straight line cutting across a curve.",

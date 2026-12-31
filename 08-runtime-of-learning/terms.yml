@@ -1,0 +1,114 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+computational complexity:
+  kind: idea
+  tip: "How much work the learner does to turn examples into a rule, and to use the rule."
+operations:
+  also: [operation]
+  kind: idea
+  tip: "The basic steps of a machine. Counting them measures running time without depending on how fast the machine is."
+feasible:
+  also: [efficiently computable]
+  kind: idea
+  tip: "There is an algorithm whose running time grows like a polynomial in the input size."
+runtime:
+  kind: idea
+  tip: "How the number of steps grows as the problem gets harder."
+  formal: Counted for training and for each prediction, as a function of \(\varepsilon\), \(\delta\) and, along a sequence of problems, \(n\).
+efficient:
+  kind: idea
+  tip: "The runtime grows like a polynomial in the problem size, in one over the accuracy and in one over the confidence."
+  formal: Runtime \(O(p(n, 1/\varepsilon, 1/\delta))\) for a polynomial \(p\), with one constant for every \(n\).
+sequence of problems:
+  also: [sequences of problems]
+  kind: idea
+  tip: "The same kind of task at growing sizes, so that you can ask how the work grows."
+learning task:
+  kind: idea
+  tip: "What has to be learned: what the examples are, which rules you compare against, and what a mistake costs."
+  formal: A triple \((\mathcal Z, \mathcal H, \ell)\).
+lazy learner:
+  kind: idea
+  tip: "A learner that only stores the examples and does all the work later, each time it has to label a message."
+exhaustive search:
+  kind: idea
+  tip: "Try every rule in the class on every example and keep the best."
+literal:
+  also: [literals]
+  kind: idea
+  tip: "A feature or its negation, such as “has a link” or “has no link”."
+conjunction:
+  also: [conjunctions, Boolean conjunction]
+  kind: idea
+  tip: "Literals joined with “and”: every one of them has to hold."
+crossing out literals:
+  kind: idea
+  tip: "Start with every literal and delete each one that a junk message makes false."
+decision problem:
+  also: [decision problems]
+  kind: idea
+  tip: "A question about an input whose answer is yes or no."
+NP-hard:
+  kind: idea
+  tip: "At least as hard as every problem in NP. A fast algorithm for it would give a fast algorithm for all of them, and nobody expects one."
+RP:
+  kind: idea
+  tip: "Yes/no questions a fast program that flips coins can handle: it never says yes wrongly, and says yes at least half the time when it should."
+3-term DNF:
+  also: [3-term DNF formula]
+  kind: idea
+  tip: "Three conjunctions joined with “or”."
+  formal: \(A_1 \vee A_2 \vee A_3\), each \(A_i\) a conjunction.
+term:
+  also: [terms]
+  kind: idea
+  tip: "One of the three conjunctions joined by “or”."
+  only: ["8"]
+proper:
+  kind: idea
+  tip: "A proper learner always returns a rule from the class it is learning."
+representation independent:
+  kind: idea
+  tip: "The learner may return a rule from outside the class, if it predicts well enough."
+3-CNF:
+  also: [3-CNF formula]
+  kind: idea
+  tip: "An “and” of clauses, each an “or” of three literals."
+clause:
+  also: [clauses]
+  kind: idea
+  tip: "A few literals joined with “or”: at least one has to hold."
+clause features:
+  kind: idea
+  tip: "One new yes/no feature per clause: does the message satisfy it?"
+tightest box:
+  kind: idea
+  tip: "The smallest box, with its sides parallel to the axes, that holds all the junk examples."
+subset search:
+  kind: idea
+  tip: "Build a box around every small group of training messages and keep the best one."
+one-way function:
+  also: [one-way functions]
+  kind: idea
+  tip: "A function that is quick to compute and, as far as anyone can tell, hopeless to undo."
+trapdoor function:
+  also: [trapdoor functions]
+  kind: idea
+  tip: "A one-way function that is easy to undo if you hold a secret key."
+"symbol psi":
+  symbol: "ψ"
+  term: clause features
+  kind: symbol
+  only: ["8"]
+  tip: "“psi”: the map that rewrites a message as one bit per clause."
+"symbol or":
+  symbol: "∨"
+  kind: symbol
+  tip: "“or”: true when at least one side is."
+"symbol and":
+  symbol: "∧"
+  kind: symbol
+  tip: "“and”: true only when both sides are."
+"symbol not":
+  symbol: "¬"
+  kind: symbol
+  tip: "“not”: turns true into false and false into true."

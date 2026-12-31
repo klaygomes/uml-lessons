@@ -1,159 +1,250 @@
 # Linear and Logistic Regression
 
-## The score nobody can vouch for
+## How junky is it?
 
-Lesson 9a ended with the halfspace filter in production and the facilities team getting its lunch invitations again. It also ended with a request. The new inbox sorts messages by how suspicious they are, and for that it needs a **junk score**: the percentage of recipients who click “report junk” on a message. The inbox had a launch date, so a teammate shipped the score with a rule tuned by hand: “each free is worth 20 points”.
+The facilities team gets its invitations again. Your halfspace filter from lesson 9a is running, and then the product manager walks in with the new inbox design. She doesn’t want “junk” or “keep”. She wants the mail sorted by how suspicious it is, with a number beside each message: a **junk score**, the percentage of recipients who click “report junk” on it.
 
-Monday brings the screenshots. A message with three “free”s shows a junk score of 60, and 70% of its recipients reported it. A message with one “free” shows 20, and only 10% did. Nothing is wildly off, but nothing is right either, and the product manager asks two questions you cannot answer yet. Is there a better line? And if you hand one over, can you prove that no line does better?
+There was a launch date, so your teammate shipped a score in an afternoon: **20 points for each “free”**.
 
-The teammate’s defence is honest: “I tried a hundred settings, and this one had the smallest average miss.” But a hundred settings out of infinitely many proves nothing about the hundred-and-first. You met this wall at the start of lesson 9a, where brute force over real-valued weights was hopeless. The way past it there was a certificate: a separator whose margin bounded the Perceptron’s updates, checked on the labelled messages before training started. This lesson finds the same kind of certificate for a score, a property you can check on your weights, using only the messages you have, that proves no other line has a smaller risk. Then, because the designers want it too, the same linear score will give a probability of junk.
+On Monday the screenshots arrive. A message with one “free” shows a junk score of 20, and only 10% of its recipients reported it. A message with three shows 60, and 70% did. Not wildly off. Not right either.
 
-## What you need from lesson 9a
+The product manager has two questions. The first is easy to ask: “Is there a better rule than this one?” The second comes before you can answer: “And if you hand me one, how do I know there isn’t an even better one?”
 
-This lesson leans on a handful of ideas from lesson 9a. Here they are in one place, each with a number you will see again.
+Your teammate has a defense ready. “I tried a hundred settings,” she says, “and this one had the smallest average miss.”
 
-- **Domain and labels.** From lesson 1, \(\mathcal X\) is the domain set, every message that could arrive, and \(\mathcal Y\) is the label set, every answer the learner may give. For halfspaces, \(\mathcal X = \mathbb R^d\) and \(\mathcal Y = \{-1, +1\}\).
-- **Word counts.** A message is a vector \(\mathbf x \in \mathbb R^d\), a list of \(d\) real numbers: entry \(x_j\) counts word \(j\) of a vocabulary of \(d\) words, so “free trial, book a meeting” on the vocabulary (“free”, “meeting”) is \((2, 1)\). With several messages, \(\mathbf x_i\) is message \(i\), \(x_{i,j}\) is its entry \(j\), and \(y_i\) is its label.
-- **Inner product.** \(\langle \mathbf w, \mathbf x \rangle = \sum_{i=1}^d w_i x_i\) multiplies matching entries and adds them. For \(\mathbf w = (2, -2)\) and \(\mathbf x = (1, 2)\) it is \(2 - 4 = -2\).
-- **Affine functions and the bias term.** \(L_d = \{ \mathbf x \mapsto \langle \mathbf w, \mathbf x \rangle + b \}\) is the set of every score you can build from \(d\) weights and one constant \(b\), the **bias term** (nothing to do with the inductive bias of lesson 1); the arrow \(\mapsto\) reads “is sent to”. With \(\mathbf w = (2, -2)\) and \(b = -1\), the message \((1, 2)\) scores \(-3\).
-- **The constant 1.** Gluing \(b\) onto the front of the weights and a 1 onto the front of every message leaves every score unchanged, so we usually write just \(\langle \mathbf w, \mathbf x \rangle\), with the 1 already inside \(\mathbf x\). That is the **homogeneous** form: \((-1, 2, -2)\) with \((1, 1, 2)\) gives \(-1 + 2 - 4 = -3\) again.
-- **Halfspaces and the signed score.** \(HS_d = \operatorname{sign} \circ L_d\): score the message, then take the sign, where \(\operatorname{sign}(a)\) is \(+1\) when \(a > 0\) and \(-1\) otherwise, and the circle \(\circ\) means “do one function, then feed its answer to the next”. Labels are \(+1\) for junk and \(-1\) for keep, so the **signed score** \(y \langle \mathbf w, \mathbf x \rangle\), the score times the label, is positive exactly when the halfspace is right.
-- **Length.** \(\|\mathbf x\| = \sqrt{x_1^2 + \dots + x_d^2}\), the straight-line distance from the origin, so \(\|\mathbf x\|^2 = \langle \mathbf x, \mathbf x \rangle\); the vector \((1, 1, 2)\) has squared length 6.
-- **Matrices and linear programs.** A matrix is a table of numbers, \(m \times d\) for \(m\) rows and \(d\) columns, and \(A \mathbf w\) lists the inner products of its rows with \(\mathbf w\). A **linear program** makes a weighted sum of the unknowns as large as possible subject to “at least” conditions \(A \mathbf w \ge \mathbf v\), and standard solvers handle it efficiently.
-- **ERM, separable data and the Perceptron.** ERM (lesson 2) returns a hypothesis with the smallest empirical risk; under the 0-1 loss a mistake costs 1 and a right answer 0. A training sequence is **separable** when some halfspace gets every example right. The **Perceptron** starts from zero weights and, on each mistake, adds \(y_i \mathbf x_i\) to the weights.
-- **The eight messages.** Lesson 9a’s running example, with \(x_1\) counting “free” and \(x_2\) counting “meeting”. The weights \((-1, 2, -2)\), bias term first, separate them, with signed scores 5, 1, 3, 1, 3, 3, 3 and 1.
+A hundred settings, out of infinitely many. That says nothing about number one hundred and one. You’ve met this wall before: in lesson 9a you couldn’t try every set of weights either, and what saved you was a **certificate**, something you could check on the labelled messages you already had. Today you’ll find one for a score.
 
-| message | gist | “free” \(x_1\) | “meeting” \(x_2\) | label \(y\) |
-|---|---|---|---|---|
-| A | FREE gift, FREE delivery, FREE | 3 | 0 | junk, \(+1\) |
-| B | free trial, book a meeting with sales | 2 | 1 | junk, \(+1\) |
-| C | free free free … your free meeting with an advisor | 4 | 2 | junk, \(+1\) |
-| D | claim your free prize | 1 | 0 | junk, \(+1\) |
-| E | free lunch at the meeting, meeting room 4 | 1 | 2 | keep, \(-1\) |
-| F | meeting moved to Tuesday | 0 | 1 | keep, \(-1\) |
-| G | free coffee at the meeting; agenda for the meeting; meeting notes | 2 | 3 | keep, \(-1\) |
-| H | see you tomorrow | 0 | 0 | keep, \(-1\) |
+::: fold Rusty on vectors and weights from lesson 9a? The reminders
+- A message can be a list of word counts \(\mathbf x\). On the vocabulary (“free”, “meeting”), “free trial, book a meeting” is \((1, 1)\). With several messages, \(\mathbf x_i\) is message number \(i\), \(x_{i,j}\) is its count of word \(j\), and \(y_i\) is its label.
+- The **inner product** \(\langle \mathbf w, \mathbf x \rangle = \sum_j w_j x_j\) multiplies matching entries and adds them. For \(\mathbf w = (2, -2)\) and \(\mathbf x = (1, 2)\) it is \(2 - 4 = -2\).
+- An **affine function** is an inner product plus one constant \(b\), the **bias term** (no relation to the inductive bias of lesson 1). \(L_d\) is the set of all of them on \(d\) words.
+- Gluing a 1 onto the front of every message turns the bias term into one more weight, so we can write just \(\langle \mathbf w, \mathbf x \rangle\). That is the **homogeneous** form.
+- The **length** of a vector is \(\|\mathbf x\| = \sqrt{x_1^2 + \dots + x_d^2}\), so \(\|\mathbf x\|^2 = \langle \mathbf x, \mathbf x \rangle\).
+- A halfspace takes the sign of the score. With labels \(+1\) for junk and \(-1\) for keep, the **signed score** \(y \langle \mathbf w, \mathbf x \rangle\) is positive exactly when the halfspace is right.
+:::
 
-## A junk score: linear regression
+## Three messages and a ruler
 
-Let’s say the product manager’s request in the course’s language. Each message comes with a number, its junk score, and the learner has to predict that number.
+Shrink the inbox until you can do everything by hand. One word to count, and three messages:
 
-That is a **regression** problem: the label set is \(\mathcal Y = \mathbb R\), not \(\{\pm 1\}\). Linear regression is a common tool for modelling how a real-valued outcome depends on some explanatory variables. Its hypothesis class is just the affine functions, with no sign on top:
+| “free” count \(x\) | 1 | 2 | 3 |
+|---|---|---|---|
+| junk score \(y\), % | 10 | 35 | 70 |
 
-\[ \mathcal H_{\text{reg}} = L_d = \{ \mathbf x \mapsto \langle \mathbf w, \mathbf x \rangle + b \; : \; \mathbf w \in \mathbb R^d, \, b \in \mathbb R \}. \]
+Your teammate’s rule is a straight line: score \(= 20 \times\) count. Any line can be written \(h(x) = w_0 + w_1 x\), where \(w_0\) is the score at zero “free”s (that’s the bias term) and \(w_1\) is the points per “free”. She picked \(w_0 = 0\) and \(w_1 = 20\). We’ll write a line as the pair \((w_0, w_1)\), so hers is \((0, 20)\).
 
-This is the same set \(L_d\) we read slowly in lesson 9a, now given the name \(\mathcal H_{\text{reg}}\), “the hypothesis class for regression”: **every weighted sum plus a constant, used directly as the prediction.**
+How wrong is it? It says 20, 40 and 60 where the truth is 10, 35 and 70. The **misses**, prediction minus truth, are \(+10\), \(+5\) and \(-10\). Don’t just add them up: they nearly cancel, which is a lovely way to fool yourself. Square each one first, and you get 100, 25 and 100. Squares never cancel, and one big miss costs far more than two small ones. Their average is 75.
 
-Here are six messages with their junk scores, using one word, the count of “free”. Notice the shape before any fitting: the score climbs slowly, then steeply, then flattens out near 100, because past a point every extra “free” convinces almost nobody new.
+You know these two things by name. What one miss costs is the **square loss** of lesson 3, \((h(x) - y)^2\). The average cost over your labelled messages is the **empirical risk** \(L_S(h)\), where \(S\) is the training sequence. Here the label \(y\) is no longer junk or keep but a number, and so the risk is no longer a share of mistakes:
+
+::: formula
+\[ \part{risk}{L_S(h)} = \part{avg}{\frac1m \sum_{i=1}^m} \part{square}{\big( \part{miss}{h(\mathbf x_i) - y_i} \big)^2} \]
+
+```python
+xs, ys = [1, 2, 3], [10, 35, 70]
+h = lambda x: 20 * x
+<<miss|misses = [h(x) - y for x, y in zip(xs, ys)]>>
+<<square|squares = [e ** 2 for e in misses]>>
+<<risk|L_S>> = <<avg|sum(squares) / len(xs)>>
+print(misses, squares, L_S)
+```
+
+```text
+[10, 5, -10] [100, 25, 100] 75.0
+```
+
+- miss: How far the prediction for message \(i\) landed from its real score, with its sign.
+  Here: the third message gets \(60 - 70 = -10\).
+- square: Squaring drops the sign and punishes big misses hard.
+  Here: 100, 25 and 100.
+- avg: Add the squares of all \(m\) messages and divide by \(m\).
+  Here: \(225 / 3\).
+- risk: The empirical risk of \(h\) on \(S\), often called the mean squared error.
+  Here: 75.
+- all: The empirical risk is the average squared miss over the labelled messages.
+  Here: your teammate’s line scores 75.
+:::
+
+Why not count mistakes, as before? Say a message scores 30. One rule says 31, another says 90, and a mistake counter shrugs: one mistake each. (Other prices for a miss exist. The **absolute loss**, the miss without its sign, is in Problem 1 at the end.)
+
+Now improve on 75. The obvious move is to lay a ruler through the two end points, 10 at one “free” and 70 at three. That line is \(h(x) = -20 + 30x\). It’s exact on both ends and misses only the middle, predicting 40 where the truth is 35. Its risk is \(25/3 \approx 8.33\). From 75 down to 8 with a ruler!
+
+::: guess
+Can some straight line have a smaller risk than 8.33 on these three messages?
+
+- No, exact on two out of three can’t be beaten: It feels that way. But the price of a miss is squared, so one miss of 5 costs more than you’d think. What if you shared it out?
+- Yes, a line through all three: There’s no such line. From one “free” to two the score climbs 25, and from two to three it climbs 35.
++ Yes, the same line moved down a little: It then misses all three messages, and costs less.
+- Yes, the same line made steeper: Steeper makes it worse here. Is there another way to move it?
+
+---
+
+Move the line down by 1. The misses go from 0, 5, 0 to \(-1\), 4, \(-1\). Their squares go from 0, 25, 0 to 1, 16, 1, and the average drops from 8.33 to 6. You paid 2 points of new misses and got 9 back from the big one.
+
+Keep going. Down by 2 costs 5.67. Down by 3 costs 7.33, too far. The bottom is at exactly \(5/3\), where the line is \(h(x) = -65/3 + 30x\), the misses are \(-5/3\), \(10/3\), \(-5/3\), and the risk is \(50/9 \approx 5.56\).
+
+**The best line doesn’t have to touch a single message.** And look at those three misses: they add up to zero. That’s no accident.
+:::
+
+[[diagram:three-points]]
+
+::: /guess
+
+## Two nudges, two numbers
+
+Here is a trick that works on any line. Move it up by some amount \(t\). Every miss grows by \(t\). A miss \(e\) becomes \(e + t\), and its square \((e + t)^2\) is \(e^2 + 2et + t^2\). Average that over the messages:
+
+**new risk = old risk + 2 × (average miss) × \(t\) + \(t^2\).**
+
+On the ruler line the old risk is 8.33 and the average miss is \(5/3\). With \(t = -1\) you get \(8.33 - 3.33 + 1 = 6\). Slide it down by \(5/3\) instead, and you land on \(h(x) = -65/3 + 30x\), with risk 5.56. Its misses are \(-5/3\), \(10/3\) and \(-5/3\), and they add up to zero. That isn’t luck.
+
+For a tiny \(t\) the last piece is crumbs (\(t = 0.001\) gives \(t^2 = 0.000001\)), so the middle piece decides. If the average miss is positive, move down. If it’s negative, move up. Only when the average miss is zero does sliding the whole line stop helping.
+
+But a line has two knobs. Turn the slope up by \(s\), and the miss on message \(i\) grows by \(s x_i\): messages far to the right move more, like the far end of a seesaw. The same algebra gives
+
+**new risk = old risk + 2 × (average of miss × count) × \(s\) + \(s^2\) × (average of count²).**
+
+So there is a second number to watch, the average of miss times count.
+
+Twice the average miss, and twice the average of miss times count: these are the two numbers in front of the nudges, and they have a name. The rate at which the risk changes when you nudge one weight and hold the others still is a **partial derivative**. The list of them, one per weight, is the **gradient**, written \(\nabla L_S(\mathbf w)\) (say “grad”). If you were dreading the calculus, you just did all you need of it.
+
+On the ruler line the misses are 0, 5, 0. Their average is \(5/3\). Times their counts they are 0, 10, 0, with average \(10/3\). So the gradient is \((10/3, 20/3)\): both numbers are positive, so both knobs want to go down. On that lower line, the misses \(-5/3\), \(10/3\), \(-5/3\) average 0, and times their counts, \(-5/3\), \(20/3\), \(-5\), they average 0 too. **At the best line, both numbers are zero.**
+
+One formula computes both at once. Write each message as \(\mathbf x_i = (1, \text{count})\), with the constant 1 in front, so that the line’s prediction is \(\langle \mathbf w, \mathbf x_i \rangle\) with \(\mathbf w = (w_0, w_1)\):
+
+::: formula
+\[ \part{grad}{\nabla L_S(\mathbf w)} = \part{avg}{\frac{2}{m} \sum_{i=1}^m} \part{pull}{\part{miss}{\big( \langle \mathbf w, \mathbf x_i \rangle - y_i \big)} \, \mathbf x_i} \]
+
+```python
+X, ys = [(1, 1), (1, 2), (1, 3)], [10, 35, 70]
+w = (-20, 30)
+<<miss|misses = [w[0] * a + w[1] * b - y for (a, b), y in zip(X, ys)]>>
+<<pull|pulls = [(e * a, e * b) for e, (a, b) in zip(misses, X)]>>
+<<grad|g>> = <<avg|[2 / len(X) * sum(col) for col in zip(*pulls)]>>
+print(misses, pulls, [round(v, 3) for v in g])
+```
+
+```text
+[0, 5, 0] [(0, 0), (5, 10), (0, 0)] [3.333, 6.667]
+```
+
+- miss: Prediction minus truth for message \(i\).
+  Here: on the ruler line, 0, 5 and 0.
+- pull: Multiply the message’s vector \((1, x_i)\) by its miss. The first entry is the miss, the second is miss times count.
+  Here: only the middle message pulls, with \((5, 10)\).
+- avg: Add the pulls entry by entry, divide by \(m\), and double. The 2 is the one from \((e + t)^2\).
+  Here: \(\tfrac23 (5, 10)\).
+- grad: One rate per weight, first for \(w_0\), then for \(w_1\).
+  Here: \((3.333, 6.667)\).
+- all: The gradient is twice the average of each message’s vector weighted by its miss.
+  Here: it says to lower both weights.
+:::
+
+::: fold The same gradient by the chain rule, for any number of words
+::: steps
+One term of the risk is \(u^2\), with \(u = \langle \mathbf w, \mathbf x_i \rangle - y_i\). Its rate of change in \(w_j\) is \(2u\) times the rate of change of \(u\).
+Why: the chain rule, since the slope of \(u^2\) is \(2u\).
+
+Nudging \(w_j\) changes \(u\) at the rate \(x_{i,j}\), so the term changes at the rate \(2 (\langle \mathbf w, \mathbf x_i \rangle - y_i) \, x_{i,j}\).
+Why: \(w_j\) enters \(\langle \mathbf w, \mathbf x_i \rangle\) only as \(w_j x_{i,j}\).
+
+Collect all \(j\) into one vector and average over \(i\): that is the formula above.
+Why: the risk is the average of its terms, and rates of change average the same way.
+:::
+
+You can check the formula with no calculus at all: nudge each weight by a millionth and watch the risk.
+
+```python
+X, ys = [(1, 1), (1, 2), (1, 3)], [10, 35, 70]
+dot = lambda u, v: u[0] * v[0] + u[1] * v[1]
+L = lambda w: sum((dot(w, x) - y) ** 2 for x, y in zip(X, ys)) / 3
+w, h = (-20, 30), 1e-6
+nudged = [(w[0] + h, w[1]), (w[0], w[1] + h)]
+print([round((L(n) - L(w)) / h, 3) for n in nudged])
+```
+
+It prints `[3.333, 6.667]`, the same two numbers.
+:::
+
+## Six messages, and your turn
+
+Now the data that came with the screenshots:
 
 | “free” count \(x\) | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
-| junk score \(y\) | 2 | 10 | 35 | 70 | 88 | 95 |
+| junk score \(y\), % | 2 | 10 | 35 | 70 | 88 | 95 |
 
-The 0-1 loss is useless here. If a message’s true score is 30, then predicting 30.001 and predicting 90 are both “wrong”, but one is clearly better. So we need a loss that grows with the size of the miss. Take the teammate’s guess, “each free is worth 20 points”, \(h(x) = 20x\). On the message with three “free”s it predicts 60 against a true 70, a miss of \(-10\); squaring the miss gives a cost of 100, while a miss of 2 would cost only 4. That is the **square loss** you met in lesson 3,
+The scores climb slowly, then steeply, then flatten near 100: past a point, one more “free” convinces hardly anyone new.
 
-\[ \ell(h, (\mathbf x, y)) = (h(\mathbf x) - y)^2. \]
+What you’re doing has a name, **linear regression**. **Regression** means the label is a number, any real number (\(\mathcal Y = \mathbb R\)). The class is every line (with \(d\) words, every weighted sum plus a constant), and ERM picks the one with the smallest average square loss.
 
-The letter \(\ell\) names the loss; its inputs are the hypothesis \(h\) and one labelled example \((\mathbf x, y)\). Inside out: \(h(\mathbf x)\) is the prediction, subtracting \(y\) gives the miss, and the exponent 2 squares it, so misses in either direction cost the same and big misses cost much more. In plain words: **the cost of a prediction is the square of how far it missed.** With it, recall from lesson 1 that \(L_S(h)\) is the empirical risk of \(h\) on the training sequence \(S\), the average loss over the examples; here it is the average squared miss,
+::: fold Linear regression, in symbols
+The hypothesis class is every affine function, \(\mathcal H_{\text{reg}} = L_d = \{ \mathbf x \mapsto \langle \mathbf w, \mathbf x \rangle + b \;:\; \mathbf w \in \mathbb R^d, \, b \in \mathbb R \}\): the weighted sum plus the constant is the prediction, with no sign on top. Linear regression with the square loss is ERM over this class.
+:::
 
-\[ L_S(h) = \frac{1}{m} \sum_{i=1}^m (h(\mathbf x_i) - y_i)^2, \]
+In the lab, the two entries of the gradient are drawn as arrows under the plot. Your goal is to get both to zero. But first, one question about your teammate’s line.
 
-often called the mean squared error. Inside out: one squared miss per example \(i\), the sum \(\sum_{i=1}^m\) adds all \(m\) of them, and \(\frac1m\) divides by how many there are. In plain words: **the empirical risk is the average squared miss over the labelled messages.** For \(h(x) = 20x\) the misses are \(-2, 10, 5, -10, -8, 5\), the squares add to 318, and \(318 / 6 = 53\):
+[[lab]]
 
-```python
-xs, ys = [0, 1, 2, 3, 4, 5], [2, 10, 35, 70, 88, 95]
-h = lambda x: 20 * x
-losses = [(h(x) - y) ** 2 for x, y in zip(xs, ys)]
-print(losses, sum(losses) / len(xs))
-```
+## Set both to zero
 
-It prints `[4, 100, 25, 100, 64, 25] 53.0`. Other losses are possible. The **absolute loss** \(|h(\mathbf x) - y|\), where the bars now mean “size without the sign” (a miss of \(-10\) costs 10), is one, and ERM with it can again be written as a linear program; that is Problem 1 at the end of this lesson.
+Hunting for two zeros with sliders is fiddly. Let algebra do it. “Both numbers are zero” means the misses add up to 0, and the misses times their counts add up to 0. Write each miss as \(w_0 + w_1 x - y\), collect the unknowns on the left, and the six messages give you
 
-What does lesson 6a say about how many examples we need? Nothing, directly: the VC dimension is defined for classes with two labels. One honest route is the discretization trick from lesson 4. If every weight and the bias term are stored as 64-bit floats, the class is finite, with at most \(2^{64(d+1)}\) members, and the finite-class bounds apply, provided the loss is bounded (scores between 0 and 100, with predictions clipped to that range, would do). Later lessons give sharper tools for regression.
+\[ 6 w_0 + 15 w_1 = 300 \]
 
-## Least squares
+\[ 15 w_0 + 55 w_1 = 1117 \]
 
-**Least squares** is the algorithm that solves ERM for linear regression with the square loss. In homogeneous form (with the constant 1 inside \(\mathbf x\)), it looks for
+where 6 is the number of messages, 15 the total count, 55 the total of the squared counts, 300 the total score and 1117 the total of count times score.
 
-\[ \operatorname*{argmin}_{\mathbf w} L_S(h_{\mathbf w}) = \operatorname*{argmin}_{\mathbf w} \frac{1}{m} \sum_{i=1}^m (\langle \mathbf w, \mathbf x_i \rangle - y_i)^2. \]
+::: pencil
+Two equations, two unknowns. Solve them.
 
-The new word is \(\operatorname{argmin}\), “the argument that minimizes”. Where \(\min\) returns the smallest value, \(\operatorname{argmin}_{\mathbf w}\) returns the \(\mathbf w\) that achieves it; the subscript says what we are free to choose. The right side just writes \(L_S\) out, with the score \(\langle \mathbf w, \mathbf x_i \rangle\) as the prediction. In plain words: **find the weights whose line has the smallest average squared miss.** With \(\mathbf x = (1, x)\), the guess \(20x\) is \(\mathbf w = (0, 20)\) with risk 53; \((5, 18)\) has risk 76; and \((-2.429, 20.971)\), which we will derive below, beats both:
+:::: answer Check your answer
+Multiply the first by 2.5 to get \(15 w_0 + 37.5 w_1 = 750\), and subtract it from the second: \(17.5 w_1 = 367\), so \(w_1 = 734/35 \approx 20.971\). Then \(w_0 = (300 - 15 w_1)/6 = -17/7 \approx -2.429\).
+::::
+:::
 
-```python
-xs, ys = [0, 1, 2, 3, 4, 5], [2, 10, 35, 70, 88, 95]
-L = lambda w: sum((w[0] + w[1] * x - y) ** 2
-                  for x, y in zip(xs, ys)) / 6
-cands = [(0, 20), (5, 18), (-2.429, 20.971)]
-print([round(L(w), 2) for w in cands])
-print(min(cands, key=L))
-```
+This is **least squares**, the algorithm that runs ERM for the square loss. Now the same two equations in a shorter spelling, the one that still works with 50,000 words. Put the four numbers on the left in a square, and the two on the right in a list:
 
-It prints `[53.0, 76.0, 50.25]`, then `(-2.429, 20.971)`: among these three, that is the argmin, and `min(..., key=L)` is Python’s argmin. Trying candidates cannot prove a winner, though; we need a method.
+\[ A = \begin{pmatrix} 6 & 15 \\ 15 & 55 \end{pmatrix}, \qquad \mathbf b = (300, 1117). \]
 
-The method: compute the gradient, the vector of partial derivatives, and set it to zero. A **partial derivative** \(\partial L / \partial w_j\) is the rate at which \(L\) changes when you nudge only \(w_j\) and hold the other weights still: at \(\mathbf w = (0, 20)\), nudging the slope up by a tiny amount lowers the risk at about 5.667 times that amount, so \(\partial L_S / \partial w_1 \approx -5.667\). The **gradient** \(\nabla L_S(\mathbf w)\) (the symbol \(\nabla\) is read “nabla” or “grad”) lists all those rates, one per weight; at a lowest point every rate is zero, because no nudge helps. The partial derivative of one term with respect to \(w_j\) is, by the chain rule (the slope of \(u^2\) is \(2u\) times the slope of \(u\)), \(2(\langle \mathbf w, \mathbf x_i \rangle - y_i) \, x_{i,j}\), because \(\partial \langle \mathbf w, \mathbf x_i \rangle / \partial w_j = x_{i,j}\). Collecting all \(j\) and averaging over \(i\),
+A square of numbers like \(A\) is a **matrix**, and \(A \mathbf w\) means: take each row of \(A\) in turn, and take its inner product with \(\mathbf w\) (multiply matching entries, add). The first row gives \(6 w_0 + 15 w_1\). So \(A \mathbf w = \mathbf b\) is nothing but your two equations, written once. With \(d\) words there are \(d + 1\) equations (the extra one is the bias term’s), and the same three letters.
 
-\[ \nabla L_S(\mathbf w) = \frac{2}{m} \sum_{i=1}^m (\langle \mathbf w, \mathbf x_i \rangle - y_i) \, \mathbf x_i, \]
+Where does the square come from? Each message brings a little one of its own. The small \(\top\) is the **transpose**: it lays a column down into a row. A column times a row, \(\mathbf x \mathbf x^\top\), is the square whose entry \((j, k)\) is \(x_j x_k\). For \(\mathbf x = (1, 3)\) it is \(\begin{pmatrix} 1 & 3 \\ 3 & 9 \end{pmatrix}\). Add them all up:
 
-and we need to solve \(\nabla L_S(\mathbf w) = \mathbf 0\). Inside out: \(\langle \mathbf w, \mathbf x_i \rangle - y_i\) is the miss on message \(i\); multiplying the vector \(\mathbf x_i\) by it gives a vector pointing along the message, long when the miss is big; the sum adds one such vector per message; and \(\frac2m\) averages and carries the 2 from the square. In plain words: **the gradient is twice the average of each message’s vector weighted by its miss.** At \(\mathbf w = (0, 20)\) the misses are \(-2, 10, 5, -10, -8, 5\); they add to 0, giving the first entry, and weighted by \(x = 0, \dots, 5\) they add to \(-17\), so the second entry is \(\tfrac26 \cdot (-17) \approx -5.667\). Nudging each weight by a millionth and watching the risk confirms the formula:
+::: formula
+\[ \part{system}{A \mathbf w = \mathbf b}, \qquad A = \part{tables}{\sum_{i=1}^m \part{table}{\mathbf x_i \mathbf x_i^\top}}, \qquad \mathbf b = \part{sums}{\sum_{i=1}^m y_i \mathbf x_i} \]
 
 ```python
 xs, ys = [0, 1, 2, 3, 4, 5], [2, 10, 35, 70, 88, 95]
 X = [(1, x) for x in xs]
-dot = lambda u, v: sum(a * b for a, b in zip(u, v))
-L = lambda w: sum((dot(w, x) - y) ** 2
-                  for x, y in zip(X, ys)) / 6
-w, h = (0, 20), 1e-6
-grad = [2 / 6 * sum((dot(w, x) - y) * x[j]
-                    for x, y in zip(X, ys)) for j in (0, 1)]
-nudge = lambda j: [c + h * (k == j) for k, c in enumerate(w)]
-numeric = [(L(nudge(j)) - L(w)) / h for j in (0, 1)]
-print([round(g, 3) for g in grad])
-print([round(g, 3) for g in numeric])
+<<table|outer = lambda x: [[a * b for b in x] for a in x]>>
+A = <<tables|[[sum(outer(x)[j][k] for x in X) for k in (0, 1)]
+     for j in (0, 1)]>>
+b = <<sums|[sum(y * x[j] for x, y in zip(X, ys)) for j in (0, 1)]>>
+print(A, b)
 ```
 
-It prints `[0.0, -5.667]` twice: the formula and the nudges agree. Now solve \(\nabla L_S(\mathbf w) = \mathbf 0\). Multiply by \(m/2\) and split the sum: \(\sum_i \mathbf x_i \langle \mathbf x_i, \mathbf w \rangle = \sum_i y_i \mathbf x_i\). One more symbol: the small \(\top\) is the **transpose**, which turns a column into a row, and \(\mathbf x \mathbf x^\top\), a column times a row, is the square table whose entry \((j, k)\) is \(x_j x_k\). For \(\mathbf x = (1, 3)\) it is \(\begin{pmatrix} 1 & 3 \\ 3 & 9 \end{pmatrix}\). The vector \(\mathbf x_i \langle \mathbf x_i, \mathbf w \rangle\) is the matrix \(\mathbf x_i \mathbf x_i^\top\) times \(\mathbf w\), because entry \(j\) of both is \(x_{i,j} \sum_k x_{i,k} w_k\). So the condition is the linear system
-
-\[ A \mathbf w = \mathbf b, \qquad A = \sum_{i=1}^m \mathbf x_i \mathbf x_i^\top, \qquad \mathbf b = \sum_{i=1}^m y_i \mathbf x_i. \]
-
-(This \(\mathbf b\) is a vector of the system, not the bias term; the bias term is inside \(\mathbf w\) now.) If \(A\) is invertible, the ERM solution is \(\mathbf w = A^{-1} \mathbf b\), where the **inverse** \(A^{-1}\) is the matrix that undoes \(A\), the way dividing undoes multiplying.
-
-In plain words: **the best weights solve one small linear system, built by adding a table and a vector per message.** For our six messages, the tables for \(x = 0, \dots, 5\) add to \(A = \begin{pmatrix} 6 & 15 \\ 15 & 55 \end{pmatrix}\) (six messages, total count 15, total squared count 55), and \(\mathbf b = (300, 1117)\) (total score, and total count times score). The solving snippet below builds both, entry by entry, as these same sums.
-
-But wait: setting a gradient to zero finds a flat point, and flat points can be maxima or saddles. Why is this one a minimum? Because the square loss has a special shape, and we can see it exactly. For any \(\mathbf w\) and any step \(\boldsymbol\Delta\), expand each term:
-
-\[ (\langle \mathbf w + \boldsymbol\Delta, \mathbf x_i \rangle - y_i)^2 = (\langle \mathbf w, \mathbf x_i \rangle - y_i)^2 + 2(\langle \mathbf w, \mathbf x_i \rangle - y_i) \langle \boldsymbol\Delta, \mathbf x_i \rangle + \langle \boldsymbol\Delta, \mathbf x_i \rangle^2. \]
-
-Average over \(i\). The middle terms average to \(\langle \nabla L_S(\mathbf w), \boldsymbol\Delta \rangle\), by the gradient formula above, so
-
-\[ L_S(\mathbf w + \boldsymbol\Delta) = L_S(\mathbf w) + \langle \nabla L_S(\mathbf w), \boldsymbol\Delta \rangle + \frac{1}{m} \sum_{i=1}^m \langle \boldsymbol\Delta, \mathbf x_i \rangle^2. \]
-
-Here \(\boldsymbol\Delta\) (capital delta) is any change to the weights. The first display is just \((a + c)^2 = a^2 + 2ac + c^2\), with \(a\) the old miss and \(c = \langle \boldsymbol\Delta, \mathbf x_i \rangle\) the change in the prediction. In plain words: **the new risk is the old risk, plus the gradient’s inner product with the step, plus the average squared change in prediction.** From \(\mathbf w = (0, 20)\), the step \(\boldsymbol\Delta = (0, 1)\) gives \(53 + (-5.667) + \tfrac{55}{6} \approx 56.5\), and the risk of \((0, 21)\) is indeed 56.5. The snippet below checks the identity on random weights and steps.
-
-The last term is never negative. So if \(\nabla L_S(\mathbf w) = \mathbf 0\), then \(L_S(\mathbf w + \boldsymbol\Delta) \ge L_S(\mathbf w)\) for every \(\boldsymbol\Delta\): every solution of \(A \mathbf w = \mathbf b\) is a global minimizer. Conversely, a minimizer of a differentiable function has zero gradient. So ERM for least squares is *exactly* solving \(A \mathbf w = \mathbf b\). (This exact expansion is a first taste of convexity, the subject of lesson 12a.)
-
-```python
-import random
-
-xs, ys = [0, 1, 2, 3, 4, 5], [2, 10, 35, 70, 88, 95]
-X = [(1, x) for x in xs]
-dot = lambda u, v: sum(a * b for a, b in zip(u, v))
-L = lambda w: sum((dot(w, x) - y) ** 2
-                  for x, y in zip(X, ys)) / 6
-grad = lambda w: [sum(2 * (dot(w, x) - y) * x[i]
-                      for x, y in zip(X, ys)) / 6 for i in (0, 1)]
-rng = random.Random(1)
-for _ in range(3):
-    w = [rng.uniform(-9, 9) for _ in range(2)]
-    D = [rng.uniform(-9, 9) for _ in range(2)]
-    quad = sum(dot(D, x) ** 2 for x in X) / 6
-    rhs = L(w) + dot(grad(w), D) + quad
-    lhs = L([a + d for a, d in zip(w, D)])
-    print(round(lhs, 6), round(rhs, 6))
+```text
+[[6, 15], [15, 55]] [300, 1117]
 ```
 
-Each line prints the same number twice (the first is `3347.029002 3347.029002`): the expansion is exact, not an approximation.
+- table: Each message makes a small table out of its own vector.
+  Here: the message with three “free”s makes \(\begin{pmatrix} 1 & 3 \\ 3 & 9 \end{pmatrix}\).
+- tables: Add the tables of all messages, entry by entry. (\(A\) depends on the counts only.)
+  Here: \(\begin{pmatrix} 6 & 15 \\ 15 & 55 \end{pmatrix}\).
+- sums: Add the message vectors, each weighted by its score. This \(\mathbf b\) is a vector of the system, not the bias term, which now sits inside \(\mathbf w\).
+  Here: \((300, 1117)\).
+- system (no code): Find the weights \(\mathbf w\) that the table \(A\) sends to \(\mathbf b\). \(A \mathbf w\) lists the inner products of the rows of \(A\) with \(\mathbf w\).
+  Here: the two equations you just solved.
+- all: The best weights solve one linear system, built by adding a table and a vector per message.
+  Here: two equations, whatever the number of messages.
+:::
 
-Now solve the six messages. With the constant 1 appended, \(\mathbf x_i = (1, x_i)\), so \(A\) is \(2 \times 2\), and a \(2 \times 2\) system has a closed form, **Cramer’s rule**. For \(A = \begin{pmatrix} p & q \\ r & s \end{pmatrix}\), the **determinant** is \(\det = ps - qr\); when it is not 0, \(A\) is invertible and \(\mathbf w = \big( (s b_1 - q b_2)/\det, \; (p b_2 - r b_1)/\det \big)\). In plain words: **cross-multiply, subtract, divide by the determinant.** Here \(\det = 6 \cdot 55 - 15 \cdot 15 = 105\), and the snippet mirrors the formula line by line:
+And this is still “gradient zero”. Set the gradient formula to zero, multiply by \(m/2\) and split the sum: \(\sum_i \mathbf x_i \langle \mathbf x_i, \mathbf w \rangle = \sum_i y_i \mathbf x_i\). And \(\mathbf x_i \langle \mathbf x_i, \mathbf w \rangle\) is the table \(\mathbf x_i \mathbf x_i^\top\) times \(\mathbf w\), because entry \(j\) of both is \(x_{i,j} \sum_k x_{i,k} w_k\).
+
+::: fold Let the computer solve it: the inverse, Cramer’s rule and a program
+To solve \(A \mathbf w = \mathbf b\) in general you need the **inverse** \(A^{-1}\), the matrix that undoes \(A\) the way dividing undoes multiplying. When it exists, \(\mathbf w = A^{-1} \mathbf b\). For a \(2 \times 2\) table \(\begin{pmatrix} p & q \\ r & s \end{pmatrix}\) there is a recipe called **Cramer’s rule**. Compute the **determinant** \(\det = ps - qr\). If it isn’t 0, then \(\mathbf w = \big( (s b_1 - q b_2)/\det, \; (p b_2 - r b_1)/\det \big)\). Cross-multiply, subtract, divide:
 
 ```python
 xs, ys = [0, 1, 2, 3, 4, 5], [2, 10, 35, 70, 88, 95]
@@ -164,14 +255,24 @@ det = A[0][0] * A[1][1] - A[0][1] * A[1][0]
 w = [(A[1][1] * b[0] - A[0][1] * b[1]) / det,
      (A[0][0] * b[1] - A[1][0] * b[0]) / det]
 res = [w[0] + w[1] * x - y for x, y in zip(xs, ys)]
-grad = [2 / 6 * sum(r * x[i] for r, x in zip(res, X)) for i in R]
-mse = sum(r * r for r in res) / 6
+grad = [2 * sum(r * x[i] for r, x in zip(res, X)) / len(X)
+        for i in R]
+mse = sum(r * r for r in res) / len(X)
 print(A, b, det)
 print([round(c, 3) for c in w], round(mse, 2))
 print([round(g, 9) + 0 for g in grad])
 ```
 
-It prints `[[6, 15], [15, 55]] [300, 1117] 105`, then `[-2.429, 20.971] 50.25`, then `[0.0, 0.0]`. The fitted line is \(\hat y = -2.429 + 20.971 \, x\) (the hat on \(\hat y\) marks a prediction, as opposed to a true score \(y\)): each “free” adds about 21 points of junk score. Its empirical risk is 50.25, and the gradient there is zero, as promised. Here is the fit message by message:
+It prints
+
+```
+[[6, 15], [15, 55]] [300, 1117] 105
+[-2.429, 20.971] 50.25
+[0.0, 0.0]
+```
+:::
+
+So the line is \(\hat y = -2.429 + 20.971 x\) (the hat on \(\hat y\) marks a prediction). Each “free” adds about 21 points. The empirical risk is 50.25, down from your teammate’s 53, and both gradient entries are zero.
 
 | \(x\) | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
@@ -179,57 +280,143 @@ It prints `[[6, 15], [15, 55]] [300, 1117] 105`, then `[-2.429, 20.971] 50.25`, 
 | line \(\hat y\) | −2.4 | 18.5 | 39.5 | 60.5 | 81.5 | 102.4 |
 | miss \(\hat y - y\) | −4.4 | 8.5 | 4.5 | −9.5 | −6.5 | 7.4 |
 
-The misses have a pattern: too high, too low, too high, as the straight line cuts across a curve. And the line predicts a negative percentage at 0 and more than 100% at 5. Hold that thought for the next section.
-
 [[diagram:least-squares]]
 
-Before the singular case, play with it. In the lab below you can drag the line through the six messages, watch each miss drawn as a square, and watch the two entries of the gradient shrink as you close in on the best line, and remove the common shift to see what the bias term alone can do.
+## The line nobody tried
 
-[[lab]]
+The product manager’s second question is still open. Two zeros say that no tiny nudge helps. But what about a big jump, somewhere far away? A landscape can have a dip right here and a much deeper valley over the hill.
 
-### When \(A\) cannot be inverted
+Not this landscape. In the lab, move a slider and read the line that starts “last move”: the old risk, plus the gradient’s share, plus the average squared change in prediction, comes to the new risk. Not roughly: the two are equal. Here’s why. Write \(\boldsymbol\Delta\) (capital delta) for **any** change to the weights, big or small:
 
-Suppose two words always appear together the same number of times: say marketing templates always pair “free” with “gift”. Then every message has \(x_1 = x_2\), and \(A\) is **singular**: it has no inverse. Is ERM stuck?
+::: formula
+\[ \part{new}{L_S(\mathbf w + \boldsymbol\Delta)} = \part{old}{L_S(\mathbf w)} + \part{slope}{\langle \nabla L_S(\mathbf w), \boldsymbol\Delta \rangle} + \part{square}{\frac1m \sum_{i=1}^m \langle \boldsymbol\Delta, \mathbf x_i \rangle^2} \]
 
-No. Take three such messages, whose “free” and “gift” counts are both 1, 2 and 3, with junk scores 10, 35 and 70 (no constant 1 this time, to keep the numbers small). Then \(A = \begin{pmatrix} 14 & 14 \\ 14 & 14 \end{pmatrix}\) and \(\mathbf b = (290, 290)\). The determinant is \(14 \cdot 14 - 14 \cdot 14 = 0\), so there is no inverse. But look at what \(A\) does to two special directions. It sends \((1, 1)\) to \((28, 28)\), the same direction stretched by 28; and it sends \((1, -1)\) to \((0, 0)\), squashed to nothing. A direction that \(A\) only stretches is an **eigenvector**, and the stretch factor is its **eigenvalue**: 28 for \((1, 1)\), 0 for \((1, -1)\). The eigenvalue 0 is exactly why \(A\) cannot be undone: it flattens a whole direction, and nothing can unflatten it. The way out is to undo \(A\) along the directions it stretches and leave the flattened one alone.
+```python
+X = [(1, x) for x in range(6)]
+ys = [2, 10, 35, 70, 88, 95]
+dot = lambda u, v: u[0] * v[0] + u[1] * v[1]
+L = lambda w: sum((dot(w, x) - y) ** 2 for x, y in zip(X, ys)) / 6
+w, D = (0, 20), (0, 1)
+<<old|old = L(w)>>
+g = [sum(2 * (dot(w, x) - y) * x[j] for x, y in zip(X, ys)) / 6
+     for j in (0, 1)]
+<<slope|slope = dot(g, D)>>
+<<square|square = sum(dot(D, x) ** 2 for x in X) / 6>>
+<<new|new = L((w[0] + D[0], w[1] + D[1]))>>
+print(round(old, 3), round(slope, 3), round(square, 3))
+print(round(old + slope + square, 3), round(new, 3))
+```
 
-Here is the general argument. It needs one fact from linear algebra, the **spectral theorem**: a real symmetric matrix (one equal to its own transpose) can be written \(A = V D V^\top\), where \(D\) is **diagonal**, zero everywhere off the main diagonal, holding the eigenvalues, and \(V\) is **orthonormal**, meaning its columns \(\mathbf v_1, \dots, \mathbf v_d\) are eigenvectors of length 1 and mutually perpendicular, so \(V^\top V\) is the identity \(I\), the matrix that changes nothing. Read \(V D V^\top\) right to left: \(V^\top\) measures how much of a vector lies along each eigenvector, \(D\) stretches each of those amounts by its eigenvalue, and \(V\) puts the pieces back together. For the twins, \(\mathbf v_1 = (1, 1)/\sqrt 2\) and \(\mathbf v_2 = (1, -1)/\sqrt 2\), and \(D\) has 28 and 0 on its diagonal. Our \(A\) is symmetric because each \(\mathbf x_i \mathbf x_i^\top\) is.
+```text
+53.0 -5.667 9.167
+56.5 56.5
+```
 
-Define \(D^+\) as the diagonal matrix with \(D^+_{i,i} = 1/D_{i,i}\) when \(D_{i,i} \ne 0\) and \(D^+_{i,i} = 0\) otherwise, and set
+- old: The risk where you stand.
+  Here: the teammate’s line, 53.
+- slope: The gradient times the step, entry by entry. It’s what the two nudge rules of this lesson had in front.
+  Here: the step raises the slope by 1, and the second entry is \(-5.667\).
+- square: \(\langle \boldsymbol\Delta, \mathbf x_i \rangle\) is how much the step changes the prediction for message \(i\). Square and average.
+  Here: the predictions change by 0, 1, 2, 3, 4, 5, and the average of the squares is \(55/6 = 9.167\).
+- new: The risk after the step.
+  Here: \(53 - 5.667 + 9.167 = 56.5\).
+- all: The new risk is the old risk, plus the gradient times the step, plus the average squared change in prediction.
+  Here: exact, not an approximation.
+:::
 
-\[ A^+ = V D^+ V^\top, \qquad \hat{\mathbf w} = A^+ \mathbf b. \]
+::: steps
+On one message, call the old miss \(e\) and the change in its prediction \(c = \langle \boldsymbol\Delta, \mathbf x_i \rangle\). The new square is \((e + c)^2 = e^2 + 2ec + c^2\).
+Why: the prediction is an inner product, so changing \(\mathbf w\) by \(\boldsymbol\Delta\) changes it by \(c\).
 
-Read it like \(V D V^\top\), with one change in the middle: \(D^+\) divides by each nonzero eigenvalue instead of multiplying, and puts 0 where the eigenvalue is 0. The plus sign marks this “pseudo” inverse, and the hat on \(\hat{\mathbf w}\) marks the weights it produces. In plain words: **undo \(A\) along every direction it stretches, and ignore the direction it flattens.** For the twins, \(D^+\) has \(1/28\) and 0 on its diagonal, so \(A^+ = \tfrac{1}{28} \mathbf v_1 \mathbf v_1^\top = \tfrac{1}{56} \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}\) and \(\hat{\mathbf w} = (580/56, 580/56) \approx (10.357, 10.357)\):
+Average over the messages. The \(e^2\) give \(L_S(\mathbf w)\), and the \(2ec\) give \(\langle \nabla L_S(\mathbf w), \boldsymbol\Delta \rangle\).
+Why: that is the gradient formula, read with \(\boldsymbol\Delta\) on the side.
+
+What is left, the average of the \(c^2\), is never negative.
+Why: a square never is.
+:::
+
+Look what happens when the gradient is zero. The middle piece vanishes, whatever \(\boldsymbol\Delta\) is, and all that any step can do is **add** an average of squares. No step goes down. Not a tiny one, not an enormous one.
+
+**Theorem (a zero gradient is a certificate).** For every training sequence \(S\), the weights \(\mathbf w\) have the smallest empirical risk of all weights exactly when \(\nabla L_S(\mathbf w) = \mathbf 0\), that is, when \(A \mathbf w = \mathbf b\).
+
+*Proof.* If the gradient is zero, the identity says \(L_S(\mathbf w + \boldsymbol\Delta) \ge L_S(\mathbf w)\) for every \(\boldsymbol\Delta\). If it isn’t zero, call it \(\mathbf g\) and step a little against it, \(\boldsymbol\Delta = -\eta \mathbf g\) for a small positive number \(\eta\) (eta). The risk changes by \(-\eta \|\mathbf g\|^2 + \eta^2 \cdot \tfrac1m \sum_i \langle \mathbf g, \mathbf x_i \rangle^2\). For small enough \(\eta\) the first piece wins, so the risk goes down, and \(\mathbf w\) was not the best. \(\blacksquare\)
+
+So ERM for least squares is exactly solving \(A \mathbf w = \mathbf b\). Your line with two zeros beats the hundred-and-first setting, the millionth, and every one nobody will ever type in.
+
+::: romanesco
+Read the small print of this certificate. It says no line has a lower empirical risk **on these labelled messages**. About next week’s mail it says nothing at all.
+:::
+
+## Two words that travel together
+
+Marketing has templates that always pair “free” with “gift”, so every message has the same count of both. Take three of them, with counts 1, 2 and 3 and junk scores 10, 35 and 70 (no constant 1 this time, to keep the numbers small). The weights are now \(w_1\) on “free” and \(w_2\) on “gift”. Then \(A = \begin{pmatrix} 14 & 14 \\ 14 & 14 \end{pmatrix}\) and \(\mathbf b = (290, 290)\).
+
+Try to solve it as before: subtract one equation from the other, and you get \(0 = 0\). Are you stuck?
+
+Read the two equations. Both say \(14 w_1 + 14 w_2 = 290\). Only the **sum** matters, which makes sense: the two words can’t be told apart. Split it evenly, \((10.357, 10.357)\), or give everything to “free”, \((20.714, 0)\). Both solve the system, both have a zero gradient, both are certified, with the same risk of 72.619. The theorem never asked for only one solution.
+
+When a matrix can’t be undone, as here, we say \(A\) is **singular**. A singular system might have had no solution at all, but this kind always has one, for every training sequence. The proof is in the fold, together with a way to compute a solution for any number of words.
+
+::: cauliflower
+Skip the fold the first time. “Any solution of \(A \mathbf w = \mathbf b\) is certified” is all the rest of this lesson needs.
+:::
+
+::: fold When A can’t be inverted: the pseudo-inverse, and why a solution always exists
+**Two special directions.** Look at what the twins’ \(A\) does. It sends \((1, 1)\) to \((28, 28)\), the same direction stretched by 28, and it sends \((1, -1)\) to \((0, 0)\), squashed to nothing. A direction that \(A\) only stretches is an **eigenvector**, and the stretch factor is its **eigenvalue**: 28 for \((1, 1)\), 0 for \((1, -1)\). The eigenvalue 0 is why \(A\) can’t be undone: it flattens a whole direction. The way out is to undo \(A\) along the directions it stretches and leave the flattened one alone.
+
+**The one fact we borrow.** The **spectral theorem** of linear algebra says that a real symmetric matrix (one equal to its own transpose) can be written \(A = V D V^\top\). Here \(D\) is **diagonal** (zero everywhere off the main diagonal) and holds the eigenvalues, and \(V\) is **orthonormal**: its columns \(\mathbf v_1, \dots, \mathbf v_d\) are eigenvectors of length 1, mutually perpendicular, so \(V^\top V\) is the identity \(I\), the matrix that changes nothing. Read \(V D V^\top\) from right to left: measure how much of a vector lies along each eigenvector, stretch each amount by its eigenvalue, put the pieces back together. For the twins, \(\mathbf v_1 = (1, 1)/\sqrt 2\), \(\mathbf v_2 = (1, -1)/\sqrt 2\), and \(D\) has 28 and 0. Our \(A\) is symmetric because each \(\mathbf x_i \mathbf x_i^\top\) is.
+
+**The pseudo-inverse.** Let \(D^+\) be the diagonal matrix with \(D^+_{i,i} = 1/D_{i,i}\) where \(D_{i,i} \ne 0\), and \(D^+_{i,i} = 0\) otherwise.
+
+::: formula
+\[ \part{what}{\hat{\mathbf w}} = \part{plus}{A^+} \mathbf b, \qquad \part{plus}{A^+} = \part{back}{V} \part{inv}{D^+} \part{out}{V^\top} \]
 
 ```python
 r = 2 ** -0.5
 V = [[r, r], [r, -r]]
-D_plus = [1 / 28, 0]
-A_plus = [[sum(V[i][k] * D_plus[k] * V[j][k] for k in (0, 1))
-           for j in (0, 1)] for i in (0, 1)]
+<<inv|D_plus = [1 / 28, 0]>>
+<<plus|A_plus = [[sum(<<back|V[i][k]>> * D_plus[k] * <<out|V[j][k]>>
+               for k in (0, 1)) for j in (0, 1)] for i in (0, 1)]>>
 b = [290, 290]
-w_hat = [sum(a * c for a, c in zip(row, b)) for row in A_plus]
+<<what|w_hat = [sum(a * c for a, c in zip(row, b)) for row in A_plus]>>
 print([[round(56 * a, 6) for a in row] for row in A_plus])
 print([round(c, 3) for c in w_hat])
 ```
 
-It prints `[[1.0, 1.0], [1.0, 1.0]]`, which is \(56 A^+\), then `[10.357, 10.357]`.
+```text
+[[1.0, 1.0], [1.0, 1.0]]
+[10.357, 10.357]
+```
 
-**Claim.** \(A \hat{\mathbf w} = \mathbf b\), always. So \(\hat{\mathbf w}\) is an ERM solution even when \(A\) is singular.
+- out: Measure how much of a vector lies along each eigenvector.
+  Here: the columns of \(V\) are the even direction and the uneven one.
+- inv: Divide each amount by its eigenvalue, and set it to 0 where the eigenvalue is 0.
+  Here: \(1/28\) and \(0\).
+- back: Put the pieces back together.
+  Here: the same \(V\).
+- plus: The three together are the **pseudo-inverse** of \(A\).
+  Here: \(56 A^+\) is the table of ones, so \(A^+ = \tfrac1{56} \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}\).
+- what: The weights it produces, marked with a hat.
+  Here: \((580/56, 580/56) \approx (10.357, 10.357)\), the even split.
+- all: Undo \(A\) along every direction it stretches, and ignore the direction it flattens.
+  Here: the even split of the twin weights.
+:::
 
-*Proof.* First compute, using \(V^\top V = I\):
+**Claim.** \(A \hat{\mathbf w} = \mathbf b\), for every training sequence. So a solution always exists.
 
-\[ A \hat{\mathbf w} = V D V^\top V D^+ V^\top \mathbf b = V D D^+ V^\top \mathbf b = \sum_{i \,:\, D_{i,i} \ne 0} \mathbf v_i \mathbf v_i^\top \mathbf b. \]
+*Proof.* Using \(V^\top V = I\),
 
-The last step holds because \(D D^+\) is diagonal with a 1 where \(D_{i,i} \ne 0\) and a 0 elsewhere; the sum runs only over those \(i\) (read the colon under the \(\sum\) as “such that”). In plain words: **applying \(A\) after \(A^+\) keeps the part of \(\mathbf b\) along the stretched directions and drops the rest.** For the twins only \(\mathbf v_1\) survives, and \(\mathbf v_1 \mathbf v_1^\top \mathbf b = \tfrac12 (290 + 290, 290 + 290) = (290, 290)\), all of \(\mathbf b\): nothing was dropped. The **span** of some vectors is every combination of them, with any real weights; the span of \(\mathbf v_1\) is the diagonal line through \((1, 1)\). The right-hand side is the orthogonal projection of \(\mathbf b\) onto \(U = \operatorname{span}\{\mathbf v_i : D_{i,i} \ne 0\}\), the closest point to \(\mathbf b\) in \(U\), and a projection leaves a vector of \(U\) unchanged: if \(\mathbf b = \sum_{k} c_k \mathbf v_k\) over those \(k\), then \(\mathbf v_i^\top \mathbf b = c_i\) by orthonormality. So it is enough to show \(\mathbf b \in U\). We do it in three small steps.
+\[ A \hat{\mathbf w} = V D V^\top V D^+ V^\top \mathbf b = V D D^+ V^\top \mathbf b = \sum_{i \,:\, D_{i,i} \ne 0} \mathbf v_i \mathbf v_i^\top \mathbf b, \]
 
-*(a) \(U\) is the range of \(A\)*, the set \(\{A \mathbf v\}\). Indeed \(A \mathbf v = \sum_i D_{i,i} \mathbf v_i \langle \mathbf v_i, \mathbf v \rangle\) only involves the \(\mathbf v_i\) with \(D_{i,i} \ne 0\), and each such \(\mathbf v_i = A (\mathbf v_i / D_{i,i})\) is in the range.
+because \(D D^+\) has a 1 where \(D_{i,i} \ne 0\) and a 0 elsewhere (the colon under the \(\sum\) reads “such that”). So applying \(A\) after \(A^+\) keeps the part of \(\mathbf b\) along the stretched directions and drops the rest. The **span** of some vectors is every combination of them with real weights. The right-hand side is the orthogonal projection of \(\mathbf b\) onto \(U = \operatorname{span}\{ \mathbf v_i : D_{i,i} \ne 0 \}\), the closest point to \(\mathbf b\) in \(U\), and a projection leaves a vector of \(U\) unchanged: if \(\mathbf b = \sum_k c_k \mathbf v_k\) over those \(k\), then \(\mathbf v_i^\top \mathbf b = c_i\) by orthonormality. So it is enough to show \(\mathbf b \in U\), in three steps.
 
-*(b) The range of \(A\) is the span of the messages \(\mathbf x_1, \dots, \mathbf x_m\).* One direction: \(A \mathbf v = \sum_i \mathbf x_i \langle \mathbf x_i, \mathbf v \rangle\) is a combination of messages. For the other, look at the **null space**, the vectors with \(A \mathbf v = \mathbf 0\). For such \(\mathbf v\), \(0 = \langle \mathbf v, A \mathbf v \rangle = \sum_i \langle \mathbf x_i, \mathbf v \rangle^2\), so \(\mathbf v\) is perpendicular to every message. And since \(A\) is symmetric, \(\langle \mathbf v, A \mathbf u \rangle = \langle A \mathbf v, \mathbf u \rangle\) for all \(\mathbf u\), and the null space is exactly the set of vectors perpendicular to the range: if \(A \mathbf v = \mathbf 0\), every \(\langle \mathbf v, A \mathbf u \rangle\) is 0; if \(\mathbf v\) is perpendicular to the range, then \(\|A \mathbf v\|^2 = \langle \mathbf v, A (A \mathbf v) \rangle = 0\). So every message is perpendicular to every vector that is perpendicular to the range, which in finite dimensions means every message lies in the range.
+*(a) \(U\) is the range of \(A\)*, the set \(\{ A \mathbf v \}\). Indeed \(A \mathbf v = \sum_i D_{i,i} \mathbf v_i \langle \mathbf v_i, \mathbf v \rangle\) only involves the \(\mathbf v_i\) with \(D_{i,i} \ne 0\), and each such \(\mathbf v_i = A (\mathbf v_i / D_{i,i})\) is in the range.
+
+*(b) The range of \(A\) is the span of the messages \(\mathbf x_1, \dots, \mathbf x_m\).* One direction: \(A \mathbf v = \sum_i \mathbf x_i \langle \mathbf x_i, \mathbf v \rangle\) is a combination of messages. For the other, look at the **null space**, the vectors with \(A \mathbf v = \mathbf 0\). For such \(\mathbf v\), \(0 = \langle \mathbf v, A \mathbf v \rangle = \sum_i \langle \mathbf x_i, \mathbf v \rangle^2\), so \(\mathbf v\) is perpendicular to every message. And since \(A\) is symmetric, \(\langle \mathbf v, A \mathbf u \rangle = \langle A \mathbf v, \mathbf u \rangle\) for all \(\mathbf u\), and the null space is exactly the set of vectors perpendicular to the range: if \(A \mathbf v = \mathbf 0\), every \(\langle \mathbf v, A \mathbf u \rangle\) is 0, and if \(\mathbf v\) is perpendicular to the range, then \(\|A \mathbf v\|^2 = \langle \mathbf v, A (A \mathbf v) \rangle = 0\). So every message is perpendicular to every vector that is perpendicular to the range, which in finite dimensions means that every message lies in the range.
 
 *(c) \(\mathbf b = \sum_i y_i \mathbf x_i\) is a combination of messages*, so by (b) and (a) it lies in \(U\). \(\blacksquare\)
 
-Now check the claim on the twins, and compare \(\hat{\mathbf w}\) with another candidate that puts all the weight on “free”:
+**The claim on the twins.** \(\mathbf v_1\) is the only direction that survives, and \(\mathbf v_1 \mathbf v_1^\top \mathbf b = (290, 290)\): all of \(\mathbf b\), nothing dropped. This program compares \(\hat{\mathbf w}\) with the weights that put everything on “free”:
 
 ```python
 cs, ys = [1, 2, 3], [10, 35, 70]
@@ -247,33 +434,73 @@ for w in (w_hat, w_other):
     print([round(c, 3) for c in w], Aw, round(L(w), 3))
 ```
 
-It prints `[[14, 14], [14, 14]] [290, 290] 0`, then `[10.357, 10.357] [290.0, 290.0] 72.619`, then `[20.714, 0] [290.0, 290.0] 72.619`. The determinant is 0, yet \(\hat{\mathbf w}\) solves the system, splitting the weight evenly between the twin words. Another solution, all the weight on “free”, solves it too and has the same empirical risk. When \(A\) is singular the minimizer is not unique, and \(A^+\) picks one.
+It prints
 
-## Curves from lines: polynomial regression
-
-The straight line missed the S-shape. Some tasks call for nonlinear predictors, and the cleanest are polynomials: besides a constant and a multiple of the count, allow a multiple of the count squared, the count cubed, and so on. Our line is the simplest case: at three “free”s it predicts \(-2.429 + 20.971 \cdot 3 \approx 60.5\). A one-dimensional polynomial of degree \(n\) is
-
-\[ p(x) = a_0 + a_1 x + a_2 x^2 + \dots + a_n x^n, \]
-
-named by its coefficient vector \((a_0, \dots, a_n)\). The small raised numbers are powers (\(x^2 = x \cdot x\)), the subscripts on \(a\) number the coefficients to match, the dots mean “keep going in the same pattern”, and the degree \(n\) is the highest power used. In plain words: **a polynomial adds a constant, a multiple of \(x\), a multiple of \(x^2\), and so on up to \(x^n\).** The class of **polynomial regression** predictors of degree \(n\) is \(\mathcal H^n_{\text{poly}} = \{x \mapsto p(x)\}\), every such polynomial, with \(\mathcal X = \mathcal Y = \mathbb R\).
-
-It looks like a new problem, but it is the old one in disguise. Define the map \(\psi: \mathbb R \to \mathbb R^{n+1}\) by \(\psi(x) = (1, x, x^2, \dots, x^n)\). Then
-
-\[ p(x) = a_0 + a_1 x + \dots + a_n x^n = \langle \mathbf a, \psi(x) \rangle. \]
-
-Here \(\psi\) (psi) turns one count into a list of \(n + 1\) numbers, its powers from 0 to \(n\), and \(\mathbf a\) is the coefficient vector. Multiplying matching entries and adding gives \(a_0 \cdot 1 + a_1 x + \dots\), which is the polynomial. In plain words: **a polynomial of \(x\) is an inner product of its coefficients with the list of powers of \(x\).** For three “free”s, \(\psi(3) = (1, 3)\) at degree 1 and \((1, 3, 9, 27)\) at degree 3, and the line’s coefficients with \(\psi(3)\) give 60.484:
-
-```python
-a = (-2.429, 20.971)
-psi = lambda x, n: [x ** k for k in range(n + 1)]
-x = 3
-terms = [ak * pk for ak, pk in zip(a, psi(x, 1))]
-print(psi(x, 1), psi(x, 3), round(sum(terms), 3))
+```
+[[14, 14], [14, 14]] [290, 290] 0
+[10.357, 10.357] [290.0, 290.0] 72.619
+[20.714, 0] [290.0, 290.0] 72.619
 ```
 
-It prints `[1, 3] [1, 3, 9, 27] 60.484`.
+When \(A\) is singular the minimizer is not unique, and \(A^+\) picks one.
+:::
 
-So turn each example \((x_i, y_i)\) into \((\psi(x_i), y_i)\) and run least squares on the new vectors; the weights it returns are the coefficients. Learning reduces to a problem we have already solved.
+## Fix the bug
+
+You can now answer both questions. A better line than your teammate’s exists: solve \(A \mathbf w = \mathbf b\). And no line beats yours on those messages: its gradient is zero. Hers fails the check, with gradient \((0, -5.667)\). The second entry says that raising the slope lowers the risk.
+
+The product manager likes this so much that three more teams want a score, and she’ll sign off only on certified weights.
+
+[[lab-act2]]
+
+## Recap
+
+::: recap
+- Regression predicts a number. With the square loss, the empirical risk is the average squared miss.
+- Least squares is ERM for that: solve \(A \mathbf w = \mathbf b\). Any solution is certified, and one always exists, even when \(A\) is singular.
+- A zero gradient is a certificate, because every step \(\boldsymbol\Delta\) then adds an average of squares. It speaks about the labelled messages, not about new mail.
+:::
+
+## The next bug
+
+The product manager signs off, the junk score is live, and you’re about to close the laptop when your teammate turns her screen toward you. “I’ve got a pull request.”
+
+It’s full of rules that look at one word and one threshold each: “two or more ‘free’s means junk”. “Your halfspace is fine,” she says, “but these are absurdly cheap. One sorted pass per word finds the best one. Each is barely better than a coin, sure. So train a few hundred, make each one pay attention to the messages the others got wrong, and **let them vote**.”
+
+Can a crowd of weak rules, each only slightly better than guessing, add up to a strong one? That’s the next lesson.
+
+## The line has bad manners
+
+Her pull request can wait until morning. This lesson has a second name to earn, and your shiny certified line has a confession to make. Your line is the best line, and it still predicts \(-2.4\%\) junk for a message with no “free” and 102.4% for one with five. Going left to right, it runs below the scores, then above two of them, then below two, then above: it cuts straight across an S. Two fixes: bend the line, or squash it.
+
+**One fix is to bend it.** Turn each count \(x\) into the list \(\psi(x) = (1, x, x^2, x^3)\) (psi) and run least squares on those lists. A **polynomial** \(a_0 + a_1 x + a_2 x^2 + a_3 x^3\) is a weighted sum of the powers of \(x\), so its weights solve \(A \mathbf w = \mathbf b\) like any others, and the certificate holds as it stands. On the six messages, the cubic \(1.75 - 4.12x + 14.76x^2 - 2.05x^3\) cuts the empirical risk from 50.25 to 2.86.
+
+[[diagram:polynomial]]
+
+So why stop at three?
+
+::: talk
+**Perfect Fit:** Give me degree 5. Six weights, six messages, I go through every one of them. Empirical risk zero.
+
+**Zero Gradient:** Correct, and I’d sign it. No polynomial of degree 5 does better on these six.
+
+**Perfect Fit:** So I’m the best there is.
+
+**Zero Gradient:** The best on these six. You’d also go through all six if someone had typed their scores at random.
+
+**Perfect Fit:** And what’s wrong with that?
+
+**Zero Gradient:** Ask what you’d say about a message with six “free”s. My certificate is silent about it, and so is your zero.
+:::
+
+That’s lesson 2’s warning about a class that’s too rich, wearing new clothes.
+
+::: fold Polynomial regression, written out, with code
+A one-dimensional polynomial of degree \(n\) is \(p(x) = a_0 + a_1 x + a_2 x^2 + \dots + a_n x^n\), named by its coefficient vector \(\mathbf a = (a_0, \dots, a_n)\). The class of **polynomial regression** predictors of degree \(n\) is \(\mathcal H^n_{\text{poly}} = \{ x \mapsto p(x) \}\), every such polynomial, with \(\mathcal X = \mathcal Y = \mathbb R\). With \(\psi(x) = (1, x, x^2, \dots, x^n)\), a map from \(\mathbb R\) to \(\mathbb R^{n+1}\),
+
+\[ p(x) = \langle \mathbf a, \psi(x) \rangle. \]
+
+So turn each example \((x_i, y_i)\) into \((\psi(x_i), y_i)\), run least squares, and the weights that come out are the coefficients.
 
 ```python
 xs, ys = [0, 1, 2, 3, 4, 5], [2, 10, 35, 70, 88, 95]
@@ -293,120 +520,160 @@ for n in (1, 3):
     a = solve(M)
     e = [dot(a, p) - y for p, y in zip(P, ys)]
     print(n, [round(c, 2) for c in a], round(dot(e, e) / 6, 2))
+    print([round(dot(a, p), 1) for p in P])
 ```
 
-It prints `1 [-2.43, 20.97] 50.25` and `3 [1.75, -4.12, 14.76, -2.05] 2.86`. Degree 1 is the line from before. The cubic \(1.75 - 4.12x + 14.76x^2 - 2.05x^3\) follows the S-shape and cuts the empirical risk from 50.25 to 2.86. (The `solve` function is Gauss–Jordan elimination on the augmented matrix \([A \mid \mathbf b]\); it skips row swaps, which is safe here because these \(A\) have positive pivots.) Its predictions, message by message, are 1.7, 10.3, 36.2, 67.0, 90.4 and 94.3.
+It prints
 
-[[diagram:polynomial]]
+```
+1 [-2.43, 20.97] 50.25
+[-2.4, 18.5, 39.5, 60.5, 81.5, 102.4]
+3 [1.75, -4.12, 14.76, -2.05] 2.86
+[1.7, 10.3, 36.2, 67.0, 90.4, 94.3]
+```
 
-Should you now reach for degree 5? With six points it would hit every one exactly, empirical risk 0, and the build-it challenge asks you to see what it predicts for a message with six “free”s. Lessons 1 and 2 already told you what a perfect fit with too rich a class is worth.
+`solve` is Gauss–Jordan elimination on the table \(A\) with \(\mathbf b\) glued on as a last column. It skips row swaps, which is safe here because these \(A\) have positive pivots.
+:::
 
-## A probability of junk: logistic regression
+## A probability, not a verdict
 
-One more request, this time from the inbox designers. They want to grey out messages that are *probably* junk and show the filter’s confidence on hover. A halfspace says \(+1\) or \(-1\) and nothing else, even for a message whose score is a hair above zero. Can a linear learner say “junk, with probability 0.73”?
+The other fix is to squash it, and it comes with a customer. The inbox designers have their own request: grey out the messages that are **probably** junk, and show the confidence on hover. A halfspace says \(+1\) or \(-1\), just as firmly for a score of 0.001 as for a score of 5. Can a linear learner say “junk, with probability 0.73”?
 
-In **logistic regression** the hypotheses map \(\mathbb R^d\) to the interval \([0, 1]\), the numbers from 0 to 1, and \(h(\mathbf x)\) is read as the probability that the label of \(\mathbf x\) is \(+1\). What we want is a squashing function: feed it the score, get back a number between 0 and 1 that is near 1 for big positive scores (A scores 5: surely junk), near 0 for big negative ones, and exactly one half at score 0, where the halfspace is undecided. The class composes such a **sigmoid** (“S-shaped”) function with the linear functions; specifically the **logistic function**
+For this we’re back to the labels of lesson 9a, \(+1\) for junk and \(-1\) for keep, and to its filter, which weighs two counts, “free” and “meeting”, with \(\mathbf w = (-1, 2, -2)\), bias term first. Message A, “FREE gift, FREE delivery, FREE”, scores 5. Message B, a sales pitch for a free trial and a meeting, has two “free”s and one “meeting” and scores 1. The empty message scores \(-1\).
 
-\[ \varphi_{\text{sig}}(z) = \frac{1}{1 + \exp(-z)}, \]
+We want to feed a score \(z\) into a function and get back a number between 0 and 1: near 1 for big positive scores, near 0 for big negative ones, and exactly one half at 0, where the halfspace can’t decide. The S-shaped function for the job is the **logistic function**, also called the sigmoid:
 
-where \(z\) stands for the score, and \(\exp(-z)\) is \(e^{-z}\), the number \(e \approx 2.718\) raised to the power \(-z\); it is huge when \(z\) is very negative and tiny when \(z\) is large. Inside out: flip the sign of the score, raise \(e\) to it, add 1, and take one over the result. When \(z\) is large the bottom is close to 1, so the answer is close to 1; when \(z\) is very negative the bottom is huge, so the answer is close to 0. In plain words: **the logistic function squashes any score into a probability between 0 and 1, with score 0 landing on one half.** At \(z = 1\), message B’s score: \(e^{-1} \approx 0.368\), the bottom is 1.368, and the probability is 0.731.
+::: formula
+\[ \part{phi}{\varphi_{\text{sig}}(z)} = \part{over}{\frac{1}{\part{bottom}{1 + \part{exp}{\exp(\part{neg}{-z})}}}} \]
 
 ```python
 import math
 
-for z in (-3, 0, 1, 5):
-    e = math.exp(-z)
-    print(z, round(e, 3), round(1 + e, 3), round(1 / (1 + e), 3))
+z = 1
+<<neg|flipped = -z>>
+<<exp|e = math.exp(flipped)>>
+<<bottom|bottom = 1 + e>>
+<<phi|p>> = <<over|1 / bottom>>
+print(round(e, 3), round(bottom, 3), round(p, 3))
 ```
 
-It prints `-3 20.086 21.086 0.047`, `0 1.0 2.0 0.5`, `1 0.368 1.368 0.731` and `5 0.007 1.007 0.993`: the score, \(\exp(-z)\), the bottom, and the probability. So, using homogeneous linear functions,
+```text
+0.368 1.368 0.731
+```
 
-\[ H_{\text{sig}} = \varphi_{\text{sig}} \circ L_d = \{ \mathbf x \mapsto \varphi_{\text{sig}}(\langle \mathbf w, \mathbf x \rangle) \; : \; \mathbf w \in \mathbb R^d \}. \]
+- neg: Flip the sign of the score.
+  Here: message B, \(z = 1\), gives \(-1\).
+- exp: \(\exp(u)\) is \(e^u\), with \(e \approx 2.718\). It’s huge for big positive \(u\) and tiny for big negative \(u\).
+  Here: \(e^{-1} \approx 0.368\).
+- bottom: Add 1, so the bottom is always bigger than 1.
+  Here: 1.368.
+- over: One over the bottom, always between 0 and 1.
+  Here: \(1/1.368\).
+- phi: The logistic function of the score.
+  Here: 0.731.
+- all: It squashes any score into a probability, and score 0 lands on one half.
+  Here: the filter says B is junk with probability 0.731.
+:::
 
-This reads exactly like \(HS_d\), with the logistic function in place of the sign: **score the message, then squash the score into a probability.**
-
-The logistic hypothesis and the halfspace with the same \(\mathbf w\) agree whenever \(|\langle \mathbf w, \mathbf x \rangle|\) is large. They differ near the boundary: there the halfspace still answers a flat \(\pm 1\), while the logistic hypothesis admits it is unsure and gives a probability just above or just below one half.
+At scores \(-3\), 0, 1 and 5 it gives 0.047, 0.5, 0.731 and 0.993. **Logistic regression** takes the hypothesis class \(H_{\text{sig}} = \varphi_{\text{sig}} \circ L_d\): score the message, then squash the score (the circle \(\circ\) means “then feed the answer to”). The number \(h_{\mathbf w}(\mathbf x) = \varphi_{\text{sig}}(\langle \mathbf w, \mathbf x \rangle)\) is read as the probability that the label is \(+1\). The 1 is inside \(\mathbf x\) again.
 
 [[diagram:logistic]]
 
-Now the loss. If the label is \(y = +1\), we want \(h_{\mathbf w}(\mathbf x)\) to be large; if \(y = -1\), we want \(1 - h_{\mathbf w}(\mathbf x)\), the probability given to \(-1\), to be large. Compute the second one:
+Far from score 0, the logistic hypothesis and the halfspace with the same weights agree. Near 0 the halfspace still says a flat \(\pm 1\), and the logistic one says “maybe”.
 
-\[ 1 - h_{\mathbf w}(\mathbf x) = 1 - \frac{1}{1 + \exp(-\langle \mathbf w, \mathbf x \rangle)} = \frac{\exp(-\langle \mathbf w, \mathbf x \rangle)}{1 + \exp(-\langle \mathbf w, \mathbf x \rangle)} = \frac{1}{1 + \exp(\langle \mathbf w, \mathbf x \rangle)}, \]
+### What should a wrong probability cost?
 
-where the last step multiplies top and bottom by \(\exp(\langle \mathbf w, \mathbf x \rangle)\). The first step writes \(1\) as \((1 + \exp(-\langle \mathbf w, \mathbf x \rangle))\) over itself and subtracts the tops. In plain words: **the probability of keep is the logistic function of the negated score.** For message B, score 1, the probability of junk is 0.731 and of keep \(1/(1 + e^1) = 1/3.718 \approx 0.269\), and the two add to 1; the `assert` in the next snippet checks this identity at six scores. Look at the two cases side by side: the probability the hypothesis gives to the *true* label is \(1 / (1 + \exp(-y \langle \mathbf w, \mathbf x \rangle))\) for both \(y = +1\) and \(y = -1\). One formula, thanks to \(\pm 1\) labels once more. A sensible loss should grow as that probability falls, that is, as \(1 + \exp(-y \langle \mathbf w, \mathbf x \rangle)\) grows. The **logistic loss** takes its logarithm (an increasing function, so the order is kept):
+If the label is \(+1\), we want \(h_{\mathbf w}(\mathbf x)\) large. If it’s \(-1\), we want \(1 - h_{\mathbf w}(\mathbf x)\) large, the probability left over for keep. It turns out that the leftover equals the logistic function of the *negated* score, \(1 - \varphi_{\text{sig}}(z) = \varphi_{\text{sig}}(-z)\). So for both labels, **the probability given to the true label is \(\varphi_{\text{sig}}(y \langle \mathbf w, \mathbf x \rangle)\)**, the logistic function of the signed score. One formula, thanks to the \(\pm 1\) labels once more. For B it gives 0.731 to junk and 0.269 to keep.
 
-\[ \ell(h_{\mathbf w}, (\mathbf x, y)) = \log \left( 1 + \exp(-y \langle \mathbf w, \mathbf x \rangle) \right). \]
+::: fold The one line of algebra behind it
+\[ 1 - \frac{1}{1 + \exp(-z)} = \frac{\exp(-z)}{1 + \exp(-z)} = \frac{1}{1 + \exp(z)} \]
 
-Inside out: \(y \langle \mathbf w, \mathbf x \rangle\) is the signed score from lesson 9a; the minus sign and \(\exp\) turn it into a number that is tiny when the signed score is large and huge when it is very negative; adding 1 gives the bottom of the probability of the true label; and \(\log\), the natural logarithm, the inverse of \(\exp\) (so \(\log e^3 = 3\)), turns that into a cost. Since the probability is one over that bottom, the loss is also \(-\log\) of the probability given to the true label. In plain words: **the loss is minus the log of the probability the hypothesis gave to the right answer.** Message B, signed score 1, gets probability 0.731 and pays \(\log 1.368 \approx 0.313\). The snippet mirrors this with `sigma` for \(\varphi_{\text{sig}}\) and `loss` for \(\ell\), as functions of the signed score \(z\):
+The first step writes 1 as \((1 + \exp(-z))\) over itself and subtracts the tops. The second multiplies top and bottom by \(\exp(z)\).
+:::
 
-```python
-import math
+The less probability the true label gets, the more the hypothesis should pay. That’s the **logistic loss**:
 
-sigma = lambda z: 1 / (1 + math.exp(-z))
-loss = lambda z: math.log(1 + math.exp(-z))
-for z in (-3, -1, 0, 1, 3, 5):
-    assert abs((1 - sigma(z)) - sigma(-z)) < 1e-12
-    print(z, round(sigma(z), 3), round(loss(z), 3))
-```
-
-It prints `-3 0.047 3.049`, `-1 0.269 1.313`, `0 0.5 0.693`, `1 0.731 0.313`, `3 0.953 0.049` and `5 0.993 0.007`. With our halfspace \(\mathbf w = (-1, 2, -2)\), message A has signed score 5, so the filter gives it probability 0.993 of junk and pays 0.007. A message on the boundary pays \(\log 2 \approx 0.693\). And a confident mistake, signed score \(-3\), costs 3.049: the loss punishes confidence in the wrong direction much more than hesitation.
-
-Given \(S\), the ERM problem of logistic regression is
-
-\[ \operatorname*{argmin}_{\mathbf w \in \mathbb R^d} \frac{1}{m} \sum_{i=1}^m \log \left( 1 + \exp(-y_i \langle \mathbf w, \mathbf x_i \rangle) \right). \]
-
-Every piece is already familiar: the logistic loss of example \(i\), averaged over the \(m\) examples, and \(\operatorname{argmin}\) returns the weights that make that average smallest. In plain words: **find the weights with the smallest average logistic loss.** At \(\mathbf w = \mathbf 0\) every signed score is 0 and every loss is \(\log 2 \approx 0.693\), so the average is 0.693; the gradient descent snippet below starts there and drives it down.
-
-Its great advantage is that this objective is a **convex** function of \(\mathbf w\), which makes it efficiently solvable by standard methods, and unlike the Perceptron it does not need the data to be separable. Here is why it is convex. Picture the logistic loss as a curve over the signed score, and pick two points on it: \(-3\) with loss 3.049 and 1 with loss 0.313. Halfway between them, at \(-1\), the curve sits at 1.313, below the halfway point of the straight chord joining them, \((3.049 + 0.313)/2 = 1.681\). A curve that always sags below its chords like that is convex. In symbols, a function \(f\) is convex when \(f(\theta \mathbf u + (1 - \theta) \mathbf v) \le \theta f(\mathbf u) + (1 - \theta) f(\mathbf v)\) for all \(\mathbf u, \mathbf v\) and \(\theta \in [0, 1]\). Here \(\theta\) (theta) is a mixing weight between 0 and 1. The left side evaluates \(f\) at a point mixed from \(\mathbf u\) and \(\mathbf v\); the right side mixes the two values of \(f\) with the same weights, which is the height of the chord. In plain words: **the chord lies above the graph.**
+::: formula
+\[ \part{loss}{\ell(h_{\mathbf w}, (\mathbf x, y))} = \part{log}{\log} \Big( \part{one}{1 + \part{exp}{\exp \big( -\part{signed}{y \langle \mathbf w, \mathbf x \rangle} \big)}} \Big) \]
 
 ```python
 import math
 
-g = lambda z: math.log(1 + math.exp(-z))
-u, v, theta = -3, 1, 0.5
-mid = g(theta * u + (1 - theta) * v)
-chord = theta * g(u) + (1 - theta) * g(v)
-print(round(mid, 3), round(chord, 3), mid <= chord)
+w, x, y = (-1, 2, -2), (1, 2, 1), 1
+<<signed|z = y * sum(a * b for a, b in zip(w, x))>>
+<<exp|e = math.exp(-z)>>
+<<one|bottom = 1 + e>>
+<<loss|cost>> = <<log|math.log(bottom)>>
+print(z, round(bottom, 3), round(cost, 3))
 ```
 
-It prints `1.313 1.681 True`. One pair of points is an example, not a proof; here is the proof. For one variable, write \(g(z) = \log(1 + e^{-z})\). Write \(g'\) for its slope and \(g''\) for how fast the slope changes. The slope of \(\log u\) is \(1/u\) times the slope of \(u\), so \(g'(z) = -e^{-z}/(1 + e^{-z})\), and multiplying top and bottom by \(e^z\) turns that into \(-1/(e^z + 1) = -\varphi_{\text{sig}}(-z)\). The same two rules give the logistic function’s own slope, \(\varphi_{\text{sig}}'(z) = e^{-z}/(1 + e^{-z})^2 = \varphi_{\text{sig}}(z) \, \varphi_{\text{sig}}(-z)\), so
-
-\[ g''(z) = \varphi_{\text{sig}}(z) \, \varphi_{\text{sig}}(-z) > 0. \]
-
-In plain words: **the slope of the loss always increases, by the product of the two class probabilities.** At \(z = 1\) that is \(0.731 \cdot 0.269 \approx 0.197\), and measuring the change of slope over steps of a thousandth agrees:
-
-```python
-import math
-
-g = lambda z: math.log(1 + math.exp(-z))
-sigma = lambda z: 1 / (1 + math.exp(-z))
-z, h = 1, 1e-3
-numeric = (g(z + h) - 2 * g(z) + g(z - h)) / h ** 2
-print(round(numeric, 3), round(sigma(z) * sigma(-z), 3))
+```text
+1 1.368 0.313
 ```
 
-It prints `0.197 0.197`. A function of one variable whose second derivative is never negative is convex. Each term of the risk is \(g\) applied to \(z_i(\mathbf w) = y_i \langle \mathbf w, \mathbf x_i \rangle\), which is linear in \(\mathbf w\), so \(z_i(\theta \mathbf u + (1 - \theta) \mathbf v) = \theta z_i(\mathbf u) + (1 - \theta) z_i(\mathbf v)\), and convexity of \(g\) carries straight over to the term. An average of convex functions is convex. Lesson 12a develops this properly, and lesson 14a gives a simple algorithm for minimizing such functions.
+- signed: The signed score of lesson 9a, positive when the side is right.
+  Here: B, with its 1 in front, scores \(+1\) and is junk, so 1.
+- exp: Tiny when the signed score is large, huge when it’s very negative.
+  Here: 0.368.
+- one: The bottom of the probability given to the true label.
+  Here: 1.368.
+- log: \(\log\) is the natural logarithm, the inverse of \(\exp\).
+  Here: \(\log 1.368 \approx 0.313\).
+- loss: \(\ell\) names a loss. It takes a hypothesis and one labelled message.
+  Here: B costs 0.313.
+- all: The loss is minus the log of the probability that the hypothesis gave to the right answer, since that probability is one over the bottom.
+  Here: \(-\log 0.731 = 0.313\).
+:::
 
-There is also a statistical reading. Suppose the labels really were drawn by the logistic model: a message \(\mathbf x\) is junk with probability \(\mathbb P[y = +1 \mid \mathbf x] = \varphi_{\text{sig}}(\langle \mathbf w, \mathbf x \rangle)\), where the bar \(\mid\) reads “given”, given that the message is \(\mathbf x\). By the identity above, the probability of the observed label is \(\varphi_{\text{sig}}(y \langle \mathbf w, \mathbf x \rangle)\) in both cases. The examples are independent, and the chance of several independent events all happening is the product of their chances, so the probability of the whole training sequence is \(\prod_i \varphi_{\text{sig}}(y_i \langle \mathbf w, \mathbf x_i \rangle)\), where the capital pi \(\prod_i\) is like \(\sum_i\) but multiplies, one factor per example. Its negative logarithm, since \(\log(ab) = \log a + \log b\) turns the product into a sum, is \(\sum_i \log(1 + \exp(-y_i \langle \mathbf w, \mathbf x_i \rangle))\), which is \(m\) times the logistic risk. So minimizing the logistic risk is the same as choosing the \(\mathbf w\) under which the data is most likely, the **maximum likelihood** approach that lesson 24a studies. In plain words: **the most likely weights and the lowest logistic risk are the same weights.** With \(\mathbf w = (-1, 2, -2)\) on the eight messages, the probabilities of the true labels multiply to about 0.3195, minus its log is 1.1408, and eight times the average logistic loss is 1.1408 too:
+::: guess
+A signed score of 0 is a shrug, 50:50, and costs \(\log 2 \approx 0.69\). A signed score of \(-3\) is a confident mistake, about 95% sure of the wrong answer. What does it cost?
+
+- About 0.95, the probability of being wrong: The loss isn’t the probability of being wrong. It’s minus the log of the probability of being right.
+- About 1.4, twice the shrug: It costs more than that. The log of a small probability grows fast.
++ About 3, more than four times the shrug: \(\log(1 + e^3) \approx 3.05\).
+- Infinitely much: Only a hypothesis that gives the truth no chance at all would pay that, and \(\varphi_{\text{sig}}\) never reaches 0.
+
+---
+
+It costs 3.049. A message with signed score 5, like A, costs 0.007. **The loss punishes confidence in the wrong direction much more than hesitation.**
+:::
+
+Now run ERM with this loss. It picks the weights with the smallest average. There’s no \(A \mathbf w = \mathbf b\) to solve this time. A computer walks downhill from all zeros, a thousand small steps (the program is in the first fold below), and lands on \((-0.92, 1.38, -0.95)\). The code here compares that spot with knowing nothing:
+
+::: formula
+\[ \part{best}{\operatorname*{argmin}_{\mathbf w \in \mathbb R^d}} \; \part{avg}{\frac1m \sum_{i=1}^m} \part{loss}{\log \big( 1 + \exp(-y_i \langle \mathbf w, \mathbf x_i \rangle) \big)} \]
 
 ```python
 import math
 
 S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
-     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1)]
-w = (-1, 2, -2)
-sigma = lambda z: 1 / (1 + math.exp(-z))
-z = [y * (w[0] + w[1] * x[0] + w[2] * x[1]) for x, y in S]
-like = math.prod(sigma(zi) for zi in z)
-risk = sum(math.log(1 + math.exp(-zi)) for zi in z) / len(S)
-print([round(sigma(zi), 3) for zi in z])
-print(round(like, 4), round(-math.log(like), 4))
-print(round(len(S) * risk, 4))
+     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1),
+     ((2, 1), -1), ((1, 2), 1)]
+<<loss|loss = lambda w, x, y: math.log(1 + math.exp(
+    -y * (w[0] + w[1] * x[0] + w[2] * x[1])))>>
+<<avg|risk = lambda w: sum(loss(w, x, y) for x, y in S) / len(S)>>
+cands = [(0, 0, 0), (-0.92, 1.38, -0.95)]
+print([round(risk(w), 3) for w in cands])
+<<best|print(min(cands, key=risk))>>
 ```
 
-It prints `[0.993, 0.731, 0.953, 0.731, 0.953, 0.953, 0.953, 0.731]`, then `0.3195 1.1408`, then `1.1408`.
+```text
+[0.693, 0.483]
+(-0.92, 1.38, -0.95)
+```
 
-Let’s fit it. Your users have now labelled two more messages, and they disagree with themselves: a second “free trial, book a meeting” (\(x = (2, 1)\)) was marked keep, and a second “free lunch at the meeting” (\(x = (1, 2)\)) was marked junk. No halfspace can be consistent with that. As a preview of lesson 14a, minimize the logistic risk by plain **gradient descent**: start at \(\mathbf w = \mathbf 0\) and repeatedly step against the gradient, which by \(g'\) above and the chain rule (the slope of \(z_i\) in \(w_j\) is \(y_i x_{i,j}\)) is \(\frac1m \sum_i -y_i \mathbf x_i \, \varphi_{\text{sig}}(-y_i \langle \mathbf w, \mathbf x_i \rangle)\). Read it inside out: \(\varphi_{\text{sig}}(-y_i \langle \mathbf w, \mathbf x_i \rangle)\) is the probability the current weights give to the *wrong* label, so it is large on badly handled messages; it scales the vector \(-y_i \mathbf x_i\), the message pointed against its label; and the sum and \(\frac1m\) average over messages. In plain words: **each message pulls the weights towards its own label, harder the more the weights currently doubt it.** At \(\mathbf w = \mathbf 0\) every wrong-label probability is one half, so junk message A contributes \(-\tfrac12 (1, 3, 0)\) before averaging, and stepping against the gradient moves the weights towards A by \(\tfrac{1}{2m}\) of its vector: a softened Perceptron update. In the code, `g` is this gradient and the step size is 1.
+- loss: What one labelled message costs under the weights \(\mathbf w\).
+  Here: with all weights 0, every message is a shrug and costs 0.693.
+- avg: The average over the \(m\) messages, the logistic risk.
+  Here: ten messages, lesson 9a’s eight and two more that contradict two of them.
+- best: \(\operatorname{argmin}\) returns the weights that reach the smallest value, where \(\min\) would return the value.
+  Here: the code only compares two candidates. The real argmin looks at all weights.
+- all: Find the weights with the smallest average logistic loss.
+  Here: the second candidate is where the thousand steps ended.
+:::
+
+::: fold How those weights are found: gradient descent
+No formula like \(A \mathbf w = \mathbf b\) solves this one. Instead, start at \(\mathbf w = \mathbf 0\) and keep stepping against the gradient, which is **gradient descent** (later lessons study it properly). By the chain rule, and because the slope of \(\log(1 + e^{-z})\) is \(-\varphi_{\text{sig}}(-z)\) (worked out in the convexity fold below), the gradient is \(\frac1m \sum_i -y_i \mathbf x_i \, \varphi_{\text{sig}}(-y_i \langle \mathbf w, \mathbf x_i \rangle)\). Here \(\varphi_{\text{sig}}(-y_i \langle \mathbf w, \mathbf x_i \rangle)\) is the probability the current weights give to the **wrong** label. So each message pulls the weights toward its own label, harder the more they currently doubt it. At \(\mathbf w = \mathbf 0\) every doubt is one half, so junk message A contributes \(-\tfrac12 (1, 3, 0)\) before averaging, and the step moves the weights toward A by \(\tfrac{1}{2m}\) of its vector: a soft Perceptron update. In the code `g` is the gradient and the step size is 1.
 
 ```python
 import math
@@ -429,10 +696,176 @@ print([round(c, 2) for c in w])
 print([round(sigma(dot(w, x)), 2) for x in X])
 ```
 
-It prints `0.693 0.483`, then `[-0.92, 1.38, -0.95]`, then `[0.96, 0.71, 0.94, 0.61, 0.19, 0.13, 0.27, 0.28, 0.71, 0.19]`. The risk falls from \(\log 2\) to 0.483. The weights keep the same story as the halfspace (a negative bias term, “free” pushes up, “meeting” pushes down), but now every message gets a probability: A is junk with probability 0.96, the empty message H with 0.28, and the disputed “free trial” at \((2, 1)\) with 0.71, exactly the kind of hedge the designers asked for.
+It prints
 
-## Regression and logistic regression as code
+```
+0.693 0.483
+[-0.92, 1.38, -0.95]
+[0.96, 0.71, 0.94, 0.61, 0.19, 0.13, 0.27, 0.28, 0.71, 0.19]
+```
 
+The risk falls from \(\log 2\) to 0.483. The weights tell the halfspace’s story (a negative bias term, “free” pushes up, “meeting” pushes down), and every message gets a probability.
+:::
+
+Two of those ten messages are troublemakers. A second message with B’s counts, two “free”s and one “meeting”, was marked keep. And one with E’s counts, one “free” and two “meeting”s, was marked junk. Same counts, both labels: no halfspace can be right on all ten. The logistic fit doesn’t care. It gives message A 0.96, the empty message 0.28, and the two disputed pairs of counts 0.71 and 0.19. Not a flat verdict but a leaning, which is something the designers can grey out.
+
+**Good news: this one is easy to solve.** The average logistic loss is a **convex** function of the weights. Picture the loss as a curve over the signed score and pick two points on it: score \(-3\) with loss 3.049, and score 1 with loss 0.313. Join them with a straight stick. Halfway, at score \(-1\), the curve sits at 1.313 and the stick at 1.681. A curve that never rises above any such stick is convex.
+
+A bowl like that has no false bottoms, so standard methods can solve the problem efficiently. And unlike the Perceptron, they don’t need the data to be separable. (Separable data is the odd case, in fact. If some halfspace gets every message right, making its weights longer always shaves off a little more loss, so there is no smallest. You stop when the loss is small enough.)
+
+::: fold Convexity: the definition, and why the logistic risk has it
+In symbols, the stick picture says:
+
+::: formula
+\[ \part{mid}{f(\theta \mathbf u + (1 - \theta) \mathbf v)} \le \part{chord}{\theta f(\mathbf u) + (1 - \theta) f(\mathbf v)} \]
+
+```python
+import math
+
+f = lambda z: math.log(1 + math.exp(-z))
+u, v, theta = -3, 1, 0.5
+<<mid|mid = f(theta * u + (1 - theta) * v)>>
+<<chord|chord = theta * f(u) + (1 - theta) * f(v)>>
+print(round(mid, 3), round(chord, 3), mid <= chord)
+```
+
+```text
+1.313 1.681 True
+```
+
+- mid: Mix two points with weights \(\theta\) (theta, between 0 and 1) and \(1 - \theta\), then evaluate \(f\).
+  Here: halfway between \(-3\) and 1 is \(-1\), where the loss is 1.313.
+- chord: Evaluate \(f\) at both ends, then mix the two values the same way. That is the height of the stick.
+  Here: \((3.049 + 0.313)/2 = 1.681\).
+- all: A function is convex when this holds for all \(\mathbf u\), \(\mathbf v\) and \(\theta\): the chord lies on or above the graph.
+  Here: one pair of points, an example and not yet a proof.
+:::
+
+Let \(g(z) = \log(1 + e^{-z})\). Write \(g'\) for its slope and \(g''\) for how fast the slope changes.
+
+::: steps
+The slope is \(g'(z) = -e^{-z}/(1 + e^{-z}) = -1/(e^z + 1) = -\varphi_{\text{sig}}(-z)\).
+Why: the slope of \(\log u\) is \(1/u\) times the slope of \(u\), then multiply top and bottom by \(e^z\).
+
+The logistic function’s own slope is \(\varphi_{\text{sig}}'(z) = e^{-z}/(1 + e^{-z})^2 = \varphi_{\text{sig}}(z) \, \varphi_{\text{sig}}(-z)\).
+Why: the same two rules.
+
+So \(g''(z) = \varphi_{\text{sig}}(z) \, \varphi_{\text{sig}}(-z) > 0\), and \(g\) is convex.
+Why: a function of one variable whose second derivative is never negative is convex.
+
+One term of the risk is \(g\) applied to \(z_i(\mathbf w) = y_i \langle \mathbf w, \mathbf x_i \rangle\), which is linear in \(\mathbf w\): \(z_i(\theta \mathbf u + (1 - \theta) \mathbf v) = \theta z_i(\mathbf u) + (1 - \theta) z_i(\mathbf v)\). So each term is convex in \(\mathbf w\).
+Why: mixing the weights mixes the scores the same way, and then \(g\)’s chord inequality applies.
+
+The risk is convex.
+Why: an average of convex functions is convex.
+:::
+
+At \(z = 1\) the formula says \(g'' = 0.731 \cdot 0.269 \approx 0.197\). Measuring the change of slope over steps of a thousandth agrees:
+
+```python
+import math
+
+g = lambda z: math.log(1 + math.exp(-z))
+sigma = lambda z: 1 / (1 + math.exp(-z))
+z, h = 1, 1e-3
+numeric = (g(z + h) - 2 * g(z) + g(z - h)) / h ** 2
+print(round(numeric, 3), round(sigma(z) * sigma(-z), 3))
+```
+
+It prints `0.197 0.197`.
+:::
+
+::: fold The same weights make your data most probable
+Suppose the labels really were drawn by the logistic model: a message \(\mathbf x\) is junk with probability \(\mathbb P[y = +1 \mid \mathbf x] = \varphi_{\text{sig}}(\langle \mathbf w, \mathbf x \rangle)\), where the bar reads “given”. Then the label you observed has probability \(\varphi_{\text{sig}}(y \langle \mathbf w, \mathbf x \rangle)\) in both cases.
+
+::: steps
+The probability of the whole training sequence is \(\prod_i \varphi_{\text{sig}}(y_i \langle \mathbf w, \mathbf x_i \rangle)\), where \(\prod_i\) is like \(\sum_i\) but multiplies.
+Why: the examples are independent, so their probabilities multiply.
+
+Its negative logarithm is \(\sum_i \log(1 + \exp(-y_i \langle \mathbf w, \mathbf x_i \rangle))\).
+Why: \(\log(ab) = \log a + \log b\) turns the product into a sum.
+
+That sum is \(m\) times the logistic risk. So the weights with the smallest risk are the weights under which the data is most probable.
+Why: \(-\log\) falls as the probability rises.
+:::
+
+Choosing weights this way is called **maximum likelihood**, and it gets a lesson of its own later on. On lesson 9a’s eight messages:
+
+```python
+import math
+
+S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
+     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1)]
+w = (-1, 2, -2)
+sigma = lambda z: 1 / (1 + math.exp(-z))
+z = [y * (w[0] + w[1] * x[0] + w[2] * x[1]) for x, y in S]
+like = math.prod(sigma(zi) for zi in z)
+risk = sum(math.log(1 + math.exp(-zi)) for zi in z) / len(S)
+print([round(sigma(zi), 3) for zi in z])
+print(round(like, 4), round(-math.log(like), 4))
+print(round(len(S) * risk, 4))
+```
+
+It prints
+
+```
+[0.993, 0.731, 0.953, 0.731, 0.953, 0.953, 0.953, 0.731]
+0.3195 1.1408
+1.1408
+```
+:::
+
+So your line has two ways out of its bad manners. Bend it, and it’s still least squares, on the powers \(\psi(x)\), where a perfect fit with a rich class promises nothing. Squash it, and you get a probability, a loss that is minus the log of the probability of the truth, and a convex risk.
+
+## Still not tired?
+
+What follows is extra, in any order.
+
+### Concept check
+
+Write an answer with a reason before you open one.
+
+**1. Without refitting.** The fitted line has gradient zero and risk 50.25, and \(A = \begin{pmatrix} 6 & 15 \\ 15 & 55 \end{pmatrix}\). Without looking at the scores again, find the risk of the line whose bias term is 1 larger, and of the line whose slope is 1 larger. Why is \(A\) all you need?
+
+::: fold Check your answer to question 1
+The gradient is zero, so a step \(\boldsymbol\Delta\) adds only \(\frac1m \sum_i \langle \boldsymbol\Delta, \mathbf x_i \rangle^2\). That sum equals \(\boldsymbol\Delta^\top A \boldsymbol\Delta\), since \(A\) is the sum of the tables \(\mathbf x_i \mathbf x_i^\top\). For \(\boldsymbol\Delta = (1, 0)\) it is 6, so the risk is \(50.25 + 6/6 = 51.25\). For \(\boldsymbol\Delta = (0, 1)\) it is 55, so the risk is \(50.248 + 55/6 \approx 59.41\). The scores only enter through the zero gradient.
+:::
+
+**2. A ceiling on mistakes.** The 0-1 loss of a signed score \(z\) is 1 when \(z \le 0\) and 0 otherwise. Show that \(\log(1 + e^{-z}) / \log 2\) is at least the 0-1 loss for every \(z\). What does that tell you about weights whose average logistic loss on the training sequence is 0.1?
+
+::: fold Check your answer to question 2
+If \(z \le 0\), then \(e^{-z} \ge 1\), so \(\log(1 + e^{-z}) \ge \log 2\) and the ratio is at least 1. If \(z > 0\), the ratio is positive and the 0-1 loss is 0. Average over the training sequence: the share of training mistakes is at most \(0.1 / \log 2 \approx 0.144\). So the halfspace with those weights gets under 14.5% of the training messages wrong.
+:::
+
+**3. Which of the twins’ solutions?** Every \((w_1, w_2)\) with \(w_1 + w_2 = 290/14\) solves the twins’ system. Which one does \(A^+ \mathbf b\) pick, and what makes it special? Use step (b) of the proof in the pseudo-inverse fold: what is the null space of this \(A\)?
+
+::: fold Check your answer to question 3
+It picks the even split \((10.357, 10.357)\). The null space is the multiples of \((1, -1)\), and every message \((c, c)\) is perpendicular to them. All solutions differ by a null-space vector, and \(A^+ \mathbf b\) is the one with no part along it, so it is the shortest solution: length 14.647, against 20.714 for \((20.714, 0)\).
+:::
+
+### A problem to chew on
+
+**Problem 1 (absolute loss as a linear program).** A **linear program** makes a weighted sum of unknowns as large as possible subject to “at least” conditions (lesson 9a). Show how to cast ERM for linear regression with the absolute loss, \(\min_{\mathbf w} \sum_{i=1}^m |\langle \mathbf w, \mathbf x_i \rangle - y_i|\), as one. Start by proving that for any real \(c\), \(|c|\) is the smallest \(a \ge 0\) with \(c \le a\) and \(c \ge -a\).
+
+::: fold A first hint
+Give every example its own new unknown \(s_i\), meant to end up equal to its miss without the sign. Which two linear conditions force \(s_i\) to be at least that large?
+:::
+
+::: fold Check your linear program
+For the start: \(c \le a\) and \(-c \le a\) say exactly \(a \ge |c|\), and \(a = |c|\) is allowed. So introduce \(s_1, \dots, s_m\) and require, for every \(i\),
+
+\[ s_i - \langle \mathbf w, \mathbf x_i \rangle \ge -y_i, \qquad s_i + \langle \mathbf w, \mathbf x_i \rangle \ge y_i. \]
+
+Then maximize \(-\sum_i s_i\) over \((\mathbf w, \mathbf s) \in \mathbb R^{d+m}\). The two conditions say \(s_i \ge |\langle \mathbf w, \mathbf x_i \rangle - y_i|\), and at the optimum each \(s_i\) is pushed down until it is equal, or the sum could still shrink.
+:::
+
+### How many labelled messages does this take?
+
+Lesson 6a doesn’t say: the VC dimension is defined for classes with two labels. One honest route is the discretization trick of lesson 4. If every weight and the bias term are stored as 64-bit floats, the class is finite, with at most \(2^{64(d+1)}\) members, and the finite-class bounds apply, as long as the loss is bounded (scores between 0 and 100, with predictions clipped to that range, would do). Later lessons have sharper tools for regression.
+
+### The algorithms and their cost
+
+::: fold Pseudocode and what it costs
 ```
 LeastSquares(S):
   A ← d × d zero matrix;  b ← zero vector in R^d
@@ -456,14 +889,16 @@ LogisticRegression(S, steps, η):
   return h(x) = φ_sig(⟨w, x⟩)
 ```
 
-**LeastSquares** spends \(O(md^2)\) time building \(A\) (each table \(\mathbf x_i \mathbf x_i^\top\) has \(d^2\) entries) and \(O(md)\) building \(\mathbf b\), then \(O(d^3)\) solving the \(d \times d\) system by Gaussian elimination, or computing \(A^+\) from an eigendecomposition. Total \(O(md^2 + d^3)\) time and \(O(d^2)\) space, independent of \(m\) once \(A\) is built: you can stream the examples.
+**LeastSquares** spends \(O(md^2)\) time building \(A\) (each table has \(d^2\) entries) and \(O(md)\) building \(\mathbf b\), then \(O(d^3)\) solving the \(d \times d\) system by Gaussian elimination, or computing \(A^+\) from an eigendecomposition. Total \(O(md^2 + d^3)\) time and \(O(d^2)\) space, independent of \(m\), so you can stream the examples.
 
-**PolynomialRegression** adds \(O(mn)\) to compute the features, then runs least squares in dimension \(n + 1\): \(O(mn^2 + n^3)\).
+**PolynomialRegression** adds \(O(mn)\) to compute the powers, then runs least squares in dimension \(n + 1\): \(O(mn^2 + n^3)\).
 
-**LogisticRegression** costs \(O(md)\) per gradient step and \(O(d)\) space. How many steps it needs, and how to choose the step size \(\eta\), is the business of lessons 12a and 14a; the loop above is a preview, not part of this lesson’s theory.
+**LogisticRegression** costs \(O(md)\) per gradient step and \(O(d)\) space. How many steps it needs, and how to choose the step size \(\eta\), is a question for later; the loop above is a preview.
+:::
 
-**Build it yourself.**
+### Build it yourself
 
+::: fold The starter file and four tasks
 ```python
 import math
 
@@ -498,48 +933,23 @@ if __name__ == "__main__":
 ```
 
 1. `solve` is Gaussian elimination with row swaps (pick the largest pivot); it returns `None` when a pivot is below `1e-9`. `least_squares` builds \(A\) and \(\mathbf b\) and calls it.
-2. `poly_features(x, n)` returns \(\psi(x)\). The degree-5 fit has empirical risk essentially 0. Predict a message with six “free”s using the line, the cubic and the degree-5 polynomial. Which do you believe, and what does lesson 2 call the degree-5 behaviour?
+2. `poly_features(x, n)` returns \(\psi(x)\). The degree-5 fit has empirical risk essentially 0. Predict a message with six “free”s using the line, the cubic and the degree-5 polynomial. Which do you believe, and what does lesson 2 call the degree-5 behavior?
 3. Extend `least_squares` to return \(A^+ \mathbf b\) for the `twins` data instead of `None`. For a \(2 \times 2\) symmetric matrix you can find the eigenvalues from the trace and determinant.
-4. `logistic_risk` and `logistic_grad` take `w` with the bias term first and messages without the 1. Run `fit_logistic` on the eight separable messages for 100, 1,000 and 10,000 steps and print \(\|\mathbf w\|\) and the risk each time. What is happening, and why can it not happen on `S10`?
+4. `logistic_risk` and `logistic_grad` take `w` with the bias term first and messages without the 1. Run `fit_logistic` on lesson 9a’s eight messages, the first eight of `S10`, for 100, 1,000 and 10,000 steps and print \(\|\mathbf w\|\) and the risk each time. What is happening, and why can’t it happen on `S10`?
+:::
 
-## Fix the bug
+::: fold Check your results for tasks 2 to 4
+**Task 2.** The line says 123.4, the cubic 66.3 and the degree-5 polynomial 183.0. None of the three has seen such a message. The line and the degree 5 even leave the range of a percentage, and the degree-5 behavior is **overfitting**: a perfect record on \(S\) and no reason to trust it elsewhere.
 
-Back to the product manager’s two questions. Is there a better line than “20 points per free”, and can you prove that yours is the best? You now have both answers. The best line solves \(A \mathbf w = \mathbf b\), and the expansion from “Least squares” is the proof: at weights where the gradient is zero, any step \(\boldsymbol\Delta\) changes the risk by the average squared change in prediction, which is never negative. So a zero gradient is a certificate, the same kind of thing a separator’s margin was in lesson 9a. You check it on the labelled messages you have, before the inbox goes live, and it speaks for every other line at once, including the ones nobody tried.
+**Task 3.** When the determinant is 0 and the trace \(t = A_{11} + A_{22}\) is not, one eigenvalue is 0 and the other is \(t\), and \(A^+ = A / t^2\). For the twins that is \(A/784\), and \(A^+ \mathbf b = (10.357, 10.357)\).
 
-The teammate’s line fails that check on the six messages. Its gradient is \((0, -5.667)\), and the second entry says that raising the slope lowers the risk, so a better line exists. The fitted line \((-2.429, 20.971)\) passes, with risk 50.25 against 53.
+**Task 4.** The length grows, 5.45, 10.41 and 16.05, while the risk falls, 0.045, 0.0059 and 0.0006. The eight messages are separable, so making the weights of a separator longer always lowers the loss: there is no minimizer. In `S10` two pairs carry both labels. Growing the weights would hurt one message of a pair, unless both pairs sit on the boundary, and the only weights that do that, multiples of \((3, -1, -1)\), get C or D wrong whichever way they point.
+:::
 
-In the lab below, each round brings a new batch of labelled messages from another team’s inbox. You can drag the line, or work out \(A\) and \(\mathbf b\) from the batch and type the weights. The lab only accepts weights it can certify: a risk within 0.01 of the smallest any line can reach, which by the expansion means a gradient of zero up to the rounding of the numbers you type. A line that merely looks good will not pass, and neither will the teammate’s. One round brings twin words that always appear together: its determinant is 0, Cramer’s rule divides by zero, and you will need another way to solve \(A \mathbf w = \mathbf b\). Three batches in a row, each certified on its first try, and the junk score ships.
+### What people get wrong
 
-[[lab-act2]]
+**“A flat point might only be a local dip.”** For many losses, yes. For the square loss, no: at a zero gradient every step adds an average of squares, so every flat point is a global minimum.
 
-## What people get wrong
+**“The perfect fit is the best fit.”** A polynomial of degree 5 passes through any six points with different counts, whatever their scores are. That’s the memorizer’s trick from lesson 1.
 
-**“A flat point might only be a local dip.”** For many losses, yes. For the square loss, no: the expansion in “Least squares” shows that at a zero gradient every step adds an average of squares, so every flat point is a global minimum. That is exactly why a zero gradient can serve as a certificate.
-
-**“The perfect fit is the best fit.”** The degree-5 polynomial passes through all six messages, empirical risk 0. A class rich enough to pass through any six points can do that whatever the scores are, which is the memorizer’s trick from lesson 1: a perfect fit with too rich a class says nothing about the next message. Step 2 of the build-it challenge shows how far its prediction strays.
-
-**“A logistic probability of 0.71 means 71% of such messages are junk.”** Only if the data really follow the logistic model. The number is what the fitted hypothesis says; whether it is calibrated is a separate question.
-
-## Recap and the next bug
-
-1. Linear regression predicts a number with the affine functions \(L_d\), and the square loss makes its empirical risk the average squared miss.
-2. Least squares solves ERM for linear regression with the square loss: solve \(A \mathbf w = \mathbf b\), with \(A^+\) when \(A\) is singular.
-3. For the square loss a zero gradient is a certificate: the exact expansion shows every solution of \(A \mathbf w = \mathbf b\) is a global minimizer, so no untried line can beat it.
-4. Polynomial regression is least squares on \(\psi(x) = (1, x, \dots, x^n)\).
-5. Logistic regression passes the linear score through the logistic function to get a probability, and its loss \(\log(1 + \exp(-y \langle \mathbf w, \mathbf x \rangle))\) makes ERM a convex problem, even when the data are not separable.
-
-The filter weighs its evidence now, and the inbox has scores and probabilities. Then a colleague from the search team stops by your desk with a different idea. “Your halfspace is fine, but the single-feature rules weren’t useless. They’re absurdly cheap: one word, one threshold, you can find the best one in a single sorted pass. Each one on its own is barely better than a coin, sure. But what if you trained a few hundred of them, each one paying attention to the messages the others got wrong, and let them vote?” Can a crowd of weak rules, each only slightly better than guessing, add up to a strong one? That is the next lesson.
-
-## Concept check
-
-Write your answers down before moving on to the next lesson, with your reasoning, not just the answer.
-
-1. On the six messages the fitted line has gradient zero and risk 50.25, and \(A = \begin{pmatrix} 6 & 15 \\ 15 & 55 \end{pmatrix}\). Without refitting and without looking at the scores again, use the expansion from “Least squares” to find the risk of the line whose bias term is 1 larger, and of the line whose slope is 1 larger. Why is \(A\) all you need?
-2. The logistic loss of a signed score \(z\) is \(\log(1 + e^{-z})\), and the 0-1 loss is 1 when \(z \le 0\) and 0 otherwise. Show that \(\log(1 + e^{-z}) / \log 2\) is at least the 0-1 loss for every \(z\). What does that tell you about weights whose average logistic loss on the training sequence is 0.1?
-3. For the twin words, every \(\mathbf w = (w_1, w_2)\) with \(w_1 + w_2 \approx 20.714\) solves \(A \mathbf w = \mathbf b\). Which one does \(A^+ \mathbf b\) pick, and what makes it special among them? Use step (b) of the proof: what is the null space of this \(A\), and why is every message perpendicular to it?
-
-## Problems
-
-Once the concept check is done, try this one. Hints come one at a time in the chat, and no full solutions.
-
-- **Problem 1 (absolute loss as a linear program).** Show how to cast ERM for linear regression with the absolute loss, \(\min_{\mathbf w} \sum_{i=1}^m |\langle \mathbf w, \mathbf x_i \rangle - y_i|\), as a linear program. Start by proving that for any real \(c\), \(|c| = \min_{a \ge 0} a\) subject to \(c \le a\) and \(c \ge -a\).
+**“A logistic probability of 0.71 means 71% of such messages are junk.”** Only if the data really follow the logistic model. The number is what the fitted hypothesis says. Whether it matches how often it happens (whether it is **calibrated**) is a separate question.

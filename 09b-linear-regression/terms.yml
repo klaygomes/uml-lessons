@@ -1,0 +1,149 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+junk score:
+  kind: mail
+  tip: "The percentage of a message’s recipients who click “report junk” on it."
+label:
+  also: [labels]
+  kind: mail
+  only: ["9b"]
+  tip: "The answer that comes with a message. In this lesson it is a junk score, any real number, and later junk (+1) or keep (−1)."
+score:
+  also: [scores]
+  kind: idea
+  only: ["9b"]
+  tip: "A number computed for a message: the junk score, a prediction of it, or the weighted sum of its counts."
+example:
+  also: [examples]
+  kind: idea
+  only: ["9b"]
+  tip: "One labelled message: its word counts together with its label, a junk score or ±1."
+hypothesis:
+  also: [hypotheses]
+  kind: idea
+  only: ["9b"]
+  tip: "A rule the filter could use: a message goes in and an answer comes out, here a number or a probability."
+regression:
+  kind: idea
+  tip: "Learning to predict a number instead of picking a label from a short list."
+linear regression:
+  kind: idea
+  tip: "Predicting a number with a weighted sum of the features plus a constant, fitted to labelled examples."
+absolute loss:
+  kind: idea
+  tip: "The miss without its sign: the gap between the answer and the label."
+partial derivative:
+  also: [partial derivatives]
+  kind: idea
+  tip: "How fast the result changes when you nudge one input and hold the others still."
+gradient:
+  kind: idea
+  tip: "One rate of change per weight, listed together. At a lowest point of a smooth function, all of them are zero, if the weights are free to move any way."
+least squares:
+  kind: idea
+  tip: "Picking the weights whose squared misses on the training sequence have the smallest average."
+certificate:
+  kind: idea
+  only: ["9b"]
+  tip: "Something you can check on your weights, using only the labelled messages you have, that proves a claim about them."
+transpose:
+  kind: idea
+  tip: "Turns a column of numbers into a row, and the other way round."
+inverse:
+  kind: idea
+  only: ["9b"]
+  tip: "The matrix that undoes another one, the way dividing undoes multiplying."
+determinant:
+  kind: idea
+  tip: "One number computed from a square table. When it is zero, the table can’t be undone."
+singular:
+  kind: idea
+  tip: "Said of a square table with no inverse, because it squashes some direction to zero."
+eigenvector:
+  also: [eigenvectors]
+  kind: idea
+  tip: "A direction that a matrix stretches, shrinks or flips, staying on its own line."
+eigenvalue:
+  also: [eigenvalues]
+  kind: idea
+  tip: "The factor by which a matrix stretches one of its eigenvectors."
+pseudo-inverse:
+  kind: idea
+  tip: "Undoes a matrix in every direction it stretches, and leaves the squashed directions at zero."
+span:
+  kind: idea
+  only: ["9b"]
+  tip: "Every combination of some vectors, with any real weights."
+polynomial:
+  also: [polynomials]
+  kind: idea
+  only: ["9b"]
+  tip: "A constant plus multiples of x, x squared, x cubed and so on."
+polynomial regression:
+  kind: idea
+  tip: "Linear regression on the powers of a number, which fits a curve."
+logistic function:
+  also: [sigmoid]
+  kind: idea
+  tip: "An S-shaped curve that turns any score into a number between 0 and 1."
+logistic regression:
+  kind: idea
+  tip: "A linear score passed through the logistic function, read as the probability of one label."
+logistic loss:
+  kind: idea
+  tip: "Minus the logarithm of the probability the rule gave to the right answer."
+convex:
+  kind: idea
+  tip: "Bowl-shaped: a straight line between two points of the graph never goes below it."
+maximum likelihood:
+  kind: idea
+  tip: "Choose the weights under which the data you saw is the most probable."
+gradient descent:
+  kind: idea
+  tip: "Start somewhere and keep taking small steps against the gradient, which is downhill."
+overfitting:
+  kind: idea
+  tip: "Doing well on the training examples and badly on new ones."
+"symbol nabla":
+  symbol: "∇"
+  term: gradient
+  kind: symbol
+  tip: "“Grad”: the list of rates of change, one per weight."
+"symbol nabla risk":
+  symbol: "∇ L_S ( w )"
+  kind: symbol
+  tip: "The gradient of the empirical risk at the weights w."
+"symbol delta":
+  symbol: "Δ"
+  kind: symbol
+  only: ["9b"]
+  tip: "“Delta”: a change to the weights, of any size."
+"symbol psi":
+  symbol: "ψ"
+  kind: symbol
+  only: ["9b"]
+  tip: "“Psi”: turns one count into the list of its powers."
+"symbol phi sig":
+  symbol: "φ_sig"
+  kind: symbol
+  tip: "“Phi sig”: the logistic function."
+"symbol h reg":
+  symbol: "cal H_reg"
+  kind: symbol
+  tip: "The hypothesis class for regression: every weighted sum plus a constant."
+weight:
+  also: [weights]
+  kind: idea
+  tip: "A number the rule multiplies one input by before adding up, such as a word’s count. The bigger it is, the more that input raises the score."
+threshold:
+  also: [thresholds]
+  kind: idea
+  only: ["9b"]
+  tip: "A rule with one cut-off, or the cut-off number itself."
+matrix:
+  kind: idea
+  only: ["9b"]
+  tip: "A table of numbers, in rows and columns. Times a list, it gives each row’s inner product with that list."
+"symbol h sig":
+  symbol: "H_sig"
+  kind: symbol
+  tip: "The hypothesis class of logistic regression: a weighted score passed through the logistic function."

@@ -38,7 +38,7 @@ export default k => {
         barText(tY, trainW, trainText),
         barText(pY, predW, predText),
         line(limit, tY - 6, limit, pY + bh + 6, { cls: 'k-guide' }),
-        text(limit < bx + full / 2 ? limit + 6 : limit - 6, noteY, ph ? 'limit: its training time' : 'limit: its own training time', { anchor: limit < bx + full / 2 ? 'start' : 'end', cls: 'k-label' }),
+        text(limit < bx + full / 2 ? limit + 6 : limit - 6, noteY, ph ? 'limit: claimed budget' : 'limit: the budget it claims for training', { anchor: limit < bx + full / 2 ? 'start' : 'end', cls: 'k-label' }),
         g({}, (ok ? check : cross)((ph ? x0 : bx) + 8, noteY + 20, { cls: ok ? 'k-check l8-pass' : 'k-cross' }), text((ph ? x0 : bx) + 24, noteY + 24, ph ? (ok ? 'allowed' : 'not allowed') : ok ? 'allowed: prediction within the limit' : 'not allowed: prediction past the limit', { anchor: 'start', cls: ok ? 'k-num' : 'k-num-accent' })));
     };
     const gap = ph ? 176 : 176;
@@ -355,8 +355,8 @@ export default k => {
 
   return [
     fig('lazy', [356, 368], 'The lazy learner moves its work',
-      'Two learners, each with a training bar and a prediction bar. The lazy learner trains by storing S, a tiny bar, and predicts by running ERM on S and then labelling x, a bar that runs far past its own training time: not allowed. An ordinary learner trains with a long search for h and predicts by applying h to x, a short bar inside its training time: allowed.',
-      'The lazy learner trains in no time and pays at every prediction. The rule measures each prediction against the learner\'s own training time, so its work cannot hide in its output.',
+      'Two learners, each with a training bar and a prediction bar. The lazy learner trains by storing S, a tiny bar, and predicts by running ERM on S and then labelling x, a bar that runs far past the budget it claims for training: not allowed. An ordinary learner trains with a long search for h and predicts by applying h to x, a short bar inside its claimed budget: allowed.',
+      'The lazy learner trains in no time and pays at every prediction. Whatever budget it claims for training, each prediction has to fit in it too, so the work cannot hide in the output.',
       lazy),
     fig('two-clocks', [352, 432], 'Same class, two prices',
       'For the classes with 2 to the n hypotheses, epsilon 0.05 and delta 0.01, on a log scale from n = 10 to 80: the examples needed grow from 231 to 370, 647 and 1,202, while the evaluations of exhaustive search grow from 2.4 times 10 to the 5 to 3.9 times 10 to the 8, 7.1 times 10 to the 14 and 1.5 times 10 to the 27, passing one week at a billion a second, about 6 times 10 to the 14, at n = 40.',

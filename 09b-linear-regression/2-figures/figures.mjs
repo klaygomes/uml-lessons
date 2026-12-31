@@ -31,6 +31,31 @@ export default k => {
     text(P.x0 - 8, P.y0 - 14, 'junk score y, %', { anchor: 'start', cls: 'k-tick' }),
   ];
 
+  const threePoints = L => {
+    const ph = L.phone;
+    const u = ph ? 14 : 18;
+    const xs = ph ? [72, 160, 248] : [240, 360, 480];
+    const rows = [
+      { y: ph ? 46 : 48, base: ph ? 140 : 160, name: 'through the two ends', sides: [0, 5, 0], label: ['0', '+5', '0'], total: 'squares add to 25, risk 8.33' },
+      { y: ph ? 236 : 256, base: ph ? 314 : 336, name: 'moved down by 5/3', sides: [5 / 3, 10 / 3, 5 / 3], label: ['−5/3', '+10/3', '−5/3'], total: 'squares add to 16.7, risk 5.56' },
+    ];
+    const row = (r, i) => [
+      text(ph ? 16 : 24, r.y - (ph ? 24 : 20), r.name, { anchor: 'start', cls: 'k-label' }),
+      r.sides.map((s, k2) => {
+        const side = s * u;
+        return g({},
+          side ? rect(xs[k2] - side / 2, r.base - side, side, side, { cls: 'l9b-square' }) : circle(xs[k2], r.base - 4, 4, { cls: 'l9b-msg' }),
+          text(xs[k2], r.base + 18, r.label[k2], { cls: 'k-num-accent' }));
+      }),
+      line(ph ? 24 : 160, r.base, ph ? 296 : 560, r.base, { cls: 'k-axis' }),
+      text(ph ? 160 : 360, r.base + 38, r.total, { cls: 'k-note' }),
+    ];
+    return [
+      step(1, 'through the two end messages, the only square has side 5 and area 25', g({ anim: fade(0.2) }, row(rows[0], 0))),
+      step(2, 'moved down by 5/3, three smaller squares have areas that add to 16.7', g({ anim: fade(1.4) }, row(rows[1], 1))),
+    ];
+  };
+
   const leastSquares = L => {
     const ph = L.phone;
     const P = ph ? plot({ x: 48, y: 40, w: 256, h: 216, xs: [-0.5, 5.7], ys: [-10, 110] })
@@ -108,11 +133,11 @@ export default k => {
     const yT = [0, 0.5, 1];
     const xT = [-6, -3, 0, 3, 6];
     const stepPath = `M${r2(P.x0)} ${r2(P.Y(0))}L${r2(P.X(0))} ${r2(P.Y(0))}L${r2(P.X(0))} ${r2(P.Y(1))}L${r2(P.x1)} ${r2(P.Y(1))}`;
-    const pts = [[-3, '0.047', 'end', -8, -10], [0, '0.5', 'end', -10, -8], [1, 'B: 0.731', 'start', 10, 20], [5, 'A: 0.993', 'end', 4, 44]];
+    const pts = [[-3, '0.047', 'end', -8, -10], [0, '0.5', 'end', -10, -8], [1, 'B: 0.731', 'start', 10, 20], [5, 'A: 0.993', 'end', 4, -10]];
     const legY = P.y1 + (ph ? 64 : 64);
     const items = [
       ['k-curve-soft', ['halfspace, −1 drawn at 0']],
-      ['k-curve', ['logistic function φ', { sub: 'sig' }, '(z)']],
+      ['k-curve', ['logistic function']],
     ];
     const gapX = P.X(1);
     return [
@@ -131,8 +156,7 @@ export default k => {
       step(4, 'near 0 they differ: for B the halfspace says 1, the logistic function 0.731',
         g({ anim: fade(4) },
           line(gapX, P.Y(1) + 4, gapX, P.Y(sig(1)) - 7, { cls: 'l9b-gap' }),
-          ph ? text(gapX + 10, P.Y(sig(1)) + 38, 'unsure near 0', { anchor: 'start', cls: 'k-num-accent' })
-            : text(gapX + 10, P.Y(0.88) + 4, 'unsure near 0', { anchor: 'start', cls: 'k-num-accent' }))),
+          text(P.X(0) - 10, P.Y(0.88) + 4, 'unsure near 0', { anchor: 'end', cls: 'k-num-accent' }))),
       items.map(([cls, parts], i) => {
         const x = ph ? 16 : 72 + i * 264, y = ph ? legY + i * 22 : legY;
         return g({}, line(x, y - 4, x + 28, y - 4, { cls: `${cls} k-legend-line` }), rich(x + 38, y, parts, 'k-label', 'start'));
@@ -154,6 +178,10 @@ export default k => {
   });
 
   return [
+    fig('three-points', [386, 364], 'Share the big miss',
+      'Two rows of squares, one square for each of the three messages, its side the size of the miss. For the line through the two end messages the misses are 0, plus 5 and 0: one large square of area 25, risk 8.33. For the same line moved down by 5/3 the misses are minus 5/3, plus 10/3 and minus 5/3: three small squares with areas adding to 16.7, risk 5.56.',
+      'Each square has a miss as its side. One large square costs more than three small ones, and the three new misses add up to zero.',
+      threePoints, 2),
     fig('least-squares', [400, 432], 'Each miss, squared',
       'The six messages, free count from 0 to 5 against junk scores 2, 10, 35, 70, 88 and 95, with the fitted line y hat = minus 2.429 plus 20.971 x. A segment joins each score to the line, and a square with that segment as its side sits beside it. The misses y hat minus y are minus 4.4, 8.5, 4.5, minus 9.5, minus 6.5 and 7.4: the line runs below, above, above, below, below and above the scores.',
       'Each square has a miss as its side, so its area is that message’s square loss. The misses change sign in runs, the mark of a straight line cutting across a curve.',
