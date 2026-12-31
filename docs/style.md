@@ -49,6 +49,23 @@ The owner's own words: "don't forget the playfulness, the adaptation must be fun
 - After a correction, read the passage again. A fix that's right but dry gets told once more, with the joke back in and the condition still there.
 - Fun never means forced: no puns for their own sake, no exclamation mark as a joke, no wink at the reader every second line, nothing that makes the math less exact.
 
+## Friendly means plain, not cute
+
+The owner's rule, in their own example. A tip said "The training sequence: the examples in the order the learner sees them, repeats allowed." (a dictionary). The first rewrite said "Everything your users labelled, in the order it came in. Same message twice? It counts twice." (a show). The owner's version is the model:
+
+> Everything your users labelled, in the order it came in, without removing duplicates.
+
+- Use words a developer already uses: duplicates, list, function, input, output, count.
+- One natural sentence, the way one programmer explains it to another. No question that you answer yourself just for effect.
+- Humor only where it comes by itself. If a line shows off, make it plainer.
+- The exact version goes into the tip's formal line, so the friendly one doesn't have to be a definition.
+
+| Dictionary | Cute | Plain |
+|---|---|---|
+| "h takes any message (from X) and answers with a label (from Y)." | "Show h any message, and it shouts junk or keep." | "A function: a message goes in, a label comes out." |
+
+This holds for tips, captions, labels, and lab messages. The story may play more, but it never plays at the cost of being clear.
+
 ## Make the hard parts easy to enter
 
 The owner finds some lessons, figures, and labs very complex and hard to understand. A new voice alone doesn't fix that. Explaining better comes first, jokes second.
