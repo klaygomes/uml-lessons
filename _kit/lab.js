@@ -12,7 +12,7 @@ window.Kit = (() => {
   function colors() {
     const s = getComputedStyle(document.documentElement), v = k => s.getPropertyValue(k).trim();
     return { ink: v('--ink'), soft: v('--ink-soft'), accent: v('--accent'), accentInk: v('--accent-ink'), accentSoft: v('--accent-soft'),
-      input: v('--input'), inputSoft: v('--input-soft'), ok: v('--ok'), okSoft: v('--ok-soft'), rule: v('--rule'), paper: v('--paper'), paper2: v('--paper-2') };
+      input: v('--input'), inputSoft: v('--input-soft'), ok: v('--ok'), okSoft: v('--ok-soft'), rule: v('--rule'), paper: v('--panel'), paper2: v('--paper-2') };
   }
 
   function pen(ctx) {
@@ -161,5 +161,21 @@ window.Kit = (() => {
     el.querySelector('output').textContent = !known ? '?' : text || `${value > 0 && value < 0.005 ? 'under 1%' : `${Math.round(value * 100)}%`}${value > max ? ', past the bar' : ''}`;
   }
 
-  return { fmt, hz, pct, MINUS, reduced, colors, pen, stage, loop, wav, player, tones, ask, meter };
+  function code(el, lines) {
+    el.classList.add('code', 'k-live');
+    return values => {
+      el.replaceChildren(...[].concat(lines).join('\n').split(/\{(\w+)\}/).map((part, i) => {
+        if (i % 2 === 0) return document.createTextNode(part);
+        const b = document.createElement('b'); b.textContent = String(values[part]); return b;
+      }));
+    };
+  }
+
+  function hold(root) {
+    const held = [...root.querySelectorAll('[data-after]')];
+    held.forEach(node => { node.hidden = true; });
+    return name => held.filter(node => node.dataset.after === name).forEach(node => { node.hidden = false; });
+  }
+
+  return { fmt, hz, pct, MINUS, reduced, colors, pen, stage, loop, wav, player, tones, ask, meter, code, hold };
 })();

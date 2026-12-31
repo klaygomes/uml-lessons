@@ -17,7 +17,42 @@
   const seen = 'IntersectionObserver' in window && new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting && e.intersectionRatio >= 0.4) { seen.unobserve(e.target); play(e.target); }
   }), { threshold: [0, 0.4] });
-  holders.forEach(holder => {
+  const stepped = holder => {
+    const figs = [...holder.querySelectorAll('svg.k-fig[data-motion-root]')];
+    const list = holder.querySelector('.k-notes');
+    const notes = [...list.children].map(li => li.innerHTML);
+    const make = (tag, props) => Object.assign(document.createElement(tag), props);
+    const back = make('button', { type: 'button', textContent: 'Back' });
+    const next = make('button', { type: 'button', textContent: 'Next' });
+    const count = make('span', { className: 'k-count' });
+    const note = make('p', { className: 'k-note-line' });
+    note.setAttribute('aria-live', 'polite');
+    const controls = make('div', { className: 'k-stepper' });
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Step through the figure');
+    controls.append(back, count, next, note);
+    let at = 0;
+    const show = () => {
+      figs.forEach(fig => fig.querySelectorAll('[data-motion-item]').forEach(item => item.classList.toggle('k-unseen', Number(item.dataset.step) > at + 1)));
+      note.innerHTML = notes[at];
+      count.textContent = `${at + 1} of ${notes.length}`;
+      back.setAttribute('aria-disabled', String(at === 0));
+      next.setAttribute('aria-disabled', String(at === notes.length - 1));
+    };
+    const move = by => { at = Math.min(Math.max(at + by, 0), notes.length - 1); show(); };
+    back.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    controls.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+    });
+    figs.forEach(fig => fig.classList.add('k-done'));
+    list.hidden = true;
+    list.before(controls);
+    show();
+  };
+  holders.filter(h => h.dataset.kind === 'stepped').forEach(stepped);
+  holders.filter(h => h.dataset.kind !== 'stepped').forEach(holder => {
     const figs = [...holder.querySelectorAll('svg.k-fig[data-motion-root]')];
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'k-replay quiet'; b.textContent = 'Replay the animation';

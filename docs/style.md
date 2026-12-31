@@ -58,6 +58,7 @@ A moment replaces explanation. It never repeats it. Turn a paragraph into a scen
 | Your move | Something the reader can work out now, on paper or in Python | `::: pencil`, with the answer in `:::: answer Check your answer` … `::::` |
 | Stop for a second | A question worth a thought, without an answer yet | `::: think` |
 | Recap | Once, near the end: three to five things worth keeping | `::: recap` |
+| Steps | A proof or derivation, one move at a time, each with a `Why:` line. May sit inside a fold | `::: steps`, see `_kit/README.md` |
 | Fold | See "Two layers". The title says what the reader finds inside, such as "The full proof, in five steps" | `::: fold Title`. May hold `[[slot]]`, code, tables, and statements |
 
 A lesson has a recap and two to five other moments, where the idea is hard. Vary them, so that neighboring lessons don't have the same shape. The math inside a moment uses the same `\( \)`.

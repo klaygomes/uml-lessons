@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
 import * as kit from './fig.mjs';
@@ -13,7 +13,7 @@ if (!source) { console.error('usage: build-figures.mjs <lesson>/2-figures/figure
 const file = resolve(source), out = dirname(file);
 const rawCss = ['tokens.css', 'lesson.css'].map(f => readFileSync(join(KIT, '..', f), 'utf8')).join('\n');
 const fontUrl = (rawCss.match(/@import url\("([^"]+)"\);/) || [])[1];
-const lessonCss = rawCss.replace(/@import url\("[^"]+"\);\n?/g, '');
+const lessonCss = rawCss.replace(/@import url\("[^"]+"\);\n?/g, '').replaceAll('url("site/', `url("${relative(out, join(KIT, '..', 'site'))}/`);
 const figCss = readFileSync(join(KIT, 'fig.css'), 'utf8');
 const mod = await import(pathToFileURL(file));
 const figures = typeof mod.default === 'function' ? mod.default(kit) : mod.default;
@@ -39,7 +39,8 @@ for (const f of figures) {
   const body = typeof f.body === 'function' ? f.body(kit, { ...L, slug }) : f.body;
   const svg = kit.svg({ slug, title: f.title, desc: f.desc, w: L.W, h: L.H, steps: f.steps, variant: f.phone ? (L.phone ? 'narrow' : 'wide') : '' }, body);
   motionBudget(f, svg);
-  if ((svg + f.caption).includes(String.fromCharCode(0x2014))) throw new Error(`${f.name}: em dash`);
+  if (f.notes && f.notes.length !== f.steps) throw new Error(`${f.name}: notes needs one sentence per step`);
+  if ((svg + f.caption + (f.notes || []).join(' ')).includes(String.fromCharCode(0x2014))) throw new Error(`${f.name}: em dash`);
   const style = `<style id="fig-${f.name}-style">${f.css || ''}</style>`;
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -67,6 +68,6 @@ ${style}
   writeFileSync(join(out, `${f.name}${suffix}.html`), html);
   console.log(`${f.name}${suffix}.html ${f.steps ? `animated, ${f.steps} steps` : 'still'}`);
   }
-  index[f.name] = { title: f.title, caption: f.caption, animated: Boolean(f.steps), phone: Boolean(f.phone) };
+  index[f.name] = { title: f.title, caption: f.caption, animated: Boolean(f.steps), phone: Boolean(f.phone), ...(f.notes && { notes: f.notes }) };
 }
 writeFileSync(indexFile, JSON.stringify(index, null, 2) + '\n');

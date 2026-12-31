@@ -1,0 +1,300 @@
+# Format: docs/terms.instructions.md
+feature:
+  kind: mail
+  lesson: 1
+  tip: "One yes/no property of a message. Does the subject say “FREE”? Does it have a link?"
+domain set:
+  kind: idea
+  lesson: 1
+  tip: "All the messages that could possibly arrive. The filter has to be ready for any of them."
+example:
+  kind: idea
+  lesson: 1
+  not: ["for example", "For example"]
+  tip: "A message together with its label. It’s what a user hands you with one click."
+training sequence:
+  also: [training set]
+  kind: idea
+  lesson: 1
+  tip: "The labelled examples the learner gets to see, in order, repeats allowed."
+hypothesis:
+  also: [hypotheses]
+  kind: idea
+  lesson: 1
+  tip: "A rule that puts a label on every possible message, including the ones it has never seen."
+learner:
+  kind: idea
+  lesson: 1
+  tip: "The algorithm that takes the labelled examples and hands back a hypothesis."
+empirical risk:
+  kind: idea
+  lesson: 1
+  tip: "The share of the training examples that a hypothesis gets wrong. The score you can actually compute."
+true risk:
+  kind: idea
+  lesson: 1
+  tip: "The chance that a hypothesis is wrong on a fresh message. The score you care about, and can’t see."
+consistent:
+  kind: idea
+  lesson: 1
+  tip: "Wrong on none of the training examples. It sounds better than it is."
+memorizer:
+  kind: mail
+  lesson: 1
+  tip: "Version one of the filter: it repeats the label of any message it has seen, and says “keep” to the rest."
+hypothesis class:
+  also: [hypothesis classes]
+  kind: idea
+  lesson: 1
+  tip: "The set of hypotheses the learner is allowed to return, picked before it sees any example."
+inductive bias:
+  kind: idea
+  lesson: 1
+  tip: "What the learner believes before it sees data, built in by choosing its hypothesis class."
+supervised:
+  also: [supervised learning]
+  kind: idea
+  lesson: 1
+  tip: "Learning from examples that come with their labels."
+unsupervised:
+  also: [unsupervised learning]
+  kind: idea
+  lesson: 1
+  tip: "Learning from data with no labels, for instance grouping messages that look alike."
+active learner:
+  also: [active learning, active learners]
+  kind: idea
+  lesson: 1
+  tip: "A learner that asks for the labels it wants, or writes its own test messages."
+passive learner:
+  also: [passive learning, passive learners]
+  kind: idea
+  lesson: 1
+  tip: "A learner that only watches what arrives and learns from that."
+online learning:
+  also: [online learner]
+  kind: idea
+  lesson: 1
+  tip: "Learning while deciding: a message arrives, you label it, and only then do you hear the truth."
+batch learning:
+  also: [batch learner]
+  kind: idea
+  lesson: 1
+  tip: "Learning from a whole pile of examples first, and deciding afterwards."
+generalization:
+  also: [generalize, generalizes, generalizing]
+  kind: idea
+  lesson: 1
+  tip: "Using what you’ve seen to label what you haven’t. It’s the whole point."
+bait shyness:
+  kind: idea
+  lesson: 1
+  tip: "A rat’s habit of nibbling new food, and never touching it again if it made it ill."
+inductive reasoning:
+  kind: idea
+  lesson: 1
+  tip: "Going from particular cases to a general rule. Useful, and sometimes silly."
+label:
+  kind: mail
+  lesson: 1
+  tip: "The answer attached to a message: junk or keep."
+consistent-feature:
+  kind: mail
+  lesson: 1
+  tip: "The learner that keeps every single feature agreeing with all the examples, and picks one of them."
+impostor:
+  kind: mail
+  lesson: 1
+  tip: "A wrong hypothesis that still agrees with every example so far."
+i.i.d.:
+  kind: idea
+  lesson: 1
+  tip: "Every message is drawn from the same distribution, and no draw affects another."
+bijection:
+  kind: idea
+  lesson: 1
+  tip: "A perfect one-to-one matching: nobody left out, nobody counted twice."
+union bound:
+  kind: idea
+  lesson: 1
+  tip: "The chance that at least one of several things happens is at most the sum of their chances."
+No-Free-Lunch theorem:
+  also: [No-Free-Lunch]
+  kind: idea
+  lesson: 1
+  tip: "For any learner that has seen less than half of the possible messages, there’s a world where it does badly, although another learner would do well there."
+reinforcement learning:
+  kind: idea
+  lesson: 1
+  tip: "Learning from a reward that may only arrive at the end, like who won the game, and working out how good the earlier moves were."
+anomaly detection:
+  kind: idea
+  lesson: 1
+  tip: "Flagging the odd ones out, often with no labels to go on."
+clustering:
+  kind: idea
+  lesson: 1
+  tip: "Grouping similar items together, with no labels."
+adversarial teacher:
+  kind: idea
+  lesson: 1
+  tip: "Somebody who picks the examples to trip you up, like a spammer."
+statistical setting:
+  kind: idea
+  lesson: 1
+  tip: "Examples arrive at random, from a nature that neither helps you nor fights you."
+distribution-free:
+  kind: idea
+  lesson: 1
+  tip: "A guarantee that holds whatever the distribution of the mail is."
+"symbol message":
+  symbol: "x"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "One message, written as its yes/no bits."
+"symbol label":
+  symbol: "y"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "The message’s label: 1 is junk, 0 is keep."
+"symbol example":
+  symbol: "z"
+  term: example
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "One example: a message together with its label."
+"symbol sequence":
+  symbol: "S"
+  term: training sequence
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "The training sequence: your labelled examples, in order."
+"symbol truth":
+  symbol: "f"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "The true labelling. The learner never gets to see it directly."
+"symbol hypothesis":
+  symbol: "h"
+  term: hypothesis
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "A hypothesis: one way to label every message."
+"symbol one feature":
+  symbol: "h_j"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "“Copy feature j”: it says junk exactly when feature j is present."
+"symbol learner":
+  symbol: "A"
+  term: learner
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "The learner: the algorithm that turns examples into a hypothesis."
+"symbol independent draws":
+  symbol: "D^m"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "m messages drawn from D, each independently of the others."
+"symbol probability":
+  symbol: "bb P"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "The probability of what’s inside the brackets."
+"symbol indicator":
+  symbol: "bb 1"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "1 if the statement inside is true, 0 if it isn’t."
+"symbol exists":
+  symbol: "∃"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "Read it as “there exists”."
+"symbol flip":
+  symbol: "φ"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "Phi, the flip: change the label of one unseen message and nothing else."
+"symbol and":
+  symbol: "∧"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "“And”: both have to be true."
+"symbol junk feature":
+  symbol: "j^∗"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "The feature that really marks junk."
+"symbol big o":
+  symbol: "O"
+  kind: symbol
+  lesson: 1
+  only: ["1"]
+  tip: "Big O: how a cost grows with the size, ignoring constant factors."
+"symbol x":
+  symbol: "cal X"
+  term: domain set
+  kind: symbol
+  lesson: 1
+  tip: "Calligraphic X: the domain set, every message that could arrive."
+"symbol y":
+  symbol: "cal Y"
+  kind: symbol
+  lesson: 1
+  tip: "Calligraphic Y: the set of labels. Here 1 is junk and 0 is keep."
+"symbol h class":
+  symbol: "cal H"
+  term: hypothesis class
+  kind: symbol
+  lesson: 1
+  tip: "Calligraphic H: the hypothesis class, the rules the learner may choose from."
+"symbol d":
+  symbol: "cal D"
+  term: true risk
+  kind: symbol
+  lesson: 1
+  tip: "Calligraphic D: the distribution of the mail, how often each message arrives."
+"symbol m":
+  symbol: "m"
+  term: training sequence
+  kind: symbol
+  lesson: 1
+  tip: "The sample size: how many labelled examples the learner gets."
+"symbol ls":
+  symbol: "L_S"
+  term: empirical risk
+  kind: symbol
+  lesson: 1
+  tip: "“L sub S”: the empirical risk, the share of the examples in S that are wrong."
+"symbol ld":
+  symbol: "L_D"
+  term: true risk
+  kind: symbol
+  lesson: 1
+  tip: "“L sub D”: the true risk, the chance of being wrong on a fresh message."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  lesson: 1
+  tip: "Epsilon: the accuracy, how much true risk you’re willing to live with."
+"symbol delta":
+  symbol: "δ"
+  kind: symbol
+  lesson: 1
+  tip: "Delta: the confidence parameter, how often you’re willing to be unlucky with your examples."

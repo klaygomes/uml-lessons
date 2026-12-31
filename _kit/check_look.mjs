@@ -1,0 +1,156 @@
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const CHROME = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(path => path && existsSync(path));
+const SCREENS = { desktop: 1280, phone: 390 };
+const THEMES = ['light', 'dark'];
+const TABS = Number(process.env.TABS || 8);
+
+const asked = process.argv.slice(2).map(path => resolve(path));
+const pages = asked.length ? asked : [join(ROOT, 'index.html'), ...readdirSync(ROOT).filter(name => /^\d\d[ab]?-/.test(name)).sort()
+  .map(name => join(ROOT, name, '3-page', '3-page.html')).filter(existsSync)];
+
+async function measure(phone) {
+  await document.fonts.ready;
+  document.querySelectorAll('details.k-fold, details.k-more, details.k-answer, main > .toc details').forEach(d => { d.open = true; });
+  document.querySelectorAll('.k-working-body').forEach(body => { body.hidden = false; });
+  await new Promise(done => setTimeout(done, 120));
+  const problems = [];
+  const html = document.documentElement;
+  const main = document.querySelector('main.wrap');
+  const name = e => e.tagName.toLowerCase() + (e.classList[0] ? `.${e.classList[0]}` : '') + ` "${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
+  if (html.scrollWidth > innerWidth) problems.push(`scrolls sideways, ${html.scrollWidth} px`);
+  if (!main) return [...problems, 'no story column (main.wrap)'];
+  const style = getComputedStyle(main);
+  const box = main.getBoundingClientRect();
+  const left = box.left + parseFloat(style.paddingLeft), right = box.right - parseFloat(style.paddingRight);
+  const shown = e => e.getClientRects().length && getComputedStyle(e).position !== 'absolute';
+  for (const e of main.querySelectorAll(':scope > section > *, :scope > :not(section, script, style)')) {
+    if (!shown(e)) continue;
+    const r = e.getBoundingClientRect();
+    if (Math.abs(r.right - right) > 1.5 || (!e.matches('.mascot') && Math.abs(r.left - left) > 1.5)) problems.push(`off the column (${Math.round(r.left - left)}, ${Math.round(r.right - right)}): ${name(e)}`);
+  }
+  for (const section of main.querySelectorAll('section, .k-proof, .k-more-body, .k-fold-body')) {
+    if (!shown(section)) continue;
+    const gap = parseFloat(getComputedStyle(section).rowGap);
+    const kids = [...section.children].filter(shown);
+    for (let i = 1; i < kids.length; i++) {
+      const [a, b] = [kids[i - 1], kids[i]];
+      if (a.matches('h2') || (phone && b.matches('.mascot'))) continue;
+      const space = b.getBoundingClientRect().top - a.getBoundingClientRect().bottom;
+      if (space < -0.5) problems.push(`overlap: ${name(a)} and ${name(b)}`);
+      else if (Math.abs(space - gap) > 2) problems.push(`uneven spacing, ${Math.round(space)} instead of ${Math.round(gap)} px, before ${name(b)}`);
+    }
+  }
+  for (const svg of main.querySelectorAll('figure svg.k-fig, .lab svg')) {
+    if (!shown(svg)) continue;
+    const texts = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && t.getClientRects().length && getComputedStyle(t).opacity !== '0' && !t.closest('[opacity="0"], .k-ghost, .k-a-flash'))
+      .map(t => ({ t, r: t.getBoundingClientRect() }));
+    const scale = svg.getBoundingClientRect().width / (svg.viewBox.baseVal.width || svg.getBoundingClientRect().width);
+    for (let i = 0; i < texts.length; i++) {
+      for (let j = i + 1; j < texts.length; j++) {
+        const a = texts[i].r, b = texts[j].r;
+        const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (texts[i].t.textContent !== texts[j].t.textContent && x > 3 * scale && y > Math.min(a.height, b.height) * 0.55) problems.push(`text over text in ${svg.closest('figure, .lab')?.id || 'a lab'}: "${texts[i].t.textContent}" and "${texts[j].t.textContent}"`);
+      }
+      const r = texts[i].r, out = svg.getBoundingClientRect();
+      if (r.left < out.left - 2 || r.right > out.right + 2) problems.push(`text cut off in ${svg.closest('figure, .lab')?.id || 'a lab'}: "${texts[i].t.textContent}"`);
+    }
+  }
+  const tips = new Map([...main.querySelectorAll('.term, a.lesson-link')].map(e => [e.dataset.term || e.dataset.title, e]));
+  const links = [...tips].filter(([, e]) => e.matches('a'));
+  for (const [term, target] of [...tips].filter(([, e]) => !e.matches('a')).concat(links.slice(0, 2))) {
+    if (!target.getClientRects().length) continue;
+    target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (target.matches('a')) target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+    else target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    if (target.matches('a')) await new Promise(done => setTimeout(done, 160));
+    const pop = document.querySelector('.tip-pop');
+    if (!pop) { problems.push(`no tip opens for ${term}`); continue; }
+    const r = pop.getBoundingClientRect();
+    if (r.left < 0 || r.right > innerWidth + 0.5 || r.top < 0 || r.bottom > innerHeight + 0.5) problems.push(`tip leaves the screen: ${term}`);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  }
+  return problems;
+}
+
+async function connect(port) {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    try {
+      const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+      const socket = new WebSocket(webSocketDebuggerUrl);
+      await new Promise(done => { socket.onopen = done; });
+      return socket;
+    } catch {
+      await new Promise(done => setTimeout(done, 100));
+    }
+  }
+  throw new Error('Chrome did not start');
+}
+
+if (!CHROME) {
+  console.log('Look NOT checked: set CHROME to the path of Chrome or Chromium.');
+  process.exit(1);
+}
+
+const profile = mkdtempSync(join(tmpdir(), 'look-'));
+const port = 9400 + (process.pid % 500);
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--allow-file-access-from-files', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
+const problems = [];
+try {
+  const socket = await connect(port);
+  const waiting = new Map();
+  const listeners = new Map();
+  let id = 0;
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id) waiting.get(message.id)(message.result ?? {});
+    else listeners.get(message.sessionId)?.(message);
+  };
+  const send = (method, params = {}, sessionId) => new Promise(done => {
+    waiting.set(++id, done);
+    socket.send(JSON.stringify({ id, method, params, sessionId }));
+  });
+
+  async function check({ page, screen, theme }) {
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+    const where = `${page.replace(`${ROOT}/`, '')} (${screen}, ${theme})`;
+    const loaded = new Promise(done => {
+      listeners.set(sessionId, ({ method, params }) => {
+        if (method === 'Page.loadEventFired') done();
+        if (method === 'Runtime.exceptionThrown') problems.push(`${where}: script error: ${params.exceptionDetails.exception?.description?.split('\n')[0]}`);
+        if (method === 'Runtime.consoleAPICalled' && params.type === 'error') problems.push(`${where}: console error: ${params.args.map(a => a.value ?? a.description).join(' ')}`);
+        if (method === 'Log.entryAdded' && params.entry.level === 'error') problems.push(`${where}: ${params.entry.text} ${params.entry.url || ''}`);
+      });
+    });
+    await send('Page.enable', {}, sessionId);
+    await send('Runtime.enable', {}, sessionId);
+    await send('Log.enable', {}, sessionId);
+    await send('Emulation.setDeviceMetricsOverride', { width: SCREENS[screen], height: 900, deviceScaleFactor: 1, mobile: screen === 'phone' }, sessionId);
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, { name: 'prefers-reduced-motion', value: 'reduce' }] }, sessionId);
+    await send('Page.navigate', { url: pathToFileURL(page).href }, sessionId);
+    await loaded;
+    const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: `(${measure})(${screen === 'phone'})`, awaitPromise: true, returnByValue: true }, sessionId);
+    if (exceptionDetails) problems.push(`${where}: the check itself failed: ${exceptionDetails.exception?.description?.split('\n')[0]}`);
+    else problems.push(...[...new Set(result.value)].slice(0, 8).map(p => `${where}: ${p}`));
+    listeners.delete(sessionId);
+    await send('Target.closeTarget', { targetId });
+  }
+
+  const queue = pages.flatMap(page => Object.keys(SCREENS).flatMap(screen => THEMES.map(theme => ({ page, screen, theme }))));
+  await Promise.all(Array.from({ length: TABS }, async () => {
+    while (queue.length) await check(queue.shift());
+  }));
+  socket.close();
+} finally {
+  chrome.kill();
+  await new Promise(done => { chrome.once('exit', done); setTimeout(done, 1500); });
+  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+}
+console.log(problems.sort().join('\n') || `The look holds on ${pages.length} pages, at ${Object.values(SCREENS).join(' and ')} px, light and dark.`);
+process.exit(problems.length ? 1 : 0);

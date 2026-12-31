@@ -14,7 +14,12 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import blocks
+import chrome
+import course
 import highlight
+import moments
+import terms
 
 KIT = Path(__file__).resolve().parent
 LADDER = Path(os.environ.get("LADDER_SKILL", Path.home() / ".claude/skills/klay-learning-ladder"))
@@ -32,8 +37,11 @@ def figure(fig_dir, name, meta):
     if meta.get("phone") and (fig_dir / f"{name}.phone.html").exists():
         svgs += svg_of(fig_dir / f"{name}.phone.html")
     kind = "animated" if meta.get("animated") else "still"
+    notes = "".join(f"<li>{note}</li>" for note in meta.get("notes") or [])
+    if notes:
+        kind, notes = "stepped", f'<ol class="k-notes">{notes}</ol>'
     return (f'<figure class="k-figure" id="figure-{name}" data-kind="{kind}">{style}'
-            f'<div class="diagram">{svgs}</div><figcaption>{meta["caption"]}</figcaption></figure>')
+            f'<div class="diagram">{svgs}</div>{notes}<figcaption>{meta["caption"]}</figcaption></figure>')
 
 
 def section_bounds(body, sid):
@@ -141,12 +149,11 @@ def check(html):
     return problems
 
 
-def contents(body):
-    items = re.findall(r'<section id="([^"]+)">\n<h2>(.*?)</h2>', body)
+def contents(body, items):
     if len(items) < 4:
         return body
     links = "".join(f'<li><a href="#{sid}">{title}</a></li>' for sid, title in items)
-    return f'<nav class="toc" aria-label="Contents"><details open><summary>Contents</summary><ol>{links}</ol></details></nav>\n' + body
+    return f'<nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol>{links}</ol></details></nav>\n' + body
 
 
 def motion_text(body, still):
@@ -157,20 +164,24 @@ def motion_text(body, still):
     return body
 
 
-def build(lesson, figures=True, drop_heading=None, append=None, working=None, still_text=None, more=None):
+def build(lesson, figures=True, drop_heading=None, append=None, working=None, still_text=None, more=None, number=None):
     lesson = Path(lesson).resolve()
     here = lesson / "3-page"
     if figures and (lesson / "2-figures" / "figures.mjs").exists():
         subprocess.run(["node", str(KIT / "build-figures.mjs"), str(lesson / "2-figures" / "figures.mjs")], check=True, stdout=subprocess.DEVNULL)
-    prose = (lesson / "1-prose.md").read_text(encoding="utf-8")
-    slots, missing = slots_for(lesson, prose)
+    source = (lesson / "1-prose.md").read_text(encoding="utf-8")
+    slots, missing = slots_for(lesson, source)
+    prose, made = moments.extract(source, slots, lesson / "1-prose.md")
+    slots.update(made)
     with tempfile.TemporaryDirectory() as tmp:
+        flat = Path(tmp) / "1-prose.md"
+        flat.write_text(prose, encoding="utf-8")
         args = []
         for name in re.findall(r"^\[\[([\w:-]+)\]\]\s*$", prose, re.M):
             path = Path(tmp) / f"{name.replace(':', '-')}.html"
             path.write_text(slots.get(name, f'<p class="pending">[pending: {name}]</p>'), encoding="utf-8")
             args += ["--slot", f"{name}={path}"]
-        body = subprocess.run([sys.executable, str(LADDER / "scripts/prose.py"), str(lesson / "1-prose.md"), *args],
+        body = subprocess.run([sys.executable, str(LADDER / "scripts/prose.py"), str(flat), *args],
                               capture_output=True, text=True, check=True).stdout
     if drop_heading:
         body = re.sub(rf'(<section id="{re.escape(drop_heading)}">\n)<h2>.*?</h2>\n', r"\1", body, count=1)
@@ -178,13 +189,20 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     body = wrap_more(body, more)
     body = wrap_working(body, working)
     body = motion_text(body, still_text)
-    body = contents(body)
+    number = number or course.number_of(lesson)
+    root = chrome.relative_root(here)
+    entries = chrome.contents(body)
+    body = blocks.finish(body, number, root)
+    body = terms.mark(body, number)
+    body = contents(body, entries)
     body = highlight.highlight(body)
-    page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body)
+    page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body + "\n" + terms.symbols(number))
+    page = chrome.wrap(page, root, number, entries)
     (here / "3-page.src.html").write_text(page, encoding="utf-8")
-    subprocess.run(["node", str(LADDER / "scripts/math.mjs"), str(here / "3-page.src.html"), str(here / "3-page.html"), "--css", "../../katex/katex.min.css"], check=True)
+    subprocess.run(["node", str(LADDER / "scripts/math.mjs"), str(here / "3-page.src.html"), str(here / "3-page.html"), "--css", f"{root}/katex/katex.min.css"], check=True)
     for css in ("tokens.css", "lesson.css"):
-        shutil.copyfile(KIT.parent / css, here / css)
+        text = (KIT.parent / css).read_text(encoding="utf-8").replace('url("site/', f'url("{root}/site/')
+        (here / css).write_text(text, encoding="utf-8")
     html = (here / "3-page.html").read_text(encoding="utf-8")
     if not html.lstrip().lower().startswith("<!doctype"):
         html = '<!doctype html>\n<html lang="en">\n' + html.lstrip() + "\n</html>\n"

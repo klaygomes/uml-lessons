@@ -4,6 +4,18 @@ Where the course build stands, so work can resume in a new session on any day. B
 
 To resume: read **Session handoff** near the end first (every skill, tool, reference and rule the user gave), then continue from the first unticked box under **Status**. Work skipped on purpose (gates, reviews, judges) is collected under **Deferred (do later)** near the end: check it every session. Read `series.md` first (world, glossary, next bug) and update it last.
 
+## Revision in the style of the STM32 course (since 2026-12-31, branch `course-style`)
+
+Rules: `docs/style.md`. Task text for one lesson: `docs/revision-brief.md`. Nothing goes to `main` before the owner has approved lesson 1.
+
+- [x] Shared look, moments, folds, tips, search, start page (`_kit/`, `site/`, `terms.yml`)
+- [x] License MITNC-1.1
+- [ ] Lesson 1, the pilot: rewritten, reviewed by a mathematician and a newcomer, second round
+- [ ] The owner approves lesson 1
+- [ ] Lessons 2 to 31: rewrite, math check against the old text and the book (also for sentences too close to the book), newcomer check, terms
+- [ ] Old figures with cut or overlapping text: lesson 3 `ladder`, lesson 4 `representative`, lesson 24b `lda` on phones
+- [ ] 23 lessons name later lessons by number (`_kit/check_terms.py` lists them)
+
 ## To do next (in order)
 
 Last updated 2026-11-27. Tick here and in **Status** as each lands; commit and push after every step (user: "commit and push as you go").

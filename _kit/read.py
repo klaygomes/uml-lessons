@@ -1,5 +1,4 @@
 import html
-import os
 import re
 import subprocess
 import sys
@@ -8,12 +7,17 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parent
 ROOT = KIT.parent
-LADDER = Path(os.environ.get("LADDER_SKILL", Path.home() / ".claude/skills/klay-learning-ladder"))
 sys.path.insert(0, str(KIT))
 
+import blocks  # noqa: E402
+import chrome  # noqa: E402
+import course  # noqa: E402
 import highlight  # noqa: E402
+import moments  # noqa: E402
+import terms  # noqa: E402
 
-DOCS = {"1-prose.md": "Lesson text (draft)", "1-sheet.md": "Teacher's sheet"}
+DOCS = {"1-prose.md": "Lesson text", "1-sheet.md": "Teacher’s sheet"}
+WARNING = '<div class="mascot broccoli" role="note"><p class="mascot-label">Spoilers ahead</p><p>This sheet has the answers to the lab and to the concept check. If you’re taking the lesson, go there first.</p></div>'
 SLOT = re.compile(r"^\[\[([\w:-]+)\]\]\s*$", re.M)
 LABEL = re.compile(r"^[A-Z][\w'’ -]{1,30}: ")
 
@@ -46,26 +50,33 @@ def sectioned(text: str) -> str:
 
 def render(md: Path) -> str:
     text = sectioned(md.read_text(encoding="utf-8"))
+    slots = {name: f'<p class="pending">[{html.escape(name)}: built on the lesson page]</p>' for name in SLOT.findall(text)}
+    text, made = moments.extract(text, slots, md)
+    slots.update(made)
     with tempfile.TemporaryDirectory() as tmp:
         flat = Path(tmp) / md.name
         flat.write_text(text, encoding="utf-8")
         args = []
         for name in SLOT.findall(text):
             slot = Path(tmp) / f"{name.replace(':', '-')}.html"
-            slot.write_text(f'<p class="pending">[{html.escape(name)}: built on the lesson page]</p>', encoding="utf-8")
+            slot.write_text(slots[name], encoding="utf-8")
             args += ["--slot", f"{name}={slot}"]
-        body = subprocess.run([sys.executable, str(LADDER / "scripts/prose.py"), str(flat), *args],
+        body = subprocess.run([sys.executable, str(moments.LADDER / "scripts/prose.py"), str(flat), *args],
                               capture_output=True, text=True, check=True).stdout
-    return highlight.highlight(body)
+    number = course.number_of(md.parent)
+    body = blocks.finish(body, number, "..")
+    body = terms.mark(body, number)
+    return highlight.highlight(body) + terms.symbols(number)
 
 
 def page(folder: Path, md: Path, body: str) -> str:
-    number = folder.name.split("-", 1)[0].lstrip("0")
+    number = course.number_of(folder)
+    sheet = md.name == "1-sheet.md"
     title = f"{DOCS[md.name]}: {lesson_title(folder)}"
-    other = "1-sheet.html" if md.name == "1-prose.md" else "1-prose.html"
-    other_label = DOCS["1-sheet.md" if md.name == "1-prose.md" else "1-prose.md"]
+    other = "1-sheet.html" if not sheet else "1-prose.html"
+    other_label = DOCS["1-sheet.md" if not sheet else "1-prose.md"] + (" (has the answers)" if not sheet else "")
     kit_css = (KIT / "page.css").read_text(encoding="utf-8")
-    return f"""<!doctype html>
+    shell = f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,15 +85,16 @@ def page(folder: Path, md: Path, body: str) -> str:
 <link rel="stylesheet" href="../lesson.css">
 <style>
 {kit_css}
-.pending {{ color: var(--ink-soft); font-family: var(--font-ui); font-size: var(--text-small); }}
 </style>
 <div class="wrap">
-<nav class="crumbs" aria-label="Course"><a href="../index.html">The Mail Room</a><span aria-hidden="true">/</span><span>Lesson {html.escape(number)}</span><span aria-hidden="true">/</span><span>{html.escape(DOCS[md.name])}</span></nav>
-<header><h1>{html.escape(lesson_title(folder))}</h1><p class="links">{html.escape(DOCS[md.name])} · <a href="{other}">{html.escape(other_label)}</a></p></header>
+<header><h1>{html.escape(lesson_title(folder))}</h1><p class="question">{html.escape(DOCS[md.name])} of lesson {html.escape(number)}</p></header>
+{WARNING if sheet else ""}
 {body}
+<footer><span><a href="{other}">{html.escape(other_label)}</a></span>{chrome.LICENSE}</footer>
 </div>
 </html>
 """
+    return chrome.wrap(shell, "..", None, chrome.contents(body))
 
 
 def build(folder: Path) -> list[Path]:
@@ -92,12 +104,13 @@ def build(folder: Path) -> list[Path]:
         if not md.exists():
             continue
         out = folder / name.replace(".md", ".html")
-        if out.exists() and out.stat().st_mtime >= md.stat().st_mtime:
+        sources = [md, course.ROOT / "terms.yml", course.ROOT / "series.md", *KIT.glob("*.py"), *KIT.glob("*.css")]
+        if out.exists() and out.stat().st_mtime >= max(source.stat().st_mtime for source in sources):
             built.append(out)
             continue
         src = folder / name.replace(".md", ".src.html")
         src.write_text(page(folder, md, render(md)), encoding="utf-8")
-        run = subprocess.run(["node", str(LADDER / "scripts/math.mjs"), str(src), str(out), "--css", "../katex/katex.min.css"],
+        run = subprocess.run(["node", str(moments.LADDER / "scripts/math.mjs"), str(src), str(out), "--css", "../katex/katex.min.css"],
                              capture_output=True, text=True)
         errors = run.stderr.count("math error")
         if errors:
