@@ -89,11 +89,11 @@
  "home": {
   "lead": "Construa um filtro de spam que aprende, e descubra por que ele consegue.",
   "intro": [
-   "O filtro de spam agora é seu. Ele acerta todas as mensagens que o pessoal rotulou, e nas mensagens novas daria na mesma jogar uma moeda. Vergonha? Muita. É também a melhor pergunta do aprendizado de máquina, e você vai atrás dela até o fim.",
-   "Você sabe programar e topa ler uma fórmula quando alguém lê junto. É só disso que precisa. Nunca viu um limite de probabilidade? Ótimo, o primeiro aparece porque o filtro obriga.",
-   "Cada lição começa num bug que os usuários percebem. Você discute com ele, entende o que acontece, prova e depois conserta num laboratório, ali mesmo na página."
+   "O filtro de spam agora é seu, ele acerta todas as mensagens que o pessoal rotulou, mas para as mensagens novas ainda é o mesmo que jogar uma moeda. Dá até vergonha, mas é daí que sai a melhor pergunta do aprendizado de máquina, e você vai atrás dela até o fim.",
+   "Se você sabe programar e topa ler uma fórmula com alguém lendo junto, já tem tudo de que precisa. E se nunca viu um limite de probabilidade, não tem problema, porque o primeiro só aparece quando o filtro precisa dele.",
+   "Cada lição começa com um bug que os usuários percebem, e você entende o que está acontecendo, prova por que acontece e conserta num laboratório, ali mesmo na página."
   ],
-  "keep_in_mind": "Uma lição se apoia na outra, então siga a ordem. Travou num símbolo ou numa palavra com linha pontilhada? Aponte para ela, ou toque.",
+  "keep_in_mind": "Uma lição se apoia na outra, então siga a ordem, e se travar num símbolo ou numa palavra com linha pontilhada, é só passar o mouse ou tocar nela.",
   "ready": "Tudo pronto?",
   "first_link": "Venha conhecer o filtro que não aprendeu nada.",
   "lesson_text": "texto da lição",

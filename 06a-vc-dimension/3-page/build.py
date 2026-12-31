@@ -4,8 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_kit"))
 import page
 
-WAIT = "This opens once you’ve shipped a certified filter in the lab."
-LOCK = {"unlock": "act2", "auto": True, "note": WAIT}
+LOCK = {"unlock": "act2", "auto": True, "note": "This opens once you’ve shipped a certified filter in the lab."}
 ok = page.build(
     Path(__file__).resolve().parents[1],
     working=[

@@ -181,10 +181,52 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | ghost sample | amostra fantasma | O que se diz em aula; o nome é a piada |
 | careless click | clique distraído | Personagem da lição 6b |
 | tail (of a labelling), partner | cauda, par (a regra gêmea) | Da prova de Sauer |
+| competitive (with a rule) | à altura (de uma regra) | “Competitivo” é calque aqui |
+| size (of a decision list), countable union | tamanho, união enumerável | Matemática brasileira: enumerável |
+| the bar (the reviewer’s) | o sarrafo | Como se fala no trabalho |
+| miss (prediction minus truth) | desvio | Palavra simples, com sinal; a literatura diz resíduo |
+| absolute loss, least squares, normal equations | perda absoluta, mínimos quadrados, equações normais | Consagrados |
+| halfspace, inner product, affine function | semiespaço, produto interno, função afim | Matemática brasileira |
+| bias term | termo de viés | O que se diz em ML (*bias*); avise que não é o viés indutivo |
+| pseudo-inverse, eigenvector, null space, range | pseudoinversa, autovetor, núcleo, imagem | Álgebra linear no Brasil |
+| logistic loss, maximum likelihood, gradient descent, convex | perda logística, máxima verossimilhança, gradiente descendente, convexa | Consagrados |
+| decision stump | stump (*decision stump* na primeira vez, “toco” uma vez) | É o que se diz; “toco de decisão” é raro |
+| weak learner, strong learning, edge (γ) | aprendiz fraco, aprendizado forte, vantagem | Literatura: aprendiz fraco; “vantagem” sobre a moeda |
+| weighted risk, vote, weight (of a message), penalty | risco ponderado, voto, peso, multa | Consagrados; “multa” é a palavra viva para a penalidade |
+| base class, piecewise constant, integral image | classe base, constante por partes, imagem integral | Consagrados |
+| fresh mail, certified risk | mensagens novas, risco certificado | “Novas” é o que se diz; o certificado segue a linha de certificate |
+| runtime, computational complexity | tempo de execução, complexidade computacional | Consagrados |
+| exhaustive search, lazy learner | busca exaustiva, aprendiz preguiçoso | Consagrados (lazy learning) |
+| AND, OR (of rules) | AND, OR; “e”, “ou” nas dicas | Quem programa fala AND e OR |
+| term, clause, DNF, CNF, 3-term DNF | termo, cláusula, forma normal disjuntiva e conjuntiva, 3-term DNF | A sigla composta se procura em inglês |
+| crossing out literals | riscar literais | É o gesto; o título da seção é “Vá riscando” |
+| NP-hard, decision problem | NP-difícil, problema de decisão | Consagrados |
+| tightest box, subset search | caixa mais justa, busca por subconjuntos | Como o intervalo mais justo |
+| one-way function, trapdoor function | função de mão única, função com alçapão (*trapdoor*) | Criptografia em português |
+| halfspace | semiespaço | Consagrado |
+| operations team, security team, facilities | o pessoal de operações, de segurança, *facilities* | Como se fala na empresa |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 
 **Quando o rótulo depende da sorte.** Se a distribuição \(\mathcal D\) é sobre pares \((x, y)\), não existe regra verdadeira, e a mesma mensagem pode sair com rótulos diferentes. Não escreva “a regra verdadeira”: diga “o rótulo que saiu no sorteio”, “a chance de essa mensagem ser spam” para \(\mathbb P[y = 1 \mid x]\) e, para a melhor regra possível, “o preditor de Bayes”.
+
+## Frase corrida, como na fala
+
+O dono do curso reescreveu a abertura da página inicial à mão. É o modelo para todos os textos:
+
+| Antes | Como ele escreveu |
+|---|---|
+| O filtro de spam agora é seu. Ele acerta todas as mensagens que o pessoal rotulou, e nas mensagens novas daria na mesma jogar uma moeda. | O filtro de spam agora é seu, ele acerta todas as mensagens que o pessoal rotulou, mas para as mensagens novas ainda é o mesmo que jogar uma moeda. |
+
+O que mudou, e vale em toda parte:
+
+1. **Um pensamento, uma frase.** Não pique em frases curtas o que a gente fala de uma vez. Junte com vírgula, "e", "mas", "porque", "então", "só que".
+2. **O contraste leva "mas"** (ou "só que"), não "e".
+3. **Ordem da fala.** Sujeito, verbo, resto. Nada de inverter para dar efeito, nem de "daria", "seria" quando a coisa acontece mesmo.
+4. **Palavra simples no lugar da expressão de efeito.** "É o mesmo que jogar uma moeda", e não "daria na mesma jogar uma moeda".
+5. **Pergunta seguida de resposta de uma palavra** ("Vergonha? Muita.") é ritmo do inglês. Uma ou outra passa; em série, vire frase.
+
+Fica curta a frase que é a piada, a virada ou o aviso, e ficam separados os passos de uma prova e as condições de um teorema. Frase corrida não é frase comprida: se precisar de fôlego para ler em voz alta, divida.
 
 ## Decalques que já pegamos
 

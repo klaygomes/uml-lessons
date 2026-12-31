@@ -125,8 +125,8 @@ export default k => {
     ];
   };
 
-  const DIAMOND = { top: [0, 1], right: [1, 0], bottom: [0, -1], left: [-1, 0] };
-  const LABELLINGS = [['top', 'bottom'], ['top', 'right', 'bottom'], ['right']];
+  const DIAMOND = [['top', 0, 1], ['right', 1, 0], ['bottom', 0, -1], ['left', -1, 0]];
+  const LABELLINGS = [[0, 2], [0, 1, 2], [1]];
   const FIVE = [[0.47, 0.005], [0.988, 0.388], [0.468, 0.441], [0.031, 0.901], [0.492, 0.978]];
   const EXTREME = [[0, 'lowest'], [1, 'rightmost'], [3, 'leftmost'], [4, 'highest']];
   const C5 = 2;
@@ -136,7 +136,7 @@ export default k => {
     const s = 30, cy = ph ? 112 : 136, pad = 10;
     const cxs = ph ? [56, 160, 264] : [60, 170, 280];
     const mini = (cx, set) => {
-      const pts = Object.entries(DIAMOND).map(([n, [a, b]]) => [n, cx + a * s, cy - b * s]);
+      const pts = DIAMOND.map(([, a, b], n) => [n, cx + a * s, cy - b * s]);
       const on = pts.filter(([n]) => set.includes(n));
       const xs = on.map(p => p[1]), ys = on.map(p => p[2]);
       return [
@@ -147,10 +147,10 @@ export default k => {
     const px = ph ? 24 : 344, pw = ph ? 272 : 232, py = ph ? 312 : 72, phh = 200;
     const X = u => px + pw * u, Y = v => py + phh - phh * v;
     const lab = {
-      lowest: (x, y) => [x + 14, y - 12, 'start'],
-      rightmost: (x, y) => [x - 6, y - 14, 'end'],
-      leftmost: (x, y) => [x + 14, y + 4, 'start'],
-      highest: (x, y) => [x + 12, y - 14, 'start'],
+      0: (x, y) => [x + 14, y - 12, 'start'],
+      1: (x, y) => [x - 6, y - 14, 'end'],
+      3: (x, y) => [x + 14, y + 4, 'start'],
+      4: (x, y) => [x + 12, y - 14, 'start'],
     };
     const ys0 = FIVE.filter((_, i) => i !== C5);
     const bx0 = X(Math.min(...ys0.map(p => p[0]))), bx1 = X(Math.max(...ys0.map(p => p[0])));
@@ -160,7 +160,7 @@ export default k => {
     const ly = ph ? 610 : 348;
     return [
       text(ph ? 16 : 24, 40, 'four points in a diamond', { anchor: 'start', cls: 'k-name' }),
-      LABELLINGS.map((set, i) => step(i + 1, `a rectangle wraps exactly the junk points: ${set.join(', ')}`,
+      LABELLINGS.map((set, i) => step(i + 1, `a rectangle wraps exactly the junk points: ${set.map(n => DIAMOND[n][0]).join(', ')}`,
         g({ anim: fade(0.2 + i * 1.1) }, mini(cxs[i], set)))),
       text(ph ? 16 : 24, ph ? 186 : 212, '3 of the 16 labellings, each', { anchor: 'start', cls: 'k-label' }),
       text(ph ? 16 : 24, ph ? 204 : 230, 'made by some rectangle', { anchor: 'start', cls: 'k-label' }),
@@ -170,7 +170,7 @@ export default k => {
       rich(px, py - 10, ['reputation x', { sub: '2' }], { anchor: 'start', cls: 'k-tick' }),
       step(4, 'pick the leftmost, rightmost, lowest and highest points',
         g({ anim: fade(3.6) }, EXTREME.map(([i, n]) => {
-          const x = X(FIVE[i][0]), y = Y(FIVE[i][1]), [tx, ty, a] = lab[n](x, y);
+          const x = X(FIVE[i][0]), y = Y(FIVE[i][1]), [tx, ty, a] = lab[i](x, y);
           return g({}, circle(x, y, 9, { cls: 'l6-ring' }), text(tx, ty, n, { anchor: a, cls: 'k-label' }));
         }))),
       step(5, 'the tightest rectangle around those four spans both ranges',
