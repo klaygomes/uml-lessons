@@ -71,6 +71,7 @@ Found by itself, with nothing to write: statements (`**Theorem`, `**Definition` 
 | `blocks.py` | Finds statements, proofs and program output, and links mentions of earlier lessons. |
 | `terms.py` | Marks term mentions from `terms.yml` and lists the symbol tips of a page. |
 | `chrome.py` | Top bar, chapter list, banner, page contents, previous and next, and the closing credit to the book (chapter number from the lesson number). |
+| `ui.json`, `words.py` | Every word the kit itself writes. Edit `ui.json`, then run `python3 _kit/words.py`, which copies the words into `site/site.js`, `site/python.js`, `page.js` and `lab.js`. |
 | `course.py` | Reads the course plan, the lessons' titles (their `#` heading) and the terms; names the parts of the course. |
 | `markup.py` | Small HTML token helpers. |
 | `read.py` | Renders `1-prose.md` and `1-sheet.md` to readable pages. |
@@ -153,6 +154,7 @@ print(L_S)
 - Code is optional: leave out both fences.
 - The program is shown whole, with only the current piece lit: a program that grows step by step starts in its middle, because the steps go from the inside of the formula out.
 - Pointing at or tapping a piece lights its partner. Without JavaScript, in print and in `1-prose.html` the steps are a plain list.
+- Inside a statement, only the formula stays in the statement’s box; steps, code and output follow below it.
 - The formula gets no symbol tips. `_kit/math.mjs` is the skill's renderer with KaTeX `trust` limited to `\htmlClass`.
 
 `[text](#figure-NAME)` and `[text](https://...)` become links. Pointing at a figure link shows the figure.

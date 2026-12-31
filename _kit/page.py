@@ -20,6 +20,7 @@ import course
 import highlight
 import moments
 import terms
+import words
 
 KIT = Path(__file__).resolve().parent
 LADDER = Path(os.environ.get("LADDER_SKILL", Path.home() / ".claude/skills/klay-learning-ladder"))
@@ -69,7 +70,7 @@ def block_range(body, sid, first, last):
 def wrap_more(body, more):
     for m in more or []:
         a, b = block_range(body, m["section"], m["from"], m["through"])
-        label = html.escape(m.get("button", "Show more"))
+        label = html.escape(m.get("button", words.ui("kit")["show_more"]))
         box = (f'<details class="k-more"><summary>{label}</summary>'
                f'<div class="k-more-body">\n{body[a:b]}\n</div></details>')
         body = body[:a] + box + body[b:]
@@ -79,10 +80,12 @@ def wrap_more(body, more):
 def wrap_working(body, working):
     for w in working or []:
         a, b = block_range(body, w["section"], w["from"], w["through"])
-        note = w.get("note", "This part works out the answer to the lab's questions. It opens once you have solved them.")
-        label = html.escape(w.get("button", "Show the working (opens after the lab)"))
+        note = w.get("note", words.ui("kit")["working_note"])
+        label = html.escape(w.get("button", words.ui("kit")["working_button"]))
+        ready = re.sub(r"\s*\([^()]*\)$", "", w.get("button", ""))
         opened = f' data-opened="{html.escape(w["opened"], quote=True)}"' if w.get("opened") else ''
-        button = "" if w.get("auto") else f'<button type="button" class="k-working-open" disabled>{label}</button>'
+        keep = f' data-ready="{html.escape(ready)}"' if ready else ""
+        button = "" if w.get("auto") else f'<button type="button" class="k-working-open"{keep} disabled>{label}</button>'
         box = (f'<div class="k-working" data-unlock="{w["unlock"]}"{' data-open="auto"' if w.get("auto") else ''}{opened}>'
                f'<p class="k-working-note">{note}</p>'
                f'{button}'
@@ -153,7 +156,7 @@ def contents(body, items):
     if len(items) < 4:
         return body
     links = "".join(f'<li><a href="#{sid}">{title}</a></li>' for sid, title in items)
-    return f'<nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol>{links}</ol></details></nav>\n' + body
+    return f'<nav class="toc" aria-label="{words.ui("kit")["contents"]}"><details><summary>{words.ui("kit")["on_this_page"]}</summary><ol>{links}</ol></details></nav>\n' + body
 
 
 def motion_text(body, still):

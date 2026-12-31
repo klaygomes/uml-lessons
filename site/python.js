@@ -1,5 +1,7 @@
 (() => {
   const here = document.currentScript.src;
+  const WORDS = Object.assign({"program": "Python program {number}", "check": "Check my work", "run": "Run", "stop": "Stop", "change": "Change it", "reset": "Reset", "copy": "Copy", "editor": "{label}, yours to change. Tab leaves the editor.", "forgotten": "Back to the lesson’s version. Yours is forgotten.", "copied": "Copied.", "copy_failed": "Copying did not work here.", "saved": "This is your version, saved in this browser.", "cant": "Python can’t run here ({why}). The program is still yours: copy it and run it with python3.", "why_file": "the page was opened from a file", "why_missing": "this browser is missing something Python needs", "why_load": "it did not load", "why_offline": "there is no connection", "stopped": "Stopped. Nothing is kept from that run.", "printed": "Your run printed", "all_pass": "All {all} checks pass. You built that, and it works!", "some_pass": "{passed} of {all} checks pass so far. Keep going.", "passes": "✓ Passes", "not_yet": "✗ Not yet", "stopped_with": " It stopped with: {why}", "line": "Line {line}: ", "traceback": "The whole traceback", "nothing": "It ran, and printed nothing.", "waking": "Waking Python up…", "fetching": "Fetching Python, about 6 MB, only this once: {percent}%", "starting": "Starting Python…", "running": "Running…", "counting": "Still counting…", "counting_long": "Still counting… Some of these try thousands of cases. Stop works if you’d rather not wait."}, window.UI?.python);
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   let worker, waiting, queue = Promise.resolve();
 
   const supported = () => location.protocol !== 'file:' && typeof Worker === 'function' && typeof WebAssembly === 'object' && 'caches' in window;
@@ -13,14 +15,14 @@
 
   function start(code, onStatus) {
     return new Promise(done => {
-      if (!supported()) return done({ unavailable: location.protocol === 'file:' ? 'the page was opened from a file' : 'this browser is missing something Python needs', out: '', error: null, checks: [] });
+      if (!supported()) return done({ unavailable: location.protocol === 'file:' ? WORDS.why_file : WORDS.why_missing, out: '', error: null, checks: [] });
       if (!worker) {
         worker = new Worker(new URL('python-worker.js', here), { type: 'module' });
-        worker.onerror = () => { waiting?.done({ unavailable: 'it did not load', out: '', error: null, checks: [] }); waiting = null; worker = null; };
+        worker.onerror = () => { waiting?.done({ unavailable: WORDS.why_load, out: '', error: null, checks: [] }); waiting = null; worker = null; };
         worker.onmessage = ({ data }) => {
           if (!waiting) return;
           if (data.type === 'done') { waiting.done(data); waiting = null; }
-          else if (data.type === 'unavailable') { waiting.done({ unavailable: navigator.onLine ? 'it did not load' : 'there is no connection', out: '', error: null, checks: [] }); waiting = null; }
+          else if (data.type === 'unavailable') { waiting.done({ unavailable: navigator.onLine ? WORDS.why_load : WORDS.why_offline, out: '', error: null, checks: [] }); waiting = null; }
           else waiting.status(data);
         };
       }
@@ -69,13 +71,13 @@
     const fixed = pre.classList.contains('k-src');
     const stub = /def [^\n]*:\s*\.\.\.\s*$/m.test(original) || /def [^\n]*:\n(\s+"""[\s\S]*?"""\n)?\s+\.\.\.\s*$/m.test(original);
     const key = `mailroom.code:${location.pathname}:${hash(original)}`;
-    const label = `Python program ${number}`;
-    const runButton = make('button', { type: 'button', textContent: stub ? 'Check my work' : 'Run' });
-    const stopButton = make('button', { type: 'button', textContent: 'Stop', hidden: true });
-    const change = make('button', { type: 'button', className: 'quiet', textContent: 'Change it', hidden: fixed });
-    const reset = make('button', { type: 'button', className: 'quiet', textContent: 'Reset', hidden: true });
+    const label = fill(WORDS.program, { number });
+    const runButton = make('button', { type: 'button', textContent: stub ? WORDS.check : WORDS.run });
+    const stopButton = make('button', { type: 'button', textContent: WORDS.stop, hidden: true });
+    const change = make('button', { type: 'button', className: 'quiet', textContent: WORDS.change, hidden: fixed });
+    const reset = make('button', { type: 'button', className: 'quiet', textContent: WORDS.reset, hidden: true });
     pre.parentElement.querySelector(':scope > .k-copy')?.remove();
-    const copy = make('button', { type: 'button', className: 'quiet', textContent: 'Copy', hidden: !navigator.clipboard });
+    const copy = make('button', { type: 'button', className: 'quiet', textContent: WORDS.copy, hidden: !navigator.clipboard });
     const status = make('p', { className: 'k-run-status' });
     status.setAttribute('role', 'status');
     const bar = make('div', { className: 'k-run-bar' }, runButton, stopButton, change, reset, copy);
@@ -92,7 +94,7 @@
       if (area) return;
       mirror = make('code');
       area = make('textarea', { value: text, wrap: 'off', spellcheck: false, rows: 1 });
-      for (const [name, value] of [['autocapitalize', 'off'], ['autocomplete', 'off'], ['autocorrect', 'off'], ['aria-label', `${label}, yours to change. Tab leaves the editor.`]]) area.setAttribute(name, value);
+      for (const [name, value] of [['autocapitalize', 'off'], ['autocomplete', 'off'], ['autocorrect', 'off'], ['aria-label', fill(WORDS.editor, { label })]]) area.setAttribute(name, value);
       const shown = make('pre', { className: 'code' }, mirror);
       shown.setAttribute('aria-hidden', 'true');
       pre.hidden = true;
@@ -123,12 +125,12 @@
       paint();
       reset.hidden = true;
       result.replaceChildren();
-      status.textContent = 'Back to the lesson’s version. Yours is forgotten.';
+      status.textContent = WORDS.forgotten;
       area.focus();
     });
-    copy.addEventListener('click', () => navigator.clipboard.writeText(`${current()}\n`).then(() => { status.textContent = 'Copied.'; }, () => { status.textContent = 'Copying did not work here.'; }));
+    copy.addEventListener('click', () => navigator.clipboard.writeText(`${current()}\n`).then(() => { status.textContent = WORDS.copied; }, () => { status.textContent = WORDS.copy_failed; }));
     const saved = fixed ? null : store.get(key);
-    if (saved !== null) { edit(saved); status.textContent = 'This is your version, saved in this browser.'; }
+    if (saved !== null) { edit(saved); status.textContent = WORDS.saved; }
 
     const markLine = line => {
       edit(current());
@@ -142,28 +144,28 @@
       result.replaceChildren();
       bad.hidden = true;
       if (answer.unavailable) {
-        status.textContent = `Python can’t run here (${answer.unavailable}). The program is still yours: copy it and run it with python3.`;
+        status.textContent = fill(WORDS.cant, { why: answer.unavailable });
         copy.hidden = !navigator.clipboard;
         return;
       }
-      if (answer.stopped) { status.textContent = 'Stopped. Nothing is kept from that run.'; return; }
+      if (answer.stopped) { status.textContent = WORDS.stopped; return; }
       status.textContent = '';
-      if (answer.out) result.append(make('p', { className: 'k-run-label', textContent: 'Your run printed' }), make('pre', { className: 'output' }, make('code', { textContent: answer.out.replace(/\n$/, '') })));
+      if (answer.out) result.append(make('p', { className: 'k-run-label', textContent: WORDS.printed }), make('pre', { className: 'output' }, make('code', { textContent: answer.out.replace(/\n$/, '') })));
       if (answer.checks.length) {
         const passed = answer.checks.filter(c => c.ok).length;
         const all = answer.checks.length;
-        status.textContent = passed === all && !answer.error ? `All ${all} checks pass. You built that, and it works!` : `${passed} of ${all} checks pass so far. Keep going.`;
+        status.textContent = passed === all && !answer.error ? fill(WORDS.all_pass, { all }) : fill(WORDS.some_pass, { passed, all });
         result.append(make('ul', { className: 'k-checks' }, ...answer.checks.map(c => make('li', { className: c.ok ? 'passed' : 'failed' },
-          make('b', { textContent: c.ok ? '✓ Passes' : '✗ Not yet' }), ' ', make('code', { textContent: c.text }),
-          c.why ? make('span', { textContent: ` It stopped with: ${c.why}` }) : ''))));
+          make('b', { textContent: c.ok ? WORDS.passes : WORDS.not_yet }), ' ', make('code', { textContent: c.text }),
+          c.why ? make('span', { textContent: fill(WORDS.stopped_with, c) }) : ''))));
       }
       if (answer.error) {
-        const where = answer.error.line ? `Line ${answer.error.line}: ` : '';
-        const full = make('details', {}, make('summary', { textContent: 'The whole traceback' }), make('pre', { className: 'output' }, make('code', { textContent: answer.error.full.replace(/\n$/, '') })));
+        const where = answer.error.line ? fill(WORDS.line, answer.error) : '';
+        const full = make('details', {}, make('summary', { textContent: WORDS.traceback }), make('pre', { className: 'output' }, make('code', { textContent: answer.error.full.replace(/\n$/, '') })));
         result.append(make('p', { className: 'k-run-error' }, `${where}${answer.error.last}`), full);
         if (answer.error.line && !fixed) markLine(answer.error.line);
       }
-      if (!answer.out && !answer.error && !answer.checks.length) status.textContent = 'It ran, and printed nothing.';
+      if (!answer.out && !answer.error && !answer.checks.length) status.textContent = WORDS.nothing;
     };
 
     stopButton.addEventListener('click', () => stop());
@@ -173,15 +175,15 @@
       runButton.setAttribute('aria-disabled', 'true');
       stopButton.hidden = false;
       result.replaceChildren();
-      status.textContent = 'Waking Python up…';
+      status.textContent = WORDS.waking;
       let timers = [];
       const answer = await Python.run(current(), {
         onStatus: data => {
-          if (data.type === 'progress') status.textContent = `Fetching Python, about 6 MB, only this once: ${Math.round(data.share * 100)}%`;
-          if (data.type === 'starting') status.textContent = 'Starting Python…';
+          if (data.type === 'progress') status.textContent = fill(WORDS.fetching, { percent: Math.round(data.share * 100) });
+          if (data.type === 'starting') status.textContent = WORDS.starting;
           if (data.type === 'running') {
-            status.textContent = 'Running…';
-            timers = [setTimeout(() => { status.textContent = 'Still counting…'; }, 2000), setTimeout(() => { status.textContent = 'Still counting… Some of these try thousands of cases. Stop works if you’d rather not wait.'; }, 10000)];
+            status.textContent = WORDS.running;
+            timers = [setTimeout(() => { status.textContent = WORDS.counting; }, 2000), setTimeout(() => { status.textContent = WORDS.counting_long; }, 10000)];
           }
         },
       });

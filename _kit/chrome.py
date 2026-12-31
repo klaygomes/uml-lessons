@@ -4,12 +4,15 @@ import os
 import re
 
 import course
+import words
+
+W = words.ui("kit")
 
 
 SOURCE = "https://github.com/klaygomes/uml-lessons"
 FOOTER = """<footer class="site-footer">
-<p>{name}, a course from <a href="https://www.estacouveflor.com/">Esta couve flor</a>.</p>
-<ul><li><a href="{source}">Source on GitHub</a></li><li><a href="{root}/credits.html">Credits and license</a></li></ul>
+<p>{line}</p>
+<ul><li><a href="{source}">{source_word}</a></li><li><a href="{root}/credits.html">{credits_word}</a></li></ul>
 </footer>
 """
 
@@ -20,12 +23,11 @@ def lesson_footer(footer):
     return f'<footer>{"".join(spans)}</footer>\n' if spans else ""
 
 
-BOOK = ('<a href="https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/">Understanding Machine Learning</a> '
-        'by Shai Shalev-Shwartz and Shai Ben-David (Cambridge University Press, 2014), told our own way.')
+BOOK = W["book"]
 
 
 def credit(number):
-    return f'<p class="k-credit">This lesson follows chapter {number.rstrip("ab")} of {BOOK}</p>\n'
+    return f'<p class="k-credit">{W["credit"].format(chapter=number.rstrip("ab"), book=BOOK)}</p>\n'
 
 
 def relative_root(folder):
@@ -41,18 +43,18 @@ def part_of(number):
 
 
 def topbar(root):
-    return f"""<a class="skip" href="#story">Skip to the lesson</a>
-<nav class="site-bar" aria-label="Site">
-<button type="button" class="bar-button menu-button" aria-controls="site-side" aria-expanded="false" aria-label="All lessons"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    return f"""<a class="skip" href="#story">{W["skip"]}</a>
+<nav class="site-bar" aria-label="{W["site_nav"]}">
+<button type="button" class="bar-button menu-button" aria-controls="site-side" aria-expanded="false" aria-label="{W["all_lessons"]}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 <a class="brand" href="{root}/index.html"><img src="{root}/site/art/romanesco.webp" alt="" width="40" height="40"><span>{course.NAME}</span></a>
 <div class="bar-links"><a href="https://www.estacouveflor.com/stm32-lessons/">STM32, step by step</a><a href="https://www.estacouveflor.com/">Esta couve flor</a></div>
-<button type="button" class="bar-button search-button" data-root="{root}" aria-label="Search the course"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+<button type="button" class="bar-button search-button" data-root="{root}" aria-label="{W["search_course"]}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
 </nav>
 """
 
 
 def sidebar(root, current):
-    out = [f'<nav class="site-side" id="site-side" aria-label="Lessons"><a class="side-home{" current" if current == "home" else ""}" href="{root}/index.html">Start here</a>']
+    out = [f'<nav class="site-side" id="site-side" aria-label="{W["lessons_nav"]}"><a class="side-home{" current" if current == "home" else ""}" href="{root}/index.html">{W["start_here"]}</a>']
     for name, rows in course.parts():
         opened = " open" if any(r["n"] == current for r in rows) else ""
         items = "".join(
@@ -68,7 +70,7 @@ def on_page(entries):
     if not entries:
         return '<aside class="site-onpage"></aside>'
     links = "".join(f'<li><a href="#{sid}">{title}</a></li>' for sid, title in entries)
-    return f'<aside class="site-onpage"><nav aria-label="On this page"><p>On this page</p><ul>{links}</ul></nav></aside>'
+    return f'<aside class="site-onpage"><nav aria-label="{W["on_this_page"]}"><p>{W["on_this_page"]}</p><ul>{links}</ul></nav></aside>'
 
 
 def pager(root, number):
@@ -78,10 +80,10 @@ def pager(root, number):
         return ""
     def side(kind, label, href, title):
         return f'<a class="{kind}" href="{href}"><span>{label}</span><b>{html.escape(title)}</b></a>'
-    before = (side("previous", f'Previous: lesson {rows[at - 1]["n"]}', url(rows[at - 1], root), rows[at - 1]["title"]) if at
-              else side("previous", "Back", f"{root}/index.html", "Start here"))
-    after = side("next", f'Next: lesson {rows[at + 1]["n"]}', url(rows[at + 1], root), rows[at + 1]["title"]) if at + 1 < len(rows) else ""
-    return f'<nav class="pager" aria-label="Previous and next lesson">{before}{after}</nav>\n'
+    before = (side("previous", W["previous"].format(n=rows[at - 1]["n"]), url(rows[at - 1], root), rows[at - 1]["title"]) if at
+              else side("previous", W["back"], f"{root}/index.html", W["start_here"]))
+    after = side("next", W["next"].format(n=rows[at + 1]["n"]), url(rows[at + 1], root), rows[at + 1]["title"]) if at + 1 < len(rows) else ""
+    return f'<nav class="pager" aria-label="{W["pager_label"]}">{before}{after}</nav>\n'
 
 
 def banner(crumbs, header):
@@ -110,10 +112,10 @@ def wrap(page, root, number, entries):
     if number:
         title = title.replace("<h1>", f'<h1><span class="n">{number}</span> ', 1)
         where = " <span aria-hidden=\"true\">›</span> ".join(
-            f"<span>{html.escape(x)}</span>" for x in (part_of(number), f"Lesson {number}") if x)
+            f"<span>{html.escape(x)}</span>" for x in (part_of(number), W["lesson"].format(n=number)) if x)
     else:
         where = f"<span>{course.NAME}</span>"
-    crumbs = f'<nav class="crumbs" aria-label="Where you are">{where}</nav>'
+    crumbs = f'<nav class="crumbs" aria-label="{W["where"]}">{where}</nav>'
     inner = page[start + len('<div class="wrap">'):end]
     inner = re.sub(r'[ \t]*<nav class="crumbs".*?</nav>\n?', "", inner, count=1, flags=re.S)
     inner = inner.replace(header.group(0), "", 1)
@@ -122,7 +124,7 @@ def wrap(page, root, number, entries):
     if number:
         inner += credit(number)
     built = (topbar(root) + banner(crumbs, title) + '<div class="site">\n' + sidebar(root, number or "")
-             + '\n<main class="wrap" id="story">' + inner + "</main>\n" + on_page(entries) + "\n</div>\n" + FOOTER.format(name=course.NAME, source=SOURCE, root=root) + scripts(root, bool(number)))
+             + '\n<main class="wrap" id="story">' + inner + "</main>\n" + on_page(entries) + "\n</div>\n" + FOOTER.format(line=W["footer_line"].format(name=course.NAME), source=SOURCE, root=root, source_word=W["source"], credits_word=W["credits_link"]) + scripts(root, bool(number)))
     page = page[:start] + built + page[end + len("</div>"):]
     at = page.find("<style")
     return page[:at] + head_links(root) + page[at:] if at >= 0 else head_links(root) + page

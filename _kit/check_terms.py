@@ -9,6 +9,7 @@ from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import course
+import words
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -129,6 +130,7 @@ def main():
         sys.exit(f"give lesson folders, such as {rows[0]['folder'].name}")
     problems, notes = term_problems(rows, checked)
     problems += link_problems(checked, not asked)
+    problems += [f"{path}: run python3 _kit/words.py" for path in words.stale()]
     notes += on_the_pages(checked)
     print("\n".join(notes + problems) or "Terms and links are fine.")
     sys.exit(bool(problems))

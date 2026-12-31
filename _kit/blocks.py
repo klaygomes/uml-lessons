@@ -4,6 +4,7 @@ import re
 
 import course
 import markup
+import words
 
 STATEMENT = re.compile(r"^<p><strong>(Proposition|Theorem|Lemma|Corollary|Definition|Claim|Fact)\b")
 PROOF = re.compile(r"^<p><em>Proof\b")
@@ -50,7 +51,18 @@ def output_fence(block, before):
     source = html.unescape(re.sub(r"<[^>]+>", "", block.source))
     first = source.split("\n", 1)[0]
     pseudocode = "←" in source or (first and not first[0].isdigit() and HEADER.match(first) and re.search(r"[(:]", first))
-    return not pseudocode and before is not None and before.tag == "p" and bool(re.search(r"\b[Pp]rints?\b", before.text))
+    return not pseudocode and before is not None and before.tag == "p" and bool(re.search(words.ui("kit")["output_pattern"], before.text))
+
+
+def statement(blocks):
+    """The box of a statement. A reader that ends it keeps only its formula inside, so no panel sits in a panel."""
+    box = '<div class="k-statement">\n{}\n</div>'
+    last = blocks[-1]
+    if "k-reader" not in markup.classes(last.opening):
+        return box.format("\n".join(b.source for b in blocks))
+    before = "\n".join(b.source for b in blocks[:-1])
+    return re.sub(r'(<div class="k-reader-math">)(<div class="display-math k-reader-formula">.*?</div>)(</div>)',
+                  lambda m: m.group(1) + box.format(f"{before}\n{m.group(2)}") + m.group(3), last.source, count=1, flags=re.S)
 
 
 def wrap(blocks):
@@ -64,7 +76,7 @@ def wrap(blocks):
             j = i
             while not blocks[j].complete() and j + 1 < len(blocks) and blocks[j + 1].joins_statement():
                 j += 1
-            out.append('<div class="k-statement">\n' + "\n".join(b.source for b in blocks[i:j + 1]) + "\n</div>")
+            out.append(statement(blocks[i:j + 1]))
             i = j + 1
         elif block.is_proof():
             j = i

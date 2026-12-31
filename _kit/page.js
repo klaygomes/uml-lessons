@@ -1,4 +1,6 @@
 (() => {
+  const WORDS = Object.assign({"step_through": "Step through the figure", "count": "{at} of {total}", "back": "Back", "next": "Next", "replay": "Replay the animation", "replay_label": "Replay the animation: {title}", "figure": "figure", "just_tell": "Just tell me", "read_it": "Read it with me", "close": "Close", "read_label": "Read the formula step by step", "copy_program": "Copy the program", "copied": "Copied", "copy_failed": "Copy did not work", "show_working": "Show the working", "opened": "You have fixed it, so this part is open to read."}, window.UI?.page);
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const shown = fig => getComputedStyle(fig).display !== 'none';
   const endOf = fig => Math.max(0, ...fig.getAnimations({ subtree: true }).map(a => Number(a.effect.getComputedTiming().endTime) || 0));
@@ -22,20 +24,20 @@
     const list = holder.querySelector('.k-notes');
     const notes = [...list.children].map(li => li.innerHTML);
     const make = (tag, props) => Object.assign(document.createElement(tag), props);
-    const back = make('button', { type: 'button', textContent: 'Back' });
-    const next = make('button', { type: 'button', textContent: 'Next' });
+    const back = make('button', { type: 'button', textContent: WORDS.back });
+    const next = make('button', { type: 'button', textContent: WORDS.next });
     const count = make('span', { className: 'k-count' });
     const note = make('p', { className: 'k-note-line' });
     note.setAttribute('aria-live', 'polite');
     const controls = make('div', { className: 'k-stepper' });
     controls.setAttribute('role', 'group');
-    controls.setAttribute('aria-label', 'Step through the figure');
+    controls.setAttribute('aria-label', WORDS.step_through);
     controls.append(back, count, next, note);
     let at = 0;
     const show = () => {
       figs.forEach(fig => fig.querySelectorAll('[data-motion-item]').forEach(item => item.classList.toggle('k-unseen', Number(item.dataset.step) > at + 1)));
       note.innerHTML = notes[at];
-      count.textContent = `${at + 1} of ${notes.length}`;
+      count.textContent = fill(WORDS.count, { at: at + 1, total: notes.length });
       back.setAttribute('aria-disabled', String(at === 0));
       next.setAttribute('aria-disabled', String(at === notes.length - 1));
     };
@@ -55,8 +57,8 @@
   holders.filter(h => h.dataset.kind !== 'stepped').forEach(holder => {
     const figs = [...holder.querySelectorAll('svg.k-fig[data-motion-root]')];
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'k-replay quiet'; b.textContent = 'Replay the animation';
-    b.setAttribute('aria-label', `Replay the animation: ${figs[0].querySelector('title')?.textContent || 'figure'}`);
+    b.type = 'button'; b.className = 'k-replay quiet'; b.textContent = WORDS.replay;
+    b.setAttribute('aria-label', fill(WORDS.replay_label, { title: figs[0].querySelector('title')?.textContent || WORDS.figure }));
     b.addEventListener('click', () => play(holder));
     holder.append(b);
     if (reduced.matches || !seen) { figs.forEach(fig => fig.classList.add('k-done')); return; }
@@ -84,7 +86,7 @@
     held.forEach(node => node.classList.add('k-concealed'));
     Kit.ask(root, {
       labelledBy: box.querySelector('.k-guess-q').id, options: Object.entries(labels), right,
-      hints: reactions, explain: reactions[right], plain: true, reveal: 'Just tell me',
+      hints: reactions, explain: reactions[right], plain: true, reveal: WORDS.just_tell,
       onSolved: () => held.forEach(node => node.classList.remove('k-concealed')),
     });
   });
@@ -93,16 +95,16 @@
     const list = box.querySelector('.k-reader-steps');
     const steps = [...list.children];
     const math = box.querySelector('.k-reader-math');
-    const open = make('button', { type: 'button', className: 'k-reader-open quiet', textContent: 'Read it with me' });
-    const back = make('button', { type: 'button', textContent: 'Back' });
-    const next = make('button', { type: 'button', textContent: 'Next' });
-    const close = make('button', { type: 'button', className: 'quiet', textContent: 'Close' });
+    const open = make('button', { type: 'button', className: 'k-reader-open quiet', textContent: WORDS.read_it });
+    const back = make('button', { type: 'button', textContent: WORDS.back });
+    const next = make('button', { type: 'button', textContent: WORDS.next });
+    const close = make('button', { type: 'button', className: 'quiet', textContent: WORDS.close });
     const count = make('span', { className: 'k-count' });
     const live = make('p', { className: 'k-sr' });
     live.setAttribute('aria-live', 'polite');
     const controls = make('div', { className: 'k-reader-controls' });
     controls.setAttribute('role', 'group');
-    controls.setAttribute('aria-label', 'Read the formula step by step');
+    controls.setAttribute('aria-label', WORDS.read_label);
     controls.append(back, count, next, close);
     math.after(open, controls, live);
     list.id = `reader-steps-${number + 1}`;
@@ -118,7 +120,7 @@
     const show = (to, say = true) => {
       at = Math.min(Math.max(to, 0), steps.length - 1);
       steps.forEach((li, i) => li.classList.toggle('current', i === at));
-      count.textContent = `${at + 1} of ${steps.length}`;
+      count.textContent = fill(WORDS.count, { at: at + 1, total: steps.length });
       back.setAttribute('aria-disabled', String(at === 0));
       next.setAttribute('aria-disabled', String(at === steps.length - 1));
       if (say) live.textContent = steps[at].textContent;
@@ -150,17 +152,17 @@
     });
     box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); });
     box.addEventListener('click', e => {
-      if (!e.target.closest('.k-reader-math, pre.k-src')) return;
+      if (!e.target.closest('.k-reader-formula, pre.k-src')) return;
       const name = partAt(e.target);
       const step = steps.findIndex(li => li.dataset.part === name);
       if (box.classList.contains('open')) { if (step >= 0) show(step); }
-      else if (e.target.closest('.k-reader-math')) set(true, Math.max(step, 0));
+      else if (e.target.closest('.k-reader-formula')) set(true, Math.max(step, 0));
       else light(name);
     });
     const source = box.querySelector('pre.k-src');
     if (source && navigator.clipboard) {
-      const copy = make('button', { type: 'button', className: 'k-copy quiet', textContent: 'Copy the program' });
-      copy.addEventListener('click', () => navigator.clipboard.writeText(`${source.textContent}\n`).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Copy did not work'; }));
+      const copy = make('button', { type: 'button', className: 'k-copy quiet', textContent: WORDS.copy_program });
+      copy.addEventListener('click', () => navigator.clipboard.writeText(`${source.textContent}\n`).then(() => { copy.textContent = WORDS.copied; }, () => { copy.textContent = WORDS.copy_failed; }));
       source.after(copy);
     }
     box.classList.add('live');
@@ -186,8 +188,8 @@
       if (!button) { reveal(); return; }
       if (!button.disabled) return;
       button.disabled = false;
-      button.textContent = 'Show the working';
-      box.querySelector('.k-working-note').textContent = box.dataset.opened || 'You have fixed it, so this part is open to read.';
+      button.textContent = button.dataset.ready || WORDS.show_working;
+      box.querySelector('.k-working-note').textContent = box.dataset.opened || WORDS.opened;
     });
   });
 })();

@@ -8,18 +8,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reader
+import words
 
 LADDER = Path(os.environ.get("LADDER_SKILL", Path.home() / ".claude/skills/klay-learning-ladder"))
 
-MOMENTS = {
-    "talk": "Overheard in the mail room",
-    "questions": "You’re not the only one asking",
-    "pencil": "Your move",
-    "think": "Stop for a second",
-    "recap": "Take this with you",
-    "guess": "Take a guess",
-}
-CAST = {"romanesco": "Keep in mind", "broccoli": "Not working?", "cauliflower": "This can wait"}
+MOMENTS = words.ui("kit")["moments"]
+CAST = words.ui("kit")["cast"]
 PLAIN = {"steps", "formula"}
 OPTION = re.compile(r"^([-+]) +(.*)$")
 OPENER = re.compile(r"^:::(?!:)\s*(.*?)\s*$")
@@ -281,7 +275,7 @@ def extract(text, slots, where="1-prose.md", first=1, made=None, folded=False, t
         elif colons == 4 and rest.startswith("answer"):
             if name != "pencil" or answer:
                 fail("“:::: answer” belongs inside a ::: pencil block", number)
-            answer = (rest[len("answer"):].strip() or "Check your answer", [])
+            answer = (rest[len("answer"):].strip() or words.ui("kit")["check_answer"], [])
         elif colons == 4 and not rest and answer:
             answers.append(answer)
             answer = None

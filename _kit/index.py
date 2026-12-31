@@ -5,10 +5,9 @@ import chrome
 import course
 import credits
 import search
+import words
 
-INTRO = """<p>So the mail filter is yours now. It gets every message your users labelled exactly right, and on new mail it might as well toss a coin. Embarrassing? Very. It’s also the best question in machine learning, and you’re going to chase it all the way down.</p>
-<p>You can program, and you’re happy to read a formula when somebody reads it with you. That’s all you need. Never met a probability bound? Good, you’ll meet your first one because the filter forces you to.</p>
-<p>Every lesson opens on a bug your users notice. You argue with it, work out what’s going on, prove it, and then fix it yourself in a lab, right here in the page.</p>"""
+W = words.ui("home")
 
 
 def lesson(row):
@@ -18,7 +17,7 @@ def lesson(row):
     if page.exists():
         title = f'<a href="{chrome.url(row, ".")}">{title}</a>'
     quiet = [f'<a href="{folder.name}/{name}">{label}</a>'
-             for name, label in (("1-prose.html", "lesson text"), ("1-sheet.html", "teacher’s sheet (answers inside)"))
+             for name, label in (("1-prose.html", W["lesson_text"]), ("1-sheet.html", W["sheet"]))
              if (folder / name).exists()]
     return (f'<li><span class="n">{n}</span><div><h3>{title}</h3><p>{html.escape(row["lead"])}</p>'
             f'<p class="extras">{" · ".join(quiet)}</p></div></li>')
@@ -26,9 +25,11 @@ def lesson(row):
 
 def build():
     groups = [(name, [r for r in rows if r["folder"]]) for name, rows in course.parts()]
-    sections = [f'<section id="start-here">\n<h2>Start here</h2>\n{INTRO}\n'
-                f'<div class="mascot romanesco" role="note"><p class="mascot-label">Keep in mind</p><p>The lessons build on one another, so take them in order. Stuck on a symbol or a word with a dotted line under it? Point at it, or tap it.</p></div>\n'
-                f'<p>Ready? <a href="{chrome.url(groups[0][1][0], ".")}">Go and meet the filter that learned nothing.</a></p>\n</section>']
+    start = words.ui("kit")["start_here"]
+    intro = "\n".join(f"<p>{paragraph}</p>" for paragraph in W["intro"])
+    sections = [f'<section id="start-here">\n<h2>{start}</h2>\n{intro}\n'
+                f'<div class="mascot romanesco" role="note"><p class="mascot-label">{words.ui("kit")["cast"]["romanesco"]}</p><p>{W["keep_in_mind"]}</p></div>\n'
+                f'<p>{W["ready"]} <a href="{chrome.url(groups[0][1][0], ".")}">{W["first_link"]}</a></p>\n</section>']
     for i, (name, rows) in enumerate(groups, 1):
         sections.append(f'<section id="part-{i}">\n<h2>{html.escape(name)}</h2>\n<ol class="course">\n'
                         + "\n".join(lesson(r) for r in rows) + "\n</ol>\n</section>")
@@ -44,10 +45,10 @@ def build():
 .mascot {{ font-family: var(--font-ui); }}
 </style>
 <div class="wrap">
-<header><h1>{course.NAME}</h1><p class="question">Build a mail filter that learns, and find out why it can.</p></header>
+<header><h1>{course.NAME}</h1><p class="question">{W["lead"]}</p></header>
 {body}
 <footer></footer>
-<p class="k-credit">The course follows {chrome.BOOK}</p>
+<p class="k-credit">{W["footer_credit"].format(book=chrome.BOOK)}</p>
 </div>
 </html>
 """

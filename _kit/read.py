@@ -15,9 +15,12 @@ import course  # noqa: E402
 import highlight  # noqa: E402
 import moments  # noqa: E402
 import terms  # noqa: E402
+import words  # noqa: E402
 
-DOCS = {"1-prose.md": "Lesson text", "1-sheet.md": "Teacher’s sheet"}
-WARNING = '<div class="mascot broccoli" role="note"><p class="mascot-label">Spoilers ahead</p><p>This sheet has the answers to the lab and to the concept check. If you’re taking the lesson, go there first.</p></div>'
+W = words.ui("kit")
+DOCS = W["docs"]
+WARNING = (f'<div class="mascot broccoli" role="note"><p class="mascot-label">{W["spoilers_title"]}</p>'
+           f'<p>{W["spoilers"]}</p></div>')
 SLOT = re.compile(r"^\[\[([\w:-]+)\]\]\s*$", re.M)
 LABEL = re.compile(r"^[A-Z][\w'’ -]{1,30}: ")
 
@@ -55,7 +58,7 @@ def links_to_page(body: str) -> str:
 
 def render(md: Path) -> str:
     text = sectioned(md.read_text(encoding="utf-8"))
-    slots = {name: f'<p class="pending">[{html.escape(name)}: built on the lesson page]</p>' for name in SLOT.findall(text)}
+    slots = {name: f'<p class="pending">{W["built_on_lesson"].format(name=html.escape(name))}</p>' for name in SLOT.findall(text)}
     text, made = moments.extract(text, slots, md)
     slots.update(made)
     with tempfile.TemporaryDirectory() as tmp:
@@ -79,7 +82,7 @@ def page(folder: Path, md: Path, body: str) -> str:
     sheet = md.name == "1-sheet.md"
     title = f"{DOCS[md.name]}: {lesson_title(folder)}"
     other = "1-sheet.html" if not sheet else "1-prose.html"
-    other_label = DOCS["1-sheet.md" if not sheet else "1-prose.md"] + (" (has the answers)" if not sheet else "")
+    other_label = DOCS["1-sheet.md" if not sheet else "1-prose.md"] + (f" {W['has_answers']}" if not sheet else "")
     kit_css = (KIT / "page.css").read_text(encoding="utf-8")
     shell = f"""<!doctype html>
 <html lang="en">
@@ -92,7 +95,7 @@ def page(folder: Path, md: Path, body: str) -> str:
 {kit_css}
 </style>
 <div class="wrap">
-<header><h1>{html.escape(lesson_title(folder))}</h1><p class="question">{html.escape(DOCS[md.name])} of lesson {html.escape(number)}</p></header>
+<header><h1>{html.escape(lesson_title(folder))}</h1><p class="question">{html.escape(W["doc_of"].format(doc=DOCS[md.name], n=number))}</p></header>
 {WARNING if sheet else ""}
 {body}
 <footer><span><a href="{other}">{html.escape(other_label)}</a></span></footer>

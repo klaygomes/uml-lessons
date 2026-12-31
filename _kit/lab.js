@@ -1,5 +1,6 @@
 /* Canvas drawing adapted from the iwrzwr visual archive, Sample Hold Ladder. MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
 window.Kit = (() => {
+  const WORDS = Object.assign({"show_answer": "Show me the answer", "right_before": "The right choice: “", "right_after": "”. ", "right": "Right. ", "not_this": " · not this", "not_quite": "Not quite. ", "try_again": " Try again.", "under": "under 1%", "past": ", past the bar"}, window.UI?.lab);
   const MINUS = '−';
   const fmt = (v, digits = 2) => {
     const s = Math.abs(v).toFixed(digits);
@@ -118,7 +119,7 @@ window.Kit = (() => {
   }
 
 
-  function ask(root, { question, options, right, explain, hints = {}, reveal = 'Show me the answer', solved = null, onSolved = () => {}, focusAfter = null, plain = false, labelledBy = null }) {
+  function ask(root, { question, options, right, explain, hints = {}, reveal = WORDS.show_answer, solved = null, onSolved = () => {}, focusAfter = null, plain = false, labelledBy = null }) {
     const copy = x => (x instanceof Node ? x.cloneNode(true) : x);
     root.classList.add('k-ask');
     root.replaceChildren();
@@ -139,7 +140,7 @@ window.Kit = (() => {
       buttons.forEach(b => { b.disabled = true; if (b.dataset.value === right) { b.classList.add('k-right'); b.setAttribute('aria-pressed', 'true'); } });
       more.hidden = true;
       fb.classList.remove('k-bad');
-      fb.replaceChildren(...(shown ? ['The right choice: “', copy(labelOf(right)), '”. '] : plain ? [] : ['Right. ']), copy(explain));
+      fb.replaceChildren(...(shown ? [WORDS.right_before, copy(labelOf(right)), WORDS.right_after] : plain ? [] : [WORDS.right]), copy(explain));
       if (silent) return;
       onSolved(shown);
       const next = focusAfter && focusAfter();
@@ -148,9 +149,9 @@ window.Kit = (() => {
     function choose(value, b) {
       if (value === right) return finish(false);
       b.disabled = true; b.classList.add('k-wrong');
-      const not = document.createElement('span'); not.className = 'k-not'; not.textContent = ' · not this'; b.append(not);
+      const not = document.createElement('span'); not.className = 'k-not'; not.textContent = WORDS.not_this; b.append(not);
       fb.classList.add('k-bad');
-      fb.replaceChildren(...(plain ? [copy(hints[value] || '')] : ['Not quite. ', copy(hints[value] || ''), ' Try again.']));
+      fb.replaceChildren(...(plain ? [copy(hints[value] || '')] : [WORDS.not_quite, copy(hints[value] || ''), WORDS.try_again]));
       (buttons.find(x => !x.disabled) || more).focus();
     }
     if (solved) finish(solved === 'shown', true);
@@ -159,7 +160,7 @@ window.Kit = (() => {
 
   function meter(el, value, { max = 0.4, known = true, text } = {}) {
     el.querySelector('.fill').style.width = known ? `${Math.min(value / max, 1) * 100}%` : '0%';
-    el.querySelector('output').textContent = !known ? '?' : text || `${value > 0 && value < 0.005 ? 'under 1%' : `${Math.round(value * 100)}%`}${value > max ? ', past the bar' : ''}`;
+    el.querySelector('output').textContent = !known ? '?' : text || `${value > 0 && value < 0.005 ? WORDS.under : `${Math.round(value * 100)}%`}${value > max ? WORDS.past : ''}`;
   }
 
   function code(el, lines) {

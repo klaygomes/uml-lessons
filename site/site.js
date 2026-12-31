@@ -1,5 +1,7 @@
 (() => {
   const html = document.documentElement;
+  const WORDS = Object.assign({"placeholder": "What do you need?", "search_course": "Search the course", "close": "Close", "search": "Search", "result": "Lesson {n}: {title}", "nothing": "Nothing here. Maybe another word?", "not_loaded": "The search list did not load.", "formally": "Formally"}, window.UI?.site);
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const el = (tag, props = {}, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node; };
 
   const openTo = () => {
@@ -59,14 +61,14 @@
   const searchButton = document.querySelector('.search-button');
   if (searchButton) {
     const root = searchButton.dataset.root;
-    const input = el('input', { type: 'text', placeholder: 'What do you need?', autocomplete: 'off' });
-    input.setAttribute('aria-label', 'Search the course');
-    const close = el('button', { type: 'button', className: 'quiet', textContent: 'Close' });
+    const input = el('input', { type: 'text', placeholder: WORDS.placeholder, autocomplete: 'off' });
+    input.setAttribute('aria-label', WORDS.search_course);
+    const close = el('button', { type: 'button', className: 'quiet', textContent: WORDS.close });
     const form = el('form', {}, input, close);
     const list = el('ul');
     list.setAttribute('aria-live', 'polite');
     const box = el('dialog', { className: 'search-box' }, form, list);
-    box.setAttribute('aria-label', 'Search');
+    box.setAttribute('aria-label', WORDS.search);
     document.body.append(box);
     let loading;
     const load = () => loading ||= new Promise((done, fail) => {
@@ -87,10 +89,10 @@
       }
       hits.sort((a, b) => b.score - a.score);
       active = 0;
-      list.replaceChildren(...hits.slice(0, 30).map((h, i) => el('li', {}, el('a', { href: h.href, className: i ? '' : 'active' }, h.heading, el('span', { textContent: `Lesson ${h.n}: ${h.title}` })))));
-      if (wanted.length && !hits.length) list.replaceChildren(el('li', { className: 'none', textContent: 'Nothing here. Maybe another word?' }));
+      list.replaceChildren(...hits.slice(0, 30).map((h, i) => el('li', {}, el('a', { href: h.href, className: i ? '' : 'active' }, h.heading, el('span', { textContent: fill(WORDS.result, h) })))));
+      if (wanted.length && !hits.length) list.replaceChildren(el('li', { className: 'none', textContent: WORDS.nothing }));
     };
-    const open = () => { box.showModal(); input.focus(); load().then(show, () => list.replaceChildren(el('li', { className: 'none', textContent: 'The search list did not load.' }))); };
+    const open = () => { box.showModal(); input.focus(); load().then(show, () => list.replaceChildren(el('li', { className: 'none', textContent: WORDS.not_loaded }))); };
     searchButton.addEventListener('click', open);
     close.addEventListener('click', () => box.close());
     box.addEventListener('click', e => { if (e.target === box || e.target.closest('a')) box.close(); });
@@ -222,7 +224,7 @@
 
     const seen = new Map();
     for (const math of document.querySelectorAll('main .katex-html')) {
-      if (math.closest('h1, h2, h3, h4, .k-formals, .lab, .k-reader, .k-guess-options, button, figure, nav')) continue;
+      if (math.closest('h1, h2, h3, h4, .k-formals, .lab, .k-reader-formula, .k-reader-math > .display-math, .k-reader-steps, .k-guess-options, button, figure, nav')) continue;
       const named = whole.get(texKey(math.parentElement.querySelector('annotation').textContent));
       const bases = [...math.querySelectorAll(':scope > .katex-base')];
       const tall = Boolean(math.querySelector('.mfrac'));
@@ -296,7 +298,7 @@
     return tips.map(t => {
       const box = el('div', {}, ...(t.dataset.label ? [el('strong', { textContent: t.dataset.label })] : []), t.dataset.tip);
       const formal = document.querySelector(`[data-formal="${CSS.escape(t.dataset.term)}"]`);
-      if (formal) box.append(el('div', { className: 'tip-formal' }, el('b', { textContent: 'Formally' }), ' ', ...formal.cloneNode(true).childNodes));
+      if (formal) box.append(el('div', { className: 'tip-formal' }, el('b', { textContent: WORDS.formally }), ' ', ...formal.cloneNode(true).childNodes));
       return box;
     });
   };

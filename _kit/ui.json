@@ -1,0 +1,191 @@
+{
+ "kit": {
+  "moments": {
+   "talk": "Overheard in the mail room",
+   "questions": "You’re not the only one asking",
+   "pencil": "Your move",
+   "think": "Stop for a second",
+   "recap": "Take this with you",
+   "guess": "Take a guess"
+  },
+  "cast": {
+   "romanesco": "Keep in mind",
+   "broccoli": "Not working?",
+   "cauliflower": "This can wait"
+  },
+  "check_answer": "Check your answer",
+  "tip_labels": {
+   "idea": "Good to know",
+   "mail": "In the mail room",
+   "symbol": ""
+  },
+  "here": "Here:",
+  "it_prints": "It prints",
+  "output_pattern": "\\b[Pp]rints?\\b",
+  "parts": [
+   "Can this even be learned?",
+   "How rich is your class?",
+   "Filters you can actually build",
+   "Walking downhill",
+   "Margins, trees, and neurons",
+   "Live mail, no labels, fewer numbers",
+   "The deep end"
+  ],
+  "more_parts": "More",
+  "show_more": "Show more",
+  "working_note": "This part works out the answer to the lab’s questions. It opens once you have solved them.",
+  "working_button": "Show the working (opens after the lab)",
+  "contents": "Contents",
+  "on_this_page": "On this page",
+  "skip": "Skip to the lesson",
+  "site_nav": "Site",
+  "all_lessons": "All lessons",
+  "search_course": "Search the course",
+  "lessons_nav": "Lessons",
+  "start_here": "Start here",
+  "pager_label": "Previous and next lesson",
+  "previous": "Previous: lesson {n}",
+  "back": "Back",
+  "next": "Next: lesson {n}",
+  "where": "Where you are",
+  "lesson": "Lesson {n}",
+  "footer_line": "{name}, a course from <a href=\"https://www.estacouveflor.com/\">Esta couve flor</a>.",
+  "source": "Source on GitHub",
+  "credits_link": "Credits and license",
+  "book": "<a href=\"https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/\">Understanding Machine Learning</a> by Shai Shalev-Shwartz and Shai Ben-David (Cambridge University Press, 2014), told our own way.",
+  "credit": "This lesson follows chapter {chapter} of {book}",
+  "docs": {
+   "1-prose.md": "Lesson text",
+   "1-sheet.md": "Teacher’s sheet"
+  },
+  "doc_of": "{doc} of lesson {n}",
+  "has_answers": "(has the answers)",
+  "spoilers_title": "Spoilers ahead",
+  "spoilers": "This sheet has the answers to the lab and to the concept check. If you’re taking the lesson, go there first.",
+  "built_on_lesson": "[{name}: built on the lesson page]"
+ },
+ "home": {
+  "lead": "Build a mail filter that learns, and find out why it can.",
+  "intro": [
+   "So the mail filter is yours now. It gets every message your users labelled exactly right, and on new mail it might as well toss a coin. Embarrassing? Very. It’s also the best question in machine learning, and you’re going to chase it all the way down.",
+   "You can program, and you’re happy to read a formula when somebody reads it with you. That’s all you need. Never met a probability bound? Good, you’ll meet your first one because the filter forces you to.",
+   "Every lesson opens on a bug your users notice. You argue with it, work out what’s going on, prove it, and then fix it yourself in a lab, right here in the page."
+  ],
+  "keep_in_mind": "The lessons build on one another, so take them in order. Stuck on a symbol or a word with a dotted line under it? Point at it, or tap it.",
+  "ready": "Ready?",
+  "first_link": "Go and meet the filter that learned nothing.",
+  "lesson_text": "lesson text",
+  "sheet": "teacher’s sheet (answers inside)",
+  "footer_credit": "The course follows {book}"
+ },
+ "credits": {
+  "title": "Credits",
+  "lead": "Whose ideas, and what you may do with all of it.",
+  "sections": [
+   [
+    "where-it-comes-from",
+    "Where it comes from",
+    [
+     "<p>This course follows {book}</p>",
+     "<p>It takes the book’s order of topics, and its definitions, theorems, and algorithms. The words, the mail room, the figures, the labs, and the programs are our own, and no text or figure from the book is in here. It isn’t an official companion: neither the authors nor the publisher have anything to do with it.</p>"
+    ]
+   ],
+   [
+    "license",
+    "License",
+    [
+     "<p>Our own text, figures, labs, pages, and programs are under the <a href=\"{source}/blob/main/LICENSE\">MIT + No Capture License</a>, MITNC-1.1 for short. You may use them, change them, share them, and even sell what you make of them, as long as the copyright notice and the whole license travel with them. One group is left out: certain companies that train AI models on other people’s public work, and the license says exactly which. So it isn’t an “open source” license in the official sense.</p>"
+    ]
+   ],
+   [
+    "other-peoples-work",
+    "Other people’s work",
+    [
+     "<ul>",
+     "<li>The drawing code of the labs is adapted from the <a href=\"https://github.com/kaganin/iwrzwr-visual-archive\">iwrzwr visual archive</a> by Kagan Yaldizkaya, MIT License.</li>",
+     "<li>The figures follow the <a href=\"https://github.com/cathrynlavery/diagram-design\">diagram-design</a> skill, MIT License.</li>",
+     "<li>The formulas are set with <a href=\"https://katex.org/\">KaTeX</a>, MIT License.</li>",
+     "<li>The Python that runs in the page is <a href=\"https://pyodide.org/\">Pyodide</a>, Mozilla Public License 2.0, with CPython inside, under the Python Software Foundation License.</li>",
+     "<li>The fonts are <a href=\"https://fonts.google.com/specimen/Rubik\">Rubik</a>, <a href=\"https://fonts.google.com/specimen/Literata\">Literata</a>, and <a href=\"https://www.jetbrains.com/lp/mono/\">JetBrains Mono</a>, all under the <a href=\"https://openfontlicense.org/\">SIL Open Font License</a>.</li>",
+     "<li>The vegetable characters come from <a href=\"https://www.estacouveflor.com/\">estacouveflor.com</a>, and they aren’t part of our license.</li>",
+     "</ul>",
+     "<p>The complete list, with every notice, is in <a href=\"{source}/blob/main/NOTICE\">NOTICE</a>.</p>"
+    ]
+   ]
+  ]
+ },
+ "site": {
+  "placeholder": "What do you need?",
+  "search_course": "Search the course",
+  "close": "Close",
+  "search": "Search",
+  "result": "Lesson {n}: {title}",
+  "nothing": "Nothing here. Maybe another word?",
+  "not_loaded": "The search list did not load.",
+  "formally": "Formally"
+ },
+ "page": {
+  "step_through": "Step through the figure",
+  "count": "{at} of {total}",
+  "back": "Back",
+  "next": "Next",
+  "replay": "Replay the animation",
+  "replay_label": "Replay the animation: {title}",
+  "figure": "figure",
+  "just_tell": "Just tell me",
+  "read_it": "Read it with me",
+  "close": "Close",
+  "read_label": "Read the formula step by step",
+  "copy_program": "Copy the program",
+  "copied": "Copied",
+  "copy_failed": "Copy did not work",
+  "show_working": "Show the working",
+  "opened": "You have fixed it, so this part is open to read."
+ },
+ "lab": {
+  "show_answer": "Show me the answer",
+  "right_before": "The right choice: “",
+  "right_after": "”. ",
+  "right": "Right. ",
+  "not_this": " · not this",
+  "not_quite": "Not quite. ",
+  "try_again": " Try again.",
+  "under": "under 1%",
+  "past": ", past the bar"
+ },
+ "python": {
+  "program": "Python program {number}",
+  "check": "Check my work",
+  "run": "Run",
+  "stop": "Stop",
+  "change": "Change it",
+  "reset": "Reset",
+  "copy": "Copy",
+  "editor": "{label}, yours to change. Tab leaves the editor.",
+  "forgotten": "Back to the lesson’s version. Yours is forgotten.",
+  "copied": "Copied.",
+  "copy_failed": "Copying did not work here.",
+  "saved": "This is your version, saved in this browser.",
+  "cant": "Python can’t run here ({why}). The program is still yours: copy it and run it with python3.",
+  "why_file": "the page was opened from a file",
+  "why_missing": "this browser is missing something Python needs",
+  "why_load": "it did not load",
+  "why_offline": "there is no connection",
+  "stopped": "Stopped. Nothing is kept from that run.",
+  "printed": "Your run printed",
+  "all_pass": "All {all} checks pass. You built that, and it works!",
+  "some_pass": "{passed} of {all} checks pass so far. Keep going.",
+  "passes": "✓ Passes",
+  "not_yet": "✗ Not yet",
+  "stopped_with": " It stopped with: {why}",
+  "line": "Line {line}: ",
+  "traceback": "The whole traceback",
+  "nothing": "It ran, and printed nothing.",
+  "waking": "Waking Python up…",
+  "fetching": "Fetching Python, about 6 MB, only this once: {percent}%",
+  "starting": "Starting Python…",
+  "running": "Running…",
+  "counting": "Still counting…",
+  "counting_long": "Still counting… Some of these try thousands of cases. Stop works if you’d rather not wait."
+ }
+}

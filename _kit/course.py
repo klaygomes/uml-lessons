@@ -2,20 +2,24 @@
 import functools
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import words
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "The Mail Room"
 
-PARTS = [
-    ("Can this even be learned?", ["1", "2", "3", "4", "5"]),
-    ("How rich is your class?", ["6a", "6b", "7a", "7b", "8"]),
-    ("Filters you can actually build", ["9a", "9b", "10a", "10b", "11"]),
-    ("Walking downhill", ["12a", "12b", "13a", "13b", "14a", "14b"]),
-    ("Margins, trees, and neurons", ["15a", "15b", "16", "17a", "17b", "18", "19", "20"]),
-    ("Live mail, no labels, fewer numbers", ["21a", "21b", "22", "23a", "23b", "24a", "24b", "25"]),
-    ("The deep end", ["26", "27", "28", "29", "30", "31"]),
-]
+PARTS = list(zip(words.ui("kit")["parts"], [
+    ["1", "2", "3", "4", "5"],
+    ["6a", "6b", "7a", "7b", "8"],
+    ["9a", "9b", "10a", "10b", "11"],
+    ["12a", "12b", "13a", "13b", "14a", "14b"],
+    ["15a", "15b", "16", "17a", "17b", "18", "19", "20"],
+    ["21a", "21b", "22", "23a", "23b", "24a", "24b", "25"],
+    ["26", "27", "28", "29", "30", "31"],
+]))
 
 
 def folder(number):
@@ -49,7 +53,7 @@ def parts():
     groups = [(name, [rows[n] for n in numbers if n in rows]) for name, numbers in PARTS]
     rest = [row for n, row in rows.items() if n not in listed]
     if rest:
-        groups.append(("More", rest))
+        groups.append((words.ui("kit")["more_parts"], rest))
     return [(name, group) for name, group in groups if group]
 
 

@@ -13,9 +13,7 @@ No code yet. The aim: one source for figures, labs, programs, and numbers, so a 
 | `NN-slug/2-figures/figures.mjs` | titles, descriptions, captions, notes, text inside the drawing | every lesson |
 | `terms.yml`, `NN-slug/terms.yml` | word forms, tips, formal lines | per lesson |
 | `series.md`, `_kit/course.py` | lesson leads and titles, part names | once |
-| `_kit/index.py`, `credits.py`, `chrome.py` | home, credits, bar, banner, pager, footer, credit line | once |
-| `_kit/moments.py`, `terms.py`, `reader.py`, `blocks.py` | block labels, tip labels, "Here", "It prints", the word that marks output | once |
-| `_kit/page.js`, `lab.js`, `site/site.js`, `site/python.js`, `python-worker.js` | buttons and messages added at run time | once |
+| `_kit/ui.json` | everything the kit writes: home, credits, frame, block and tip labels, buttons, messages | once |
 | `_kit/search.py` stop words, `check_terms.py` patterns | English grammar | once |
 | Code inside `1-prose.md` | Python comments and printed words | some |
 
@@ -35,7 +33,7 @@ It is the way of the STM32 course (`book/tools/localize.py` with `book-pt/string
 
 1. **Prose and terms are translated as files.** `pt/NN-slug/1-prose.md` mirrors the English one, block for block. Its `terms.yml` carries the Portuguese forms of each word and new tips.
 2. **Everything else is replaced, not copied.** `strings.json` maps each English string of a lesson's shell, labs, figures, and `build.py` to Portuguese. The tool writes the localized sources into a build folder and stops when an English string is no longer found, so a change in English can't slip through.
-3. **The kit reads its own words from one table.** The strings now written in the Python and JavaScript files of the kit move to `ui.json` (English) and `pt/ui.json`, chosen by the page's `lang`. This is the one change to the English build, and it should happen before translating.
+3. **The kit reads its own words from one table.** `_kit/ui.json` holds them for English. A `pt/ui.json` of the same shape is picked up through the `UI_JSON` variable by the Python side; the pages must then also hand its script sections to the browser as `window.UI`, which is the one step still to write.
 4. **One site.** `pt/` shares `site/`, `katex/`, and Pyodide. Each page links to the same page in the other language. Search gets its own index.
 
 ## Rules for the translators

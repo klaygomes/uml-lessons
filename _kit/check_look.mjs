@@ -124,7 +124,7 @@ async function formulas() {
   await document.fonts.ready;
   const clean = node => node.textContent.replace(/[\u200b\s,.;]/g, '');
   const every = { tex: null, tips: [...new Set([...document.querySelectorAll('main .term[data-term]')].map(t => t.dataset.term))] };
-  return [every, ...[...document.querySelectorAll('main .katex')].filter(k => !k.closest('.lab, figure, .k-reader, .k-formals')).map(k => {
+  return [every, ...[...document.querySelectorAll('main .katex')].filter(k => !k.closest('.lab, figure, .k-reader-formula, .k-reader-steps, .k-formals')).map(k => {
     const html = k.querySelector('.katex-html');
     const terms = [...html.querySelectorAll('.term')];
     const rest = clean(html).length - terms.reduce((n, t) => n + clean(t).length, 0);

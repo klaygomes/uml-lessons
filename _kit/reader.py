@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 import highlight
+import words
 
 NAME = r"[a-z][a-z0-9-]*"
 PART = re.compile(r"\\part\{(" + NAME + r")\}\{")
@@ -28,6 +29,21 @@ def unmark(code, fail):
     if opened:
         fail(f"the code part “{opened[-1][0]}” is never closed with >>")
     return clean + code[at:], spans
+
+
+def line_blocks(markup):
+    """One block per source line, so that a wrapped line is indented."""
+    out, opened = [], []
+    for token in re.split(r"(<span[^>]*>|</span>|\n)", markup):
+        if token == "\n":
+            out.append("</span>" * len(opened) + "\n</span><span class=\"k-line\">" + "".join(opened))
+            continue
+        if token.startswith("<span"):
+            opened.append(token)
+        elif token == "</span>":
+            opened.pop()
+        out.append(token)
+    return f'<span class="k-line">{"".join(out)}</span>'
 
 
 def marked(clean, spans):
@@ -100,9 +116,9 @@ def build(lines, inline, fail):
     tex = PART.sub(lambda m: f"\\htmlClass{{fp fp-{m.group(1)}}}{{", tex)
     items = "".join(
         f'<li data-part="{name}"{" data-nocode" if nocode else ""}><p>{inline(sentence)}</p>'
-        + (f'<p class="here"><b>Here:</b> {inline(here)}</p>' if here else "") + "</li>"
+        + (f'<p class="here"><b>{words.ui("kit")["here"]}</b> {inline(here)}</p>' if here else "") + "</li>"
         for name, sentence, here, nocode in steps)
-    out = (f'<div class="k-reader" data-reader>\n<div class="k-reader-math"><div class="display-math">{tex}</div></div>\n'
+    out = (f'<div class="k-reader" data-reader>\n<div class="k-reader-math"><div class="display-math k-reader-formula">{tex}</div></div>\n'
            f'<ol class="k-reader-steps">{items}</ol>')
     unknown = set(fences) - {"python", "text"}
     if unknown or ("text" in fences) != ("python" in fences):
@@ -120,6 +136,6 @@ def build(lines, inline, fail):
             fail("the program fails: " + run.stderr.strip().splitlines()[-1])
         if run.stdout.rstrip() != fences["text"].rstrip():
             fail(f"the program prints {run.stdout.rstrip()!r}, the block says {fences['text'].rstrip()!r}")
-        out += (f'\n<div class="k-reader-code"><pre class="code k-src" data-lang="python"><code>{marked(clean, spans)}</code></pre>'
-                f'<p class="k-reader-prints">It prints</p><pre class="output"><code>{html.escape(fences["text"].rstrip(), quote=False)}</code></pre></div>')
+        out += (f'\n<div class="k-reader-code"><pre class="code k-src" data-lang="python"><code>{line_blocks(marked(clean, spans))}</code></pre>'
+                f'<p class="k-reader-prints">{words.ui("kit")["it_prints"]}</p><pre class="output"><code>{html.escape(fences["text"].rstrip(), quote=False)}</code></pre></div>')
     return out + "\n</div>"
