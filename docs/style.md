@@ -34,6 +34,9 @@ Read only the paragraphs, top to bottom, and ask of each: does somebody say this
 
 The owner's own words: "don't forget the playfulness, the adaptation must be fun to read." Correct and clear is only half of the job.
 
+- **The feeling we want is enjoyment.** Readers should enjoy themselves while reading, and leave each lesson pleased with themselves: "I worked that out", "oh, *that's* why", "one more". Ask of every section what the reader feels there, not only what they learn.
+- Enjoyment comes from curiosity (a question they can't leave alone), from being let in on a secret, from small wins that they earned, and from good company. It dies from walls of symbols, from waiting too long for the point, and from feeling stupid. When something is hard, say so, and celebrate when they're through.
+- End on a high note: a win first, then a cliffhanger they want to follow.
 - The fun is in the story, not sprinkled on top: animals that argue, spammers who fight back, a manager with a budget, a hypothesis that's proud of its record. The reader wants to know what happens next.
 - Give every abstract thing somebody to be. Impostors get caught, survivors stand around, a bound is a promise from someone careful.
 - Something happens on every screen: a guess, a surprise, a quarrel, a small win, a wrong turn. If a screen holds only explanation, it isn't finished.
