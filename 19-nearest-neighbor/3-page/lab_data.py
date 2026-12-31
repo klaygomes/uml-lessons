@@ -15,14 +15,16 @@ with contextlib.redirect_stdout(io.StringIO()):
     spec.loader.exec_module(F)
 
 KS = [1, 10, 20, 50, 100]
-WITHIN, TRIES, MEASURE_M, FRESH, MAX_D = 1.02, 3, 5000, 1000, 30
+MEASURE_M, FRESH, MAX_D = 5000, 1000, 30
 CASES = [
-    {"name": "Supplier invoices", "short": "invoices", "s": [2, 2], "t": 1.5, "target": 0.40, "budget": 1_000_000, "seed": 101,
-     "what": "the year of report-junk clicks on invoices from the opening"},
+    {"name": "Invoices, one month in", "short": "January invoices", "s": [2, 2], "t": 1.5, "target": 0.56, "budget": 80_000, "seed": 101,
+     "what": "one month of clicks, and the manager wants any promise she can show: 0.56 will do"},
+    {"name": "Invoices, a year in", "short": "invoices", "s": [2, 2], "t": 1.5, "target": 0.40, "budget": 1_000_000, "seed": 101,
+     "what": "a full year of clicks, and now the manager wants 0.40"},
+    {"name": "Charity appeals", "short": "charity appeals", "s": [1.5, 1.5], "t": 1.5, "target": 0.44, "budget": 150_000, "seed": 103,
+     "what": "users often disagree about them"},
     {"name": "Refund notices", "short": "refund notices", "s": [3, 0], "t": 1.5, "target": 0.31, "budget": 50_000, "seed": 102,
      "what": "users judge them on the payment score alone; the sender never matters"},
-    {"name": "Charity appeals", "short": "charity appeals", "s": [1.5, 1.5], "t": 1.5, "target": 0.44, "budget": 150_000, "seed": 103,
-     "what": "users disagree about them more than about anything else in the mail room"},
     {"name": "Prize-draw letters", "short": "prize-draw letters", "s": [3, 3], "t": 3.5, "target": 0.30, "budget": 3_000_000, "seed": 104,
      "what": "junk turns on sharply once payment and sender scores are both high"},
 ]
@@ -148,7 +150,7 @@ def measured(case, d, k):
 
 
 def build():
-    out = {"ks": KS, "within": WITHIN, "tries": TRIES, "measureM": MEASURE_M, "fresh": FRESH, "maxD": MAX_D, "cases": []}
+    out = {"ks": KS, "measureM": MEASURE_M, "fresh": FRESH, "maxD": MAX_D, "cases": []}
     report = []
     for case in CASES:
         b1, b2, coin1, coin2, c1, c2 = constants(case)
@@ -158,7 +160,7 @@ def build():
             rows[d] = {k: needed(bayes, c, d, k, case["target"]) for k in KS}
         ranked = sorted((m, d, k) for d, r in rows.items() for k, m in r.items() if m is not None)
         best, second = ranked[0], ranked[1]
-        assert best[0] <= case["budget"] and second[0] > best[0] * WITHIN
+        assert best[0] <= case["budget"]
         bb, bc = (b1, c1) if best[1] == 1 else (b2, c2)
         a, b = parts(bb, bc, best[1], best[2])
         root = (b / (case["target"] - a)) ** (best[1] + 1)
@@ -173,7 +175,7 @@ def build():
                      explosion=explosion)
         out["cases"].append(entry)
         report.append((case["name"], b1, b2, coin1, coin2, c1, c2, best, second, explosion))
-    inv = out["cases"][0]
+    inv = out["cases"][1]
     d3 = needed(inv["bayes2"], inv["c2"], 3, 1, inv["target"])
     curse3 = next(r["upper"] for r in F.curse()["rows"] if r["d"] == 3)
     out["predict2"] = {"m": d3, "curse3": curse3}

@@ -1,0 +1,131 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+score:
+  also: [scores]
+  kind: mail
+  only: ["19"]
+  tip: "A number between 0 and 1 measuring one thing about a message, such as how much it talks about paying."
+Euclidean distance:
+  kind: idea
+  tip: "The straight-line distance between two points, the one a ruler would measure."
+  formal: \(\sqrt{\sum_{i=1}^d (x_i - x'_i)^2}\).
+metric:
+  kind: idea
+  tip: "A function that takes two messages and says how far apart they are."
+  formal: In this lesson, the Euclidean distance on \([0,1]^d\).
+nearest neighbour:
+  also: [nearest neighbours]
+  kind: idea
+  tip: "The labelled example closest to the new one, or, in the plural, the few closest."
+k-NN rule:
+  also: [k-NN filter]
+  kind: idea
+  tip: "Find the k labelled messages closest to the new one and take their majority label."
+1-NN rule:
+  also: [1-NN filter]
+  kind: idea
+  tip: "Copy the label of the single closest labelled message."
+Voronoi tessellation:
+  kind: idea
+  tip: "The square cut into patches, one per labelled message, each holding the points closest to it."
+c-Lipschitz:
+  kind: idea
+  tip: "Moving a distance r changes the value by at most c times r."
+clip:
+  also: [clipped, clipping]
+  kind: idea
+  only: ["19"]
+  tip: "Cut a number off at 0 and 1: below 0 becomes 0, above 1 becomes 1."
+missed mass:
+  kind: idea
+  tip: "The share of the mail that falls in boxes where no labelled message landed."
+curse of dimensionality:
+  kind: idea
+  tip: "In the worst case, the number of labels any learner needs grows exponentially with the number of scores."
+certificate:
+  kind: idea
+  only: ["19"]
+  tip: "A ceiling on the expected true risk, proven by a theorem instead of measured."
+kd-tree:
+  also: [kd-trees]
+  kind: idea
+  tip: "A tree that halves the points by one coordinate at a time, so a search can skip whole halves."
+ball tree:
+  also: [ball trees]
+  kind: idea
+  tip: "A tree that groups the points into nested balls, so a search can skip the balls that are too far."
+locality-sensitive hashing:
+  kind: idea
+  tip: "Hashing built so that close points tend to land in the same bucket."
+r-approximate search:
+  kind: idea
+  tip: "A search that may return a point up to r times as far as the true nearest one."
+edge:
+  kind: idea
+  only: ["10a"]
+  tip: "By how much a rule beats a coin."
+length:
+  kind: idea
+  only: ["9a", "9b", "15a", "15b", "16"]
+  tip: "How long a list of numbers is: square the entries, add, take the square root."
+dashboard:
+  kind: mail
+  only: ["4", "11"]
+  tip: "Your team’s table: one row per hypothesis, each with its empirical risk on a fresh batch of labels."
+
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["19"]
+  tip: "“Rho”: the distance between two messages."
+"symbol rho of pair":
+  symbol: "ρ ( x , x ′ )"
+  kind: symbol
+  only: ["19"]
+  tip: "The distance between message x and message x prime."
+"symbol norm difference":
+  tex: \|x - x'\|
+  kind: symbol
+  only: ["19"]
+  tip: "The distance between x and x prime: the length of the gap between them."
+"symbol distance to nearest":
+  tex: \|x - x_{\pi_1(x)}\|
+  kind: symbol
+  tip: "The distance from x to its nearest labelled neighbour."
+"symbol nearest":
+  tex: x_{\pi_1(x)}
+  kind: symbol
+  tip: "The labelled message closest to x."
+"symbol nearest label":
+  tex: y_{\pi_1(x)}
+  kind: symbol
+  tip: "The label of the labelled message closest to x."
+"symbol root m":
+  tex: m^{-1/(d+1)}
+  kind: symbol
+  only: ["19"]
+  tip: "One over the (d+1)-th root of m. It shrinks as m grows, very slowly when d is large."
+"symbol twin":
+  tex: 2\eta(1-\eta)
+  kind: symbol
+  only: ["19"]
+  tip: "The chance that two coins, both with bias eta, come up different."
+"symbol eps box":
+  symbol: "ε"
+  kind: symbol
+  only: ["19"]
+  tip: "In the box argument, the side of a box. In the labels question, the excess risk you accept."
+"symbol box":
+  symbol: "C_α"
+  kind: symbol
+  only: ["19"]
+  tip: "Box number alpha of the grid."
+"symbol eta tilde":
+  symbol: "η ~"
+  kind: symbol
+  only: ["19"]
+  tip: "The chance of junk, extended from the grid points to the whole cube."
+"symbol z set":
+  symbol: "Z"
+  kind: symbol
+  only: ["3", "4", "5"]
+  tip: "The set every example comes from."

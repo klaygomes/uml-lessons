@@ -1,3 +1,40 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: certify this year’s filters</button>
-</div>
+<template id="nn-fix">
+  <div data-k="ask"></div>
+  <div data-after="go">
+    <p data-k="task-text"></p>
+    <div class="table"><table class="k-team" data-k="team"></table></div>
+    <div class="control">
+      <label data-for="d2">Scores kept d: <output data-k="d2-out">30</output></label>
+      <input data-k="d2" type="range" min="1" max="30" step="1" value="30">
+      <div class="ends" aria-hidden="true"><span>1</span><span>30</span></div>
+    </div>
+    <div data-k="vote" hidden>
+      <p>One neighbour won’t always do. With k ≥ 10 neighbours voting, a second theorem (the <a href="#fold-more-neighbours-the-k-nn-guarantee-and-what-the-vote-costs">k-NN guarantee</a>) applies: the 2 in front of the Bayes risk becomes 1 + √(8/k), and 4c√d in the distance part becomes 6c√d + k.</p>
+      <div class="k-group" role="group" aria-label="Neighbours k" data-k="ks2">
+        <span>Neighbours k</span>
+      </div>
+      <p class="note">k from 2 to 9 isn’t offered: that theorem starts at 10.</p>
+    </div>
+    <pre class="code" data-k="code"></pre>
+    <div>
+      <div class="k-bar" role="img" data-k="bar"><i class="k-a" data-k="bar-a"></i><i class="k-b" data-k="bar-b"></i><span class="k-t" data-k="bar-t"></span></div>
+      <div class="k-ends" aria-hidden="true"><span>risk 0</span><span>0.5</span><span>1</span></div>
+    </div>
+    <div class="key">
+      <span><i class="k-part-b"></i>Bayes part</span>
+      <span><i class="k-part-d"></i>distance part</span>
+      <span><i class="k-target"></i>target</span>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="result" data-k="result"></div>
+      <p data-k="why"></p>
+      <div class="table"><table class="k-team" data-k="table" hidden></table></div>
+      <p data-k="score"></p>
+    </div>
+    <div class="row">
+      <button type="button" data-k="advance" hidden></button>
+      <button type="button" class="quiet" data-k="reset">Reset</button>
+    </div>
+  </div>
+</template>
+<div class="lab" id="lab2"></div>

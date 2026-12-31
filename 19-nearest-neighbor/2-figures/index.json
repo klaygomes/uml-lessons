@@ -1,4 +1,10 @@
 {
+  "two-dots": {
+    "title": "Two invoices, one ruler",
+    "caption": "The gap across, the gap up, and the straight line between: 0.071. That length is how different these two invoices are.",
+    "animated": false,
+    "phone": true
+  },
   "voronoi": {
     "title": "One cell per labelled invoice",
     "caption": "The 1-NN rule gives every point the label of the cell it falls in. Inside each dashed circle sit the three nearest neighbours, and for q3 and q5 their vote disagrees with the single nearest one.",
@@ -6,8 +12,8 @@
     "phone": true
   },
   "lipschitz": {
-    "title": "Close messages, close probabilities",
-    "caption": "Moving a distance r changes the probability of junk by at most c times r. Around any message the curve stays inside the cone of slopes plus and minus c, and on the ramp it runs along the cone's edge, so c = 2.83 cannot be made smaller.",
+    "title": "A speed limit on the odds",
+    "caption": "Walk 0.028 from x and the odds rise 0.08: 2.83 times the step. Nowhere in this world is the curve steeper.",
     "animated": false,
     "phone": true
   },
@@ -17,9 +23,15 @@
     "animated": false,
     "phone": true
   },
+  "grid": {
+    "title": "Points that are all far apart",
+    "caption": "Each grid has (c + 1) to the power d points, all at least 1/c apart, so any labelling of them is c-Lipschitz.",
+    "animated": false,
+    "phone": true
+  },
   "curse": {
     "title": "Exponential from both sides",
-    "caption": "Each grid has (c + 1) to the power d points, all at least 1/c apart, so any labelling of them is c-Lipschitz. On a log scale both the labels that suffice for the 1-NN rule and the labels below which every learner can fail climb at least in a straight line with d: both grow exponentially.",
+    "caption": "Each gridline up multiplies the labels by 10²⁰. The dashed floor and the solid ceiling both keep climbing with d: every extra score multiplies the labels.",
     "animated": false,
     "phone": true
   }
