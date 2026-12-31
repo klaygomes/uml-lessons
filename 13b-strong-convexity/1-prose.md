@@ -846,7 +846,7 @@ print(lam, round(closed, 4))
   Here: within 0.05.
 :::
 
-To be within \(\varepsilon > 0\) on average, then, \(m \ge 8\rho^2B^2/\varepsilon^2\) examples are enough, whatever the distribution. Halfspaces with the hinge loss are in. The proof never used uniform convergence, and some problems of this kind don’t even have it, so this is a new road and not a detour.
+To be within \(\varepsilon > 0\) on average, then, \(m \ge 8\rho^2B^2/\varepsilon^2\) examples are enough, whatever the distribution. Halfspaces with the hinge loss are in. (The hinge keeps its limit \(\rho\) everywhere. If a loss keeps it only inside \(\mathcal H\), let RLM search inside \(\mathcal H\), and the same proof goes through.) The proof never used uniform convergence, and some problems of this kind don’t even have it, so this is a new road and not a detour.
 
 ::: fold The proof, and a note on staying inside the ball
 *Proof.* Take \(\mathbf w^*\) a minimizer of \(L_{\mathcal D}\) over \(\mathcal H\) (if the minimum is not attained, take a near-minimizer and let the slack go to 0). It has \(\|\mathbf w^*\| \le B\), so the oracle inequality gives an excess of at most \(\lambda B^2 + 2\rho^2/(\lambda m)\). With \(c = 2\rho^2/m\), the function \(\lambda \mapsto \lambda B^2 + c/\lambda\) is smallest at \(\lambda = \sqrt{c/B^2}\), where both terms equal \(\sqrt{cB^2}\), so the sum is \(2B\sqrt c = 2B\sqrt{2\rho^2/m} = \rho B\sqrt{8/m}\). Finally, \(\rho B\sqrt{8/m} \le \varepsilon\) exactly when \(m \ge 8\rho^2B^2/\varepsilon^2\). \(\blacksquare\)
@@ -854,7 +854,7 @@ To be within \(\varepsilon > 0\) on average, then, \(m \ge 8\rho^2B^2/\varepsilo
 As stated, \(A(S)\) searches all of \(\mathbb R^d\) and may end up longer than \(B\). If you want a learner whose answer is always in \(\mathcal H\), minimize \(f_S\) over \(\mathcal H\) only. Every proof here goes through unchanged: part 3 of the lemma holds over a convex set, and \(\mathbf w^*\) is in it.
 :::
 
-**Corollary (the smooth kind, on average).** Now the problem is convex-smooth-bounded with numbers \(\beta\) and \(B\), and all-zero weights never cost more than 1: \(\ell(\mathbf 0, z) \le 1\) for every \(z\). Choose an accuracy \(\varepsilon \in (0, 1)\), collect \(m \ge 150\beta B^2/\varepsilon^2\) examples and charge \(\lambda = \varepsilon/(3B^2)\). Whatever the distribution,
+**Corollary (the smooth kind, on average).** Now the problem is convex-smooth-bounded with numbers \(\beta\) and \(B\), its losses are \(\beta\)-smooth on all of \(\mathbb R^d\), and all-zero weights never cost more than 1: \(\ell(\mathbf 0, z) \le 1\) for every \(z\). Choose an accuracy \(\varepsilon \in (0, 1)\), collect \(m \ge 150\beta B^2/\varepsilon^2\) examples and charge \(\lambda = \varepsilon/(3B^2)\). Whatever the distribution,
 
 \[ \mathbb E_S[L_{\mathcal D}(A(S))] \le \min_{\mathbf w \in \mathcal H} L_{\mathcal D}(\mathbf w) + \varepsilon. \]
 

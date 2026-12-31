@@ -1,0 +1,24 @@
+<div class="lab" id="watch">
+  <button type="button" class="k-primary" data-k="go">Watch three neurons train</button>
+  <div class="k-body" data-k="body" hidden>
+    <p class="k-step" data-k="step-text"></p>
+    <canvas data-k="stage" class="stage" role="img"></canvas>
+    <div class="key">
+      <span><i class="k-line"></i>one neuron’s line, ticks toward the side that pushes to junk</span>
+      <span><i class="k-truth"></i>where the junk is</span>
+      <span><i class="k-region"></i>network says junk</span>
+      <span><i class="k-miss"></i>label it gets wrong</span>
+    </div>
+    <div class="row">
+      <button type="button" data-k="replay">Replay</button>
+      <button type="button" data-k="another">Train from another start</button>
+    </div>
+    <div class="control">
+      <label data-for="watch-scrub">Scrub through the training</label>
+      <input id="watch-scrub" data-k="scrub" type="range" min="0" max="1" step="1" value="0">
+      <div class="ends" aria-hidden="true"><span>random start</span><span>step 100,000</span></div>
+    </div>
+    <div class="readout" aria-live="polite"><p data-k="result"></p></div>
+    <p class="note">Odd moments are normal. A long flat stretch means the network calls every message keep, which is wrong only on the messages labelled junk, while its lines drift, even out of the square (such a neuron says the same yes or no to every message here). The finished shape can have rounded or clipped corners: three soft yeses added up aren’t a sharp AND.</p>
+  </div>
+</div>

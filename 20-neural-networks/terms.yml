@@ -1,0 +1,196 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+raw signals:
+  also: [raw signal]
+  kind: mail
+  only: ["20"]
+  tip: "Two numbers the mail server records anyway: when a message was sent and how long it is, each scaled to run from −1 to 1."
+neural network:
+  also: [neural networks]
+  kind: idea
+  tip: "Many small machines wired in layers, each one weighing its inputs, adding, and passing the total through a fixed function."
+feedforward neural network:
+  kind: idea
+  tip: "A neural network whose arrows never loop back: values only flow forward."
+neuron:
+  also: [neurons]
+  kind: idea
+  tip: "One small machine of a network: it multiplies each input by a weight, adds them up, and applies the activation function."
+weight:
+  also: [weights]
+  kind: idea
+  tip: "A number that says how strongly one thing counts. In a network, every edge has its own, which an input is multiplied by before adding up."
+activation function:
+  also: [activation]
+  kind: idea
+  tip: "The fixed function a neuron applies to its weighted sum, such as the sign or the sigmoid."
+sigmoid:
+  also: [sigmoids]
+  kind: idea
+  tip: "An S-shaped curve that turns any number into one between 0 and 1."
+  formal: \(\sigma(a) = 1/(1 + e^{-a})\).
+threshold:
+  also: [thresholds]
+  kind: idea
+  tip: "A cut-off: one answer above it, another below. As an activation function, 1 above zero and 0 otherwise."
+edge:
+  also: [edges]
+  kind: idea
+  only: ["20"]
+  tip: "One arrow of the network, from a neuron to a neuron that receives its output. Each has one weight."
+layer:
+  also: [layers]
+  kind: idea
+  tip: "A group of neurons that are fed only by the group before it."
+hidden layer:
+  also: [hidden layers]
+  kind: idea
+  tip: "A layer between the inputs and the answer. Its outputs are features that nobody designed."
+constant neuron:
+  also: [constant neurons]
+  kind: idea
+  tip: "A neuron that always says the same thing, so the weight on its edge works as a bias term."
+feature neuron:
+  also: [feature neurons]
+  kind: idea
+  only: ["20"]
+  tip: "A neuron of the hidden layer. Its output is a new feature of the message."
+depth:
+  kind: idea
+  only: ["20"]
+  tip: "The number of layers after the input layer."
+architecture:
+  also: [architectures]
+  kind: idea
+  tip: "The wiring of a network and its activation function, without the weights."
+convex polytope:
+  also: [convex polytopes]
+  kind: idea
+  tip: "The region inside a finite number of halfspaces. In the plane, a polygon with no dents."
+union of polytopes:
+  also: [unions of polytopes]
+  kind: idea
+  tip: "Everything that lies inside at least one of several polytopes."
+Boolean function:
+  also: [Boolean functions]
+  kind: idea
+  tip: "A rule that takes n bits and answers with one bit."
+Boolean circuit:
+  also: [Boolean circuits]
+  kind: idea
+  tip: "A wiring of AND, OR and NOT gates."
+Turing machine:
+  kind: idea
+  tip: "The formal model of a computer program, used to count its steps."
+in-degree:
+  kind: idea
+  tip: "The number of edges that arrive at a neuron."
+squared loss:
+  kind: idea
+  only: ["20"]
+  tip: "Half the squared distance between what the network answered and the label."
+SGD:
+  kind: idea
+  tip: "Stochastic gradient descent: walking downhill one example at a time, using the slope of the loss on that example."
+backpropagation:
+  kind: idea
+  tip: "Computing every weight’s slope by passing rates of change from the output layer back down to the inputs."
+blame:
+  kind: idea
+  only: ["20"]
+  tip: "How fast the loss changes when one neuron’s output changes."
+efficient:
+  also: [efficiently]
+  kind: idea
+  tip: "Fast enough: the runtime grows like a polynomial. For a learner, also in one over the accuracy and the confidence."
+margin:
+  also: [margins]
+  kind: idea
+  tip: "Room left to be safe: between a boundary and the closest point, or between a measured error and the ceiling you promise."
+certificate:
+  also: [certified, certify]
+  kind: idea
+  tip: "A claim that is proved, not just measured. The proof says when it holds, and it may allow for a rare unlucky draw."
+Jacobian:
+  also: [Jacobians]
+  kind: idea
+  tip: "The table of all partial derivatives of a function with several inputs and several outputs."
+step size:
+  also: [step sizes]
+  kind: idea
+  tip: "How far each step of the descent goes."
+phantom edge:
+  also: [phantom edges]
+  kind: idea
+  only: ["20"]
+  tip: "A missing edge pretended to exist with weight 0, so the weights of a layer fill a full table."
+
+"symbol sigma":
+  symbol: "σ"
+  kind: symbol
+  only: ["20"]
+  tip: "“Sigma”: the activation function. With a formula, it is the sigmoid."
+"symbol sigma prime":
+  symbol: "σ ′"
+  kind: symbol
+  only: ["20"]
+  tip: "The slope of the sigmoid: its value times one minus its value."
+"symbol delta rate":
+  symbol: "δ_t,i"
+  kind: symbol
+  only: ["20"]
+  tip: "“Delta”: the blame of neuron i in layer t, how fast the loss changes with its output. Not the confidence δ."
+"symbol eta step":
+  symbol: "η_i"
+  kind: symbol
+  only: ["20"]
+  tip: "“Eta”: the step size at step i."
+"symbol big delta":
+  symbol: "Δ"
+  kind: symbol
+  only: ["20"]
+  tip: "“Delta”: the squared loss of one example."
+"symbol output":
+  symbol: "o_t,i"
+  kind: symbol
+  only: ["20"]
+  tip: "The output of neuron i in layer t."
+"symbol input total":
+  symbol: "a_t,i"
+  kind: symbol
+  only: ["20"]
+  tip: "The input of neuron i in layer t: the weighted sum that arrives there."
+"formula h network":
+  tex: \mathcal H_{V,E,\sigma}
+  kind: symbol
+  only: ["20"]
+  tip: "Every function that this wiring and this activation can compute, over all choices of weights."
+"formula h sign":
+  tex: \mathcal H_{V,E,\operatorname{sign}}
+  kind: symbol
+  only: ["20"]
+  tip: "The class of the network with sign neurons: one function for each choice of weights."
+"formula edges count":
+  tex: |E|
+  kind: symbol
+  only: ["20"]
+  tip: "The number of edges, which is the number of weights."
+"formula neurons count":
+  tex: |V|
+  kind: symbol
+  only: ["20"]
+  tip: "The number of neurons: the size of the network."
+"formula architecture":
+  tex: (V, E, \sigma)
+  kind: symbol
+  only: ["20"]
+  tip: "The architecture: the neurons, the edges and the activation function."
+"formula big O":
+  tex: O(|E| \log |E|)
+  kind: symbol
+  only: ["20"]
+  tip: "At most a constant times the number of edges times its logarithm."
+"formula cube":
+  tex: \{\pm 1\}^n
+  kind: symbol
+  only: ["20"]
+  tip: "All lists of n values, each +1 or −1."

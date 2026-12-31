@@ -11,6 +11,12 @@
     "animated": false,
     "phone": true
   },
+  "forward": {
+    "title": "Run it forward first",
+    "caption": "Every value, filled in from the bottom up. The marked edge is the first weight to turn.",
+    "animated": false,
+    "phone": true
+  },
   "boolean-depth-two": {
     "title": "One detector per junk input",
     "caption": "A solid detector fires on its own input and nowhere else; the OR says 1 when any of them fires. Change f and only the weights change, never the wiring.",
@@ -19,7 +25,7 @@
   },
   "polytopes": {
     "title": "One polytope, then a union of two",
-    "caption": "One AND over k lines carves a convex polytope with k faces. A second layer of ANDs and an OR on top carves a union of polytopes.",
+    "caption": "One AND over k lines carves a convex polytope with k sides. A second layer of ANDs and an OR on top carves a union of polytopes.",
     "animated": false,
     "phone": true
   },
@@ -30,9 +36,18 @@
     "phone": true
   },
   "backprop": {
-    "title": "Forward for values, backward for rates",
-    "caption": "The forward pass fills in every a and o from the bottom up; the backward pass passes the rates δ down. Each slope is then one product of three numbers.",
+    "title": "Forward for values, backward for blame",
+    "caption": "The forward pass fills in every a and o from the bottom up; the backward pass hands the blame δ down. Each slope is then one product of three numbers.",
     "animated": true,
-    "phone": true
+    "phone": true,
+    "notes": [
+      "Feed in the message and its label.",
+      "Forward: each hidden neuron weighs, adds and applies the sigmoid.",
+      "Forward: the output does the same, and you read off the loss.",
+      "Backward: the output’s blame is the output minus the label.",
+      "Backward: each hidden blame is that blame carried down its wire.",
+      "One weight’s slope is blame times bend times wire value.",
+      "The same product for all nine weights."
+    ]
   }
 }

@@ -128,3 +128,7 @@ flowchart LR
 - `term` (single symbols) delays the tip until that term has been defined. A sequence has none, so it is explained even where the text introduces it.
 - Limit an entry with `only` unless the whole course uses it the same way (`series.md`, "Conventions every lesson keeps").
 - A full run of `node _kit/check_look.mjs` reports a symbol entry that matches nothing.
+
+### Words that mean something slightly different in each lesson
+
+"Certificate" is one. The entry in lesson 20 is worded to be true everywhere after it: "A claim that is proved, not just measured. The proof says when it holds, and it may allow for a rare unlucky draw." Don't add your own unless yours is just as general.

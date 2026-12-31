@@ -34,6 +34,13 @@
   }
   function facing(p, q) { const l = { p, q, s: 1 }; if (M.score(weights(l), [0, 0]) <= 0) l.s = -1; return l; }
   const presets = () => [...M.EDGES.map(fromEdge), facing([0.75, -0.5], [0.75, 0.5]), facing([-0.5, 0.78], [0.5, 0.78]), facing([0.3, -0.85], [0.85, -0.3])];
+  const FRAMES = [0, 60, 120, 250, 500, 1000, 2000, ...Array.from({ length: 27 }, (_, i) => 4000 + 1000 * i), ...Array.from({ length: 28 }, (_, i) => 32500 + 2500 * i).filter(s => s <= M.STEPS)];
+  const unit = w => { const n = Math.hypot(w[0], w[1]) || 1; return w.map(v => v / n); };
+  const toward = (net, h) => net.W0[h].map(v => (net.W1[h] < 0 ? -v : v));
+  function sidesFound(net) {
+    const sides = M.EDGES.map(unit);
+    return sides.filter(q => net.W0.some((_, h) => { const v = unit(toward(net, h)); return Math.hypot(v[0] - q[0], v[1] - q[1], v[2] - q[2]) < 0.15; })).length;
+  }
   const copyLine = l => ({ p: l.p.slice(), q: l.q.slice(), s: l.s });
 
   function geo(w) {
@@ -137,6 +144,20 @@
   }
   const div = parts => rich(document.createElement('div'), parts);
 
+  function drawNeurons(s, P, net) {
+    const fs = px('--text-fig');
+    net.W0.forEach((_, h) => {
+      const w = toward(net, h), seg = clip(w);
+      if (!seg) return;
+      const a = [P.X(seg[0]), P.Y(seg[0])], b = [P.X(seg[1]), P.Y(seg[1])];
+      const len = Math.hypot(w[0], w[1]) || 1, nx = w[0] / len, ny = -w[1] / len;
+      s.pen.line([a, b], s.c.input, 2);
+      [0.3, 0.5, 0.7].forEach(t => { const p = lerp(a, b, t); s.pen.line([p, [p[0] + nx * 7, p[1] + ny * 7]], s.c.input, 1.5); });
+      const lab = lerp(a, b, [0.9, 0.1, 0.72, 0.28][h % 4]);
+      s.pen.text(String(h + 1), clamp(lab[0] + nx * 12, P.X([-1, 0]) + 6, P.X([1, 0]) - 6), clamp(lab[1] + ny * 12 + fs / 2 - 1, P.Y([0, 1]) + fs, P.Y([0, -1]) - 2), { color: s.c.input, size: fs + 1, font: 'mono', weight: 500 });
+    });
+  }
+
   function mount(host, mode) {
     host.replaceChildren(document.getElementById('net-lab').content.cloneNode(true));
     const uid = `${host.id}-`, $ = k => host.querySelector(`[data-k="${k}"]`);
@@ -144,11 +165,12 @@
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
     const explore = mode === 'explore', canvas = $('stage');
     let clock = 0;
+    const show = K.hold(host);
 
     const fresh1 = () => ({ k: 3, out: 'and', two: false, layer: false, lines: presets(), sel: 0, seed: D.act1Seed });
     const st = explore
-      ? { predicted: false, pinned: null, paused: false, ...fresh1() }
-      : { predicted: false, k: 8, m: D.months[0].budget, mi: 0, bought: false, runs: [], best: null, done: false, passed: false, streak: 0, solved: false, won: 0, anim: null, paused: false };
+      ? { predicted: false, pinned: null, paused: false, seenAnd: false, ...fresh1() }
+      : { predicted: false, k: 8, m: D.budgets[0], mi: 0, bought: false, runs: [], best: null, passed: false, streak: 0, solved: false, won: 0, frame: 0, playing: false, paused: false };
 
     const active = () => st.lines.slice(0, st.layer ? 6 : st.k);
     const edgesCount = () => (st.layer ? 29 : 4 * st.k + 1);
@@ -175,7 +197,10 @@
       return { bad: fn + fp, fn, fp, junk, marks, E: edgesCount() };
     }
 
-    const month = () => D.months[st.mi % D.months.length];
+    const month = () => ({ seed: D.monthSeed + st.mi, budget: D.budgets[st.mi % D.budgets.length] });
+    const shown = () => st.runs[st.runs.length - 1];
+    const frameNow = () => shown() && shown().frames[Math.min(shown().frames.length - 1, Math.floor(st.frame))];
+    const spent = () => st.runs.length >= D.runs;
 
     function cols1() {
       const feats = active().map((_, i) => ({ id: `f${i}`, label: String(i + 1), tone: 'input' }));
@@ -236,14 +261,8 @@
 
     function draw(s) {
       const g = geo(s.w), Q = g.sq, G = g.gr, fs = px('--text-fig');
+      if (!st.predicted || s.w < 60) return;
       if (explore) {
-        if (!st.predicted) {
-          const P = drawSquare(s, Q, { says: () => false, two: false });
-          s.pen.text('The lab opens', P.X([0, 0]), P.Y([0, 0.08]), { color: s.c.soft, size: fs + 1, font: 'ui' });
-          s.pen.text('once you have predicted.', P.X([0, 0]), P.Y([0, -0.08]), { color: s.c.soft, size: fs + 1, font: 'ui' });
-          drawGraph(s, G, cols1(), edges1(), { clock: 0, run: null, captions: ['raw signals', 'feature neurons', 'output'] });
-          return;
-        }
         const P = drawSquare(s, Q, { says: u => says1(u), two: st.two });
         msgs(s, P, r1.marks);
         if (st.pinned) drawLines(s, P, st.pinned.lines, { pinned: true });
@@ -252,36 +271,35 @@
         drawGraph(s, G, cols1(), edges1(), { clock, run: st.paused || K.reduced.matches ? null : 'slow', emphasis: `f${st.sel}`, captions: caps });
         return;
       }
-      const b = st.best, mo = month();
-      let net = b ? b.net : null, okFill = st.passed;
-      if (st.anim && st.anim.u < 1) net = st.anim.snaps[Math.min(st.anim.snaps.length - 1, Math.floor(st.anim.u * st.anim.snaps.length))];
-      const P = drawSquare(s, Q, { says: u => (net ? M.junk(net, u[0], u[1]) : false), okFill: okFill && !(st.anim && st.anim.u < 1), two: false });
+      const mo = month(), c = shown(), fr = frameNow();
+      const net = fr ? fr.net : null;
+      const P = drawSquare(s, Q, { says: u => (net ? M.junk(net, u[0], u[1]) : false), okFill: Boolean(c && !st.playing && fr.final && c.cert <= D.target), two: false });
       if (st.bought) {
         const W = world(mo), n = Math.min(st.m, 1200), list = [];
         for (let j = 0; j < n; j++) {
           const u = [W.X[2 * j], W.X[2 * j + 1]], y = W.Y[j];
-          const h = net ? (M.junk(net, u[0], u[1]) ? 1 : 0) : null;
-          if (st.passed && !st.anim && h === 1 && y === 1) continue;
-          list.push([u, h !== null && h !== y, y === 1, 0.26]);
+          list.push([u, net ? (M.junk(net, u[0], u[1]) ? 1 : 0) !== y : false, y === 1, 0.26]);
         }
         msgs(s, P, list);
-      } else s.pen.text(st.predicted ? 'Buy the labels to see them here.' : 'The lab opens once you have predicted.', P.X([0, 0]), P.Y([0, 0]), { color: s.c.soft, size: fs + 1, font: 'ui' });
-      const k = st.bought ? b ? b.k : st.k : st.k;
-      const running = st.anim && st.anim.u < 1 ? (st.anim.u < 0.5 ? 'fast' : 'back') : st.paused || K.reduced.matches ? null : 'slow';
-      drawGraph(s, G, cols2(k), edges2(k, st.anim && st.anim.u < 1 ? null : net), { clock, run: running, captions: ['raw signals', `${k} feature neuron${k > 1 ? 's' : ''}`, 'output'] });
+      } else s.pen.text('Buy the labels to see them here.', P.X([0, 0]), P.Y([0, 0]), { color: s.c.soft, size: fs + 1, font: 'ui' });
+      if (net) drawNeurons(s, P, net);
+      const k = c ? c.k : st.k;
+      const running = st.playing ? 'fast' : st.paused || K.reduced.matches ? null : 'slow';
+      drawGraph(s, G, cols2(k), edges2(k, net), { clock, run: running, captions: ['raw signals', `${k} feature neuron${k > 1 ? 's' : ''}`, 'output'] });
     }
 
     const stage = K.stage(canvas, draw, { height: w => geo(w).H });
     const loop = K.loop(host, dt => {
       clock += dt;
-      if (!explore && st.anim) {
-        st.anim.u += dt / 1.6;
-        if (st.anim.u >= 1) { st.anim = null; render(); }
+      if (!explore && st.playing) {
+        st.frame += dt * 11;
+        if (st.frame >= shown().frames.length - 1) { st.frame = shown().frames.length - 1; st.playing = false; render(); }
+        else showStep();
       }
-      if (st.paused && !st.anim) { loop.stop(); stage.redraw(); return; }
+      if (st.paused && !st.playing) { loop.stop(); stage.redraw(); return; }
       stage.redraw();
     });
-    const animate = () => { if (st.predicted && (!st.paused || st.anim) && !K.reduced.matches) loop.start(); else stage.redraw(); };
+    const animate = () => { if (st.predicted && (!st.paused || st.playing) && !K.reduced.matches) loop.start(); else stage.redraw(); };
 
     function canvasPoint(e) {
       const r = canvas.getBoundingClientRect(), g = geo(stage.w), Q = g.sq;
@@ -360,37 +378,49 @@
     }
 
     function exploreWhy(r) {
-      if (!st.predicted) return 'Answer the question above to open the lab. Until then nothing moves.';
       const k = active().length, parts = [];
+      const bad = `${num(r.bad)} of 2,000 messages mislabelled`;
       if (!st.two) {
-        if (st.out === 'and') {
-          if (k < 3) parts.push(`An AND of ${k === 1 ? 'one line says junk on one side of it, half of the plane' : 'two lines says junk on the region inside both, a wedge or a strip'}. A triangle has three edges, so no placement fits it: ${num(r.bad)} of 2,000 mislabelled.`);
-          else if (r.bad === 0) parts.push(k === 3 ? 'Zero mistakes: each feature neuron is one edge of the triangle, and the AND keeps exactly the region inside all three.' : `Zero mistakes with ${k} lines: the extra line${k > 4 ? 's cut' : ' cuts'} nothing inside the triangle, so ${k > 4 ? 'they only add' : 'it only adds'} edges: |E| = ${r.E} instead of 13.`);
-          else parts.push(`${num(r.bad)} of 2,000 mislabelled: ${num(r.fn)} junk messages called keep and ${num(r.fp)} keep messages called junk. Lay a line along each edge of the dashed triangle, ticks pointing inward.`);
+        if (st.out === 'or') {
+          parts.push(`OR says junk wherever at least one line’s +1 side reaches. With these lines it calls ${num(r.junk)} of 2,000 messages junk, and it mislabels ${num(r.bad)}.`);
+          if (r.junk === 2000) parts.push('Every message sits on the +1 side of at least one line, so OR covers the whole square.');
+          if (!st.seenAnd) parts.push('Now press AND.');
+        } else if (k < 3) {
+          parts.push(`${k === 1 ? 'With one line the network cuts the square once' : 'An AND of two lines keeps only the region inside both, such as a wedge or a strip'}. A triangle has three sides, so no placement fits it: ${bad}.`);
+        } else if (r.bad === 0) {
+          parts.push(k === 3 ? 'No mistakes on these 2,000 messages: the three lines and the AND fence in exactly the junk in this sample. Drag a line away and see what breaks.' : `No mistakes on these 2,000 messages, with ${k} lines where three can do it. The extra weights cost nothing here, but they will cost labels: |E| = ${r.E} instead of 13.`);
+          parts.push('Then try harder junk: two triangles.');
         } else {
-          parts.push(`OR says junk wherever at least one line’s +1 side reaches. Here it calls ${num(r.junk)} of 2,000 messages junk, and ${num(r.bad)} of them${r.fp === r.bad ? ', every one a keep message,' : ''} are mislabelled.`);
-          if (r.junk === 2000) parts.push('Every message sits on the inner side of at least one line, so OR covers the whole square.');
+          parts.push(`${bad}: ${num(r.fn)} junk called keep and ${num(r.fp)} keep called junk. Lay a line along each side of the dashed triangle, ticks pointing inward.`);
         }
       } else if (!st.layer) {
-        parts.push(`Two separate triangles. An AND says junk on one convex region, the inside of all its lines, and an OR says keep on one convex region, the outside of all of them, so neither output fits both triangles: ${num(r.bad)} of 2,000 mislabelled. Press Add a layer.`);
+        parts.push(`Two overlapping triangles, a six-pointed shape. An AND of lines says junk on one region without dents, and an OR says keep on one region without dents, so neither output can draw this shape: ${bad}. Press Add a layer.`);
       } else if (r.bad === 0) {
-        parts.push('Zero mistakes: lines 1 to 3 feed AND A, lines 4 to 6 feed AND B, and the OR on top says junk inside either triangle. |E| = 29: 18 edges into the lines, 4 into each AND, 3 into the OR.');
+        parts.push('No mistakes on these 2,000 messages: lines 1 to 3 feed AND A, lines 4 to 6 feed AND B, and the OR on top says junk inside either triangle. |E| = 29: 18 edges into the lines, 4 into each AND, 3 into the OR.');
       } else {
-        parts.push(`Layer 1 holds six lines; AND A reads lines 1 to 3, AND B reads lines 4 to 6, and the output is their OR. ${num(r.bad)} of 2,000 mislabelled: lay lines 4 to 6 along the second triangle’s edges, ticks pointing inward.`);
+        parts.push(`Layer 1 holds six lines; AND A reads lines 1 to 3, AND B reads lines 4 to 6, and the output is their OR. ${bad}: lay lines 1 to 3 along one triangle’s sides and lines 4 to 6 along the other’s, ticks pointing inward.`);
       }
-      if (!st.layer && st.k === 1) parts.push('This is the left end of the slider: one feature neuron.');
-      if (!st.layer && st.k === 6) parts.push('This is the right end of the slider: six feature neurons.');
       return parts.join(' ');
+    }
+
+    function nextStep(r) {
+      if (!st.two) {
+        if (st.out === 'or') return ['Switch to AND', () => { st.out = 'and'; st.seenAnd = true; }];
+        return r.bad === 0 ? ['Now try two triangles', () => { st.two = true; st.pinned = null; }] : null;
+      }
+      return st.layer ? null : ['Add a layer', () => { st.layer = true; st.sel = 0; }];
     }
 
     const describe1 = () => (st.layer ? 'six lines, two ANDs, then OR' : `k = ${active().length}, ${st.out === 'and' ? 'AND' : 'OR'}`);
     function exploreRender() {
       const on = st.predicted;
       r1 = on ? score1() : null;
-      $('k').disabled = !on || st.layer; $('k').value = String(st.k); $('k-out').textContent = st.layer ? '6 (fixed with the extra layer)' : String(st.k);
+      $('worlds').hidden = !st.seenAnd;
+      $('layer').hidden = !st.two;
+      $('k').disabled = !on || st.layer; $('k').value = String(st.layer ? 6 : st.k); $('k-out').textContent = st.layer ? '6 (fixed with the extra layer)' : String(st.k);
       host.querySelectorAll('[data-out]').forEach(b => { b.setAttribute('aria-pressed', String(!st.layer && b.dataset.out === st.out)); b.disabled = !on || st.layer; });
       host.querySelectorAll('[data-world]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.world === (st.two ? 'two' : 'one'))); b.disabled = !on; });
-      $('layer').setAttribute('aria-pressed', String(st.layer)); $('layer').disabled = !on || !st.two;
+      $('layer').setAttribute('aria-pressed', String(st.layer)); $('layer').disabled = !on;
       const pick = $('pick');
       [...pick.querySelectorAll('button')].forEach(b => b.remove());
       active().forEach((_, i) => {
@@ -406,54 +436,86 @@
       $('pause').setAttribute('aria-pressed', String(st.paused));
       $('key-pin').hidden = !st.pinned;
       const lines = [];
-      if (!on) lines.push(div(['locked until you predict']));
-      else {
-        lines.push(div([`${describe1()} · |E| = ${r1.E} · messages ${st.seed - D.act1Seed + 1}`]));
+      if (on) {
+        lines.push(div([`${describe1()} · |E| = ${r1.E} · message set ${st.seed - D.act1Seed + 1}`]));
         lines.push(div(['mislabelled ', ['span', `${num(r1.bad)} of 2,000`, r1.bad ? 'changed' : ''], ` · junk called keep ${num(r1.fn)} · keep called junk ${num(r1.fp)}`]));
       }
       $('result').replaceChildren(...lines);
-      $('why').textContent = exploreWhy(r1);
+      $('why').textContent = on ? exploreWhy(r1) : '';
+      const step = !on ? null : nextStep(r1);
+      $('next-row').hidden = !step;
+      if (step) $('next-step').textContent = step[0];
       $('compare').hidden = !st.pinned;
       if (st.pinned && r1) {
         const q = st.pinned;
         $('compare').textContent = `Pinned: ${q.text}: ${num(q.bad)} mislabelled, |E| = ${q.E}. Now: ${num(r1.bad)} mislabelled, |E| = ${r1.E}.${q.bad === r1.bad ? ' The same count as the pin.' : r1.bad < q.bad ? ' Fewer mistakes than the pin.' : ' More mistakes than the pin.'}${q.E === r1.E ? '' : r1.E < q.E ? ' Fewer edges.' : ' More edges.'}`;
       }
-      canvas.setAttribute('aria-label', !on ? 'The network lab, waiting for your prediction.' : `Square of raw signals with ${describe1()}: ${r1.bad} of 2,000 messages mislabelled, ${r1.E} edges.${st.two ? ' Junk fills two triangles.' : ''}`);
+      canvas.setAttribute('aria-label', !on ? 'The network lab, waiting for your prediction.' : `Square of raw signals with ${describe1()}: ${r1.bad} of 2,000 messages mislabelled, ${r1.E} edges.${st.two ? ' Junk fills two overlapping triangles.' : ''}`);
     }
 
+    function passRate(k, budget) {
+      const r = D.rates[k] && D.rates[k][budget];
+      return r === undefined ? '' : r;
+    }
     function verdict(c) {
       const room = D.target - c.gap, mo = month();
-      const bought = st.m < mo.budget ? ` You bought ${num(st.m)} of this month’s ${num(mo.budget)} labels.` : '';
-      if (c.cert <= D.target) return `Certified: training error ${f4(c.LS)} + margin ${f4(c.gap)} = ${f4(c.cert)}, at most 0.10. With probability 0.95 this filter’s true risk is at most ${f4(c.cert)}.`;
-      if (c.k <= 2) return `Training error ${f4(c.LS)}: with ${c.k === 1 ? 'one feature neuron the network has one line' : 'two feature neurons the network has two lines'} to bend, and the triangle has three edges. That is near the ${D.keepAll} of a filter that says keep to everything.`;
-      if (c.LS > 0.05) return `This run stopped at a poor local minimum: training error ${f4(c.LS)}, far above what ${c.k} feature neurons can reach on this mail. Train again from a new random start.`;
-      if (room <= 0) return `Margin ${f4(c.gap)} alone is past 0.10.${bought}`;
-      return `Training error ${f4(c.LS)} + margin ${f4(c.gap)} = certificate ${f4(c.cert)}, above 0.10. At ${num(st.m)} labels a network with ${c.k} feature neurons would need training error below ${f4(room)}, ${room < 0.02 ? 'under the 0.02 of labels that are simply wrong' : `and ${f4(c.LS)} already sits close to the 0.02 of labels that are simply wrong`}.${bought}`;
+      const rate = passRate(c.k, mo.budget);
+      const many = rate === 0 ? 'in none of the months we tried' : rate === 100 ? 'in every month we tried' : `in about ${rate}% of months`;
+      const often = rate === '' ? null : `In our simulations with all ${num(mo.budget)} labels and ${D.runs} runs, ${c.k} feature neuron${c.k > 1 ? 's' : ''} passed ${many}.`;
+      const bought = st.m < mo.budget ? `You bought ${num(st.m)} of this month’s ${num(mo.budget)} labels.` : null;
+      const out = (head, ...bits) => ({ head, bits: bits.filter(Boolean) });
+      if (c.cert <= D.target) return out(`Certified: ${f4(c.cert)}, at most 0.10.`, `With probability 0.95 this filter’s true risk is at most ${f4(c.cert)}.`, rate !== '' && rate < 50 ? `A lucky month. ${often}` : null);
+      const above = `Not certified: ${f4(c.cert)} is above 0.10.`;
+      if (c.k <= 2) return out(above, `${c.k === 1 ? 'One feature neuron draws one line' : 'Two feature neurons draw two lines'}, and the triangle has three sides. A filter that says keep to everything scores about ${D.keepAll}.`, often);
+      if (room <= 0) return out(above, `The margin alone is past 0.10, so no network of this shape can be certified from ${num(st.m)} labels.`, bought);
+      if (c.LS > 0.05) return out(`Not certified: this run got stuck at ${f4(c.LS)} training error.`, `Good weights have an error near 0.035. At ${num(st.m)} labels this size needs below ${f4(room)}.${!spent() && room >= 0.035 ? ' Another start may land nearer.' : ''}`, often, bought);
+      if (room < 0.02) return out(above, `This size needs a training error below ${f4(room)}, less than the roughly 0.02 of labels that are careless slips.`, often, bought);
+      return out(above, `At ${num(st.m)} labels a network with ${c.k} feature neurons needs a training error below ${f4(room)}.`, often, bought);
+    }
+    function story(c) {
+      const found = sidesFound(c.net);
+      if (found === 3) return 'Look at the blue lines: all three sides of the triangle have one lying along them. Nobody told the network about sides.';
+      return `${found === 0 ? 'No side' : found === 1 ? 'Only one side' : 'Only two sides'} of the triangle ${found === 2 ? 'have' : 'has'} a blue line lying along ${found === 2 ? 'them' : 'it'}.`;
     }
 
     function train() {
-      if (!st.predicted || st.done || st.anim) return;
+      if (!st.predicted || spent() || st.playing) return;
       const mo = month(), W = world(mo);
-      if (!st.bought) st.bought = true;
-      const r = st.runs.length, seed = mo.seed * 1000 + st.k * 100 + r, snaps = [];
-      const raw = M.train(W, st.m, seed, st.k, M.STEPS, M.ETA0, net => snaps.push(M.round8(net)), 8);
+      st.bought = true;
+      const seed = mo.seed * 1000 + st.k * 100 + st.runs.length, frames = [];
+      const raw = M.train(W, st.m, seed, st.k, M.STEPS, M.ETA0, (net, step) => frames.push({ net, step, LS: M.risk(net, W, st.m) }), FRAMES);
       const net = M.round8(raw), LS = M.risk(net, W, st.m), gap = M.margin(st.k, st.m, D.delta);
+      frames.push({ net, step: M.STEPS, LS, final: true });
       const T = test();
       let through = 0, junkAll = 0;
       for (let j = 0; j < T.n; j++) if (T.T[j]) { junkAll++; if (!M.junk(net, T.X[2 * j], T.X[2 * j + 1])) through++; }
-      const c = { k: st.k, m: st.m, net, LS, gap, cert: LS + gap, measured: M.risk(net, T, T.n), before: Math.round((1000 * junkAll) / T.n), after: Math.round((1000 * through) / T.n) };
-      c.text = verdict(c);
+      st.counted = false;
+      const c = { k: st.k, m: st.m, net, frames, LS, gap, cert: LS + gap, measured: M.risk(net, T, T.n), before: Math.round((1000 * junkAll) / T.n), after: Math.round((1000 * through) / T.n) };
       st.runs.push(c);
+      c.text = verdict(c);
       if (!st.best || c.LS < st.best.LS) st.best = c;
-      if (st.best.cert <= D.target) {
-        st.done = true; st.passed = true; st.streak += 1;
+      if (st.best.cert <= D.target && !st.passed) {
+        st.passed = true; st.streak += 1; st.counted = true;
         if (st.streak >= D.streak && !st.solved) { st.solved = true; st.won += 1; document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' })); }
-      } else if (st.runs.length >= D.runs) { st.done = true; st.streak = 0; }
-      st.anim = K.reduced.matches || st.paused ? null : { u: 0, snaps };
-      const a = st.anim;
-      if (a) setTimeout(() => { if (st.anim === a) { st.anim = null; render(); } }, 1800);
+      }
+      play();
+      canvas.scrollIntoView({ block: 'nearest', behavior: K.reduced.matches ? 'auto' : 'smooth' });
+      (st.playing ? $('scrub') : spent() ? $('advance') : $('train')).focus({ preventScroll: true });
+    }
+    function play() {
+      st.playing = !K.reduced.matches;
+      st.frame = st.playing ? 0 : shown().frames.length - 1;
       render(); animate();
-      (st.solved && st.passed ? $('another') : st.done ? $('advance') : $('train')).focus();
+    }
+    function showStep() {
+      const c = shown(), fr = frameNow();
+      $('step-text').hidden = !c;
+      if (!c) return;
+      const i = c.frames.indexOf(fr);
+      $('step-text').textContent = `run ${st.runs.length}: ${fr.final ? 'finished and rounded to 8 bits' : i === 0 ? 'random start, step 0' : `step ${num(fr.step)} of ${num(M.STEPS)}`} · ${(100 * fr.LS).toFixed(1)}% of your labels wrong`;
+      $('scrub').max = String(c.frames.length - 1);
+      $('scrub').value = String(i);
+      $('scrub').setAttribute('aria-valuetext', fr.final ? 'end of training' : `step ${num(fr.step)}`);
     }
 
     let counting = 0;
@@ -468,48 +530,55 @@
     }
 
     function fixRender() {
-      const on = st.predicted, mo = month(), n = st.mi + 1, last = st.runs[st.runs.length - 1], b = st.best;
-      $('task-text').textContent = `Month ${n}. Your users can label ${num(mo.budget)} messages this month, and your manager wants a certificate of at most 0.10 at δ = 0.05, three months in a row. You choose the number of feature neurons k and buy the labels once: the certificate covers one network size fixed before the labels arrive, so a different size waits for next month’s labels. Each run trains from a new random start; you get ${D.runs} runs, and the lab keeps the one with the lowest training error.`;
-      $('streak').textContent = `month ${n} · run ${Math.min(st.runs.length + (st.done ? 0 : 1), D.runs)} of ${D.runs} · certified months in a row: ${Math.min(st.streak, D.streak)} of ${D.streak} · budget ${num(mo.budget)} labels`;
+      const on = st.predicted, mo = month(), n = st.mi + 1, last = shown(), b = st.best, won = st.passed && st.streak >= D.streak;
+      rich($('task-text'), [`Month ${n}. `, ['b', 'Goal: a certificate of at most 0.10, three months in a row.'], ` Your users can label ${num(mo.budget)} messages this month. Pick k, buy the labels once, then train up to ${D.runs} times.`]);
+      $('streak').textContent = `month ${n} · runs used ${st.runs.length} of ${D.runs} · certified months in a row: ${spent() && !st.passed && !st.playing ? 0 : Math.min(st.streak - (st.playing && st.counted ? 1 : 0), D.streak)} of ${D.streak} · budget ${num(mo.budget)} labels`;
       host.querySelectorAll('[data-size]').forEach(x => { x.setAttribute('aria-pressed', String(Number(x.dataset.size) === st.k)); x.disabled = !on || st.bought; });
       $('m').max = String(mo.budget); $('m-max').textContent = num(mo.budget);
       $('m').value = String(st.m); $('m-out').textContent = num(st.m); $('m').disabled = !on || st.bought;
-      $('train').disabled = !on || st.done || Boolean(st.anim);
-      $('train').textContent = !st.bought ? 'Buy the labels and train' : `Train again from a new random start (run ${Math.min(st.runs.length + 1, D.runs)} of ${D.runs})`;
-      $('train').hidden = st.done;
-      $('pause').setAttribute('aria-pressed', String(st.paused)); $('pause').disabled = !on;
-      $('advance').hidden = !(st.bought && !st.anim && !(st.solved && st.passed));
-      $('advance').textContent = st.done ? 'Next month' : 'Give up this month';
-      $('another').hidden = !(st.solved && st.passed && !st.anim);
+      $('training').hidden = !on;
+      $('train').disabled = !on || st.playing;
+      $('train').textContent = !st.bought ? 'Buy the labels and train' : `Train again from another start (run ${Math.min(st.runs.length + 1, D.runs)} of ${D.runs})`;
+      $('train').hidden = spent();
+      $('replay').hidden = !last || K.reduced.matches; $('replay').disabled = st.playing;
+      $('scrub-box').hidden = !last;
+      $('pause').hidden = true;
+      $('advance').hidden = !(st.bought && !st.playing && !won);
+      $('advance').textContent = st.passed || spent() ? 'Next month' : 'Give up this month';
+      $('another').hidden = !(won && !st.playing);
+      showStep();
       const lines = [];
-      if (!on) lines.push(div(['locked until you predict']));
-      else if (!b) lines.push(div([`k = ${st.k} · |E| = ${4 * st.k + 1} · ${num(st.m)} labels · margin ${f4(M.margin(st.k, st.m, D.delta))} before any training`]));
-      else {
+      if (on && !last) lines.push(div([`k = ${st.k} · |E| = ${4 * st.k + 1} · ${num(st.m)} labels · margin ${f4(M.margin(st.k, st.m, D.delta))} before any training`]));
+      else if (on && !st.playing) {
         lines.push(div([`k = ${b.k} · |E| = ${4 * b.k + 1} · ${num(b.m)} labels · best of ${st.runs.length} run${st.runs.length > 1 ? 's' : ''}`]));
         lines.push(div([`training error ${f4(b.LS)} + margin ${f4(b.gap)} = certificate `, ['span', f4(b.cert), b.cert <= D.target ? 'k-pass' : 'changed'], ' · target 0.10']));
         lines.push(div([['span', `measured on ${num(D.testN)} fresh messages: ${f4(b.measured)} (measured, not certified)`, 'k-measured']]));
       }
       $('result').replaceChildren(...lines);
-      let why;
-      if (!on) why = 'Answer the question above to open the controls.';
-      else if (!last) why = `Choose k and how many labels to buy, then press Buy the labels and train. You buy once this month, so read the margin before you buy.`;
-      else {
-        why = last.text;
-        if (last !== b) why += ` The lab keeps your earlier run, at training error ${f4(b.LS)}.`;
-        if (!st.passed && last.measured < 0.05 && last.cert > D.target && last.LS <= 0.05) why += ' The measured error looks fine, but one measurement is not the certificate your manager asked for.';
-        if (st.passed && !st.solved) why += ` That is ${st.streak} of ${D.streak} months in a row. Press Next month.`;
-        else if (st.passed && st.solved) why += ' Three months in a row: the new filter ships.';
-        else if (st.done) why += ` That was run ${D.runs} of ${D.runs}: no certificate this month, and the run of certified months starts again. Press Next month.`;
-        else why += ` Run ${st.runs.length} of ${D.runs}.`;
+      const why = [];
+      const para = (text, cls) => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; return p; };
+      if (on && !last) why.push(para('Choose k and how many labels to buy, then press Buy the labels and train. Read the margin before you buy.' + (K.reduced.matches ? ' After training, drag the slider under the picture to watch the lines move.' : '')));
+      else if (on && !st.playing) {
+        const extra = last !== b && st.passed;
+        why.push(para(last.text.head, 'k-verdict'));
+        if (extra && last.cert > D.target) why.push(para('Your kept run still certifies this month.'));
+        last.text.bits.forEach(t => why.push(para(t)));
+        why.push(para(frameNow().final ? story(last) : `The picture shows step ${num(frameNow().step)} of the training. Slide to the end to see where the lines finished.`));
+        if (last !== b) why.push(para(`The lab keeps your earlier run, at training error ${f4(b.LS)}, and the certificate counts that one.`));
+        if (!st.passed && last.measured < 0.05 && last.cert > D.target && last.LS <= 0.05) why.push(para('The measured error looks fine, but one measurement is not the certificate your manager asked for.'));
+        if (won) why.push(para('Three months in a row: the new filter ships.'));
+        else if (st.passed) why.push(para(`That is ${st.streak} of ${D.streak} months in a row. Press Next month.`));
+        else if (spent()) why.push(para(`That was run ${D.runs} of ${D.runs}: no certificate this month, and the run of certified months starts again. Press Next month.`));
+        else why.push(para(`Run ${st.runs.length} of ${D.runs}.`));
       }
-      $('why').textContent = why;
-      $('win').hidden = !(st.solved && st.passed);
-      if (st.solved && st.passed) {
-        rich($('win-cert'), ['Certified three months running. This month: true risk at most ', ['b', f4(b.cert)], ' with probability 0.95, from ', ['b', `${b.k}`], ` feature neurons and `, ['b', num(b.m)], ' labels.']);
+      $('why').replaceChildren(...why);
+      $('win').hidden = !(won && !st.playing);
+      if (won && !st.playing) {
+        rich($('win-cert'), ['Certified three months running. This month: true risk at most ', ['b', f4(b.cert)], ' with probability 0.95, from ', ['b', `${b.k}`], ` feature neurons and `, ['b', num(b.m)], ' labels.', n > D.streak ? ` You played ${n} months, and each certificate carries its own 5% chance of being wrong.` : '']);
         countDown($('win-now'), b.before, b.after, `${st.won}-${st.mi}`);
-        $('win-story').textContent = `Measured on ${num(D.testN)} fresh messages, the filter errs on ${f4(b.measured)} of them, under its certified ceiling. The triangle in the square is green: the new wave is caught.`;
+        $('win-story').textContent = `Measured on ${num(D.testN)} fresh messages, the filter errs on a fraction ${f4(b.measured)} of them, ${b.measured <= b.cert ? 'under its certified ceiling' : 'above its ceiling, one of those rare unlucky months'}.`;
       }
-      canvas.setAttribute('aria-label', !b ? `Month ${n}: no network trained yet.` : `Month ${n}: a network with ${b.k} feature neurons, training error ${f4(b.LS)}, certificate ${f4(b.cert)}.`);
+      canvas.setAttribute('aria-label', !last ? `Month ${n}: no network trained yet.` : `Month ${n}: run ${st.runs.length}, a network with ${last.k} feature neurons, one line per neuron. ${st.playing ? 'Training is playing.' : `Training error ${f4(last.LS)}. ${sidesFound(last.net)} of 3 sides of the triangle have a line lying along them.`}`);
     }
 
     function render() { if (explore) exploreRender(); else fixRender(); stage.resize(); }
@@ -525,9 +594,11 @@
     $('pause').addEventListener('click', () => { st.paused = !st.paused; render(); animate(); });
 
     if (explore) {
-      ['task', 'fix-controls', 'advance', 'another', 'win'].forEach(k => { $(k).hidden = true; });
-      buttons('outs', [['and', 'AND'], ['or', 'OR']], 'out', v => { st.out = v; render(); });
-      buttons('worlds', [['one', 'One triangle'], ['two', 'Two triangles']], 'world', v => { st.two = v === 'two'; if (!st.two) st.layer = false; render(); });
+      $('explore-controls').before(canvas, $('key'), host.querySelector('.readout'));
+      ['task', 'fix-controls', 'advance', 'another', 'win', 'step-text', 'training'].forEach(k => { $(k).hidden = true; });
+      $('next-step').addEventListener('click', () => { const step = nextStep(r1); if (!step) return; step[1](); render(); animate(); canvas.scrollIntoView({ block: 'nearest' }); });
+      buttons('outs', [['and', 'AND'], ['or', 'OR']], 'out', v => { st.out = v; if (v === 'and') st.seenAnd = true; render(); });
+      buttons('worlds', [['one', 'One triangle'], ['two', 'Two triangles']], 'world', v => { if (st.two !== (v === 'two')) st.pinned = null; st.two = v === 'two'; if (!st.two) st.layer = false; render(); });
       const layer = document.createElement('button'); layer.type = 'button'; layer.className = 'k-toggle'; layer.dataset.k = 'layer'; layer.id = `${uid}layer`; layer.textContent = 'Add a layer';
       layer.setAttribute('aria-pressed', 'false');
       layer.addEventListener('click', () => { st.layer = !st.layer; if (st.layer && st.sel > 5) st.sel = 0; render(); });
@@ -535,32 +606,35 @@
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'Predict first. The three lines lie exactly on the triangle’s edges, ticks pointing inward, and the output neuron is the AND. Now switch the output to OR, which says junk when at least one feature is +1 (add the three features, add 2, take the sign). How much of the square does the network call junk now?',
+        question: 'Predict first. The three lines lie on the triangle’s sides, each pointing inward as in the picture above, and the output neuron is the AND. Now switch the output to OR, which says junk when at least one feature is +1 (add the three features, add 2, take the sign). How much of the square does the network call junk now?',
         options: [['tri', 'Still the triangle, 16%'], ['out', 'Everything outside it, 84%'], ['half', 'About half'], ['all', 'All of it']],
         right: 'all',
         hints: {
           tri: 'Try the corner (1, 1), far from the triangle: 3 · 1 − 1 + 1.2 = 3.2, so feature 1 says +1 there. What does OR answer?',
           out: 'Inside the triangle all three features say +1. What does OR answer there?',
-          half: 'A message outside the triangle is past at least one edge. Can it be past all three edges at once?',
+          half: 'A message outside the triangle is past at least one side. Can it be past all three sides at once?',
         },
-        explain: 'Every message is on the inner side of at least one edge: add the three scores with weights 1, 1 and 2 and every u₁ and u₂ cancels, leaving 3.2, so some score is always positive. OR calls the whole square junk, and on this sample it mislabels all 1,684 keep messages. The output neuron decides what the features mean. Switch back to AND, drag the lines, change k, and try two triangles.',
-        onSolved: () => { st.predicted = true; st.out = 'or'; render(); animate(); },
+        explain: 'No message is on the outer side of all three lines at once, so at least one feature is always +1. (Add the three scores with weights 1, 1 and 2: every u₁ and u₂ cancels, leaving 3.2, so some score is positive.) OR calls the whole square junk, and on this sample it mislabels all 1,684 keep messages. The output neuron decides what the features mean. Press AND to switch back.',
+        onSolved: () => { st.predicted = true; st.out = 'or'; show('go'); render(); animate(); },
         focusAfter: () => host.querySelector('[data-out="and"]'),
       });
       $('k').addEventListener('input', () => { st.k = Number($('k').value); if (st.sel >= st.k) st.sel = st.k - 1; render(); });
-      $('resample').addEventListener('click', () => { st.seed += 1; render(); });
+      $('resample').addEventListener('click', () => { st.seed += 1; st.pinned = null; render(); });
       $('pin').addEventListener('click', () => { st.pinned = { text: describe1(), lines: active().map(copyLine), bad: r1.bad, E: r1.E }; render(); });
-      $('reset').addEventListener('click', () => { Object.assign(st, fresh1(), { pinned: null }); render(); animate(); $('reset').focus(); });
+      $('reset').addEventListener('click', () => { Object.assign(st, fresh1(), { pinned: null, seenAnd: true }); render(); animate(); $('reset').focus(); });
     } else {
-      ['explore-controls', 'pin', 'jump', 'reset', 'resample', 'world-note', 'key-line', 'key-pin'].forEach(k => { $(k).hidden = true; });
+      ['explore-controls', 'pin', 'jump', 'reset', 'resample', 'world-note', 'key-pin', 'next-row'].forEach(k => { $(k).hidden = true; });
       ['task', 'fix-controls', 'key-msg'].forEach(k => { $(k).hidden = false; });
       $('key-miss-text').textContent = 'training label the network gets wrong';
+      rich($('key-line'), [['i', '', 'k-line'], 'feature neuron line, ticks toward the side that pushes to junk']);
+      $('result').before($('why'));
+      $('training').before(host.querySelector('.readout'));
       buttons('sizes', [1, 2, 3, 4, 5, 6, 7, 8].map(v => [v, String(v)]), 'size', v => { st.k = Number(v); render(); });
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
-      const B0 = D.months[0].budget, mg = m => f4(M.margin(8, m, D.delta)), ct = m => f4(0.03 + M.margin(8, m, D.delta));
+      const B0 = D.budgets[0], mg = m => f4(M.margin(8, m, D.delta)), ct = m => f4(0.03 + M.margin(8, m, D.delta));
       K.ask(q, {
-        question: `One prediction before the first month. The default network has k = 8 feature neurons. Suppose training brings it to 3% training error. How many labels would its certificate need to reach 0.10?`,
+        question: `One guess first. A network with k = 8 feature neurons trains to 3% error. How many labels would its certificate need to reach 0.10? A feel is enough.`,
         options: [['lt', `Fewer than ${num(B0)}`], ['mid', `${num(B0)} to 15,000`], ['hi', '15,000 to 25,000'], ['top', 'More than 25,000']],
         right: 'hi',
         hints: {
@@ -568,15 +642,17 @@
           mid: `At 15,000 labels the margin for k = 8 is still ${mg(15000)}: 3% training error gives a certificate of ${ct(15000)}.`,
           top: `At 25,000 labels the margin for k = 8 is already ${mg(25000)}: 3% training error would certify at ${ct(25000)}, with room to spare.`,
         },
-        explain: `The margin has to shrink to 0.10 − 0.03 = 0.07. Solve the certificate for m: (8 · 33 · ln 2 + ln 40) / (2 · 0.07²) = ${num(D.labelsK8At3)} labels, far more than the first month’s ${num(B0)}. A bigger network pays in labels before it carves anything. Now choose your size: one purchase a month.`,
-        onSolved: () => { st.predicted = true; render(); animate(); },
+        explain: `The margin must shrink to 0.10 − 0.03 = 0.07, and that takes ${num(D.labelsK8At3)} labels, far more than this month’s ${num(B0)}. A big network pays in labels before it carves anything.`,
+        onSolved: () => { st.predicted = true; show('go'); render(); animate(); },
         focusAfter: () => host.querySelector('[data-size]'),
       });
       $('m').addEventListener('input', () => { st.m = Number($('m').value); render(); });
       $('train').addEventListener('click', train);
+      $('replay').addEventListener('click', () => { play(); canvas.scrollIntoView({ block: 'nearest' }); });
+      $('scrub').addEventListener('input', () => { st.playing = false; st.frame = Number($('scrub').value); render(); animate(); });
       const next = () => {
         if (!st.passed) st.streak = 0;
-        Object.assign(st, { mi: st.mi + 1, bought: false, runs: [], best: null, done: false, passed: false, anim: null });
+        Object.assign(st, { mi: st.mi + 1, bought: false, runs: [], best: null, passed: false, frame: 0, playing: false });
         st.m = month().budget;
         render(); animate(); host.querySelector('[data-size]').focus();
       };
@@ -588,6 +664,61 @@
     return { host };
   }
 
+  function mountWatch(host) {
+    const $ = k => host.querySelector(`[data-k="${k}"]`), canvas = $('stage');
+    const M_WATCH = 12000, SEED = 4999;
+    let W = null, run = 0, frames = null, f = 0, playing = false;
+    const side = w => Math.min(340, w - 46);
+    const stage = K.stage(canvas, s => {
+      if (!frames || s.w < 60) return;
+      const fr = frames[Math.floor(f)], S = side(s.w), Q = { x: Math.max(34, (s.w - S) / 2), y: 20, S };
+      const P = drawSquare(s, Q, { says: u => M.junk(fr.net, u[0], u[1]), two: false });
+      msgs(s, P, Array.from({ length: 1200 }, (_, j) => { const u = [W.X[2 * j], W.X[2 * j + 1]]; return [u, (M.junk(fr.net, u[0], u[1]) ? 1 : 0) !== W.Y[j], W.Y[j] === 1, 0.26]; }));
+      drawNeurons(s, P, fr.net);
+    }, { height: w => side(w) + 66 });
+    function verdictText() {
+      const last = frames[frames.length - 1], found = sidesFound(last.net), pct = (100 * last.LS).toFixed(1);
+      if (last.LS > 0.05) return `This start ended with ${pct}% of the labels wrong, far from what three neurons can do: SGD got stuck. That’s the hard part of this lesson, and another start often does better.`;
+      if (found === 3) return `${pct}% wrong at the end, and each of the three sides of the triangle has a line lying along it. Nobody told the network about sides.`;
+      return `${pct}% wrong at the end, with a line lying along ${found} of the three sides.`;
+    }
+    function render() {
+      const i = Math.floor(f), fr = frames[i], end = i === frames.length - 1;
+      $('step-text').textContent = `start ${run + 1}: ${i === 0 ? 'random weights, step 0' : `step ${num(fr.step)} of ${num(M.STEPS)}`} · ${(100 * fr.LS).toFixed(1)}% of the labels wrong`;
+      $('scrub').max = String(frames.length - 1); $('scrub').value = String(i);
+      $('scrub').setAttribute('aria-valuetext', `step ${num(fr.step)}`);
+      $('replay').hidden = K.reduced.matches; $('replay').disabled = playing; $('another').disabled = playing;
+      const text = playing ? '' : end ? verdictText() : 'Slide to the end to see where the lines finished.';
+      if ($('result').textContent !== text) $('result').textContent = text;
+      canvas.setAttribute('aria-label', `Three feature neuron lines at step ${num(fr.step)}, ${(100 * fr.LS).toFixed(1)}% of the labels wrong.`);
+      stage.redraw();
+    }
+    const loop = K.loop(host, dt => {
+      if (!playing) { loop.stop(); return; }
+      f = Math.min(frames.length - 1, f + dt * 11);
+      if (f >= frames.length - 1) playing = false;
+      render();
+    });
+    function play() {
+      playing = !K.reduced.matches;
+      f = playing ? 0 : frames.length - 1;
+      render(); stage.resize();
+      if (playing) loop.start();
+      canvas.scrollIntoView({ block: 'nearest' });
+    }
+    function train() {
+      W = W || M.draw(M_WATCH, SEED);
+      frames = [];
+      M.train(W, M_WATCH, SEED * 1000 + 300 + run, 3, M.STEPS, M.ETA0, (net, step) => frames.push({ net, step, LS: M.risk(net, W, M_WATCH) }), FRAMES);
+      play();
+    }
+    $('go').addEventListener('click', () => { $('go').hidden = true; $('body').hidden = false; stage.resize(); train(); $('scrub').focus({ preventScroll: true }); });
+    $('replay').addEventListener('click', play);
+    $('another').addEventListener('click', () => { run += 1; train(); });
+    $('scrub').addEventListener('input', () => { playing = false; f = Number($('scrub').value); render(); });
+  }
+
+  mountWatch(document.getElementById('watch'));
   mount(document.getElementById('lab'), 'explore');
   document.getElementById('start-act2').addEventListener('click', () => {
     const m = document.getElementById('act2-mount'), host = document.createElement('div');

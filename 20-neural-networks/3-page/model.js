@@ -49,6 +49,8 @@
     const r = rng(seed), net = init(k, r), { W0, W1 } = net;
     const a1 = new Float64Array(k), o1 = new Float64Array(k + 1);
     o1[k] = 1;
+    const at = Array.isArray(snaps) ? new Set(snaps) : null;
+    if (onSnap && at && at.has(0)) onSnap(copy(net), 0);
     for (let i = 0; i < steps; i++) {
       const j = Math.floor(r() * m), u0 = W.X[2 * j], u1 = W.X[2 * j + 1], y = W.Y[j];
       let a2 = W1[k];
@@ -65,7 +67,7 @@
         w[0] -= eta * g1 * u0; w[1] -= eta * g1 * u1; w[2] -= eta * g1;
       }
       W1[k] -= eta * g2;
-      if (onSnap && snaps && (i + 1) % Math.floor(steps / snaps) === 0) onSnap(copy(net), i + 1);
+      if (onSnap && (at ? at.has(i + 1) : snaps && (i + 1) % Math.floor(steps / snaps) === 0)) onSnap(copy(net), i + 1);
     }
     return net;
   }

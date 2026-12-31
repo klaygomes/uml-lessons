@@ -47,13 +47,14 @@ export default k => {
     });
     const tags = [[P.X(H.edges[0].seg[1][0]), P.y0 - 12], [P.x1 + 14, P.Y(H.edges[1].seg[1][1]) + 4], [P.x1 + 14, P.Y(H.edges[2].seg[0][1]) + 4]]
       .map(([x, y], i) => g({}, circle(x, y - 4, 9, { cls: 'l20-tag' }), text(x, y + 0.5, String(i + 1), { cls: 'l20-in' })));
-    const dots = H.messages.map(m => circle(P.X(m.u[0]), P.Y(m.u[1]), 4.5, { cls: m.label > 0 ? 'l20-dot' : 'l20-hollow' }));
+    const shown = H.messages.filter(m => !(m.u[0] === 0.5 && m.u[1] === 0.5));
+    const dots = shown.map(m => circle(P.X(m.u[0]), P.Y(m.u[1]), 4.5, { cls: m.label > 0 ? 'l20-dot' : 'l20-hollow' }));
     const bits = (fs, x, y, anchor) => rich(x, y, fs.flatMap((v, i) => [i ? ' ' : '', v > 0 ? '1' : { t: '−1', cls: 'l20-bad' }]), 'k-num', anchor);
-    const out = H.messages.filter(m => m.label < 0);
-    const place = [[8, 4, 'start'], [0, -11, 'middle'], [34, 4, 'start']];
+    const out = shown.filter(m => m.label < 0);
+    const place = [[0, -11, 'middle'], [34, 4, 'start']];
     const outLabels = out.map((m, i) => {
       const [dx, dy, an] = place[i], x = P.X(m.u[0]), y = P.Y(m.u[1]);
-      return g({}, i === 2 ? line(x + 6, y, x + dx - 4, y, { cls: 'k-guide' }) : '', bits(m.features, x + dx, y + dy, an));
+      return g({}, i === 1 ? line(x + 6, y, x + dx - 4, y, { cls: 'k-guide' }) : '', bits(m.features, x + dx, y + dy, an));
     });
     const plot = [
       rect(P.x0, P.y0, P.w, P.h, { cls: 'k-frame', fill: 'none' }),
@@ -74,7 +75,7 @@ export default k => {
       ins.flatMap(a => hid.slice(0, 3).map(b => wire(a, b))),
       hid.map(a => wire(a, outN)),
       neuron(inX[0], N.yi, 15, ['u', { sub: '1' }]), neuron(inX[1], N.yi, 15, ['u', { sub: '2' }]), constant(inX[2], N.yi),
-      hx.slice(0, 3).map((x, i) => unit(x, N.yh, 54, 26, [`edge ${i + 1}`])), constant(hx[3], N.yh),
+      hx.slice(0, 3).map((x, i) => unit(x, N.yh, 54, 26, [`side ${i + 1}`])), constant(hx[3], N.yh),
       unit(N.x0, N.yo, 58, 28, ['AND'], 'l20-box', 'k-name'),
       rich(N.x0 + 38, N.yo + 5, ['sign(Σ − 2)'], 'k-num', 'start'),
       text(N.x0, N.yi + 34, 'raw signals and the constant', { cls: 'k-tick' }),
@@ -84,7 +85,7 @@ export default k => {
     const legend = [
       circle(lx + 5, ly - 4, 4.5, { cls: 'l20-dot' }), text(lx + 18, ly, 'features 1 1 1: junk', { anchor: 'start', cls: 'k-label' }),
       circle(lx + 5, ly + 16, 4.5, { cls: 'l20-hollow' }), text(lx + 18, ly + 20, 'a −1 feature: keep', { anchor: 'start', cls: 'k-label' }),
-      text(lx, ly + 42, 'features listed as edges 1, 2, 3', { anchor: 'start', cls: 'k-tick' }),
+      text(lx, ly + 42, 'features listed as sides 1, 2, 3', { anchor: 'start', cls: 'k-tick' }),
     ];
     return [plot, net, legend];
   };
@@ -292,12 +293,12 @@ export default k => {
       neuron(outN[0], outN[1], r, V(2, 1)),
       wl(hid[0], outN, 0.5, -12, f(LG.W1[0], 0)), wl(hid[1], outN, 0.5, 12, f(LG.W1[1], 0)), wl(hid[2], outN, 0.72, 14, f(LG.W1[2], 1)),
       g({}, line(R.fx, 36, R.fx, 14, { cls: 'l20-fwd', 'marker-end': `url(#${sl}-arrow)` }), text(R.fx + 12, 30, 'forward', { anchor: 'start', cls: 'k-tick' })),
-      g({}, line(kx, 14, kx, 36, { cls: 'l20-back', 'marker-end': `url(#${sl}-arrow)` }), text(kx + 12, 30, 'rates back', { anchor: 'start', cls: 'k-tick' })),
+      g({}, line(kx, 14, kx, 36, { cls: 'l20-back', 'marker-end': `url(#${sl}-arrow)` }), text(kx + 12, 30, 'blame back', { anchor: 'start', cls: 'k-tick' })),
     ];
     const c = R.col;
     const T = (x, y, parts, cls = 'k-num') => rich(x, y, parts, cls, 'start');
-    const fade = (d, ...kids) => g({ anim: { k: 'in', d, len: 0.8 } }, ...kids);
-    const draw = (d, pts, cls) => path(pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r2(x)} ${r2(y)}`).join(''), { cls, 'marker-end': `url(#${sl}-arrow)`, anim: { k: 'in', d, len: 0.8 } });
+    const fade = (d, ...kids) => g({}, ...kids);
+    const draw = (d, pts, cls) => path(pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r2(x)} ${r2(y)}`).join(''), { cls, 'marker-end': `url(#${sl}-arrow)` });
     const yOut = R.yo - 30, yHid = R.yh - 64, yIn = R.yi - 4;
     const s1 = step(1, 'feed the input: u is 0.5 and minus 0.5, the constant is 1, the label y is 1',
       fade(0.2, T(c, yIn, ['u = (0.5, −0.5)']), T(c, yIn + lh, [ph ? 'y = 1' : 'y = 1, constant 1'])));
@@ -312,11 +313,11 @@ export default k => {
         T(c, yOut, ['a', { sub: '2' }, ` = ${f(LG.a2, 4)}`]),
         T(c, yOut + lh, ['o', { sub: '2' }, ` = ${f(LG.o2, 4)}`]),
         T(c, yOut + 2 * lh, [`loss = ${f(LG.loss, 5)}`])));
-    const s4 = step(4, `backward: the top rate is o minus y, ${LG.delta2}`,
+    const s4 = step(4, `backward: the top blame is o minus y, ${LG.delta2}`,
       fade(2.9, ph
         ? [T(c, yOut + 3 * lh, ['δ', { sub: '2' }, ' = o', { sub: '2' }, ' − y'], 'k-num'), T(c + 14, yOut + 4 * lh, [`= ${f(LG.delta2, 4)}`], 'k-num')]
         : T(c, yOut + 3 * lh, ['δ', { sub: '2' }, ' = o', { sub: '2' }, ` − y = ${f(LG.delta2, 4)}`], 'k-num')));
-    const s5 = step(5, `backward: the hidden rates are ${LG.delta1[0]} and ${LG.delta1[1]}, weight times rate times slope`,
+    const s5 = step(5, `backward: the hidden blames are ${LG.delta1[0]} and ${LG.delta1[1]}, weight times bend times blame`,
       fade(3.8,
         draw(3.8, [[R.bx, R.yo + 6], [R.bx, R.yh - 14]], 'l20-back'),
         [0, 1].map(i => T(c, yHid + (4 + i) * lh, ['δ', { sub: `1,${i + 1}` }, ` = ${f(LG.delta1[i], 3)}`], 'k-num')),
@@ -326,7 +327,7 @@ export default k => {
     const prodLines = ph
       ? [['slope of the edge v', { sub: '1,1' }, ' → v', { sub: '2,1' }, ':'], [`${f(LG.delta2, 4)} × ${f(LG.ds2, 4)} × ${f(LG.o1[0], 4)}`], [`= ${f(LG.g1[0], 4)}`]]
       : [['slope of the edge v', { sub: '1,1' }, ' → v', { sub: '2,1' }, `: ${f(LG.delta2, 4)} × ${f(LG.ds2, 4)} × ${f(LG.o1[0], 4)} = ${f(LG.g1[0], 4)}`]];
-    const s6 = step(6, `the slope of the weight from v1,1 to the output: rate times sigmoid slope times output, ${LG.g1[0]}`,
+    const s6 = step(6, `the slope of the weight from v1,1 to the output: blame times bend times output, ${LG.g1[0]}`,
       fade(4.7,
         line(hid[0][0], hid[0][1] - r, outN[0], outN[1] + r, { cls: 'l20-wire-acc' }),
         T(16, sy, ph ? ['slope = δ · σ′(a) · o'] : ['slope = δ · σ′(a) · o, one product per weight'], 'k-tick'),
@@ -339,6 +340,36 @@ export default k => {
         T(16, gy + i * lh, ['into ', ...v], 'k-label'),
         T(ph ? 92 : 110, gy + i * lh, [nums(vals)], 'k-num')))));
     return [base, s1, s2, s3, s4, s5, s6, s7];
+  };
+
+  const forward = L => {
+    const ph = L.phone;
+    const R = ph ? { yo: 46, yh: 166, yi: 290, xi: [46, 112, 172], xh: [62, 134, 184], xo: 98, col: 206 }
+      : { yo: 46, yh: 166, yi: 290, xi: [96, 200, 300], xh: [124, 252, 330], xo: 188, col: 410 };
+    const r = 21, lh = 20, c = R.col;
+    const ins = [[R.xi[0], R.yi, r], [R.xi[1], R.yi, r], [R.xi[2], R.yi, 12]];
+    const hid = [[R.xh[0], R.yh, r], [R.xh[1], R.yh, r], [R.xh[2], R.yh, 12]];
+    const outN = [R.xo, R.yo, r];
+    const wl = (a, b, t, dx, s) => plate(a[0] + (b[0] - a[0]) * t + dx, a[1] + (b[1] - a[1]) * t + 4, [s], 'k-num', 'middle');
+    const T = (x, y, parts, cls = 'k-num') => rich(x, y, parts, cls, 'start');
+    const wy = R.yi + 56;
+    return [
+      ins.flatMap(a => hid.slice(0, 2).map(b => wire(a, b))),
+      hid.map((a, i) => wire(a, outN, i === 0 ? 'l20-wire-acc' : 'l20-wire')),
+      neuron(ins[0][0], ins[0][1], r, ['u', { sub: '1' }]), neuron(ins[1][0], ins[1][1], r, ['u', { sub: '2' }]), constant(ins[2][0], ins[2][1]),
+      neuron(hid[0][0], hid[0][1], r, V(1, 1)), neuron(hid[1][0], hid[1][1], r, V(1, 2)), constant(hid[2][0], hid[2][1]),
+      neuron(outN[0], outN[1], r, V(2, 1)),
+      wl(hid[0], outN, 0.5, -12, f(LG.W1[0], 0)), wl(hid[1], outN, 0.5, 12, f(LG.W1[1], 0)), wl(hid[2], outN, 0.72, 14, f(LG.W1[2], 1)),
+      T(c, R.yo - 10, ['o', { sub: '2' }, ` = ${f(LG.o2, 4)}`]),
+      T(c, R.yo - 10 + lh, ['label y = 1']),
+      T(c, R.yo - 10 + 2 * lh, [`loss ${f(LG.loss, 5)}`]),
+      [0, 1].map(i => T(c, R.yh - 6 + i * lh, ['o', { sub: `1,${i + 1}` }, ` = ${f(LG.o1[i], 4)}`])),
+      T(c, R.yi - 6, ['u', { sub: '1' }, ' = 0.5']),
+      T(c, R.yi - 6 + lh, ['u', { sub: '2' }, ' = −0.5']),
+      rich(16, wy, ['weights from u', { sub: '1' }, ', u', { sub: '2' }, ', constant'], 'k-label', 'start'),
+      rich(16, wy + lh, ['into v', { sub: '1,1' }, ':  1, −1, 0'], 'k-num', 'start'),
+      rich(16, wy + 2 * lh, ['into v', { sub: '1,2' }, ':  0.5, 0.5, −0.5'], 'k-num', 'start'),
+    ];
   };
 
   const css = [
@@ -370,36 +401,48 @@ export default k => {
     '.k-fig .l20-back { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 4 3; fill: none; }',
   ].join(' ');
 
-  const fig = (name, size, title, desc, caption, body, steps = 0) => ({
-    name, w: 600, h: size[0], phone: { w: 320, h: size[1] }, title, desc, caption, steps,
+  const fig = (name, size, title, desc, caption, body, steps = 0, notes) => ({
+    ...(notes ? { notes } : {}), name, w: 600, h: size[0], phone: { w: 320, h: size[1] }, title, desc, caption, steps,
     eyebrow: 'Lesson 20 · neural networks', css, body: (kk, L) => body(L),
   });
 
-  const msgs = H.messages.map(m => `(${m.u.map(v => f(v, 1)).join(', ')}): ${m.features.map(bit).join(' ')}`).join('; ');
+  const msgs = H.messages.filter(m => !(m.u[0] === 0.5 && m.u[1] === 0.5)).map(m => `(${m.u.map(v => f(v, 1)).join(', ')}): ${m.features.map(bit).join(' ')}`).join('; ');
   return [
     fig('hidden-features', [354, 720], 'Three lines, one AND',
-      `Left, the square of raw signals, send time u1 across and length u2 up, each from −1 to 1, with the junk triangle shaded. Its three edges are drawn as lines numbered 1 to 3, each with a small arrow pointing to the side where its feature is 1. Six messages are dots, with their three features in the order of the edges: ${msgs}. The three inside the triangle are filled; the three outside are hollow and carry their features, the failed one marked. Right, the network: u1, u2 and a constant 1 feed three feature neurons named edge 1, edge 2 and edge 3; those and a second constant feed one output neuron, AND, which computes sign(Σ − 2).`,
+      `Left, the square of raw signals, send time u1 across and length u2 up, each from −1 to 1, with the junk triangle shaded. Its three sides are drawn as lines numbered 1 to 3, each with a small arrow pointing to the side where its feature is 1. Five messages are dots, with their three features in the order of the sides: ${msgs}. The three inside the triangle are filled; the two outside are hollow and carry their features, the failed one marked. Right, the network: u1, u2 and a constant 1 feed three feature neurons named side 1, side 2 and side 3; those and a second constant feed one output neuron, AND, which computes sign(Σ − 2).`,
       'Each feature neuron answers 1 on the arrow side of its line. The output says junk only when all three answer 1, which happens exactly inside the triangle.',
       hiddenFeatures),
     fig('layered-graph', [326, 740], 'A layered graph, and one neuron inside it',
       `Left, a network in three layers drawn bottom to top: V0 holds v0,1, v0,2 and a constant; V1 holds v1,1, v1,2 and a constant with no edges in; V2 holds v2,1. Every neuron of one layer feeds every non-constant neuron of the next. Depth 2, size 7, width 3. Right, neuron v1,1 opened up with the small network's numbers: the outputs below it, o0,1 = 0.5, o0,2 = −0.5 and o0,3 = 1, travel along wires with weights 1.0, −1.0 and 0.0 into a sum, a1,1 = 1.0, then through σ to give o1,1 = σ(1.0) = ${f(LG.o1[0], 4)}, which goes up to v2,1.`,
       'Every neuron does the same two things: add up the outputs wired into it, each times its weight, then apply σ. A constant neuron has no edges in and always outputs 1.',
       layered),
+    fig('forward', [400, 400], 'Run it forward first',
+      `The small sigmoid network with its values on the message u = (0.5, −0.5), label y = 1. Weights into v1,1 are 1, −1 and 0, into v1,2 they are 0.5, 0.5 and −0.5, and into the output 2, −1 and 0.5. The hidden outputs are ${f(LG.o1[0], 4)} and ${f(LG.o1[1], 4)}, the output is ${f(LG.o2, 4)}, and the loss is ${f(LG.loss, 5)}. The edge from v1,1 to the output, weight 2, is marked.`,
+      'Every value, filled in from the bottom up. The marked edge is the first weight to turn.',
+      forward),
     fig('boolean-depth-two', [384, 470], 'One detector per junk input',
       `The depth 2 construction for n = 3. At the bottom, inputs x1, x2, x3 and a constant. In the middle, eight detectors, one per input of the cube, named by their signs, plus a constant. A function f labels three inputs +1: ${B.plus.map(pm).join(', ')}. Their detectors are solid, with weights equal to the input's signs and −2 on the constant; the other five are faint, every weight 0. The three solid detectors and the constant feed the output neuron, OR, which computes sign(Σ + 2). Shown on the input (1, −1, 1): only its detector fires, and the output is 1.`,
       'A solid detector fires on its own input and nowhere else; the OR says 1 when any of them fires. Change f and only the weights change, never the wiring.',
       boolean),
     fig('polytopes', [452, 864], 'One polytope, then a union of two',
       `Left, a regular pentagon drawn inside the square of raw signals as the region inside five lines, and below it a depth 2 network: u1, u2 and a constant feed five line neurons, which feed one AND neuron computing sign(Σ − 4). Right, the six-pointed region made of the triangle and its mirror image through the centre, inside six lines, covering ${Math.round(ST.area * 100)}% of the square, with a depth 3 network below: six line neurons, two AND neurons each over three lines computing sign(Σ − 2), and an OR output computing sign(Σ + 1).`,
-      'One AND over k lines carves a convex polytope with k faces. A second layer of ANDs and an OR on top carves a union of polytopes.',
+      'One AND over k lines carves a convex polytope with k sides. A second layer of ANDs and an OR on top carves a union of polytopes.',
       polytopes),
     fig('growth-layers', [338, 620], 'Counts multiply, exponents add',
       `Left, the triangle architecture bottom to top, inputs faint. Each neuron shows its in-degree: 3, 3, 3 for the feature neurons, 0 for the constant, 4 for the output. Under each, its bound (em) to the power d. Dashed lines cut the network into layers. Side by side, the bounds of layer 1 multiply to (em) to the 3 + 3 + 3 + 0 = (em) to the 9; the output gives (em) to the 4; in turn, the layers multiply to (em) to the 13. Right, a plot on a log scale of 2 to the m and (em) to the 13 against m from 0 to 140; the lines cross at m = ${GR.cross}, past which (em) to the 13 is below 2 to the m.`,
       `Each neuron contributes (em) to the power of its in-degree, so the exponents add up to |E| = 13. Past m = ${GR.cross}, 2 to the m labellings would need more than the network can produce.`,
       growth),
-    fig('backprop', [500, 640], 'Forward for values, backward for rates',
+    fig('backprop', [500, 640], 'Forward for values, backward for blame',
       `The small sigmoid network: u1, u2 and a constant feed v1,1 and v1,2; those and a constant feed v2,1 with weights 2, −1 and 0.5. In order: the input u = (0.5, −0.5) with label y = 1; forward, a1,1 = 1.0, a1,2 = −0.5, o1,1 = ${f(LG.o1[0], 4)}, o1,2 = ${f(LG.o1[1], 4)}; then a2 = ${f(LG.a2, 4)}, o2 = ${f(LG.o2, 4)}, loss ${f(LG.loss, 5)}; backward, δ2 = o2 − y = ${f(LG.delta2, 4)}, then δ1,1 = ${f(LG.delta1[0], 3)} and δ1,2 = ${f(LG.delta1[1], 3)}, where δ1,1 = 2 · δ2 · ${f(LG.ds2, 4)}; the edge from v1,1 to v2,1 is marked and its slope is ${f(LG.delta2, 4)} × ${f(LG.ds2, 4)} × ${f(LG.o1[0], 4)} = ${f(LG.g1[0], 4)}; finally all nine slopes: into v2,1 ${LG.g1.join(', ')}; into v1,1 ${LG.g0[0].join(', ')}; into v1,2 ${LG.g0[1].join(', ')}.`,
-      'The forward pass fills in every a and o from the bottom up; the backward pass passes the rates δ down. Each slope is then one product of three numbers.',
-      backprop, 7),
+      'The forward pass fills in every a and o from the bottom up; the backward pass hands the blame δ down. Each slope is then one product of three numbers.',
+      backprop, 7, [
+        'Feed in the message and its label.',
+        'Forward: each hidden neuron weighs, adds and applies the sigmoid.',
+        'Forward: the output does the same, and you read off the loss.',
+        'Backward: the output’s blame is the output minus the label.',
+        'Backward: each hidden blame is that blame carried down its wire.',
+        'One weight’s slope is blame times bend times wire value.',
+        'The same product for all nine weights.',
+      ]),
   ];
 };
