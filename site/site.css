@@ -99,7 +99,7 @@
 .course { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); max-width: none; }
 section ol.course { padding: 0; max-width: none; }
 .course li { display: grid; grid-template-columns: var(--space-10) minmax(0, 1fr); gap: var(--space-3); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-4); }
-.course .n { font-family: var(--font-ui); font-weight: var(--weight-display); font-size: var(--text-h3); color: var(--magenta-2); }
+.course .n { white-space: nowrap; font-family: var(--font-ui); font-weight: var(--weight-display); font-size: var(--text-h3); color: var(--magenta-2); }
 .course h3 a { color: var(--brand); text-decoration: none; }
 .course h3 a:hover { text-decoration: underline; }
 .course p { line-height: var(--leading-ui); }

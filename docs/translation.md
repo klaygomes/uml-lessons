@@ -112,7 +112,7 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | impostor | impostor | Personagem do curso |
 | No-Free-Lunch theorem | teorema No-Free-Lunch (“não existe almoço grátis”) | O nome é buscado em inglês |
 | bait shyness | aversão à isca (*bait shyness*) | Psicologia: aversão condicionada ao sabor |
-| supervised / unsupervised | supervisionado / não supervisionado | Consagrados |
+| supervised / unsupervised | supervisionado / não supervisionado | Consagrados. Só onde não cabe (célula de figura no celular): “não superv.” |
 | reinforcement learning | aprendizado por reforço | Consagrado |
 | online / batch | online / em lote (*batch*) | Como se fala |
 | clustering | clustering | O que se diz; literatura: agrupamento |

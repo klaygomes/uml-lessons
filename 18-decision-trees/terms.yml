@@ -1,0 +1,75 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+decision tree:
+  also: [decision trees]
+  kind: idea
+  tip: "A rule made of yes-or-no questions: you follow the answers from the top until you reach a box with a label."
+internal node:
+  also: [internal nodes]
+  kind: idea
+  only: ["18"]
+  tip: "A box of the tree that asks a question and has a “yes” and a “no” branch below it."
+leaf:
+  kind: idea
+  tip: "A box at the end of a branch: no more questions, only a label."
+splitting rule:
+  also: [splitting rules]
+  kind: idea
+  tip: "The yes-or-no question a box of the tree asks."
+ID3:
+  kind: idea
+  tip: "A recipe for growing a tree: ask the question that helps most on the messages in this box, then repeat on both sides."
+gain:
+  also: [gains]
+  kind: idea
+  only: ["18"]
+  tip: "How much better the score of a box gets when you split it on a question."
+entropy:
+  kind: idea
+  tip: "How surprised you are, on average, by the label of a message picked from the group, counted in bits."
+  formal: \(-a \log_2 a - (1-a)\log_2(1-a)\) for a junk share \(a\).
+information gain:
+  kind: idea
+  tip: "How much a question lowers the entropy of the labels."
+Gini index:
+  also: [Gini]
+  kind: idea
+  tip: "Draw a message from the group, put it back, draw again: the chance that the two labels differ."
+  formal: \(2a(1-a)\) for a junk share \(a\).
+pruning:
+  also: [prune, pruned, prunes]
+  kind: idea
+  tip: "Cutting branches off a grown tree when the smaller tree has a better certificate."
+preorder:
+  kind: idea
+  tip: "An order for reading a tree: the box itself, then everything on its “yes” side, then everything on its “no” side."
+proper prefix:
+  kind: idea
+  tip: "A shorter string that a longer one starts with."
+greedy:
+  kind: idea
+  tip: "It takes the best step available now and never goes back on it."
+price of size:
+  also: [price of a tree]
+  kind: idea
+  only: ["18"]
+  tip: "The square root that the certificate adds to the share of mistakes. It grows with the tree’s bits and shrinks with more labels."
+random forest:
+  also: [random forests, forest, forests]
+  kind: idea
+  tip: "Many trees, each grown with its own dose of chance, such as a random resample of the data, that vote on every message."
+feature:
+  also: [features]
+  kind: mail
+  tip: "One fact about a message, such as whether it has a link, or a number such as the hour it was sent."
+labelling:
+  also: [labellings]
+  kind: idea
+  tip: "One way of labelling a set of messages: a label for each of them."
+  formal: For \(m\) messages and labels 0 and 1, a list in \(\{0, 1\}^m\).
+VC dimension:
+  kind: idea
+  tip: "The size of the largest set of messages the class can label in every possible way."
+certificate:
+  also: [certified, certify]
+  kind: idea
+  tip: "A ceiling on the true risk, worked out from the labels. It holds except on an unlucky draw of labels."

@@ -9,11 +9,27 @@
     "title": "Twenty-four bits for seven nodes",
     "caption": "The preorder visits the root, then the whole yes subtree, then the whole no subtree; each node becomes one block, and a final block marks the end.",
     "animated": true,
+    "phone": true,
+    "notes": [
+      "The root asks about U.",
+      "Its whole yes side comes next, starting with F.",
+      "F’s yes side is a leaf that says 1.",
+      "F’s no side asks about L.",
+      "L’s yes side: a leaf, 1.",
+      "L’s no side: a leaf, 0.",
+      "Last, the root’s own no side: a leaf, 0.",
+      "One end block, and that’s 24 bits."
+    ]
+  },
+  "split": {
+    "title": "Two splits, the same count of mistakes",
+    "caption": "Filled squares are junk. FREE cleans out a whole side and night changes nothing, yet both leave two mistakes.",
+    "animated": false,
     "phone": true
   },
   "gain-curves": {
     "title": "The gain is the gap above the chord",
-    "caption": "A gain is the curve at the parent's junk fraction minus the chord between the children's. On the tent the chord lies on the curve, so the gain is 0; the entropy bends above its chord by 0.311.",
+    "caption": "The FREE split again. At 0.75, go from the chord up to the curve: for training error there is no room between them, for entropy there is 0.311.",
     "animated": false,
     "phone": true
   },

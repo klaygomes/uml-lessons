@@ -462,7 +462,7 @@ for m in (6, 8):
     print(m, round(seen, 4), round(exact, 4), round(3 * 2**-m, 4))
 ```
 
-It prints `6 0.0471 0.0461 0.0469` and `8 0.0118 0.0117 0.0117`: the simulation lands close to the exact value. At \(m = 6\), random noise even pushes it a hair past the bound, which limits the true chance, not one experiment. Look at what `impostor_survives` checks: hypothesis \(h_j\) survives when bit \(j\) equals the F bit on every message, which is exactly the event \(L_S(h_j) = 0\).
+It prints `6 0.0471 0.0461 0.0469` and `8 0.0118 0.0117 0.0117`: the simulation lands close to the exact value. Both times, random noise even pushes it a hair past the bound, which limits the true chance, not one experiment. Look at what `impostor_survives` checks: hypothesis \(h_j\) survives when bit \(j\) equals the F bit on every message, which is exactly the event \(L_S(h_j) = 0\).
 :::
 
 The ceiling \(3 \cdot 2^{-m}\) is the one to use in a meeting, and here comes your manager.
@@ -485,7 +485,7 @@ When somebody promises you a guarantee about learning from random examples, list
 
 The spammers have been reading your release notes. This week some other feature marks junk, and they aren’t telling which. “Junk if it says FREE” is now a doorstop, but a learner can simply be trained again.
 
-You choose its hypothesis class and how many messages get labelled, and **your budget is 12 labels**. Whichever feature they pick, you want true risk under 1%, and not by luck: the chance that a wrong hypothesis is still consistent must be under 1% too. (Every wrong one here misses at least a quarter of the mail, so “under 1%” means exactly the right one.)
+You choose its hypothesis class and how many messages get labelled, and **your budget is 12 labels**. Whichever feature they pick, you want true risk under 1%, and not by luck: the chance that a wrong hypothesis is still consistent must be under 1% too. (In the classes built from one or two features, every wrong one misses at least a quarter of the mail, so there “under 1%” means exactly the right one.)
 
 Two new classes are on the menu. The small one has one feature, but only among the first three. The big one has the ten one-feature hypotheses **and** every pair \(h_j \wedge h_k\). The sign \(\wedge\) means “and”: the pair says junk only when features \(j\) and \(k\) are both present. So on 1010, “FREE and unknown sender” says junk, and “FREE and has a link” says keep. That’s \(10 + 45 = 55\) hypotheses, the 45 being \(\binom{10}{2} = 10 \cdot 9 / 2\), the number of ways to pick two features out of ten.
 
@@ -506,7 +506,7 @@ The big one can say everything the spammers can do. Surely it can’t lose? Plac
 
 The loner is wrong in two rows of four. The pair is wrong in only one: it’s telling half the truth, so it’s much harder to catch. In general, say the junk feature is \(j^*\) and the pair is \(h_{j^*} \wedge h_k\). It disagrees with the truth only when \(j^*\) is present and \(k\) is absent, a quarter of the messages. So it survives each label with chance \(3/4\), not \(1/2\).
 
-Now count the suspects. There are 9 slow ones, the pairs that have \(j^*\) in them. There are 9 single features that are simply wrong, and 36 pairs without \(j^*\), and all of those are wrong half the time, like L.
+Now count the suspects. Ten features make 45 pairs. In 9 of them \(j^*\) is one of the two, and those are the slow ones. The other 36 pairs, and the 9 single features that are simply wrong, are all wrong half the time, like L.
 
 These survivals aren’t independent, so we can’t multiply. The union bound doesn’t mind: add up every suspect’s own chance, which can only overcount. Writing \(\mathbb P[\dots]\) for the chance of what’s in the brackets, with 9 slow ones and \(9 + 36 = 45\) fast ones:
 

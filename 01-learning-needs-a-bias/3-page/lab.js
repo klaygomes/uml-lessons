@@ -396,7 +396,7 @@
       $('key').hidden = !run;
       ['meter', 'result'].forEach(k => { $(k).hidden = !run; });
       $('why').hidden = !st.predicted;
-      $('stage').setAttribute('aria-label', run ? `${cls.name}, ${labelsText(run.m)}: ${run.sieve ? `${run.sieve.alive.length} consistent hypotheses` : 'the memorizer'}, true risk ${run.sieve && !run.sieve.hy ? 'none' : riskText(run.risk)}.` : `${cls.name}: no examples yet.`);
+      $('stage').setAttribute('aria-label', run ? `${cls.name}, ${labelsText(run.m)}: ${run.sieve ? `${run.sieve.alive.length} consistent ${run.sieve.alive.length === 1 ? 'hypothesis' : 'hypotheses'}` : 'the memorizer'}, true risk ${run.sieve && !run.sieve.hy ? 'none' : riskText(run.risk)}.` : `${cls.name}: no examples yet.`);
     }
 
     let counting = 0;

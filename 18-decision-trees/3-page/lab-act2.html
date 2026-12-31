@@ -1,3 +1,42 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: get the filter signed</button>
+<div class="lab tl" id="lab2">
+  <div data-k="ask"></div>
+  <div data-after="guess">
+    <p>Get a tree signed: <strong>at most 8 leaves, certificate at most 0.25</strong>, with as few labels as you can. Each press is a new week of mail, with new labels and a new bill.</p>
+    <div class="recipes" role="group" aria-label="How to grow the tree">
+      <button type="button" data-recipe="full" aria-pressed="true">Grow fully</button>
+      <button type="button" data-recipe="d2" aria-pressed="false">Depth limit 2</button>
+      <button type="button" data-recipe="d3" aria-pressed="false">Depth limit 3</button>
+      <button type="button" data-recipe="prune" aria-pressed="false">Grow, then prune</button>
+    </div>
+    <div class="control">
+      <label for="tl-m">Labels to buy: <output data-k="m-out"></output></label>
+      <input id="tl-m" data-k="m" type="range" min="200" max="2000" step="100" value="500">
+    </div>
+    <button type="button" class="go" data-k="train">Buy the labels and train</button>
+  </div>
+  <div data-after="trained">
+    <p class="count" data-k="count"></p>
+    <div class="tl-tree" data-k="tree"></div>
+    <p class="note">F, L, U, N as before. x5 to x29 are the other approved features, which have nothing to do with junk.</p>
+    <div class="tl-bars">
+      <div class="bar-label"><span>Certificate</span><output data-k="bound"></output></div>
+      <div class="bar" aria-hidden="true"><i class="fit" data-k="fit"></i><i class="price" data-k="price"></i><span class="mark" style="left:25%"></span></div>
+      <div class="scale" aria-hidden="true"><span>0</span><span>0.5</span><span>1</span></div>
+    </div>
+    <div class="key">
+      <span><i class="fit"></i>mistakes on the labels</span>
+      <span><i class="price"></i>price of size</span>
+      <span><i class="mark"></i>target 0.25</span>
+    </div>
+    <div class="k-win" data-k="win" hidden>
+      <p class="head">Signed. The auditor can read the whole filter:</p>
+      <ol data-k="rules"></ol>
+    </div>
+    <div class="readout" aria-live="polite">
+      <p class="head" data-k="week"></p>
+      <p data-k="why"></p>
+      <p data-k="retry"></p>
+    </div>
+    <div class="row"><button type="button" class="quiet" data-k="reset">Reset</button></div>
+  </div>
 </div>

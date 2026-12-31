@@ -1,0 +1,224 @@
+{
+ "kit": {
+  "moments": {
+   "talk": "Ouvido na sala de correio",
+   "questions": "Não é só você que quer saber",
+   "pencil": "Sua vez",
+   "think": "Pare um segundo",
+   "recap": "Leve isto com você",
+   "guess": "Dê um palpite"
+  },
+  "cast": {
+   "romanesco": "Guarde isto",
+   "broccoli": "Não funcionou?",
+   "cauliflower": "Isto pode esperar"
+  },
+  "check_answer": "Confira",
+  "tip_labels": {
+   "idea": "Bom saber",
+   "mail": "Na sala de correio",
+   "symbol": ""
+  },
+  "here": "Aqui:",
+  "it_prints": "Ele imprime",
+  "output_pattern": "\\b([Ii]mprime|[Mm]ostra)\\b",
+  "parts": [
+   "Isso dá para aprender?",
+   "Sua classe é rica quanto?",
+   "Filtros que dá para construir de verdade",
+   "Descendo a ladeira",
+   "Margens, árvores e neurônios",
+   "E-mail ao vivo, sem rótulos, menos números",
+   "A parte funda"
+  ],
+  "more_parts": "Mais",
+  "show_more": "Mostrar mais",
+  "working_note": "Esta parte responde às perguntas do laboratório. Ela abre quando você resolver.",
+  "working_button": "Mostrar a conta (abre depois do laboratório)",
+  "contents": "Sumário",
+  "on_this_page": "Nesta página",
+  "skip": "Ir para a lição",
+  "site_nav": "Site",
+  "all_lessons": "Todas as lições",
+  "search_course": "Buscar no curso",
+  "lessons_nav": "Lições",
+  "start_here": "Comece aqui",
+  "pager_label": "Lição anterior e próxima",
+  "previous": "Anterior: lição {n}",
+  "back": "Voltar",
+  "next": "Próxima: lição {n}",
+  "where": "Onde você está",
+  "lesson": "Lição {n}",
+  "footer_line": "{name}, um curso da <a href=\"https://www.estacouveflor.com/\">Esta couve flor</a>.",
+  "source": "Código no GitHub",
+  "credits_link": "Créditos e licença",
+  "book": "<a href=\"https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/\">Understanding Machine Learning</a>, de Shai Shalev-Shwartz e Shai Ben-David (Cambridge University Press, 2014), contado do nosso jeito.",
+  "credit": "Esta lição segue o capítulo {chapter} de {book}",
+  "docs": {
+   "1-prose.md": "Texto da lição",
+   "1-sheet.md": "Folha do professor"
+  },
+  "doc_of": "{doc} da lição {n}",
+  "has_answers": "(com as respostas)",
+  "spoilers_title": "Cuidado, spoiler",
+  "spoilers": "Esta folha tem as respostas do laboratório e das perguntas finais. Se você vai fazer a lição, passe por lá primeiro.",
+  "built_on_lesson": "[{name}: montado na página da lição]",
+  "name": "A Sala de Correio",
+  "decimal": ",",
+    "lang": "pt-BR",
+  "other_lang": "en",
+  "other_language": "English",
+  "untranslated": " (em inglês)",
+  "bar_links": [
+   [
+    "STM32, passo a passo",
+    "https://www.estacouveflor.com/stm32-lessons/pt/"
+   ],
+   [
+    "Esta couve flor",
+    "https://www.estacouveflor.com/"
+   ]
+  ],
+  "statement_words": "Proposição|Teorema|Lema|Corolário|Definição|Afirmação|Fato",
+  "proof_words": "Prova|Demonstração",
+  "after_words": "Leia|Em português claro|Em palavras|Numa frase|Aqui|De dentro|A ideia|Por que|Antes|Isso |Vamos",
+  "lesson_word": "[Ll]ição|[Ll]ições",
+  "why": "Por quê:",
+  "stop_words": "a o as os um uma de do da dos das em no na nos nas e ou que se por para com sem é são foi ser como mais mas não já ao aos à às seu sua você"
+ },
+ "home": {
+  "lead": "Construa um filtro de spam que aprende, e descubra por que ele consegue.",
+  "intro": [
+   "O filtro de spam agora é seu. Ele acerta todas as mensagens que o pessoal rotulou, e nas mensagens novas daria na mesma jogar uma moeda. Vergonha? Muita. É também a melhor pergunta do aprendizado de máquina, e você vai atrás dela até o fim.",
+   "Você sabe programar e topa ler uma fórmula quando alguém lê junto. É só disso que precisa. Nunca viu um limite de probabilidade? Ótimo, o primeiro aparece porque o filtro obriga.",
+   "Cada lição começa num bug que os usuários percebem. Você discute com ele, entende o que acontece, prova e depois conserta num laboratório, ali mesmo na página."
+  ],
+  "keep_in_mind": "Uma lição se apoia na outra, então siga a ordem. Travou num símbolo ou numa palavra com linha pontilhada? Aponte para ela, ou toque.",
+  "ready": "Tudo pronto?",
+  "first_link": "Venha conhecer o filtro que não aprendeu nada.",
+  "lesson_text": "texto da lição",
+  "sheet": "folha do professor (com respostas)",
+  "footer_credit": "O curso segue {book}"
+ },
+ "credits": {
+  "title": "Créditos",
+  "lead": "De quem são as ideias, e o que você pode fazer com tudo isto.",
+  "sections": [
+   [
+    "where-it-comes-from",
+    "De onde vem",
+    [
+     "<p>Este curso segue {book}</p>",
+     "<p>Ele pega do livro a ordem dos assuntos, as definições, os teoremas e os algoritmos. O texto, a sala de correio, as figuras, os laboratórios e os programas são nossos, e não há texto nem figura do livro aqui. Não é um material oficial: os autores e a editora não têm relação com ele.</p>"
+    ]
+   ],
+   [
+    "license",
+    "Licença",
+    [
+     "<p>Nosso texto, figuras, laboratórios, páginas e programas estão sob a <a href=\"{source}/blob/main/LICENSE\">MIT + No Capture License</a>, MITNC-1.1 para os íntimos. Você pode usar, mudar, compartilhar e até vender o que fizer com eles, desde que o aviso de copyright e a licença inteira viajem junto. Um grupo fica de fora: certas empresas que treinam modelos de IA com o trabalho público dos outros, e a licença diz exatamente quais. Por isso ela não é uma licença “open source” no sentido oficial.</p>"
+    ]
+   ],
+   [
+    "other-peoples-work",
+    "Trabalho de outras pessoas",
+    [
+     "<ul>",
+     "<li>O código de desenho dos laboratórios é adaptado do <a href=\"https://github.com/kaganin/iwrzwr-visual-archive\">iwrzwr visual archive</a>, de Kagan Yaldizkaya, licença MIT.</li>",
+     "<li>As figuras seguem a skill <a href=\"https://github.com/cathrynlavery/diagram-design\">diagram-design</a>, licença MIT.</li>",
+     "<li>As fórmulas são compostas com o <a href=\"https://katex.org/\">KaTeX</a>, licença MIT.</li>",
+     "<li>O Python que roda na página é o <a href=\"https://pyodide.org/\">Pyodide</a>, Mozilla Public License 2.0, com o CPython dentro, sob a Python Software Foundation License.</li>",
+     "<li>As fontes são <a href=\"https://fonts.google.com/specimen/Rubik\">Rubik</a>, <a href=\"https://fonts.google.com/specimen/Literata\">Literata</a> e <a href=\"https://www.jetbrains.com/lp/mono/\">JetBrains Mono</a>, todas sob a <a href=\"https://openfontlicense.org/\">SIL Open Font License</a>.</li>",
+     "<li>Os vegetais vêm do <a href=\"https://www.estacouveflor.com/\">estacouveflor.com</a> e não fazem parte da nossa licença.</li>",
+     "</ul>",
+     "<p>A lista completa, com todos os avisos, está no <a href=\"{source}/blob/main/NOTICE\">NOTICE</a>.</p>"
+    ]
+   ]
+  ]
+ },
+ "site": {
+  "placeholder": "O que você procura?",
+  "search_course": "Buscar no curso",
+  "close": "Fechar",
+  "search": "Busca",
+  "result": "Lição {n}: {title}",
+  "nothing": "Nada por aqui. Que tal outra palavra?",
+  "not_loaded": "A lista de busca não carregou.",
+  "formally": "Formalmente"
+ },
+ "page": {
+  "step_through": "Passar pela figura",
+  "count": "{at} de {total}",
+  "back": "Voltar",
+  "next": "Próximo",
+  "replay": "Repetir a animação",
+  "replay_label": "Repetir a animação: {title}",
+  "figure": "figura",
+  "just_tell": "Conta logo",
+  "read_it": "Leia comigo",
+  "close": "Fechar",
+  "read_label": "Ler a fórmula passo a passo",
+  "copy_program": "Copiar o programa",
+  "copied": "Copiado",
+  "copy_failed": "Não deu para copiar",
+  "stuck": "Travei, quero ver mesmo assim",
+  "stuck_sure": "Aperte de novo para abrir. O laboratório continua aí.",
+  "show_working": "Mostrar a conta",
+  "opened": "Você resolveu, então esta parte está aberta.",
+  "read_nth": "Leia a {nth} fórmula comigo",
+  "ordinals": [
+   "primeira",
+   "segunda",
+   "terceira",
+   "quarta",
+   "quinta",
+   "sexta"
+  ]
+ },
+ "lab": {
+  "show_answer": "Mostrar a resposta",
+  "right_before": "A escolha certa: “",
+  "right_after": "”. ",
+  "right": "Isso. ",
+  "not_this": " · não é esta",
+  "not_quite": "Ainda não. ",
+  "try_again": " Tente de novo.",
+  "under": "menos de 1%",
+  "past": ", passou da barra"
+ },
+ "python": {
+  "program": "Programa Python {number}",
+  "check": "Conferir",
+  "run": "Rodar",
+  "stop": "Parar",
+  "change": "Mexer no código",
+  "reset": "Desfazer",
+  "copy": "Copiar",
+  "editor": "{label}, para você mexer. Tab sai do editor.",
+  "forgotten": "Voltou ao código da lição. O seu foi esquecido.",
+  "copied": "Copiado.",
+  "copy_failed": "Não deu para copiar aqui.",
+  "saved": "Esta é a sua versão, salva neste navegador.",
+  "cant": "O Python não roda aqui ({why}). O programa continua sendo seu: copie e rode com python3.",
+  "why_file": "a página foi aberta de um arquivo",
+  "why_missing": "falta a este navegador algo de que o Python precisa",
+  "why_load": "ele não carregou",
+  "why_offline": "não há conexão",
+  "stopped": "Parado. Nada dessa execução fica.",
+  "printed": "A sua execução imprimiu",
+  "all_pass": "{all} de {all} testes passam. Você construiu, e funciona.",
+  "some_pass": "{passed} de {all} testes passam até agora. Siga em frente.",
+  "passes": "✓ Passa",
+  "not_yet": "✗ Ainda não",
+  "stopped_with": " Parou com: {why}",
+  "line": "Linha {line}: ",
+  "traceback": "O traceback inteiro",
+  "nothing": "Rodou e não imprimiu nada.",
+  "waking": "Acordando o Python…",
+  "fetching": "Baixando o Python, cerca de 6 MB, só desta vez: {percent}%",
+  "starting": "Ligando o Python…",
+  "running": "Rodando…",
+  "counting": "Ainda contando…",
+  "counting_long": "Ainda contando… Alguns destes testam milhares de casos. O botão Parar funciona se você não quiser esperar."
+ }
+}

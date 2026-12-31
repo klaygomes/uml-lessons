@@ -65,7 +65,7 @@ export default k => {
           t ? rect(cx - 30, cy - 6, 12, 12, { cls: 'l18-leaf1' }) : '',
           text(t ? cx + 8 : cx, cy + 5, t ? 'junk' : 'keep', { cls: 'k-name' })));
         const word = t ? 'junk' : 'keep';
-        const lines = ph ? conds.map((c, i) => (i < conds.length - 1 ? `${c},` : c))
+        const lines = ph ? conds.map((c, i) => (i < conds.length - 1 ? `${c},` : `${c}: ${word}`))
           : conds.length > 2 ? [`${conds.slice(0, 2).join(', ')},`, `${conds.slice(2).join(', ')}: ${word}`] : [`${conds.join(', ')}: ${word}`];
         lines.forEach((s, i) => rules.push(text(cx, cy + LH / 2 + 20 + i * 16, s, { cls: 'k-tick' })));
         return;
@@ -126,27 +126,19 @@ export default k => {
   const GD = DATA.gain;
   const Hf = a => (a <= 0 || a >= 1 ? 0 : -a * Math.log2(a) - (1 - a) * Math.log2(1 - a));
   const gains = L => {
-    const ph = L.phone, sl = L.slug;
-    const P = ph ? k.plot({ x: 46, y: 40, w: 250, h: 200, xs: [0, 1], ys: [0, 1.05] })
-      : k.plot({ x: 60, y: 40, w: 300, h: 230, xs: [0, 1], ys: [0, 1.05] });
+    const ph = L.phone;
+    const P = ph ? k.plot({ x: 30, y: 40, w: 272, h: 230, xs: [0, 1], ys: [0, 1.08] })
+      : k.plot({ x: 80, y: 36, w: 440, h: 240, xs: [0, 1], ys: [0, 1.08] });
     const pt = (a, v) => circle(P.X(a), P.Y(v), 4.5, { cls: 'l18-pt' });
-    const xt = [[0, '0', null], [GD.p0, '0.5', ['p', { sub: '0' }]], [GD.p, '0.75', ['p']], [GD.p1, '1', ['p', { sub: '1' }]]];
-    const ticks = xt.map(([v, s, nm]) => g({},
-      line(P.X(v), P.y1, P.X(v), P.y1 + 5, { cls: 'k-axis' }),
-      text(P.X(v), P.y1 + 20, s, { cls: 'k-tick' }),
-      nm ? rich(P.X(v), P.y1 + 37, nm, 'k-tick', 'middle') : ''));
     const gx = P.X(GD.p), gTop = P.Y(GD.info.at_p), gBot = P.Y(GD.info.chord);
-    const lx = ph ? 24 : 396, ly = ph ? 330 : 60;
-    const tx = ph ? 24 : 396, ty = ph ? 438 : 188;
-    const gl = ph ? [P.x1, P.Y(0.97), 'end', P.X(0.8), P.Y(0.91)] : [P.X(0.79), P.Y(0.9), 'start', P.X(0.79) - 2, P.Y(0.9) + 4];
+    const ticks = [[0, '0'], [GD.p0, '0.5'], [GD.p, '0.75'], [GD.p1, '1']].map(([v, s]) => g({},
+      line(P.X(v), P.y1, P.X(v), P.y1 + 5, { cls: 'k-axis' }), text(P.X(v), P.y1 + 20, s, { cls: 'k-tick' })));
     return [
       line(P.x0, P.y1, P.x1, P.y1, { cls: 'k-axis' }),
       line(P.x0, P.y0, P.x0, P.y1, { cls: 'k-axis' }),
-      [[0, '0'], [0.5, '0.5'], [1, '1']].map(([v, s]) => text(P.x0 - 8, P.Y(v) + 4, s, { anchor: 'end', cls: 'k-tick' })),
-      text(P.x0, P.y0 - 14, 'C(a)', { anchor: 'start', cls: 'k-tick' }),
+      [[0, '0'], [0.5, '0.5'], [1, '1']].map(([v, s]) => text(P.x0 - 7, P.Y(v) + 4, s, { anchor: 'end', cls: 'k-tick' })),
       ticks,
-      text(P.x1, P.y1 + (ph ? 62 : 56), 'a, the junk fraction of a leaf', { anchor: 'end', cls: 'k-tick' }),
-      k.curve(P, a => 2 * a * (1 - a), { cls: 'k-curve-soft' }),
+      text(P.x1, P.y1 + 42, 'share of junk in a leaf', { anchor: 'end', cls: 'k-tick' }),
       k.curve(P, a => Math.min(a, 1 - a), { cls: 'l18-tent' }),
       k.curve(P, Hf, { cls: 'k-curve' }),
       line(P.X(GD.p0), P.Y(Hf(GD.p0)), P.X(GD.p1), P.Y(0), { cls: 'l18-chord' }),
@@ -154,17 +146,40 @@ export default k => {
       pt(GD.p0, 1), pt(GD.p0, 0.5), pt(GD.p1, 0),
       line(gx, gBot, gx, gTop, { cls: 'l18-gap' }),
       pt(GD.p, GD.err.at_p),
-      line(gx + 3, gTop - 4, gl[3], gl[4], { cls: 'k-guide' }),
-      text(gl[0], gl[1], `gain ${f3(GD.info.gain)}`, { anchor: gl[2], cls: 'k-num-accent' }),
-      text(gx - 8, P.Y(GD.err.at_p) + 22, `gain ${k.fmt(GD.err.gain, 0)}`, { anchor: 'end', cls: 'k-num' }),
-      k.legend(sl, lx, ly, [['k-curve', 'entropy'], ['k-curve-soft', 'Gini index'], ['l18-tent', 'training error']], { cols: 1, dy: 24 }),
-      g({}, line(lx, ly + 71, lx + 24, ly + 71, { cls: 'l18-chord' }), circle(lx, ly + 71, 3.5, { cls: 'l18-pt' }), circle(lx + 24, ly + 71, 3.5, { cls: 'l18-pt' }),
-        text(lx + 32, ly + 75, ph ? 'chord between the children' : 'chord', { anchor: 'start', cls: 'k-label' })),
-      text(tx, ty, ph ? 'the F split at the U = 1 node' : 'F split, U = 1 node', { anchor: 'start', cls: 'k-label' }),
-      rich(tx, ty + 20, ['q = 0.5, p', { sub: '1' }, ' = 1, p', { sub: '0' }, ' = 0.5'], 'k-num'),
-      text(tx, ty + 48, `training error gain ${k.fmt(GD.err.gain, 0)}`, { anchor: 'start', cls: 'k-num' }),
-      text(tx, ty + 68, `entropy gain ${f3(GD.info.gain)}`, { anchor: 'start', cls: 'k-num-accent' }),
+      text(P.X(0.2), P.Y(0.93), 'entropy', { anchor: 'end', cls: 'k-label' }),
+      text(P.X(ph ? 0.35 : 0.3), P.Y(ph ? 0.06 : 0.11), 'training error', { anchor: ph ? 'middle' : 'start', cls: 'k-label' }),
+      text(gx + 14, gTop - 8, `gain ${f3(GD.info.gain)}`, { anchor: 'start', cls: 'k-num-accent' }),
+      text(gx - (ph ? 2 : 10), P.Y(GD.err.at_p) + (ph ? 28 : 18), 'gain 0', { anchor: 'end', cls: 'k-num' }),
+      text(P.X(GD.p0), P.Y(1.08) + 2, 'straight lines: chords', { anchor: ph ? 'middle' : 'start', cls: 'k-tick' }),
     ];
+  };
+
+  const squares = (cx, y, junk, total, size = 14) => Array.from({ length: total }, (_, i) => {
+    const x = cx - (total * (size + 3) - 3) / 2 + i * (size + 3);
+    return rect(x, y, size, size, { cls: i < junk ? 'l18-leaf1' : 'l18-leaf0' });
+  });
+  const split = L => {
+    const ph = L.phone;
+    const panel = (ox, oy, q, yes, no) => {
+      const cx = ox + 140;
+      const child = (x, lab, junk) => [
+        text(x, oy + 108, lab, { cls: 'k-tick' }),
+        squares(x, oy + 118, junk, 4),
+        text(x, oy + 152, `${junk} junk of 4`, { cls: 'k-label' }),
+        text(x, oy + 172, `misses ${Math.min(junk, 4 - junk)}`, { cls: Math.min(junk, 4 - junk) ? 'k-num' : 'k-num-accent' }),
+      ];
+      return g({},
+        text(cx, oy + 14, q, { cls: 'k-name' }),
+        squares(cx, oy + 26, 6, 8),
+        text(cx, oy + 58, '6 junk of 8, misses 2', { cls: 'k-tick' }),
+        elbow(cx, oy + 68, cx - 68, oy + 92, oy + 80),
+        elbow(cx, oy + 68, cx + 68, oy + 92, oy + 80),
+        child(cx - 68, 'yes', yes), child(cx + 68, 'no', no),
+        text(cx, oy + 204, 'still 2 mistakes: gain 0', { cls: 'k-label' }));
+    };
+    return ph
+      ? [panel(20, 6, 'ask: says FREE?', 4, 2), line(30, 236, 290, 236, { cls: 'k-guide' }), panel(20, 248, 'ask: sent at night?', 3, 3)]
+      : [panel(10, 6, 'ask: says FREE?', 4, 2), line(300, 16, 300, 206, { cls: 'k-guide' }), panel(310, 6, 'ask: sent at night?', 3, 3)];
   };
 
   const PR = DATA.prune, RT = PR.root;
@@ -251,9 +266,9 @@ export default k => {
     '.k-fig .l18-win { fill: var(--paper-2); stroke: var(--ink); stroke-width: var(--line-strong); }',
   ].join(' ');
 
-  const fig = (name, size, title, desc, caption, body, steps = 0) => ({
+  const fig = (name, size, title, desc, caption, body, steps = 0, notes) => ({
     name, w: 600, h: size[0], phone: { w: 320, h: size[1] }, title, desc, caption, steps,
-    eyebrow: 'Lesson 18 · decision trees', css, body: (kk, L) => body(L),
+    eyebrow: 'Lesson 18 · decision trees', css, ...(notes ? { notes } : {}), body: (kk, L) => body(L),
   });
 
   const cands = RT.candidates.map(c => `${c.name}: ${c.nodes} nodes, empirical risk ${f3(c.LS)}, bound ${f3(c.bound)}`).join('; ');
@@ -265,10 +280,15 @@ export default k => {
     fig('code', [356, 572], 'Twenty-four bits for seven nodes',
       `The seven-node tree with its nodes numbered in preorder: 1 U, 2 F, 3 leaf 1, 4 L, 5 leaf 1, 6 leaf 0, 7 leaf 0; the yes child is drawn on the left. A key lists the 3-bit block of each symbol: ${CD.legend.map(([n, b]) => `${n} ${b}`).join(', ')}. Below, the code as eight blocks in a row, ${CD.blocks.join(' ')}, each under the number of its node, the last one marked end. In motion, the blocks appear one at a time, each with its node's number in the tree. ${CD.blocks.length} blocks of ${CD.b} bits make ${CD.bits} bits.`,
       'The preorder visits the root, then the whole yes subtree, then the whole no subtree; each node becomes one block, and a final block marks the end.',
-      code, CD.blocks.length),
-    fig('gain-curves', [330, 540], 'The gain is the gap above the chord',
-      `Three curves C(a) for a from 0 to 1: the entropy in bits, solid, peaking at 1; the Gini index, dashed, a parabola peaking at 0.5; the training error, dotted, a tent peaking at 0.5. Chords join the children's points at p0 = 0.5 and p1 = 1 for the F split at the U = 1 node, with q = 0.5, so the parent sits at p = 0.75. On the tent the chord runs along the curve itself, from (0.5, 0.5) to (1, 0): at 0.75 the curve and the chord are both 0.25, gain 0. On the entropy the chord runs from (0.5, 1) to (1, 0) and is 0.5 at 0.75, where the curve is ${f3(GD.info.at_p)}: the gap, marked, is the gain ${f3(GD.info.gain)}.`,
-      `A gain is the curve at the parent's junk fraction minus the chord between the children's. On the tent the chord lies on the curve, so the gain is 0; the entropy bends above its chord by ${f3(GD.info.gain)}.`,
+      code, CD.blocks.length,
+      ['The root asks about U.', 'Its whole yes side comes next, starting with F.', 'F’s yes side is a leaf that says 1.', 'F’s no side asks about L.', 'L’s yes side: a leaf, 1.', 'L’s no side: a leaf, 0.', 'Last, the root’s own no side: a leaf, 0.', `One end block, and that’s ${CD.bits} bits.`]),
+    fig('split', [224, 462], 'Two splits, the same count of mistakes',
+      'The unknown-sender leaf holds 8 messages, 6 of them junk, and a leaf that says junk misses 2. Asking "says FREE?" gives a yes side with 4 junk of 4, missing 0, and a no side with 2 junk of 4, missing 2. Asking "sent at night?" gives two sides with 3 junk of 4, each missing 1. Both splits leave 2 mistakes, so both have a training-error gain of 0.',
+      'Filled squares are junk. FREE cleans out a whole side and night changes nothing, yet both leave two mistakes.',
+      split),
+    fig('gain-curves', [330, 330], 'The gain is the gap above the chord',
+      `Two curves over the share of junk in a leaf, from 0 to 1: the entropy, a solid dome peaking at 1, and the training error, a dotted tent peaking at 0.5. A straight chord joins the two children of the FREE split, at 0.5 and 1; the parent sits between them at 0.75. On the tent the chord runs along the curve, so the gain is 0. On the entropy the chord passes at ${f3(GD.info.chord)} under the curve at ${f3(GD.info.at_p)}: the marked gap is the gain ${f3(GD.info.gain)}.`,
+      `The FREE split again. At 0.75, go from the chord up to the curve: for training error there is no room between them, for entropy there is ${f3(GD.info.gain)}.`,
       gains),
     fig('prune', [442, 824], 'Five candidates at the root',
       `One pruning step on a tree grown by ID3 with information gain from ${PR.m} noisy labels of the lab's mail: ${PR.full.nodes} nodes grown. When the bottom-up walk reaches the root, everything below it has been pruned and ${now_nodes()} nodes are left: U, then F with a leaf 1, then L with leaf 1 and leaf 0, and leaf 0 on the no side of U. The root is marked as node j. Five candidates replace node j, each scored by the description-length bound of the whole tree with δ = ${PR.delta}: ${cands}. The unchanged tree has the smallest bound and is kept.`,

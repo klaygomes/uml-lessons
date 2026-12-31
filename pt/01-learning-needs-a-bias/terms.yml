@@ -1,0 +1,528 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+feature:
+  kind: mail
+  only: ["1"]
+  tip: "Um fato de sim ou não sobre a mensagem, como ter um link ou não."
+  formal: Uma coordenada de \(x = (x_F, x_L, x_U, x_N) \in \{0,1\}^4\).
+domínio:
+  kind: idea
+  only: ["1"]
+  tip: "Todas as mensagens que podem chegar um dia, inclusive as que você ainda não viu."
+  formal: Um conjunto qualquer \(\mathcal X\) de objetos a rotular, também chamado de espaço de instâncias. Aqui, \(\mathcal X = \{0,1\}^4\).
+exemplo:
+  not: ["por exemplo", "Por exemplo"]
+  kind: idea
+  only: ["1"]
+  tip: "Uma mensagem junto com o rótulo que alguém deu para ela."
+  formal: \(z = (x, y) \in \mathcal X \times \mathcal Y\), um par com \(x\) do domínio e \(y\) do conjunto de rótulos \(\mathcal Y\).
+sequência de treino:
+  also: [sequências de treino, conjunto de treino]
+  kind: idea
+  only: ["1"]
+  tip: "Tudo o que os usuários rotularam, na ordem em que chegou, sem tirar os repetidos."
+  formal: \(S \in (\mathcal X \times \mathcal Y)^m\): uma sequência finita de \(m\) pares, e não um conjunto, então a ordem e as repetições contam.
+hipótese:
+  kind: idea
+  only: ["1"]
+  tip: "Uma regra que o filtro poderia usar: ela dá um rótulo a toda mensagem, mesmo às que nunca viu."
+  formal: Uma função total \(h: \mathcal X \to \mathcal Y\), também chamada de preditor ou classificador.
+aprendiz:
+  also: [aprendizes]
+  kind: idea
+  only: ["1"]
+  tip: "O algoritmo que lê os exemplos rotulados e devolve uma regra."
+  formal: Uma regra \(A\) que recebe uma sequência de treino \(S\) de qualquer tamanho e devolve uma hipótese \(A(S)\), podendo usar aleatoriedade.
+risco empírico:
+  kind: idea
+  only: ["1"]
+  tip: "A fração dos exemplos rotulados que a regra erra, ou seja, um número que dá para calcular."
+  formal: Para \(S = ((x_1, y_1), \dots, (x_m, y_m))\): \(L_S(h) = \frac1m |\{ i \in [m] : h(x_i) \neq y_i \}|\), com \([m] = \{1, \dots, m\}\). Também chamado de erro de treino.
+risco verdadeiro:
+  kind: idea
+  only: ["1"]
+  tip: "Com que frequência a regra erra nas mensagens como elas chegam de verdade. É o que interessa, e não dá para medir direto."
+  formal: \(L_{\mathcal D}(h) = \mathbb P_{x \sim \mathcal D}[h(x) \neq f(x)]\), com \(\mathbb P\) de probabilidade e \(f\) a regra verdadeira.
+consistente:
+  kind: idea
+  only: ["1"]
+  tip: "Nenhum erro em nenhum dos exemplos, o que sozinho não diz nada sobre mensagens novas."
+  formal: \(L_S(h) = 0\), ou seja, \(h(x_i) = y_i\) para todo exemplo \((x_i, y_i)\) de \(S\).
+memorizador:
+  also: [memorizadores]
+  kind: mail
+  tip: "A versão um do filtro: repete o rótulo de qualquer mensagem que já viu e responde “ok” para todo o resto."
+  formal: \(A(S)(x) = y_i\) para o último \(i\) com \(x_i = x\), e \(0\) se não houver nenhum.
+classe de hipóteses:
+  also: [classes de hipóteses]
+  kind: idea
+  tip: "O conjunto de regras entre as quais o aprendiz pode escolher, fixado antes de ele ver qualquer exemplo."
+  formal: Um conjunto \(\mathcal H\) de funções de \(\mathcal X\) em \(\mathcal Y\), escolhido sem olhar \(S\).
+viés indutivo:
+  also: [vieses indutivos]
+  kind: idea
+  tip: "O que você decide sobre a resposta antes de ver qualquer dado, por exemplo limitando quais regras são permitidas."
+supervisionado:
+  also: [aprendizado supervisionado]
+  kind: idea
+  tip: "Os exemplos de treino vêm com as respostas."
+não supervisionado:
+  also: [aprendizado não supervisionado]
+  kind: idea
+  tip: "Não há rótulos, então o programa procura estrutura por conta própria, como grupos de mensagens parecidas."
+aprendiz ativo:
+  also: [aprendizado ativo, aprendizes ativos]
+  kind: idea
+  tip: "Um aprendiz que escolhe o que perguntar, ou que escreve as próprias mensagens para serem rotuladas."
+aprendiz passivo:
+  also: [aprendizado passivo, aprendizes passivos]
+  kind: idea
+  tip: "Um aprendiz que aceita os exemplos como eles vêm."
+aprendizado online:
+  kind: idea
+  tip: "O filtro rotula cada mensagem quando ela chega, e só depois fica sabendo se acertou."
+aprendizado em lote:
+  kind: idea
+  tip: "Primeiro juntar todos os exemplos, treinar uma vez e depois usar o resultado."
+generalização:
+  also: [generaliza, generalizar, generalizam, generalizaram, generalizando]
+  kind: idea
+  tip: "Acertar em mensagens que o aprendiz nunca viu."
+aversão à isca:
+  kind: idea
+  tip: "O rato prova só um pouco de uma comida nova e, se passar mal, nunca mais encosta nela."
+raciocínio indutivo:
+  kind: idea
+  tip: "Chutar uma regra geral a partir de casos particulares, o que muitas vezes funciona e às vezes falha."
+rótulo:
+  kind: mail
+  only: ["1"]
+  tip: "A resposta para uma mensagem: spam ou ok."
+  formal: Um elemento do conjunto de rótulos \(\mathcal Y = \{0, 1\}\).
+consistent-feature:
+  kind: mail
+  only: ["1"]
+  tip: "Descarta toda feature que discorda de algum exemplo e devolve ao acaso uma das sobreviventes."
+  formal: Devolve uma \(h_j\) sorteada de maneira uniforme entre as que têm \(L_S(h_j) = 0\), em que \(h_j(x) = x_j\), se houver alguma.
+impostor:
+  also: [impostores]
+  kind: mail
+  tip: "Uma regra errada que ainda não foi pega, porque concorda com todos os exemplos até aqui."
+  formal: \(L_S(h) = 0\), embora \(L_{\mathcal D}(h) > 0\).
+i.i.d.:
+  kind: idea
+  only: ["1"]
+  tip: "Todas as mensagens são sorteadas da mesma distribuição, e um sorteio não influencia o outro."
+  formal: Independentes e identicamente distribuídas: as mensagens \((x_1, \dots, x_m)\) têm probabilidade \(\mathcal D(x_1) \cdots \mathcal D(x_m)\), em que \(\mathcal D(x)\) é a probabilidade da mensagem \(x\).
+bijeção:
+  also: [bijeções]
+  kind: idea
+  tip: "Um emparelhamento um para um, então os dois lados têm a mesma quantidade."
+  formal: Uma função de \(A\) em \(B\) que é injetora (entradas diferentes dão saídas diferentes) e sobrejetora (todo elemento de \(B\) é a saída de alguma entrada).
+cota da união:
+  also: [union bound]
+  kind: idea
+  tip: "Para ter um teto da chance de acontecer qualquer uma entre várias coisas, some as chances delas."
+  formal: Para eventos \(A_1, \dots, A_n\) quaisquer, independentes ou não: \(\mathbb P[A_1 \text{ ou } \dots \text{ ou } A_n] \le \sum_i \mathbb P[A_i]\). Também chamada de desigualdade de Boole.
+teorema No-Free-Lunch:
+  also: [No-Free-Lunch]
+  kind: idea
+  tip: "Se um aprendiz recebe menos exemplos que a metade do número de mensagens possíveis, existe um mundo em que ele tem uma chance real de ir mal, mesmo que outro aprendiz fosse bem ali."
+  formal: Rótulos 0 e 1, um aprendiz \(A\) qualquer, um \(m < |\mathcal X|/2\) qualquer: existem uma distribuição \(\mathcal D\) e uma regra verdadeira tais que, com probabilidade pelo menos \(1/7\) sobre \(m\) sorteios independentes (e a aleatoriedade do próprio aprendiz), o risco verdadeiro de \(A(S)\) é pelo menos \(1/8\).
+aprendizado por reforço:
+  kind: idea
+  tip: "O programa recebe uma nota em vez das respostas certas, muitas vezes bem depois, e tem que descobrir quais jogadas renderam a nota."
+detecção de anomalias:
+  kind: idea
+  tip: "Achar os estranhos no ninho, muitas vezes sem nenhum exemplo rotulado de como é um estranho."
+clustering:
+  kind: idea
+  tip: "Juntar itens parecidos no mesmo grupo quando ninguém disse quais são os grupos."
+professor adversarial:
+  kind: idea
+  tip: "Alguém que escolhe os seus exemplos de propósito para fazer você errar, como fazem os spammers."
+cenário estatístico:
+  kind: idea
+  tip: "Os exemplos simplesmente chegam ao acaso, e ninguém os escolhe para ajudar nem para enganar."
+  formal: Os exemplos são sorteios independentes de uma distribuição fixa que o aprendiz não conhece.
+distribution-free:
+  kind: idea
+  tip: "Uma garantia que vale para qualquer distribuição de onde venham as suas mensagens."
+  formal: Uma garantia para toda distribuição \(\mathcal D\), com um número de exemplos que não depende de \(\mathcal D\).
+"symbol message":
+  symbol: "x"
+  kind: symbol
+  only: ["1"]
+  tip: "Uma mensagem, escrita como uma cadeia de bits de sim ou não."
+  formal: \(x \in \mathcal X\), o domínio. No mundinho, \(\mathcal X = \{0,1\}^4\).
+"symbol label":
+  symbol: "y"
+  kind: symbol
+  only: ["1"]
+  tip: "O rótulo que vem com a mensagem: 1 para spam, 0 para ok."
+"symbol sequence":
+  symbol: "S"
+  term: sequência de treino
+  kind: symbol
+  only: ["1"]
+  tip: "Os exemplos rotulados, a lista que o aprendiz recebe como entrada."
+  formal: \(S \in (\mathcal X \times \mathcal Y)^m\): uma sequência finita de \(m\) exemplos, e não um conjunto.
+"symbol truth":
+  symbol: "f"
+  kind: symbol
+  only: ["1"]
+  tip: "A regra que os usuários seguem sem contar para você, e que o aprendiz nunca chega a ver."
+  formal: Uma função \(f: \mathcal X \to \mathcal Y\). Os rótulos em \(S\) são \(y_i = f(x_i)\).
+"symbol hypothesis":
+  symbol: "h"
+  term: hipótese
+  kind: symbol
+  only: ["1"]
+  tip: "Uma regra candidata: entra uma mensagem, sai spam ou ok."
+  formal: Uma função total \(h: \mathcal X \to \mathcal Y\), também chamada de preditor ou classificador.
+"symbol one feature":
+  symbol: "h_j"
+  kind: symbol
+  only: ["1"]
+  tip: "A regra que copia a feature j, ou seja, diz spam exatamente quando essa feature está lá."
+  formal: \(h_j(x) = x_j\), a projeção na coordenada \(j\).
+"symbol learner":
+  symbol: "A"
+  term: aprendiz
+  kind: symbol
+  only: ["1"]
+  tip: "O próprio algoritmo de aprendizado, antes de rodar em qualquer coisa."
+  formal: Uma regra que leva sequências de treino em hipóteses; \(A(S)\) é a saída dele para \(S\).
+"symbol flip":
+  symbol: "φ"
+  kind: symbol
+  only: ["1"]
+  tip: "Pegue uma regra e mude a resposta dela em uma mensagem inédita, e mais nada."
+  formal: Para uma mensagem inédita \(x'\): \(\varphi(h)(x') = 1 - h(x')\), e \(\varphi(h)(x) = h(x)\) para todo outro \(x\).
+"symbol and":
+  symbol: "∧"
+  kind: symbol
+  only: ["1"]
+  tip: "O “e” lógico: as duas coisas têm que ser verdade."
+  formal: Chama-se conjunção.
+"symbol junk feature":
+  symbol: "j^∗"
+  kind: symbol
+  only: ["1"]
+  tip: "A feature que decide de verdade o que é spam; a estrela marca que é a verdadeira."
+  formal: O índice com \(f(x) = x_{j^*}\) para toda mensagem \(x\).
+"symbol x":
+  symbol: "cal X"
+  term: domínio
+  kind: symbol
+  only: ["1"]
+  tip: "O conjunto de todas as mensagens possíveis."
+  formal: Também chamado de espaço de instâncias.
+"symbol h class":
+  symbol: "cal H"
+  term: classe de hipóteses
+  kind: symbol
+  tip: "As regras entre as quais o aprendiz pode escolher."
+  formal: Um conjunto de funções de \(\mathcal X\) em \(\mathcal Y\), escolhido sem olhar \(S\).
+"symbol d":
+  symbol: "cal D"
+  term: risco verdadeiro
+  kind: symbol
+  only: ["1"]
+  tip: "Com que frequência cada mensagem aparece nas mensagens de verdade."
+  formal: Uma distribuição de probabilidade em \(\mathcal X\): números \(\mathcal D(x) \ge 0\), um por mensagem, que somam 1.
+"symbol m":
+  symbol: "m"
+  term: sequência de treino
+  kind: symbol
+  only: ["1"]
+  tip: "Quantos exemplos rotulados o aprendiz recebe."
+"symbol sample":
+  symbol: "S ∼ cal D^m"
+  kind: symbol
+  only: ["1"]
+  tip: "As m mensagens de S são sorteadas de D, independentes umas das outras."
+  formal: \(\mathcal D^m\) é a distribuição produto: \((x_1, \dots, x_m)\) tem probabilidade \(\mathcal D(x_1) \cdots \mathcal D(x_m)\), em que \(\mathcal D(x)\) é a probabilidade de \(x\).
+"symbol positions":
+  symbol: "[ m ]"
+  kind: symbol
+  tip: "As posições de 1 a m."
+"symbol true label":
+  symbol: "f ( x ) = x_F"
+  kind: symbol
+  only: ["1"]
+  tip: "O rótulo verdadeiro é simplesmente o bit do FREE."
+  formal: \(f = h_F\), em que \(h_F(x) = x_F\) lê a coordenada F.
+"symbol same bit":
+  symbol: "x_j = x_F"
+  kind: symbol
+  only: ["1"]
+  tip: "A feature j e o FREE concordam nesta mensagem: as duas estão lá ou as duas faltam."
+  formal: O mesmo que \(h_j(x) = f(x)\), com \(h_j(x) = x_j\): a hipótese \(h_j\) acerta em \(x\).
+"symbol survives":
+  symbol: "L_S ( h_j ) = 0"
+  kind: symbol
+  only: ["1"]
+  tip: "h_j não erra nenhum dos exemplos, então continua sendo suspeito."
+  formal: \(h_j(x_i) = y_i\) para todo \(i\) de 1 a \(m\): \(h_j\) é consistente com \(S\).
+"symbol one of these rules":
+  symbol: "h_j ∈ { … }"
+  kind: symbol
+  only: ["1"]
+  tip: "h_j é uma das regras listadas entre as chaves."
+"symbol one of these letters":
+  symbol: "j ∈ { … }"
+  kind: symbol
+  only: ["1"]
+  tip: "j é uma das letras listadas entre as chaves."
+"symbol exists j":
+  symbol: "∃ j"
+  kind: symbol
+  only: ["1"]
+  tip: "Existe pelo menos um j para o qual isso vale."
+  formal: O quantificador existencial.
+"symbol both features":
+  symbol: "h_j ∧ h_k"
+  kind: symbol
+  only: ["1"]
+  tip: "Uma regra que diz spam exatamente quando h_j e h_k dizem."
+  formal: \((h_j \wedge h_k)(x) = x_j x_k\), a conjunção de duas features.
+"symbol label set":
+  symbol: "cal Y = { 0 , 1 }"
+  kind: symbol
+  only: ["1"]
+  tip: "Só existem dois rótulos, ok (0) e spam (1)."
+"symbol a pair":
+  symbol: "z = ( x , y )"
+  kind: symbol
+  only: ["1"]
+  tip: "Um exemplo: a mensagem e o rótulo dela, guardados juntos."
+  formal: \(z \in \mathcal X \times \mathcal Y\), o conjunto de todos os pares de mensagem e rótulo.
+"symbol the sequence":
+  symbol: "S = ( … )"
+  kind: symbol
+  only: ["1"]
+  tip: "Tudo o que os usuários rotularam, na ordem em que chegou, sem tirar os repetidos."
+  formal: \(S \in (\mathcal X \times \mathcal Y)^m\): uma sequência finita, e não um conjunto.
+"symbol returned":
+  symbol: "A ( S )"
+  kind: symbol
+  only: ["1"]
+  tip: "A regra que volta quando você roda o aprendiz em S."
+  formal: Também se escreve \(h_S\), para lembrar que ela depende de \(S\).
+"symbol probability of":
+  symbol: "bb P [ … ]"
+  kind: symbol
+  only: ["1"]
+  tip: "A chance de acontecer o que está dentro dos colchetes."
+  formal: Com um número finito de resultados: a soma das probabilidades dos resultados em que a afirmação vale.
+"formula 1":
+  tex: h: \mathcal X \to \mathcal Y
+  kind: symbol
+  only: ["1"]
+  tip: "Uma função: entra uma mensagem, sai um rótulo."
+  formal: Uma função total: cada \(x \in \mathcal X\) recebe exatamente um elemento de \(\mathcal Y\).
+"formula 2":
+  tex: h: \mathcal X \to \{0,1\}
+  kind: symbol
+  only: ["1"]
+  tip: "O mesmo tipo de função, com os dois rótulos escritos como 0 e 1."
+"formula 3":
+  tex: f(x)
+  kind: symbol
+  only: ["1"]
+  tip: "A resposta certa para a mensagem x: spam ou ok."
+  formal: \(f: \mathcal X \to \mathcal Y\), a regra verdadeira. O aprendiz nunca vê \(f\), só as respostas dela nos exemplos.
+"formula 4":
+  tex: L_S(h)
+  kind: symbol
+  only: ["1"]
+  tip: "A fração dos seus exemplos que h erra."
+  formal: Para \(S = ((x_1, y_1), \dots, (x_m, y_m))\): \(L_S(h) = \frac1m |\{ i \in [m] : h(x_i) \neq y_i \}|\), com \([m] = \{1, \dots, m\}\).
+"formula 5":
+  tex: L_{\mathcal D}(h)
+  kind: symbol
+  only: ["1"]
+  tip: "Com que frequência h erra nas mensagens de verdade."
+  formal: \(L_{\mathcal D}(h) = \mathbb P_{x \sim \mathcal D}[h(x) \neq f(x)]\), com \(\mathbb P\) de probabilidade e \(f\) a regra verdadeira.
+"formula 14":
+  tex: \mathcal X = \{0,1\}^4
+  kind: symbol
+  only: ["1"]
+  tip: "Todas as cadeias de quatro bits, ou seja, 16 mensagens diferentes."
+  formal: O produto cartesiano de quatro cópias de \(\{0,1\}\).
+"formula 15":
+  tex: |\mathcal X| = 16
+  kind: symbol
+  only: ["1"]
+  tip: "Existem 16 mensagens possíveis."
+"formula 16":
+  tex: |\mathcal X|
+  kind: symbol
+  only: ["1"]
+  tip: "O número de mensagens possíveis."
+  formal: A cardinalidade do conjunto \(\mathcal X\).
+"formula 17":
+  tex: |\mathcal X| - k
+  kind: symbol
+  only: ["1"]
+  tip: "Quantas mensagens ficam fora das k diferentes que os usuários rotularam."
+  formal: Aqui \(k\) conta mensagens diferentes: uma repetição em \(S\) não conta duas vezes.
+"formula 18":
+  tex: 2^{|\mathcal X|-k}
+  kind: symbol
+  only: ["1"]
+  tip: "Duas escolhas para cada mensagem inédita, todas multiplicadas."
+  formal: O número de \(h: \mathcal X \to \{0,1\}\) com \(L_S(h) = 0\), em que \(k\) é o número de mensagens diferentes em \(S\), desde que mensagens iguais tenham rótulos iguais.
+"formula 19":
+  tex: 2^{|\mathcal X|-k-1}
+  kind: symbol
+  only: ["1"]
+  tip: "Metade das regras que ainda servem."
+  formal: Para uma mensagem \(x'\) que não está em \(S\), desde que os rótulos em \(S\) não entrem em conflito: o número de \(h\) consistentes com \(h(x') = 1\), e também o número com \(h(x') = 0\).
+"formula 20":
+  tex: z_i = (x_i, y_i)
+  kind: symbol
+  only: ["1"]
+  tip: "O exemplo número i: a mensagem e o rótulo dele."
+"formula 21":
+  tex: y_i = f(x_i)
+  kind: symbol
+  only: ["1"]
+  tip: "O rótulo do exemplo i é o verdadeiro."
+"formula 22":
+  tex: x'
+  kind: symbol
+  only: ["1"]
+  tip: "“x linha”, alguma mensagem que não está entre os seus exemplos."
+  formal: \(x' \in \mathcal X\) com \(x' \neq x_i\) para toda mensagem \(x_i\) de \(S\).
+"formula 23":
+  tex: h(x') = 1
+  kind: symbol
+  only: ["1"]
+  tip: "h diz que essa mensagem inédita é spam."
+"formula 24":
+  tex: h(x') = 0
+  kind: symbol
+  only: ["1"]
+  tip: "h diz que essa mensagem inédita está ok."
+"formula 25":
+  tex: x_j
+  kind: symbol
+  only: ["1"]
+  tip: "O bit j da mensagem, ou seja, se a feature j está lá."
+  formal: \(x_j \in \{0,1\}\), a coordenada \(j\) de \(x\).
+"formula 26":
+  tex: x_F
+  kind: symbol
+  only: ["1"]
+  tip: "O bit do FREE: 1 se o assunto diz “FREE”."
+"formula 27":
+  tex: h_U
+  kind: symbol
+  only: ["1"]
+  tip: "Spam exatamente quando o remetente é desconhecido."
+  formal: \(h_U(x) = x_U\).
+"formula 28":
+  tex: h_F
+  kind: symbol
+  only: ["1"]
+  tip: "Spam exatamente quando o assunto diz “FREE”."
+  formal: \(h_F(x) = x_F\). No mundinho, esta é a regra verdadeira \(f\).
+"formula 29":
+  tex: \mathcal H_1
+  kind: symbol
+  only: ["1"]
+  tip: "As quatro regras de uma feature só."
+  formal: \(\mathcal H_1 = \{h_F, h_L, h_U, h_N\}\), quatro funções.
+"formula 30":
+  tex: \mathcal H_1 = \{ h_F, h_L, h_U, h_N \}, \qquad h_j(x) = x_j
+  kind: symbol
+  only: ["1"]
+  tip: "Quatro regras, uma por feature, e cada uma só copia o seu bit."
+"formula 31":
+  tex: \mathbb P_{S \sim \mathcal D^m}\left[ L_S(h_j) = 0 \right] = 2^{-m}
+  kind: symbol
+  only: ["1"]
+  tip: "Uma regra errada de uma feature passa pelos m exemplos ao acaso com uma chance que cai pela metade a cada exemplo a mais."
+  formal: Vale para \(j \in \{L, U, N\}\), com \(\mathcal D\) uniforme em \(\{0,1\}^4\).
+"formula 32":
+  tex: \mathbb P[x_j = x_F] = 1/2
+  kind: symbol
+  only: ["1"]
+  tip: "Uma feature errada bate com o bit do FREE em metade das mensagens."
+  formal: Vale para \(j \in \{L, U, N\}\), com \(\mathcal D\) uniforme em \(\{0,1\}^4\).
+"formula 33":
+  tex: L_{\mathcal D}(h_j) = 1/2
+  kind: symbol
+  only: ["1"]
+  tip: "Uma regra errada h_j erra em metade de todas as mensagens."
+  formal: Vale para \(j \in \{L, U, N\}\), com \(\mathcal D\) uniforme em \(\{0,1\}^4\).
+"formula 34":
+  tex: \mathbb P[L_S(h_j) = 0] = (1/2)^m = 2^{-m}
+  kind: symbol
+  only: ["1"]
+  tip: "Para sobreviver, uma h_j errada tem que acertar m vezes seguidas, com chance de um meio a cada vez."
+  formal: Vale para \(j \in \{L, U, N\}\), com \(\mathcal D\) uniforme e \(m\) mensagens independentes.
+"formula 35":
+  tex: b_j = \mathbb 1[x_j = x_F]
+  kind: symbol
+  only: ["1"]
+  tip: "b_j anota se a feature j concordou com o FREE: 1 para sim, 0 para não."
+  formal: \(\mathbb 1[\cdot]\) é chamada de indicadora.
+"formula 36":
+  tex: \mathbb 1[\text{afirmação}]
+  kind: symbol
+  only: ["1"]
+  tip: "1 se a afirmação é verdadeira e 0 caso contrário, como o int() de uma comparação em Python."
+  formal: Chama-se função indicadora da afirmação.
+"formula 37":
+  tex: b_j
+  kind: symbol
+  only: ["1"]
+  tip: "Se h_j acertou esta mensagem, guardado como 1 ou 0."
+"formula 38":
+  tex: b_j^{(i)}
+  kind: symbol
+  only: ["1"]
+  tip: "O b_j da mensagem número i: 1 se a feature j concordou com o FREE nela."
+"formula 39":
+  tex: \binom{10}{2} = 10 \cdot 9 / 2
+  kind: symbol
+  only: ["1"]
+  tip: "Existem 45 jeitos de escolher 2 features entre 10."
+  formal: O coeficiente binomial “\(n\) escolhe 2” é \(\binom n2 = n(n-1)/2\).
+"formula 40":
+  tex: h_{j^*} \wedge h_k
+  kind: symbol
+  only: ["1"]
+  tip: "Um par que inclui a feature verdadeira e diz spam exatamente quando as duas dizem spam."
+"formula 41":
+  tex: x_{i,j}
+  kind: symbol
+  only: ["1"]
+  tip: "A feature j da mensagem número i."
+"formula 42":
+  tex: O(md)
+  kind: symbol
+  only: ["1"]
+  tip: "O custo cresce no máximo como o número de exemplos vezes o número de features."
+  formal: No máximo \(c \cdot md\) para alguma constante \(c\), quando \(m\) e \(d\) são grandes o bastante.
+"formula 43":
+  tex: O(d)
+  kind: symbol
+  only: ["1"]
+  tip: "O custo cresce no máximo como o número de features."
+"formula 44":
+  tex: O(m \cdot |\mathcal H|)
+  kind: symbol
+  only: ["1"]
+  tip: "O custo cresce no máximo como o número de exemplos vezes o número de regras."
+"formula 45":
+  tex: 2^{2^d}
+  kind: symbol
+  only: ["1"]
+  tip: "O número de regras possíveis, com duas escolhas para cada uma das 2^d mensagens."
+"symbol each position":
+  symbol: "i ∈ [ m ]"
+  kind: symbol
+  tip: "i é uma das posições de 1 a m."
