@@ -4,10 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Multiclass and Structured Prediction</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="lesson.css">
-<link rel="stylesheet" href="../../site/site.css">
-<link rel="stylesheet" href="../../katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css?v=bf686129f5">
+<link rel="stylesheet" href="lesson.css?v=b26173bf64">
+<link rel="stylesheet" href="../../site/site.css?v=ef3e126e0c">
+<link rel="stylesheet" href="../../katex/katex.min.css?v=00e0b09417">
 <style>
 .k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
 .k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
@@ -256,7 +256,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol><li><a href="#four-filters-that-argue">Four filters that argue</a></li><li><a href="#bolting-yes-no-filters-together">Bolting yes/no filters together</a></li><li><a href="#worked-example-the-folder-in-the-middle">Worked example: the folder in the middle</a></li><li><a href="#why-the-middle-folder-is-lost">Why the middle folder is lost</a></li><li><a href="#one-score-per-folder">One score per folder</a></li><li><a href="#what-a-mistake-costs">What a mistake costs</a></li><li><a href="#erm-and-why-it-is-hard">ERM, and why it is hard</a></li><li><a href="#the-generalized-hinge-loss">The generalized hinge loss</a></li><li><a href="#multiclass-svm-and-sgd">Multiclass SVM and SGD</a></li><li><a href="#when-the-labels-are-sequences">When the labels are sequences</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#fix-the-bug">Fix the bug</a></li><li><a href="#what-people-get-wrong">What people get wrong</a></li><li><a href="#recap-and-the-next-bug">Recap and the next bug</a></li><li><a href="#concept-check">Concept check</a></li><li><a href="#problems">Problems</a></li></ol></details></nav>
 <section id="four-filters-that-argue">
 <h2>Four filters that argue</h2>
-<p>For sixteen lessons the filter has answered one question: junk or keep. Your users are grateful, but that is no longer what they want. They want their mail sorted into four <strong>folders</strong>, work, personal, promotions and junk, and they want the inbox itself in order, with the messages that matter at the top of the morning’s list.</p>
+<p class="lead">For sixteen lessons the filter has answered one question: junk or keep. Your users are grateful, but that is no longer what they want. They want their mail sorted into four <strong>folders</strong>, work, personal, promotions and junk, and they want the inbox itself in order, with the messages that matter at the top of the morning’s list.</p>
 <p>The team did what any sensible team does first. You already own a good <span class="term term-idea" tabindex="0" data-term="learner" data-label="Good to know" data-tip="The program that takes labelled examples in and gives a rule out.">learner</span> for yes/no questions, the halfspace of <a class="lesson-link" href="../../09a-halfspaces-perceptron/3-page/3-page.html" data-title="Halfspaces and the Perceptron" data-lead="How can a filter that weighs every word be learned when its class is infinite, and how many updates can the Perceptron take?">lesson 9a</a>, trained with the <span class="term term-idea" tabindex="0" data-term="hinge loss" data-label="Good to know" data-tip="How far the signed score falls short of 1, and zero when it doesn’t.">hinge loss</span> of <a class="lesson-link" href="../../15b-soft-svm/3-page/3-page.html" data-title="Soft-SVM and Support Vectors" data-lead="What does a large-margin learner do when the mail is only almost separable, and does its guarantee keep no dimension?">lesson 15b</a>. So they trained four of them. One answers “is this work?”, one “is this personal?”, one “is this a promotion?”, one “is this junk?”. Each was trained on the same labelled messages, relabelled as “this folder” against “everything else”. To file a message, ask all four and pick the folder whose filter says yes.</p>
 <p>Within a day the bug reports describe two kinds of nonsense. Some messages get a yes from two filters at once, a message that is both work and a promotion, and the folder it lands in depends on which filter the code happened to ask first. Other messages get a no from all four filters, so they belong nowhere, and they all end up in the first folder in the list. When you dig in, there is a whole kind of message that is never filed correctly, however much data you feed the filters: the routine work mail, the meeting notes and status <span class="term term-idea" tabindex="0" data-term="update" data-label="Good to know" data-tip="A step that changes numbers you already have, such as weights, instead of computing them from scratch.">updates</span> that read a bit like personal mail and a bit like promotions.</p>
 <p>So here is the puzzle. Each yes/no filter is a perfectly good learner for its own question; why does bolting them together give contradictions and a whole folder of mistakes? This lesson answers it, and then builds a learner that asks the right question from the start: a linear learner that chooses among many labels at once, and a loss that charges each mistake what it really costs. The ordered inbox, your users’ second request, waits for lesson 17b.</p>
@@ -1462,8 +1462,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>The Mail Room, a course from <a href="https://www.estacouveflor.com/">Esta couve flor</a>.</p>
 <ul><li><a href="https://github.com/klaygomes/uml-lessons">Source on GitHub</a></li><li><a href="../../credits.html">Credits and license</a></li></ul>
 </footer>
-<script src="../../site/site.js" defer></script>
-<script src="../../site/python.js" defer></script>
+<script src="../../site/site.js?v=c0beed250f" defer></script>
+<script src="../../site/python.js?v=d4935676cd" defer></script>
 
 
 <script>
@@ -1519,9 +1519,6 @@ window.Kit = (() => {
       if (canvas.height !== ch) canvas.height = ch;
       s.redraw();
     };
-    const recolor = () => { s.c = colors(); s.redraw(); };
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let queued = 0;
     new ResizeObserver(() => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; s.resize(); }); }).observe(canvas);
     s.resize();

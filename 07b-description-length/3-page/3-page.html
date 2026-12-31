@@ -4,10 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Description Length</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="lesson.css">
-<link rel="stylesheet" href="../../site/site.css">
-<link rel="stylesheet" href="../../katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css?v=bf686129f5">
+<link rel="stylesheet" href="lesson.css?v=b26173bf64">
+<link rel="stylesheet" href="../../site/site.css?v=ef3e126e0c">
+<link rel="stylesheet" href="../../katex/katex.min.css?v=00e0b09417">
 <style>
 .k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
 .k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
@@ -256,7 +256,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol><li><a href="#pay-for-what-you-say">Pay for what you say</a></li><li><a href="#forget-sizes-price-each-list">Forget sizes: price each list</a></li><li><a href="#write-it-down-in-bits">Write it down in bits</a></li><li><a href="#each-extra-bit-costs-half">Each extra bit costs half</a></li><li><a href="#the-certificate-by-the-bit">The certificate, by the bit</a></li><li><a href="#two-price-tags">Two price tags</a></li><li><a href="#occam-s-razor-and-its-catch">Occam’s razor, and its catch</a></li><li><a href="#fix-the-bug">Fix the bug</a></li><li><a href="#what-you-can-do-now">What you can do now</a></li><li><a href="#the-next-bug">The next bug</a></li><li><a href="#still-not-tired">Still not tired?</a></li></ol></details></nav>
 <section id="pay-for-what-you-say">
 <h2>Pay for what you say</h2>
-<p>The help desk wants your filter. Its junk is phishing, and on the help desk’s mail two tests are all it takes:</p>
+<p class="lead">The help desk wants your filter. Its junk is phishing, and on the help desk’s mail two tests are all it takes:</p>
 <pre class="code"><code><span class="c-keyword">if</span> it asks <span class="c-keyword">for</span> a password:     junk
 <span class="c-keyword">else</span> <span class="c-keyword">if</span> the sender <span class="c-keyword">is</span> unknown: junk
 otherwise:                     keep</code></pre>
@@ -516,7 +516,7 @@ v40H1014.6
 s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
 c-2,6,-10,9,-24,9
 c-8,0,-12,-0.7,-12,-2z M1001 80
-h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7356em;"><span></span></span></span></span></span><span class="mord"><span class="delimsizing size3">]</span></span><span class="mord">.</span></span></span></span></span></div>
+h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7356em;"><span></span></span></span></span></span><span class="mord"><span class="delimsizing size3">]</span></span><span class="mord">.</span></span></span></span></span><!--formals--><span class="k-sr k-formula-tip"><span class="k-tip-plain">Pick the rule with the lowest total of two things: how often it is wrong on your labels, and a price that is higher the smaller its weight is.</span> <span class="tip-formal"><b>Formally</b> Needs <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w(h) &gt; 0</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>h</mi></msub><mi>w</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_h w(h) \le 1</annotation></semantics></math></span>, and weights chosen before the labels.</span></span><!--/formals--></div>
 <p>A weight is at most 1, so <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>log</mi><mo>⁡</mo><mi>w</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">-\log w(h)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span></span></span></span> is a cost that is never negative, and the smaller the weight, the bigger the cost. For the 7-bit list it is <span class="k-glue"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mn>128</mn><mo>=</mo><mn>4.852</mn></mrow><annotation encoding="application/x-tex">\log 128 = 4.852</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">128</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4.852</span></span></span></span>.</span> The theorem rounds that up to 7, which is why this version gives 0.3767 where the theorem says 0.4012.</p>
 <pre class="code" data-lang="python"><code><span class="c-keyword">import</span> math
 
@@ -1045,8 +1045,8 @@ TRUTH = (((<span class="c-number">3</span>, <span class="c-number">1</span>), (<
 <p>The Mail Room, a course from <a href="https://www.estacouveflor.com/">Esta couve flor</a>.</p>
 <ul><li><a href="https://github.com/klaygomes/uml-lessons">Source on GitHub</a></li><li><a href="../../credits.html">Credits and license</a></li></ul>
 </footer>
-<script src="../../site/site.js" defer></script>
-<script src="../../site/python.js" defer></script>
+<script src="../../site/site.js?v=c0beed250f" defer></script>
+<script src="../../site/python.js?v=d4935676cd" defer></script>
 
 
 <script>
@@ -1102,9 +1102,6 @@ window.Kit = (() => {
       if (canvas.height !== ch) canvas.height = ch;
       s.redraw();
     };
-    const recolor = () => { s.c = colors(); s.redraw(); };
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let queued = 0;
     new ResizeObserver(() => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; s.resize(); }); }).observe(canvas);
     s.resize();

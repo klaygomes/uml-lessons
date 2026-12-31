@@ -4,10 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ranking and Bipartite Ranking</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="lesson.css">
-<link rel="stylesheet" href="../../site/site.css">
-<link rel="stylesheet" href="../../katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css?v=bf686129f5">
+<link rel="stylesheet" href="lesson.css?v=b26173bf64">
+<link rel="stylesheet" href="../../site/site.css?v=ef3e126e0c">
+<link rel="stylesheet" href="../../katex/katex.min.css?v=00e0b09417">
 <style>
 .k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
 .k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
@@ -256,7 +256,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol><li><a href="#the-top-five-are-a-lottery">The top five are a lottery</a></li><li><a href="#what-you-need-from-lesson-17a">What you need from lesson 17a</a></li><li><a href="#ranking-the-inbox">Ranking the inbox</a></li><li><a href="#linear-rankers-and-their-surrogates">Linear rankers and their surrogates</a></li><li><a href="#important-or-not-bipartite-ranking">Important or not: bipartite ranking</a></li><li><a href="#learning-to-rank-for-the-measure-you-want">Learning to rank for the measure you want</a></li><li><a href="#build-it-yourself">Build it yourself</a></li><li><a href="#fix-the-bug">Fix the bug</a></li><li><a href="#what-people-get-wrong">What people get wrong</a></li><li><a href="#recap-and-the-next-bug">Recap and the next bug</a></li><li><a href="#concept-check">Concept check</a></li><li><a href="#problems">Problems</a></li></ol></details></nav>
 <section id="the-top-five-are-a-lottery">
 <h2>The top five are a lottery</h2>
-<p><a class="lesson-link" href="../../17a-multiclass/3-page/3-page.html" data-title="Multiclass and Structured Prediction" data-lead="Why do four good yes/no filters make a bad folder sorter, and how do you learn one rule that picks among many folders at what each mistake costs?">Lesson 17a</a> ended with the folders fixed. A multiclass <span class="term term-idea" tabindex="0" data-term="learner" data-label="Good to know" data-tip="The program that takes labelled examples in and gives a rule out.">learner</span>, trained with your users’ cost table, files fresh mail at a certified cost below 0.06, and the work mail in the middle is no longer lost. But your users asked for two things on the first day, and the second is the one they notice every morning: the inbox itself in order, with the messages that matter at the top of the list.</p>
+<p class="lead"><a class="lesson-link" href="../../17a-multiclass/3-page/3-page.html" data-title="Multiclass and Structured Prediction" data-lead="Why do four good yes/no filters make a bad folder sorter, and how do you learn one rule that picks among many folders at what each mistake costs?">Lesson 17a</a> ended with the folders fixed. A multiclass <span class="term term-idea" tabindex="0" data-term="learner" data-label="Good to know" data-tip="The program that takes labelled examples in and gives a rule out.">learner</span>, trained with your users’ cost table, files fresh mail at a certified cost below 0.06, and the work mail in the middle is no longer lost. But your users asked for two things on the first day, and the second is the one they notice every morning: the inbox itself in order, with the messages that matter at the top of the list.</p>
 <p>To order the inbox the team trained one more yes/no filter, “is this message important?”, and put the yes answers on top. The report on it looks wonderful: 98% of its answers are right. Then you notice that only 2% of messages are important, and the filter has learned to say no to every single one. Its error is 2%, it is useless, and the inbox is sorted by nothing at all.</p>
 <p>The team’s patch fails more quietly. They retrain the filter on a busier mailbox, a hundred messages a morning with about one in twenty important, and now it does say yes, about three times a morning. Those messages go on top, and the rest follow in the order they arrived. The report says 97% of its answers are right. Your users read the top five each morning, and only about half of those five are important, although sorting the same messages by the filter’s own scores, before it turns them into yes and no, would put about two thirds there. (These numbers come from the lab world you will meet at the end of the lesson.)</p>
 <p>So the bug has two parts. Why is a filter with 98% accuracy worthless as a ranker? And what should an inbox order be trained for, and certified by, so that your users can trust the top of their list? This lesson builds the answer: losses that judge a whole order, losses that look hardest at the top, and a way to train a linear ranker for exactly the number your users care about, the share of important messages among the top five.</p>
@@ -986,8 +986,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>The Mail Room, a course from <a href="https://www.estacouveflor.com/">Esta couve flor</a>.</p>
 <ul><li><a href="https://github.com/klaygomes/uml-lessons">Source on GitHub</a></li><li><a href="../../credits.html">Credits and license</a></li></ul>
 </footer>
-<script src="../../site/site.js" defer></script>
-<script src="../../site/python.js" defer></script>
+<script src="../../site/site.js?v=c0beed250f" defer></script>
+<script src="../../site/python.js?v=d4935676cd" defer></script>
 
 
 <script>
@@ -1043,9 +1043,6 @@ window.Kit = (() => {
       if (canvas.height !== ch) canvas.height = ch;
       s.redraw();
     };
-    const recolor = () => { s.c = colors(); s.redraw(); };
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let queued = 0;
     new ResizeObserver(() => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; s.resize(); }); }).observe(canvas);
     s.resize();

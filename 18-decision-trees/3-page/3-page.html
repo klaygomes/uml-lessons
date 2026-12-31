@@ -4,10 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Decision Trees</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="lesson.css">
-<link rel="stylesheet" href="../../site/site.css">
-<link rel="stylesheet" href="../../katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css?v=bf686129f5">
+<link rel="stylesheet" href="lesson.css?v=b26173bf64">
+<link rel="stylesheet" href="../../site/site.css?v=ef3e126e0c">
+<link rel="stylesheet" href="../../katex/katex.min.css?v=00e0b09417">
 <style>
 .k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
 .k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
@@ -256,7 +256,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol><li><a href="#explain-yourself">Explain yourself</a></li><li><a href="#a-filter-you-can-read-aloud">A filter you can read aloud</a></li><li><a href="#one-question-at-a-time">One question at a time</a></li><li><a href="#big-trees-say-anything">Big trees say anything</a></li><li><a href="#every-leaf-costs-bits">Every leaf costs bits</a></li><li><a href="#watch-a-tree-pay">Watch a tree pay</a></li><li><a href="#cut-it-back">Cut it back</a></li><li><a href="#get-it-signed">Get it signed</a></li><li><a href="#what-you-take-back-to-your-desk">What you take back to your desk</a></li><li><a href="#mail-that-fits-no-rule">Mail that fits no rule</a></li><li><a href="#still-curious">Still curious?</a></li></ol></details></nav>
 <section id="explain-yourself">
 <h2>Explain yourself</h2>
-<p>A user forwards you one message with a single line on top: “Why is this in my junk folder?” You’d love to have an answer. So would the auditor, because compliance has just ruled that every filtering decision must be explained: not “we’re right on average”, but <em>this</em> message, for <em>these</em> reasons, in words a person can check and dispute.</p>
+<p class="lead">A user forwards you one message with a single line on top: “Why is this in my junk folder?” You’d love to have an answer. So would the auditor, because compliance has just ruled that every filtering decision must be explained: not “we’re right on average”, but <em>this</em> message, for <em>these</em> reasons, in words a person can check and dispute.</p>
 <p>So you open your filter and look. The junk folder’s score beat the other folders’ scores by 0.12. Each score is a sum over thousands of word <span class="term term-idea" tabindex="0" data-term="weight" data-label="Good to know" data-tip="A number that says how strongly one thing counts, such as a word in a score or a message in a round of boosting.">weights</span>: 0.31 for “free”, minus 0.07 for “meeting”, 0.004 for “Tuesday”, minus 0.0009 for “regards”, and on, and on. You print it all and hand it over.</p>
 <p>The auditor turns a few pages, politely. “So why was it junk?”</p>
 <p>And there’s nothing to say. The filter is accurate, it even has a certificate, and not one person alive can read it. “I sign what I can check,” she says.</p>
@@ -1036,8 +1036,8 @@ fresh = [x <span class="c-keyword">for</span> x, _ <span class="c-keyword">in</s
 <p>The Mail Room, a course from <a href="https://www.estacouveflor.com/">Esta couve flor</a>.</p>
 <ul><li><a href="https://github.com/klaygomes/uml-lessons">Source on GitHub</a></li><li><a href="../../credits.html">Credits and license</a></li></ul>
 </footer>
-<script src="../../site/site.js" defer></script>
-<script src="../../site/python.js" defer></script>
+<script src="../../site/site.js?v=c0beed250f" defer></script>
+<script src="../../site/python.js?v=d4935676cd" defer></script>
 
 
 <script>
@@ -1093,9 +1093,6 @@ window.Kit = (() => {
       if (canvas.height !== ch) canvas.height = ch;
       s.redraw();
     };
-    const recolor = () => { s.c = colors(); s.redraw(); };
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let queued = 0;
     new ResizeObserver(() => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; s.resize(); }); }).observe(canvas);
     s.resize();
