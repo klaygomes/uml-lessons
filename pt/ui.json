@@ -91,7 +91,7 @@
   "intro": [
    "O filtro de spam agora é seu, ele acerta todas as mensagens que o pessoal rotulou, mas para as mensagens novas ainda é o mesmo que jogar uma moeda. Dá até vergonha, mas é daí que sai a melhor pergunta do aprendizado de máquina, e você vai atrás dela até o fim.",
    "Se você sabe programar e topa ler uma fórmula com alguém lendo junto, já tem tudo de que precisa. E se nunca viu um limite de probabilidade, não tem problema, porque o primeiro só aparece quando o filtro precisa dele.",
-   "Cada lição começa com um bug que os usuários percebem, e você entende o que está acontecendo, prova por que acontece e conserta num laboratório, ali mesmo na página."
+   "Cada lição começa num bug que os usuários perceberam. Você descobre a causa do bug, prova por que ele acontece e depois conserta o filtro num laboratório, ali mesmo na página."
   ],
   "keep_in_mind": "Uma lição se apoia na outra, então siga a ordem, e se travar num símbolo ou numa palavra com linha pontilhada, é só passar o mouse ou tocar nela.",
   "ready": "Tudo pronto?",

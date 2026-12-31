@@ -226,6 +226,9 @@ O que mudou, e vale em toda parte:
 4. **Palavra simples no lugar da expressão de efeito.** "É o mesmo que jogar uma moeda", e não "daria na mesma jogar uma moeda".
 5. **Pergunta seguida de resposta de uma palavra** ("Vergonha? Muita.") é ritmo do inglês. Uma ou outra passa; em série, vire frase.
 
+6. **O que já aconteceu vai no passado.** O inglês conta no presente ("a bug that users notice"); a gente diz "começa num bug que os usuários **perceberam**" (também corrigido por ele).
+7. **"Ele", "ela", "isso" só quando não há dúvida de quem é.** Em "Você discute com ele", ninguém sabe se é o bug, o filtro ou o usuário (apontado por ele). Repita o nome: "a causa do bug", "conserta o filtro". E verbo sem objeto ("prova e depois conserta") pede o objeto.
+
 Fica curta a frase que é a piada, a virada ou o aviso, e ficam separados os passos de uma prova e as condições de um teorema. Frase corrida não é frase comprida: se precisar de fôlego para ler em voz alta, divida.
 
 ## Decalques que já pegamos
@@ -258,6 +261,7 @@ Fica curta a frase que é a piada, a virada ou o aviso, e ficam separados os pas
 | a no máximo ε da melhor; a até 10% | no máximo ε acima da melhor; gaste no máximo 10% a mais |
 | orçamento mais barato | menor orçamento |
 | Construa você | Mão na massa |
+| dava na mesma jogar uma moeda | dava na mesma **que** jogar uma moeda |
 | fato chato; não há esperteza que | vou contar uma chata; não tem truque que |
 | solte a ideia em cima de todas | deixe a ideia escolher entre todas |
 | ponha um preço em | veja quanto custa; dê um preço ao |
