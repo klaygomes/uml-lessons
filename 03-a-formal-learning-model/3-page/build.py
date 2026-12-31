@@ -6,9 +6,9 @@ import page
 
 ok = page.build(
     Path(__file__).resolve().parents[1],
-    working=[{"section": "three-classes-one-budget", "from": "For each class and several values of",
-              "through": "Lesson 5 gives the two gaps their names", "unlock": "act2",
-              "note": "The table below answers the challenge’s questions, so it opens once you have kept the promise in the lab.",
+    working=[{"section": "fix-the-bug", "from": "Once you’ve kept the promise",
+              "through": "the one feature that tells you nothing", "unlock": "act2",
+              "note": "The table of what each class ships answers the challenge’s questions, so it opens once you have kept the promise in the lab and answered its last question.",
               "button": "Show the table (opens after the challenge)",
               "opened": "You have kept the promise, so the table is open to read."}],
 )

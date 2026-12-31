@@ -12,10 +12,10 @@
     all: { name: 'anything goes', size: '65,536', best: 0.125 },
   };
   const CASES = [
-    { eps: 0.05, delta: 0.05, text: 'The newsletter fight and the hurried clicks stay. Your manager wants a promise in writing: with probability at least 95%, the shipped filter’s true risk is at most 0.05 above the best hypothesis in the class you choose (ε = 0.05, δ = 0.05). Choose a class and a label budget, run 1,000 trials, and find the fewest labels that keep the promise.' },
-    { eps: 0.05, delta: 0.01, text: 'Legal read the promise and wants 99%: δ = 0.01, with the same ε = 0.05. Same goal: the fewest labels that keep it.' },
-    { eps: 0.1, delta: 0.05, text: 'A new manager accepts more slack: ε = 0.10, with δ = 0.05. Same goal: the fewest labels that keep it.' },
-    { eps: 0.05, delta: 0.1, text: 'For an internal test, 90% will do: δ = 0.10, with ε = 0.05. Same goal: the fewest labels that keep it.' },
+    { eps: 0.05, delta: 0.05, text: 'The newsletter fight and the hurried clicks stay. Your manager wants a promise in writing: with probability at least 95%, the shipped filter’s true risk is at most 0.05 above the best hypothesis in the class you choose (ε = 0.05, δ = 0.05). Choose a class and a label budget, and run 1,000 trials. Each class has a cheapest budget that keeps the promise: you win by landing within 10% of it.' },
+    { eps: 0.05, delta: 0.01, text: 'Legal read the promise and wants 99%: δ = 0.01, with the same ε = 0.05. Same game: get within 10% of the cheapest budget for your class.' },
+    { eps: 0.1, delta: 0.05, text: 'A new manager accepts more slack: ε = 0.10, with δ = 0.05. Same game: get within 10% of the cheapest budget for your class.' },
+    { eps: 0.05, delta: 0.1, text: 'For an internal test, 90% will do: δ = 0.10, with ε = 0.05. Same game: get within 10% of the cheapest budget for your class.' },
   ];
 
   const num = n => n.toLocaleString('en-US');
@@ -95,6 +95,7 @@
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
     const explore = mode === 'explore';
     let resets = 0;
+    const code = K.code($('code'), explore ? 'h = erm(one_feature_rules, draw(m={m}))' : 'eps, delta = {eps}, {delta}\nh = erm({cls}, draw(m={m}))');
 
     function sequence(seed, twelve) {
       const r = rng(seed), xs = twelve ? TWELVE.slice() : [];
@@ -105,7 +106,7 @@
     }
 
     const st = explore
-      ? { seed: SEED, twelve: false, m: M_MAX, p: M_MAX, predicted: false, pinned: null, resamples: 0 }
+      ? { seed: SEED, twelve: false, m: 5, p: 5, predicted: false, pinned: null, resamples: 0 }
       : { predicted: false, cls: 'all', labels: 20, caseIx: 0, run: null, solved: false, first: null, shown: 0, q2done: false, runs: 0 };
     if (explore) Object.assign(st, sequence(st.seed, false));
 
@@ -127,6 +128,13 @@
         if (st.shown >= TRIALS) { loop.stop(); render(); }
       }
     });
+    const waits = explore
+      ? { guess: ['explore-controls', 'code', 'stage', 'key1', 'readout', 'row', 'jump'], draw: ['pin', 'twelve'] }
+      : { guess: ['fix-controls', 'code', 'readout', 'row'], run: ['stage', 'key2', 'meter'] };
+    Object.entries(waits).forEach(([name, keys]) => keys.forEach(k => { $(k).dataset.after = name; }));
+    const show = K.hold(host);
+    const hide = name => waits[name].forEach(k => { $(k).hidden = true; });
+
     function animate() {
       if (explore) {
         st.rate = Math.max(8, st.m / 1.6);
@@ -222,20 +230,21 @@
       const odds = m <= 120 ? `ERM returns a hypothesis other than h_F in ${pc(wrong)} of training sequences of this size` : 'ERM returns a hypothesis other than h_F in under 0.01% of training sequences of this size';
       if (st.twelve && m === 12) return `These are the twelve examples from the table: empirical risks 0.25, 0.42, 0.33 and 0.5. ${ret} h_F scored 0.25, 0.075 above its true risk, and that is normal at m = 12: 90% of training sequences put its empirical risk between ${dec(b[0])} and ${dec(b[1])}. ${odds}.`;
       if (m < 12) return `Few examples: the brackets are wide and overlap, so a worse hypothesis can look best. ${odds}. This run, ${ret} Press Resample a few times.`;
-      if (m < 100) return `The brackets narrow as m grows and pull apart. ${odds}. This run, ${ret}`;
-      if (m < M_MAX) return `The brackets no longer overlap, so ERM nearly always finds h_F. ${odds}. Its empirical risk is still only an estimate: 90% of runs put it between ${dec(b[0])} and ${dec(b[1])}.`;
-      return `The far end, 1,000 examples. 90% of training sequences put h_F’s empirical risk between ${dec(b[0])} and ${dec(b[1])}, and ERM returns h_F, true risk 0.175. More examples cannot push it lower: 0.175 is the best this class has, and the dotted floor at 0.125 is out of its reach.`;
+      if (m < 100) return `The brackets get narrower as m grows. ${odds}. This run, ${ret}`;
+      if (m < M_MAX) return `At this size the bracket of h_F stands clear of the other three, and ERM almost always returns h_F. ${odds}. This run, ${ret} Even so, the empirical risk of h_F is only an estimate: at least 90% of runs put it between ${dec(b[0])} and ${dec(b[1])}.`;
+      return `The far end, 1,000 examples. At least 90% of training sequences put the empirical risk of h_F between ${dec(b[0])} and ${dec(b[1])}. This run, ${ret} More examples cannot take this class below 0.175, its best: the dotted floor at 0.125 is out of its reach.`;
     }
 
     function exploreRender() {
       $('m').value = st.m; $('m-out').textContent = num(st.m);
+      code({ m: st.m });
       ['m', 'resample', 'pin', 'twelve'].forEach(k => { $(k).disabled = !st.predicted; });
       const shown = st.predicted && !busy(), v = at(st.m);
       $('result').replaceChildren(
         line(`m = ${num(st.m)} · empirical risks ${shown ? NAMES.split('').map((ch, j) => `h_${ch} ${r3(v.ls[j])}`).join(', ') : '?'}`),
         line(`ERM returns ${shown ? `h_${NAMES[v.k]} · true risk ${dec(R[v.k])}` : '?'}`),
       );
-      hText($('why'), !st.predicted ? 'Answer the question above to unlock the slider. The lab has already drawn 1,000 examples.'
+      hText($('why'), !st.predicted ? 'Answer the question above to unlock the slider. The lab is set to 5 examples.'
         : busy() ? `Drawing ${num(st.m)} examples, one at a time.` : exploreWhy());
       $('key-pin').hidden = !st.pinned;
       $('compare').hidden = !st.pinned || busy();
@@ -288,15 +297,15 @@
       if (busy()) return 'Running 1,000 training sequences…';
       const allowed = pct(cs.delta), batch = `${num(run.misses)} of 1,000 runs`;
       if (!run.pass) {
-        const lucky = run.misses <= cs.delta * TRIALS;
+        const lucky = run.misses <= cs.delta * TRIALS, cure = run.cls === 'one' ? 'Buy more labels.' : 'More labels, or a smaller class.';
         return lucky
-          ? `Only ${batch} missed, but that batch was lucky: at ${run.m} labels the exact chance of a miss is ${pc(run.exact)}, more than the ${allowed} the promise allows. A promise has to hold for every batch. More labels, or a smaller class.`
-          : `In ${batch} the learner landed more than ${f2(cs.eps)} above the best in this class. The exact chance of a miss at ${run.m} labels is ${pc(run.exact)}, more than the ${allowed} the promise allows. More labels, or a smaller class.`;
+          ? `Only ${batch} missed, but this batch was lucky: at ${run.m} labels the exact chance of a miss is ${pc(run.exact)}, more than the ${allowed} the promise allows. The promise is about that chance, not about one batch. ${cure}`
+          : `In ${batch} the shipped filter was more than ${f2(cs.eps)} above the best in this class. The exact chance of a miss at ${run.m} labels is ${pc(run.exact)}, more than the ${allowed} the promise allows. ${cure}`;
       }
-      const noise = run.misses > cs.delta * TRIALS ? ` This batch had ${num(run.misses)} misses, a few more than ${num(cs.delta * TRIALS)}, by chance; 1,000 runs wobble by about a point either way.` : '';
-      if (!st.solved) return `Promise kept: at ${run.m} labels the exact chance of a miss is ${pc(run.exact)}.${noise} Every label costs someone a click: how few can you get away with?`;
+      const noise = run.misses > cs.delta * TRIALS ? ` This batch had ${num(run.misses)} misses, more than ${num(Math.round(cs.delta * TRIALS))}: a batch wobbles by chance, and the exact figure is the one that counts.` : '';
+      if (!st.solved) return `Promise kept: at ${run.m} labels the exact chance of a miss is ${pc(run.exact)}.${noise} But you are more than 10% above the cheapest budget for this class. Every label costs someone a click, so cut.`;
       if (run.cls === 'one') return `Promise kept, and cheaply: ${run.m} labels, exact chance of a miss ${pc(run.exact)}.${noise} But look at the Bayes line: the best this class can do is 0.175.`;
-      return `Promise kept with ${run.m} labels: exact chance of a miss ${pc(run.exact)}.${noise} On average this filter’s true risk is ${r3(run.risk)}, close to the Bayes risk of 0.125.`;
+      return `Promise kept with ${run.m} labels, within 10% of this class’s cheapest: exact chance of a miss ${pc(run.exact)}.${noise} On average this filter’s true risk is ${r3(run.risk)}; the Bayes risk is 0.125.`;
     }
 
     let counting = 0;
@@ -314,6 +323,8 @@
       counting = requestAnimationFrame(step);
     }
 
+    const unlock = () => document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
+
     function askSecond() {
       const q = $('q2');
       if (st.caseIx !== 0 || st.q2done || !q.hidden) return;
@@ -329,8 +340,8 @@
           all: 'Its best is 0.125 too, but its 65,536 hypotheses need far more labels before the tally settles. Try it at its own cheapest budget and compare the bulk of the histogram.',
           flu: 'Compare the average true risk each class reaches at its own cheapest budget.',
         },
-        explain: `At their cheapest passing budgets the average true risks are ${r3(rk.one)} for one feature (${b.one} labels), ${r3(rk.flu)} for any rule on F, L, U (${b.flu} labels) and ${r3(rk.all)} for anything goes (${b.all} labels). The cheapest promise is not the best filter. The class whose bias is right, the one that ignores N, gets closest to the Bayes risk. The table in “Three classes, one budget”, above this lab, is now unlocked.`,
-        onSolved: () => { st.q2done = true; },
+        explain: `At their cheapest passing budgets the average true risks are ${r3(rk.one)} for one feature (${b.one} labels), ${r3(rk.flu)} for any rule on F, L, U (${b.flu} labels) and ${r3(rk.all)} for anything goes (${b.all} labels). The cheapest promise is not the best filter. The class whose bias is right, the one that ignores N, gets closest to the Bayes risk. The table under the lab is now unlocked.`,
+        onSolved: () => { st.q2done = true; unlock(); },
         focusAfter: () => $('another'),
       });
     }
@@ -341,6 +352,7 @@
       host.querySelectorAll('[data-note]').forEach(el => { el.hidden = el.dataset.note !== st.cls; });
       $('labels').value = st.labels; $('labels').disabled = !st.predicted; $('train').disabled = !st.predicted;
       $('labels-out').textContent = num(st.labels);
+      code({ eps: cs.eps, delta: cs.delta, cls: { one: 'one_feature_rules', flu: 'rules_on_F_L_U', all: 'all_rules' }[st.cls], m: st.labels });
       $('task-text').textContent = cs.text;
       const parts = [line(`${cls.name} (${cls.size}) · ${done ? run.m : st.labels} labels · ε = ${f2(cs.eps)}, δ = ${f2(cs.delta)}`)];
       if (done) {
@@ -367,7 +379,10 @@
         $('win-first-wrap').hidden = st.first.id === run.id;
         $('win-first').textContent = `${pc(st.first.exact)} (${CLASSES[st.first.cls].name}, ${st.first.m} labels)`;
         countDown($('win-now'), st.first.exact, run.exact, run.id);
-        document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
+        const other = run.cls !== 'one';
+        $('win-head').textContent = other ? 'Kept for this class' : 'Fixed: the promise is in writing';
+        $('win-other').hidden = !other;
+        if (st.q2done || st.caseIx !== 0) unlock();
         askSecond();
       }
       $('stage').setAttribute('aria-label', done
@@ -381,28 +396,30 @@
     }
 
     if (explore) {
-      ['task', 'fix-controls', 'meter', 'another', 'win', 'key2'].forEach(k => { $(k).hidden = true; });
+      ['fix-controls', 'meter', 'another', 'win', 'key2'].forEach(k => { $(k).hidden = true; });
+      $('task-text').textContent = 'ERM reads a few labelled messages from the noisy mail room and picks one of four rules, one per feature.';
+      $('task').hidden = false;
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'Predict first. ERM over the one-feature class gets 1,000 examples from the noisy mail room. The true risk of the hypothesis it returns will be close to:',
-        options: [['0', '0'], ['0.125', '0.125'], ['0.175', '0.175'], ['0.25', '0.25']], right: '0.175',
+        question: 'Predict first. ERM gets only 5 examples from the noisy mail room. How often does it return something other than the “FREE” rule, the best of the four?',
+        options: [['100', 'About 1 time in 100'], ['20', 'About 1 time in 20'], ['5', 'About 1 time in 5'], ['2', 'About half the time']], right: '5',
         hints: {
-          0: 'Seven readers in ten call the newsletter junk and three call it keep. Whatever a hypothesis says about it, someone disagrees.',
-          0.125: 'ERM can only return one of the four one-feature hypotheses. What are their true risks?',
-          0.25: '0.25 was h_F’s empirical risk on twelve examples. With 1,000, which number does ERM end up with: an estimate, or the true risk of the hypothesis it picks?',
+          100: 'Five examples is very little to go on, and some of the clicks slip. It gets fooled far more often than that.',
+          20: 'Closer, but five examples is less to go on than that. It gets fooled more often.',
+          2: 'The “FREE” rule is well ahead of the other three, so even five examples pick it most of the time.',
         },
-        explain: 'With 1,000 examples ERM returns h_F almost every time, so its true risk is h_F’s, 0.175, the best in this class. More examples only make the pick surer. Now move the slider down and watch when ERM starts to get fooled.',
-        onSolved: () => { st.predicted = true; animate(); render(); },
-        focusAfter: () => $('m'),
+        explain: 'With 5 examples ERM returns a rule other than h_F in 21.4% of training sequences, about 1 in 5. Press Resample until you catch it, then push the slider up and watch it stop being fooled.',
+        onSolved: () => { st.predicted = true; show('guess'); animate(); render(); },
+        focusAfter: () => $('resample'),
       });
       q.querySelectorAll('.k-feedback').forEach(fb => new MutationObserver(() => {
         if (/h_F/.test(fb.textContent)) hText(fb, fb.textContent);
       }).observe(fb, { childList: true }));
-      $('m').addEventListener('input', () => { st.m = Number($('m').value); st.p = st.m; render(); });
+      $('m').addEventListener('input', () => { st.m = Number($('m').value); st.p = st.m; show('draw'); render(); });
       $('resample').addEventListener('click', () => {
         st.resamples++; st.twelve = false; st.seed = SEED + 7919 * resets + 1000 * st.resamples;
-        Object.assign(st, sequence(st.seed, false)); animate(); render();
+        Object.assign(st, sequence(st.seed, false)); show('draw'); animate(); render();
       });
       $('twelve').addEventListener('click', () => {
         st.twelve = true; st.m = 12; Object.assign(st, sequence(st.seed, true)); animate(); render();
@@ -415,12 +432,12 @@
       $('reset').addEventListener('click', () => {
         resets++;
         st.seed = SEED + 7919 * resets;
-        Object.assign(st, sequence(st.seed, false), { m: M_MAX, p: M_MAX, pinned: null, resamples: 0, twelve: false });
-        render(); $('reset').focus();
+        Object.assign(st, sequence(st.seed, false), { m: 5, p: 5, pinned: null, resamples: 0, twelve: false });
+        hide('draw'); render(); $('reset').focus();
       });
     } else {
       ['explore-controls', 'resample', 'pin', 'twelve', 'jump', 'key1'].forEach(k => { $(k).hidden = true; });
-      ['task', 'fix-controls', 'meter', 'key2'].forEach(k => { $(k).hidden = false; });
+      $('task').hidden = false;
       $('reset').classList.add('quiet');
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
@@ -433,20 +450,20 @@
           same: 'The promise is relative to each class’s own best. Does a class of 4 need as many examples to find its best as a class of 65,536?',
         },
         explain: 'The one-feature class has only four hypotheses, and its three wrong ones sit far above its best, so few labels are enough to tell them apart. The promise says nothing about how good that best is. Now find the budget by running trials.',
-        onSolved: () => { st.predicted = true; render(); },
+        onSolved: () => { st.predicted = true; show('guess'); render(); },
         focusAfter: () => host.querySelector('[data-cls="one"]'),
       });
       host.querySelectorAll('[data-cls]').forEach(b => b.addEventListener('click', () => { st.cls = b.dataset.cls; st.run = null; st.solved = false; render(); }));
       $('labels').addEventListener('input', () => { st.labels = Number($('labels').value); st.run = null; st.solved = false; render(); });
-      $('train').addEventListener('click', () => { runTrials(); render(); });
+      $('train').addEventListener('click', () => { show('run'); runTrials(); render(); });
       $('another').addEventListener('click', () => {
         st.caseIx = (st.caseIx + 1) % CASES.length;
         Object.assign(st, { cls: 'all', labels: 20, run: null, solved: false, first: null });
-        render(); $('train').focus();
+        hide('run'); render(); $('train').focus();
       });
       $('reset').addEventListener('click', () => {
         Object.assign(st, { cls: 'all', labels: 20, run: null, solved: false, first: null });
-        render(); $('reset').focus();
+        hide('run'); render(); $('reset').focus();
       });
     }
     render();

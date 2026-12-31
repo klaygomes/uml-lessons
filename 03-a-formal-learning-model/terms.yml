@@ -1,0 +1,129 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+accuracy parameter:
+  kind: idea
+  tip: "How much error you’re willing to forgive the learner."
+  formal: \(\varepsilon \in (0, 1)\).
+confidence parameter:
+  kind: idea
+  tip: "The chance you accept that the training sequence is unlucky and the promise breaks."
+  formal: \(\delta \in (0, 1)\). The promise holds with probability at least \(1 - \delta\).
+PAC learnable:
+  also: [PAC learnability]
+  kind: idea
+  tip: "If some rule in the class is never wrong, there is a number of examples that makes the learner nearly right, nearly every time, however the mail arrives."
+sample complexity:
+  kind: idea
+  tip: "The smallest number of examples that keeps the promise for the accuracy and confidence you ask for."
+  formal: \(m_{\mathcal H}(\varepsilon, \delta)\), a function of \(\varepsilon\) and \(\delta\) that does not depend on \(\mathcal D\).
+distribution-free:
+  kind: idea
+  tip: "The promise holds whatever distribution your mail comes from."
+realizability:
+  also: [realizable]
+  kind: idea
+  tip: "Some rule in your class is never wrong on fresh mail."
+  formal: There is \(h \in \mathcal H\) with true risk 0.
+empirical risk:
+  kind: idea
+  tip: "The average cost of a rule on your labelled examples. When an answer is just right or wrong, it’s the share it gets wrong."
+true risk:
+  kind: idea
+  tip: "The average cost of a rule on fresh examples. When an answer is just right or wrong, it’s the chance of getting one wrong."
+  formal: \(L_{\mathcal D}(h)\), measured on examples drawn from \(\mathcal D\).
+ERM:
+  also: [empirical risk minimization]
+  kind: idea
+  tip: "Return the rule in your class with the smallest empirical risk, even if it isn’t zero."
+joint distribution:
+  kind: idea
+  tip: "How likely each pair of message and label is."
+  formal: A probability distribution \(\mathcal D\) over \(\mathcal X \times \mathcal Y\).
+marginal distribution:
+  kind: idea
+  tip: "How often each message arrives, ignoring what label it gets."
+conditional probability:
+  kind: idea
+  tip: "The chance of something once you already know something else, here the label once you know the message."
+noisy mail room:
+  kind: mail
+  tip: "Sixteen equally likely messages, where the same message can be labelled junk by one reader and keep by another."
+Bayes optimal predictor:
+  kind: idea
+  tip: "For each message, answer with the label it gets most often."
+  formal: It needs \(\mathcal D\), so a learner cannot build it directly.
+Bayes risk:
+  kind: idea
+  tip: "The error that is left even with the best possible rule, because people disagree."
+  formal: \(L_{\mathcal D}(f_{\mathcal D})\).
+agnostic PAC learnable:
+  also: [agnostic PAC learnability, agnostic PAC learning, agnostic PAC]
+  kind: idea
+  tip: "With enough examples, the learner nearly always gets close to the best rule in its class."
+best in the class:
+  kind: idea
+  tip: "The smallest true risk any rule in your class reaches."
+  formal: \(\min_{h \in \mathcal H} L_{\mathcal D}(h)\).
+loss function:
+  also: [loss functions]
+  kind: idea
+  tip: "A function that takes a rule and one example and returns what that rule costs there."
+0-1 loss:
+  kind: idea
+  tip: "Costs 1 for a wrong label and 0 for a right one."
+square loss:
+  kind: idea
+  tip: "The gap between the answer and the label, squared."
+"symbol epsilon":
+  symbol: "ε"
+  term: accuracy parameter
+  kind: symbol
+  tip: "The extra error you’re willing to forgive."
+"symbol m h":
+  symbol: "m_H"
+  term: sample complexity
+  kind: symbol
+  tip: "The sample complexity: how many examples this class needs for your ε and δ."
+"symbol eta":
+  symbol: "η"
+  kind: symbol
+  only: ["3"]
+  tip: "“Eta”: the chance that a message is labelled junk."
+  formal: \(\eta(x) = \mathbb P[y = 1 \mid x]\).
+"symbol eta of x":
+  symbol: "η ( x )"
+  kind: symbol
+  tip: "The chance that message x is labelled junk."
+"symbol d":
+  symbol: "cal D"
+  term: joint distribution
+  kind: symbol
+  tip: "Where examples come from: how often each one turns up."
+"symbol d x":
+  symbol: "cal D_x"
+  kind: symbol
+  tip: "How often each message arrives."
+"symbol f d":
+  symbol: "f_D"
+  kind: symbol
+  tip: "The Bayes optimal predictor: the more likely label for each message."
+"symbol loss":
+  symbol: "ℓ"
+  term: loss function
+  kind: symbol
+  tip: "The loss: what one rule costs on one example."
+"symbol z set":
+  symbol: "Z"
+  kind: symbol
+  tip: "The set every example comes from."
+"symbol pairs":
+  tex: \mathcal X \times \mathcal Y
+  kind: symbol
+  tip: "Every possible pair of a message and a label."
+"symbol empirical set":
+  tex: L_S(h) = |\{i \in [m] : h(x_i) \ne y_i\}| / m
+  kind: symbol
+  tip: "Count the examples h gets wrong, then divide by how many there are."
+"formula eta":
+  tex: \eta(x) = \mathbb P[\, y = 1 \mid x \,].
+  kind: symbol
+  tip: "Eta of x is the chance that the label is junk, given that the message is x."

@@ -1,31 +1,31 @@
 {
   "pac": {
     "title": "The PAC promise as a picture",
-    "caption": "Each bar counts training sequences by the true risk of the hypothesis the learner returns. The sample complexity is how many examples make the shaded tail at most δ, for every distribution. Schematic: the shapes are illustrative, not data.",
+    "caption": "Buy labels many times over and train each time. Most runs land left of ε. Enough labels means the shaded tail is at most δ. The shapes are a sketch, not data.",
     "animated": false,
     "phone": true
   },
   "joint": {
-    "title": "The noisy mail room as a joint distribution",
-    "caption": "Every message arrives equally often, 1/16 each: that is the marginal. Each bar is split by how labellers label it: that is the conditional, η for junk.",
+    "title": "The noisy mail room",
+    "caption": "Sixteen messages, each arriving as often as the others. The dark part of a bar is the share of labellers who call it junk.",
     "animated": false,
     "phone": true
   },
   "bayes": {
-    "title": "What the Bayes optimal predictor gets wrong",
-    "caption": "The Bayes optimal predictor picks the larger share of every bar, so it is wrong only on the hatched smaller share: 0.125 in total. The best one-feature hypothesis says keep to the newsletters and pays 0.7 there instead of 0.3.",
+    "title": "What the best possible rule still gets wrong",
+    "caption": "The Bayes optimal predictor takes the bigger part of every bar, so it loses only the smaller, hatched part.",
     "animated": false,
     "phone": true
   },
   "ladder": {
     "title": "Three numbers on one true-risk axis",
-    "caption": "No hypothesis goes below the Bayes risk. The class cannot go below its best member, 0.175. The agnostic promise allows the learner ε = 0.05 above that, up to 0.225.",
+    "caption": "With the one-feature class, the limit is measured from the best in the class, not from zero. (The other three rules are far above, at 0.425 and 0.5.)",
     "animated": false,
     "phone": true
   },
   "losses": {
-    "title": "A loss function and two of its instances",
-    "caption": "A loss function prices one hypothesis on one example. For a label 1, the square loss and the 0-1 loss give the same cost when the answer is 0 or 1; they part ways only for answers in between.",
+    "title": "Two losses that agree at the ends",
+    "caption": "When the label is junk, both price lists charge 1 for “keep” and 0 for “junk”. They differ only for answers in between.",
     "animated": false,
     "phone": true
   }

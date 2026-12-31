@@ -124,9 +124,7 @@ export default k => {
         tintsAndNames(Lay), bars,
         keyItem(16, ky, swatch(16, ky, { cls: 'l3-junk' }), 'junk'),
         keyItem(112, ky, swatch(112, ky, { cls: 'l3-keep' }), 'keep'),
-        text(16, ky + 32, 'length: conditional, how it is labelled', { anchor: 'start', cls: 'k-tick' }),
-        text(16, ky + 52, 'rows: marginal, how often a message', { anchor: 'start', cls: 'k-tick' }),
-        text(16, ky + 70, 'arrives, 1/16 each', { anchor: 'start', cls: 'k-tick' }),
+        text(16, ky + 32, 'dark length: share labelled junk, η', { anchor: 'start', cls: 'k-tick' }),
       ];
     }
     const base = Lay.y0 + Lay.h, ky = base + 80;
@@ -139,8 +137,7 @@ export default k => {
       bars,
       keyItem(44, ky, swatch(44, ky, { cls: 'l3-junk' }), 'junk'),
       keyItem(140, ky, swatch(140, ky, { cls: 'l3-keep' }), 'keep'),
-      text(44, ky + 32, 'height: conditional, how a message is labelled (junk share η)', { anchor: 'start', cls: 'k-tick' }),
-      text(44, ky + 52, 'width: marginal, how often a message arrives (1/16 each)', { anchor: 'start', cls: 'k-tick' }),
+      text(44, ky + 32, 'bar height: how often it is labelled junk, η', { anchor: 'start', cls: 'k-tick' }),
     ];
   };
 
@@ -159,12 +156,9 @@ export default k => {
         text(Lay.x0, 52, 'share labelled junk, η', { anchor: 'start', cls: 'k-tick' }),
         tintsAndNames(Lay), bars, hf,
         line(half, 60, half, Lay.end - 8, { cls: 'l3-half' }),
-        keyItem(16, ky, hatchKey(16, ky), 'Bayes risk: hatched area 0.125'),
-        g({}, hfKey(16, ky + 26), rich(46, ky + 30, ['h', { sub: 'F' }, ' says keep: error 0.7, not 0.3'], 'k-label')),
-        text(16, ky + 58, 'extra 2 · 0.4/16 = 0.05:', { anchor: 'start', cls: 'k-num-accent' }),
-        text(16, ky + 76, 'the price of the one-feature bias', { anchor: 'start', cls: 'k-num-accent' }),
-        text(16, ky + 102, 'dashed line: 1/2; junk is the', { anchor: 'start', cls: 'k-tick' }),
-        text(16, ky + 120, 'left part of each row, keep the right', { anchor: 'start', cls: 'k-tick' }),
+        keyItem(16, ky, hatchKey(16, ky), 'what the best rule gets wrong'),
+        g({}, hfKey(16, ky + 26), rich(46, ky + 30, ['h', { sub: 'F' }, ' says keep: dark part wrong'], 'k-label')),
+        text(16, ky + 58, 'junk on the left of each row', { anchor: 'start', cls: 'k-tick' }),
       ];
     }
     const base = Lay.y0 + Lay.h, half = Lay.y0 + Lay.h / 2, ky = base + 80;
@@ -177,75 +171,51 @@ export default k => {
       text(Lay.x0 - 14, Lay.y0 + 4, '1', { anchor: 'end', cls: 'k-tick' }),
       bars, hf,
       line(Lay.x0 - 8, half, Lay.cols[15].x + Lay.bw + 4, half, { cls: 'l3-half' }),
-      keyItem(44, ky, hatchKey(44, ky), 'the part the Bayes optimal predictor gets wrong: total area 0.125'),
-      g({}, hfKey(44, ky + 26), rich(74, ky + 30, ['h', { sub: 'F' }, ' says keep to the newsletters: error 0.7 each, not 0.3'], 'k-label')),
-      text(44, ky + 56, 'extra area 2 · 0.4/16 = 0.05: the price of the one-feature bias', { anchor: 'start', cls: 'k-num-accent' }),
-      text(44, ky + 80, 'junk at the bottom of each bar, keep on top; dashed line at 1/2', { anchor: 'start', cls: 'k-tick' }),
+      keyItem(44, ky, hatchKey(44, ky), 'what the best rule gets wrong: 0.125 in all'),
+      g({}, hfKey(44, ky + 26), rich(74, ky + 30, ['h', { sub: 'F' }, ' says keep to the newsletters and is wrong on the dark part'], 'k-label')),
+      text(44, ky + 56, 'junk at the bottom of each bar, keep on top', { anchor: 'start', cls: 'k-tick' }),
     ];
   };
 
   const ladder = L => {
     const ph = L.phone;
-    const Y = r => 400 - 680 * r;
-    const ax = ph ? 164 : 260, mEnd = ph ? 204 : 372, bx = ph ? 212 : 384, tx = ph ? 222 : 398;
+    const Y = r => 300 - 1100 * r;
+    const ax = ph ? 118 : 218, end = ph ? 186 : 338, tx = ph ? 198 : 356;
     const hatch = `url(#${L.slug}-hatch)`;
-    const mark = (r, cls, parts) => g({}, line(ax - 6, Y(r), mEnd, Y(r), { cls }), rich(ax - 12, Y(r) + 4, parts, cls === 'l3-mark-faint' ? 'k-tick' : 'k-num', 'end'));
-    const bracket = (r0, r1, cls, lines, tcls) => g({},
-      path(`M${bx - 6} ${Y(r1) + 1}L${bx} ${Y(r1) + 1}L${bx} ${Y(r0) - 1}L${bx - 6} ${Y(r0) - 1}`, { cls }),
-      lines.map((s, i) => text(tx, (Y(r0) + Y(r1)) / 2 + 4 + (i - (lines.length - 1) / 2) * 15, s, { anchor: 'start', cls: tcls })));
+    const mark = (r, cls, name) => g({}, line(ax - 6, Y(r), end, Y(r), { cls }),
+      text(ax - 12, Y(r) + 5, `${name} ${r}`, { anchor: 'end', cls: 'k-num' }));
+    const zone = (r0, r1, tcls, lines) => g({}, lines.map((s, i) =>
+      text(tx, (Y(r0) + Y(r1)) / 2 + 5 + (i - (lines.length - 1) / 2) * 17, s, { anchor: 'start', cls: tcls })));
     return [
-      rect(ax, Y(0.125), mEnd - ax, Y(0) - Y(0.125), { fill: hatch, cls: 'k-bar-hatch' }),
-      rect(ax, Y(0.225), mEnd - ax, Y(0.175) - Y(0.225), { cls: 'k-band' }),
-      line(ax, Y(0.5) - 16, ax, Y(0), { cls: 'k-axis' }),
-      text(ax, Y(0.5) - 26, 'true risk', { cls: 'k-tick' }),
-      text(ax - 12, Y(0) + 4, '0', { anchor: 'end', cls: 'k-tick' }),
-      mark(0.5, 'l3-mark-faint', ['h', { sub: 'N' }, '  0.5']),
-      mark(0.425, 'l3-mark-faint', ph ? ['h', { sub: 'L' }, ', h', { sub: 'U' }, '  0.425'] : ['h', { sub: 'L' }, ' and h', { sub: 'U' }, '  0.425']),
-      mark(0.225, 'l3-mark-input', [ph ? 'ceiling  0.225' : 'agnostic ceiling  0.225']),
-      mark(0.175, 'l3-mark', ph ? ['best, h', { sub: 'F' }, '  0.175'] : ['best in the class, h', { sub: 'F' }, '  0.175']),
-      mark(0.125, 'l3-mark', ['Bayes risk  0.125']),
-      bracket(0.175, 0.225, 'l3-br-input', ph ? ['ε = 0.05,', 'allowed'] : ['ε = 0.05: what the', 'learner is allowed'], 'k-num-input'),
-      bracket(0.125, 0.175, 'l3-br-accent', ph ? ['price of', 'the bias'] : ['price of the bias:', 'more examples do not close it'], 'k-num-accent'),
-      bracket(0, 0.125, 'l3-br', ph ? ['no', 'hypothesis', 'gets here'] : ['unreachable for', 'every hypothesis'], 'k-label'),
+      rect(ax, Y(0.125), end - ax, Y(0) - Y(0.125), { fill: hatch, cls: 'k-bar-hatch' }),
+      rect(ax, Y(0.225), end - ax, Y(0.175) - Y(0.225), { cls: 'k-band' }),
+      line(ax, Y(0.25), ax, Y(0), { cls: 'k-axis' }),
+      text(ax, Y(0.25) - 12, 'true risk', { cls: 'k-tick' }),
+      text(ax - 12, Y(0) + 5, '0', { anchor: 'end', cls: 'k-tick' }),
+      mark(0.225, 'l3-mark-input', 'limit'),
+      mark(0.175, 'l3-mark', ph ? 'best' : 'best in class'),
+      mark(0.125, 'l3-mark', ph ? 'Bayes' : 'Bayes risk'),
+      zone(0.175, 0.225, 'k-num-input', ph ? ['you may', 'land here'] : ['the learner may', 'land here (ε = 0.05)']),
+      zone(0.125, 0.175, 'k-num-accent', ph ? ['price of', 'your class'] : ['price of your class']),
+      zone(0, 0.125, 'k-label', ph ? ['no rule', 'gets here'] : ['no rule gets here']),
     ];
   };
 
   const losses = L => {
     const ph = L.phone;
-    const D = ph ? { inX: 88, a0: 94, bx: 120, bw: 52, oX: 190, by: 40 } : { inX: 96, a0: 104, bx: 140, bw: 64, oX: 228, by: 56 };
-    const bh = 80, mid = D.by + bh / 2, ox = D.bx + D.bw;
-    const iy = ph ? 176 : 180;
-    const diagram = [
-      arrow(L.slug, [[D.a0, mid - 20], [D.bx - 2, mid - 20]]),
-      arrow(L.slug, [[D.a0, mid + 20], [D.bx - 2, mid + 20]]),
-      arrow(L.slug, [[ox, mid], [D.oX - 6, mid]]),
-      text(D.inX, mid - 16, 'h', { anchor: 'end', cls: 'k-math' }),
-      text(D.inX, mid + 25, 'z = (x, y)', { anchor: 'end', cls: 'k-math' }),
-      rect(D.bx, D.by, D.bw, bh, { cls: 'k-mask-box', rx: 6 }), rect(D.bx, D.by, D.bw, bh, { cls: 'k-box', rx: 6 }),
-      text(D.bx + D.bw / 2, mid + 7, 'ℓ', { cls: 'l3-ell' }),
-      text(D.oX, mid + 6, 'ℓ(h, z) ≥ 0', { anchor: 'start', cls: 'k-math' }),
-      text(D.bx + D.bw / 2, D.by + bh + 22, 'loss function', { cls: 'k-tick' }),
-      text(ph ? 16 : 24, iy, 'two instances', { anchor: 'start', cls: 'k-tick' }),
-      text(ph ? 16 : 24, iy + 26, '0-1 loss', { anchor: 'start', cls: 'k-name' }),
-      text(ph ? 16 : 24, iy + 46, '1 if h(x) ≠ y, else 0', { anchor: 'start', cls: 'k-label' }),
-      text(ph ? 16 : 24, iy + 74, 'square loss', { anchor: 'start', cls: 'k-name' }),
-      text(ph ? 16 : 24, iy + 94, '(h(x) − y)²', { anchor: 'start', cls: 'k-label' }),
-    ];
-    const P = ph ? plot({ x: 56, y: 356, w: 240, h: 170, xs: [-0.06, 1.06], ys: [-0.08, 1.12] }) : plot({ x: 380, y: 76, w: 196, h: 180, xs: [-0.06, 1.06], ys: [-0.08, 1.12] });
+    const P = ph ? plot({ x: 48, y: 34, w: 248, h: 190, xs: [-0.06, 1.06], ys: [-0.08, 1.12] }) : plot({ x: 150, y: 34, w: 320, h: 200, xs: [-0.06, 1.06], ys: [-0.08, 1.12] });
     const sq = (x, y) => rect(x - 5, y - 5, 10, 10, { cls: 'l3-sq01' });
-    const ky = P.y1 + 62;
-    const chart = [
-      text(P.x0 + P.w / 2, P.y0 - 40, 'one example with label y = 1', { cls: 'k-name' }),
-      axes(P, { xTicks: [[0, '0'], [0.5, '0.5'], [1, '1']], yTicks: [[0, '0'], [0.5, '0.5'], [1, '1']], xTitle: "c, the hypothesis's answer", yTitle: 'loss' }),
+    const ky = P.y1 + P.h + 62;
+    return [
+      axes(P, { xTicks: [[0, '0 (keep)'], [0.5, '0.5'], [1, '1 (junk)']], yTicks: [[0, '0'], [0.5, '0.5'], [1, '1']], xTitle: "the rule's answer c, label is junk", yTitle: 'loss' }),
       curve(P, c => (1 - c) ** 2, { cls: 'k-curve', from: 0, to: 1 }),
       circle(P.X(0), P.Y(1), 9, { cls: 'l3-agree' }), circle(P.X(1), P.Y(0), 9, { cls: 'l3-agree' }),
       sq(P.X(0), P.Y(1)), sq(P.X(1), P.Y(0)),
       text(P.X(0.36), P.Y(0.86), 'at 0 and 1 the', { anchor: 'start', cls: 'k-num-accent' }),
       text(P.X(0.36), P.Y(0.86) + 16, 'two losses agree', { anchor: 'start', cls: 'k-num-accent' }),
-      g({}, line(P.x0, ky - 1, P.x0 + 24, ky - 1, { cls: 'k-curve k-legend-line' }), text(P.x0 + 32, ky + 3, 'square loss (1 − c)²', { anchor: 'start', cls: 'k-label' })),
-      g({}, sq(P.x0 + 12, ky + 21), text(P.x0 + 32, ky + 25, '0-1 loss at c = 0 and 1', { anchor: 'start', cls: 'k-label' })),
+      g({}, line(P.x0, ky - 1, P.x0 + 24, ky - 1, { cls: 'k-curve k-legend-line' }), text(P.x0 + 32, ky + 3, 'square loss', { anchor: 'start', cls: 'k-label' })),
+      g({}, sq(P.x0 + 12, ky + 21), text(P.x0 + 32, ky + 25, '0-1 loss', { anchor: 'start', cls: 'k-label' })),
     ];
-    return [diagram, chart];
   };
 
   const css = [
@@ -277,23 +247,23 @@ export default k => {
   return [
     fig('pac', [344, 608], 'The PAC promise as a picture',
       'Schematic histograms of the true risk of the returned hypothesis over many training sequences: most of the mass lies left of the accuracy ε, the shaded tail right of ε has probability at most δ, and with more examples the histogram moves left and the tail thins.',
-      'Each bar counts training sequences by the true risk of the hypothesis the learner returns. The sample complexity is how many examples make the shaded tail at most δ, for every distribution. Schematic: the shapes are illustrative, not data.',
+      'Buy labels many times over and train each time. Most runs land left of ε. Enough labels means the shaded tail is at most δ. The shapes are a sketch, not data.',
       pac),
-    fig('joint', [452, 552], 'The noisy mail room as a joint distribution',
+    fig('joint', [424, 530], 'The noisy mail room',
       'The 16 messages as bars of equal width, each split into a junk share η and a keep share 1 minus η: 0.1 for the six ordinary messages, 0.7 for the newsletters 0110 and 0111, 0.9 for the eight FREE messages.',
-      'Every message arrives equally often, 1/16 each: that is the marginal. Each bar is split by how labellers label it: that is the conditional, η for junk.',
+      'Sixteen messages, each arriving as often as the others. The dark part of a bar is the share of labellers who call it junk.',
       joint),
-    fig('bayes', [476, 602], 'What the Bayes optimal predictor gets wrong',
-      'The noisy mail room bars with a dashed line at one half; on each bar the smaller share, the label the Bayes optimal predictor does not choose, is hatched, totalling 0.125; on the two newsletter bars the one-feature hypothesis h F says keep and errs on the larger 0.7 share, an extra 0.05.',
-      'The Bayes optimal predictor picks the larger share of every bar, so it is wrong only on the hatched smaller share: 0.125 in total. The best one-feature hypothesis says keep to the newsletters and pays 0.7 there instead of 0.3.',
+    fig('bayes', [452, 556], 'What the best possible rule still gets wrong',
+      'The noisy mail room bars with a dashed line at one half; on each bar the smaller share, the label the Bayes optimal predictor does not choose, is hatched, totalling 0.125; on the two newsletter bars the one-feature hypothesis h F says keep and errs on the larger 0.7 share.',
+      'The Bayes optimal predictor takes the bigger part of every bar, so it loses only the smaller, hatched part.',
       bayes),
-    fig('ladder', [424, 424], 'Three numbers on one true-risk axis',
-      'A vertical true-risk axis: below the Bayes risk 0.125 is unreachable; the best one-feature hypothesis h F sits at 0.175, the price of the bias; the agnostic ceiling 0.225 adds ε = 0.05; h L and h U sit at 0.425 and h N at 0.5.',
-      'No hypothesis goes below the Bayes risk. The class cannot go below its best member, 0.175. The agnostic promise allows the learner ε = 0.05 above that, up to 0.225.',
+    fig('ladder', [320, 320], 'Three numbers on one true-risk axis',
+      'A vertical true-risk axis: below the Bayes risk 0.125 no rule can go; the best one-feature hypothesis sits at 0.175, so the class costs 0.05; with ε = 0.05 the learner may land anywhere up to the limit 0.225.',
+      'With the one-feature class, the limit is measured from the best in the class, not from zero. (The other three rules are far above, at 0.425 and 0.5.)',
       ladder),
-    fig('losses', [356, 624], 'A loss function and two of its instances',
-      'A loss function takes a hypothesis h and an example z and returns a non-negative cost; its instances are the 0-1 loss and the square loss; for a label y = 1 the square loss (1 minus c) squared falls from 1 at c = 0 to 0 at c = 1, and the 0-1 loss, two points at c = 0 and c = 1, agrees with it there.',
-      'A loss function prices one hypothesis on one example. For a label 1, the square loss and the 0-1 loss give the same cost when the answer is 0 or 1; they part ways only for answers in between.',
+    fig('losses', [346, 346], 'Two losses that agree at the ends',
+      'For a label of 1, junk, the square loss (1 minus c) squared falls from 1 at c = 0 to 0 at c = 1; the 0-1 loss, two points at c = 0 and c = 1, agrees with it there.',
+      'When the label is junk, both price lists charge 1 for “keep” and 0 for “junk”. They differ only for answers in between.',
       losses),
   ];
 };

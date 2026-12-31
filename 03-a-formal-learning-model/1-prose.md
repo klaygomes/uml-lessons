@@ -1,89 +1,393 @@
 # A Formal Learning Model
 
-## The learner that gave up
+## When nobody agrees
 
-Last time you gave the filter a real guarantee. You fixed a finite hypothesis class in advance and ran ERM on it: empirical risk minimization, which returns the hypothesis in the class with the fewest mistakes on the labelled examples. The finite-class bound told you how many labelled examples to ask for so that, with high probability, the returned hypothesis had small true risk, meaning a small chance of mislabelling the next message to arrive. You shipped it, and for a while the mail room was quiet.
+Two tickets land on the same Monday, both about the company’s weekly design newsletter. It has a link, it comes from a sender nobody has in their contacts, it never says “FREE”, and it arrives in daylight. In lesson 1’s four bits, FLUN (says “FREE”, has a link, unknown sender, sent at night), that makes it message 0110.
 
-Then two things happened in the same week.
+The first ticket is from finance: “Why is this junk in my inbox?” The second is from design: “My newsletter is gone. Where did you put it?”
 
-First, the newsletters. The company’s design team signs up for a weekly digest that arrives with a link, from a sender nobody has in their contacts. Half the design team reads it every Monday. Most people in finance click “junk” the moment it lands. Same message, same four features, opposite labels. One person’s newsletter is another person’s junk.
+You count the clicks on it. Out of every ten readers, seven press junk and three press keep. Finance has the numbers. Design has a point.
 
-Second, the honest mistakes. People label in a hurry. Somebody marks a “FREE” prize draw as keep because they were scrolling past it with their coffee in the other hand. Nobody is lying; they are just people.
+::: guess
+Your filter gives message 0110 one label. What’s the smallest share of those readers that any rule, however clever, can disappoint?
 
-The learner from last lesson doesn’t cope. Its proof leaned on one assumption, **realizability**: some hypothesis in the class has true risk 0, so it agrees with every example. Now no hypothesis does. Not one of the four one-feature hypotheses. Not even the memorizer: the same message turns up once as junk and once as keep, and a hypothesis has to give it one label. A learner written to return a consistent hypothesis, one with no mistakes on the examples, now returns nothing at all. A learner that breaks ties on its own returns something arbitrary.
+- None, if the rule is clever enough: Cleverness doesn’t help. A rule gets the message and nothing else, and finance and design get the same message.
++ 3 in 10: Yes. Say junk, and design is the unhappy side. Nothing does better.
+- 5 in 10: That’s a coin. You can do better by taking a side.
+- 7 in 10: That’s what you get by siding with design. Legal, but not your best.
 
-So what *should* a learner return when the labels themselves disagree? And, the harder question, what could you possibly promise about it? This lesson answers both, and along the way it turns lesson 2’s single result into the definition everything after it is built on.
+---
 
-## What the last learner promised
+A hypothesis is a function from messages to labels: one message in, one label out. Say keep and you disappoint seven. Say junk and you disappoint three. On this message **every rule ever written makes mistakes**, not only the rules in your class.
+:::
 
-Before we break the old promise, let’s write it down carefully, because the new one will be built in its image.
+The newsletter isn’t the only troublemaker. People label in a hurry. Somebody marks a “FREE” prize draw as keep while scrolling past it with coffee in the other hand. Nobody is lying. They’re people.
 
-Recall the setting of lesson 2. Messages arrive from a distribution \(\mathcal D\) over the domain set \(\mathcal X\), the set of every possible message (16 of them in lesson 1’s four-feature world). A labelling function \(f: \mathcal X \to \{0, 1\}\) gives each message its true label. The learner sees a training sequence \(S\) of \(m\) examples drawn i.i.d. (independently, each from the same distribution), which we write \(S \sim \mathcal D^m\), and returns a hypothesis. (The tilde \(\sim\) reads “is drawn from”, and \(\mathcal D^m\) means \(m\) independent draws from \(\mathcal D\), one per example.) Its true risk is \(L_{(\mathcal D, f)}(h)\), the probability that \(h\) disagrees with \(f\) on a fresh message; the subscript \((\mathcal D, f)\) names the two things that risk depends on, where messages come from and who labels them.
+Now think about what you’ve shipped so far. Lesson 1’s learner looks for a rule that agrees with every example, a **consistent** one. With finance and design both in your examples there is no such thing, so it crosses off every candidate and reports FAIL. Lesson 2’s ERM still hands you something, the rule with the fewest mistakes, but its guarantee assumed that some rule never gets anything wrong.
 
-Lesson 2 proved a guarantee for ERM over a finite class \(\mathcal H\) when realizability holds. Pick a tolerated true risk, say 0.1, and a tolerated chance of failure, say 0.05. Once the number of examples passed a threshold, 44 for lesson 1’s four one-feature hypotheses, the returned hypothesis had true risk at most 0.1 on all but 5% of training sequences. The threshold grows slowly with the size of the class and quickly as the tolerance shrinks; its exact formula comes back in the next section. Call the tolerated true risk \(\varepsilon\) (the Greek letter epsilon) and the tolerated failure chance \(\delta\) (delta). Then the guarantee reads: true risk at most \(\varepsilon\), with probability at least \(1 - \delta\). That is two promises nested inside each other, and their names give the whole theory its title.
+That leaves two questions. What *should* a learner return when the labels disagree with each other? And the harder one: what on earth can you still promise about it?
 
-- **Approximately correct.** The returned hypothesis is not required to be perfect, only to have true risk at most \(\varepsilon\). The number \(\varepsilon\) is the **accuracy parameter**.
-- **Probably.** Even that is not promised every time, only with probability at least \(1 - \delta\) over the random draw of the training sequence. The number \(\delta\) is the **confidence parameter**. (Lesson 2 gave that name to \(1 - \delta\), the chance of success. From here on it goes to \(\delta\), the allowed chance of failure. The promise is the same either way, and this lesson always states it in full: with probability at least \(1 - \delta\).)
+## Twelve labels and no winner
 
-Probably approximately correct: **PAC**.
+Start with what you can do today. Here are twelve labelled messages from the mail room, both newsletter clicks among them. The four columns on the right grade the one-feature hypotheses: \(h_F\) says junk exactly when the F bit is 1, \(h_L\) when the L bit is 1, and so on. A cross is a mistake.
 
-To turn that into a definition, we need one more ingredient: a recipe that, told only \(\varepsilon\) and \(\delta\), answers “how many examples?”. For the one-feature class, the recipe answers 44 when you ask for \(\varepsilon = 0.1\) and \(\delta = 0.05\). The definition calls that recipe \(m_{\mathcal H}\), with the class as a subscript because each class gets its own recipe.
+| i | FLUN | label | \(h_F\) | \(h_L\) | \(h_U\) | \(h_N\) |
+|---|---|---|---|---|---|---|
+| 1 | 1101 | junk | | | ✗ | |
+| 2 | 0000 | keep | | | | |
+| 3 | 0110 | junk (finance) | ✗ | | | ✗ |
+| 4 | 1010 | junk | | ✗ | | ✗ |
+| 5 | 0011 | keep | | | ✗ | ✗ |
+| 6 | 0110 | keep (design) | | ✗ | ✗ | |
+| 7 | 1100 | keep (coffee) | ✗ | ✗ | | |
+| 8 | 0101 | keep | | ✗ | | ✗ |
+| 9 | 1111 | junk | | | | |
+| 10 | 0001 | keep | | | | ✗ |
+| 11 | 0111 | junk | ✗ | | | |
+| 12 | 1000 | junk | | ✗ | ✗ | ✗ |
 
-**Definition (PAC learnability).** A hypothesis class \(\mathcal H\) is **PAC learnable** if there exist a function \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) and a learning algorithm with the following property. For every \(\varepsilon, \delta \in (0, 1)\), for every distribution \(\mathcal D\) over \(\mathcal X\), and for every labelling function \(f: \mathcal X \to \{0, 1\}\), if the realizability assumption holds with respect to \(\mathcal H\), \(\mathcal D\), \(f\), then when the algorithm runs on \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples generated by \(\mathcal D\) and labelled by \(f\), it returns a hypothesis \(h\) such that, with probability at least \(1 - \delta\) over the choice of the examples, \(L_{(\mathcal D, f)}(h) \le \varepsilon\).
+The empirical risk \(L_S(h)\) is the share of the examples that \(h\) gets wrong, so it’s the crosses in a column divided by 12: 0.25 for \(h_F\), about 0.33 for \(h_U\), about 0.42 for \(h_L\), and 0.5 for \(h_N\). No column is empty. And because of rows 3 and 6, no function of any kind can get below \(1/12\). Realizability isn’t just false for your little class. It’s false for every class.
 
-The definition is one long sentence, so let’s take its notation apart before its logic.
+Here’s the good news. ERM, empirical risk minimization, never asked for a perfect hypothesis, only for the one in your class with the smallest \(L_S\). That still makes sense, and it picks \(h_F\). The code fix is one line: instead of “return a hypothesis with no mistakes, or fail”, write “return the one with the fewest”.
 
-- \((0, 1)\) is the open interval: every number strictly between 0 and 1. The exponent in \((0, 1)^2\) means a pair of such numbers, here \((\varepsilon, \delta)\).
-- \(\mathbb N\) is the natural numbers \(1, 2, 3, \dots\), the possible counts of examples.
-- The arrow in \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) reads “takes … and returns …”: \(m_{\mathcal H}\) takes a pair \((\varepsilon, \delta)\) and returns a whole number of examples.
-- \(\varepsilon, \delta \in (0, 1)\) reads “\(\varepsilon\) and \(\delta\) belong to the open interval”: neither may be 0, neither may be 1.
-- \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) says the learner gets at least as many examples as the function asks for.
-- \(L_{(\mathcal D, f)}(h) \le \varepsilon\) is the “approximately correct” part, and “with probability at least \(1 - \delta\)” wraps it in the “probably” part. That probability is over the random draw \(S \sim \mathcal D^m\).
+The bad news is the promise. Lesson 2’s guarantee assumed **realizability**: some rule in your class has true risk 0. Its proof went like this. ERM returns a hypothesis with \(L_S = 0\), so if it’s bad, some bad hypothesis looked perfect, and that’s unlikely. Your winner has \(L_S = 0.25\). The first link of the chain is gone.
 
-In plain words: **there is a recipe that turns any accuracy and confidence you ask for into a number of examples, and with that many examples the learner is, on all but a \(\delta\) share of training sequences, within \(\varepsilon\) of perfect, whatever \(\mathcal D\) and \(f\) turn out to be.** With \(\varepsilon = 0.1\) and \(\delta = 0.05\), the recipe for lesson 1’s one-feature class says 44 examples, and the promise reads: at least 95 runs in 100 return a hypothesis whose true risk is at most 0.1. The simulation in the next section runs exactly that test, line by line: `misses` counts the runs where the true risk exceeds \(\varepsilon\), and the final `assert` checks that their share stays at or below \(\delta\).
+## Every label is a coin toss
 
-Read the quantifiers slowly, because they are where the strength lives. The function \(m_{\mathcal H}\) gets to see \(\varepsilon\) and \(\delta\), and nothing else. It is chosen before anyone tells you what \(\mathcal D\) is or which \(f\) labels the messages, and it has to work for all of them. That is the distribution-free ambition from lesson 1, now written as a definition.
+In lesson 2 one function \(f\) gave every message its one true label. No function can give 0110 both of its labels. So where do labels come from? The fix is to **let the label be random too.**
+
+An example is now drawn in two steps. First a message arrives. Then somebody labels it, and that’s a draw as well. For the newsletter, the draw lands on finance’s side seven times in ten and on design’s side three times. What comes out is a pair, such as (0110, junk).
+
+So from now on, \(\mathcal D\) is a distribution over pairs: a **joint distribution** over \(\mathcal X \times \mathcal Y\), where \(\mathcal Y = \{0,1\}\) holds the two labels and \(\times\) means “paired with”. Sixteen messages times two labels makes 32 possible pairs. The two steps of the draw have names:
+
+- the **marginal distribution** \(\mathcal D_x\): how often each message arrives;
+- the **conditional probability**: once message \(x\) has arrived, how likely each label is.
+
+With two labels, one number per message covers the second step:
+
+\[ \eta(x) = \mathbb P[\, y = 1 \mid x \,]. \]
+
+Read the bar as “given”. **\(\eta(x)\) (eta) is the chance that message \(x\), once it’s here, gets labelled junk.** For the newsletter, \(\eta = 0.7\): a coin that lands on junk seven times in ten.
+
+Here’s the noisy mail room we’ll live in for the rest of the lesson. All 16 messages arrive equally often, and there are three kinds.
+
+| Messages | How many | \(\eta(x)\) |
+|---|---|---|
+| start with 1 | 8 | 0.9 |
+| 0110, 0111 | 2 | 0.7 |
+| all others | 6 | 0.1 |
+
+The first row is “FREE” mail. The second is the newsletter, by day and by night, and it’s a real disagreement. Everywhere else, one click in ten simply slips.
+
+[[diagram:joint]]
+
+Lesson 2’s world is still in here: it’s the case where \(\eta\) is always exactly 0 or exactly 1, so the coin never surprises anybody. (Realizability asks for one thing more: that some hypothesis in your class matches that \(f\).)
+
+With no \(f\) left to compare with, true risk needs a new definition. It’s the chance that \(h\) disagrees with the label of a fresh pair, message and label drawn together.
+
+::: formula
+\[ \begin{aligned} \part{risk}{L_{\mathcal D}(h)} &= \part{prob}{\mathbb P_{\part{draw}{(x, y) \sim \mathcal D}}\left[\, \part{wrong}{h(x) \ne y} \,\right]} \\ &= \part{set}{\mathcal D(\{(x, y) : h(x) \ne y\})}. \end{aligned} \]
+
+```python
+from itertools import product
+
+X = list(product((0, 1), repeat=4))
+
+def eta(x):
+    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
+
+def D(x, y):
+    return (eta(x) if y == 1 else 1 - eta(x)) / 16
+
+h_F = lambda x: x[0]
+pairs = <<draw|[(x, y) for x in X for y in (0, 1)]>>
+wrong = [(x, y) for x, y in pairs if <<wrong|h_F(x) != y>>]
+total = <<prob|<<set|sum(D(x, y) for x, y in wrong)>>>>
+print(len(pairs), len(wrong), <<risk|round(total, 3)>>)
+```
+
+```text
+32 16 0.175
+```
+
+- wrong: The event “the rule’s label differs from the label that was actually drawn”.
+  Here: \(h_F\) says keep to the newsletter, so the pair (0110, junk) is a mistake.
+- draw: The pair is drawn from \(\mathcal D\). Two things are random now: which message, and which click.
+  Here: 32 possible pairs.
+- prob: The probability of that event.
+  Here: add up the chances of all the pairs where \(h_F\) is wrong.
+- set: The same thing said with a set. The braces collect every pair \((x,y)\) such that \(h\) gets it wrong, and \(\mathcal D(\dots)\) is the total probability of the collection.
+  Here: 16 of the 32 pairs.
+- risk: The subscript is only \(\mathcal D\) now, because \(\mathcal D\) carries the labels too.
+  Here: \(L_{\mathcal D}(h_F) = 0.175\).
+- all: The chance that \(h\) disagrees with the label a fresh message actually gets.
+  Here: 0.175.
+:::
+
+You can get the same number by hand. \(h_F\) errs with chance 0.1 on each of the 8 “FREE” messages, 0.7 on each newsletter and 0.1 on each of the other six. The average over 16 messages is \(2.8/16 = 0.175\). The other three rules score much worse: \(h_L\) and \(h_U\) get 0.425, and \(h_N\) gets 0.5.
+
+So \(h_F\) is the best of your four, and even the best one is wrong 17.5% of the time. On the twelve examples it scored 0.25. The empirical risk \(L_S\) is still the plain share of mistakes on your examples, and it’s only an estimate. With twelve examples, a rough one.
+
+::: fold All four true risks, and a neat fact about the empirical risk
+```python
+from itertools import product
+
+X = list(product((0, 1), repeat=4))
+
+def eta(x):
+    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
+
+def true_risk(h):
+    risks = [(1 - eta(x)) if h(x) else eta(x) for x in X]
+    return sum(risks) / len(risks)
+
+for j, name in enumerate("FLUN"):
+    print(name, round(true_risk(lambda x: x[j]), 3))
+```
+
+It prints 0.175, 0.425, 0.425 and 0.5.
+
+Now the neat fact. In symbols, the empirical risk is \(L_S(h) = |\{i \in [m] : h(x_i) \ne y_i\}| / m\), with \([m]\) the positions 1 to \(m\). Suppose a tiny world picks one of your \(m\) examples at random, each with chance \(1/m\). The true risk of \(h\) in that world is exactly \(L_S(h)\). On the table above, each row has chance \(1/12\), and \(h_F\) is wrong on three rows: 0.25. So **the empirical risk is a true risk**, for a lopsided little world made of your training sequence.
+:::
+
+Now draw some examples yourself. Every draw in the lab is a new training sequence from the noisy mail room, and you watch the four empirical risks move around their true values.
+
+[[lab]]
+
+## The best anyone can do
+
+Forget learning for a minute. Suppose an oracle handed you \(\mathcal D\), every probability in it. Could you get every label right?
+
+No. You found that out on Monday: whatever you say about the newsletter, finance or design disagrees. So what’s the least you can be wrong over all the mail?
+
+Take one message at a time. On the newsletter, saying junk is wrong with chance 0.3, saying keep with chance 0.7. Easy choice. On a “FREE” message, say junk and be wrong 0.1 of the time. On the rest, say keep. **Every time, pick the more likely label, and you pay only the smaller of the two chances.** That rule has a name.
+
+**Definition (Bayes optimal predictor).** For a distribution \(\mathcal D\) over \(\mathcal X \times \{0, 1\}\), it is the hypothesis
+
+::: formula
+\[ \part{f}{f_{\mathcal D}(x)} = \begin{cases} \part{junk}{1} & \text{if } \part{test}{\part{eta}{\mathbb P[y = 1 \mid x]} \ge 1/2}, \\ \part{keep}{0} & \text{otherwise.} \end{cases} \]
+
+- eta: The chance of junk, given the message. That’s \(\eta(x)\) again.
+  Here: 0.7 for the newsletter.
+- test: Is junk at least as likely as keep?
+  Here: \(0.7 \ge 0.5\), yes.
+- junk: If yes, say junk. An exact tie also lands here, and either answer would be as good.
+  Here: the newsletter goes to the junk folder.
+- keep: In every other case, say keep.
+  Here: 0011 has \(\eta = 0.1\), so it stays.
+- f: The subscript says this rule is built from \(\mathcal D\). Change the world and the rule changes.
+  Here: it junks “FREE” messages and newsletters, and keeps the rest.
+- all: For each message, predict the label most labellers would give it.
+:::
+
+::: fold Show it in Python
+```python
+def eta(x):
+    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
+
+def f_D(x):
+    if eta(x) >= 0.5:
+        return 1
+    return 0
+
+for x in ((1, 0, 0, 0), (0, 1, 1, 0), (0, 0, 1, 1)):
+    print(x, eta(x), f_D(x))
+```
+
+It prints `(1, 0, 0, 0) 0.9 1`, `(0, 1, 1, 0) 0.7 1` and `(0, 0, 1, 1) 0.1 0`, one message of each kind.
+:::
+
+Its true risk, \(L_{\mathcal D}(f_{\mathcal D})\), is called the **Bayes risk**. It’s the chance that even this best guess mislabels a fresh message.
+
+::: formula
+\[ \part{risk}{L_{\mathcal D}(f_{\mathcal D})} = \part{sum}{\sum_{x \in \mathcal X}} \part{arrive}{\mathcal D_x(x)} \, \part{min}{\min\{\part{a}{\eta(x)},\ \part{b}{1 - \eta(x)}\}}. \]
+
+```python
+from itertools import product
+
+X = list(product((0, 1), repeat=4))
+
+def eta(x):
+    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
+
+bayes = <<sum|sum(<<arrive|1 / 16>> * <<min|min(<<a|eta(x)>>, <<b|1 - eta(x)>>)>> for x in X)>>
+print(<<risk|round(bayes, 3)>>)
+```
+
+```text
+0.125
+```
+
+- a: One way to be wrong: say keep, and the click is junk.
+  Here: 0.7 on the newsletter.
+- b: The other way: say junk, and the click is keep.
+  Here: 0.3 on the newsletter.
+- min: \(\min\) takes the smaller of the two. That’s what the best answer costs.
+  Here: 0.3.
+- arrive: Weigh each message by how often it arrives.
+  Here: \(1/16\) each.
+- sum: \(\sum\) means “add up”, one term for every message \(x\) in \(\mathcal X\).
+  Here: \((8 \cdot 0.1 + 2 \cdot 0.3 + 6 \cdot 0.1)/16\).
+- risk: The total is the Bayes risk.
+  Here: \(2/16 = 0.125\).
+- all: Average, over the messages, the smaller of the two ways to be wrong.
+:::
+
+[[diagram:bayes]]
+
+So the Bayes optimal predictor junks a message that says “FREE”, or that has both a link and an unknown sender. That second half is a rule about *two* features. Your four one-feature hypotheses can’t say it, and \(h_F\) pays for that on the newsletters: 0.175 against 0.125.
+
+Can any other rule beat it?
+
+**Claim.** For every distribution \(\mathcal D\) over \(\mathcal X \times \{0, 1\}\) and every \(g: \mathcal X \to \{0, 1\}\), \(L_{\mathcal D}(f_{\mathcal D}) \le L_{\mathcal D}(g)\).
+
+The trick: there’s no clever global argument. Look at one message at a time. Whatever \(g\) says there, it’s wrong with chance \(\eta(x)\) or \(1 - \eta(x)\), and \(f_{\mathcal D}\) always gets the smaller one. Win every message and you’ve won the average.
+
+::: fold The full proof, in four steps, and a brute-force check
+*Proof.* We do it for a finite \(\mathcal X\), like ours, where every probability is a sum. The general case is the same argument with integrals.
+
+::: steps
+**Split by message.** For any \(g\), \(L_{\mathcal D}(g) = \sum_{x \in \mathcal X} \mathcal D_x(x) \, \mathbb P[y \ne g(x) \mid x]\): each message’s chance of arriving, times the chance that \(g\) is wrong once it has.
+Why: the law of total probability. First draw \(x\), then its label.
+
+**One message, two possible costs.** If \(g(x) = 1\), it’s wrong when \(y = 0\), with chance \(1 - \eta(x)\). If \(g(x) = 0\), it’s wrong when \(y = 1\), with chance \(\eta(x)\). Either way \(\mathbb P[y \ne g(x) \mid x] \ge \min\{\eta(x), 1 - \eta(x)\}\).
+Why: a number that is one of two numbers is at least the smaller one.
+
+**\(f_{\mathcal D}\) pays exactly the smaller one.** If \(\eta(x) \ge 1/2\), it says 1 and pays \(1 - \eta(x) \le 1/2 \le \eta(x)\). If \(\eta(x) < 1/2\), it says 0 and pays \(\eta(x) < 1/2 < 1 - \eta(x)\).
+Why: that’s how it was defined. So on every message, \(\mathbb P[y \ne f_{\mathcal D}(x) \mid x] \le \mathbb P[y \ne g(x) \mid x]\).
+
+**Add it all up.** Multiply both sides by \(\mathcal D_x(x)\) and sum over \(x\). The left side becomes \(L_{\mathcal D}(f_{\mathcal D})\) and the right side \(L_{\mathcal D}(g)\). \(\blacksquare\)
+Why: \(\mathcal D_x(x) \ge 0\), so multiplying keeps the inequality. A message that never arrives adds 0, whatever we call its \(\eta\).
+:::
+
+The proof covers every distribution at once. For our one distribution, you can also just try all \(2^{16} = 65{,}536\) rules.
+
+```python
+from itertools import product
+
+X = list(product((0, 1), repeat=4))
+
+def eta(x):
+    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
+
+def true_risk(g):
+    risks = [(1 - eta(x)) if g[x] else eta(x) for x in X]
+    return sum(risks) / len(risks)
+
+bayes = true_risk({x: int(eta(x) >= 0.5) for x in X})
+every_g = (dict(zip(X, labels))
+           for labels in product((0, 1), repeat=16))
+best = min(true_risk(g) for g in every_g)
+print(round(bayes, 3), round(best, 3))
+assert abs(best - bayes) < 1e-12
+```
+
+It prints 0.125 twice. Not one of the 65,536 rules beats it.
+:::
+
+So the Bayes risk is a floor under every rule. It’s zero only when every message that can arrive has a certain label.
+
+Then why not ship \(f_{\mathcal D}\) and go home? Because building it takes \(\eta\), and \(\eta\) is part of \(\mathcal D\), and nobody hands you \(\mathcal D\). All you ever get is examples.
+
+## A promise you can keep
+
+Before changing the promise, write the old one down properly. The new one is built in its image.
+
+In lesson 2, messages arrived from a distribution \(\mathcal D\) over \(\mathcal X\), the set of all possible messages. A labelling function \(f\) labelled them, 1 for junk and 0 for keep. The learner saw \(S\), a training sequence of \(m\) examples drawn independently from \(\mathcal D\), written \(S \sim \mathcal D^m\). It was judged by its true risk \(L_{(\mathcal D, f)}(h)\): the chance that \(h\) disagrees with \(f\) on a fresh message.
+
+The promise had two dials.
+
+- **\(\varepsilon\)** (epsilon), the **accuracy parameter**: the true risk you’re willing to live with. The learner doesn’t have to be perfect, only *approximately correct*.
+- **\(\delta\)** (delta), the **confidence parameter**: the chance you accept of an unlucky training sequence that breaks the first promise. The learner doesn’t have to succeed every time, only *probably*. (Lesson 2 gave this name to \(1 - \delta\). Same promise, other end.)
+
+Probably approximately correct: **PAC**. The question is whether you can say, before you see any mail, how many labels will buy that.
+
+**Definition (PAC learnability).** A hypothesis class \(\mathcal H\) is **PAC learnable** if two things can be fixed ahead of time:
+
+- a function \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\), which turns an \(\varepsilon\) and a \(\delta\) into a number of examples;
+- a learning algorithm;
+
+and the two pass this test for every \(\varepsilon, \delta \in (0, 1)\), every distribution \(\mathcal D\) over \(\mathcal X\), and every labelling function \(f: \mathcal X \to \{0, 1\}\) for which the realizability assumption holds with respect to \(\mathcal H\), \(\mathcal D\), \(f\):
+
+- the algorithm gets \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples, drawn from \(\mathcal D\) and labelled by \(f\);
+- it returns a hypothesis \(h\);
+- with probability at least \(1 - \delta\) over the choice of those examples, \(L_{(\mathcal D, f)}(h) \le \varepsilon\).
+
+Read the order of events. The function \(m_{\mathcal H}\) gets \(\varepsilon\) and \(\delta\) and nothing else, so it names its number before anyone says what \(\mathcal D\) or \(f\) is. One number has to work for any mail that passes that test. That’s called **distribution-free**.
 
 [[diagram:pac]]
 
-Why two parameters, and not just “the learner returns the right hypothesis”? There are two reasons, and you have already watched both happen. The training sequence is random, so there is always a small chance it is useless. Imagine a training sequence that contains only one message, drawn over and over again. No learner can do anything with that, which is why \(\delta\) can never be zero. And even when the training sequence does reflect \(\mathcal D\) faithfully, it is finite, so some fine details of \(\mathcal D\) will be missing from it. The accuracy parameter forgives the learner for small mistakes on those details, which is why \(\varepsilon\) can never be zero either.
+::: questions
+**Why can’t I set \(\delta\) to 0 and always succeed?** Because the training sequence is random. It might be one message, drawn over and over. That’s very unlikely, but it can happen, and no learner can do much with it.
 
-## Sample complexity
+**Then why not \(\varepsilon = 0\), perfection when I do succeed?** Because the sequence is finite. Some rare corner of \(\mathcal D\) can be missing from it, and the learner may get that corner wrong.
+:::
 
-The function \(m_{\mathcal H}\) is the **sample complexity** of learning \(\mathcal H\): how many examples guarantee a probably approximately correct answer. It depends on \(\varepsilon\), on \(\delta\), and on properties of the class. If one function works, any larger function works too, so there are many valid choices. We pin it down by taking the minimal one. For each \(\varepsilon\) and \(\delta\), \(m_{\mathcal H}(\varepsilon, \delta)\) is the smallest integer that meets the requirements of PAC learning with that accuracy and confidence.
+Many functions may pass the test, since any bigger number of labels passes too. The smallest number of examples that keeps the promise, for each \(\varepsilon\) and \(\delta\), is the **sample complexity** of \(\mathcal H\). That smallest number is what \(m_{\mathcal H}(\varepsilon, \delta)\) means from now on. With that word in hand, lesson 2’s whole result fits on one line.
 
-With that, lesson 2’s result becomes a one-line statement.
+**Theorem (the finite-class guarantee).** Every finite hypothesis class is PAC learnable (the promise covers mail on which some rule in it is never wrong), and its sample complexity satisfies
 
-**The finite-class guarantee.** Every finite hypothesis class is PAC learnable with sample complexity
+::: formula
+\[ \part{m}{m_{\mathcal H}(\varepsilon, \delta)} \le \part{up}{\left\lceil \part{div}{\frac{\part{log}{\log}\left(\part{ratio}{\part{size}{|\mathcal H|}/\delta}\right)}{\varepsilon}} \right\rceil} \]
 
-\[ m_{\mathcal H}(\varepsilon, \delta) \le \left\lceil \frac{\log(|\mathcal H|/\delta)}{\varepsilon} \right\rceil. \]
+```python
+import math
 
-Read it from the inside out.
+H, eps, delta = <<size|4>>, 0.1, 0.05
+ratio = <<ratio|H / delta>>
+size_log = <<log|math.log(ratio)>>
+labels = <<up|math.ceil(<<div|size_log / eps>>)>>
+<<m|print(labels)>>
+```
 
-- \(|\mathcal H|\) is how many hypotheses the class has: the vertical bars around a set mean “how many elements”.
-- \(|\mathcal H|/\delta\) divides that count by the allowed failure probability. A smaller \(\delta\) makes this ratio bigger.
-- \(\log\) is the natural logarithm, the power you must raise \(e \approx 2.718\) to in order to get its input. It is what keeps the bound gentle: multiplying the ratio by 10 only adds about 2.3 to its log.
-- Dividing by \(\varepsilon\) scales that up: asking for ten times the accuracy costs ten times the examples.
-- The brackets \(\lceil \cdot \rceil\) are the ceiling, “round up to the next whole number”, because you cannot collect 43.8 examples.
-- \(\le\) says this is an upper bound on the minimal sample complexity, not its exact value.
+```text
+44
+```
 
-In plain words: **the number of examples you need is at most the log of “class size over failure chance”, divided by the accuracy, rounded up.** With \(|\mathcal H| = 4\), \(\delta = 0.05\) and \(\varepsilon = 0.1\): the ratio is \(4/0.05 = 80\), its log is about 4.38, divided by 0.1 that is 43.8, and the ceiling makes it 44. The first three lines of the snippet below are this formula term by term, `math.ceil(math.log(H / delta) / eps)`, and the first number it prints is that 44.
+- size: The bars around a set mean “how many elements”.
+  Here: 4 hypotheses.
+- ratio: Divide by the failure chance you allow. A stricter \(\delta\) makes this bigger.
+  Here: \(4 / 0.05 = 80\).
+- log: The natural logarithm. It keeps things gentle: ten times the ratio adds only about 2.3.
+  Here: \(\log 80 \approx 4.38\).
+- div: Dividing by \(\varepsilon\): an \(\varepsilon\) ten times smaller costs about ten times the labels.
+  Here: \(4.38 / 0.1 = 43.8\).
+- up: Round up, since nobody can label 0.8 of a message.
+  Here: 44.
+- m: The \(\le\) says this many is enough. The smallest number that works may be lower.
+  Here: at most 44 labels.
+- all: Log of “class size over failure chance”, divided by the accuracy, rounded up.
+  Here: 44.
+:::
 
-*Proof.* Take ERM over \(\mathcal H\) as the algorithm. Lesson 2’s bound says that every integer \(m \ge \log(|\mathcal H|/\delta)/\varepsilon\) meets the requirement. The smallest such integer is the ceiling on the right, and the minimal function can only be smaller. \(\blacksquare\)
+*Proof.* Use ERM over \(\mathcal H\). Lesson 2 showed that every whole number \(m \ge \log(|\mathcal H|/\delta)/\varepsilon\) is enough. The smallest such number is that fraction rounded up, and the true minimum can only be smaller. \(\blacksquare\)
 
-Put numbers in. In lesson 1’s tiny world, the class of one-feature hypotheses has \(|\mathcal H| = 4\). Ask for \(\varepsilon = 0.1\) and \(\delta = 0.05\), and the bound says 44 labelled examples are enough. The real mail system has 30 features, so a one-feature class has 30 members, and the bound grows only to 64. That gentle growth comes from the logarithm: doubling the class adds a fixed number of examples instead of doubling them.
+The half-brackets \(\lceil\ \rceil\) mean “round up”: 43.8 labels is 44 labels.
 
-Here is the bound, and then the claim itself, simulated in lesson 1’s world. There are four features, all messages are equally likely, and a message is junk exactly when the subject says “FREE”. ERM over the one-feature class picks one of its consistent hypotheses at random, as lesson 1’s ConsistentFeature did. A miss is a run whose true risk is above \(\varepsilon\). An impostor, as in lesson 1, is a wrong feature that happens to agree with every example; it has true risk 0.5, so every impostor is a miss.
+::: pencil
+The real mail system has 30 features, so the one-feature class has 30 hypotheses. That’s more than seven times as many. How many labels do you need now, with the same \(\varepsilon\) and \(\delta\)?
+
+:::: answer Check your answer
+\(\lceil \log(30/0.05)/0.1 \rceil = \lceil 63.97 \rceil = 64\). The class grew more than sevenfold and the bill grew by 20 labels. That’s the logarithm working for you.
+::::
+:::
+
+::: fold Put the guarantee on trial: 20,000 runs in Python
+This is lesson 1’s world: four features, all 16 messages equally likely, junk exactly when the message says “FREE”. ERM picks one of its consistent hypotheses at random. A miss is a run whose true risk is above \(\varepsilon\). Every wrong feature disagrees with “FREE” half the time, so here an impostor that wins is always a miss.
 
 ```python
 import math, random
+
 eps, delta = 0.1, 0.05
 for H in (4, 30):
     print(H, math.ceil(math.log(H / delta) / eps))
+
 rng = random.Random(1)
+
 def erm(S):
     H = [j for j in range(4) if all(x[j] == y for x, y in S)]
     return rng.choice(H)
+
 for m in (6, 44):
     misses = 0
     for _ in range(20000):
@@ -94,298 +398,92 @@ for m in (6, 44):
 assert misses / 20000 <= delta
 ```
 
-It prints 44 and 64. Then come the miss rates over 20,000 runs: 0.023 (about 2.3%) with only 6 examples, and 0.0 with the 44 the bound asks for, well under \(\delta = 0.05\). The bound is safe, and here it is generous. A wrong feature agrees with the true label on a random message half the time, so it survives 44 examples with chance \(1/2\) multiplied by itself 44 times, written \(2^{-44}\) (about one in 18 trillion). There are 3 wrong features, so an impostor survives with probability at most \(3 \cdot 2^{-44}\).
+It prints 44 and 64, then the share of misses: 0.023 with only 6 examples, and 0.0 with 44. The bound is safe, and here it’s very generous: a wrong feature survives 44 examples with chance \(2^{-44}\), about one in 18 trillion, and there are only three of them.
+:::
 
-Finite classes are not the only learnable ones. Some infinite classes are PAC learnable too, such as circles centred at the origin, where a hypothesis says 1 inside the circle. What really decides learnability is not finiteness but a combinatorial measure called the VC dimension, which arrives in lesson 6a.
+::: cauliflower
+Finite isn’t the only way to be learnable. “Junk when the spam score is above \(t\)” is one rule for every number \(t\), infinitely many, and it’s PAC learnable too. What really decides it is a measure called the VC dimension. That can wait until later on.
+:::
 
-## Where realizability breaks
+### Now change it
 
-Now back to the bad week. Here is a training sequence of twelve examples from the mail room, in lesson 1’s notation. Each message is four bits FLUN (says “FREE”, has a link, unknown sender, sent at night), followed by its label. Three rows deserve a mark. Rows 3 and 6 are the same newsletter, 0110, labelled by two different people. Row 7 is the coffee-in-hand mistake: a “FREE” message labelled keep.
+That promise needs a rule that’s never wrong, and finance and design have seen to it that there isn’t one. So what should the new promise say? Try the obvious candidates.
 
-The last four columns grade each one-feature hypothesis. The hypothesis \(h_F\) says junk exactly when the F bit is 1, \(h_L\) when the L bit is 1, and so on; in symbols \(h_j(x) = x_j\), “the label is feature \(j\)’s bit”. A cross marks a mistake. Before reading them, guess which hypothesis will make the fewest mistakes, and whether any will make none.
+**“True risk at most \(\varepsilon\).”** That can’t be kept. In the noisy mail room every rule has true risk at least 0.125. Ask for \(\varepsilon = 0.1\) and no pile of labels will ever deliver it.
 
-| i | message FLUN | label | \(h_F\) | \(h_L\) | \(h_U\) | \(h_N\) |
-|---|---|---|---|---|---|---|
-| 1 | 1101 | junk | | | ✗ | |
-| 2 | 0000 | keep | | | | |
-| 3 | 0110 | junk (newsletter, reader A) | ✗ | | | ✗ |
-| 4 | 1010 | junk | | ✗ | | ✗ |
-| 5 | 0011 | keep | | | ✗ | ✗ |
-| 6 | 0110 | keep (newsletter, reader B) | | ✗ | ✗ | |
-| 7 | 1100 | keep (honest mistake) | ✗ | ✗ | | |
-| 8 | 0101 | keep | | ✗ | | ✗ |
-| 9 | 1111 | junk | | | | |
-| 10 | 0001 | keep | | | | ✗ |
-| 11 | 0111 | junk | ✗ | | | |
-| 12 | 1000 | junk | | ✗ | ✗ | ✗ |
+**“True risk within \(\varepsilon\) of the Bayes risk.”** Better, but still too much to ask in general. In a world with 16 messages you can get there with enough labels: the common messages get labelled many times, and the rare ones barely count. With infinitely many possible messages and no assumption at all about \(\mathcal D\), no learner can promise it from a number of labels fixed in advance. (That theorem is called No-Free-Lunch, and it comes later on.)
 
-A reminder from lesson 1: \(L_S(h)\), the empirical risk, is the fraction of the examples in \(S\) that \(h\) gets wrong, so here it is the number of crosses in a column divided by 12. Count the crosses: \(L_S(h_F) = 3/12 = 0.25\), \(L_S(h_U) = 4/12 \approx 0.33\), \(L_S(h_L) = 5/12 \approx 0.42\), \(L_S(h_N) = 6/12 = 0.5\). No hypothesis in the class is consistent.
+What’s left? Let’s hear the two candidates for “as good as it gets”.
 
-It is worse than that. Look at rows 3 and 6. Every hypothesis, of any kind, gives 0110 one label, so it is wrong on one of those two rows. No function from \(\mathcal X\) to \(\{0, 1\}\) has empirical risk below \(1/12\) on this training sequence. Realizability isn’t merely false for our small class. It is false for every class.
+::: talk
+**Bayes:** I’m the real floor. In this mail room, nobody goes below 0.125.
 
-Here is the encouraging part. ERM, as lesson 2 defined it, never asked for a consistent hypothesis. It asks for one that minimizes \(L_S\), and that still makes sense: it returns \(h_F\), with three mistakes out of twelve. The code fix is one line. Instead of “return a hypothesis with \(L_S(h) = 0\), or fail”, write “return a hypothesis with the smallest \(L_S(h)\)”.
+**Best in Class:** And who can write you down? Your rule looks at three features at once. I’m \(h_F\), 0.175, and the learner can actually pick me.
 
-What breaks is the promise. Write \(h_S\) for the hypothesis ERM returns on the training sequence \(S\). Lesson 2’s proof ran like this. ERM returns a hypothesis with \(L_S(h_S) = 0\), so if \(h_S\) is bad, some bad hypothesis looked perfect on \(S\), and that is unlikely. Every link in that chain needed \(L_S(h_S) = 0\). Now ERM returns a hypothesis with \(L_S(h_S) = 0.25\), and the chain has nothing to hold on to. We need a new account of where labels come from, a new benchmark for what “good” means, and eventually a new proof. This lesson supplies the first two. The proof is the cliffhanger.
+**Bayes:** You leave 0.05 on the table.
 
-## Labels from a distribution
+**Best in Class:** That’s the price of choosing this class before seeing any mail. And lesson 1 says we have to choose one.
 
-Where do these labels come from, if not from a single function \(f\)? The answer is to let the label be random too.
+**Bayes:** So the learner gets judged against you? Choose a silly class and anyone looks good.
 
-Picture each example as a two-step draw. First a message arrives, drawn from a distribution over \(\mathcal X\). Then someone labels it, and the label is itself a draw: for the newsletter, junk for seven readers in ten and keep for the other three. What gets drawn is a pair, a message together with its label, like (0110, junk). With \(\mathcal Y = \{0, 1\}\) the set of labels, the set of all such pairs is written \(\mathcal X \times \mathcal Y\); the \(\times\) reads “paired with”, so here there are \(16 \cdot 2 = 32\) pairs. Formally, from now on \(\mathcal D\) is a probability distribution over \(\mathcal X \times \mathcal Y\), a **joint distribution** over messages and labels. It is also called the data-labels generating distribution. It has two parts, one for each step of the draw:
+**Best in Class:** Yes. Judged against me, the promise is only as good as I am.
+:::
 
-- the **marginal distribution** of unlabelled messages, written \(\mathcal D_x\): how often each message arrives, so \(\mathcal D_x(x)\) is the probability that the next message is \(x\);
-- the **conditional probability** of the label given the message, \(\mathcal D((x, y) \mid x)\): how likely a message \(x\) is to be labelled junk. The bar \(\mid\) reads “given”: we only look at draws where this particular message arrived, and ask about its label.
+That’s the deal. **Don’t aim for zero. Aim for the best rule in your class, and get within \(\varepsilon\) of it.**
 
-For binary labels we’ll shorten the second part to one number per message, the share of labellers who call it junk, 0.7 for the newsletter:
+**Definition (Agnostic PAC learnability).** A hypothesis class \(\mathcal H\) is **agnostic PAC learnable** if the same two things can be fixed ahead of time, a function \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) and a learning algorithm, and they pass this test for every \(\varepsilon, \delta \in (0, 1)\) and **every distribution \(\mathcal D\) over \(\mathcal X \times \mathcal Y\)**, with no \(f\) and no realizability:
 
-\[ \eta(x) = \mathbb P_{(x, y) \sim \mathcal D}[\, y = 1 \mid x \,], \]
+- the algorithm gets \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples drawn from \(\mathcal D\);
+- it returns a hypothesis \(h\);
+- with probability at least \(1 - \delta\) over the choice of those \(m\) examples, **\(h\) is within \(\varepsilon\) of the best in the class**, which means
 
-the probability that a message \(x\) gets labelled junk. (Many texts write \(\mathbb P[y = 1 \mid x]\) in full; \(\eta\) just saves ink.)
+::: formula
+\[ \part{mine}{L_{\mathcal D}(h)} \le \part{best}{\min_{h' \in \mathcal H} \part{each}{L_{\mathcal D}(h')}} \part{slack}{{} + \varepsilon}. \]
 
-Read it from the inside out.
+- each: The true risk of each hypothesis \(h'\) in the class. (“h prime” is just a second name, so it doesn’t clash with \(h\).)
+  Here: 0.175, 0.425, 0.425, 0.5.
+- best: The smallest of them as \(h'\) runs over the whole class.
+  Here: 0.175, the best in the class.
+- slack: The extra you forgive.
+  Here: \(0.175 + 0.05 = 0.225\).
+- mine: The true risk of the hypothesis the learner returned. It must not go over that limit.
+  Here: only \(h_F\) gets under 0.225.
+- all: The returned hypothesis is at most \(\varepsilon\) worse than the best one in the class.
+:::
 
-- \(y = 1\) is the event “the label is junk”.
-- The bar makes it \(y = 1 \mid x\): “the label is junk, given that the message is \(x\)”.
-- \((x, y) \sim \mathcal D\) says the pair is drawn from the joint distribution, message and label together; \(\sim\) reads “drawn from”, as before.
-- \(\mathbb P[\cdot]\) is the probability of the event inside the brackets.
-- \(\eta\) is the Greek letter eta, just a name for this function of \(x\).
-
-In plain words: **\(\eta(x)\) is the probability that message \(x\), once it has arrived, gets labelled junk.** For the newsletter 0110, \(\eta = 0.7\): of ten readers, seven click junk. In Python, a label for the newsletter is a biased coin that comes up 1 with probability \(\eta\), and the share of 1s over many coins comes out close to \(\eta\):
-
+::: fold Show it in Python
 ```python
-import random
-eta_newsletter = 0.7
-rng = random.Random(7)
-labels = [int(rng.random() < eta_newsletter)
-          for _ in range(10000)]
-print(eta_newsletter, sum(labels) / len(labels))
+eps = 0.05
+risks = {"F": 0.175, "L": 0.425, "U": 0.425, "N": 0.5}
+best = min(risks.values())
+limit = best + eps
+passing = [j for j, mine in risks.items() if mine <= limit]
+print(round(limit, 3), passing)
 ```
 
-It prints `0.7 0.6992`: in 10,000 labellings of the newsletter, 69.92% said junk.
+It prints `0.225 ['F']`: only the “FREE” rule gets under the limit.
+:::
 
-Lesson 2’s world, where \(f\) decides every label, is the special case where \(\eta(x)\) is always exactly 0 or exactly 1; realizability asks, on top of that, for \(f\) to agree with some hypothesis in the class. Disagreement and honest mistakes are what you get when \(\eta(x)\) sits strictly in between.
-
-Here is the noisy mail room we’ll use for the rest of the lesson. As in lesson 1, all 16 messages are equally likely, so \(\mathcal D_x\) is uniform. The labels follow three kinds of message.
-
-| kind | messages | how many | \(\eta(x)\) | what is going on |
-|---|---|---|---|---|
-| “FREE” | every message starting with 1 | 8 | 0.9 | junk, but one person in ten labels it keep by mistake |
-| newsletter | 0110 and 0111 (link, unknown sender, no “FREE”) | 2 | 0.7 | seven in ten readers call it junk, three call it keep |
-| everything else | the other six | 6 | 0.1 | keep, but one person in ten labels it junk by mistake |
-
-[[diagram:joint]]
-
-The true risk needs a new definition, because there is no \(f\) to compare with. We redefine it as the probability that a hypothesis disagrees with the label of a fresh example, message and label drawn together. Take the newsletter: when it arrives, \(h_F\) says keep, and seven labellers in ten say junk, so on that message \(h_F\) is wrong with probability 0.7. The new true risk weighs chances like that over every message that might arrive:
-
-\[ L_{\mathcal D}(h) = \mathbb P_{(x, y) \sim \mathcal D}[\, h(x) \ne y \,] = \mathcal D(\{(x, y) : h(x) \ne y\}). \]
-
-Read it from the inside out.
-
-- \(h(x) \ne y\) is the event “the hypothesis’s label differs from the label actually drawn”: a mistake.
-- \(\mathbb P_{(x, y) \sim \mathcal D}[\dots]\) is its probability when the pair \((x, y)\) is drawn from \(\mathcal D\). Two things are random now: which message arrives and which label it gets.
-- The second form says the same thing about a set. The braces \(\{(x, y) : h(x) \ne y\}\) collect every pair such that \(h\) gets it wrong (read the colon as “such that”), and \(\mathcal D(\dots)\) is the total probability \(\mathcal D\) gives to that set.
-
-In plain words: **the chance that \(h\) mislabels a freshly drawn message, measured against the label it is actually given.** For \(h_F\), the set of mistakes holds 16 of the 32 pairs, one per message: (newsletter, junk) is in it, with probability \(1/16 \cdot 0.7\), and so is every “FREE” message paired with keep, each with probability \(1/16 \cdot 0.1\). Adding up all 16 gives 0.175. The snippet builds that set and sums it:
-
-```python
-from itertools import product
-X = list(product((0, 1), repeat=4))
-def eta(x):
-    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
-def D(x, y):
-    return (eta(x) if y == 1 else 1 - eta(x)) / 16
-h_F = lambda x: x[0]
-pairs = [(x, y) for x in X for y in (0, 1)]
-wrong = [(x, y) for x, y in pairs if h_F(x) != y]
-print(len(pairs), len(wrong), round(sum(D(*z) for z in wrong), 3))
-```
-
-It prints `32 16 0.175`: 32 possible pairs, 16 of them mistakes for \(h_F\), with total probability 0.175. The next paragraphs do the same sum by hand.
-
-The subscript is now just \(\mathcal D\), because \(\mathcal D\) carries the labels as well as the messages. The empirical risk keeps its old definition, \(L_S(h) = |\{i \in [m] : h(x_i) \ne y_i\}|/m\): \([m]\) is the list of positions 1 to \(m\), the braces collect the positions \(i\) such that \(h\) is wrong on example \(i\), the bars count them, and dividing by \(m\) makes the count a fraction, 3/12 for \(h_F\) on the table above. Here is a neat observation: \(L_S(h)\) is the true risk of \(h\) under the distribution that picks one of the \(m\) examples of \(S\) uniformly at random: each of our twelve rows has probability \(1/12\), three of them are \(h_F\)‘s mistakes, and \(3 \cdot 1/12 = 0.25\). The empirical risk is a true risk, just for a tiny, lopsided world made of your training sequence.
-
-Let’s compute the true risk of \(h_F\) in the noisy mail room. On the 8 “FREE” messages it says junk, and the label is keep one time in ten, so it errs with probability 0.1 on each. On the two newsletters it says keep, and the label is junk seven times in ten, so it errs with probability 0.7. On the other six it says keep and errs with probability 0.1. Averaging over the 16 equally likely messages:
-
-\[ L_{\mathcal D}(h_F) = \frac{8 \cdot 0.1 + 2 \cdot 0.7 + 6 \cdot 0.1}{16} = \frac{2.8}{16} = 0.175. \]
-
-Each product on top is “how many messages of that kind” times “how often \(h_F\) errs on one of them”: \(8 \cdot 0.1 = 0.8\) for the “FREE” messages, \(2 \cdot 0.7 = 1.4\) for the newsletters, \(6 \cdot 0.1 = 0.6\) for the rest. Their total, 2.8, is the expected number of mistakes if each of the 16 messages arrived once, and dividing by 16 turns it into a chance per message, because each message arrives with probability \(1/16\). In plain words: **the true risk is the average, over equally likely messages, of the chance of a mistake on each.**
-
-The same calculation gives \(L_{\mathcal D}(h_L) = L_{\mathcal D}(h_U) = 0.425\) and \(L_{\mathcal D}(h_N) = 0.5\). So \(h_F\) is the best hypothesis in the one-feature class, and even the best one is wrong 17.5% of the time. Notice too that on our twelve examples \(h_F\) scored 0.25, not 0.175. The empirical risk is an estimate of the true risk, and with twelve examples it is a rough one.
-
-In code, the noisy mail room is one function, and the true risk is an exact average over the 16 messages:
-
-```python
-from itertools import product
-X = list(product((0, 1), repeat=4))
-def eta(x):
-    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
-def L_D(h):
-    risks = [(1 - eta(x)) if h(x) else eta(x) for x in X]
-    return sum(risks) / len(X)
-for j, name in enumerate("FLUN"):
-    print(name, round(L_D(lambda x: x[j]), 3))
-```
-
-It prints 0.175, 0.425, 0.425 and 0.5.
-
-Time to play with that. The lab below draws training sequences from the noisy mail room. You choose how many examples, and you watch each one-feature hypothesis’s empirical risk wander around its true risk, along with the hypothesis ERM picks.
-
-[[lab]]
-
-## The best anyone can do
-
-Here is a question the realizable world never raised. In the noisy mail room, even a perfect learner, one that somehow knew \(\mathcal D\) exactly, could not get every label right. The newsletter is junk for seven readers and keep for three; whatever you say, someone disagrees. So what is the smallest true risk that *any* hypothesis can reach?
-
-Think about one message at a time. For the newsletter 0110, saying junk is wrong with probability \(1 - 0.7 = 0.3\), and saying keep is wrong with probability \(0.7\). The choice is easy: say junk. For a “FREE” message, junk is wrong with probability 0.1, keep with 0.9: say junk. For the other six, say keep. In each case you pick the label that is more likely, and you are wrong only with the smaller of the two probabilities.
-
-That rule has a name.
-
-**The Bayes optimal predictor.** For a distribution \(\mathcal D\) over \(\mathcal X \times \{0, 1\}\),
-
-\[ f_{\mathcal D}(x) = \begin{cases} 1 & \text{if } \mathbb P[y = 1 \mid x] \ge 1/2, \\ 0 & \text{otherwise.} \end{cases} \]
-
-Read it from the inside out.
-
-- \(\mathcal X \times \{0, 1\}\) is \(\mathcal X \times \mathcal Y\) with the labels spelled out: every message paired with 0 (keep) or 1 (junk).
-- \(\mathbb P[y = 1 \mid x]\) is \(\eta(x)\), the chance that message \(x\) is labelled junk.
-- \(\ge 1/2\) asks whether junk is at least as likely as keep.
-- The big brace lists cases: output 1 if the condition on its row holds, and 0 “otherwise”, meaning in every other case.
-- The subscript in \(f_{\mathcal D}\) says this predictor is built from \(\mathcal D\) itself, so it changes when the distribution does.
-
-In plain words: **for each message, predict the label that most labellers would give it.** In our shorthand: predict junk exactly when \(\eta(x) \ge 1/2\). The newsletter has \(\eta = 0.7 \ge 0.5\), so \(f_{\mathcal D}\) says junk; the message 0011 has \(\eta = 0.1\), so it says keep.
-
-```python
-def eta(x):
-    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
-def f_D(x):
-    return 1 if eta(x) >= 1 / 2 else 0
-for x in ((1, 0, 0, 0), (0, 1, 1, 0), (0, 0, 1, 1)):
-    print(x, eta(x), f_D(x))
-```
-
-It prints one line per kind of message: `(1, 0, 0, 0) 0.9 1`, `(0, 1, 1, 0) 0.7 1` and `(0, 0, 1, 1) 0.1 0`, so junk, junk, keep.
-
-We’ll call its true risk, \(L_{\mathcal D}(f_{\mathcal D})\), the **Bayes risk**: the chance that even this best guess mislabels a fresh message.
-
-[[diagram:bayes]]
-
-Here is the whole calculation for the noisy mail room.
-
-| kind | how many | \(\eta(x)\) | wrong if it says junk | wrong if it says keep | \(f_{\mathcal D}\) says | \(h_F\) says |
-|---|---|---|---|---|---|---|
-| “FREE” | 8 | 0.9 | 0.1 | 0.9 | junk | junk |
-| newsletter | 2 | 0.7 | 0.3 | 0.7 | junk | keep |
-| everything else | 6 | 0.1 | 0.9 | 0.1 | keep | keep |
-
-\[ L_{\mathcal D}(f_{\mathcal D}) = \frac{8 \cdot 0.1 + 2 \cdot 0.3 + 6 \cdot 0.1}{16} = \frac{2}{16} = 0.125. \]
-
-It has the same shape as the sum for \(h_F\): each product is a count of messages times the chance of a mistake on one of them, now always the smaller of the two “wrong if” columns. Only the middle term changed, \(2 \cdot 0.3 = 0.6\) instead of \(2 \cdot 0.7 = 1.4\), because \(f_{\mathcal D}\) says junk to the newsletters. In plain words: **the Bayes risk averages, over messages, the smaller of the two ways to be wrong.** In Python, `min(e, 1 - e)` is that smaller chance:
-
-```python
-kinds = [("FREE", 8, 0.9), ("newsletter", 2, 0.7),
-         ("everything else", 6, 0.1)]
-terms = [n * min(e, 1 - e) for _, n, e in kinds]
-print([round(t, 2) for t in terms], round(sum(terms) / 16, 3))
-```
-
-It prints `[0.8, 0.6, 0.6] 0.125`: the three products on top of the fraction, then the Bayes risk.
-
-The Bayes optimal predictor junks “FREE” messages and newsletters, and keeps everything else. In feature language: junk when F is on, or when L and U are both on. That is not a one-feature hypothesis. The best one-feature hypothesis, \(h_F\), gets the newsletters wrong, and pays for it: 0.175 against 0.125.
-
-The claim is that \(f_{\mathcal D}\) is optimal: no hypothesis \(g: \mathcal X \to \{0, 1\}\) has smaller true risk. The proof is short, and important enough to do in full. We’ll prove it for a finite domain like ours, where every probability is a sum. The general case is the same argument with integrals.
-
-**Claim.** For every distribution \(\mathcal D\) over \(\mathcal X \times \{0, 1\}\) and every \(g: \mathcal X \to \{0, 1\}\), \(L_{\mathcal D}(f_{\mathcal D}) \le L_{\mathcal D}(g)\).
-
-*Proof.* Split the true risk of any \(g\) by which message arrived. This is the law of total probability: first draw \(x\) from \(\mathcal D_x\), then the label.
-
-\[ L_{\mathcal D}(g) = \sum_{x \in \mathcal X} \mathcal D_x(x) \; \mathbb P[\, y \ne g(x) \mid x \,]. \]
-
-The \(\sum\) (a capital sigma) means “add up”, and the \(x \in \mathcal X\) under it says over what: one term for every message \(x\) in the domain. Each term multiplies the chance that \(x\) arrives, \(\mathcal D_x(x)\), by the chance that \(g\) is wrong given that it did. In plain words: **the true risk is the arrival-weighted average of the mistake chance on each message.** For \(g = h_F\), the newsletter’s term is \(1/16 \cdot 0.7\), and all 16 terms add up to the 0.175 we computed. The function `L_D` in the brute-force snippet below is this sum: its list `risks` holds the 16 mistake chances, and dividing the total by `len(X)` multiplies each by \(\mathcal D_x(x) = 1/16\).
-
-Now look inside the sum at one message. If \(g(x) = 1\), the label disagrees when \(y = 0\), which has probability \(1 - \eta(x)\). If \(g(x) = 0\), it disagrees when \(y = 1\), which has probability \(\eta(x)\). Either way,
-
-\[ \mathbb P[\, y \ne g(x) \mid x \,] \in \{\eta(x),\ 1 - \eta(x)\}, \quad \text{so} \quad \mathbb P[\, y \ne g(x) \mid x \,] \ge \min\{\eta(x),\ 1 - \eta(x)\}. \]
-
-Here \(\in\) reads “is one of”, the braces list the two possibilities, and \(\min\{a, b\}\) is the smaller of \(a\) and \(b\). In plain words: **whatever \(g\) says, its mistake chance on a message is one of the two numbers, so it is at least the smaller one.** On the newsletter the two numbers are 0.7 and 0.3; \(h_F\) gets 0.7, which is indeed at least 0.3.
-
-That inequality holds for every hypothesis. Next, check that \(f_{\mathcal D}\) reaches it with equality. If \(\eta(x) \ge 1/2\), then \(f_{\mathcal D}(x) = 1\), its conditional risk is \(1 - \eta(x)\), and \(1 - \eta(x) \le 1/2 \le \eta(x)\), so that is the minimum. If \(\eta(x) < 1/2\), then \(f_{\mathcal D}(x) = 0\), its conditional risk is \(\eta(x)\), and \(\eta(x) < 1/2 < 1 - \eta(x)\), so again that is the minimum. Hence, for every message,
-
-\[ \mathbb P[\, y \ne f_{\mathcal D}(x) \mid x \,] = \min\{\eta(x),\ 1 - \eta(x)\} \le \mathbb P[\, y \ne g(x) \mid x \,]. \]
-
-This reuses the same pieces and says: **on every message, the Bayes optimal predictor’s mistake chance is the smallest one available, so no \(g\) can do better there** (on the newsletter, 0.3 against \(h_F\)’s 0.7).
-
-Finally, multiply both sides by \(\mathcal D_x(x) \ge 0\), which keeps the inequality, and sum over \(x\). The left side becomes \(L_{\mathcal D}(f_{\mathcal D})\) and the right side becomes \(L_{\mathcal D}(g)\). \(\blacksquare\)
-
-The proof covers every distribution at once. For our one distribution you can also check the claim by brute force. Compute \(f_{\mathcal D}\), then try all \(2^{16} = 65{,}536\) hypotheses and keep the smallest true risk.
-
-```python
-from itertools import product
-X = list(product((0, 1), repeat=4))
-def eta(x):
-    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
-def L_D(g):
-    risks = [(1 - eta(x)) if g[x] else eta(x) for x in X]
-    return sum(risks) / len(X)
-f_D = {x: int(eta(x) >= 0.5) for x in X}
-bayes_risk = L_D(f_D)
-labelings = product((0, 1), repeat=16)
-every_g = (dict(zip(X, labels)) for labels in labelings)
-best = min(L_D(g) for g in every_g)
-print(round(bayes_risk, 3), round(best, 3))
-assert abs(best - bayes_risk) < 1e-12
-```
-
-It prints 0.125 twice. Not one of the 65,536 hypotheses beats the Bayes optimal predictor.
-
-Notice what kind of proof that was. There is no clever global trick, just a decision made separately for every message, each one locally best. A message where \(\eta(x) = 1/2\) exactly is a coin, and either label is equally good there; the rule as written happens to say junk.
-
-So the Bayes risk is a floor, and \(\min\{\eta(x), 1 - \eta(x)\}\), averaged over messages, is how high that floor sits. It is zero exactly when every label is certain. If, on top of that, the class contains \(f_{\mathcal D}\), we are back in realizability’s world.
-
-Then why not just return \(f_{\mathcal D}\)? Because computing it needs \(\eta\), and \(\eta\) is part of \(\mathcal D\), which the learner never sees. All it has is the training sequence.
-
-## A promise you can keep
-
-So what should the new promise say? Two natural candidates fail before we land on the right one.
-
-“True risk at most \(\varepsilon\)” is impossible. In the noisy mail room every hypothesis has true risk at least 0.125, so asking for \(\varepsilon = 0.1\) asks for the impossible, however many examples arrive.
-
-“True risk within \(\varepsilon\) of the Bayes risk” is the next idea, and it is also out of reach. Once we make no prior assumptions about \(\mathcal D\), no algorithm can be guaranteed to find a hypothesis as good as the Bayes optimal one. The proof is the No-Free-Lunch theorem of lesson 5, the formal version of lesson 1’s lesson that learning needs a bias.
-
-What is left is to compare the learner with a benchmark it could actually hope to match: the best hypothesis in a class you fixed in advance. In the noisy mail room, the best one-feature hypothesis is \(h_F\), with true risk 0.175. With \(\varepsilon = 0.05\), the learner would be asked to land at \(0.175 + 0.05 = 0.225\) or below, on all but a \(\delta\) share of training sequences. The definition says exactly that, for every distribution at once.
-
-**Definition (Agnostic PAC learnability).** A hypothesis class \(\mathcal H\) is **agnostic PAC learnable** if there exist a function \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) and a learning algorithm with the following property. For every \(\varepsilon, \delta \in (0, 1)\) and for every distribution \(\mathcal D\) over \(\mathcal X \times \mathcal Y\), when the algorithm runs on \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples generated by \(\mathcal D\), it returns a hypothesis \(h\) such that, with probability at least \(1 - \delta\) over the choice of the \(m\) training examples,
-
-\[ L_{\mathcal D}(h) \le \min_{h' \in \mathcal H} L_{\mathcal D}(h') + \varepsilon. \]
-
-Read it from the inside out.
-
-- \(h'\) (“h prime”) is a second name for a hypothesis, so it doesn’t clash with \(h\), the one the learner returned.
-- \(L_{\mathcal D}(h')\) is the true risk of \(h'\).
-- \(\min_{h' \in \mathcal H}\) means “the smallest value as \(h'\) runs over every hypothesis in \(\mathcal H\)”: the true risk of the best in the class.
-- \(+\, \varepsilon\) adds the forgiven slack on top, and \(\le\) says the learner’s true risk must not exceed that total.
-
-In plain words: **the returned hypothesis is at most \(\varepsilon\) worse than the best hypothesis in the class.** With the one-feature class the right side is \(\min\{0.175, 0.425, 0.425, 0.5\} + 0.05 = 0.225\). The simulation a little further down mirrors it term by term: `min(L_D)` is the minimum over the class, `+ eps` is the slack, and a run counts as a miss when `L_D[j]`, the returned hypothesis’s true risk, is above that.
-
-Two words in the name are doing work. “Agnostic” because the learner no longer assumes the class contains a perfect hypothesis; it doesn’t need to believe anything about \(\mathcal D\). And the guarantee is relative: success means “not much worse than the best in \(\mathcal H\)”, not “small in absolute terms”. Be candid about what that means: the strength of such a promise depends entirely on the choice of the class.
-
-In the noisy mail room with the one-feature class, three numbers now line up, and you should be able to say what each one is.
+“Agnostic” means the learner no longer believes that its class contains a perfect rule, or anything else about \(\mathcal D\). If it happens that one does, the best in the class has true risk 0, and the promise shrinks back to the old one: \(L_{\mathcal D}(h) \le \varepsilon\).
 
 [[diagram:ladder]]
 
-- The Bayes risk, 0.125. No hypothesis can beat it.
-- The best in the class, \(\min_{h \in \mathcal H} L_{\mathcal D}(h) = L_{\mathcal D}(h_F) = 0.175\). The gap of 0.05 between these two is the price of the bias: the class cannot express “junk when L and U are both on”.
-- The learner’s own true risk. An agnostic PAC learner with \(\varepsilon = 0.05\) promises \(L_{\mathcal D}(h_S) \le 0.175 + 0.05 = 0.225\), with probability at least \(1 - \delta\).
+::: romanesco
+Whenever someone says “within 5%”, ask: of what? Here it’s of the best rule in a class that a human chose.
+:::
 
-Here is that promise put to the test with \(m = 50\) examples and \(\delta = 0.05\). Each run draws a training sequence from the noisy mail room and runs ERM over the one-feature class. It counts a miss when the returned hypothesis is more than \(\varepsilon\) above the best in the class.
-
+::: fold Does ERM keep this promise here? A simulation
 ```python
 import random
 from itertools import product
+
 X = list(product((0, 1), repeat=4))
+
 def eta(x):
     return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
-L_D = [sum((1 - eta(x)) if x[j] else eta(x) for x in X) / 16
-       for j in range(4)]
+
+true_risk = [sum((1 - eta(x)) if x[j] else eta(x) for x in X) / 16
+             for j in range(4)]
 eps, delta, m = 0.05, 0.05, 50
 rng = random.Random(3)
 misses = 0
@@ -393,148 +491,168 @@ for _ in range(20000):
     xs = rng.choices(X, k=m)
     S = [(x, int(rng.random() < eta(x))) for x in xs]
     j = min(range(4), key=lambda j: sum(x[j] != y for x, y in S))
-    misses += L_D[j] > min(L_D) + eps
-print(round(min(L_D), 3), round(misses / 20000, 3))
+    misses += true_risk[j] > min(true_risk) + eps
+print(round(min(true_risk), 3), round(misses / 20000, 3))
 assert misses / 20000 <= delta
 ```
 
-It prints 0.175 for the best in the class and a miss rate of 0.006, about 0.6%, under \(\delta\). Notice that the code measures against \(\min_{h \in \mathcal H} L_{\mathcal D}(h)\), never against zero or against the Bayes risk.
+It prints 0.175 and 0.006: with 50 examples, about 6 runs in 1,000 miss. Look at what a miss is measured against: the best in the class, never zero and never the Bayes risk.
+:::
 
-When realizability does hold, the best in the class has true risk 0, and the agnostic promise collapses to the PAC promise, \(L_{\mathcal D}(h) \le \varepsilon\). In that sense agnostic PAC learning generalizes PAC learning.
+## Fix the bug
 
-## Beyond junk and keep
+The newsletter fight isn’t going away, and neither are the hurried clicks. Your manager wants it in writing anyway: **with probability at least 95%, the filter’s true risk is at most 0.05 above the best rule in its class.** That’s \(\varepsilon = 0.05\) and \(\delta = 0.05\).
 
-So far a hypothesis has answered one yes/no question. The same framework covers far more, once we stop hard-wiring “count the wrong labels” into the definition of risk.
+Labels cost people’s time, so buy few. You also get to choose the class, and each class has its own cheapest budget that keeps the promise. You win by landing within 10% of it. The classes:
 
-**Multiclass classification.** Suppose the mail room adds folders: keep, junk, newsletters, invoices. Now \(\mathcal Y\) is a set of several labels. Sorting documents by topic (news, sports, biology, medicine) is the same kind of problem, with features such as counts of key words, the document’s size or its origin. Nothing else in the framework changes. An example is still a pair \((x, y)\), a hypothesis is still a function from \(\mathcal X\) to \(\mathcal Y\), and success is still measured by the probability of a wrong label.
+| Class | Rules in it | Best true risk |
+|---|---|---|
+| one feature | 4 | 0.175 |
+| any rule on F, L, U | \(2^8 = 256\) | 0.125 |
+| anything goes | \(2^{16} = 65{,}536\) | 0.125 |
 
-**Regression.** Now suppose the mail room wants to predict a number, say how many minutes a message will sit unread. The labels are real numbers, and in this case \(\mathcal Y\) is often called the target set. Other examples are tomorrow’s temperature at 9 p.m., or a baby’s birth weight predicted from three ultrasound measurements, where \(\mathcal X \subseteq \mathbb R^3\). Here “wrong or right” is the wrong question, since a prediction of 41 minutes for a message read after 40 is nearly right. Instead, square the gap: 41 against 40 costs \(1^2 = 1\), and 41 against 50 costs \(9^2 = 81\). Squaring makes every gap count as positive and makes big misses cost much more than small ones.
+The middle class may give any answer for each combination of F, L and U, and ignores the night bit. “Anything goes” gives any answer to any message.
 
-The label is random, though. Say the same message sits 40 minutes for half its readers and 50 for the other half. Then the cost of predicting 41 is 1 half the time and 81 the other half, and its **expected value**, the average you would see over many draws with each outcome weighted by its probability, is \(0.5 \cdot 1 + 0.5 \cdot 81 = 41\). So we measure a hypothesis by its expected squared difference from the label:
+We built this world ourselves, so the lab can do what you never could at work: draw the training sequence again and again, and count how often your choice misses.
 
-\[ L_{\mathcal D}(h) = \mathbb E_{(x, y) \sim \mathcal D}\left[ (h(x) - y)^2 \right]. \]
+[[lab-act2]]
 
-Read it from the inside out.
+Once you’ve kept the promise, come and see what you bought. Each cell has two numbers: the average true risk of the filter ERM ships, then how often it misses its own target, \(\min_{h \in \mathcal H} L_{\mathcal D}(h) + 0.05\). In the two bigger classes, ties and unseen messages go to keep. With one feature, a tie goes to the first of F, L, U, N.
 
-- \(h(x) - y\) is the gap between the prediction and the actual label.
-- The exponent \(^2\) squares it.
-- \(\mathbb E_{(x, y) \sim \mathcal D}[\cdot]\) is the expected value of what is inside, over pairs drawn from \(\mathcal D\): each possible pair’s squared gap, weighted by that pair’s probability, all added up.
+| \(m\) | one feature | F, L, U | anything |
+|---|---|---|---|
+| 20 | .191, 6% | .215, 55% | .308, 97% |
+| 50 | .176, 0.6% | .146, 10% | .194, 50% |
+| 100 | .175, 0.01% | .130, 0.6% | .146, 8.5% |
+| 200 | .175, ≈0% | .126, ≈0% | .130, 0.2% |
 
-In plain words: **the average squared miss, over messages and their labels as they actually arrive.** For the half-40, half-50 message, predicting 41 scores 41, and predicting 45, right in the middle, scores \(0.5 \cdot 25 + 0.5 \cdot 25 = 25\), which is better.
+At 20 labels the tiny class wins outright. By 50 the middle class has passed it, and by 100 even “anything goes” is ahead. But the tiny class never gets below 0.175: no number of labels buys back what its bias left out. A small class finds its best quickly, and its best may be poor. A big class has a better best and takes longer to find it. Two classes can reach 0.125. The one whose bias is *right* gets there first: it ignores the one feature that tells you nothing.
+
+## What you have now
+
+::: recap
+- When labels disagree, no rule is perfect. Model the label as random: \(\mathcal D\) is a distribution over message and label pairs.
+- The Bayes optimal predictor, the more likely label for each message, has the smallest true risk possible. It needs \(\mathcal D\), so nobody can build it from the definition.
+- Agnostic PAC learning promises, with probability at least \(1 - \delta\), a true risk within \(\varepsilon\) of the best in the class.
+- With no noise and a class that holds the truth, this is the old PAC promise.
+- Later on, “PAC” means this promise with any loss function, not only wrong labels. The first part below shows it.
+:::
+
+## The next bug
+
+You shipped a promise with a straight face, and in this mail room it’s true. But look at how you checked it. The lab knew \(\mathcal D\), so it could draw a thousand training sequences and count. At work you get one training sequence, and \(\mathcal D\) never shows itself. Lesson 2 didn’t need it, because it had a proof. You don’t have one for this promise yet.
+
+Meanwhile the team has built something helpful: a dashboard. One row per rule, each with its empirical risk on this week’s labels. Every Monday you ship the top row. This Monday the top row says 18% wrong. By Friday, production disagrees, and not in your favor. Every number on the dashboard was counted correctly. So why does the winner flatter?
+
+## Still not tired?
+
+The dashboard can wait. What follows fills in the rest of the model, and later lessons lean on the first part, so read that one before you go on.
+
+### One price tag for every job
+
+So far a rule answers junk or keep, and a mistake is a mistake. What if the mail room wants folders, or wants to predict how long a message will sit unread? One idea covers them all: **put a price on using rule \(h\) on example \(z\)**. That price is the **loss**, and both risks become averages of it.
+
+::: fold Folders and waiting times: two jobs beyond junk and keep
+**Multiclass classification.** The mail room adds folders: keep, junk, invoices, travel. Now \(\mathcal Y\) has four labels. An example is still a pair \((x, y)\), a hypothesis is still a function from \(\mathcal X\) to \(\mathcal Y\), and the risk can still be the chance of a wrong label.
+
+**Regression.** Now predict how many minutes a message sits unread. The labels are real numbers, and \(\mathcal Y\) is often called the **target set**. “Wrong or right” is the wrong question here: 41 minutes for a message read after 40 is nearly right. So square the gap: 41 against 40 costs 1, and 41 against 50 costs 81. Big misses hurt much more than small ones.
+
+The label is random here too. Say one message waits 40 minutes for half its readers and 50 for the other half. Then we score a rule by its **expected** squared gap, \(L_{\mathcal D}(h) = \mathbb E_{(x,y) \sim \mathcal D}[(h(x) - y)^2]\). The \(\mathbb E\) is an average over all pairs, each weighted by its probability.
 
 ```python
 outcomes = [(40, 0.5), (50, 0.5)]
-def L_D(c):
+
+def expected_loss(c):
     return sum(p * (c - y) ** 2 for y, p in outcomes)
+
 for c in (41, 45):
-    print(c, L_D(c))
+    print(c, expected_loss(c))
 ```
 
-It prints `41 41.0` and `45 25.0`. Each pair in `outcomes` is a label and its probability, and the sum weighs each squared gap by that probability.
+It prints `41 41.0` and `45 25.0`. Answering 45, right in the middle, beats answering 41.
+:::
 
-Two tasks, two ways to score a hypothesis. So we generalize the scoring itself.
+::: fold The loss function, and the two risks it gives you
+Take your hypotheses \(\mathcal H\) and a set \(Z\) of examples. A **loss function** is any function
 
-**Loss functions.** The idea is a price tag. Hand it a hypothesis and one example, and it says how much it cost to use that hypothesis on that example. For the junk filter the price is 1 for a wrong label and 0 for a right one, so \(h_F\) on row 7 of the table (1100, labelled keep) costs 1. For regression it is the squared gap, so predicting 41 for a message read after 50 costs 81. Formally, take a set \(\mathcal H\) (our hypotheses) and a domain \(Z\) of examples. A **loss function** is any function
+\[ \ell: \mathcal H \times Z \to \mathbb R_+. \]
 
-\[ \ell: \mathcal H \times Z \to \mathbb R_+, \]
+A hypothesis and an example go in, a cost of 0 or more comes out. For prediction, \(Z = \mathcal X \times \mathcal Y\). We allow any set \(Z\), because in some problems, such as grouping messages nobody labelled, an example isn’t a pair at all.
 
-from a hypothesis and an example to a non-negative number. The letter \(\ell\) is a script lowercase L, for loss. \(\mathcal H \times Z\) is the set of pairs (hypothesis, example), the arrow reads “to”, and \(\mathbb R_+\) is the non-negative real numbers, 0 and up. In plain words: **a loss function takes a hypothesis and an example and returns a cost that is never negative.** So \(\ell(h, z)\) is how much it costs to use \(h\) on \(z\). For prediction problems \(Z = \mathcal X \times \mathcal Y\). We deliberately allow any \(Z\), though, because in unsupervised problems such as clustering an example is not a pair at all.
+The **true risk** is the expected loss on a fresh example, \(L_{\mathcal D}(h) = \mathbb E_{z \sim \mathcal D}[\ell(h, z)]\). The **empirical risk** is the average loss on \(S = (z_1, \dots, z_m)\).
 
-With a loss in hand, both risks are averages of the loss. The **true risk** is the expected loss on a fresh example, and the **empirical risk** is the average loss over the training sequence. For \(h_F\) with the 1-or-0 price, the twelve examples cost 1 three times and 0 nine times, an average of 0.25, and the expected cost on a fresh example from the noisy mail room is 0.175. In symbols, with the training sequence written \(S = (z_1, \dots, z_m)\), one \(z_i\) per example:
-
-\[ L_{\mathcal D}(h) = \mathbb E_{z \sim \mathcal D}[\, \ell(h, z) \,], \]
-
-\[ L_S(h) = \frac{1}{m} \sum_{i=1}^m \ell(h, z_i). \]
-
-Read them from the inside out.
-
-- \(\ell(h, z)\) is the cost of using \(h\) on one example \(z\).
-- \(\mathbb E_{z \sim \mathcal D}[\cdot]\) averages that cost over a fresh example drawn from \(\mathcal D\), each possible example weighted by its probability.
-- \(\sum_{i=1}^m\) adds one term for each position \(i\) from 1 up to \(m\): the costs of all the training examples.
-- \(\frac{1}{m}\) divides the total by \(m\), turning it into an average.
-
-In plain words: **the true risk is the expected cost on the next example, and the empirical risk is the average cost on the examples you have.** The snippet a little further down computes the second one, `sum(loss(h, z) for z in S) / len(S)`, on the twelve examples. Here is the first one, the weighted sum over all 32 pairs of the noisy mail room:
-
-```python
-from itertools import product
-X = list(product((0, 1), repeat=4))
-def eta(x):
-    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
-def D(z):
-    x, y = z
-    return (eta(x) if y == 1 else 1 - eta(x)) / 16
-def loss_01(h, z):
-    x, y = z
-    return int(h(x) != y)
-Z = [(x, y) for x in X for y in (0, 1)]
-h_F = lambda x: x[0]
-print(round(sum(D(z) * loss_01(h_F, z) for z in Z), 3))
-```
-
-It prints 0.175, the same true risk we found by summing the probabilities of \(h_F\)’s mistakes. The next paragraphs explain why the two must agree.
-
-The two losses we have met so far are both instances.
-
-- The **0-1 loss**, \(\ell_{0-1}(h, (x, y)) = 0\) if \(h(x) = y\) and 1 if \(h(x) \ne y\), for binary and multiclass classification. The subscript \(0-1\) is only a name. On row 7, \(h_F(1100) = 1\) and \(y = 0\), so the loss is 1.
-- The **square loss**, \(\ell_{sq}(h, (x, y)) = (h(x) - y)^2\), for regression; the subscript \(sq\) stands for square. On the same row it is \((1 - 0)^2 = 1\).
-
-Is the new definition of true risk consistent with the old one? For the 0-1 loss, yes, thanks to a small fact worth keeping. Average a list of 0s and 1s, and you get the share of 1s: the average of 1, 0, 0, 0 is 0.25, and so is the share of 1s. The same holds for expected values. A random variable \(\alpha\) that only takes the values 0 and 1 has \(\mathbb E[\alpha] = \mathbb P[\alpha = 1]\), because \(\mathbb E[\alpha] = 0 \cdot \mathbb P[\alpha = 0] + 1 \cdot \mathbb P[\alpha = 1]\) and the first term vanishes. The 0-1 loss is exactly such a variable, so its expected value is the probability of a wrong label. The expected-loss definition gives back exactly the true risk we started with. On the newsletter, \(h_F\)‘s loss is 1 with probability 0.7, so its expected loss is \(0 \cdot 0.3 + 1 \cdot 0.7 = 0.7\):
-
-```python
-alpha = [1, 0, 0, 0]
-print(sum(alpha) / len(alpha), alpha.count(1) / len(alpha))
-p_wrong = 0.7
-E_alpha = 0 * (1 - p_wrong) + 1 * p_wrong
-print(E_alpha, p_wrong)
-```
-
-It prints `0.25 0.25` and `0.7 0.7`: the average of the list is its share of 1s, and the expected 0-1 loss is the chance of a mistake.
-
-In code, a loss function is just a function of a hypothesis and an example, and the empirical risk is its average over the training sequence. Here are both losses on the twelve examples from earlier:
+::: formula
+\[ \part{risk}{L_S(h)} = \part{avg}{\frac{1}{m}} \part{sum}{\sum_{i=1}^{m}} \part{loss}{\ell(h, z_i)}. \]
 
 ```python
 S = [("1101", 1), ("0000", 0), ("0110", 1), ("1010", 1),
      ("0011", 0), ("0110", 0), ("1100", 0), ("0101", 0),
      ("1111", 1), ("0001", 0), ("0111", 1), ("1000", 1)]
-def h_F(x):
-    return int(x[0])
-def loss_01(h, z):
+
+def loss(h, z):
     x, y = z
     return int(h(x) != y)
-def loss_sq(h, z):
-    x, y = z
-    return (h(x) - y) ** 2
-def L_S(h, loss):
-    return sum(loss(h, z) for z in S) / len(S)
-print(L_S(h_F, loss_01), L_S(h_F, loss_sq))
-assert L_S(h_F, loss_01) == L_S(h_F, loss_sq) == 0.25
+
+h_F = lambda x: int(x[0])
+total = <<sum|sum(<<loss|loss(h_F, z)>> for z in S)>>
+print(<<risk|<<avg|total / len(S)>>>>)
 ```
 
-It prints 0.25 twice, the three crosses in the \(h_F\) column. The next paragraph says why they agree.
+```text
+0.25
+```
+
+- loss: The price of using \(h\) on the \(i\)-th example.
+  Here: 1 on rows 3, 7 and 11, and 0 on the other nine.
+- sum: Add the prices of all \(m\) examples, \(i\) running from 1 to \(m\).
+  Here: 3.
+- avg: Divide by how many there are.
+  Here: \(3/12\).
+- risk: The average price on the examples you have.
+  Here: 0.25.
+- all: Price every example, add, divide by \(m\).
+:::
+
+Two price lists cover everything so far.
+
+- The **0-1 loss**, for classification: \(\ell_{0-1}(h, (x,y))\) is 0 if \(h(x) = y\) and 1 if not.
+- The **square loss**, for regression: \(\ell_{sq}(h, (x,y)) = (h(x) - y)^2\).
 
 [[diagram:losses]]
 
-Here is a small observation. Suppose a hypothesis only ever outputs 0 or 1, and the label is 0 or 1. Then the square loss and the 0-1 loss are the same number, since \((1 - 0)^2 = 1\) and \(0^2 = 0\). The two losses only part ways when a hypothesis may answer with something in between, like “0.7 junk”. What should such a hypothesis say for the newsletter? That is the third question of the concept check.
+Does the new true risk agree with the old one? With the 0-1 loss, yes. A random number \(\alpha\) that is only ever 0 or 1 has \(\mathbb E[\alpha] = 0 \cdot \mathbb P[\alpha = 0] + 1 \cdot \mathbb P[\alpha = 1] = \mathbb P[\alpha = 1]\). The 0-1 loss is such a number, so its expected value is the chance of a mistake. On the newsletter, \(h_F\) loses 1 with chance 0.7, so its expected loss there is 0.7.
+:::
 
-Now the most general definition of all, the one every later lesson means when it says “PAC”.
+::: fold The most general definition, the one later lessons mean by “PAC”
+**Definition (Agnostic PAC learnability for general loss functions).** Fix a set \(Z\) and a loss \(\ell: \mathcal H \times Z \to \mathbb R_+\), and let the true risk be the expected loss, \(L_{\mathcal D}(h) = \mathbb E_{z \sim \mathcal D}[\ell(h, z)]\). Then \(\mathcal H\) is agnostic PAC learnable with respect to \(Z\) and \(\ell\) if a function \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) and a learning algorithm can be fixed ahead of time that pass this test for every \(\varepsilon, \delta \in (0, 1)\) and every distribution \(\mathcal D\) over \(Z\):
 
-**Definition (Agnostic PAC learnability for general loss functions).** A hypothesis class \(\mathcal H\) is agnostic PAC learnable with respect to a set \(Z\) and a loss function \(\ell: \mathcal H \times Z \to \mathbb R_+\) if there exist a function \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) and a learning algorithm with the following property. For every \(\varepsilon, \delta \in (0, 1)\) and every distribution \(\mathcal D\) over \(Z\), when the algorithm runs on \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples generated by \(\mathcal D\), it returns \(h \in \mathcal H\) such that, with probability at least \(1 - \delta\) over the choice of the \(m\) training examples,
+- the algorithm gets \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples drawn from \(\mathcal D\);
+- it returns \(h \in \mathcal H\);
+- with probability at least \(1 - \delta\) over the choice of those \(m\) examples,
 
-\[ L_{\mathcal D}(h) \le \min_{h' \in \mathcal H} L_{\mathcal D}(h') + \varepsilon, \qquad \text{where } L_{\mathcal D}(h) = \mathbb E_{z \sim \mathcal D}[\, \ell(h, z) \,]. \]
+\[ L_{\mathcal D}(h) \le \min_{h' \in \mathcal H} L_{\mathcal D}(h') + \varepsilon. \]
 
-Every piece of this display has been read already: it is the agnostic promise, **at most \(\varepsilon\) worse than the best in the class**, with the true risk now meaning expected loss. With the 0-1 loss and the one-feature class it is the same 0.225 ceiling as before.
+It’s the same promise, at most \(\varepsilon\) worse than the best in the class, with risk now meaning expected loss.
 
-Two fine points are worth a sentence each.
+**A fine point about measurability.** For that expectation to exist, \(\ell(h, z)\) has to be a random variable for each \(h\): the function \(z \mapsto \ell(h, z)\) must be measurable for the \(\sigma\)-algebra (the collection of events that have a probability) on which \(\mathcal D\) is defined. On a finite set like ours this is automatic.
 
-**Measurability.** For \(L_{\mathcal D}(h)\) to be an expected value at all, each function \(z \mapsto \ell(h, z)\) (read “the function that sends each example \(z\) to its cost”) has to be a random variable, something \(\mathcal D\) can assign probabilities to. So we assume it is measurable with respect to the \(\sigma\)-algebra on which \(\mathcal D\) is defined, the collection of events that \(\mathcal D\) gives a probability. For a finite domain like ours this holds automatically, and you can safely read past it.
+**Proper or not.** The definition makes the learner return a member of \(\mathcal H\). That is **proper** learning. Sometimes we let it answer from a bigger class \(\mathcal H' \supseteq \mathcal H\), as long as the loss can price its members too and \(L_{\mathcal D}(h') \le \min_{h \in \mathcal H} L_{\mathcal D}(h) + \varepsilon\). That is **representation-independent** learning, sometimes called “improper”, though there’s nothing rude about it.
+:::
 
-**Proper versus representation-independent learning.** The definition requires the returned hypothesis to lie in \(\mathcal H\). Sometimes it is natural to allow a hypothesis from a larger set \(\mathcal H' \supseteq \mathcal H\) (the symbol reads “contains”: every member of \(\mathcal H\) is also in \(\mathcal H'\)), as long as it still satisfies \(L_{\mathcal D}(h') \le \min_{h \in \mathcal H} L_{\mathcal D}(h) + \varepsilon\). That is **representation-independent** learning; insisting on \(\mathcal H\) is **proper** learning. The first is sometimes called “improper”, although there is nothing improper about it.
+### What people get wrong
 
-## The learner as code
+**“Agnostic PAC with \(\varepsilon = 0.01\) means at most 1% wrong.”** “At most one point worse than the best in my class. Here that could be 18.5% wrong.”
 
-What is a PAC learner, as a piece of software? Two things shipped together: an algorithm \(A\) that maps a training sequence to a hypothesis, and a function \(m_{\mathcal H}(\varepsilon, \delta)\) that tells you how many examples to collect. In use, the order is: choose \(\varepsilon\) and \(\delta\), compute \(m = m_{\mathcal H}(\varepsilon, \delta)\), have people label \(m\) messages drawn as they arrive, run \(A\), ship the hypothesis. Notice that \(A\) never sees \(\varepsilon\) or \(\delta\). They only decide how much data it gets.
+**“Enough data gets true risk to zero.”** “Not while three readers in ten want their newsletter.”
 
-For a finite class the algorithm is ERM, now with a general loss. It walks through the class and keeps the hypothesis with the smallest empirical risk.
+**“The goal is the smallest empirical risk.”** “That’s the method. The goal is a small true risk.” The fold below has a learner that shows the difference painfully well.
+
+**“PAC learnable means it finds the best hypothesis.”** “Probably, and approximately.” Both words stay.
+
+### The learner as code
+
+::: fold Pseudocode, what it costs, and the memorizer’s comeback
+A PAC learner ships as two things: an algorithm \(A\) that turns a training sequence into a hypothesis, and the function \(m_{\mathcal H}\) that says how much to label. You pick \(\varepsilon\) and \(\delta\), collect \(m_{\mathcal H}(\varepsilon, \delta)\) labelled messages as they arrive, run \(A\), and ship. \(A\) never sees \(\varepsilon\) or \(\delta\). They only decide how much data it gets.
 
 ```
 ERM(H, loss, S):
@@ -549,114 +667,155 @@ ERM(H, loss, S):
   return h_best
 ```
 
-Dividing by \(m\) doesn’t change which hypothesis wins, so the code compares totals. Ties go to the first hypothesis found, which is one legal choice: ERM may return any member of the argmin, the set of hypotheses tied for the smallest empirical risk.
+Comparing totals picks the same winner as comparing averages. Ties go to the first found, which is allowed: ERM may return any of the tied hypotheses.
 
-**Cost.** Count the work. The loop prices every hypothesis on every example, so with the twelve examples and the four one-feature hypotheses it calls the loss \(12 \cdot 4 = 48\) times. If one loss evaluation costs \(c\) time, the total is \(m \cdot |\mathcal H| \cdot c\), up to the small bookkeeping around it. Computer science writes this \(O(m \cdot |\mathcal H| \cdot c)\): the big \(O\) reads “grows at most in proportion to”, so doubling \(m\) at most doubles the time, give or take a fixed factor. In plain words: **ERM’s time is the number of examples times the size of the class times the price of one loss.** The count is easy to check:
+**Cost.** If one loss evaluation takes time \(c\), the loop takes \(O(m \cdot |\mathcal H| \cdot c)\) (the big \(O\) reads “at most in proportion to”) and \(O(1)\) extra space beyond the input.
 
 ```python
 rows = ("1101 1 0000 0 0110 1 1010 1 0011 0 0110 0 "
         "1100 0 0101 0 1111 1 0001 0 0111 1 1000 1").split()
 S = [(rows[i], int(rows[i + 1])) for i in range(0, 24, 2)]
 calls = 0
+
 def loss(j, z):
     global calls
     calls += 1
     return int(int(z[0][j]) != z[1])
+
 best = min(range(4), key=lambda j: sum(loss(j, z) for z in S))
 print(len(S), calls, "FLUN"[best])
 ```
 
-It prints `12 48 F`: twelve examples, 48 loss evaluations, and ERM picks \(h_F\). Beyond the input it needs only \(O(1)\) extra space, meaning a fixed amount that does not grow with \(m\) or \(|\mathcal H|\), for the running total and the best so far. For the one-feature class over \(d\) features, \(c = O(1)\) and \(|\mathcal H| = d\), so ERM costs \(O(md)\). That is the same as lesson 1’s ConsistentFeature, and it never has to return FAIL.
+It prints `12 48 F`: 48 loss evaluations, and ERM picks \(h_F\). For \(d\) one-feature rules, \(c = O(1)\), so the cost is \(O(md)\).
 
-Brute force is not always the smart way to run ERM. Take the class of *all* hypotheses on the 16 messages, \(2^{16} = 65{,}536\) of them. Looping over them would be silly, because the 0-1 loss splits message by message. The empirical risk is a sum over distinct messages, and each hypothesis chooses each message’s label independently. So ERM over all hypotheses is a tally: count junk and keep votes for every message seen, return the majority label, and pick a default for ties and unseen messages. That is \(O(m)\) expected time with a hash map. It is also lesson 1’s memorizer, repaired so that it can cope with disagreement. On the twelve examples above it reaches \(L_S = 1/12\), the lowest possible, and its true risk is 0.35, double that of \(h_F\). It memorized the coffee-in-hand mistake as if it were the truth, and it says keep for the three “FREE” messages it never saw. Overfitting, now with noisy labels.
+**Anything goes, without the loop.** Looping over 65,536 rules would be silly. With the 0-1 loss, each message’s label can be chosen separately, so just count junk and keep votes for each message and take the majority, with a default for ties and unseen messages. That is \(O(m)\) expected time with a hash map. It’s lesson 1’s memorizer, taught to cope with disagreement. On the twelve examples it reaches \(L_S = 1/12\), the lowest possible, and its true risk is 0.35, twice that of \(h_F\). It learned the coffee-in-hand click as gospel, and it says keep to the three “FREE” messages it never saw.
 
-What about the Bayes optimal predictor, as code? If \(\eta\) were known, it would be a lookup: \(O(|\mathcal X|)\) to tabulate, \(O(1)\) per message. Its cost is not computational. Its cost is that \(\eta\) is never known.
+**The Bayes optimal predictor as code** would be a lookup table: \(O(|\mathcal X|)\) to fill, \(O(1)\) per message. Computing isn’t the problem. Knowing \(\eta\) is.
+:::
 
-One more point about cost matters later. Valiant’s original definition of PAC learning also required the learner’s runtime to be polynomial. This course separates the statistical question (how many examples?) from the computational one (how much time?), and returns to the second in lesson 8.
-
-**Build it yourself.** Using only the Python standard library:
+::: fold Build it yourself
+Standard library only. Fill in the four functions and press the button.
 
 ```python
-def eta(x): ...            # the noisy mail room: 0.9, 0.7 or 0.1
-def true_risk(h): ...      # exact, summed over all 16 messages
-def bayes(x): ...          # 1 if eta(x) >= 0.5 else 0
-def draw(m, rng): ...      # m i.i.d. examples (x, y) from D
-def erm(H, S): ...         # 0-1 loss, ties go to the first
+from itertools import product
+
+X = list(product((0, 1), repeat=4))
+BITS = ("1101 0000 0110 1010 0011 0110 "
+        "1100 0101 1111 0001 0111 1000").split()
+LABELS = (1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1)
+S = [(tuple(map(int, b)), y) for b, y in zip(BITS, LABELS)]
+H = [lambda x, j=j: x[j] for j in range(4)]
+
+def eta(x): ...            # 0.9, 0.7 or 0.1
+def true_risk(h): ...      # exact, over all 16 messages
+def erm(H, S): ...         # 0-1 loss, ties to the first
+def tally(S): ...          # majority per message, else keep
+
+assert abs(true_risk(erm(H, S)) - 0.175) < 1e-9
+assert sum(tally(S)(x) != y for x, y in S) == 1
+assert abs(true_risk(tally(S)) - 0.35) < 1e-9
 ```
 
-1. Reproduce the true risks of this lesson: 0.125 for \(f_{\mathcal D}\), 0.175 for \(h_F\), 0.425 for \(h_L\) and \(h_U\), 0.5 for \(h_N\).
-2. Reproduce the twelve-row table: empirical risks 0.25, 0.42, 0.33, 0.5.
-3. Implement the tally version of ERM over all hypotheses and confirm \(L_S = 1/12\) and true risk 0.35 on the twelve examples, with “keep” as the default.
-4. For each \(m\) in 10, 20, 50, 100, 200, draw 20,000 training sequences. Estimate the probability that ERM over the one-feature class returns a hypothesis with true risk above \(0.175 + 0.05\). Before you run it, predict the shape.
-5. Try to use the finite-class guarantee to predict the answer to step 4. Explain why it does not apply.
+Then one more. For \(m\) = 10, 20, 50, 100 and 200, draw 20,000 training sequences and estimate how often ERM over the one-feature class returns a rule with true risk above \(0.175 + 0.05\). Guess the shape first. Why can’t the finite-class guarantee predict these numbers?
+:::
 
-## Three classes, one budget
+::: fold Build it yourself: one solution
+```python
+from itertools import product
+import random
 
-Now let’s put three classes side by side in the noisy mail room. Each is a different bias.
+X = list(product((0, 1), repeat=4))
+H = [lambda x, j=j: x[j] for j in range(4)]
 
-- The **one-feature class**: 4 hypotheses. Best true risk 0.175. It cannot express the newsletter rule.
-- **Any rule on F, L and U**: every hypothesis that ignores the night bit, \(2^8 = 256\) of them. Its best is the Bayes optimal predictor itself, 0.125, because \(\eta\) never depends on N. This is the right bias for this world.
-- **Anything goes**: all \(2^{16} = 65{,}536\) hypotheses. Its best is also 0.125.
+def eta(x):
+    return 0.9 if x[0] else (0.7 if x[1] and x[2] else 0.1)
 
-For each class and several values of \(m\), we drew 20,000 training sequences and ran ERM with the 0-1 loss (ties and unseen messages go to keep). Then we computed the exact true risk of each returned hypothesis. The first number in each cell is the average true risk. The second is how often the learner missed the agnostic target, that is, the fraction of runs with \(L_{\mathcal D}(h_S) > \min_{h \in \mathcal H} L_{\mathcal D}(h) + 0.05\).
+def true_risk(h):
+    return sum((1 - eta(x)) if h(x) else eta(x) for x in X) / 16
 
-| \(m\) | one-feature | any rule on F, L, U | anything goes |
-|---|---|---|---|
-| 20 | 0.191, misses 6.3% | 0.216, misses 55% | 0.308, misses 97% |
-| 50 | 0.177, misses 0.6% | 0.146, misses 10% | 0.194, misses 50% |
-| 100 | 0.175, misses 0.01% | 0.130, misses 0.6% | 0.147, misses 8.5% |
-| 200 | 0.175, misses 0% | 0.126, misses 0.01% | 0.131, misses 0.2% |
+def erm(H, S):
+    return min(H, key=lambda h: sum(h(x) != y for x, y in S))
 
-Read the table along each column first. Every class gets close to its own best, and the bigger the class, the more examples that takes. Then read across the rows. At \(m = 20\) the tiny class wins outright. By \(m = 50\) the 256-hypothesis class has overtaken it, and by \(m = 100\) even “anything goes” is ahead. The one-feature class is stuck at 0.175 forever, because no number of examples can buy back what its bias left out.
+def tally(S):
+    votes = {}
+    for x, y in S:
+        votes[x] = votes.get(x, 0) + (1 if y else -1)
+    return lambda x: int(votes.get(x, 0) > 0)
 
-This is the rat and the pigeon from lesson 1, with numbers. A small class learns its best quickly, but its best may be poor. A large class has a better best, but needs more examples to find it. Lesson 5 gives the two gaps their names. And notice which class does best overall: the one whose bias is *right*, which ignores exactly the feature that carries no information.
+risks = [true_risk(h) for h in H]
+rng = random.Random(0)
+for m in (10, 20, 50, 100, 200):
+    misses = 0
+    for _ in range(20000):
+        xs = rng.choices(X, k=m)
+        S = [(x, int(rng.random() < eta(x))) for x in xs]
+        best = min(range(4),
+                   key=lambda j: sum(x[j] != y for x, y in S))
+        misses += risks[best] > 0.225
+    print(m, misses / 20000)
+```
 
-## Fix the bug
+The shares fall fast, roughly exponentially, from about 14% at 10 examples to practically none at 100. The finite-class guarantee can’t predict them because it assumes realizability, and no rule here has true risk 0.
+:::
 
-Back to the mail room. The newsletter fight and the hurried clicks aren’t going away, so the filter has to live with them. Your manager asks for a promise in writing, in the form you now know how to state. With probability at least 95%, the shipped filter’s true risk must be at most 0.05 above the best hypothesis in whatever class you choose. That is \(\varepsilon = 0.05\) and \(\delta = 0.05\).
+### Concept check
 
-Labels cost people’s time, so the fewer you ask for, the better. In the lab you choose the class and the label budget. The lab redraws the training sequence many times, so you can see how often your choice misses the target. On every run it shows three numbers: the learner’s true risk, the best in your class, and the Bayes risk. Find the smallest budget that keeps the miss rate under 5%. Then ask yourself whether the cheapest promise is also the best filter.
+Write something down before you peek. A wrong answer with a reason beats a right one without.
 
-[[lab-act2]]
+**1. Total disagreement.** Suppose \(\eta(x) = 1/2\) for every message. What is the Bayes risk? Which rules are Bayes optimal? What does an agnostic PAC learner for the one-feature class promise here, and is the promise worth anything?
 
-## What people get wrong
+::: fold Check your answer to question 1
+Every rule is wrong half the time on every message, so the Bayes risk is 0.5 and *every* rule is Bayes optimal (\(f_{\mathcal D}\) itself says junk everywhere, by its tie rule). The best in the class is 0.5, so the promise \(L_{\mathcal D}(h) \le 0.5 + \varepsilon\) holds for every rule and every training sequence. Kept without effort, and worthless as a filter. The features say nothing about the labels, so there is nothing to learn.
+:::
 
-**“Agnostic PAC with \(\varepsilon = 0.01\) means the filter is wrong at most 1% of the time.”** It means the filter’s true risk is at most 0.01 above the best hypothesis in the class. In the noisy mail room, with the one-feature class, that is up to 18.5%. The promise is relative to the class, and the class may be weak.
+**2. A generous colleague.** “Our learner is agnostic PAC for the one-feature class with \(\varepsilon = 0.02\) and \(\delta = 0.01\). So with enough examples, at most 2% of messages will be mislabelled, guaranteed.” Find every mistake, and give the correct statement for the noisy mail room.
 
-**“If I had enough data, I could reach zero true risk.”** Not when labels disagree. The Bayes risk is a floor under every hypothesis, and in the noisy mail room it is 0.125. Three readers in ten will always call the newsletter keep, and one hurried click in ten will always go the wrong way.
+::: fold Check your answer to question 2
+The 2% is measured from the best in the class, not from zero. “Guaranteed” should be “with probability at least 0.99 over the draw of the training sequence”. “Enough” means \(m \ge m_{\mathcal H}(0.02, 0.01)\), a number fixed before anyone sees \(\mathcal D\). And the risk is about fresh messages, not a count of the inbox. Correct: with probability at least 0.99, the returned rule has \(L_{\mathcal D}(h) \le 0.175 + 0.02 = 0.195\).
+:::
 
-**“Minimizing empirical risk is the goal.”** It is the method, not the goal. ERM over all 65,536 hypotheses reached the smallest possible empirical risk on our twelve examples, 1/12, and had true risk 0.35, double that of \(h_F\). The goal is a small true risk. Empirical risk is only useful as long as it tracks true risk, and that is exactly what the next lesson must show.
+**3. A shrug as an answer.** Now a rule may answer any number \(c\) from 0 to 1, scored by the square loss, the gap to the label, squared. For the newsletter, \(\eta = 0.7\), which \(c\) has the smallest expected loss? With the 0-1 loss and answers 0 or 1, which answer wins? Why do they differ?
 
-**“PAC learnable means the learner finds the best hypothesis.”** It finds a hypothesis that is probably approximately as good. Both words stay in. Neither \(\varepsilon\) nor \(\delta\) can be zero, for the two reasons we met at the start. A training sequence can be useless with small but positive probability, and a finite one always misses fine details.
+::: fold Check your answer to question 3
+The expected square loss is \(0.7 (1-c)^2 + 0.3 c^2 = (c - 0.7)^2 + 0.21\). The smallest is at \(c = 0.7\), where it’s 0.21. With the 0-1 loss, say junk and pay 0.3. The square loss rewards reporting the probability itself. The 0-1 loss only cares which side of 1/2 you’re on.
+:::
 
-## Where these definitions come from
+### Problems
 
-PAC learning was introduced by Valiant (1984), who won the 2010 Turing Award for it. Valiant’s definition required the sample complexity to be polynomial in \(1/\varepsilon\), \(1/\delta\) and the size of the hypotheses’ representation, and the runtime to be polynomial too. Lesson 6a will show that whenever a problem is PAC learnable at all, its sample complexity depends polynomially on \(1/\varepsilon\) and \(\log(1/\delta)\). The agnostic formalization is due to Haussler (1992), and the general setting with loss functions follows Vapnik and Chervonenkis (1971) and Vapnik’s later work. From here on, “PAC learning” means the most general model, agnostic with a general loss, and the loss is understood from context. When the realizable case is meant, we will say so. Lesson 7a discusses other notions of learnability.
+Three to chew on. Each has a hint and then a solution.
 
-## Recap and the next bug
+**Problem 1: stricter costs more.** Show that \(m_{\mathcal H}(\varepsilon, \delta)\) never increases when \(\varepsilon\) grows, or when \(\delta\) grows.
 
-1. **PAC learnability** asks for a sample complexity \(m_{\mathcal H}(\varepsilon, \delta)\) that does not depend on \(\mathcal D\) or \(f\). After that many examples, the learner’s true risk is at most \(\varepsilon\) with probability at least \(1 - \delta\). Every finite class is PAC learnable, with \(m_{\mathcal H}(\varepsilon, \delta) \le \lceil \log(|\mathcal H|/\delta)/\varepsilon \rceil\).
-2. Realizable labels are rare. The agnostic model lets \(\mathcal D\) be a distribution over messages *and* labels, and redefines the true risk as \(\mathbb P_{(x, y) \sim \mathcal D}[h(x) \ne y]\).
-3. The **Bayes optimal predictor** labels each message with its more likely label. No hypothesis has smaller true risk, by a message-by-message argument. It needs \(\mathcal D\), so no learner can use it directly.
-4. **Agnostic PAC learnability** promises a true risk within \(\varepsilon\) of the best in the class, \(\min_{h \in \mathcal H} L_{\mathcal D}(h)\). That is not within \(\varepsilon\) of zero, and not within \(\varepsilon\) of the Bayes risk.
-5. A **loss function** \(\ell: \mathcal H \times Z \to \mathbb R_+\) turns every task, from junk filtering to folders to regression, into one definition. True risk is expected loss, empirical risk is average loss, and ERM minimizes the second.
+::: fold Hint and solution for problem 1
+Hint: if a number of examples keeps a strict promise, does it keep a looser one?
 
-Your filter now ships with an honest promise. Look closely at what the lab did to give it, though. It knew \(\mathcal D\), so it could redraw the training sequence thousands of times and count the misses. The real mail room grants you one training sequence and never shows you \(\mathcal D\). In the realizable world, lesson 2 got around this by proving a bound. Can we do the same here?
+Take \(\varepsilon_1 \le \varepsilon_2\) and let \(m_1 = m_{\mathcal H}(\varepsilon_1, \delta)\). Some learner keeps the promise \((\varepsilon_1, \delta)\) from \(m_1\) examples on. Take that one. For every \(m \ge m_1\), the event \(L \le \varepsilon_1\) has probability at least \(1 - \delta\). That event is contained in \(L \le \varepsilon_2\), which is therefore at least as likely. So \(m_1\) also meets the requirement at \((\varepsilon_2, \delta)\), and the *smallest* number that does, \(m_{\mathcal H}(\varepsilon_2, \delta)\), is at most \(m_1\). For \(\delta_1 \le \delta_2\), a probability of at least \(1 - \delta_1\) is also at least \(1 - \delta_2\), and the same argument applies, again starting from a learner that keeps the stricter promise.
+:::
 
-Look at what would be enough. Suppose every hypothesis in the class had its empirical risk close to its true risk, all at once, on the same training sequence. Then the hypothesis with the smallest empirical risk would have nearly the smallest true risk too. On the twelve examples, \(h_F\) was off by 0.075. Was that bad luck, or normal? When are all the empirical risks close to their true risks at the same time, and can we prove it directly, with a formula for \(m\) and no simulation? That is the next lesson: uniform convergence.
+**Problem 2: rules made of “and”.** Messages are \(d\) bits, and a rule is an AND of features or their negations, such as “F and not N”. Include one rule that always says keep. Under realizability, show that the class is PAC learnable and say how many labels are enough. Then write a learner that finds a rule with no mistakes on the examples without trying all the rules one by one. How long does it take?
 
-## Concept check
+::: fold Hint and solution for problem 2
+Hint: start with the fussiest rule there is, and let each junk example relax it.
 
-Answer these in the chat before we move on to lesson 4. Show your reasoning.
+Each feature appears as itself, negated, or not at all, which gives \(3^d\) rules, plus the always-keep rule: \(|\mathcal H| = 3^d + 1\). The class is finite, so \(m_{\mathcal H}(\varepsilon, \delta) \le \lceil \log((3^d + 1)/\delta)/\varepsilon \rceil\). With \(\varepsilon = 0.1\), \(\delta = 0.05\): 75 labels for \(d = 4\), and 360 for \(d = 30\).
 
-1. Suppose \(\eta(x) = 1/2\) for every message: users split evenly on everything. What is the Bayes risk? Which hypotheses are Bayes optimal? What does an agnostic PAC learner for the one-feature class promise in this world, and is the promise worth anything?
-2. A colleague writes: “Our learner is agnostic PAC for the one-feature class with \(\varepsilon = 0.02\) and \(\delta = 0.01\). So, given enough examples, at most 2% of messages will be mislabelled, guaranteed.” Find every mistake in that sentence, and give the correct statement for the noisy mail room with numbers.
-3. A hypothesis may now answer any number \(c \in [0, 1]\) (any number from 0 to 1, both ends included), and we score it with the square loss. For the newsletter 0110, with \(\eta = 0.7\), which \(c\) minimizes the expected square loss on that message, and what is the minimum? Under the 0-1 loss, with answers in \(\{0, 1\}\), which answer is best? Why do the two losses pick different answers?
+Algorithm: begin with the AND of all \(2d\) literals (every feature and its negation), which says keep to everything. For each junk example, delete the literals that are false on it. A literal of the true rule is true on every junk message, so it’s never deleted. So your rule is at least as fussy as the truth: it says junk only when the truth does, and every keep example is safe. Each junk example is matched by construction. The empirical risk is 0, so this is ERM, in time \(O(dm)\). If no junk example ever arrives, you still have the always-keep rule.
+:::
 
-## Problems
+**Problem 3: can hedging beat Bayes?** A probabilistic rule says junk with probability \(h(x) \in [0, 1]\), and its loss is \(|h(x) - y|\). Show that the Bayes optimal predictor still has the smallest risk.
 
-Once the concept check is done, try these. Hints come one at a time in the chat, and no full solutions.
+::: fold Hint and solution for problem 3
+Hint: fix one message and draw its expected loss as a function of \(h(x)\).
 
-- **Problem 1 (monotonicity of the sample complexity).** Show that \(m_{\mathcal H}(\varepsilon, \delta)\) never increases when \(\varepsilon\) grows, and never increases when \(\delta\) grows.
-- **Problem 2 (Boolean conjunctions).** Messages are \(d\) bits, and a hypothesis is an AND of features or their negations, such as “F and not N”. Prove the class is PAC learnable, bound its sample complexity, and give an ERM algorithm whose runtime is polynomial in \(d \cdot m\).
-- **Problem 3 (harder).** A probabilistic hypothesis says junk with probability \(h(x) \in [0, 1]\), and its loss is \(|h(x) - y|\). Show that the Bayes optimal predictor still has the smallest risk, even against these.
+On one message, the expected loss is \(\eta (1 - h) + (1 - \eta) h = \eta + h (1 - 2\eta)\), writing \(h\) for \(h(x)\). That’s a straight line in \(h\), so its minimum over \([0,1]\) sits at an end: \(h = 1\) costs \(1 - \eta\), and \(h = 0\) costs \(\eta\). The minimum is \(\min\{\eta, 1 - \eta\}\), exactly what \(f_{\mathcal D}\) pays. Average over messages and no hedger does better.
+:::
+
+### Where this came from
+
+::: fold Who wrote these definitions down
+The name and the two dials are Leslie Valiant’s, from 1984, and they were part of why he received the Turing Award in 2010. He was strict about the clock as well: the learner had to be fast, and its appetite for examples modest, meaning polynomial in \(1/\varepsilon\), \(1/\delta\) and the length of the rules. We keep the two questions apart, labels now and running time later on.
+
+The agnostic version, which drops the perfect rule, got a general form from David Haussler in 1992. The general setting here, any loss on any kind of example, follows work by Vladimir Vapnik and Alexey Chervonenkis that starts around 1971.
+
+One habit to carry with you: from here on, “PAC learnable” means the general, agnostic version, with whatever loss the context gives. When we mean the realizable one, we’ll say so.
+:::
