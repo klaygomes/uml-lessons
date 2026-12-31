@@ -2,7 +2,7 @@
 
 Lesson 1 (`01-learning-needs-a-bias/`) is approved by the owner: it's the measure for voice, shape, figures, labs, tips, and formula readers. Read its page like a student before anything else.
 
-One author per lesson, writing only in the lesson's folder. The author doesn't check their own work: a mathematician and a newcomer who haven't seen it before do. Then the author gets one round of corrections. Nobody but the lead commits.
+One author per lesson, writing only in the lesson's folder. Several people work on this Mac at once: take a random free port for every browser and server, never a fixed one, and stop only what you started. The author doesn't check their own work: a mathematician and a newcomer who haven't seen it before do. Then the author gets one round of corrections. Nobody but the lead commits.
 
 ## The author
 
