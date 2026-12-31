@@ -32,6 +32,7 @@
 .lab .result { display: grid; gap: var(--space-1); font-size: var(--text-ui); overflow-wrap: anywhere; }
 .lab .ends { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--text-fig); color: var(--ink-soft); }
 .lab canvas.stage { touch-action: pan-y; }
+.lab [data-after]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .k-predict { display: grid; gap: var(--space-2); border-left: var(--line-mark) solid var(--input); padding-left: var(--space-4); }
 .k-ask button .k-not { font-weight: var(--weight-regular); }
 .act2 { display: grid; }
@@ -45,10 +46,11 @@
 }
 </style>
 <template id="growth-lab">
-  <div class="task" data-k="task" hidden><p class="story" data-k="task-text"></p></div>
   <div data-k="ask"></div>
+  <div data-after="open">
+  <div class="task" data-k="task" hidden><p class="story" data-k="task-text"></p></div>
   <div data-k="explore-controls">
-    <p class="note">Each path through the tree is one labelling of the points, read left to right: a step up means junk, a step down means keep. A point splits a branch only when the class can give it both labels after that branch. Drag a point along the line, or click a leaf to read its labelling.</p>
+    <p class="note">Each path through the tree is one labelling, read left to right: a step up means junk, a step down means keep. Pick a class and watch where the branches split. You can drag the points too, or click a leaf.</p>
     <div class="k-classes" role="group" aria-label="Hypothesis class">
       <button type="button" data-cls="thr" aria-pressed="false">Thresholds<span class="k-size">d = 1</span></button>
       <button type="button" data-cls="int" aria-pressed="true">Intervals<span class="k-size">d = 2</span></button>
@@ -60,7 +62,10 @@
         <input data-k="m" type="range" min="1" max="12" step="1" value="12">
         <div class="ends" aria-hidden="true"><span>1</span><span>12</span></div>
       </div>
-      <button type="button" class="k-toggle" data-k="split" aria-pressed="false">Split off c<sub>1</sub></button>
+    </div>
+    <div class="row">
+      <button type="button" class="k-toggle" data-k="ceil" aria-pressed="false" hidden>Add Sauer’s ceiling</button>
+      <button type="button" class="k-toggle" data-k="split" aria-pressed="false" hidden>Split off c<sub>1</sub>, for the proof</button>
     </div>
   </div>
   <div data-k="fix-controls" hidden>
@@ -78,6 +83,7 @@
       <button type="button" class="k-primary" data-k="train">Ask the reviewer</button>
     </div>
   </div>
+  <pre data-k="code"></pre>
   <canvas data-k="stage" class="stage" role="img"></canvas>
   <div class="key" data-k="key1">
     <span><i class="k-point"></i>a point you can drag</span>
@@ -111,6 +117,6 @@
     <button type="button" class="quiet" data-k="another" hidden>Try another</button>
     <button type="button" data-k="reset">Reset</button>
   </div>
-  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+  </div>
 </template>
 <div class="lab" id="lab"></div>

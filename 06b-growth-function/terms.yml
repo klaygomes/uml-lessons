@@ -1,0 +1,114 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+careless click:
+  also: [careless clicks]
+  kind: mail
+  tip: "A click on the junk button that says the wrong thing, like a newsletter marked junk in a hurry."
+  formal: In this lesson, the label is flipped with probability 0.05, independently of the score.
+growth function:
+  kind: idea
+  tip: "The largest number of different labellings the class can produce on that many messages."
+  formal: \(\tau_{\mathcal H}(m) = \max_{|C| = m} |\mathcal H_C|\).
+Sauer’s lemma:
+  also: [Sauer]
+  kind: idea
+  tip: "A class that can’t shatter big sets has only polynomially many labellings."
+  formal: If \(\mathrm{VCdim}(\mathcal H) \le d\), then \(\tau_{\mathcal H}(m) \le \sum_{i=0}^{d} \binom{m}{i}\).
+binomial coefficient:
+  also: [binomial coefficients]
+  kind: idea
+  tip: "The number of ways to pick i things out of m, when order doesn’t matter."
+tail:
+  also: [tails]
+  kind: idea
+  only: ["6b"]
+  not: ["tail bound", "tail lemma"]
+  tip: "A labelling with the first point cut off: the labels on all the other points."
+partner:
+  also: [partner class]
+  kind: idea
+  only: ["6b"]
+  tip: "A second rule in the class that labels all the other points of the set like yours, and the first point the other way."
+ghost sample:
+  also: [ghost, ghosts]
+  kind: idea
+  tip: "A second batch of examples that nobody collects. It exists only inside the proof."
+  formal: \(S' \sim \mathcal D^m\), independent of \(S\).
+expected value:
+  kind: idea
+  tip: "The long-run average of a number that depends on chance."
+supremum:
+  kind: idea
+  tip: "The largest value, or, when none is the largest, the value they creep up to."
+tail bound:
+  kind: idea
+  tip: "A ceiling on how often a random number passes a level."
+tail lemma:
+  kind: idea
+  tip: "If a number rarely passes high levels, its average can’t be much above the point where that starts."
+log lemma:
+  kind: idea
+  tip: "A number that is big enough beats a multiple of its own logarithm."
+"symbol tau":
+  symbol: "τ"
+  kind: symbol
+  tip: "“tau”: the growth function, the most labellings on a given number of points."
+"symbol sigma":
+  symbol: "σ"
+  kind: symbol
+  only: ["6b"]
+  tip: "“sigma”: a list of coin flips, +1 or −1, one per position."
+"symbol theta h":
+  symbol: "θ_h"
+  kind: symbol
+  only: ["6b"]
+  tip: "“theta h”: the rule’s ghost-minus-real gap after the coins have shuffled the positions."
+"symbol h prime":
+  symbol: "cal H′"
+  kind: symbol
+  only: ["6b"]
+  tip: "“H prime”: the rules that have a partner, one that differs from them, on these points, only at the first one."
+"symbol y0":
+  symbol: "Y_0"
+  kind: symbol
+  only: ["6b"]
+  tip: "Every tail that occurs."
+"symbol y1":
+  symbol: "Y_1"
+  kind: symbol
+  only: ["6b"]
+  tip: "The tails that occur with both labels on the first point."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["6b"]
+  tip: "“rho”: a level you pick, to ask how often a number passes it."
+"symbol alpha":
+  symbol: "α"
+  kind: symbol
+  only: ["6b"]
+  tip: "“alpha”: the number in front of the logarithm. In our bound it is 8d divided by (δε) squared."
+"symbol beta":
+  symbol: "β"
+  kind: symbol
+  only: ["6b"]
+  tip: "“beta”: the constant term in the inequality."
+"symbol gamma":
+  symbol: "γ"
+  kind: symbol
+  only: ["6b"]
+  tip: "“gamma”: any positive number, a placeholder inside this proof."
+"symbol delta":
+  symbol: "δ"
+  kind: symbol
+  only: ["6b", "7a", "7b"]
+  tip: "“delta”: the failure chance you accept."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  only: ["6b", "7a", "7b"]
+  tip: "“epsilon”: the gap or extra risk you accept."
+"symbol w":
+  symbol: "w"
+  kind: symbol
+  only: ["6b"]
+  tip: "The share of mail where the rule and the users’ junk band give different labels."

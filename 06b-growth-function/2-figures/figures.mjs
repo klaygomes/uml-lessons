@@ -124,11 +124,11 @@ export default k => {
     const swapMark = (i, d) => g({ anim: { k: 'in', d: d + 0.6, len: 0.6 } },
       arrow(L.slug, [[cx(i) - 5, G.top + G.h + 6], [cx(i) - 5, bot - 6]], { tone: 'accent' }),
       arrow(L.slug, [[cx(i) + 5, bot - 6], [cx(i) + 5, G.top + G.h + 6]], { tone: 'accent' }),
-      rich(cx(i) + 16, (G.top + G.h + bot) / 2 + 4, ['σ', { sub: String(i) }, ' = −1'], 'k-num-accent', 'start'));
+      rich(cx(i) + 16, (G.top + G.h + bot) / 2 + 4, ['swap'], 'k-num-accent', 'start'));
     const noteY = bot + G.h + 50;
     const notes = ph
-      ? [['σ', { sub: 'i' }, ' = +1 elsewhere: no swap.'], ['All 2m examples are i.i.d.,'], ['so a swap leaves their joint'], ['chance unchanged.']]
-      : [['σ', { sub: 'i' }, ' = +1 at the other positions: no swap.'], ['All 2m examples are i.i.d., so a swap leaves their joint chance unchanged.']];
+      ? [['Other positions: the coin says stay.'], ['All 2m examples are i.i.d.,'], ['so a swap leaves their joint'], ['chance unchanged.']]
+      : [['At the other positions the coin says stay: no swap.'], ['All 2m examples are i.i.d., so a swap leaves their joint chance unchanged.']];
     return [
       step(1, 'the real training sequence S, examples z 1 to z 6', g({ anim: { k: 'in', d: 0.2, len: 0.6 } },
         rich(G.x0, G.top - 14, ph ? ['S: the real sample'] : ['S: the real training sequence'], 'k-name'),
@@ -136,9 +136,9 @@ export default k => {
       step(2, 'the ghost sample S prime, examples z prime 1 to z prime 6, never collected', g({ anim: { k: 'in', d: 1, len: 0.6 } },
         rich(G.x0, bot + G.h + 22, ph ? ['S′: the ghost sample'] : ['S′: the ghost sample, never collected'], 'k-name'),
         still.map(i => ghostBox(i, bot)))),
-      step(3, 'sign sigma 2 is minus 1: z 2 and z prime 2 trade places', g({}, swapAt(2, 2)), swapMark(2, 2)),
-      step(4, 'sign sigma 5 is minus 1: z 5 and z prime 5 trade places', g({}, swapAt(5, 3.4)), swapMark(5, 3.4)),
-      step(5, 'every other sign is plus 1; the 2m examples are i.i.d., so the swaps leave their joint chance unchanged',
+      step(3, 'the coin says swap at position 2: z 2 and z prime 2 trade places', g({}, swapAt(2, 2)), swapMark(2, 2)),
+      step(4, 'the coin says swap at position 5: z 5 and z prime 5 trade places', g({}, swapAt(5, 3.4)), swapMark(5, 3.4)),
+      step(5, 'every other coin says stay; the 2m examples are i.i.d., so the swaps leave their joint chance unchanged',
         g({ anim: { k: 'in', d: 4.8, len: 0.6 } }, notes.map((parts, j) => rich(G.x0, noteY + j * 22, parts, 'k-label')))),
     ];
   };
@@ -164,7 +164,7 @@ export default k => {
     const rows = [
       { name: 'interval [0.55, 0.8]', vals: 'w = 0, true risk 0.05', bar: [[0.55, 0.8]], hatch: [] },
       { name: 'threshold at 0.55', vals: 'w = 0.2, true risk 0.23', bar: [[0.55, 1]], hatch: [[0.8, 1]] },
-      { name: 'unions of intervals', vals: 'w = 0.25, true risk 0.275', bar: CLICKS.filter(c => c[1]).map(([x]) => [x - 0.0025, x + 0.0025]), hatch: [[0.55, 0.8]] },
+      { name: 'a tiny band per junk click', vals: 'w = 0.25, true risk 0.275', bar: CLICKS.filter(c => c[1]).map(([x]) => [x - 0.0025, x + 0.0025]), hatch: [[0.55, 0.8]] },
     ];
     const rowParts = (r, i) => {
       const y = r0 + i * rowH, by = y + (ph ? 26 : 10);
@@ -202,12 +202,34 @@ export default k => {
     ];
   };
 
+  const EIGHT = ['000', '001', '010', '011', '100', '101', '110', '111'];
+  const threeScores = L => {
+    const ph = L.phone, cols = ph ? 4 : 8, w = ph ? 76 : 72, x0 = ph ? 8 : 12, cell = 18;
+    const one = (bits, i) => {
+      const x = x0 + (i % cols) * w, y = 58 + Math.floor(i / cols) * 84, mid = x + w / 2, gone = bits === '101';
+      return g({},
+        gone ? rect(x + 4, y - 14, w - 8, 66, { cls: 'l6b-missing' }) : [],
+        [...bits].map((b, k) => rect(mid - 1.5 * cell - 2 + k * (cell + 2), y, cell, cell, { cls: b === '1' ? 'l6b-junk' : 'l6b-keep' })),
+        text(mid, y + 38, bits, { cls: 'k-num' }),
+        gone ? line(mid - 34, y + 22, mid + 34, y - 4, { cls: 'l6b-strike' }) : []);
+    };
+    const bottom = ph ? 58 + 84 + 74 : 58 + 74;
+    return [
+      text(x0 + 4, 22, 'filled square: junk. open square: keep.', { anchor: 'start', cls: 'k-label' }),
+      EIGHT.map(one),
+      text(x0 + 4, bottom, ph ? '101 is crossed out: no single band' : '101 is crossed out: no single band takes the ends and skips the middle.', { anchor: 'start', cls: 'k-label' }),
+      ph ? text(x0 + 4, bottom + 20, 'takes both ends and skips the middle.', { anchor: 'start', cls: 'k-label' }) : [],
+    ];
+  };
+
   const css = [
     '.k-fig .l6b-sub { font-size: var(--text-fig); }',
     '.k-fig .l6b-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); }',
     '.k-fig .l6b-solid { fill: var(--ink); }',
     '.k-fig .l6b-dotted { fill: none; stroke: var(--ink); stroke-width: var(--line-strong); stroke-dasharray: 1 5; stroke-linecap: round; }',
     '.k-fig .l6b-junk { fill: var(--ink); }',
+    '.k-fig .l6b-missing { fill: none; stroke: var(--accent-ink); stroke-width: var(--line-strong); stroke-dasharray: 4 3; }',
+    '.k-fig .l6b-strike { stroke: var(--accent-ink); stroke-width: var(--line-strong); }',
     '.k-fig .l6b-keep { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-hair); }',
     '.k-fig .l6b-on-junk { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--paper); }',
     '.k-fig .l6b-plain .k-mark-ok { stroke: var(--ink); }',
@@ -221,6 +243,10 @@ export default k => {
   });
 
   return [
+    fig('three-scores', [170, 280], 'Intervals on three messages',
+      'The eight labellings of three messages as rows of three squares, filled for junk and open for keep; 101 is crossed out, the other seven are what one interval can produce.',
+      'Eight labellings on paper, seven that one interval can produce.',
+      threeScores),
     fig('growth', [400, 470], 'Labellings grow like a polynomial',
       'The growth function for m from 1 to 12 on a log scale: 2 to the m doubles to 4,096, intervals give the binomial count m choose 2 plus m plus 1, reaching 79, and thresholds give m plus 1, reaching 13; intervals match 2 to the m only for m up to 2, thresholds only at m = 1.',
       'How many labellings each class can produce on m points, on a log scale. Up to its VC dimension a class gives every labelling of the m points; past it, intervals grow like m squared and thresholds like m, while the count of all labellings doubles with each point: 4,096 at m = 12, against 79 and 13.',
@@ -230,12 +256,12 @@ export default k => {
       'A small class with five labellings of three points, split at c₁. Each tail goes into Y₀; a tail that occurs with both labels on c₁ also goes into Y₁. The 3 tails of Y₀ are matched by 3 shattered sets without c₁, the 2 of Y₁ by 2 shattered sets with c₁, so 5 = 3 + 2 ≤ 5.',
       sauerSplit),
     fig('ghost-sample', [320, 360], 'Swapping real and ghost examples',
-      'Six real examples z1 to z6 in a row above six ghost examples z prime 1 to z prime 6; at positions 2 and 5 the sign is minus 1 and the real and ghost examples trade rows; every other sign is plus 1.',
-      'A sign of −1 at a position swaps the real and the ghost example there; +1 leaves them. Since all 2m examples are drawn the same way, independently, every swapped pair of rows is exactly as likely as the original.',
+      'Six real examples z1 to z6 in a row above six ghost examples z prime 1 to z prime 6; at positions 2 and 5 the coin says swap and the real and ghost examples trade rows; everywhere else it says stay.',
+      'A coin at each position says swap or stay. A swap trades the real and the ghost example there. Since all 2m examples are drawn the same way, independently, every swapped pair of rows is exactly as likely as the original.',
       ghostSample, 5),
     fig('noisy-clicks', [420, 560], 'Every rule pays for careless clicks',
-      'Forty clicks on the score line from 0 to 1, with the junk your users mean shaded from 0.55 to 0.8 and the newsletters above 0.8 kept; two clicks are careless; below, three rules with their disagreement w hatched: the interval from 0.55 to 0.8, w = 0, true risk 0.05; the threshold at 0.55, w = 0.2, true risk 0.23; unions of intervals around the junk clicks, w = 0.25, true risk 0.275.',
-      'Forty clicks, two of them careless. Every rule is wrong on the 5% of careless clicks, and on top of that on 0.9 for every unit of score where it disagrees with [0.55, 0.8]: true risk 0.05 + 0.9w.',
+      'Forty clicks on the score line from 0 to 1, with the junk your users mean shaded from 0.55 to 0.8 and the newsletters above 0.8 kept; two clicks are careless; below, three rules with their disagreement w hatched: the interval from 0.55 to 0.8, w = 0, true risk 0.05; the threshold at 0.55, w = 0.2, true risk 0.23; a union of tiny bands, one around each junk click, w = 0.25, true risk 0.275.',
+      'Forty clicks, two of them careless. On fresh mail every rule starts at 5%, the share of careless clicks, and adds 0.9 for every unit of score where it disagrees with [0.55, 0.8]: true risk 0.05 + 0.9w.',
       noisyClicks),
   ];
 };

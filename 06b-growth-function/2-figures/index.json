@@ -1,4 +1,10 @@
 {
+  "three-scores": {
+    "title": "Intervals on three messages",
+    "caption": "Eight labellings on paper, seven that one interval can produce.",
+    "animated": false,
+    "phone": true
+  },
   "growth": {
     "title": "Labellings grow like a polynomial",
     "caption": "How many labellings each class can produce on m points, on a log scale. Up to its VC dimension a class gives every labelling of the m points; past it, intervals grow like m squared and thresholds like m, while the count of all labellings doubles with each point: 4,096 at m = 12, against 79 and 13.",
@@ -13,13 +19,13 @@
   },
   "ghost-sample": {
     "title": "Swapping real and ghost examples",
-    "caption": "A sign of −1 at a position swaps the real and the ghost example there; +1 leaves them. Since all 2m examples are drawn the same way, independently, every swapped pair of rows is exactly as likely as the original.",
+    "caption": "A coin at each position says swap or stay. A swap trades the real and the ghost example there. Since all 2m examples are drawn the same way, independently, every swapped pair of rows is exactly as likely as the original.",
     "animated": true,
     "phone": true
   },
   "noisy-clicks": {
     "title": "Every rule pays for careless clicks",
-    "caption": "Forty clicks, two of them careless. Every rule is wrong on the 5% of careless clicks, and on top of that on 0.9 for every unit of score where it disagrees with [0.55, 0.8]: true risk 0.05 + 0.9w.",
+    "caption": "Forty clicks, two of them careless. On fresh mail every rule starts at 5%, the share of careless clicks, and adds 0.9 for every unit of score where it disagrees with [0.55, 0.8]: true risk 0.05 + 0.9w.",
     "animated": false,
     "phone": true
   }

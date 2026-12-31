@@ -149,12 +149,14 @@
     host.querySelectorAll('[data-k]').forEach(el => { el.id = uid + el.dataset.k; });
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
     const explore = mode === 'explore';
+    const show = K.hold(host);
     const even = m => Array.from({ length: m }, (_, i) => Number(((i + 0.5) / m).toFixed(2)));
 
     const st = explore
-      ? { predicted: false, cls: 'int', m: M_MAX, xs: even(M_MAX), split: false, grow: M_MAX, leaf: 0, readT: 0, hold: 0, pinned: null, drag: -1 }
+      ? { predicted: false, touched: false, ceil: false, cls: 'int', m: M_MAX, xs: even(M_MAX), split: false, grow: M_MAX, leaf: 0, readT: 0, hold: 0, pinned: null, drag: -1 }
       : { predicted: false, cls: 'uni', p: P0, round: 0, truth: truthFor(0), run: null, shown: 1, busy: false, solved: false, first: null, tries: [] };
     let tree = null;
+    const code = K.code($('code'), explore ? 'm = {m}\nH = "{h}"' : 'm = {m}\ndelta = {delta}\nH = "{h}"');
 
     const sorted = () => st.xs.slice().sort((u, v) => u - v);
 
@@ -262,8 +264,7 @@
       const bl = g.left + g.labW, br = g.right - (g.phone ? 64 : 84), LX = v => bl + (br - bl) * Math.log10(Math.max(v, 1)) / 4;
       const rows = [
         ['labellings', tree.leaves.length, 'fill'],
-        ['Sauer’s sum', sauer(m, d), []],
-        [g.phone ? '(em/d)ᵈ' : 'bound (em/d)ᵈ', poly(m, d), [5, 3]],
+        ...(st.ceil ? [['Sauer’s sum', sauer(m, d), []], [g.phone ? '(em/d)ᵈ' : 'bound (em/d)ᵈ', poly(m, d), [5, 3]]] : []),
         ['2ᵐ', 2 ** m, [1, 3]],
       ];
       rows.forEach(([label, v, style], i) => {
@@ -276,13 +277,13 @@
         const x1 = Math.max(LX(v), bl + 2);
         if (style === 'fill') pen.rect(bl, y + 2, x1 - bl, 12, c.ink);
         else { ctx.setLineDash(style); ctx.strokeStyle = c.soft; ctx.lineWidth = 1.5; ctx.strokeRect(bl + 0.75, y + 2.75, x1 - bl - 1.5, 10.5); ctx.setLineDash([]); }
-        pen.text(i === 2 ? v.toFixed(1) : num(v), x1 + 6, y + 12, { align: 'left', color: i ? c.soft : c.ink, size: 12, weight: i ? 400 : 500 });
+        pen.text(Number.isInteger(v) ? num(v) : v.toFixed(1), x1 + 6, y + 12, { align: 'left', color: i ? c.soft : c.ink, size: 12, weight: i ? 400 : 500 });
       });
       if (st.pinned) {
         const x = LX(st.pinned.count);
         pen.line([[x, g.B0 - 2], [x, g.B0 + 18]], c.input, 2, [3, 3]);
       }
-      const ay = g.B0 + 4 * g.rowH + 2;
+      const ay = g.B0 + rows.length * g.rowH + 2;
       pen.line([[bl, ay], [br, ay]], c.rule, 1);
       [1, 10, 100, 1000, 10000].forEach((v, i) => {
         pen.line([[LX(v), ay], [LX(v), ay + 4]], c.soft, 1);
@@ -338,7 +339,7 @@
     }
 
     const stage = K.stage($('stage'), s => (explore ? drawExplore(s) : drawFix(s)), {
-      height: w => (explore ? 92 + (w < 560 ? 230 : 200) + 18 + 4 * 22 + 24 : (w < 560 ? 252 : 246)),
+      height: w => (explore ? 92 + (w < 560 ? 230 : 200) + 18 + (st.ceil ? 4 : 2) * 22 + 24 : (w < 560 ? 252 : 246)),
     });
 
     const loop = K.loop(host, dt => {
@@ -364,12 +365,12 @@
     }
 
     function exploreWhy() {
-      const m = tree.m, d = VC[st.cls], n = tree.leaves.length, full = 2 ** m;
-      if (st.cls === 'uni') return `Unions of intervals shatter every set: each point can have its own band, so the tree stays full and all 2^{${m}} = ${num(full)} labellings appear. No d bounds it, so Sauer’s lemma has nothing to say.`;
+      const m = tree.m, d = VC[st.cls], n = tree.leaves.length, full = 2 ** m, c = text => (st.ceil ? text : '');
+      if (st.cls === 'uni') return `Unions of intervals shatter every set: each point can have its own band, so the tree stays full and all 2^{${m}} = ${num(full)} labellings appear.${c(' No d bounds this class, so Sauer’s lemma has nothing to say.')}`;
       if (m <= d) return `m = ${m} is at most the VC dimension d = ${d}: the class shatters these points, so the tree is full, ${num(n)} = 2^{${m}} labellings.`;
-      if (st.cls === 'thr') return `Past the first split the tree stays one branch wide: only the branch that is still all keep can split, because once a point is junk every point to its right is junk too. ${n} = m + 1 labellings, exactly Sauer’s sum for d = 1, against 2^{${m}} = ${num(full)}.`;
-      if (m === 3) return 'Here intervals stop matching 2^{m}: 7 of the 8 labellings. The missing one is junk, keep, junk: one interval cannot skip the middle point. Sauer’s sum is 1 + 3 + 3 = 7.';
-      return `${n} labellings, exactly Sauer’s sum 1 + ${m} + ${choose(m, 2)} = ${n}, against 2^{${m}} = ${num(full)}. Drag the points and try to get fewer: only their order matters, so on distinct points the count never drops below Sauer’s sum.`;
+      if (st.cls === 'thr') return `Past the first split the tree stays one branch wide: only the branch that is still all keep can split, because once a point is junk every point to its right is junk too. That makes ${n} = m + 1 labellings, against 2^{${m}} = ${num(full)}.${c(' And m + 1 is exactly Sauer’s sum for d = 1.')}`;
+      if (m === 3) return `Here intervals stop matching 2^{m}: 7 of the 8 labellings. The missing one is junk, keep, junk: one interval can’t skip the middle point.${c(' Sauer’s sum is 1 + 3 + 3 = 7.')}`;
+      return `${n} labellings, against 2^{${m}} = ${num(full)}.${c(` Sauer’s sum is 1 + ${m} + ${choose(m, 2)} = ${n}, so intervals hit the ceiling exactly.`)} Drag the points around: only their order matters, so on distinct points the count stays put.`;
     }
 
     function exploreRender() {
@@ -378,11 +379,16 @@
       ['m', 'split', 'pin', 'next'].forEach(k => { $(k).disabled = !st.predicted; });
       $('split').setAttribute('aria-pressed', String(st.split));
       $('next').disabled = !st.predicted || st.split;
+      $('ceil').hidden = !(st.predicted && st.touched);
+      $('ceil').setAttribute('aria-pressed', String(st.ceil));
+      $('split').hidden = !st.ceil;
+      $('pin').hidden = !st.touched;
+      code({ m: tree.m, h: NAME[st.cls] });
       const m = tree.m, d = VC[st.cls], n = tree.leaves.length, sa = sauer(m, d), po = poly(m, d);
       const shown = st.predicted;
       const parts = [line(`${NAME[st.cls]} · m = ${m} · labellings ${shown ? num(n) : '?'}`)];
       if (shown) {
-        parts.push(line(`Sauer’s sum ${sa === null ? 'none (d = ∞)' : num(sa)} · (em/d)^{d} ${po === null ? (Number.isFinite(d) ? `needs m ≥ ${d}` : 'none') : po.toFixed(1)} · 2^{m} ${num(2 ** m)}`));
+        parts.push(line(st.ceil ? `Sauer’s sum ${sa === null ? 'none (d = ∞)' : num(sa)} · (em/d)^{d} ${po === null ? (Number.isFinite(d) ? `needs m ≥ ${d}` : 'none') : po.toFixed(1)} · 2^{m} ${num(2 ** m)}` : `all labellings on paper: 2^{m} = ${num(2 ** m)}`));
         if (st.split) parts.push(line(`|Y_{0}| = ${num(tree.sc.y0)} · |Y_{1}| = ${num(tree.sc.y1)} · sum ${num(tree.sc.y0 + tree.sc.y1)} · shattered subsets ${num(shattered())}`));
         else if (st.grow >= m) {
           const v = tree.leaves[st.leaf];
@@ -393,7 +399,7 @@
       let why;
       if (!st.predicted) why = 'Answer the question above to unlock the lab.';
       else if (st.grow < m) why = `Growing the tree one point at a time: ${Math.floor(st.grow)} of ${m} levels.`;
-      else if (st.split) why = `Split off c_{1}, the leftmost point. The highlighted branches are the tails in Y_{1}, which occur with both labels on c_{1}; every other tail occurs once. ${num(tree.sc.y0)} + ${num(tree.sc.y1)} = ${num(n)}, Step 1 of the proof. The class shatters ${num(shattered())} subsets of these points, so the stronger claim, ${num(n)} ≤ ${num(shattered())}, holds${n === shattered() ? ' with equality' : ''}.`;
+      else if (st.split) why = `c_{1} is the leftmost point, and what follows it on a path is the tail. The highlighted tails come with both junk and keep on c_{1}: that pile is Y_{1}. All the different tails make Y_{0}. So ${num(tree.sc.y0)} + ${num(tree.sc.y1)} = ${num(n)} labellings. The class shatters ${num(shattered())} subsets of these points, so ${num(n)} ≤ ${num(shattered())}${n === shattered() ? ', with equality here' : ''}.`;
       else why = exploreWhy();
       rich($('why'), why);
       $('key-pin').hidden = !st.pinned;
@@ -404,7 +410,7 @@
           : `Pinned: ${NAME[P.cls]}, ${P.m} points, ${num(P.count)} labellings. Now: ${NAME[st.cls]}, ${m} points, ${num(n)} labellings.`);
       }
       $('stage').setAttribute('aria-label', shown
-        ? `Tree of the labellings of ${m} points by ${NAME[st.cls]}: ${num(n)} leaves. Sauer’s sum ${sa === null ? 'does not apply' : num(sa)}, 2 to the ${m} is ${num(2 ** m)}.`
+        ? `Tree of the labellings of ${m} points by ${NAME[st.cls]}: ${num(n)} leaves. ${st.ceil ? `Sauer’s sum ${sa === null ? 'does not apply' : num(sa)}, ` : ''}2 to the ${m} is ${num(2 ** m)}.`
         : `${m} points on the score line; the tree is hidden until you predict.`);
     }
 
@@ -414,10 +420,11 @@
       if (!run) return 'Choose a class and a number of clicks, then press “Ask the reviewer”.';
       if (st.busy || st.shown < 1) return 'The reviewer computes the bound, then ERM scans the clicks.';
       const risk = `${pc1(run.risk)} of fresh messages`;
-      if (run.cls === 'uni') return `Zero training mistakes, wrong on ${risk} (${f4(0.05 + 0.9 * (run.truth[1] - run.truth[0]))} this round), and no certificate exists: the bound never falls below ${floorU(cs.delta).toFixed(2)} at δ = ${cs.delta}.`;
+      if (run.cls === 'uni') return `This ERM makes zero training mistakes and is wrong on ${risk}. Other unions could do better, but a certificate has to cover whichever one ERM hands you, and at δ = ${cs.delta} the theorem’s ceiling never drops below ${floorU(cs.delta).toFixed(2)}, however many clicks you buy.`;
       if (run.cls === 'thr') {
         const best = 0.05 + 0.9 * Math.min(1 - run.truth[1], run.truth[1] - run.truth[0]);
-        return `The threshold ERM returned is wrong on ${risk}, and the best threshold on ${pc1(best)} (${f4(best)} this round): the junk is a band this class cannot express.${run.cert ? ' Certified, but only to land within 10 points of that.' : ''}`;
+        const same = run.risk - best < 5e-5;
+        return `${same ? `Wrong on ${risk}, and no threshold does better` : `Wrong on ${risk}. The best threshold there is would be wrong on ${pc1(best)}`}: the junk is a band, and one cut-off can’t draw it.${run.cert ? ' Certified, but only to land within 10 points of that best threshold.' : ''}`;
       }
       if (!run.cert) return `This run’s true risk is ${f4(run.risk)}. Possibly fine, but not certified: at ${num(run.m)} clicks the bound is ${fb(run.b)}, above 0.05.`;
       if (run.m > WEEK) return `Certified: the bound is ${fb(run.b)}, under 0.05. But ${num(run.m)} clicks take ${days(run.m)} days, and the log fills at 5,000,000 a week.`;
@@ -445,6 +452,7 @@
       host.querySelectorAll('[data-cls]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.cls === st.cls)); b.disabled = !st.predicted || st.busy; });
       $('clicks').value = st.p; $('clicks').disabled = !st.predicted || st.busy; $('train').disabled = !st.predicted || st.busy;
       $('clicks-out').textContent = `${num(m)} · ${days(m)} days`;
+      code({ m: num(m).replaceAll(',', '_'), delta: cs.delta, h: NAME[st.cls] });
       $('task-text').textContent = cs.text;
       const parts = [line(`${NAME[st.cls]} · VC dimension ${VCT[st.cls]} · ${TAU[st.cls]}`)];
       if (run && !st.busy) {
@@ -520,16 +528,17 @@
           1048576: '1,048,576 is 2²⁰, every labelling of 20 points. Can one interval label three scores junk, keep, junk?',
         },
         explain: '211 = 190 + 20 + 1: a junk block chosen by its two ends, a single point, or no junk at all, against 2²⁰ = 1,048,576. The lab holds at most 12 points; watch the tree grow one point per level.',
-        onSolved: () => { st.predicted = true; regrow(); render(); },
+        onSolved: () => { st.predicted = true; show('open'); regrow(); render(); },
         focusAfter: () => host.querySelector('[data-cls="int"]'),
       });
-      host.querySelectorAll('[data-cls]').forEach(b => b.addEventListener('click', () => { st.cls = b.dataset.cls; regrow(); render(); }));
-      $('m').addEventListener('input', () => { st.m = Number($('m').value); st.xs = even(st.m); regrow(); render(); });
+      host.querySelectorAll('[data-cls]').forEach(b => b.addEventListener('click', () => { st.cls = b.dataset.cls; st.touched = true; regrow(); render(); }));
+      $('m').addEventListener('input', () => { st.m = Number($('m').value); st.xs = even(st.m); st.touched = true; regrow(); render(); });
+      $('ceil').addEventListener('click', () => { st.ceil = !st.ceil; if (!st.ceil) st.split = false; render(); });
       $('split').addEventListener('click', () => { st.split = !st.split; render(); });
       $('next').addEventListener('click', () => { st.grow = tree.m; st.leaf = (st.leaf + 1) % tree.leaves.length; st.readT = 1.6; st.hold = 4; render(); });
       $('pin').addEventListener('click', () => { st.pinned = { cls: st.cls, m: tree.m, count: tree.leaves.length }; render(); });
       $('reset').addEventListener('click', () => {
-        Object.assign(st, { cls: 'int', m: M_MAX, xs: even(M_MAX), split: false, pinned: null });
+        Object.assign(st, { touched: false, ceil: false, cls: 'int', m: M_MAX, xs: even(M_MAX), split: false, pinned: null });
         regrow(); render(); $('reset').focus();
       });
       const canvas = $('stage');
@@ -565,7 +574,7 @@
       canvas.addEventListener('pointerup', end);
       canvas.addEventListener('pointercancel', end);
     } else {
-      ['explore-controls', 'pin', 'next', 'jump', 'key1'].forEach(k => { $(k).hidden = true; });
+      ['explore-controls', 'pin', 'next', 'key1'].forEach(k => { $(k).hidden = true; });
       ['task', 'fix-controls', 'key2'].forEach(k => { $(k).hidden = false; });
       $('reset').classList.add('quiet');
       const q = document.createElement('div');
@@ -579,7 +588,7 @@
           conf: 'The confidence is not yours to trade: the reviewer fixed δ = 0.1. The certificate either holds at 90% or it does not.',
         },
         explain: 'At a million clicks the bound is 0.1035, about twice the 0.05 the reviewer needs, so it is not certified, even though the run itself may be fine. The bound shrinks slowly, like √(log m / m).',
-        onSolved: () => { st.predicted = true; render(); },
+        onSolved: () => { st.predicted = true; show('open'); render(); },
         focusAfter: () => host.querySelector('[data-cls="int"]'),
       });
       host.querySelectorAll('[data-cls]').forEach(b => b.addEventListener('click', () => { st.cls = b.dataset.cls; st.run = null; st.solved = false; render(); }));
