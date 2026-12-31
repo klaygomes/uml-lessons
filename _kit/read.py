@@ -48,6 +48,11 @@ def sectioned(text: str) -> str:
     return "## Overview\n" + head + "\n\n## " + rest + "\n"
 
 
+def links_to_page(body: str) -> str:
+    here = set(re.findall(r'\bid="([^"]+)"', body))
+    return re.sub(r'href="#([^"]+)"', lambda m: m.group(0) if m.group(1) in here else f'href="3-page/3-page.html#{m.group(1)}"', body)
+
+
 def render(md: Path) -> str:
     text = sectioned(md.read_text(encoding="utf-8"))
     slots = {name: f'<p class="pending">[{html.escape(name)}: built on the lesson page]</p>' for name in SLOT.findall(text)}
@@ -66,7 +71,7 @@ def render(md: Path) -> str:
     number = course.number_of(md.parent)
     body = blocks.finish(body, number, "..")
     body = terms.mark(body, number)
-    return highlight.highlight(body) + terms.symbols(number)
+    return links_to_page(highlight.highlight(body)) + terms.symbols(number)
 
 
 def page(folder: Path, md: Path, body: str) -> str:
