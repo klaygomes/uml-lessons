@@ -1,7 +1,7 @@
 {
   "winner": {
     "title": "The smallest of sixty noisy numbers",
-    "caption": "The smallest of many noisy numbers is the one whose noise was most negative. The test set picked T = 11 and reported 0.165; its true risk is 0.208.",
+    "caption": "The smallest of many noisy numbers is usually one that got lucky. The test set picked T = 11 and reported 0.165; its true risk is 0.208.",
     "animated": false,
     "phone": true
   },
@@ -19,13 +19,13 @@
   },
   "union": {
     "title": "Seven intervals hold at once",
-    "caption": "With seven candidates on 200 messages every interval is ±0.119, and all seven hold together with probability at least 1 − δ. So ĥ’s true risk lands within 2ε of the best candidate’s.",
+    "caption": "With seven candidates on 200 messages every interval is ±0.119, and all seven hold together with probability at least 1 − δ. So, on that event, ĥ’s true risk lands within 2ε of the best candidate’s.",
     "animated": false,
     "phone": true
   },
   "selection-curve": {
     "title": "The model-selection curve and three grids",
-    "caption": "The validation risk bottoms out near T = 9 and climbs while the empirical risk stays flat. A grid that misses the bottom picks a worse filter and never knows it.",
+    "caption": "The validation risk bottoms out near T = 9 and climbs while the empirical risk stays low. A grid that misses the bottom picks a worse filter and never knows it.",
     "animated": false,
     "phone": true
   },

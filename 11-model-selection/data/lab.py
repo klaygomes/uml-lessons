@@ -11,26 +11,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from sim import ALL, D, ETA, boost, draw_factory, true_risk
 
-DELTA, CAP, RUNS = 0.05, 0.20, 1000
-GRIDS = {"every": list(range(1, 65)), "doubling": [1, 2, 4, 8, 16, 32, 64], "coarse": [1, 30, 60]}
-CASES = [(2500, 0.05, 0.10), (2500, 0.06, 0.10), (2500, 0.05, 0.12),
-         (3000, 0.045, 0.10), (2000, 0.06, 0.12), (2800, 0.05, 0.11)]
-H = (2 * ALL - 1).astype(np.float64)
-
-
-def size_for(margin, r):
-    return math.ceil(math.log(2 * r / DELTA) / (2 * margin ** 2))
-
-
-def margin(r, m):
-    return math.sqrt(math.log(2 * r / DELTA) / (2 * m))
+DELTA = 0.05
+TAIL = ((np.arange(8192)[:, None] >> np.arange(13)) & 1) * 2 - 1
+HEAD = ((np.arange(128)[:, None] >> np.arange(7)) & 1) * 2 - 1
+ETA_HEAD = np.where((HEAD > 0).sum(1) >= 4, 0.9, 0.1)
 
 
 def draw(m, rng):
     X = rng.integers(0, 2, size=(m, D))
     rel = X[:, :7].sum(1) >= 4
     y = np.where(rng.random(m) < np.where(rel, 0.9, 0.1), 1, -1)
-    return 2 * X - 1, y
+    return (2 * X - 1).astype(np.float64), y
 
 
 def boost_np(Xs, Y, T=64):
@@ -61,27 +52,10 @@ def errors(steps, Xs, Y):
     return np.array(out)
 
 
-def config(args):
-    case, grid, arrangement, seed = args
-    budget, report, slack = CASES[case]
-    r = len(GRIDS[grid])
-    if arrangement == "separate":
-        mt, mv = size_for(report, 1), size_for(slack / 2, r)
-        rep = margin(1, mt)
-    else:
-        mt, mv = max(size_for(report, r), size_for(slack / 2, r)), 0
-        rep = margin(r, mt)
-    n = budget - mt - mv
-    rng = np.random.default_rng(seed)
-    idx = np.array(GRIDS[grid]) - 1
-    ok = 0
-    for _ in range(RUNS):
-        steps = boost_np(*draw(n, rng))
-        et = errors(steps, *draw(mt, rng))[idx]
-        ev = errors(steps, *draw(mv, rng))[idx] if mv else et
-        k = int(np.argmin(ev))
-        ok += et[k] + rep <= CAP + 1e-12
-    return case, grid, arrangement, {"train": n, "val": mv, "test": mt, "rate": round(ok / RUNS, 3)}
+def risk_of(A):
+    q = np.sort(TAIL @ A[7:])
+    junk = (8192 - np.searchsorted(q, -(HEAD @ A[:7]), side="left")) / 8192
+    return float(np.mean(junk * (1 - ETA_HEAD) + (1 - junk) * ETA_HEAD))
 
 
 def act1(r, m, sets, rng, steps, LD):
@@ -118,18 +92,10 @@ def main():
     assert all(abs(a - r["LD"]) < 1e-12 for a, r in zip(LD, rows))
     rng = np.random.default_rng(11)
     ref = [act1(r, m, 20000, rng, steps, LD) for r, m in ((60, 200), (60, 1000), (1, 200))]
-    jobs = [(c, g, a, 1000 * c + 10 * gi + ai) for c in range(len(CASES)) for gi, g in enumerate(GRIDS) for ai, a in enumerate(("separate", "reuse"))]
-    with ProcessPoolExecutor() as ex:
-        done = list(ex.map(config, jobs))
-    cases = [{"budget": b, "report": rep, "slack": sl, "configs": {}} for b, rep, sl in CASES]
-    for c, g, a, v in done:
-        cases[c]["configs"][f"{g}/{a}"] = v
-    data = {"delta": DELTA, "cap": CAP, "runs": RUNS, "steps": [[j, round(a, 12)] for j, a in steps], "LD": LD, "ref": ref, "cases": cases}
+    data = {"delta": DELTA, "steps": [[j, round(a, 12)] for j, a in steps], "LD": LD, "ref": ref}
     out = HERE.parent / "3-page" / "lab-data.js"
     out.write_text("window.LAB_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")
     print(json.dumps(ref))
-    for i, c in enumerate(cases):
-        print(i + 1, c["budget"], c["report"], c["slack"], {k: (v["train"], v["val"], v["test"], v["rate"]) for k, v in c["configs"].items()})
 
 
 if __name__ == "__main__":

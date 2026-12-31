@@ -6,14 +6,10 @@
   const f = (v, d = 3) => K.fmt(v, d);
   const num = n => n.toLocaleString('en-US');
   const pc = v => `${Math.round(v * 100)}%`;
-  const tgt = v => f(v, String(v).length > 4 ? 3 : 2);
-  const DELTA = DATA.delta, CAP = DATA.cap, STEPS = DATA.steps, LD = DATA.LD, CASES = DATA.cases;
+  const DELTA = DATA.delta, STEPS = DATA.steps, LD = DATA.LD;
   const REF = { team: DATA.ref[0], big: DATA.ref[1], one: DATA.ref[2] };
   const margin = (r, m) => Math.sqrt(Math.log(2 * r / DELTA) / (2 * m));
-  const sizeFor = (e, r) => Math.ceil(Math.log(2 * r / DELTA) / (2 * e * e));
-  const GRIDS = { every: Array.from({ length: 64 }, (_, i) => i + 1), doubling: [1, 2, 4, 8, 16, 32, 64], coarse: [1, 30, 60] };
-  const GRID_NAME = { every: 'every-round', doubling: 'doubling', coarse: 'coarse' };
-  const STREAK = 3, TEAM_MARGIN = margin(64, 200);
+  const GRID = [1, 2, 4, 8, 16, 32, 64], FEWEST = 50;
 
   function rng(seed) {
     let a = seed >>> 0;
@@ -161,10 +157,10 @@
       pen.text(String(first), X(0), box.y + box.h + 24, { color: c.soft, size: fig });
       pen.text(String(last), X(n - 1), box.y + box.h + 24, { color: c.soft, size: fig });
     }
-    pen.text('rounds T', box.x + box.w / 2, box.y + box.h + 24, { color: c.soft, size: fig });
+    pen.text('rounds T', box.x + box.w / 2, box.y + box.h + (n <= 8 ? 40 : 24), { color: c.soft, size: fig });
   }
 
-  function histogram(s, box, d, pin) {
+  function histogram(s, box, d) {
     const { pen, c } = s, fig = size('--text-fig');
     const X = v => box.x + box.w * (v - LO) / (HI - LO);
     pen.text('true risk minus reported, per draw', box.x, box.y - 12, { align: 'left', color: c.soft, size: fig });
@@ -175,88 +171,40 @@
     });
     pen.line([[X(0), box.y], [X(0), box.y + box.h]], c.ink, 1.5, [5, 4]);
     pen.text('honest: 0', X(0) - 5, box.y + 12, { align: 'right', color: c.ink, size: fig });
-    if (!d && !pin) { pen.text('Draw 500 test sets to fill this', box.x + box.w / 2, box.y + box.h / 2, { color: c.soft, size: size('--text-micro'), font: 'ui' }); return; }
-    const top = Math.max(1, ...(d ? d.hist : []), ...(pin ? pin.hist : [])) / 0.7;
-    const bw = box.w / NB;
-    if (d) d.hist.forEach((n, i) => { if (n) pen.rect(box.x + i * bw + 0.5, box.y + box.h - box.h * n / top, Math.max(1, bw - 1), box.h * n / top, c.soft, 0.75); });
-    if (pin) {
-      const pts = [];
-      pin.hist.forEach((n, i) => { const y = box.y + box.h - box.h * n / top; pts.push([box.x + i * bw, y], [box.x + (i + 1) * bw, y]); });
-      pen.line(pts, c.input, 1.5, [4, 3]);
-      pen.line([[X(pin.gap), box.y], [X(pin.gap), box.y + box.h]], c.input, 2, [6, 4]);
-    }
-    if (d) {
-      pen.line([[X(d.gap), box.y], [X(d.gap), box.y + box.h]], c.accent, 2.5);
-      pen.text(`average gap ${f(d.gap)}`, X(d.gap) + 6, box.y + 30, { align: 'left', color: c.accentInk, size: fig, weight: 600 });
-    }
+    const top = Math.max(1, ...d.hist) / 0.7, bw = box.w / NB;
+    d.hist.forEach((n, i) => { if (n) pen.rect(box.x + i * bw + 0.5, box.y + box.h - box.h * n / top, Math.max(1, bw - 1), box.h * n / top, c.soft, 0.75); });
+    pen.line([[X(d.gap), box.y], [X(d.gap), box.y + box.h]], c.accent, 2.5);
+    pen.text(`average ${f(d.gap)}`, X(d.gap) + 6, box.y + 30, { align: 'left', color: c.accentInk, size: fig, weight: 600 });
   }
 
-  function mount(host, mode) {
+  function mount(host) {
     host.replaceChildren(document.getElementById('ms-lab').content.cloneNode(true));
     const uid = `${host.id}-`, $ = k => host.querySelector(`[data-k="${k}"]`);
     host.querySelectorAll('[data-k]').forEach(el => { el.id = uid + el.dataset.k; });
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
-    const explore = mode === 'explore', canvas = $('stage');
-    const st = explore
-      ? { predicted: false, r: 60, m: 200, one: null, many: null, pinned: null, busy: false, u: 1, seed: 1 }
-      : { predicted: false, seq: 0, attempt: 0, grid: 'every', val: '0', test: '200', run: null, verdict: null, failed: false, streak: 0, passes: [], solved: false, bad: false, u: 1, busy: false };
+    const canvas = $('stage');
+    const st = { predicted: false, r: 60, m: 200, one: null, many: null, runs: [], busy: false, u: 1, seed: 1 };
 
-    const caseOf = () => CASES[st.seq % CASES.length];
-    const weekNo = () => st.seq + 1;
-    const parseN = v => { const t = String(v).trim().replace(/,/g, ''); return /^\d+$/.test(t) ? Number(t) : NaN; };
-
-    const exLayout = w => (w >= 640
-      ? { sieve: { x: 44, y: 34, w: Math.round(w * 0.55) - 60, h: 196 }, hist: { x: Math.round(w * 0.55) + 20, y: 34, w: w - Math.round(w * 0.55) - 36, h: 196 } }
-      : { sieve: { x: 44, y: 34, w: w - 60, h: 180 }, hist: { x: 16, y: 304, w: w - 32, h: 140 } });
-    const heightFor = w => (explore ? (w >= 640 ? 290 : 490) : (w >= 640 ? 420 : 466));
+    const nowOne = () => (st.one && st.one.r === st.r && st.one.m === st.m ? st.one : null);
+    const nowMany = () => (st.many && st.many.r === st.r && st.many.m === st.m ? st.many : null);
+    const exLayout = w => {
+      if (!nowMany()) return { sieve: { x: 44, y: 34, w: w - 60, h: w >= 640 ? 196 : 180 } };
+      return w >= 640
+        ? { sieve: { x: 44, y: 34, w: Math.round(w * 0.55) - 60, h: 196 }, hist: { x: Math.round(w * 0.55) + 20, y: 34, w: w - Math.round(w * 0.55) - 36, h: 196 } }
+        : { sieve: { x: 44, y: 34, w: w - 60, h: 180 }, hist: { x: 16, y: 304, w: w - 32, h: 140 } };
+    };
+    const heightFor = w => (w >= 640 ? 290 : nowMany() ? 490 : 260);
 
     function drawExplore(s) {
       const { pen, c, w } = s, L = exLayout(w);
       if (st.busy) { pen.text('Drawing 500 test sets…', w / 2, 140, { color: c.soft, size: size('--text-micro'), font: 'ui' }); return; }
-      const cand = candidatesFor(st.r), d = st.one && st.one.r === st.r && st.one.m === st.m ? st.one : null;
+      const cand = candidatesFor(st.r), d = nowOne();
       const items = cand.map((T, i) => ({ T, truth: LD[T - 1], v: d ? d.te[i] : undefined }));
-      sieve(s, L.sieve, items, { k: d ? d.k : null, u: st.u, title: w >= 640 ? 'risk of each candidate on this test set' : 'risk on this test set', showTruth: true, label: it => `reported ${f(it.v)}` });
-      const many = st.many && st.many.r === st.r && st.many.m === st.m ? st.many : null;
-      histogram(s, L.hist, many, st.pinned);
+      sieve(s, L.sieve, items, { k: d ? d.k : null, u: st.u, title: w >= 640 ? (d ? 'risk of each candidate on this test set' : 'true risk of each candidate') : (d ? 'risk on this test set' : 'true risk'), showTruth: true, label: it => `reported ${f(it.v)}` });
+      if (nowMany()) histogram(s, L.hist, nowMany());
     }
 
-    function drawFix(s) {
-      const { pen, c, w } = s, fig = size('--text-fig'), cs = caseOf(), run = st.run;
-      const B = { x: 16, y: 26, w: w - 32, h: 22 };
-      const mv = run ? run.mv : parseN(st.val), mt = run ? run.mt : parseN(st.test);
-      pen.text(`week ${weekNo()}: ${num(cs.budget)} labels`, B.x, 14, { align: 'left', color: c.soft, size: fig });
-      if (mv >= 0 && mt >= 1 && mv + mt < cs.budget) {
-        const n = cs.budget - mv - mt, X = v => B.x + B.w * v / cs.budget;
-        pen.rect(X(0), B.y, X(n) - X(0), B.h, c.paper2, 1);
-        if (mv) pen.rect(X(n), B.y, X(n + mv) - X(n), B.h, c.inputSoft, 1);
-        pen.rect(X(n + mv), B.y, X(cs.budget) - X(n + mv), B.h, c.inputSoft, 0.55);
-        [n, n + mv].forEach(v => pen.line([[X(v), B.y - 3], [X(v), B.y + B.h + 3]], c.input, 2));
-        pen.line([[B.x, B.y], [B.x + B.w, B.y], [B.x + B.w, B.y + B.h], [B.x, B.y + B.h], [B.x, B.y]], c.rule, 1);
-        if (w >= 480) pen.text(`training ${num(n)} · validation ${num(mv)} · test ${num(mt)}`, B.x, B.y + B.h + 17, { align: 'left', color: c.ink, size: fig });
-        else { pen.text(`training ${num(n)}`, B.x, B.y + B.h + 17, { align: 'left', color: c.ink, size: fig }); pen.text(`validation ${num(mv)} · test ${num(mt)}`, B.x, B.y + B.h + 33, { align: 'left', color: c.ink, size: fig }); }
-      }
-      const S = { x: 44, y: w >= 480 ? 112 : 126, w: w - 60, h: w >= 640 ? 140 : 150 };
-      const grid = run ? run.grid : st.grid, cand = GRIDS[grid];
-      const items = cand.map((T, i) => ({ T, v: run ? run.cand[i] : undefined }));
-      sieve(s, S, items, { k: run ? run.k : null, u: st.u, title: run ? (w >= 560 ? `the ${GRID_NAME[grid]} grid’s ${cand.length} candidates on the ${run.mv ? 'validation' : 'test'} set` : `${cand.length} candidates on the ${run.mv ? 'validation' : 'test'} set`) : `the ${GRID_NAME[grid]} grid: ${cand.length} candidates`, label: it => `chosen: T = ${it.T}` });
-      const R = { x: 44, y: S.y + S.h + 76, w: w - 72, h: 30 }, lo = 0, hi = 0.3, X = v => R.x + R.w * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo);
-      pen.text('the report and its margin', R.x - 30, R.y - 26, { align: 'left', color: c.soft, size: fig });
-      pen.line([[R.x, R.y + R.h], [R.x + R.w, R.y + R.h]], c.rule, 1);
-      [0, 0.1, 0.2, 0.3].forEach(v => { pen.line([[X(v), R.y + R.h], [X(v), R.y + R.h + 4]], c.soft, 1); pen.text(f(v, 1), X(v), R.y + R.h + 17, { color: c.soft, size: fig }); });
-      pen.line([[X(CAP), R.y - 2], [X(CAP), R.y + R.h]], c.ink, 1.5, [5, 4]);
-      if (run && st.u >= 1) {
-        const pass = st.verdict && st.verdict.kind === 'pass', y = R.y + R.h / 2;
-        pen.line([[X(run.Lt - run.rep), y - 6], [X(run.Lt - run.rep), y + 6]], c.ink, 2);
-        pen.line([[X(run.Lt + run.rep), y - 6], [X(run.Lt + run.rep), y + 6]], pass ? c.ok : c.ink, 2);
-        pen.line([[X(run.Lt - run.rep), y + 6], [X(run.Lt + run.rep), y + 6]], c.ink, 2);
-        pen.dot(X(run.Lt), y, 4.5, c.accent);
-        pen.ring(X(run.LD), y, 6, pass ? c.ok : c.soft, 2);
-        const right = X(run.Lt + run.rep) > R.x + R.w * 0.7;
-        pen.text(`certified ${f(run.Lt + run.rep)}`, X(run.Lt + run.rep) + (right ? -8 : 8), R.y - 6, { align: right ? 'right' : 'left', color: pass ? c.ok : c.ink, size: fig, weight: 600 });
-      } else pen.text('0.20 allowed', X(CAP) + 6, R.y + 10, { align: 'left', color: c.ink, size: fig });
-    }
-
-    const stage = K.stage(canvas, s => (explore ? drawExplore(s) : drawFix(s)), { height: heightFor });
+    const stage = K.stage(canvas, drawExplore, { height: heightFor });
     const loop = K.loop(host, dt => {
       st.u = Math.min(1, st.u + dt / 1.3);
       stage.redraw();
@@ -270,201 +218,64 @@
     }
 
     function exploreWhy() {
-      if (!st.predicted) return 'Answer the question above to open the lab. It starts on the team’s case: sixty candidates, 200 test messages.';
-      const parts = [], r = st.r, m = st.m;
-      if (r === 1) parts.push('One candidate, T = 9, fixed before the test set was drawn. Nothing is chosen, so its test error is an honest measurement: over many draws it averages the true risk, 0.200, and lands below it about as often as above.');
-      else if (r < 9) {
-        const lo = Math.min(...LD.slice(0, r));
-        parts.push(`With T = 1 to ${r} the true risks still differ a lot, from ${f(LD[0])} down to ${f(lo)}, so a test set mostly tells the poor filters from the good ones. Compare the average gap here with r = 60.`);
-      } else {
+      const parts = [], r = st.r, d = nowOne(), many = nowMany();
+      if (r === 1) parts.push('One filter, T = 9, fixed before the test set was drawn. Nothing is chosen, so its test error is an honest measurement.');
+      else if (r === 2) parts.push('The first two filters have the same true risk, 0.375.');
+      else if (r < 9) parts.push(`With T = 1 to ${r}, the true risks run from ${f(LD[0])} down to ${f(Math.min(...LD.slice(0, r)))}: the test set has some clearly worse filters to throw out.`);
+      else if (r === 9) parts.push('With T = 1 to 9, one filter, T = 9, has the lowest true risk, 0.200.');
+      else {
         const [lo, hi] = plateau(r);
-        parts.push(`From T = 9 on the true risks sit on a plateau between ${f(lo)} and ${f(hi)}, so the test set is choosing among near equals by their noise: the winner is the one whose noise happened to be most negative.`);
+        parts.push(`From T = 9 to ${r} the true risks lie between ${f(lo)} and ${f(hi)}. Among near equals, luck does much of the choosing.`);
       }
-      if (m === 50) parts.push('Fifty messages: each test error moves in steps of 0.02, and the noise is large.');
-      else if (m === 200) parts.push('Two hundred messages, the team’s test set.');
-      else if (m === 1000) parts.push('A thousand messages, the end of the slider: much less noise per test error.');
-      const d = st.one && st.one.r === r && st.one.m === m ? st.one : null;
-      const many = st.many && st.many.r === r && st.many.m === m ? st.many : null;
-      if (!d && !many) parts.push('Draw a test set to watch the sieve keep the smallest test error, or draw 500 to see the average.');
-      if (d && st.u >= 1) parts.push(`This draw: ${r === 1 ? 'the only candidate' : 'the winner'} is T = ${d.T}, reported ${f(d.rep)} against a true risk of ${f(d.tru)}, ${d.tru > d.rep ? `${f(d.tru - d.rep)} too optimistic` : d.tru < d.rep ? `${f(d.rep - d.tru)} too pessimistic, which happens` : 'exactly right this time'}.`);
-      if (many) parts.push(`Over ${many.n} test sets the reported number averages ${f(many.rep)} and the winner’s true risk ${f(many.tru)}: ${Math.abs(many.gap) < 0.002 ? 'no gap to speak of' : `a gap of ${f(many.gap)}`}, with the truth above the report in ${pc(many.above)} of draws.`);
+      if (d && st.u >= 1) parts.push(`This draw: ${r === 1 ? 'it' : `the winner, T = ${d.T},`} reported ${f(d.rep)} and its true risk is ${f(d.tru)}, so the report was ${d.tru > d.rep ? `${f(d.tru - d.rep)} too optimistic` : d.tru < d.rep ? `${f(d.rep - d.tru)} too pessimistic, which happens` : 'exactly right'}.`);
+      if (many && r === 1) parts.push(`Over ${many.n} test sets the report averages ${f(many.rep)} against a truth of ${f(many.tru)}: what difference is left is chance.`);
+      else if (many) parts.push(`Over ${many.n} test sets the winner reports ${f(many.rep)} on average and its true risk averages ${f(many.tru)}. The truth is above the report in ${pc(many.above)} of draws.`);
+      if (!many) parts.push('One draw can go either way. Draw 500 to see the habit.');
+      else if (st.runs.length < 2) parts.push('Now change one thing and draw 500 again.');
       return parts.join(' ');
     }
 
     function exploreRender() {
-      const on = st.predicted;
+      if (st.predicted) show('go');
       $('r').value = String(st.r); $('r-out').textContent = String(st.r);
       $('m').value = String(st.m); $('m-out').textContent = num(st.m);
-      ['r', 'm', 'draw', 'many', 'pin', 'reset'].forEach(k => { $(k).disabled = !on || st.busy; });
-      const many = st.many && st.many.r === st.r && st.many.m === st.m ? st.many : null;
-      $('pin').disabled = !on || st.busy || !many;
-      $('key-pin').hidden = !st.pinned;
+      ['r', 'm', 'draw', 'many', 'reset'].forEach(k => { $(k).disabled = st.busy; });
+      const d = nowOne(), many = nowMany(), touched = Boolean(st.one || st.many || st.busy);
+      $('r-control').hidden = !st.runs.length;
+      canvas.hidden = !touched;
+      $('key-ex').hidden = !touched;
+      $('key-dot').hidden = !d; $('key-win').hidden = !d;
+      $('key-bar').hidden = !many; $('key-line').hidden = !many;
       const lines = [];
-      const d = st.one && st.one.r === st.r && st.one.m === st.m ? st.one : null;
-      if (!on) lines.push(div(['locked until you predict']));
-      else if (st.busy) lines.push(div(['drawing…']));
-      else {
-        lines.push(div([d && st.u >= 1 ? `one test set: winner T = ${d.T} · reported ${f(d.rep)} · true ${f(d.tru)}` : `r = ${st.r} · ${num(st.m)} test messages · no test set drawn yet`]));
-        if (many) lines.push(div([`${many.n} test sets: average reported ${f(many.rep)} · average true ${f(many.tru)} · gap `, ['span', f(many.gap), 'changed']]));
-      }
+      if (st.busy) lines.push(div(['drawing…']));
+      else if (d && st.u >= 1) lines.push(div([`one test set: winner T = ${d.T} · reported ${f(d.rep)} · true ${f(d.tru)}`]));
       $('result').replaceChildren(...lines);
-      $('why').textContent = exploreWhy();
-      $('compare').hidden = !st.pinned;
-      if (st.pinned) {
-        const p = st.pinned;
-        $('compare').textContent = `Pinned: r = ${p.r}, ${num(p.m)} test messages, average gap ${f(p.gap)}, truth above the report in ${pc(p.above)}.${many ? ` Now: r = ${many.r}, ${num(many.m)} test messages, average gap ${f(many.gap)}, ${pc(many.above)}.` : ''}`;
-      }
-      canvas.setAttribute('aria-label', d ? `Sixty-four or fewer candidates sieved by test error: ${st.r} candidates on ${st.m} messages, winner T = ${d.T}, reported ${f(d.rep)}, true risk ${f(d.tru)}.${many ? ` Histogram of ${many.n} draws, average gap ${f(many.gap)}.` : ''}` : `True risks of the ${st.r} candidates; no test set drawn yet.`);
+      $('why').textContent = touched && !st.busy ? exploreWhy() : st.busy ? '' : 'You start on the team’s case: sixty filters, 200 test messages. Draw a test set and watch the worst scores drop out until one winner is left.';
+      $('log').hidden = !st.runs.length;
+      $('log-rows').replaceChildren(...st.runs.map(p => {
+        const tr = document.createElement('tr');
+        [String(p.r), num(p.m), f(p.rep), f(p.tru), f(p.gap)].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
+        return tr;
+      }));
+      canvas.setAttribute('aria-label', d ? `${st.r} candidates on ${st.m} messages, winner T = ${d.T}, reported ${f(d.rep)}, true risk ${f(d.tru)}.${many ? ` Histogram of ${many.n} draws, average gap ${f(many.gap)}.` : ''}` : `True risks of the ${st.r} candidates.${many ? ` Histogram of ${many.n} draws, average gap ${f(many.gap)}.` : ''}`);
     }
 
-    function judge(cs, grid, mv, mt) {
-      const r = GRIDS[grid].length, sep = mv > 0;
-      const rep = sep ? margin(1, mt) : margin(r, mt);
-      const slack = 2 * (sep ? margin(r, mv) : margin(r, mt));
-      const needT = sep ? sizeFor(cs.report, 1) : Math.max(sizeFor(cs.report, r), sizeFor(cs.slack / 2, r));
-      const needV = sep ? sizeFor(cs.slack / 2, r) : 0;
-      const base = { r, sep, rep, slack };
-      if (rep > cs.report + 1e-12) return { ...base, kind: 'report' };
-      if (slack > cs.slack + 1e-12) return { ...base, kind: 'slack' };
-      const bigT = mt > Math.floor(needT * 1.02), bigV = mv > Math.floor(needV * 1.02);
-      if (bigT || bigV) return { ...base, kind: 'waste', bigT, bigV };
-      return { ...base, kind: 'margins', rate: cs.configs[`${grid}/${sep ? 'separate' : 'reuse'}`].rate };
-    }
+    function render() { exploreRender(); stage.resize(); }
 
-    function week(grid, mv, mt) {
-      const cs = caseOf(), n = cs.budget - mv - mt, cand = GRIDS[grid];
-      const g = rng(7919 * (st.seq + 1) + 104729 * (st.attempt + 1));
-      const steps = boost(draw(n, g));
-      const te = errs(steps, draw(mt, g)), ev = mv ? errs(steps, draw(mv, g)) : te;
-      const vals = cand.map(T => ev[T - 1]);
-      let k = 0; vals.forEach((v, i) => { if (v < vals[k]) k = i; });
-      const T = cand[k];
-      return { grid, mv, mt, n, cand: vals, k, T, Lv: ev[T - 1], Lt: te[T - 1], LD: trueRisk(steps, T) };
-    }
-
-    function ship(again = false) {
-      const mv = parseN(st.val), mt = parseN(st.test), cs = caseOf();
-      if (!(mv >= 0 && mt >= 1 && cs.budget - mv - mt >= 100)) { st.bad = true; render(); return; }
-      if (again) st.attempt++;
-      const v = judge(cs, st.grid, mv, mt);
-      st.busy = true; render();
-      setTimeout(() => {
-        const run = week(st.grid, mv, mt);
-        run.rep = v.rep; run.slack = v.slack;
-        const cert = run.Lt + v.rep;
-        let kind = v.kind;
-        if (kind === 'margins') kind = v.rate < 0.95 ? (cert <= CAP + 1e-12 ? 'lucky' : 'weak') : (cert <= CAP + 1e-12 ? 'pass' : 'unlucky');
-        st.run = run; st.verdict = { ...v, kind, cert, first: !st.failed };
-        if (kind === 'pass') {
-          if (!st.failed) st.streak++; else st.streak = 0;
-          st.passes.push({ week: weekNo(), grid: st.grid, mv, mt, run, rep: v.rep });
-          if (st.streak >= STREAK) st.solved = true;
-        } else if (kind !== 'unlucky') { st.failed = true; st.streak = 0; }
-        st.attempt++;
-        st.busy = false;
-        animate();
-        render();
-      }, 30);
-    }
-
-    function fixWhy() {
-      const cs = caseOf(), v = st.verdict, run = st.run;
-      if (!st.predicted) return 'Answer the question above to unlock the split.';
-      if (st.bad) return `Type whole numbers: validation from 0, test from 1, and leave at least 100 of the ${num(cs.budget)} labels for training.`;
-      if (st.busy) return '';
-      if (!v) return 'Choose a grid, type the two sizes, and ship. The lab shows nothing before you ship, so work the margins out first. The first wrong ship of a week restarts the streak.';
-      if (st.u < 1) return '';
-      const again = ' Not shipped, so the streak starts again.';
-      const judged = v.sep ? '' : ` The test set chose among ${v.r} filters, so its margin is charged for all ${v.r}.`;
-      if (v.kind === 'report') return `Your reported number could be off by ${f(v.rep)}, more than the ${tgt(cs.report)} the manager allows.${judged} The test set is too small for the claim.${again}`;
-      if (v.kind === 'slack') return `The chosen filter is only guaranteed within ${f(v.slack)} of the best candidate, more than the ${tgt(cs.slack)} the manager allows. The set that chooses is charged for ${v.r} candidates and is too small for that.${again}`;
-      if (v.kind === 'waste') {
-        const which = v.bigT && v.bigV ? 'both checking sets are' : v.bigT ? 'the test set is' : 'the validation set is';
-        return `The margins hold (report within ${f(v.rep)}, selection within ${f(v.slack)}), but ${which} bigger than they need to be, and those labels could have trained the filter. The manager ships only the smallest sets that meet the margins, give or take 2%.${again}`;
-      }
-      const cert = f(v.cert);
-      const why = run.grid === 'coarse' ? 'The coarse grid’s three candidates can all miss the rounds where this training sequence does best.' : `Trained on only ${num(run.n)} labels, the filter itself is too weak.`;
-      if (v.kind === 'weak') return `The margins are honest and as small as they can be, but this week’s filter certifies ${cert}, above 0.20. ${why} At this split only ${pc(v.rate)} of weeks certify at most 0.20.${again}`;
-      if (v.kind === 'lucky') return `This week certifies ${cert}, but that is this week. At this split only ${pc(v.rate)} of weeks certify at most 0.20, and the manager wants a split that does in at least 95% of weeks, the same confidence as the margins. ${why}${again}`;
-      if (v.kind === 'unlucky') return `Your split is right: at this split ${pc(v.rate)} of weeks certify at most 0.20. This week was one of the rest, certifying ${cert}. An unlucky week does not count against you: run this week again.`;
-      const head = `Shipped: the report is ${f(run.Lt)} ± ${f(v.rep)}, so the true risk is at most ${cert} with probability 95%, and the chosen filter is within ${f(v.slack)} of the best candidate.`;
-      if (st.solved) return head;
-      if (!v.first) return `${head} This week had a wrong ship first, so it does not count toward the streak; the next week starts it again.`;
-      return `${head} ${st.streak} of ${STREAK} in a row.`;
-    }
-
-    let counting = 0;
-    function countDown(el, from, to, id) {
-      if (el.dataset.run === String(id)) return;
-      el.dataset.run = String(id);
-      cancelAnimationFrame(counting);
-      if (K.reduced.matches) { el.textContent = f(to); return; }
-      const t0 = performance.now(), span = 1100;
-      const step = now => {
-        const u = Math.min(1, (now - t0) / span), e = 1 - (1 - u) ** 3;
-        el.textContent = f(from + (to - from) * e);
-        if (u < 1) counting = requestAnimationFrame(step);
-      };
-      counting = requestAnimationFrame(step);
-    }
-
-    function fixRender() {
-      const cs = caseOf(), on = st.predicted, v = st.verdict, done = v && v.kind === 'pass';
-      $('task-text').textContent = `Week ${weekNo()}: users labelled ${num(cs.budget)} messages. The report must be within ${tgt(cs.report)} of the shipped filter’s true risk and the shipped filter within ${tgt(cs.slack)} of the best candidate, each with probability 95%, and the certified risk (report plus its margin) must be at most 0.20.`;
-      $('task-rules').textContent = 'The manager ships only the smallest checking sets that meet the margins, give or take 2%, so every other label trains the filter, and only a split that certifies at most 0.20 in at least 95% of weeks. Three weeks in a row, each shipped on the first try, and the filter ships for good.';
-      $('streak').textContent = st.solved ? `Shipped in a row: ${STREAK} of ${STREAK}.` : `Week ${weekNo()} · shipped in a row: ${st.streak} of ${STREAK}`;
-      host.querySelectorAll('[data-grid]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.grid === st.grid)); b.disabled = !on || done || st.busy; });
-      ['val', 'test'].forEach(k => { const el = $(k); if (el.value !== st[k]) el.value = st[k]; el.disabled = !on || done || st.busy; el.setAttribute('aria-invalid', String(Boolean(on && st.bad))); });
-      const mv = parseN(st.val), mt = parseN(st.test);
-      $('train-out').textContent = mv >= 0 && mt >= 0 && cs.budget - mv - mt >= 0 ? num(cs.budget - mv - mt) : '?';
-      $('ship').disabled = !on || done || st.busy || (v && v.kind === 'unlucky');
-      $('again').hidden = !(v && v.kind === 'unlucky');
-      $('advance').hidden = !(done && !st.solved);
-      $('another').hidden = !st.solved;
-      $('reset').disabled = !on || done || st.busy;
-      const lines = [], run = st.run;
-      if (!on) lines.push(div(['locked until you predict']));
-      else if (st.busy) lines.push(div(['training this week’s filter…']));
-      else if (run && st.u >= 1) {
-        lines.push(div([`trained on ${num(run.n)} · chose T = ${run.T} among ${GRIDS[run.grid].length} candidates on the ${run.mv ? 'validation' : 'test'} set (${f(run.Lv)})`]));
-        lines.push(div([`report ${f(run.Lt)} ± ${f(run.rep)} · certified ${f(run.Lt + run.rep)} · selection within ${f(run.slack)}`]));
-        lines.push(div([`true risk of the shipped filter: ${f(run.LD)}`]));
-        const k = v.kind;
-        lines.push(k === 'pass' ? div([['span', 'shipped', 'k-pass']]) : k === 'unlucky' ? div([['span', 'right split, unlucky week: run it again', 'changed']])
-          : div([['span', { report: 'not shipped: report margin too wide', slack: 'not shipped: selection margin too wide', waste: 'not shipped: checking sets bigger than needed', weak: 'not shipped: certified above 0.20', lucky: 'not shipped: certified this week only by luck' }[k], 'changed']]));
-      } else lines.push(div(['nothing shipped this week yet']));
-      $('result').replaceChildren(...lines);
-      $('why').textContent = fixWhy();
-      $('win').hidden = !st.solved;
-      if (st.solved) {
-        const last = st.passes.slice(-STREAK);
-        $('win-weeks').textContent = `Three weeks in a row, each shipped on the first try: ${last.map(p => `week ${p.week}, ${GRID_NAME[p.grid]} grid, validation ${num(p.mv)}, test ${num(p.mt)}`).join('; ')}.`;
-        const lp = last[last.length - 1];
-        countDown($('win-now'), TEAM_MARGIN, lp.rep, st.passes.length);
-        $('win-story').textContent = `This week’s filter reported ${f(lp.run.Lt)} and certified ${f(lp.run.Lt + lp.rep)}; its true risk is ${f(lp.run.LD)}, inside the bracket. When next month’s complaints come in, they will match the report.`;
-        document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
-      }
-      canvas.setAttribute('aria-label', run && st.u >= 1 ? `Week ${weekNo()}: training ${run.n}, validation ${run.mv}, test ${run.mt}; chose T = ${run.T}; report ${f(run.Lt)} plus or minus ${f(run.rep)}, certified ${f(run.Lt + run.rep)} against 0.20; true risk ${f(run.LD)}.` : `Week ${weekNo()}: ${num(cs.budget)} labels, nothing shipped yet.`);
-    }
-
-    function render() { if (explore) exploreRender(); else fixRender(); stage.resize(); }
-
-    if (explore) {
-      $('key-fix').hidden = true;
-      ['task', 'fix-controls', 'advance', 'another', 'win', 'again'].forEach(k => { $(k).hidden = true; });
-      const q = document.createElement('div');
-      $('ask').replaceChildren(q); $('ask').className = 'k-predict';
+    const show = K.hold(host);
+    const q = document.createElement('div');
+    $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       const T = REF.team, B = REF.big;
       K.ask(q, {
-        question: `Predict first. With sixty candidates and 200 test messages, the team’s procedure reports a number about ${f(T.gap, 2)} below the winner’s true risk, on average. Keep the sixty candidates and give the test set five times the messages, 1,000. What happens to that average gap?`,
-        options: [['same', 'It stays about the same: the gap comes from choosing, not from the size of the set'], ['shrinks', 'It shrinks, but the reported number is still too low on average'], ['zero', 'It vanishes: 1,000 messages measure every filter accurately'], ['flips', 'It turns around: the reported number is now too high on average']],
+        question: `Predict first. With sixty filters and 200 test messages, the winner’s report is about ${f(T.gap, 2)} below its true risk, on average. Give the test set five times the messages, 1,000. What happens to that gap?`,
+        options: [['same', 'Stays about the same'], ['shrinks', 'Shrinks, but the report is still too low'], ['zero', 'Vanishes'], ['flips', 'Turns around: the report becomes too high']],
         right: 'shrinks',
         hints: {
           same: 'Each test error is the true risk plus noise, and the noise of an average over 1,000 messages is smaller than over 200: lesson 4’s Hoeffding bound shrinks with the number of messages. The winner’s curse feeds on that noise.',
-          zero: 'Smaller noise is still noise. Sixty candidates whose true risks sit within a few hundredths of each other: is the smallest test error still the one whose noise happened to be most negative?',
+          zero: 'Smaller noise is still noise. Many of the sixty sit within a few hundredths of each other, so the smallest test error still tends to belong to a filter that got lucky.',
           flips: 'Picking the smallest of many numbers can only pull the pick down. Can choosing the minimum make the winner look worse than it is, on average?',
         },
-        explain: `Over 20,000 simulated test sets the average gap falls from ${f(T.gap)} at 200 messages to ${f(B.gap)} at 1,000, about a fifth, yet the reported number is still too low on average, and the truth sits above it in ${pc(B.above)} of draws. Two things shrink at once: each test error is less noisy, and the winner is more often one of the truly good filters. Neither removes the bias while one set both chooses and grades. Draw 500 at each size and see.`,
+        explain: `Over 20,000 simulated test sets the average gap falls from ${f(T.gap)} at 200 messages to ${f(B.gap)} at 1,000, about a fifth, yet the reported number is still too low on average, and the truth sits above it in ${pc(B.above)} of draws. Two things shrink at once: each test error is less noisy, and the winner is more often one of the truly good filters. Neither removes the bias while one set both chooses and grades. Try it at both sizes.`,
         onSolved: () => { st.predicted = true; render(); },
         focusAfter: () => $('draw'),
       });
@@ -474,51 +285,251 @@
       $('draw').addEventListener('click', () => { st.one = testDraw(st.r, st.m, rng(st.seed++)); animate(); render(); });
       $('many').addEventListener('click', () => {
         st.busy = true; render();
-        setTimeout(() => { st.many = manyDraws(st.r, st.m, rng(100000 + st.seed++)); st.busy = false; render(); }, 30);
+        setTimeout(() => { st.many = manyDraws(st.r, st.m, rng(100000 + st.seed++)); st.runs = [...st.runs.filter(p => p.r !== st.r || p.m !== st.m), st.many].slice(-4); st.busy = false; render(); }, 30);
       });
-      $('pin').addEventListener('click', () => { const m = st.many; if (m) { st.pinned = { r: m.r, m: m.m, hist: m.hist.slice(), gap: m.gap, above: m.above }; render(); } });
-      $('reset').addEventListener('click', () => { Object.assign(st, { r: 60, m: 200, one: null, many: null, pinned: null, u: 1 }); render(); $('reset').focus(); });
-    } else {
-      $('key-ex').hidden = true; $('key-fix').hidden = false;
-      ['explore-controls', 'pin', 'jump'].forEach(k => { $(k).hidden = true; });
-      ['task', 'fix-controls'].forEach(k => { $(k).hidden = false; });
-      const q = document.createElement('div');
-      $('ask').replaceChildren(q); $('ask').className = 'k-predict';
-      K.ask(q, {
-        question: 'One prediction before your first split. Take the doubling grid, seven candidates, and give the validation set nothing, so the test set both chooses the filter and reports its number. Charged honestly for that, how many of the 2,500 labels are left to train on, if the report must be within 0.05 and the chosen filter within 0.1 of the best candidate?',
-        options: [['192', '192'], ['635', '635'], ['1373', '1,373'], ['1762', '1,762']],
-        right: '1373',
-        hints: {
-          192: '192 is what all 64 candidates leave with a separate validation set and test set. Here there are seven candidates and one set.',
-          635: '635 is what the doubling grid leaves with a separate validation set (1,127) and test set (738). Here one set does both jobs: what must it be charged for?',
-          1762: '2,500 − 738 charges the test set for one filter. It chose among seven, so its margin has to cover all seven at once.',
-        },
-        explain: 'Choosing and reporting on one set is honest when the margin covers all seven candidates. A margin of 0.05 over seven needs m ≥ log(2 · 7/0.05)/(2 · 0.05²) = log 280/0.005 ≈ 1,126.9, so 1,127 labels; then the report is within 0.05 and the chosen filter within 2 × 0.05 = 0.1 of the best. That leaves 2,500 − 1,127 = 1,373 to train on, more than twice the 635 of the separate split. Every week the numbers change, and the manager wants the smallest sets that meet them.',
-        onSolved: () => { st.predicted = true; render(); },
-        focusAfter: () => $('val'),
-      });
-      const edit = () => { st.bad = false; if (st.verdict && st.verdict.kind !== 'pass') { st.verdict = null; st.run = null; } render(); };
-      $('val').addEventListener('input', () => { st.val = $('val').value; edit(); });
-      $('test').addEventListener('input', () => { st.test = $('test').value; edit(); });
-      ['val', 'test'].forEach(k => $(k).addEventListener('keydown', e => { if (e.key === 'Enter' && !$('ship').disabled) ship(); }));
-      host.querySelectorAll('[data-grid]').forEach(b => b.addEventListener('click', () => { st.grid = b.dataset.grid; edit(); }));
-      $('ship').addEventListener('click', () => ship());
-      $('again').addEventListener('click', () => ship(true));
-      const load = () => { Object.assign(st, { attempt: 0, run: null, verdict: null, failed: false, bad: false, u: 1 }); };
-      $('advance').addEventListener('click', () => { st.seq++; load(); render(); $('val').focus(); });
-      $('another').addEventListener('click', () => { st.seq = STREAK * (Math.floor(st.seq / STREAK) + 1); Object.assign(st, { streak: 0, solved: false, passes: [] }); load(); render(); $('val').focus(); });
-      $('reset').addEventListener('click', () => { Object.assign(st, { grid: 'every', val: '0', test: '200', run: null, verdict: null, bad: false, u: 1 }); render(); $('reset').focus(); });
-    }
+      $('reset').addEventListener('click', () => { Object.assign(st, { r: 60, m: 200, one: null, many: null, runs: [], u: 1 }); render(); $('draw').focus(); });
     render();
-    return { host };
   }
 
-  mount(document.getElementById('lab'), 'explore');
-  document.getElementById('start-act2').addEventListener('click', () => {
-    const m = document.getElementById('act2-mount'), host = document.createElement('div');
-    host.className = 'lab'; host.id = 'lab2';
-    m.replaceWith(host);
-    mount(host, 'fix');
-    host.querySelector('.k-ask button').focus();
-  });
+  function riskOf(A) {
+    const q = new Float64Array(8192);
+    for (let k = 0; k < 8192; k++) { let x = 0; for (let j = 0; j < 13; j++) x += ((k >> j) & 1 ? 1 : -1) * A[7 + j]; q[k] = x; }
+    q.sort();
+    let risk = 0;
+    for (let p = 0; p < 128; p++) {
+      let x = 0, ones = 0;
+      for (let j = 0; j < 7; j++) { const b = (p >> j) & 1; ones += b; x += (b ? 1 : -1) * A[j]; }
+      let lo = 0, hi = 8192;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (q[mid] + x >= 0) hi = mid; else lo = mid + 1; }
+      const junk = (8192 - lo) / 8192, eta = ones >= 4 ? 0.9 : 0.1;
+      risk += junk * (1 - eta) + (1 - junk) * eta;
+    }
+    return risk / 128;
+  }
+
+  function fit(data, idx, drop, rounds) {
+    const m = idx.length, w = new Float64Array(m).fill(1 / m), A = new Float64Array(20);
+    for (let t = 0; t < rounds; t++) {
+      let best = null;
+      for (let j = 0; j < 20; j++) {
+        if (j === drop) continue;
+        let wrong = 0;
+        for (let i = 0; i < m; i++) if (data.X[idx[i] * 20 + j] !== data.Y[idx[i]]) wrong += w[i];
+        if (!best || wrong < best[0]) best = [wrong, j, 1];
+        if (1 - wrong < best[0]) best = [1 - wrong, j, -1];
+      }
+      const [e, j, sg] = best, err = Math.max(e, 1e-12), a = 0.5 * Math.log((1 - err) / err);
+      A[j] += a * sg;
+      let sum = 0;
+      for (let i = 0; i < m; i++) { w[i] *= Math.exp(-a * data.Y[idx[i]] * sg * data.X[idx[i] * 20 + j]); sum += w[i]; }
+      for (let i = 0; i < m; i++) w[i] /= sum;
+    }
+    return A;
+  }
+
+  function wrongShare(A, data) {
+    let wrong = 0;
+    for (let i = 0; i < data.m; i++) { let x = 0; for (let j = 0; j < 20; j++) x += A[j] * data.X[i * 20 + j]; if ((x >= 0 ? 1 : -1) !== data.Y[i]) wrong++; }
+    return wrong / data.m;
+  }
+
+  function mountPlan(host) {
+    host.replaceChildren(document.getElementById('ms-plan').content.cloneNode(true));
+    const $ = k => host.querySelector(`[data-k="${k}"]`);
+    host.querySelectorAll('[data-k]').forEach(el => { el.id = `${host.id}-${el.dataset.k}`; });
+    host.querySelector('[data-for="sealed"]').htmlFor = `${host.id}-sealed`;
+    const P = window.LAB2_DATA, canvas = $('stage');
+    const code = K.code($('code'), ['training, sealed = {n}, {s}', 'margin = sqrt(log(2 / 0.05) / (2 * sealed))  # {e}']);
+    const st = { week: 1, sealed: 0, seed: 0, data: null, tries: [], best: null, look: null, spoiled: false, done: null, won: false, busy: false };
+    const pct = x => `${Math.round(x * 100)}%`;
+    const share = x => `${Math.floor(x * 100 + 1e-9)}%`;
+    const train = () => P.pool - st.sealed;
+    const seen = () => Math.min(train(), P.sample);
+    const rateOf = s => P.rates[s / P.step];
+    const up = x => Math.ceil(x * 1000 - 1e-9) / 1000;
+    const ceiling = () => up(st.look.score + margin(1, st.sealed));
+    const statOf = (s, presses) => {
+      let b = 0;
+      P.buckets.forEach((x, i) => { if (x <= presses - 1) b = i; });
+      const [score, truth, beaten] = P.stats[s / P.step][b];
+      return { score, truth, beaten };
+    };
+
+    function start(sameWeek) {
+      if (!sameWeek) st.week++;
+      Object.assign(st, { data: null, tries: [], best: null, look: null, spoiled: false, done: null });
+    }
+
+    function subset(n, g) {
+      const all = Array.from({ length: n }, (_, i) => i);
+      for (let i = 0; i < Math.min(P.sample, n); i++) { const k = i + Math.floor(g() * (n - i)); [all[i], all[k]] = [all[k], all[i]]; }
+      return all.slice(0, Math.min(P.sample, n));
+    }
+
+    function tryOne() {
+      if (!st.data) {
+        const g = rng(104729 * ++st.seed + 31);
+        st.data = { g, train: draw(train(), g), quick: draw(P.score, g), seal: st.sealed ? draw(st.sealed, g) : null };
+      }
+      const g = st.data.g, idea = st.best ? { drop: st.best.drop, rounds: st.best.rounds } : { drop: -1, rounds: P.first };
+      let what = 'the starting filter, all 20 features';
+      if (st.best) {
+        const pick = Math.floor(g() * 3);
+        if (pick === 0) { idea.drop = Math.floor(g() * 20); what = `leave out feature ${idea.drop + 1}`; }
+        else if (pick === 1) { idea.rounds = P.rounds[Math.floor(g() * P.rounds.length)]; what = `${idea.rounds} rounds`; }
+        else what = train() > P.sample ? `just another random ${P.sample}` : 'the same again';
+      }
+      const A = fit(st.data.train, subset(train(), g), idea.drop, idea.rounds);
+      const t = { ...idea, A, what, score: wrongShare(A, st.data.quick) };
+      if (!st.best || t.score < st.best.score) st.best = { ...t, truth: riskOf(A), at: st.tries.length + 1 };
+      st.tries.push({ score: t.score, what, best: st.best.score, truth: st.best.truth });
+    }
+
+    function tweak(n) {
+      if (st.done || st.busy) return;
+      for (let i = 0; i < n; i++) tryOne();
+      render();
+    }
+
+    function open() {
+      if (st.done || st.spoiled || !st.best || !st.data.seal || (st.look && st.look.at === st.best.at)) return;
+      const score = wrongShare(st.best.A, st.data.seal);
+      if (st.look) st.spoiled = true;
+      st.look = { score, at: st.best.at, tries: st.tries.length };
+      render();
+    }
+
+    function sign(withSeal) {
+      if (st.done || !st.best || (withSeal && (!st.look || st.spoiled || st.look.at !== st.best.at))) return;
+      const truth = st.best.truth, done = { truth, withSeal, tries: st.tries.length, best: st.best.score };
+      if (withSeal) {
+        done.signed = ceiling(); done.score = st.look.score; done.rate = rateOf(st.sealed);
+        done.kind = done.signed <= P.bar + 1e-12 ? 'pass' : 'over';
+      } else {
+        done.signed = st.best.score; done.score = st.best.score; done.kind = 'bare';
+      }
+      st.done = done;
+      if (done.kind === 'pass') st.won = true;
+      render();
+    }
+
+    function why() {
+      const d = st.done, b = st.best;
+      if (!d) {
+        if (!b) return '';
+        if (st.look && st.spoiled) return `You looked, tweaked on, changed filters and looked again: ${f(st.look.score)}. That pile isn’t sealed any more. It has become a second scoring pile, with no margin for one filter.`;
+        if (st.look && b.at === st.look.at) return `The sealed pile says ${f(st.look.score)}. With its margin of ${f(margin(1, st.sealed))}, the ceiling is ${f(ceiling())}. Sign it, or keep tinkering.`;
+        if (st.look) return `The best filter has changed since you looked. The sealed number (${f(st.look.score)}) belongs to the old one.`;
+        return '';
+      }
+      const month = `The month passes. The filter is wrong on ${pct(d.truth)} of the mail.`;
+      if (d.kind === 'bare') {
+        const s = statOf(st.sealed, d.tries);
+        const wanted = st.week === 1 ? '' : st.spoiled ? ' The seal was broken, and a score has no margin, so your manager doesn’t take it.' : ' Your manager takes only a number from a sealed pile, so she doesn’t take this one.';
+        const unused = st.spoiled || !st.sealed ? '' : st.look ? ' You looked at the sealed pile and signed the other number.' : ` Your ${num(st.sealed)} sealed messages stayed shut.`;
+        const record = `In ${num(P.weeks)} simulated weeks with about this much tinkering, the month came out worse than the signed score ${share(s.beaten)} of the time.`;
+        if (d.tries === 1) return `You signed ${pct(d.signed)}. ${month} That was a single try, so you picked nothing: 30 messages are just a rough measure. Tinkering is what does the damage.${unused}${wanted}`;
+        if (d.truth > d.signed + 1e-12) return `You signed ${pct(d.signed)}. ${month} Your 30 messages adored it, which is exactly why you picked it. ${record}${unused}${wanted}`;
+        return `You signed ${pct(d.signed)}. ${month} A kind month: the truth is not above your number. ${record}${unused}${wanted}`;
+      }
+      const head = `You signed “at most ${f(d.signed)}”. ${month} ${d.truth <= d.signed ? 'That is under your ceiling.' : 'That is over your ceiling: the rare unlucky sealed pile.'}`;
+      const often = ` With about ${P.planTries} tries, a sealed pile of ${num(st.sealed)} comes in at 0.30 or lower in ${share(d.rate)} of weeks.`;
+      if (d.kind === 'pass') return `${head} Your number is 0.30 or lower, so your manager takes it.${often}`;
+      return `${head} Your number is above 0.30, so your manager doesn’t take it.${often}`;
+    }
+
+    function render() {
+      const d = st.done, b = st.best, n = st.tries.length;
+      $('story').textContent = st.week === 1
+        ? 'Week 1. You have 1,200 labelled messages to train on and the team’s quick pile of 30 to score with. Each tweak trains a real filter on a random 200 of them: it may also leave out a feature or change the number of rounds. The best score is kept, and the next idea starts from it. When you like it, sign it.'
+        : `Week ${st.week}: new messages, same job. New this time: before you start, you may lock some of the 1,200 away. Open that pile once, and sign its score plus the margin. Your manager takes “at most 0.30” or lower.`;
+      $('seal').hidden = st.week === 1;
+      $('sealed').value = String(st.sealed); $('sealed').disabled = n > 0;
+      $('sealed-out').textContent = num(st.sealed);
+      $('sealed-bar').style.width = `${100 * st.sealed / P.pool}%`;
+      code({ n: train(), s: st.sealed, e: st.sealed ? f(margin(1, st.sealed)) : 'nothing sealed' });
+      $('tweak').hidden = Boolean(d); $('ten').hidden = Boolean(d);
+      $('tweak').textContent = st.week > 1 && !st.sealed && !n ? 'Tweak with nothing sealed' : 'Tweak it and score it';
+      $('locked').hidden = st.week === 1 || !n || Boolean(d);
+      $('locked-text').textContent = st.look ? 'Locked, and you have looked inside.' : 'Locked at your first tweak.';
+      const last = st.tries[n - 1];
+      $('tally').replaceChildren(...(n ? [
+        div([`try ${n}: ${last.what} → ${f(last.score)} (${Math.round(last.score * P.score)} of ${P.score} wrong)`]),
+        div([`best so far: ${f(b.score)}, found on try ${b.at}`]),
+      ] : []));
+      $('sign-row').hidden = !n || Boolean(d);
+      const stale = st.look && b && b.at !== st.look.at;
+      $('open').hidden = !st.sealed || st.spoiled || Boolean(st.look && !stale);
+      $('open').textContent = st.look ? 'Open the sealed pile again' : 'Open the sealed pile';
+      $('sign-seal').hidden = !st.look || st.spoiled || stale;
+      $('why').textContent = why();
+      const won = Boolean(d && d.kind === 'pass');
+      $('win').hidden = !won;
+      if (won) {
+        const s0 = statOf(st.sealed, d.tries);
+        const quick = d.best < d.truth
+          ? `Signing the quick score, as the team did, would have been a broken promise this month.`
+          : `This week the quick score happens to be safe: the truth is no worse than it. You couldn’t have known that beforehand. With about this much tinkering, the truth comes out worse than the quick score in ${share(s0.beaten)} of weeks.`;
+        const sealed = d.truth <= d.signed ? 'Your ceiling held.' : 'Your ceiling did not hold: a sealed pile misses like this at most 5 weeks in 100.';
+        $('win-text').textContent = `Three numbers. Best score on the quick pile: ${f(d.best)}. Your sealed number with its margin: at most ${f(d.signed)}. The truth this month: ${f(d.truth)}. ${quick} ${sealed} Had your whole list of filters been fixed before anyone saw a score, one pile could have chosen and reported, with a margin for all of it. It wasn’t, so you needed the third pile.${st.week > 2 ? ' And if you waited for a week that passed: the 5 in 100 counts every week you signed, the refused ones too.' : ''}`;
+        document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
+      }
+      $('keen').hidden = !d || d.kept;
+      $('next').hidden = !d;
+      $('reset').hidden = Boolean(st.look);
+      canvas.hidden = !n; $('key').hidden = !n;
+      $('key-truth').hidden = !d; $('key-bar').hidden = !(d && d.withSeal); $('key-seal').hidden = !(d && d.withSeal);
+      canvas.setAttribute('aria-label', n ? `${n} tries. Best score so far ${f(b.score)}.${d ? ` True risk of that filter ${f(b.truth)}.` : ''}` : '');
+      stage.resize();
+    }
+
+    function drawPlan(s) {
+      const { pen, c, w } = s, fig = size('--text-fig'), n = st.tries.length, d = st.done;
+      if (!n) return;
+      const box = { x: 44, y: 30, w: w - 60, h: 200 };
+      const cap = 0.5, Y = riskAxis(s, box, 0, cap, [0, 0.1, 0.2, 0.3, 0.4, 0.5], 'share of mail wrong');
+      const span = Math.max(20, n), X = i => box.x + box.w * (i - 0.5) / span;
+      const clip = v => Y(Math.min(cap, v));
+      const step = (key, color) => {
+        const pts = [];
+        st.tries.forEach((t, i) => { pts.push([X(i + 0.6), clip(t[key])], [X(i + 1.4), clip(t[key])]); });
+        pen.line(pts, color, 2);
+      };
+      if (d) st.tries.forEach((t, i) => pen.line([[X(i + 1), clip(t.best)], [X(i + 1), clip(t.truth)]], c.soft, 1, [], 0.45));
+      st.tries.forEach((t, i) => pen.dot(X(i + 1), clip(t.score), Math.max(1.6, Math.min(3.5, box.w / span * 0.3)), c.ink, 0.55));
+      step('best', c.accent);
+      if (d) step('truth', c.ink);
+      if (d && d.withSeal) {
+        pen.line([[box.x, Y(P.bar)], [box.x + box.w, Y(P.bar)]], c.ink, 1.5, [5, 4]);
+        const x = X(d.tries) - 1;
+        pen.line([[x, clip(d.score)], [x, clip(d.signed)]], c.ok, 3);
+        pen.dot(x, clip(d.score), 4.5, c.ok);
+        pen.line([[x - 6, clip(d.signed)], [x + 6, clip(d.signed)]], c.ok, 3);
+      }
+      pen.text('1', X(1), box.y + box.h + 16, { color: c.soft, size: fig });
+      pen.text(String(n), X(n), box.y + box.h + 16, { color: c.soft, size: fig });
+      pen.text('tries', box.x + box.w / 2, box.y + box.h + 32, { color: c.soft, size: fig });
+    }
+
+    const stage = K.stage(canvas, drawPlan, { height: () => 278 });
+    $('tweak').addEventListener('click', () => tweak(1));
+    $('ten').addEventListener('click', () => tweak(10));
+    $('sealed').addEventListener('input', () => { if (!st.tries.length) { st.sealed = Number($('sealed').value); render(); } });
+    $('open').addEventListener('click', open);
+    $('sign-score').addEventListener('click', () => { sign(false); $('why').focus({ preventScroll: true }); });
+    $('sign-seal').addEventListener('click', () => { sign(true); $('why').focus({ preventScroll: true }); });
+    $('keen').addEventListener('click', () => {
+      if (!st.done || st.done.kept) return;
+      for (let i = 0; i < 30; i++) tryOne();
+      st.done.kept = true;
+      render();
+      $('why').textContent = `Your teammate kept going on your week, ${num(st.tries.length)} tries in all. ${st.best.score < st.done.best ? `The best score went from ${f(st.done.best)} to ${f(st.best.score)}, and that filter is wrong on ${pct(st.best.truth)} of the mail.` : `Your teammate found no better score than your ${f(st.done.best)}.`}`;
+    });
+    $('next').addEventListener('click', () => { start(false); render(); (st.sealed ? $('tweak') : $('sealed')).focus(); });
+    $('reset').addEventListener('click', () => { start(true); render(); $('sealed').focus(); });
+    render();
+  }
+
+  mount(document.getElementById('lab'));
+  mountPlan(document.getElementById('lab2'));
 })();

@@ -348,8 +348,8 @@ export default k => {
         [(x, y) => sw('l11-seg-gap', x, y), [...LV, ' − ', ...LS]],
         [(x, y) => sw('l11-seg-s', x, y), [...LS]],
       ], kx, ky, ph ? 0 : 0, ph ? 22 : 28, 1),
-      ph ? [rich(kx + 160, ky, ['top: small, the'], 'k-label', 'start'), rich(kx + 160, ky + 22, ['hold-out margin'], 'k-label', 'start')]
-        : [text(kx, ky + 104, 'top: small, the', { anchor: 'start', cls: 'k-label' }), text(kx, ky + 124, 'hold-out margin', { anchor: 'start', cls: 'k-label' })],
+      ph ? [rich(kx + 160, ky, ['top: small, the'], 'k-label', 'start'), rich(kx + 160, ky + 22, ['hold-out gap'], 'k-label', 'start')]
+        : [text(kx, ky + 104, 'top: small, the', { anchor: 'start', cls: 'k-label' }), text(kx, ky + 124, 'hold-out gap', { anchor: 'start', cls: 'k-label' })],
     ];
   };
 
@@ -422,7 +422,7 @@ export default k => {
   return [
     fig('winner', [356, 380], 'The smallest of sixty noisy numbers',
       'For each of the sixty filters, T = 1 to 60 rounds, a filled dot marks its test error on the 200 test messages and a hollow dot its true risk, joined by a thin line. The lowest filled dot, T = 11 at 0.165, is ringed as the picked filter; its true risk is 0.208. The lowest hollow dot, T = 9 at 0.200, is the truly best filter. From T = 9 on the true risks sit between 0.200 and 0.249 while the test errors bounce between 0.165 and 0.235.',
-      'The smallest of many noisy numbers is the one whose noise was most negative. The test set picked T = 11 and reported 0.165; its true risk is 0.208.',
+      'The smallest of many noisy numbers is usually one that got lucky. The test set picked T = 11 and reported 0.165; its true risk is 0.208.',
       winner),
     fig('srm', [330, 400], 'Structural risk minimization picks the bottom',
       'A schematic over the class index d, with richer classes to the right. The empirical risk falls as d grows, the complexity term rises, and their sum, the ceiling on the true risk, is U-shaped. Its lowest point is ringed: SRM picks this d. No numbers are shown.',
@@ -434,11 +434,11 @@ export default k => {
       holdout),
     fig('union', [420, 480], 'Seven intervals hold at once',
       'Seven candidates, the filters after 6 to 12 rounds, scored on 200 messages. Each is a row with a filled dot at its validation risk and an interval of plus or minus epsilon, 0.119, around it; each interval contains a hollow dot at the candidate’s true risk. The candidate with the smallest validation risk, h hat, is h 11 at 0.165, ringed. The candidate with the smallest true risk, h circle, is h 9 at 0.200. Below, a bracket from 0.200 to 0.200 plus 2 epsilon, 0.438, contains h hat’s true risk, 0.208.',
-      'With seven candidates on 200 messages every interval is ±0.119, and all seven hold together with probability at least 1 − δ. So ĥ’s true risk lands within 2ε of the best candidate’s.',
+      'With seven candidates on 200 messages every interval is ±0.119, and all seven hold together with probability at least 1 − δ. So, on that event, ĥ’s true risk lands within 2ε of the best candidate’s.',
       union),
     fig('selection-curve', [516, 540], 'The model-selection curve and three grids',
       'Over T = 1 to 64 rounds: the empirical risk on the 100 training examples drops quickly and flattens near 0.13; the validation risk on 1,000 messages falls, bottoms near T = 9 at 0.191 and climbs to about 0.23; the true risk, dashed, follows it. Below, three grids as rows of ticks with each pick ringed: {1, 30, 60} picks 30, true risk 0.242; the doubling grid 1, 2, 4 up to 64 picks 16, true risk 0.231; 6 to 12 picks 9, true risk 0.200.',
-      'The validation risk bottoms out near T = 9 and climbs while the empirical risk stays flat. A grid that misses the bottom picks a worse filter and never knows it.',
+      'The validation risk bottoms out near T = 9 and climbs while the empirical risk stays low. A grid that misses the bottom picks a worse filter and never knows it.',
       selectionCurve),
     fig('kfold', [360, 400], 'Five folds, five runs',
       'The training sequence of 100 examples split into five folds of 20, drawn as five blocks per row. In run i, fold i is held out and measured while the other four train. The one-feature learner’s held-out errors are 0.05, 0.05, 0.15, 0.15 and 0.00, average 0.08. Then the chosen learner is retrained on all 100 examples.',

@@ -1,0 +1,92 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+test set:
+  also: [test sets]
+  kind: mail
+  tip: "Labelled messages kept away from the learner, to check a filter on mail it did not train on."
+validation set:
+  also: [hold-out set, validation sets]
+  kind: idea
+  tip: "Fresh labelled messages, kept out of training, that you use to measure or compare filters."
+  formal: \(V \sim \mathcal D^{m_v}\), drawn independently of the training sequence.
+validation risk:
+  kind: idea
+  tip: "The share of the validation messages that a rule gets wrong."
+  formal: \(L_V(h)\), the average loss of \(h\) on \(V\).
+candidates:
+  also: [candidate]
+  kind: idea
+  only: ["11"]
+  tip: "The filters you compare before picking one, for example one for each number of rounds."
+structural risk minimization:
+  also: [SRM]
+  kind: idea
+  tip: "Choose the rule with the smallest training error plus margin, where richer classes get a wider margin."
+  formal: \(\operatorname{argmin}_{d,\,h \in \mathcal H_d} \big[L_S(h) + \varepsilon_d\big]\), where \(\varepsilon_d\) is the margin of class \(d\).
+margin:
+  also: [margins]
+  kind: idea
+  only: ["11"]
+  tip: "How far a measured error may be from the true risk, except on an unlucky draw."
+complexity term:
+  kind: idea
+  tip: "What a bound adds to the training error to pay for how rich the class is."
+model-selection curve:
+  kind: idea
+  tip: "Training error and validation error drawn against the setting you are choosing."
+overfitting:
+  also: [overfit, overfits]
+  kind: idea
+  tip: "The rule fits accidents of its training messages, so it does clearly worse on fresh ones."
+underfitting:
+  also: [underfit, underfits]
+  kind: idea
+  tip: "The rule cannot even fit its own training messages well."
+folds:
+  kind: idea
+  only: ["11"]
+  tip: "The equal parts you cut the training messages into. Each one takes a turn as the check."
+k-fold cross validation:
+  also: [cross validation]
+  kind: idea
+  tip: "Cut the training messages into k parts, train on all but one, check on that one, and average the k results."
+leave-one-out:
+  kind: idea
+  tip: "Cross validation where each part is a single message."
+learning curves:
+  also: [learning curve]
+  kind: idea
+  tip: "Training error and validation error, measured as the learner gets more and more messages."
+estimation error:
+  kind: idea
+  tip: "How much worse the rule your learner picked is than the best rule in the class."
+  formal: \(L_{\mathcal D}(h_S) - L_{\mathcal D}(h^*)\), where \(h^*\) has the smallest true risk in the class.
+"symbol lv":
+  symbol: "L_V"
+  term: validation risk
+  kind: symbol
+  tip: "The validation risk: the average loss on the validation messages."
+"symbol mv":
+  symbol: "m_v"
+  kind: symbol
+  only: ["11"]
+  tip: "How many validation messages there are."
+"symbol mt":
+  symbol: "m_t"
+  kind: symbol
+  only: ["11"]
+  tip: "How many test messages there are."
+"symbol h T":
+  symbol: "h_T"
+  kind: symbol
+  only: ["11"]
+  tip: "The filter after T rounds of boosting: a weighted vote of T stumps."
+"symbol h hat":
+  symbol: "ĥ"
+  kind: symbol
+  only: ["11"]
+  tip: "The candidate with the smallest validation risk: the one you pick."
+"symbol h circle":
+  symbol: "h^∘"
+  kind: symbol
+  only: ["11"]
+  tip: "The candidate with the smallest true risk. You never get to see which one it is."

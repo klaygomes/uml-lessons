@@ -22,10 +22,7 @@ class Block:
     def __init__(self, source, tag, opening, maths):
         self.source, self.tag, self.opening = source, tag, opening
         self.full = markup.restore(source, maths)
-
-    @property
-    def text(self):
-        return re.sub(r"<[^>]+>", "", self.full).strip()
+        self.text = markup.restore(re.sub(r"<[^>]+>", "", source), maths).strip()
 
     def is_statement(self):
         return bool(STATEMENT.match(self.source))

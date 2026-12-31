@@ -1,3 +1,57 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: split this week’s labels</button>
-</div>
+<style>
+.lab .k-split { position: relative; height: var(--space-6); background: var(--paper-2); border: var(--line-strong) solid var(--ink); border-radius: var(--radius-sm); }
+.lab .k-split span { position: absolute; top: 0; bottom: 0; right: 0; background: var(--ok-soft); border-left: var(--line-strong) solid var(--ink); }
+.lab pre.code { margin: 0; white-space: pre-wrap; }
+.lab .k-tally { font-family: var(--font-mono); font-size: var(--text-caption); font-variant-numeric: tabular-nums; display: grid; gap: var(--space-1); }
+.lab .k-verdict { font-weight: var(--weight-medium); }
+.lab .k-verdict:empty, .lab .k-tally:empty { display: none; }
+.lab .k-win { display: grid; gap: var(--space-2); border: var(--line-strong) solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); padding: var(--space-4); }
+.lab .k-win p { margin: 0; }
+.lab .k-win .k-win-head { font-weight: var(--weight-bold); font-size: var(--text-h3); line-height: var(--leading-heading); }
+.key .k-step { width: var(--space-5); height: 0; border-top: var(--focus-ring) solid var(--accent); }
+.key .k-truth { width: var(--space-5); height: 0; border-top: var(--focus-ring) solid var(--ink); }
+.key .k-bar30 { width: var(--space-5); height: 0; border-top: var(--focus-ring) dashed var(--ink); }
+.key .k-bracket { width: var(--space-5); height: var(--space-2); border: var(--focus-ring) solid var(--ok); border-top: 0; }
+</style>
+<template id="ms-plan">
+  <p data-k="story"></p>
+  <div class="control" data-k="seal" hidden>
+    <label data-for="sealed">Sealed pile, set aside before you start: <output data-k="sealed-out">0</output> messages</label>
+    <div class="k-split" aria-hidden="true"><span data-k="sealed-bar"></span></div>
+    <input data-k="sealed" type="range" min="0" max="1100" step="50" value="0">
+    <div class="ends" aria-hidden="true"><span>0</span><span>1,100</span></div>
+    <pre data-k="code"></pre>
+    <div class="row" data-k="locked" hidden>
+      <span data-k="locked-text"></span>
+      <button type="button" class="quiet" data-k="reset">Start over with new messages</button>
+    </div>
+  </div>
+  <div class="row">
+    <button type="button" class="k-primary" data-k="tweak">Tweak it and score it</button>
+    <button type="button" data-k="ten">Tweak 10 times</button>
+  </div>
+  <div class="k-tally" data-k="tally" aria-live="polite"></div>
+  <div class="row" data-k="sign-row" hidden>
+    <button type="button" data-k="sign-score">Sign the best score</button>
+    <button type="button" data-k="open">Open the sealed pile</button>
+    <button type="button" class="k-primary" data-k="sign-seal">Sign the sealed number</button>
+  </div>
+  <div class="readout" aria-live="polite"><p class="k-verdict" data-k="why" tabindex="-1"></p></div>
+  <div class="k-win" data-k="win" hidden>
+    <p class="k-win-head">Signed from a pile no tweak ever saw</p>
+    <p data-k="win-text"></p>
+  </div>
+  <canvas data-k="stage" class="stage" role="img" tabindex="-1" hidden></canvas>
+  <div class="key" data-k="key" hidden>
+    <span><i class="k-dot"></i>each try’s score on the 30</span>
+    <span><i class="k-step"></i>best score so far</span>
+    <span data-k="key-truth"><i class="k-truth"></i>true risk of that best filter</span>
+    <span data-k="key-bar"><i class="k-bar30"></i>0.30, the most your manager takes</span>
+    <span data-k="key-seal"><i class="k-bracket"></i>sealed score to ceiling</span>
+  </div>
+  <div class="row">
+    <button type="button" data-k="keen" hidden>Let your teammate tweak 30 more</button>
+    <button type="button" class="k-primary" data-k="next" hidden>Next week</button>
+  </div>
+</template>
+<div class="lab" id="lab2"></div>
