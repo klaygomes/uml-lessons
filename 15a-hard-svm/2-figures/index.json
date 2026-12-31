@@ -7,25 +7,31 @@
   },
   "distance": {
     "title": "The shortest way to the line",
-    "caption": "Walk from x straight along w and you reach the line after |s|. Any other point u of the line is further: x, v and u make a right angle at v.",
+    "caption": "Here w has length 1. Walk from x straight along it and you reach the line after |s|. Any other point u of the line is further: x, v and u make a right angle at v.",
     "animated": false,
     "phone": true
   },
   "margin-band": {
-    "title": "The widest band",
-    "caption": "Hard-SVM’s line sits in the middle of the widest empty band: B, E and G touch its edges, each 1.342 from the line, against the Perceptron’s 0.243.",
-    "animated": false,
-    "phone": true
+    "title": "No street can be wider",
+    "caption": "Every street between the two banks has to fit between B and the string. The last step draws one that fills the gap.",
+    "animated": true,
+    "phone": true,
+    "notes": [
+      "B, E and G: the three that touched the curbs of your widest street.",
+      "Stretch a string from E to G. All of it lies on the keep bank.",
+      "The shortest way from B to the string meets it at a right angle: 2.683.",
+      "A street with 1.342 on each side of its line fills that gap exactly."
+    ]
   },
   "scale": {
     "title": "Scaling changes nothing real",
-    "caption": "Multiply every lifted message by 10 and the picture only changes its ruler: γ and ρ both grow ten times, and ρ / γ stays 6.83, so (ρ / γ)² stays 46.67.",
+    "caption": "Multiply every glued message by 10 and the picture only changes its ruler: γ and ρ both grow ten times, and ρ / γ stays 6.83, so (ρ / γ)² stays 46.67.",
     "animated": false,
     "phone": true
   },
   "safety": {
     "title": "A margin is a safety distance",
-    "caption": "Every circle has radius 1, one word. The Perceptron’s line cuts four of them, so a one-word edit can carry G across. Hard-SVM’s line clears them all, and the edited G keeps 0.447.",
+    "caption": "Every circle has radius 1, one word. The Perceptron’s line cuts four of them, so a one-word edit can carry G across. The widest line clears them all, and the edited G keeps 0.447.",
     "animated": true,
     "phone": true
   }

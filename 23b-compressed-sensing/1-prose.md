@@ -127,7 +127,7 @@ The idea first. A random projection keeps the lengths of a finite set of vectors
 \[ \left| \frac{\|Wx\|^2}{\|x\|^2} - 1 \right| \le \varepsilon . \]
 
 - “\(x \ne 0\) with \(\|x\|_0 \le s\)” is every nonzero s-sparse vector.
-- The fraction is the squared distortion of \(x\), exactly as in the Johnson-Lindenstrauss lemma.
+- The fraction is the stretch of \(x\), exactly as in the Johnson-Lindenstrauss lemma.
 - An **isometry** keeps all lengths; “restricted” means we only ask for it on sparse vectors, and only up to a fraction \(\varepsilon\).
 
 In one sentence: **\(W\) is \((\varepsilon, s)\)-RIP when it gets the squared length of every s-sparse vector right within a fraction \(\varepsilon\).** The smallest such \(\varepsilon\) for a given \(W\) and \(s\) is its **RIP constant**.

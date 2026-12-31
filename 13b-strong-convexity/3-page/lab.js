@@ -97,7 +97,7 @@
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
     const explore = mode === 'explore', canvas = $('stage');
     const st = explore
-      ? { predicted: false, seed: SEED, m: START_M, li: LADDER.indexOf(START_LAM), cur: null, hist: new Map(), pinned: null, anim: null, swaps: 0 }
+      ? { predicted: false, seed: SEED, m: START_M, li: LADDER.indexOf(START_LAM), cur: null, hist: new Map(), anim: null, swaps: 0 }
       : { predicted: false, ci: 0, round: 0, weeks: 0, points: [[], []], signed: [null, null], last: null, out: false, solved: false, li: 0, u: 1, won: [] };
 
     if (explore) {
@@ -110,6 +110,7 @@
       st.reseed();
     }
 
+    const show = K.hold(host);
     const lamNow = () => LADDER[st.li];
     const key = () => `${st.m}|${lamNow()}`;
 
@@ -141,8 +142,8 @@
       pen.line([[L, y - 8], [L, y + 8]], c.ink, 1.5);
       label(s, '0', L, y + 24, { color: c.soft, align: 'left', size: fig });
       const r = st.cur;
-      if (!st.predicted || !r) {
-        label(s, st.predicted ? 'press Replace one label' : 'locked until you predict', (L + R) / 2, y - 18, { color: c.soft, size: fig });
+      if (!r) {
+        label(s, 'press Replace one message', (L + R) / 2, y - 18, { color: c.soft, size: fig });
         return;
       }
       const u = st.anim ? ease(st.anim.u) : 1, span = Math.max(r.r, r.delta) * 1.25 || 1;
@@ -166,28 +167,33 @@
       if (u >= 1) label(s, `moved ${sig(r.delta)}`, cx, y + 40, { color: c.accentInk, size: fig, weight: 600 });
     }
 
+    const ROWS = 4, ROW = 50, STRIP = 150;
+    const rows = () => {
+      const all = [...st.hist.keys()], kept = all.filter(k => k !== key()).slice(-(ROWS - (st.hist.has(key()) ? 1 : 0)));
+      return all.filter(k => k === key() || kept.includes(k));
+    };
+
     function strip(s) {
       const { pen, c, w } = s, fig = size('--text-fig'), micro = size('--text-micro'), L = 20, R = w - 20;
-      const top = 150, X = d => L + (R - L) * (clamp(Math.log10(Math.max(d, 1e-9)), -5, 0) + 5) / 5;
-      label(s, 'Every swap at this setting (log scale)', L, top, { color: c.ink, align: 'left', size: micro, font: 'ui', weight: 600 });
-      const axisY = top + 80;
-      pen.line([[L, axisY], [R, axisY]], c.rule, 1);
+      const X = d => L + (R - L) * (clamp(Math.log10(Math.max(d, 1e-9)), -5, 0) + 5) / 5;
+      const list = rows();
+      if (!list.length) return;
+      label(s, w >= 600 ? 'All your swaps: how far the weights moved (each step is ten times the last)' : 'All your swaps (log scale)', L, STRIP, { color: c.ink, align: 'left', size: micro, font: 'ui', weight: 600 });
+      list.forEach((k, j) => {
+        const [m, lam] = k.split('|').map(Number), moves = st.hist.get(k), avg = mean([...moves.values()]);
+        const y = STRIP + 14 + j * ROW, now = k === key();
+        label(s, `m = ${num(m)}, λ = ${lamText(lam)}: average ${sig(avg)} over ${moves.size}`, L, y + 10, { color: now ? c.ink : c.soft, size: fig, align: 'left', weight: now ? 600 : 400 });
+        pen.line([[L, y + 28], [R, y + 28]], c.rule, 1);
+        moves.forEach((d, id) => { if (!(now && st.cur && id === st.cur.id)) pen.line([[X(d), y + 18], [X(d), y + 34]], c.soft, 1.5, [], 0.6); });
+        if (now && st.cur && moves.has(st.cur.id) && (!st.anim || st.anim.u >= 1)) pen.rect(X(st.cur.delta) - 2, y + 17, 4, 18, c.accent);
+        pen.dot(X(avg), y + 28, 5, c.ink);
+      });
+      const axisY = STRIP + 20 + list.length * ROW;
       const ticks = [[1e-5, '10⁻⁵'], [1e-4, '10⁻⁴'], [1e-3, '10⁻³'], [1e-2, '10⁻²'], [0.1, '0.1'], [1, '1']];
       ticks.forEach(([v, t], k) => {
-        pen.line([[X(v), axisY], [X(v), axisY + 4]], c.soft, 1);
-        label(s, t, X(v), axisY + 18, { color: c.soft, size: fig, align: k === 0 ? 'left' : k === ticks.length - 1 ? 'right' : 'center' });
+        pen.line([[X(v), axisY - 4], [X(v), axisY]], c.soft, 1);
+        label(s, t, X(v), axisY + 14, { color: c.soft, size: fig, align: k === 0 ? 'left' : k === ticks.length - 1 ? 'right' : 'center' });
       });
-      if (st.pinned) {
-        const py = top + 20;
-        label(s, `pinned: m = ${num(st.pinned.m)}, λ = ${lamText(st.pinned.lam)}`, L, py, { color: c.input, size: fig, align: 'left' });
-        st.pinned.list.forEach(d => pen.line([[X(d), py + 5], [X(d), py + 17]], c.input, 2, [3, 2]));
-      }
-      const ny = top + 54, list = st.hist.get(key());
-      if (st.predicted && list) {
-        label(s, `now: m = ${num(st.m)}, λ = ${lamText(lamNow())}, ${list.size} swap${list.size === 1 ? '' : 's'}`, L, ny, { color: c.soft, size: fig, align: 'left' });
-        list.forEach((d, id) => { if (!st.cur || id !== st.cur.id || st.cur.m !== st.m || st.cur.lam !== lamNow()) pen.line([[X(d), ny + 6], [X(d), ny + 20]], c.soft, 1.5, [], 0.7); });
-        if (st.cur && (!st.anim || st.anim.u >= 1)) pen.rect(X(st.cur.delta) - 2, ny + 4, 4, 18, c.accent);
-      }
     }
 
     function drawExplore(s) { travel(s); strip(s); }
@@ -249,13 +255,12 @@
     function drawFix(s) {
       const { pen, c } = s, fig = size('--text-fig');
       drawLayer(s, 0); drawLayer(s, 1);
-      if (!st.predicted) { label(s, 'locked until you predict', s.w / 2, 18, { color: c.soft, size: fig }); return; }
       const B0 = layerBox(s, 0), B1 = layerBox(s, 1), x = lamX(B0, lam2());
       pen.line([[x, B0.y - 4], [x, B1.y + B1.h]], c.input, 2);
       label(s, `λ = ${lamText(lam2())}`, x, 18, { color: c.input, size: fig, weight: 600, max: s.w - 4 });
     }
 
-    const heightFor = w => (explore ? 262 : (w >= 600 ? 34 + 168 + 168 : 34 + 176 + 176));
+    const heightFor = w => (explore ? (st.hist.size ? STRIP + 44 + rows().length * ROW : 130) : (w >= 600 ? 34 + 168 + 168 : 34 + 176 + 176));
     const stage = K.stage(canvas, s => (explore ? drawExplore(s) : drawFix(s)), { height: heightFor });
     const loop = K.loop(host, dt => {
       if (!st.anim) { loop.stop(); return; }
@@ -265,65 +270,47 @@
     });
 
     function exploreWhy() {
-      if (!st.predicted) return 'Answer the question above to open the lab. Until then nothing is swapped.';
       const r = st.cur;
-      if (!r) return 'Press Replace one label: one message leaves the training sequence, a fresh one takes its place, and ridge retrains.';
-      const lm = r.lam * r.m, parts = [];
-      parts.push(`The new weights moved ${sig(r.delta)}, inside the limit ${sig(r.r)} that the stability inequality allows for this swap: λ‖A(S⁽ⁱ⁾) − A(S)‖² = ${sci(r.lhs)} is below the right side ${sci(r.rhs)}.`);
-      const terms = `Each message is one of ${num(r.m)} terms in the objective`;
-      if (lm < 5) parts.push(`Here λm = ${sig(lm)}, a light floor. ${r.m === 20 ? `${terms}, so one swap pulls hard.` : 'The penalty is faint, so the weights drift along the flat valley before the floor stops them.'}`);
-      else if (lm <= 100) parts.push(`Here λm = ${sig(lm)}. ${terms}, and the floor λ‖v − A(S)‖² resists every direction, so the weights move only a little.`);
-      else parts.push(`Here λm = ${sig(lm)}. ${terms}, tiny next to a floor this strong, so the weights hardly move.`);
-      if (r.lam >= 0.5) parts.push(`${r.lam === 1 ? 'This is the end of the slider. ' : ''}Lesson 13a showed the price of a penalty this heavy: it pulls the weights toward 0, and the fit gets worse.`);
-      if (r.out.agrees !== r.inn.agrees) parts.push('This swap traded a message whose signal points the right way for one whose signal points the wrong way, or the reverse. About a third of swaps do that; they shift the shared signal and move the weights further, on average, than swaps of two alike messages.');
-      if (r.erm !== null) parts.push(`Without the penalty, λ = 0, the same swap moves the weights ${sig(r.erm)}${r.erm > 3 * r.r ? ': nothing holds them in the valley' : ''}.`);
-      const list = st.hist.get(key());
-      if (list && list.size >= 3) parts.push(`Average over the ${list.size} swaps at this setting: ${sig(mean([...list.values()]))}.`);
+      if (!r) return 'One message leaves the training sequence, a fresh one takes its place, and ridge retrains.';
+      if (r.delta < 1e-9) return 'The two messages pull on the weights in exactly the same way (the same message again, or its mirror image, with every number and the label flipped), so nothing moved.';
+      const parts = [`The weights moved ${sig(r.delta)}. The stability inequality allows up to ${sig(r.r)} for this swap.`];
+      if (r.out.agrees !== r.inn.agrees) parts.push('In one of these two messages the words agreed with the label, and in the other they didn’t. About a third of swaps mix the two like that, and on average they move the weights further.');
+      else parts.push('In both messages the words agreed with the label, or in both they didn’t. On average such swaps move the weights less than swaps that mix the two.');
+      if (r.erm === null) parts.push('With no price, λ = 0, there wouldn’t even be a single answer to compare.');
+      else parts.push(`With no price, λ = 0, the same swap moves them ${sig(r.erm)}${r.erm > 3 * r.r ? ': nothing holds them in the valley' : ''}.`);
+      if (r.lam >= 0.5) parts.push('A price this heavy also pulls the weights toward 0, so they fit the training messages worse.');
       return parts.join(' ');
     }
 
     function exploreRender() {
-      const on = st.predicted, lam = lamNow();
-      $('swap').disabled = !on; $('many').disabled = !on;
-      host.querySelectorAll('[data-m]').forEach(b => { b.setAttribute('aria-pressed', String(Number(b.dataset.m) === st.m)); b.disabled = !on; });
-      $('lam').disabled = !on; $('lam').value = String(st.li); $('lam-out').textContent = lamText(lam);
-      ['pin', 'reset'].forEach(k => { $(k).disabled = !on; });
-      $('key-pin').hidden = !st.pinned;
-      const r = st.cur, lines = [];
-      if (on && r) {
-        const kind = z => `${z.y > 0 ? 'junk, +1' : `keep, ${MINUS}1`}${z.agrees ? '' : ', signal the wrong way'}`;
-        lines.push(div([`swap: message ${r.i + 1} (${kind(r.out)}) out, a fresh message (${kind(r.inn)}) in`]));
-        lines.push(div([`movement ${sig(r.delta)} · limit ${sig(r.r)} · with λ = 0: ${r.erm === null ? 'no single answer' : sig(r.erm)}`]));
-        lines.push(div([`left side λΔ² = ${sci(r.lhs)} · right side ${plus(r.dI / r.m, r.dZ / r.m)} = ${sci(r.rhs)} · slack ${sci(r.slack)}`]));
-        lines.push(div([`scaled movement λmΔ = ${sig(r.lam * r.m * r.delta)}`]));
-      } else lines.push(div([on ? `m = ${num(st.m)}, λ = ${lamText(lam)}: no swap yet` : 'locked until you predict']));
+      const lam = lamNow(), r = st.cur;
+      host.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.m) === st.m)));
+      $('lam').value = String(st.li); $('lam-out').textContent = lamText(lam);
+      const lines = [];
+      if (r) {
+        const kind = z => `${z.y > 0 ? 'junk' : 'keep'}${z.agrees ? '' : ', words disagree'}`;
+        lines.push(div([`swap: message ${r.i + 1} (${kind(r.out)}) out, a fresh one (${kind(r.inn)}) in`]));
+        lines.push(div([`λ × movement² = ${sci(r.lhs)} ≤ right side ${sci(r.rhs)}`]));
+      }
       $('result').replaceChildren(...lines);
       $('why').textContent = exploreWhy();
-      $('compare').hidden = !st.pinned;
-      $('compare').textContent = '';
-      if (st.pinned) {
-        const p = st.pinned, list = st.hist.get(key()), here = list ? [...list.values()] : [];
-        const pm = mean(p.list), same = p.m === st.m && p.lam === lam, n = k => `${k} swap${k === 1 ? '' : 's'}`;
-        let tail = '';
-        if (here.length && !same) { const q = pm / mean(here); tail = q >= 1 ? ` The pinned average is ${sig(q)} times this one.` : ` This average is ${sig(1 / q)} times the pinned one.`; }
-        if (here.length && !same && Math.min(p.list.length, here.length) < 20) tail += ' With fewer than 20 swaps on a side, press 100 more swaps before trusting the ratio.';
-        $('compare').textContent = `Pinned: m = ${num(p.m)}, λ = ${lamText(p.lam)}, average movement ${sig(pm)} over ${n(p.list.length)}. Now: m = ${num(st.m)}, λ = ${lamText(lam)}, ${here.length ? `average ${sig(mean(here))} over ${n(here.length)}` : 'no swaps yet'}.${same ? ' Same setting as the pin.' : tail}`;
-      }
-      canvas.setAttribute('aria-label', r && on ? `m = ${st.m}, λ = ${lamText(lam)}. The new weights moved ${sig(r.delta)}, inside the limit ${sig(r.r)}. With λ = 0 the same swap moves them ${r.erm === null ? 'with no single answer' : sig(r.erm)}.` : 'The swap lab, waiting.');
+      canvas.setAttribute('aria-label', r ? `m = ${st.m}, λ = ${lamText(lam)}. The weights moved ${sig(r.delta)}, inside the limit ${sig(r.r)}. With λ = 0 the same swap ${r.erm === null ? 'has no single answer' : `moves them ${sig(r.erm)}`}.` : 'The swap lab, before the first swap.');
     }
 
     function judge(p, R) {
       const best = bestOf(R.m);
       if (p.pass) return `Signed: expected production error at most ${f4(p.cert)}, for ${num(R.m)} labels a night at λ = ${lamText(p.lam)}.`;
-      if (p.lam < best.lam) return `Not signed: ${f4(p.cert)} is above the target ${R.target}. The fit is ${f4(p.fit)}, well under the target, but the stability factor 24β/(λm) is ${sig(p.factor, 3)}, so the certificate adds ${f4(p.cert - p.fit)} for instability: that price is what breaks the target.`;
-      if (p.fit >= R.target) return `Not signed: ${f4(p.cert)} is above the target ${R.target}. The fit alone, ${f4(p.fit)}, is already above the target: the filter is over-shrunk, and no stability factor can fix that.`;
-      return `Not signed: ${f4(p.cert)} is above the target ${R.target}. The instability charge is only ${f4(p.cert - p.fit)}, but the fit has risen to ${f4(p.fit)}, leaving just ${f4(R.target - p.fit)} of room under the target: the filter is over-shrunk.`;
+      if (p.lam < best.lam) return `Not signed: ${f4(p.cert)} is above the target ${R.target}. The training loss, ${f4(p.fit)}, is under the target, but the stability share 24β/(λm) is ${sig(p.factor, 3)} and adds ${f4(p.cert - p.fit)}. A price this light buys too little stability.`;
+      if (p.fit >= R.target) return `Not signed: ${f4(p.cert)} is above the target ${R.target}. The training loss alone, ${f4(p.fit)}, is already above it. The price is too heavy, and no stability share can fix that.`;
+      return `Not signed: ${f4(p.cert)} is above the target ${R.target}. The training loss has risen to ${f4(p.fit)}, which leaves ${f4(R.target - p.fit)} of room, and the stability share adds ${f4(p.cert - p.fit)}. The price is too heavy for this target.`;
     }
 
     function sign() {
       if (!st.predicted || st.solved || st.out || st.signed[st.round]) return;
       const R = roundNow(), lam = lam2();
       if (lam < 2 * BETA / R.m) { st.last = { cond: true, lam }; render(); return; }
+      const old = st.points[st.round].find(q => q.lam === lam);
+      if (old) { st.last = { ...old, again: true }; render(); return; }
       const p = { lam, ...certAt(R.m, lam) };
       p.pass = p.cert <= R.target;
       st.weeks += 1;
@@ -337,47 +324,31 @@
       if (st.solved) document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
     }
 
-    let counting = 0;
-    function countDown(el, from, to, id) {
-      if (el.dataset.run === String(id)) return;
-      el.dataset.run = String(id);
-      cancelAnimationFrame(counting);
-      if (K.reduced.matches) { el.textContent = num(to); return; }
-      const t0 = performance.now(), span = 1400;
-      const step = now => {
-        const u = Math.min(1, (now - t0) / span);
-        el.textContent = num(Math.round(from + (to - from) * ease(u)));
-        if (u < 1) counting = requestAnimationFrame(step);
-      };
-      counting = requestAnimationFrame(step);
-    }
-
     function fixRender() {
-      const on = st.predicted, C = caseNow(), R = roundNow(), done = Boolean(st.signed[st.round]) || st.solved;
-      $('task-text').textContent = `The manager signs a certificate only if it meets her target. Set λ, then measure a week: the lab averages the nightly training fit at that λ over ${num(DATA.reps)} retrains and multiplies it by 1 + 24 · ${BETA}/(λm). Each budget gets ${WEEKS} weeks, and nothing else counts: not the simulator’s truth, not a lucky night.`;
+      const C = caseNow(), R = roundNow(), done = Boolean(st.signed[st.round]) || st.solved;
+      $('task-text').textContent = `Choose λ so the certificate meets the target. Each week you try one λ: the lab averages the training loss over ${num(DATA.reps)} retrains and multiplies it by 1 + 24 · ${BETA}/(λm). Each budget gets ${WEEKS} weeks.`;
       $('streak').textContent = `${C.name[0].toUpperCase()}${C.name.slice(1)}, ${st.round ? 'next month' : 'this month'} · ${num(R.m)} labels a night · target ${R.target} · week ${Math.min(st.weeks, WEEKS)} of ${WEEKS} used`;
-      $('lam2').disabled = !on || done || st.out; $('lam2').value = String(st.li); $('lam2-out').textContent = lamText(lam2());
-      $('sign').disabled = !on || done || st.out;
+      $('lam2').disabled = done || st.out; $('lam2').value = String(st.li); $('lam2-out').textContent = lamText(lam2());
+      $('sign').disabled = done || st.out;
       $('advance').hidden = !(st.round === 0 && st.signed[0]);
       $('advance').textContent = `The budget doubles: ${num(C.rounds[1].m)} labels`;
       $('another').hidden = !(st.solved || st.out);
       $('key-curve').hidden = !(st.signed[0] || st.solved);
       const lines = [], p = st.last;
-      if (!on) lines.push(div(['locked until you predict']));
-      else if (!p) lines.push(div([`λ = ${lamText(lam2())}: not measured yet`]));
+      if (!p) lines.push(div([`λ = ${lamText(lam2())}: not measured yet`]));
       else if (p.cond) lines.push(div([['span', `λ = ${lamText(p.lam)}: no certificate`, 'changed']]));
       else {
-        lines.push(div([`λ = ${lamText(p.lam)} · expected fit ${f4(p.fit)} · stability factor 24β/(λm) = ${sig(p.factor, 3)}`]));
+        lines.push(div([`λ = ${lamText(p.lam)} · training loss ${f4(p.fit)} · stability share 24β/(λm) = ${sig(p.factor, 3)}`]));
         lines.push(div([`certificate (1 + ${sig(p.factor, 3)}) × ${f4(p.fit)} = `, ['span', f4(p.cert), p.pass ? 'k-pass' : 'changed'], ` · target ${R.target}`]));
-        lines.push(div([`the simulator’s truth, which never counts: expected production error ${f4(p.risk)}`]));
+        lines.push(div([`the simulator’s own answer, which she won’t sign: ${f4(p.risk)}`]));
       }
       $('result').replaceChildren(...lines);
       let why;
-      if (!on) why = 'Answer the question above to open the controls.';
-      else if (!p) why = `Set λ with the slider, then press Measure a week and sign. The certificate needs λ ≥ 2β/m = ${sig(2 * BETA / R.m, 2)} at this budget.`;
+      if (!p) why = `Set λ with the slider, then press the button. The certificate needs λ ≥ 2β/m = ${sig(2 * BETA / R.m, 2)} at this budget.`;
       else if (p.cond) why = `No certificate at λ = ${lamText(p.lam)}: the stability bound needs λ ≥ 2β/m = ${sig(2 * BETA / R.m, 2)} at ${num(R.m)} labels. No week was spent.`;
       else {
         why = judge(p, R);
+        if (p.again) why = `You measured that λ already, so no week was spent. ${why}`;
         if (p.pass && st.round === 0) why += ` That took ${st.weeks} of ${WEEKS} weeks. Next month the budget doubles and the target tightens.`;
         else if (!p.pass && st.out) why += ` That was week ${WEEKS} of ${WEEKS}: the month is over without a signature, so the manager moves you to another campaign.`;
         else if (!p.pass) why += ` Week ${st.weeks} of ${WEEKS}. Move λ and measure again.`;
@@ -387,35 +358,34 @@
       if (st.solved) {
         const [a, b] = st.signed;
         $('win-rounds').textContent = `${num(C.rounds[0].m)} labels a night: λ = ${lamText(a.lam)}, expected production error at most ${f4(a.cert)}. ${num(C.rounds[1].m)} labels: λ = ${lamText(b.lam)}, at most ${f4(b.cert)}.`;
-        countDown($('win-now'), 20000, 0, `${st.ci}-${st.won.length}`);
         const ba = bestOf(C.rounds[0].m), bb = bestOf(C.rounds[1].m);
-        $('win-story').textContent = `The auditor reads the certificate: λ, m, β = ${BETA} and the nightly training fit, with no coins anywhere in it, and signs. The curves are open now: the lowest certificate sat at λ = ${lamText(ba.lam)} for ${num(C.rounds[0].m)} labels and at λ = ${lamText(bb.lam)} for ${num(C.rounds[1].m)}.`;
+        $('win-story').textContent = `The auditor reads λ, m, β = ${BETA} and the training loss (here the lab’s stand-in for your real nights), finds no coins in the bound itself, and signs. The curves are open now: the lowest certificate sat at λ = ${lamText(ba.lam)} for ${num(C.rounds[0].m)} labels and at λ = ${lamText(bb.lam)} for ${num(C.rounds[1].m)}. When the budget doubled, the best λ went down.`;
       }
-      canvas.setAttribute('aria-label', `${C.name}: ${st.points[0].length + st.points[1].length} measured weeks. ${p && !p.cond ? `Last: λ = ${lamText(p.lam)}, certificate ${f4(p.cert)} against the target ${R.target}.` : ''}`);
+      canvas.setAttribute('aria-label', `${C.name}: ${st.points[0].length + st.points[1].length} measured values of λ. ${p && !p.cond ? `Last: λ = ${lamText(p.lam)}, certificate ${f4(p.cert)} against the target ${R.target}.` : ''}`);
     }
 
     function render() { if (explore) exploreRender(); else fixRender(); stage.resize(); }
 
     if (explore) {
       $('key-fix').hidden = true;
-      ['task', 'fix-controls', 'advance', 'another', 'win'].forEach(k => { $(k).hidden = true; });
+      ['fix-controls', 'advance', 'another', 'win'].forEach(k => { $(k).hidden = true; });
       $('lam').max = String(LADDER.length - 1);
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'Predict first. With λ = 0.1 and m = 200 labels, the lab replaces one label and retrains. About how far do the five weights move, measured as the length of the change ‖A(S⁽ⁱ⁾) − A(S)‖?',
+        question: 'Predict first. With λ = 0.1 and m = 200 labels, the lab replaces one message and retrains. About how far do the five weights move, measured as the length of the change ‖A(S⁽ⁱ⁾) − A(S)‖?',
         options: [['0.00002', 'about 0.00002'], ['0.002', 'about 0.002'], ['0.2', 'about 0.2'], ['2', 'about 2']],
         right: '0.002',
         hints: {
-          '0.00002': 'That would make one swap almost invisible. With twenty labels the replace-one change averaged 0.026; with 200, each message carries a tenth of the weight, not a thousandth.',
-          '0.2': '0.2 is two thirds of a whole weight: each weight of the best vector is only 0.2994. One message out of 200 cannot drag the weights that far against the floor of λ = 0.1.',
-          '2': '2 is three times the length of the whole best weight vector, about 0.67. One message out of 200 cannot move the weights that far against the floor of λ = 0.1.',
+          '0.00002': 'That would make one swap almost invisible. A message is one two-hundredth of the training loss, not one millionth.',
+          '0.2': '0.2 is two thirds of a whole weight, since each weight of the best vector is about 0.3. One message in 200 can’t drag them that far against the floor of λ = 0.1.',
+          '2': '2 is three times the length of the whole best weight vector, about 0.67. One message in 200 can’t do that against the floor of λ = 0.1.',
         },
-        explain: 'About 0.002. Over 4,000 swaps at this setting, half move the weights less than 0.0018 and the largest moves them 0.010. Press Replace one label to see one, then change m and λ.',
-        onSolved: () => { st.predicted = true; render(); },
+        explain: 'About 0.002. Over 4,000 swaps at this setting, half move the weights less than 0.0018 and the largest moves them 0.010. Now see one for yourself.',
+        onSolved: () => { st.predicted = true; show('guess'); render(); },
         focusAfter: () => $('swap'),
       });
-      $('swap').addEventListener('click', () => { newSwap(true); render(); });
+      $('swap').addEventListener('click', () => { show('swapped'); newSwap(true); render(); });
       $('many').addEventListener('click', () => { for (let k = 0; k < 100; k++) newSwap(false); render(); });
       host.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
         const m = Number(b.dataset.m);
@@ -428,19 +398,14 @@
         if (st.cur && st.cur.m === st.m) { st.cur = computeSwap(st.cur); record(st.cur); st.anim = null; }
         render();
       });
-      $('pin').addEventListener('click', () => {
-        const list = st.hist.get(key());
-        if (!list || !list.size) { $('compare').hidden = false; $('compare').textContent = 'Nothing to pin yet: replace a label at this setting first.'; return; }
-        st.pinned = { m: st.m, lam: lamNow(), list: [...list.values()] }; render();
-      });
       $('reset').addEventListener('click', () => {
         st.seed += 1; st.m = START_M; st.li = LADDER.indexOf(START_LAM);
-        Object.assign(st, { cur: null, hist: new Map(), pinned: null, anim: null });
-        loop.stop(); st.reseed(); render(); $('reset').focus();
+        Object.assign(st, { cur: null, hist: new Map(), anim: null });
+        loop.stop(); st.reseed(); render(); $('swap').focus();
       });
     } else {
-      $('key-ex').hidden = true; $('key-fix').hidden = false;
-      ['explore-controls', 'pin', 'jump', 'reset'].forEach(k => { $(k).hidden = true; });
+      show('swapped'); $('key-ex').hidden = true; $('key-fix').hidden = false;
+      ['explore-controls', 'jump', 'reset'].forEach(k => { $(k).hidden = true; });
       ['task', 'fix-controls'].forEach(k => { $(k).hidden = false; });
       $('lam2').max = String(LADDER.length);
       const q = document.createElement('div');
@@ -450,17 +415,17 @@
         options: [['half', 'It halves'], ['root', 'It falls by about 30%, a factor of √2'], ['small', 'It falls by less than 5%'], ['same', 'It stays the same']],
         right: 'small',
         hints: {
-          half: 'The stability factor 24β/(λm) halves at every λ when m doubles. But the certificate is (1 + factor) × fit, and nothing divides the fit. What is left when the factor is close to 0?',
+          half: 'The stability share 24β/(λm) halves at every λ when m doubles. But the certificate is (1 + share) × training loss, and nothing divides the loss. What is left when the share is close to 0?',
           root: 'A factor of √2 is how the Lipschitz excess ρB√(8/m) shrinks, and that excess is measured above the best vector. The certificate bounds the whole production error, and no filter in this world does better than 0.320. How much of the certificate can shrink at all?',
-          same: 'At any fixed λ the stability factor 24β/(λm) halves when m doubles, and the fit at that λ barely changes, so the certificate at that λ goes down. The lowest one cannot stay where it was.',
+          same: 'At any fixed λ the stability share 24β/(λm) halves when m doubles, and the training loss at that λ barely changes, so the certificate at that λ goes down. The lowest one cannot stay where it was.',
         },
-        explain: 'It falls from 0.3591 to 0.3458, by 3.7%. Doubling m halves the stability factor at every λ, but the certificate is (1 + factor) × fit, and the fit never drops below 0.319 at any λ, so only the part above the fit can shrink. Now find a λ whose certificate meets this month’s target.',
-        onSolved: () => { st.predicted = true; render(); },
+        explain: 'It falls from 0.3591 to 0.3458, by 3.7%. Doubling m halves the stability share at every λ, but the certificate is (1 + share) × training loss, and that loss never drops below 0.319 at any λ. Only the part on top of it can shrink. Now find a λ whose certificate meets this month’s target.',
+        onSolved: () => { st.predicted = true; show('guess'); render(); },
         focusAfter: () => $('lam2'),
       });
       $('lam2').addEventListener('input', () => { st.li = Number($('lam2').value); render(); });
       $('sign').addEventListener('click', sign);
-      $('advance').addEventListener('click', () => { st.round = 1; st.weeks = 0; st.last = null; render(); $('lam2').focus(); });
+      $('advance').addEventListener('click', () => { st.round = 1; st.weeks = 0; st.last = null; st.li = 0; render(); $('lam2').focus(); });
       $('another').addEventListener('click', () => {
         Object.assign(st, { ci: (st.ci + 1) % DATA.cases.length, round: 0, weeks: 0, points: [[], []], signed: [null, null], last: null, out: false, solved: false, li: 0 });
         render(); $('lam2').focus();

@@ -9,8 +9,9 @@ HERE = Path(__file__).resolve().parent
 FIG = json.loads((HERE.parent / "data" / "figures.json").read_text(encoding="utf-8"))
 S = [((x1, x2), y) for _, x1, x2, y in FIG["messages"]]
 
+EIGHT = [(x, 1) for x, y in S if y > 0] + [(x, -1) for x, y in S if y < 0]
 WEEKS = [
-    {"name": "Week 1", "junk": [(5, 2), (3, 0), (4, 1), (4, 0)], "keep": [(0, 0), (0, 1), (1, 2), (1, 3)], "svm": (2, -1)},
+    {"name": "Week 1", "junk": [(4, 0), (5, 1), (6, 2), (5, 0)], "keep": [(0, 0), (2, 2), (3, 3), (1, 3)], "svm": (1, -1)},
     {"name": "Week 2", "junk": [(4, 0), (5, 2), (6, 1), (4, 3)], "keep": [(0, 0), (1, 2), (0, 4), (2, 4)], "svm": (2, -1)},
     {"name": "Week 3", "junk": [(3, 0), (4, 2), (5, 1), (2, 0)], "keep": [(0, 1), (0, 3), (1, 4), (2, 4)], "svm": (3, -2)},
 ]
@@ -84,9 +85,16 @@ def week_facts(wk):
     }
 
 
+def handles(w):
+    b, w1, w2 = w
+    on = [(i / 4, j / 4) for i in range(-4, 29) for j in range(-2, 19) if b + w1 * i / 4 + w2 * j / 4 == 0]
+    assert len(on) >= 2, w
+    return [on[0], on[-1]]
+
+
 def dodge_window():
-    junk, keep = WEEKS[0]["junk"], WEEKS[0]["keep"]
-    seq = [(x, 1) for x in junk] + [(x, -1) for x in keep]
+    seq = EIGHT
+    junk, keep = [x for x, y in seq if y > 0], [x for x, y in seq if y < 0]
     hits = []
     for k in range(-9000, 9001):
         d = k / 100
@@ -116,8 +124,9 @@ def main():
     lab = {
         "messages": FIG["messages"],
         "orders": orders["orders"],
-        "lines": [{"w": r["w"], "count": r["count"]} for r in orders["lines"]],
-        "weeks": [{"name": w["name"], "junk": w["junk"], "keep": w["keep"], "perceptron": w["perceptron"]["w"], "svm": wk["svm"]} for w, wk in zip(weeks, WEEKS)],
+        "start": handles(FIG["perceptron"]["w"]),
+        "best": FIG["svm"]["margin"],
+        "weeks": [{"name": w["name"], "junk": w["junk"], "keep": w["keep"], "start": handles(w["perceptron"]["w"]), "svm": wk["svm"]} for w, wk in zip(weeks, WEEKS)],
     }
     (HERE / "lab-data.js").write_text("window.LAB_DATA = " + json.dumps(lab, separators=(",", ":")) + ";\n", encoding="utf-8")
     print(json.dumps({**facts, "orders": {k: v for k, v in orders.items() if k != "lines"}, "distinct_lines": len(orders["lines"])}, indent=1, default=str))

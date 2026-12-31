@@ -1,25 +1,31 @@
 {
   "squeeze": {
     "title": "Two messages, one stored pair",
-    "caption": "Both messages are squeezed to (5, 0), so no recovery can tell them apart. They differ by (1, −1, 0), a vector of the null space, which the squeeze turns into 0.",
+    "caption": "Two different messages, one stored pair. They differ by (1, −1, 0), which the squeeze turns into zero.",
     "animated": true,
+    "phone": true
+  },
+  "shadow": {
+    "title": "Kept and lost",
+    "caption": "Kept and lost are at right angles, so their squares add up to the squared length of the message, whichever line you pick.",
+    "animated": false,
     "phone": true
   },
   "pca": {
     "title": "The best plane for six messages",
-    "caption": "The six messages lie close to a plane through the origin. Two stored numbers per message lose only the short distances to that plane, 1.19 in total, which is the eigenvalue PCA throws away.",
+    "caption": "Two numbers keep the two axes that spread the most. The loss, 1.19, is what the third axis would have kept.",
     "animated": false,
     "phone": true
   },
   "distortion": {
-    "title": "The band tightens as n grows",
-    "caption": "More rows, a tighter spread around 1. The bound is always above the exact share outside the band, and both shrink exponentially in n.",
+    "title": "The spread tightens as n grows",
+    "caption": "More rows, a tighter spread around 1. The share outside the band falls fast.",
     "animated": true,
     "phone": true
   },
   "jl": {
     "title": "The vocabulary never enters",
-    "caption": "The dimension grows only with the logarithm of the number of distances. The vocabulary size never enters, so the curves for 50,000 and 5,000,000 words coincide.",
+    "caption": "Many more messages cost only a few more numbers. The vocabulary costs nothing at all.",
     "animated": false,
     "phone": true
   }

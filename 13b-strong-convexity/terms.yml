@@ -1,0 +1,57 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+strongly convex:
+  also: [strong convexity, strongly convex function]
+  kind: idea
+  tip: "A bowl that curves at least this much everywhere: the graph sags below each chord, and the longer the chord, the deeper the sag must be."
+  formal: \(\sigma\)-strongly convex: \(f(\alpha \mathbf w + (1 - \alpha) \mathbf u) \le \alpha f(\mathbf w) + (1 - \alpha) f(\mathbf u) - \frac{\sigma}{2} \alpha (1 - \alpha) \|\mathbf w - \mathbf u\|^2\).
+stability inequality:
+  kind: idea
+  tip: "A limit on how far one swapped example can move the regularized learner’s answer."
+  formal: With convex losses, \(\lambda\) times the squared movement is at most the two swapped loss differences, divided by \(m\).
+oracle inequality:
+  also: [oracle inequalities]
+  kind: idea
+  tip: "A promise that compares the learner with a good answer it was never told."
+  formal: A bound on \(\mathbb E_S[L_{\mathcal D}(A(S))]\) in terms of any fixed \(\mathbf w^*\).
+fitting-stability tradeoff:
+  kind: idea
+  tip: "A heavier price makes the learner steadier and makes it fit its training examples no better, often worse."
+"symbol sigma":
+  symbol: "σ"
+  kind: symbol
+  only: ["13b"]
+  tip: "“Sigma”: how much a strongly convex function has to sag, the strength of its curve."
+"symbol movement":
+  symbol: "Δ"
+  kind: symbol
+  only: ["13b"]
+  tip: "“Delta”: a distance between two sets of weights, here how far they moved."
+"symbol beta":
+  symbol: "β"
+  kind: symbol
+  only: ["13b"]
+  tip: "“Beta”: how fast the slope of the loss is allowed to change."
+  formal: \(\ell(\cdot, z)\) is \(\beta\)-smooth for every \(z\).
+"symbol w star":
+  tex: \mathbf w^*
+  kind: symbol
+  only: ["13b"]
+  tip: "“w star”: a fixed vector to compare with, chosen before seeing data."
+"symbol z prime":
+  tex: z'
+  kind: symbol
+  only: ["13b"]
+  tip: "One more example, drawn fresh from the same distribution."
+campaign world:
+  kind: mail
+  only: ["13a", "13b"]
+  tip: "The made-up mail where five words always travel together, so that everything can be computed."
+valley:
+  kind: idea
+  only: ["13b"]
+  tip: "A direction along which the training loss barely changes, so its lowest point is easy to push around."
+"symbol h class":
+  symbol: "cal H"
+  kind: symbol
+  tip: "A class of rules: what a learner picks from, or what it is compared with."
+  formal: Chosen without looking at the data.

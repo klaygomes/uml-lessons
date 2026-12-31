@@ -1,3 +1,29 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: hold the one-word promise for three weeks</button>
-</div>
+<template id="promise-lab">
+  <div data-k="ask"></div>
+  <div class="lab-body" data-after="go">
+    <p class="k-streak" data-k="streak"></p>
+    <canvas data-k="stage" class="stage drag" tabindex="0"></canvas>
+    <div class="key">
+      <span><i class="k-junk"></i>junk, +1</span>
+      <span><i class="k-keep"></i>keep, −1</span>
+      <span><i class="k-handle"></i>handle</span>
+      <span><i class="k-ring"></i>circle: one word</span>
+      <span><i class="k-side"></i>junk side of your line</span>
+      <span data-k="key-svm" hidden><i class="k-svm"></i>hard-SVM’s line</span>
+    </div>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="check">Check the promise</button>
+      <button type="button" data-k="another" hidden>Next week</button>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="result" data-k="result"></div>
+      <p data-k="why"></p>
+    </div>
+    <div class="k-win" data-k="win" hidden>
+      <p class="k-win-head">Fixed: the one-word promise holds</p>
+      <p data-k="win-rounds"></p>
+      <p class="k-story">Each of those lines keeps every labelled message of its week more than one word from the boundary. Add or drop any single word in one of them and it stays where it was filed. The nightly job ships.</p>
+    </div>
+  </div>
+</template>
+<div class="lab" id="lab2"></div>

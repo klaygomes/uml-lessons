@@ -1,76 +1,50 @@
 # PCA and Random Projections
 
-## Fifty thousand counts per message
+## Squeeze the mail
 
-The data team’s new parser went live on Monday, and by Wednesday everything was slow.
+The data team wanted to help. They swapped your two scores for something richer: for every message, how often each of 50,000 words appears in it. A 3 under “free”, a 1 under “prize”, and zeros almost everywhere else. Each of those numbers is a **word count**.
 
-The new parser is thorough. Instead of the two scores the desks used to cluster on, it describes each message by how many times every word of the company’s vocabulary appears in it. The vocabulary has 50,000 words, so every message arrives as a list of 50,000 numbers: a 3 under “free”, a 1 under “prize”, a 2 under “winner”, and zeros almost everywhere else. Each of those numbers is a **word count**, and the list as a whole is a vector \(x \in \mathbb R^d\) with \(d = 50{,}000\).
+By Wednesday everything was slow. A message used to be two numbers and now it’s 50,000. [Lesson 19’s](../../19-nearest-neighbor/3-page/3-page.html) nearest-neighbour filter compares a new message with all 200,000 stored ones, which is now ten billion multiplications per arrival. Stored as plain lists at 4 bytes a number, the archive takes 40 gigabytes, and lesson 22’s piles come out muddy. Lesson 19 even warned that more numbers can make a filter worse.
 
-You saw k-means crawl at the end of lesson 22, and the cost is everywhere. Remember lesson 19: the nearest-neighbour filter compares a new message with every stored one, and each comparison of two vectors with \(d\) entries costs \(d\) subtractions and \(d\) multiplications. With \(d = 50{,}000\), comparing one new message against an archive of 200,000 stored ones is ten billion multiplications. The archive itself, stored as plain 4-byte numbers, needs 200,000 times 50,000 times 4 bytes, which is 40 gigabytes. And lesson 19 also warned you that more dimensions can make a filter worse, not better: the curse of dimensionality says the labels you need can grow exponentially with the number of features. The desks felt it as noisy clusters, with every distance looking like every other.
+A colleague has the obvious idea. “Squeeze every message into a few hundred numbers. Nobody needs fifty thousand.” (Yes, you could store only the nonzero counts. The squeeze is for when lists must be short and all the same length.)
 
-Your colleague’s proposal is blunt: “Squeeze every message into a few hundred numbers. Nobody needs fifty thousand.” That sounds right. But it raises three questions. This lesson answers the first two, one after another, and the third has lesson 23b to itself.
+Lovely. Which few hundred? And when you’re done, will two messages that were far apart still be far apart? Nearest neighbour and k-means run on distances, so if the squeeze bends those, you’ve built a fast filter that’s wrong.
 
-1. If you squeeze, can you get the message back? And which squeeze loses the least?
-2. If what you really need is not the message itself but the distances between messages (that is all nearest neighbour and k-means use), how few numbers keep every distance nearly unchanged, and can you prove it?
-3. Most of the 50,000 counts in any one message are zero. Can you exploit that, and recover each message exactly from far fewer numbers?
+This lesson has two answers, and they could hardly be more different. One studies your mail and keeps the best directions. The other never looks at a single message, rolls dice, and still keeps every distance, with high probability. Before you believe that, let’s squeeze a few messages by hand.
 
-Each question gets its own method. The first is **principal component analysis**, the second **random projections**, and the third **compressed sensing**, which comes in lesson 23b. All three squeeze the same way, with a matrix, so let’s start there.
+## Three words, two numbers
 
-## Squeezing a message with a matrix
+Shrink the vocabulary to “free”, “prize” and “meeting”. A message is now three counts, and you may store only two numbers. Try the obvious rule: the first number is free plus prize, the second is meeting.
 
-Before any formula, here is the idea with three words. Suppose the vocabulary were just “free”, “prize” and “meeting”, so a message is three counts. A message with 3 “free”, 2 “prize” and no “meeting” is the vector \((3, 2, 0)\). You want to store it with two numbers instead of three. One obvious way: store the total of “free” and “prize” as the first number, and the count of “meeting” as the second. The message \((3, 2, 0)\) becomes \((5, 0)\). Each stored number is a weighted sum of the counts, with weights you chose in advance.
+::: pencil
+Squeeze these three messages: A with counts (3, 2, 0), B with (2, 3, 0), and C with (0, 1, 3). Then look at how far apart they are, before and after. The distance between two lists is the square root of the sum of the squared differences.
 
-That is what a matrix does. A **compression matrix** is a matrix \(W\) with \(n\) rows and \(d\) columns, written \(W \in \mathbb R^{n,d}\), where \(n < d\). It squeezes a message \(x\) into \(y = Wx\): the \(i\)-th stored number is the \(i\)-th row of \(W\) multiplied entry by entry with \(x\) and summed. In our example,
+:::: answer Check your answer
+A becomes (5, 0), B becomes (5, 0), and C becomes (1, 3).
 
-\[ W = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad W \begin{pmatrix} 3 \\ 2 \\ 0 \end{pmatrix} = \begin{pmatrix} 1\cdot 3 + 1 \cdot 2 + 0 \cdot 0 \\ 0 \cdot 3 + 0 \cdot 2 + 1 \cdot 0 \end{pmatrix} = \begin{pmatrix} 5 \\ 0 \end{pmatrix}. \]
+A and B were \(\sqrt{1 + 1} \approx 1.41\) apart. Now they’re 0 apart: identical. A and C were \(\sqrt{9 + 1 + 9} \approx 4.36\) apart, and now they’re \(\sqrt{16 + 9} = 5\) apart. One distance vanished and another grew.
+::::
+:::
 
-Reading it piece by piece:
+What you just did by hand is a matrix. A **compression matrix** \(W\) has \(n\) rows, one per number you store, and \(d\) columns, one per word, with \(n < d\). The math writes that as \(W \in \mathbb R^{n,d}\). The stored list is \(y = Wx\): each entry is one row of \(W\) times the message, entry by entry, added up. Your rule is
 
-- \(\mathbb R^{n,d}\) is the set of all tables of real numbers with \(n\) rows and \(d\) columns; here \(n = 2\) and \(d = 3\).
-- \(Wx\) is the matrix-vector product: row \(i\) of \(W\) dotted with \(x\) gives entry \(i\) of the result. Row 1 is \((1, 1, 0)\), so entry 1 is “free plus prize”. Row 2 is \((0, 0, 1)\), so entry 2 is “meeting”.
-- The result \(y = Wx\) lives in \(\mathbb R^n\): it has \(n = 2\) entries instead of \(d = 3\).
+\[ W = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}. \]
 
-In one sentence: **a compression matrix turns each message into \(n\) weighted sums of its counts.**
+To get a message back, you use a second matrix, the **recovery matrix** \(U \in \mathbb R^{d,n}\). It turns \(y\) into the **recovered message** \(\tilde x = Uy\), with \(d\) entries again. For a stored (5, 0) a fair guess is to split the 5 in half: (2.5, 2.5, 0). The tilde says “roughly \(x\)”. The damage is the **squared error** \(\|x - \tilde x\|^2\), where \(\|v\|\) is the length of the list \(v\) and \(\|v\|^2\) is the sum of its squared entries. For A that’s \(0.5^2 + 0.5^2 = 0.5\).
 
-Getting a message back works the same way in the other direction. A **recovery matrix** \(U \in \mathbb R^{d,n}\), with \(d\) rows and \(n\) columns, turns the stored \(y\) back into a vector \(\tilde x = Uy\) with \(d\) entries, the **recovered message**. Our first number is “free plus prize” and we no longer know the split, so a fair guess is half each:
+B also comes back as (2.5, 2.5, 0). No cleverer \(U\), and no other procedure, can help, because A and B are stored as the same thing. They differ by \(v = (1, -1, 0)\), and \(Wv = 0\), so
 
-\[ U = \begin{pmatrix} 0.5 & 0 \\ 0.5 & 0 \\ 0 & 1 \end{pmatrix}, \qquad \tilde x = U W x = U \begin{pmatrix} 5 \\ 0 \end{pmatrix} = \begin{pmatrix} 2.5 \\ 2.5 \\ 0 \end{pmatrix}. \]
+\[ W(x + v) = Wx + Wv = Wx. \]
 
-Here \(UWx\) means: first squeeze with \(W\), then recover with \(U\). The tilde on \(\tilde x\) marks “an approximation of \(x\)”. The damage is measured by the **squared error** \(\|x - \tilde x\|^2\), where \(\|v\|\) is the Euclidean length of a vector, \(\|v\| = \sqrt{v_1^2 + \dots + v_d^2}\), and \(\|v\|^2\) is the sum of the squared entries. For our message the error is \((3 - 2.5)^2 + (2 - 2.5)^2 + 0^2 = 0.5\). In one sentence: **recovery squeezes and then unsqueezes, and the squared error says how far the round trip lands from where it started.**
-
-Now try the message \((2, 3, 0)\): two “free”, three “prize”. Before you run the code, what do you expect it to be stored as?
-
-```python
-W = [[1, 1, 0],
-     [0, 0, 1]]
-U = [[0.5, 0], [0.5, 0], [0, 1]]
-
-def mul(M, v):
-    return [sum(a * b for a, b in zip(row, v)) for row in M]
-
-for x in [(3, 2, 0), (2, 3, 0)]:
-    y = mul(W, x)
-    x_rec = mul(U, y)
-    err = sum((a - b) ** 2 for a, b in zip(x, x_rec))
-    print(x, y, x_rec, err)
-```
-
-It prints
-
-```
-(3, 2, 0) [5, 0] [2.5, 2.5, 0] 0.5
-(2, 3, 0) [5, 0] [2.5, 2.5, 0] 0.5
-```
-
-Two different messages, the same two stored numbers. No recovery matrix, and in fact no recovery procedure of any kind, can tell them apart afterwards. This is not bad luck with this \(W\). Whenever \(n < d\), the equations \(Wv = 0\) are \(n\) equations in \(d\) unknowns, and such a system always has a solution \(v \neq 0\) (here \(v = (1, -1, 0)\)). Then \(x\) and \(x + v\) are squeezed to the same \(y\), because \(W(x + v) = Wx + Wv = Wx\). So **exact recovery of every message is impossible**; the set of vectors \(v\) with \(Wv = 0\) is called the **null space** of \(W\), and anything in it is invisible after squeezing.
+Whenever \(n < d\), there is such an invisible \(v \ne 0\): the equations \(Wv = 0\) are only \(n\) equations in \(d\) unknowns, and those always have a solution besides zero. The set of all \(v\) with \(Wv = 0\) is the **null space** of \(W\). **So no squeeze lets you recover every message.**
 
 [[diagram:squeeze]]
 
-So every squeeze loses something. The game is to choose what to lose. PCA loses as little squared error as possible on the messages you have. Random projections lose almost nothing of the distances. Compressed sensing, in lesson 23b, loses nothing at all, provided the messages are sparse. This lesson takes the first two, in that order.
+Every squeeze loses something. The game is choosing what.
 
-## Six messages, three words
+## Six messages, one number
 
-Here is a small archive, still with the three words “free”, “prize” and “meeting”. Three messages look like junk, three look like meeting notes.
+Here’s a small archive with the same three words. The top three look like junk, the bottom three like meeting notes.
 
 | message | free | prize | meeting |
 |---|---|---|---|
@@ -81,67 +55,111 @@ Here is a small archive, still with the three words “free”, “prize” and 
 | \(x_5\) | 1 | 0 | 4 |
 | \(x_6\) | 0 | 0 | 2 |
 
-Suppose you may store just one number per message (\(n = 1\)). A single stored number is the dot product of the message with one fixed vector \(u\), and the natural recovery is to walk back along the same \(u\): \(\tilde x = u\,(u \cdot x)\), where \(u \cdot x = u_1 x_1 + u_2 x_2 + u_3 x_3\). If \(u\) has length 1, \(\tilde x\) is the point on the line through \(u\) closest to \(x\), its **projection** onto that line. (We will prove shortly that this is the best recovery for a given line.)
+Now you may store **one** number each. Picture the messages as six dots in space. Pick a line through the origin, and store how far along it each dot’s shadow falls. To recover, go back to the shadow. The total squared error is the sum, over the six dots, of the squared distance from each dot to its shadow.
 
-Which line should you pick? Try a few by hand.
+[[diagram:shadow]]
 
-- The “free” axis, \(u = (1, 0, 0)\): you store only the “free” count. Message \(x_1 = (3, 2, 0)\) comes back as \((3, 0, 0)\), error \(2^2 = 4\). Summed over all six messages, the error is \(48\): every “prize” and “meeting” count is lost.
-- The “meeting” axis, \(u = (0, 0, 1)\): total error also \(48\), by coincidence.
-- The junk direction, \(u = (1, 1, 0)/\sqrt 2\): you store \((\text{free} + \text{prize})/\sqrt 2\). Total error \(32\).
+A shadow splits a message into a part you keep and a part you lose, at right angles. So Pythagoras applies: squared length = kept + lost. The squared length doesn’t care which line you pick, so **losing the least is the same as keeping the most**.
 
-What is the smallest total error any single line can achieve? Before reading on, guess: closer to 32, to 20, or to 5?
+- Pick the “free” axis: you keep the free count and lose the rest. Total squared error: 48.
+- Pick the “meeting” axis: also 48, by coincidence.
+- Pick the “junk direction”, halfway between free and prize: 32.
 
-The **total squared error** of a squeeze \((U, W)\) on the archive is the sum of the round-trip errors of the six messages. Here it is in code, for the “free” axis, for the junk direction, and for the two-number squeeze of the previous section:
+Can a tilted line beat 32? Turn it and see. Then allow yourself two numbers, which means a plane instead of a line.
+
+[[lab]]
+
+Now look at the line you found. The six dots make a stretched cloud, running from the junk messages to the meeting notes.
+
+::: guess
+Does your best line run along the direction in which that cloud is longest?
+
+- Yes, the longest direction must keep the most: A natural guess, and that is the trap. Lines here must start at the origin. Set the sliders to 36.5° and −38.5°, close to the cloud’s long direction, and read the loss.
++ No, it heads from the origin out toward the middle of the cloud: Yes. Shadows are measured from the origin.
+
+---
+
+A line through the origin that points the way the cloud is stretched loses about 45, far worse than the junk direction’s 32. Your best line loses 28.13. The length of the cloud is only part of it. The line adds up how far each dot reaches along it, measured from the origin, and here most of that comes from getting out to where the dots are.
+:::
+
+A plane can do much better than a line. The best one loses 1.19, less than your hand-made rule of free plus prize and meeting, which loses 2.
+
+## PCA: the directions that keep the most
+
+You found a best line and a best plane by turning sliders. With 50,000 words there aren’t enough sliders in the world. The method that finds them is **principal component analysis**, or **PCA**, and every word it needs names something you’ve just seen.
+
+First, the job written down. You have \(m\) messages. Choose one \(W\) and one \(U\), the same for every message, so that the total squared error is as small as it can be:
+
+::: formula
+\[ \part{best}{\operatorname*{argmin}_{W \in \mathbb R^{n,d},\, U \in \mathbb R^{d,n}}} \; \part{sum}{\sum_{i=1}^{m}} \part{err}{\| \part{msg}{x_i} - \part{trip}{U W x_i} \|^2} \]
 
 ```python
 X = [(3, 2, 0), (2, 2, 1), (4, 3, 0),
      (0, 1, 3), (1, 0, 4), (0, 0, 2)]
-
 def mul(M, v):
     return [sum(a * b for a, b in zip(row, v)) for row in M]
-
-def objective(U, W):
-    return sum(sum((a - b) ** 2 for a, b in
-                   zip(x, mul(U, mul(W, x)))) for x in X)
-
 r = 0.5 ** 0.5
-print(objective([[1], [0], [0]], [[1, 0, 0]]))
-print(round(objective([[r], [r], [0]], [[r, r, 0]]), 2))
-print(objective([[0.5, 0], [0.5, 0], [0, 1]],
-                [[1, 1, 0], [0, 0, 1]]))
+W, U = [[r, r, 0]], [[r], [r], [0]]
+
+total = 0
+for <<msg|x in X>>:
+    back = <<trip|mul(U, mul(W, x))>>
+    <<sum|total +=>> <<err|sum((a - b) ** 2 for a, b in zip(x, back))>>
+print(round(total, 2))
 ```
 
-It prints `48`, `32.0` and `2.0`. The hand-made two-number squeeze is already good, losing only 2. But is it the best two-number squeeze? And what is the best one-number squeeze?
+```text
+32.0
+```
 
-We need the method that answers both, and it turns out the answers are 28.13 for one number and 1.19 for two, both read off one small \(3 \times 3\) matrix built from the archive.
+- msg: \(x_i\) is message number \(i\) of the \(m\).
+  Here: the six rows of the table.
+- trip: Squeeze it with \(W\), then recover with \(U\). This is the round trip.
+  Here: along the junk direction, \(x_1 = (3, 2, 0)\) comes back as (2.5, 2.5, 0).
+- err: The squared error of that one round trip.
+  Here: 0.5 for \(x_1\).
+- sum: Add it up over all messages.
+  Here: 32.
+- best (no code): “argmin” means the **pair** \((W, U)\) that makes the total smallest, not the smallest total itself. The program only scores one pair. Finding the best one is the work below.
+  Here: with \(n = 1\), the line you found in the lab.
+- all: Find the squeeze and unsqueeze that together lose the least on the archive.
+:::
 
-[[lab]]
+That’s an awful lot of matrices to search. Three moves shrink it to almost nothing, and you can retell each one in a sentence.
 
-In the lab you can spin the line yourself on a cloud of messages and watch the total error change, then switch to two numbers and spin a plane. Notice where the minimum sits: along the direction in which the cloud is longest.
+### 1. Recover with the shadow
 
-## The best linear compression
+Whatever \(U\) and \(W\) you pick, the recovered messages all lie on one line, plane, or bigger flat thing through the origin, with at most \(n\) dimensions. Which point of it should message \(x\) land on? The closest one. That is the shadow.
 
-Here is the problem in words first. You have \(m\) messages. You want to choose a compression matrix and a recovery matrix, both fixed in advance and the same for every message, so that the total squared error over all \(m\) messages is as small as possible. In our archive, \(m = 6\), \(d = 3\), and for \(n = 1\) the best value is what we are after. In symbols, this is the **PCA problem**:
+To write a shadow, take **orthonormal** columns \(u_1, \dots, u_n\) that span the flat thing: each of length 1, every two perpendicular. Put them side by side as \(U\). Then the stored numbers are \(U^\top x\), where the **transpose** \(U^\top\) is the same table with columns turned into rows, and the recovered message is \(UU^\top x\). **So there is always a best pair with orthonormal columns in \(U\), and \(W = U^\top\).** Half the search is gone.
 
-\[ \operatorname*{argmin}_{W \in \mathbb R^{n,d},\; U \in \mathbb R^{d,n}} \; \sum_{i=1}^{m} \| x_i - U W x_i \|^2 . \]
+::: fold The lemma and its proof
+**Lemma (the best pair is a projection).** There is a pair that solves the PCA problem in which the columns of \(U\) are orthonormal, \(U^\top U = I\), and \(W = U^\top\). Here \(I\) is the identity matrix, ones on the diagonal and zeros elsewhere, and \(U^\top U\) collects all the dot products \(u_j \cdot u_k\).
 
-Read it from the inside out.
+*Proof.* Take any pair \((U, W)\). We’ll build a pair of the promised kind that does at least as well.
 
-- \(x_i\) is message number \(i\), one of \(x_1, \dots, x_m\).
-- \(UWx_i\) is its round trip: squeeze with \(W\), recover with \(U\).
-- \(\|x_i - UWx_i\|^2\) is the squared error of that one message, the sum of the squared differences entry by entry.
-- \(\sum_{i=1}^m\) adds those errors over all \(m\) messages, giving the total squared error.
-- \(\operatorname{argmin}\) over \(W \in \mathbb R^{n,d}, U \in \mathbb R^{d,n}\) means: the pair \((W, U)\) that makes the total smallest, chosen among all matrices of those shapes. (“min” would be the smallest value; “argmin” is the choice that achieves it.)
+::: steps
+**The round trips form a flat set.** Let \(R = \{UWx : x \in \mathbb R^d\}\), “all the vectors the round trip can produce”. It is a linear subspace (closed under adding and scaling) of dimension at most \(n\).
+Why: every \(UWx\) is \(U\) times a list of \(n\) numbers.
 
-In one sentence: **find the squeeze and the unsqueeze that, together, lose the least total squared error on the archive.** With the junk-direction choice from the table (\(n = 1\)), the total was 32; the code above is this formula term by term, with `objective(U, W)` as the sum.
+**Give it an orthonormal basis.** Take \(V \in \mathbb R^{d,n}\) with \(V^\top V = I\) whose columns span \(R\). If \(R\) has fewer than \(n\) dimensions, add extra orthonormal columns.
+Why: every subspace has an orthonormal basis, and a bigger subspace can only bring points closer.
 
-Solving it takes three steps. First, show that the best recovery matrix has orthonormal columns and that the best compression matrix is its transpose. Second, turn the error into a quantity built from one matrix of the archive. Third, find the directions that matrix stretches most.
+**Write the distance.** For one message \(x\), take any point \(Vy\). Then \(\|x - Vy\|^2 = \|x\|^2 + y^\top V^\top V y - 2\,y^\top V^\top x = \|x\|^2 + \|y\|^2 - 2\,y \cdot (V^\top x)\).
+Why: \(\|a - b\|^2 = \|a\|^2 + \|b\|^2 - 2\,a \cdot b\), and \(V^\top V = I\).
 
-### Step 1: the unsqueeze should be the transpose of the squeeze
+**The closest point is the shadow.** The right side is a bowl in \(y\). Its slope \(2y - 2V^\top x\) is zero exactly at \(y = V^\top x\), so the closest point is \(VV^\top x\).
+Why: the term \(\|y\|^2\) makes the bowl curve upward, so the flat spot is the bottom.
 
-Two definitions first. Vectors are **orthonormal** when each has length 1 and every two of them are perpendicular (their dot product is 0). For a matrix \(U\) with columns \(u_1, \dots, u_n\), the **transpose** \(U^\top\) is the matrix whose rows are those columns; the product \(U^\top U\) collects all the dot products \(u_j \cdot u_k\), so “the columns of \(U\) are orthonormal” is the same as \(U^\top U = I\), the identity matrix (ones on the diagonal, zeros elsewhere).
+**Compare.** The old round trip \(UWx\) is a point of \(R\), so \(\|x - UWx\|^2 \ge \|x - VV^\top x\|^2\). Add over all messages: \((V, V^\top)\) loses no more than \((U, W)\).
+Why: the closest point is at least as close as any other.
+:::
 
-Here is a number before the lemma. Take a deliberately clumsy one-number squeeze on our archive: store \(0.3 \cdot \text{free} + 0.2 \cdot \text{prize} + 0.1 \cdot \text{meeting}\), and recover by multiplying that number by \((2, 1, 0)\). Every recovered message lies on the line through \((2, 1, 0)\). Now keep the line but change the squeeze: use the unit vector \(v = (2, 1, 0)/\sqrt 5\) for both, storing \(v \cdot x\) and recovering \(v\,(v \cdot x)\). Which has the smaller total error?
+Start from an optimal pair, and the pair built from it is optimal too. That an optimal pair exists is settled by the theorem further down, which builds one. \(\blacksquare\)
+
+So the problem is now a search over \(U\) alone, \(\operatorname{argmin}_{U \in \mathbb R^{d,n},\, U^\top U = I} \sum_{i=1}^m \|x_i - UU^\top x_i\|^2\), and by the next move it is the same as \(\operatorname{argmax}_{U^\top U = I} \operatorname{trace}\big(U^\top A U\big)\).
+
+A number for it, on the archive. Squeeze with the clumsy rule \(0.3\,\text{free} + 0.2\,\text{prize} + 0.1\,\text{meeting}\) and recover by multiplying with (2, 1, 0). Then keep the same line but use the shadow:
 
 ```python
 X = [(3, 2, 0), (2, 2, 1), (4, 3, 0),
@@ -157,129 +175,201 @@ v = [a / dot(u, u) ** 0.5 for a in u]
 print(round(error(u, w), 2), round(error(v, v), 2))
 ```
 
-It prints `35.2 32.8`. Same line of recovered points, smaller error, because each message now lands on the point of the line closest to it. That is the whole lemma.
+It prints `35.2 32.8`.
+:::
 
-**Lemma (the best pair is a projection).** If \((U, W)\) solves the PCA problem, then the columns of \(U\) are orthonormal, \(U^\top U = I\), and \(W = U^\top\).
+### 2. Losing least is keeping most
 
-*Proof.* Fix any \(U\) and \(W\), and look at all the vectors the round trip can produce, \(R = \{UWx : x \in \mathbb R^d\}\). (Read the braces with the colon as “the set of all \(UWx\) such that \(x\) ranges over \(\mathbb R^d\)”.) \(R\) is a **linear subspace**: a set of vectors closed under adding and scaling, like a line or a plane through the origin. Its dimension is at most \(n\), because every \(UWx\) is \(U\) times a vector with \(n\) entries. To keep notation simple, assume the dimension is exactly \(n\) (if it is smaller, add extra orthonormal directions; this can only shrink the errors below).
+You saw it with one shadow. With \(n\) columns it reads the same way.
 
-Choose a matrix \(V \in \mathbb R^{d,n}\) whose columns are an orthonormal basis of \(R\): \(V^\top V = I\), and every vector of \(R\) is \(Vy\) for some \(y \in \mathbb R^n\).
+::: formula
+\[ \part{lost}{\|x - UU^\top x\|^2} = \part{whole}{\|x\|^2} - \part{kept}{\|U^\top x\|^2} \]
 
-Now fix one message \(x\) and ask which point \(Vy\) of \(R\) is closest to it. Expand the squared distance:
+```python
+x = (3, 2, 0)
+u = (0.5 ** 0.5, 0.5 ** 0.5, 0)
+dot = lambda a, b: sum(p * q for p, q in zip(a, b))
+y = dot(u, x)
+back = [y * ui for ui in u]
 
-\[ \|x - Vy\|^2 = \|x\|^2 + y^\top V^\top V y - 2\, y^\top V^\top x = \|x\|^2 + \|y\|^2 - 2\, y \cdot (V^\top x). \]
+<<whole|whole = dot(x, x)>>
+<<kept|kept = y ** 2>>
+<<lost|lost = sum((a - b) ** 2 for a, b in zip(x, back))>>
+print(<<whole|whole>>, round(<<kept|kept>>, 2), round(<<lost|lost>>, 2))
+```
 
-A vector counts as a one-column matrix, so \(a^\top b = a \cdot b\) and \(y^\top M y\) is \(y \cdot (My)\). The first equality is \(\|a - b\|^2 = \|a\|^2 + \|b\|^2 - 2\, a \cdot b\) with \(a = x\), \(b = Vy\), and \(\|Vy\|^2 = y^\top V^\top V y\). The second uses \(V^\top V = I\), so \(y^\top V^\top V y = y^\top y = \|y\|^2\). The right-hand side is a bowl in \(y\): its gradient with respect to \(y\) is \(2y - 2V^\top x\), which is zero exactly at \(y = V^\top x\), and since the bowl curves upwards (the \(\|y\|^2\) term) that point is its minimum. So the closest point of \(R\) to \(x\) is \(VV^\top x\).
+```text
+13 12.5 0.5
+```
 
-The old round trip \(UWx\) is also a point of \(R\), so it is at least as far from \(x\) as the closest point:
+- whole: The squared length of the message. No squeeze can change it.
+  Here: for \(x_1 = (3, 2, 0)\), \(9 + 4 = 13\).
+- kept: The squared length of the \(n\) stored numbers \(U^\top x\). With one column, \(U^\top x\) is a single number.
+  Here: on the junk direction, \((5/\sqrt 2)^2 = 12.5\).
+- lost: The squared error of the round trip.
+  Here: 0.5.
+- all: What you lose is what you had minus what you kept.
+:::
 
-\[ \|x - UWx\|^2 \ge \|x - VV^\top x\|^2 \quad\text{for every } x. \]
+The first term doesn’t care which \(U\) you picked. So pick the \(U\) that keeps the most.
 
-Add this up over \(x_1, \dots, x_m\): the pair \((V, V^\top)\) has a total error no larger than \((U, W)\). Since \((U, W)\) was arbitrary, an optimal pair can always be taken of the form \((V, V^\top)\) with orthonormal columns. \(\blacksquare\)
+::: fold The one line of algebra behind it
+Expand \(\|a - b\|^2\) with \(a = x\) and \(b = UU^\top x\): \(\|x - UU^\top x\|^2 = \|x\|^2 - 2\,x^\top UU^\top x + x^\top U (U^\top U) U^\top x\). Since \(U^\top U = I\), the last term is \(x^\top UU^\top x\), and \(-2 + 1 = -1\) of it remains. Finally \(x^\top UU^\top x = \|U^\top x\|^2\).
+:::
 
-In the snippet, \(R\) was the line through \((2, 1, 0)\) and \(V\) the unit vector \(v\). So the PCA problem becomes a search over \(U\) alone:
+### 3. The archive has its own axes
 
-\[ \operatorname*{argmin}_{U \in \mathbb R^{d,n} \,:\, U^\top U = I} \; \sum_{i=1}^m \| x_i - U U^\top x_i \|^2 . \]
+Here is what you found with the sliders, all in one picture.
 
-The colon under argmin reads “such that”: search only among matrices \(U\) whose columns are orthonormal. In one sentence: **find the \(n\) orthonormal directions such that projecting every message onto them loses the least total squared error.**
+[[diagram:pca]]
 
-### Step 2: the error is what the projection misses
+Three directions at right angles: your best line, a second one inside your best plane, and the one the plane throws away. How much does each keep, adding the squared shadows of all six messages? 49.87, 26.94 and 1.19. Together 78, the whole squared length of the archive.
 
-Here is the idea in words. Projecting onto a subspace splits a message into two perpendicular parts: the part inside the subspace, which you keep, and the part outside, which you lose. By Pythagoras, the squared length of the message is the kept part’s squared length plus the lost part’s. So minimizing what you lose is the same as maximizing what you keep.
+Now the names. What a direction \(u\) of length 1 keeps, \(\sum_i (u \cdot x_i)^2\), can be read off one table, the **scatter matrix** \(A = \sum_i x_i x_i^\top\). Here \(x x^\top\) is the **outer product**, a \(d \times d\) table with \(x_j x_k\) in row \(j\), column \(k\). The kept part is \(u^\top A u\). With \(n\) columns you add \(n\) of these, and that sum is called the **trace** of \(U^\top A U\): the trace of a square table is the sum of its diagonal.
 
-With numbers: for \(x_1 = (3, 2, 0)\) and the junk direction \(u = (1, 1, 0)/\sqrt 2\), the kept length is \(u \cdot x_1 = 5/\sqrt 2\), whose square is 12.5; the total squared length is \(9 + 4 = 13\); so the loss is \(13 - 12.5 = 0.5\), exactly the error we found for this message at the start.
+::: fold One table holds everything, with the program
+For one message, \(\|U^\top x\|^2\) is the sum of the squares of the \(n\) stored numbers. Those squares are the diagonal of \((U^\top x)(U^\top x)^\top = U^\top x x^\top U\), so \(\|U^\top x\|^2 = \operatorname{trace}(U^\top x x^\top U)\). It looks like a detour, and it pays off at once: the trace of a sum is the sum of the traces, so adding over messages gives \(\operatorname{trace}\big(U^\top (\sum_i x_i x_i^\top) U\big)\).
 
-In symbols, for any \(x\) and any \(U\) with \(U^\top U = I\):
-
-\[ \|x - UU^\top x\|^2 = \|x\|^2 - 2\,x^\top UU^\top x + x^\top U U^\top U U^\top x = \|x\|^2 - x^\top U U^\top x = \|x\|^2 - \operatorname{trace}(U^\top x x^\top U). \]
-
-Reading it:
-
-- The first equality expands \(\|a - b\|^2\) with \(a = x\) and \(b = UU^\top x\).
-- The middle term simplifies because \(U^\top U = I\): \(x^\top U (U^\top U) U^\top x = x^\top UU^\top x\), so \(-2\) of it plus \(1\) of it leaves \(-1\).
-- \(x^\top U U^\top x = \|U^\top x\|^2\) is the kept part: the squared length of the \(n\) stored numbers.
-- The **trace** of a square matrix, \(\operatorname{trace}(M)\), is the sum of its diagonal entries. The matrix \(U^\top x x^\top U\) is \((U^\top x)(U^\top x)^\top\), whose diagonal holds the squares of the \(n\) stored numbers, so its trace is again \(\|U^\top x\|^2\). Writing it as a trace looks like a detour; it is what lets us add the messages together in the next line.
-- \(xx^\top\) is the **outer product**, the \(d \times d\) matrix whose entry \((j, k)\) is \(x_j x_k\).
-
-In one sentence: **a message’s error is its squared length minus the squared length of what you stored.**
-
-Now add over the messages. The trace is linear (the trace of a sum is the sum of the traces), so
-
-\[ \sum_{i=1}^m \|x_i - UU^\top x_i\|^2 = \sum_{i=1}^m \|x_i\|^2 - \operatorname{trace}\big(U^\top A\, U\big), \qquad A = \sum_{i=1}^m x_i x_i^\top . \]
-
-The matrix \(A\) is the **scatter matrix** of the archive: entry \((j, k)\) is \(\sum_i x_{i,j} x_{i,k}\), how much word \(j\) and word \(k\) appear together, summed over messages. The first sum does not depend on \(U\). So the PCA problem is to make \(\operatorname{trace}(U^\top A U)\) as large as possible over \(U\) with \(U^\top U = I\). In one sentence: **the best squeeze keeps the most scatter.** Here is the check for the junk direction, computing the error directly and through \(A\):
+::: formula
+\[ \part{err}{\sum_{i=1}^m \|x_i - UU^\top x_i\|^2} = \part{whole}{\sum_{i=1}^m \|x_i\|^2} - \part{kept}{\operatorname{trace}\big(U^\top \part{scatter}{A}\, U\big)} \]
 
 ```python
 X = [(3, 2, 0), (2, 2, 1), (4, 3, 0),
      (0, 1, 3), (1, 0, 4), (0, 0, 2)]
 dot = lambda a, b: sum(p * q for p, q in zip(a, b))
-A = [[sum(x[i] * x[j] for x in X) for j in range(3)]
-     for i in range(3)]
-r = 0.5 ** 0.5
-u = (r, r, 0)
-direct = sum(dot(x, x) - dot(u, x) ** 2 for x in X)
-Au = [dot(row, u) for row in A]
-via_A = sum(dot(x, x) for x in X) - dot(u, Au)
+u = (0.5 ** 0.5, 0.5 ** 0.5, 0)
+
+<<scatter|A = [[sum(x[j] * x[k] for x in X) for k in range(3)]
+     for j in range(3)]>>
+<<whole|whole = sum(dot(x, x) for x in X)>>
+<<kept|kept = dot(u, [dot(row, u) for row in A])>>
+<<err|err = whole - kept>>
 print(A)
-print(round(direct, 2), round(via_A, 2))
+print(<<whole|whole>>, round(<<kept|kept>>, 2), round(<<err|err>>, 2))
 ```
 
-It prints `[[30, 22, 6], [22, 18, 5], [6, 5, 30]]` and `32.0 32.0`. The 30 in the corner is \(3^2 + 2^2 + 4^2 + 0 + 1^2 + 0\), the total of the squared “free” counts; the 22 is \(\sum_i \text{free}_i \cdot \text{prize}_i\). The total squared length of the archive is \(30 + 18 + 30 = 78\), and \(u^\top A u = 46\), leaving 32.
+```text
+[[30, 22, 6], [22, 18, 5], [6, 5, 30]]
+78 46.0 32.0
+```
 
-### Step 3: eigenvectors of the scatter matrix
+- scatter: \(A\), built once from the whole archive.
+  Here: the 30 in the corner is \(3^2 + 2^2 + 4^2 + 0 + 1^2 + 0\), the squared “free” counts.
+- whole: All the squared lengths together.
+  Here: 78.
+- kept: \(U^\top A U\) is an \(n \times n\) table, and its trace adds what each of the \(n\) columns keeps. With one column it is one number, \(u^\top A u\).
+  Here: 46.
+- err: The total squared error.
+  Here: \(78 - 46 = 32\), the junk direction’s number again.
+- all: The error is what the archive had minus what your directions keep, and \(A\) is all you need to know about the archive.
+:::
 
-An **eigenvector** of a square matrix \(A\) is a nonzero vector \(u\) that \(A\) only stretches: \(Au = \lambda u\) for some number \(\lambda\), its **eigenvalue**. The matrix with rows \((2, 0)\) and \((0, 1)\) sends \((1, 0)\) to \((2, 0)\), so \((1, 0)\) is an eigenvector with eigenvalue 2, while \((1, 1)\) goes to \((2, 1)\), which is not a multiple of it. Two facts about scatter matrices do the rest, and both are standard linear algebra.
+:::
 
-- \(A\) is **symmetric** (\(A^\top = A\)), since \(x x^\top\) is. Every symmetric matrix has a **spectral decomposition** \(A = VDV^\top\): \(V\) is a \(d \times d\) matrix with orthonormal columns (\(V^\top V = VV^\top = I\)), those columns are eigenvectors of \(A\), and \(D\) is diagonal with the matching eigenvalues \(D_{1,1}, \dots, D_{d,d}\). We order them so that \(D_{1,1} \ge D_{2,2} \ge \dots \ge D_{d,d}\).
-- \(A\) is **positive semidefinite**: \(v^\top A v = \sum_i (v \cdot x_i)^2 \ge 0\) for every \(v\). Taking \(v\) to be an eigenvector shows every eigenvalue is at least 0.
+And your three special directions are the ones that \(A\) only stretches: \(Au = \lambda u\). Such a \(u\) is an **eigenvector**, and the factor \(\lambda\), its **eigenvalue**, is exactly what that axis keeps. This isn’t luck of our six messages. \(A\) is symmetric, so linear algebra promises \(d\) eigenvectors of length 1, all at right angles: a full set of axes for any archive. Call them \(v_1, \dots, v_d\) and their eigenvalues \(D_{1,1} \ge D_{2,2} \ge \dots \ge D_{d,d}\). None is negative.
 
-In words, the decomposition says that the scatter of the archive has \(d\) perpendicular natural axes, and along axis \(j\) the archive’s total squared spread is \(D_{j,j}\). The claim of the theorem is that the best \(n\) directions are the \(n\) axes with the most spread.
+### Why nothing beats the top axes
 
-**Theorem (PCA).** Let \(x_1, \dots, x_m\) be arbitrary vectors in \(\mathbb R^d\), let \(A = \sum_{i=1}^m x_i x_i^\top\), and let \(u_1, \dots, u_n\) be orthonormal eigenvectors of \(A\) for its \(n\) largest eigenvalues. Then setting \(U\) to be the matrix with columns \(u_1, \dots, u_n\) and \(W = U^\top\) solves the PCA problem.
+Take the junk direction \(u = (0.707, 0.707, 0)\). It has length 1. Its shadows on the three axes are 0.923, 0.361 and \(-0.135\) long, and by Pythagoras their squares add to 1. Those squares, 0.852, 0.130 and 0.018, are how the direction splits itself over the axes. Think of them as one coin, cut into pieces. There are no mixed terms between axes that \(A\) only stretches, so the direction keeps \(49.87 \times 0.852 + 26.94 \times 0.130 + 1.19 \times 0.018 = 46\).
 
-The \(u_j\) are called the **principal components** (or principal vectors) of the archive. In one sentence: **store each message’s coordinates along the archive’s \(n\) longest axes.**
+With \(n\) directions at right angles you have \(n\) coins, and \(\beta_j\) (beta) is how much lands on axis \(j\). Two facts, and both are plain:
 
-*Proof.* By Steps 1 and 2 it is enough to show that \(\operatorname{trace}(U^\top AU) \le \sum_{j=1}^n D_{j,j}\) for every \(U \in \mathbb R^{d,n}\) with orthonormal columns, and that the eigenvector choice reaches this value.
+- **All the coins together make \(n\).** Each of your directions has length 1, so its pieces add to 1.
+- **No axis gets more than one.** \(\beta_j\) is the squared length of axis \(j\)’s shadow on the plane (or line, or bigger flat thing) you chose. A shadow is never longer than what casts it, and the axis has length 1.
 
-Fix such a \(U\) and let \(B = V^\top U\), a \(d \times n\) matrix: column \(i\) of \(B\) holds the coordinates of \(u_i\) in the eigenvector basis. Since \(VV^\top = I\), we have \(VB = U\), and so
+::: formula
+\[ \part{kept}{\operatorname{trace}(U^\top A U)} = \part{sum}{\sum_{j=1}^{d}} \part{spread}{D_{j,j}}\, \part{beta}{\beta_j}, \qquad \part{share}{\beta_j = \sum_{i=1}^n (u_i \cdot v_j)^2} \]
 
-\[ U^\top A U = B^\top V^\top (VDV^\top) V B = B^\top D B, \qquad \operatorname{trace}(U^\top AU) = \sum_{j=1}^d D_{j,j} \sum_{i=1}^n B_{j,i}^2 . \]
+```python
+V = [(0.738, 0.567, 0.366), (0.298, 0.212, -0.931),
+     (0.605, -0.796, 0.012)]
+D = [49.87, 26.94, 1.19]
+U = [(0.5 ** 0.5, 0.5 ** 0.5, 0)]
+dot = lambda a, b: sum(p * q for p, q in zip(a, b))
 
-The second formula comes from writing out the diagonal of \(B^\top DB\): its \((i, i)\) entry is \(\sum_j D_{j,j} B_{j,i}^2\), and the trace adds these over \(i\). Call \(\beta_j = \sum_{i=1}^n B_{j,i}^2\), the share of axis \(j\) that the chosen directions capture. Two facts about the \(\beta_j\):
+beta = <<share|[sum(dot(u, v) ** 2 for u in U) for v in V]>>
+kept = <<sum|sum(>><<spread|d>> * <<beta|b>> <<sum|for d, b in zip(D, beta))>>
+print([round(b, 3) for b in beta], round(sum(beta), 2))
+print(<<kept|round(kept, 1)>>)
+```
 
-- **Each \(\beta_j\) is at most 1.** The columns of \(B\) are orthonormal, since \(B^\top B = U^\top VV^\top U = U^\top U = I\). Extend them to a full orthonormal basis of \(\mathbb R^d\), a \(d \times d\) matrix \(\tilde B\) whose first \(n\) columns are those of \(B\) and with \(\tilde B^\top \tilde B = I\). A square matrix with \(\tilde B^\top \tilde B = I\) also has \(\tilde B \tilde B^\top = I\) (\(\tilde B^\top\) is then its inverse, and a square matrix’s inverse works on both sides), so every row of \(\tilde B\) has squared length 1: \(\sum_{i=1}^d \tilde B_{j,i}^2 = 1\). Dropping the last \(d - n\) columns can only lower this, so \(\beta_j \le 1\).
-- **The \(\beta_j\) add up to \(n\).** \(\sum_j \beta_j = \sum_{i=1}^n \sum_j B_{j,i}^2\) is the sum of the squared lengths of \(n\) unit columns, which is \(n\).
+```text
+[0.852, 0.13, 0.018] 1.0
+46.0
+```
 
-So \(\beta = (\beta_1, \dots, \beta_d)\) lies in \([0, 1]^d\) (every entry between 0 and 1) and has \(\|\beta\|_1 = \sum_j |\beta_j| = n\), and
+- share: Lay each of your columns \(u_i\) on axis \(v_j\), square the shadow’s length, and add.
+  Here: one column, the junk direction.
+- beta: How much of axis \(j\) your directions take, between 0 and 1. This is the only thing your choice changes.
+  Here: 0.852, 0.130, 0.018.
+- spread: \(D_{j,j}\), what axis \(j\) keeps if you take all of it. The archive fixes it.
+  Here: 49.87, 26.94, 1.19.
+- sum: Each axis pays its spread times your share of it.
+- kept: What your directions keep.
+  Here: 46, the same as through the table \(A\).
+- all: Drop \(n\) coins on the axes, at most one per axis, and axis \(j\) pays \(D_{j,j}\) per coin.
+:::
 
-\[ \operatorname{trace}(U^\top AU) = \sum_{j=1}^d D_{j,j}\, \beta_j \;\le\; \max_{\beta \in [0,1]^d,\; \|\beta\|_1 \le n} \; \sum_{j=1}^d D_{j,j}\,\beta_j . \]
+Where do you put your coins? One whole coin on each of the \(n\) best-paying axes. And you can do exactly that: take your directions to be those axes. Nothing can keep more.
 
-In words: you have \(n\) units of “capture” to spread over the axes, at most one unit per axis, and axis \(j\) pays \(D_{j,j}\) per unit. Obviously you put a full unit on each of the \(n\) best-paying axes. Let’s make “obviously” a proof. Take any feasible \(\beta\) and suppose some \(j \le n\) has \(\beta_j < 1\). If the total is below \(n\), raise \(\beta_j\) towards 1, as far as the total allows; the value cannot drop, since \(D_{j,j} \ge 0\). Otherwise the total is \(n\) while the first \(n\) entries sum to less than \(n\), so some \(k > n\) has \(\beta_k > 0\); move an amount \(t = \min(1 - \beta_j, \beta_k)\) from \(k\) to \(j\). The value changes by \(t\,(D_{j,j} - D_{k,k}) \ge 0\), since \(j < k\) means \(D_{j,j} \ge D_{k,k}\). Each move either fills an axis \(j \le n\) or empties an axis \(k > n\), so after at most \(d\) moves we reach \(\beta = (1, \dots, 1, 0, \dots, 0)\) with \(n\) ones, without ever lowering the value. So the maximum is \(\sum_{j=1}^n D_{j,j}\).
+**Theorem (PCA).** Take any messages \(x_1, \dots, x_m\) in \(\mathbb R^d\). Find the \(n\) largest eigenvalues of their scatter matrix \(\sum_i x_i x_i^\top\), choose an eigenvector of length 1 for each, all at right angles, and stand them side by side as \(U\). No pair \((W, U)\) loses less on these messages than the pair \((U^\top, U)\).
 
-Here is that claim tested against 100,000 random feasible \(\beta\), using our archive’s eigenvalues (computed in the next snippet) and \(n = 2\):
+Those columns are the **principal components** of the archive. **Store each message’s position along the axes that keep the most.** What’s lost is what the dropped axes would have kept, \(D_{n+1,n+1} + \dots + D_{d,d}\). With one number that’s \(26.94 + 1.19 = 28.13\). With two it’s 1.19. Your sliders were right.
+
+In practice people often subtract the average message first. That is **centering**: the axes then go through the middle of the cloud, and the first one really is the direction in which the cloud is longest.
+
+::: fold The capture argument in full: where the β come from, and why they obey the rules
+*Proof.* By moves 1 and 2 it is enough to show that \(\operatorname{trace}(U^\top AU) \le \sum_{j=1}^n D_{j,j}\) for every \(U \in \mathbb R^{d,n}\) with orthonormal columns, and that the top eigenvectors reach it.
+
+The fact from linear algebra is the **spectral decomposition**: a symmetric matrix can be written \(A = VDV^\top\), where the columns of the \(d \times d\) matrix \(V\) are orthonormal eigenvectors (\(V^\top V = VV^\top = I\)) and \(D\) is diagonal with the eigenvalues. And \(A\) is **positive semidefinite**, \(v^\top A v = \sum_i (v \cdot x_i)^2 \ge 0\) for every \(v\), so no eigenvalue is negative.
+
+::: steps
+**Change coordinates.** Let \(B = V^\top U\), so column \(i\) of \(B\) lists \(u_i\) in the new axes. Then \(VB = U\) and \(U^\top AU = B^\top V^\top (VDV^\top) VB = B^\top D B\).
+Why: \(VV^\top = I\) and \(V^\top V = I\).
+
+**Read off the trace.** Entry \((i, i)\) of \(B^\top DB\) is \(\sum_j D_{j,j} B_{j,i}^2\). Adding over \(i\) gives \(\sum_j D_{j,j} \beta_j\) with \(\beta_j = \sum_{i=1}^n B_{j,i}^2\).
+Why: that is how the product with a diagonal matrix reads.
+
+**The captures add up to \(n\).** \(\sum_j \beta_j = \sum_{i=1}^n \sum_j B_{j,i}^2 = n\).
+Why: the columns of \(B\) are orthonormal, \(B^\top B = U^\top VV^\top U = U^\top U = I\), so each has length 1.
+
+**No capture exceeds 1.** Extend the \(n\) columns of \(B\) to a full orthonormal basis, a square \(\tilde B\) with \(\tilde B^\top \tilde B = I\). Then also \(\tilde B \tilde B^\top = I\), so every row of \(\tilde B\) has squared length 1. Row \(j\) of \(B\) is part of that row.
+Why: a square matrix’s inverse works on both sides, and dropping entries can only shorten a row.
+
+**Spend the coins best.** Suppose some \(j \le n\) has \(\beta_j < 1\). If the total is below \(n\), raise \(\beta_j\). Otherwise some \(k > n\) has \(\beta_k > 0\): move \(t = \min(1 - \beta_j, \beta_k)\) from \(k\) to \(j\), which changes the value by \(t(D_{j,j} - D_{k,k}) \ge 0\). Each move fills an early axis or empties a late one, so we end at \(n\) ones followed by zeros, never having lost value.
+Why: \(D_{j,j} \ge D_{k,k} \ge 0\) when \(j < k\). (The maximum is taken over totals of at most \(n\), which can only make it larger or equal.)
+
+**The bound is reached.** With \(U = (u_1, \dots, u_n)\), the matrix \(B\) is the first \(n\) columns of \(I\), so \(\beta = (1, \dots, 1, 0, \dots, 0)\) and the trace is \(\sum_{j=1}^n D_{j,j}\).
+Why: each eigenvector is one of the new axes.
+:::
+
+So no \(U\) keeps more than the top \(n\) eigenvalues, and the top eigenvectors keep exactly that. \(\blacksquare\)
+
+The spending step, tried against 100,000 random captures with \(n = 2\):
 
 ```python
 import random
-alpha = [49.87, 26.94, 1.19]
-n = 2
+D = [49.87, 26.94, 1.19]
 rng = random.Random(0)
 best = 0.0
 for _ in range(100000):
-    beta = [rng.random() for _ in alpha]
-    if sum(beta) <= n:
-        best = max(best, sum(a * b for a, b in zip(alpha, beta)))
-print(round(best, 2), round(sum(alpha[:n]), 2))
+    beta = [rng.random() for _ in D]
+    if sum(beta) <= 2:
+        best = max(best, sum(a * b for a, b in zip(D, beta)))
+print(round(best, 2), round(sum(D[:2]), 2))
 ```
 
-It prints `75.92 76.81`: random spreads come close but never pass the top-two sum. With \(n = 1\) the junk direction keeps \(u^\top A u = 46\), below the top eigenvalue 49.87, as the bound says.
+It prints `75.92 76.81`: close, never past.
+:::
 
-Finally, choose \(U = (u_1, \dots, u_n)\), the top eigenvectors. Then \(B = V^\top U\) is the first \(n\) columns of the identity, \(\beta = (1, \dots, 1, 0, \dots, 0)\), and \(\operatorname{trace}(U^\top AU) = \sum_{j=1}^n D_{j,j}\): the upper bound is reached. \(\blacksquare\)
-
-**The leftover error.** The proof also tells us the error of the best squeeze. The trace of \(A\) is \(\sum_i \|x_i\|^2\) (each diagonal entry of \(x_ix_i^\top\) is a squared count), and the trace also equals the sum of all eigenvalues: diagonal entry \(i\) of \(VDV^\top\) is \(\sum_j V_{i,j}^2 D_{j,j}\), and summing over \(i\) gives \(\sum_j D_{j,j}\), because every column of \(V\) has squared length 1. So the smallest total error is
+::: fold The leftover error, worked out
+The diagonal of \(x_i x_i^\top\) holds the squared counts, so \(\operatorname{trace}(A) = \sum_i \|x_i\|^2\). The trace also equals the sum of all eigenvalues: diagonal entry \(i\) of \(VDV^\top\) is \(\sum_j V_{i,j}^2 D_{j,j}\), and each column of \(V\) has squared length 1. So the smallest total squared error is
 
 \[ \sum_{i=1}^m \|x_i\|^2 - \sum_{j=1}^n D_{j,j} = \sum_{j=n+1}^{d} D_{j,j}. \]
+:::
 
-In one sentence: **PCA loses exactly the spread along the axes it throws away.** Let’s compute it for our archive. The snippet finds the eigenvalues by **power iteration**: multiply a starting vector by \(A\) over and over and rescale it to length 1; the stretch along the longest axis wins, so the vector turns towards \(u_1\). Then it removes that axis from \(A\) (subtract \(\lambda_1 u_1 u_1^\top\)), a step called **deflation**, and repeats.
+::: fold Find the eigenvalues yourself: power iteration
+Multiply a starting vector by \(A\) again and again, rescaling to length 1. The stretch along the longest axis wins, so the vector turns toward \(u_1\). Then remove that axis, subtracting \(\lambda_1 u_1 u_1^\top\) (called **deflation**), and repeat. How fast it turns depends on the gap between neighboring eigenvalues.
 
 ```python
 X = [(3, 2, 0), (2, 2, 1), (4, 3, 0),
@@ -301,32 +391,74 @@ print([round(l, 2) for l in eigenvalues])
 print(round(sum(eigenvalues[1:]), 2), round(eigenvalues[2], 2))
 ```
 
-It prints `[49.87, 26.94, 1.19]` and `28.13 1.19`. The eigenvalues add up to 78, the archive’s total squared length. With one stored number, PCA loses \(26.94 + 1.19 = 28.13\), better than the junk direction’s 32. With two numbers it loses only 1.19, better than the hand-made squeeze’s 2.0: the six messages lie very close to a plane, and PCA finds that plane.
+It prints `[49.87, 26.94, 1.19]` and `28.13 1.19`.
+:::
 
-[[diagram:pca]]
+::: fold Centering, and a line that PCA finds again
+With the **mean** \(\mu = \frac1m \sum_i x_i\), run PCA on \(x_1 - \mu, \dots, x_m - \mu\). Store \(\mu\) once; a message is recovered as \(\mu + UU^\top(x - \mu)\).
 
-**Centering.** In practice one usually subtracts the average message first: compute \(\mu = \frac1m \sum_{i=1}^m x_i\), the **mean**, and run PCA on \(x_1 - \mu, \dots, x_m - \mu\). This measures spread around the centre of the cloud rather than around the origin, which is what “the direction in which the cloud is longest” means for a cloud that sits away from the origin. The problems at the end connect this to the variance of the stored number.
+Plant a line and see whether PCA digs it up. Draw points \((10 + t,\ 4 + 3t + e)\), with \(t\) uniform on \([-1, 1]\) and \(e\) a little Gaussian noise (standard deviation 0.2). The line’s own direction is \((1, 3)/\sqrt{10} \approx (0.316, 0.949)\), and it sits well away from the origin:
 
-## More words than messages
+```python
+import random
+rng = random.Random(5)
+pts = []
+for _ in range(1000):
+    t = rng.uniform(-1, 1)
+    pts.append((10 + t, 4 + 3 * t + rng.gauss(0, 0.2)))
 
-Now back to the real mail. Say you want PCA on an archive of \(m = 2{,}000\) messages with \(d = 50{,}000\) words. The scatter matrix \(A\) is \(50{,}000 \times 50{,}000\): two and a half billion entries, and computing its eigenvectors takes time of order \(d^3\), about \(10^{14}\) operations. Building \(A\) costs another \(md^2\). But there are only 2,000 messages. Surely the interesting directions can be found from them?
+def top(points):
+    a = sum(p[0] * p[0] for p in points)
+    b = sum(p[0] * p[1] for p in points)
+    d = sum(p[1] * p[1] for p in points)
+    lam = (a + d) / 2 + (((a - d) / 2) ** 2 + b * b) ** 0.5
+    u = (b, lam - a)
+    size = (u[0] ** 2 + u[1] ** 2) ** 0.5
+    return [round(c / size, 3) for c in u]
 
-They can. Stack the messages as the rows of a matrix \(X \in \mathbb R^{m,d}\), so row \(i\) is \(x_i^\top\). Then the scatter matrix is \(A = X^\top X\) (entry \((j, k)\) of \(X^\top X\) is \(\sum_i x_{i,j} x_{i,k}\), the same sum as before). Now flip the product around:
+mu = [sum(p[k] for p in pts) / len(pts) for k in (0, 1)]
+print(top(pts))
+print(top([(p[0] - mu[0], p[1] - mu[1]) for p in pts]))
+```
 
-\[ B = X X^\top \in \mathbb R^{m,m}, \qquad B_{i,j} = x_i \cdot x_j . \]
+It prints `[0.925, 0.38]` and then `[0.312, 0.95]`. (A \(2 \times 2\) symmetric matrix has the closed form used for `lam`.) Without centering, the top component points out toward the cloud. With centering, it finds the line.
+:::
 
-- \(B\) has one row and one column per message, so it is \(m \times m\), here \(2{,}000 \times 2{,}000\).
-- Entry \((i, j)\) is the dot product of message \(i\) with message \(j\): how much the two messages overlap, word by word.
+::: fold The same argument upside down: the smallest eigenvalues (lesson 22 used this)
+[Lesson 22](../../22-clustering/3-page/3-page.html) needed the opposite: orthonormal columns \(H\) that make \(\operatorname{trace}(H^\top L H)\) as **small** as possible, for a symmetric \(L\). The same change of coordinates gives \(\operatorname{trace}(H^\top L H) = \sum_j D_{j,j}\beta_j\), now with the eigenvalues of \(L\), with \(0 \le \beta_j \le 1\) and \(\sum_j \beta_j = k\). You want the coins on the cheapest axes. The total is exactly \(k\) here, so move capture from an expensive axis to a cheap one, which never raises the value. The minimum is the sum of the \(k\) smallest eigenvalues, reached by their eigenvectors.
+:::
 
-In one sentence: **\(B\) is the table of overlaps between every pair of messages**, often called the Gram matrix. For two tiny messages, \(x_1 = (1, 0, 2, 0, 0, 1)\) and \(x_2 = (0, 3, 0, 0, 1, 1)\) over six words, \(B_{1,1} = 1 + 4 + 1 = 6\), \(B_{2,2} = 9 + 1 + 1 = 11\), and \(B_{1,2} = 1\), because the only word they share is the last.
+### When messages are fewer than words
 
-The trick: eigenvectors of the small \(B\) give eigenvectors of the big \(A\). Suppose \(Bv = \lambda v\). Multiply both sides on the left by \(X^\top\):
+For real mail, \(A\) is \(50{,}000 \times 50{,}000\). Fit on 2,000 messages and you can work with a \(2{,}000 \times 2{,}000\) table instead, the dot products of every pair of messages, called the **Gram matrix**. And notice what a principal component is made of. If \(\lambda > 0\), then \(u = Au/\lambda = \sum_i x_i\,(x_i \cdot u)/\lambda\): **every component that keeps anything is a mix of the archive’s own messages.** Remember that. It’s about to hurt.
 
-\[ X^\top X X^\top v = \lambda\, X^\top v, \quad\text{that is}\quad A\,(X^\top v) = \lambda\,(X^\top v). \]
+::: fold The small table: why it works, the algorithm, its cost, and a run
+Stack the messages as the rows of a table \(X\). Then \(A = X^\top X\), and the Gram matrix is \(B = XX^\top\), with entry \((i, j)\) equal to \(x_i \cdot x_j\). Suppose \(Bv = \lambda v\). Multiply both sides by \(X^\top\) and regroup:
 
-The left side regroups \(X^\top (XX^\top) v\) as \((X^\top X)(X^\top v)\), and \(X^\top X = A\). So \(X^\top v\), rescaled to length 1 as \(u = X^\top v / \|X^\top v\|\), is an eigenvector of \(A\) with the same eigenvalue \(\lambda\) (provided \(X^\top v \ne 0\), which holds whenever \(\lambda > 0\), since \(\|X^\top v\|^2 = v^\top B v = \lambda \|v\|^2\)). In one sentence: **find the eigenvectors of the overlap table, then turn each into a mix of messages.** Notice what \(X^\top v\) is: \(\sum_i v_i x_i\), a weighted sum of the messages. Every principal component is a mix of the archive’s own messages.
+\[ (X^\top X)(X^\top v) = \lambda\, (X^\top v). \]
 
-Here it is on the two tiny messages, checking \(Au = \lambda u\) without ever building the \(6 \times 6\) matrix \(A\) (we compute \(Au\) as \(\sum_i x_i (x_i \cdot u)\)):
+So \(X^\top v = \sum_i v_i x_i\) is an eigenvector of \(A\) with the same eigenvalue. **Solve the small problem, then translate the answer into the big one.** The other way round works too: if \(Au = \lambda u\) with \(\lambda > 0\), then \(Xu\) is an eigenvector of \(B\) with that eigenvalue. So \(A\) and \(B\) have the same positive eigenvalues, and the top \(n\) of \(B\) give the top \(n\) of \(A\). Eigenvectors \(v\) at right angles give components at right angles, since \((X^\top v) \cdot (X^\top v') = v^\top B v' = 0\).
+
+Rescale: \(u = X^\top v / \|X^\top v\|\). This needs \(X^\top v \ne 0\), which holds whenever \(\lambda > 0\), since \(\|X^\top v\|^2 = v^\top B v = \lambda \|v\|^2\).
+
+```
+components(X, n)      # X: one message per row, m rows, d columns
+  if d < m:  table ← XᵀX          # word by word
+  else:      table ← XXᵀ          # message by message
+  pairs ← the n largest (λ, v) of table, each v of length 1
+  if table is word by word:
+      return every v
+  for each pair with λ > 0:  u ← Xᵀv / √λ
+  if fewer than n pairs had λ > 0:
+      add any directions of length 1, at right angles to the rest
+  return the u
+```
+
+Compressing a message is \(y = (u_1 \cdot x, \dots, u_n \cdot x)\), recovering is \(\tilde x = \sum_j y_j u_j\).
+
+**Cost.** The big route is \(O(md^2)\) to build \(A\) plus \(O(d^3)\) for eigenvectors, with \(O(d^2)\) space. The small route is \(O(m^2 d)\) plus \(O(m^3)\), with \(O(m^2)\) space, then \(O(nmd)\) to form the components. For our sizes, about \(2 \times 10^{11}\) instead of more than \(10^{14}\). Storing components takes \(O(nd)\), and compressing or recovering one message takes \(O(nd)\), or \(O(ns)\) to compress a message with \(s\) nonzero counts. If you only want the top \(n\), power iteration with deflation costs \(O(k^2)\) per multiplication for a \(k \times k\) table, times the number of rounds, times \(n\).
+
+Two tiny messages over six words, checking \(Au = \lambda u\) without ever building \(A\):
 
 ```python
 X = [(1, 0, 2, 0, 0, 1),
@@ -344,55 +476,494 @@ print(B, round(lam, 3), [round(t, 3) for t in u])
 print(gap < 1e-9)
 ```
 
-It prints `[[6, 1], [1, 11]] 11.193 [0.057, 0.881, 0.113, 0.0, 0.294, 0.35]` and `True`. (For a \(2 \times 2\) symmetric matrix the top eigenvalue has the closed form used in line 6, and \((b, \lambda - a)\) is its eigenvector.) The principal component leans heavily on the second message, the one with more squared length.
+It prints `[[6, 1], [1, 11]] 11.193 [0.057, 0.881, 0.113, 0.0, 0.294, 0.35]` and `True`.
 
-The cost changes from \(O(d^3)\) for the eigenvectors plus \(O(md^2)\) to build \(A\), to \(O(m^3)\) for the eigenvectors of \(B\) plus \(O(m^2 d)\) to build \(B\). For our archive that is roughly \(8 \times 10^9\) plus \(2 \times 10^{11}\), instead of more than \(10^{14}\). And because \(B\) needs only dot products between messages, the same computation works whenever you can compute dot products, even in a feature space too large to write down. You met that idea in lesson 16 as the kernel trick; here it gives **kernel PCA**, and one of this lesson’s problems asks you to work it out.
+Only dot products were needed to find the eigenvectors. So the same trick works when the messages live in a space too big to write down and a kernel gives you the dot products ([lesson 16](../../16-kernel-methods/3-page/3-page.html)). That is **kernel PCA**, and one of the problems at the end asks you to build it.
+:::
 
-## PCA as code
+## Where PCA breaks
 
-Putting the pieces together, the algorithm picks whichever matrix is smaller.
+PCA is the best linear squeeze on the mail it was fitted to. Now meet a mail it hates.
 
+::: guess
+Ten words and ten messages. Message 1 is just word 1, once. Message 2 is just word 2. And so on. You keep \(n = 3\) numbers per message. How much of this archive can PCA save?
+
+- Nearly all of it, the messages are so simple: Simple for you: one word each. PCA doesn’t see that kind of simplicity, it only looks for a flat direction the messages share.
++ Three messages in ten: Yes. No direction is better than any other.
+- About half: With three directions among ten equals, you do worse than that.
+
+---
+
+The scatter matrix is the identity: every eigenvalue is 1 and every axis is as good as every other. The leftover error is the sum of the seven dropped eigenvalues, 7, or 0.7 per message. In general it’s \((d - n)/d\) per message. PCA may keep words 1 to 3, and then seven messages in ten vanish without trace. Any other choice of three directions saves the same total, spread thinner.
+:::
+
+::: fold The same, in code
+The ten messages are the **standard basis** vectors \(e_1, \dots, e_{10}\): all zeros except a single 1.
+
+```python
+d, n = 10, 3
+E = [[int(i == j) for j in range(d)] for i in range(d)]
+U = E[:n]
+err = 0
+for x in E:
+    y = [sum(u[k] * x[k] for k in range(d)) for u in U]
+    back = [sum(p * u[k] for p, u in zip(y, U)) for k in range(d)]
+    err += sum((a - b) ** 2 for a, b in zip(x, back))
+print(err / d, (d - n) / d)
 ```
-PCA(X, n):
-  input: X, an m × d matrix whose rows are the messages
-         n, the number of components
-  if m > d:
-    A ← XᵀX
-    u_1, …, u_n ← eigenvectors of A with the n largest eigenvalues
-  else:
-    B ← X Xᵀ
-    v_1, …, v_n ← eigenvectors of B with the n largest eigenvalues
-    for i = 1..n:  u_i ← Xᵀ v_i / ‖Xᵀ v_i‖
-  output: u_1, …, u_n
+
+It prints `0.7 0.7`. Whenever \(n \le d/2\), at least half of each message is lost on average.
+:::
+
+The second problem is worse. Next week’s mail uses words last week never saw. Every principal component is a mix of last week’s messages, so it has a zero on each new word. Whatever a message says with those words is gone. And the archive changes every day.
+
+For nearest neighbour you want something else: a squeeze chosen **once**, before any mail arrives, that keeps the distances of whatever arrives. That sounds like asking too much.
+
+::: talk
+**PCA:** I studied your mail. No linear squeeze loses less on it than I do.
+
+**Random projection:** On *it*. And on Monday’s?
+
+**PCA:** Monday’s mail is probably like last week’s.
+
+**Random projection:** Probably? I never looked at any mail, so every batch written without seeing me gets the same odds.
+
+**PCA:** And when your mail lies near a plane, two of my numbers keep it almost whole. Two of yours would mangle it.
+
+**Random projection:** True. I don’t find your plane. I don’t need one either.
+:::
+
+## A squeeze that never looks
+
+Here is the other idea, small enough for a pencil. Take the difference between two messages, \((3, 2, 0) - (0, 1, 3) = (3, 1, -3)\). Its squared length, which is their squared distance, is 19.
+
+Now store one number: flip a coin for each word, heads \(+1\), tails \(-1\), and add up the counts with those signs. Square it. That is your reading of the squared distance.
+
+::: pencil
+Do all four flips that start with heads: \((+,+,+)\), \((+,+,-)\), \((+,-,+)\), \((+,-,-)\). (A flip and its mirror image give the same square.) What are the four readings, and what is their average?
+
+:::: answer Check your answer
+The sums are 1, 7, \(-1\) and 5, so the readings are 1, 49, 1 and 25. The average is \(76/4 = 19\). Exactly the true value.
+::::
+:::
+
+Look what happened. Not one reading is right, yet their **average** is dead right, and nobody looked at the message to choose the signs. This works for any message, because the mixed terms like \(3 \times 1\) cancel between the flips.
+
+With 50,000 words you can’t try every flip. You don’t need to. Draw \(n\) of them at random, store the \(n\) sums, and average the \(n\) squares. How big must \(n\) be before the average is close enough? Go and see. The lab draws its weights from a bell curve rather than a coin, which averages the same way and is easier to prove things about.
+
+[[lab-roll]]
+
+## Why a blind squeeze works
+
+Fill the whole of \(W\) with random numbers, before you see any message. A **standard normal** number, written \(N(0, 1)\), comes from the bell curve with mean 0 and variance 1; \(N(0, \sigma^2)\) is the same bell with variance \(\sigma^2\). We’ll need one fact about bell curves, used without proof: if \(w_1, \dots, w_d\) are independent \(N(0,1)\) and \(x\) is a fixed message, then \(w_1 x_1 + \dots + w_d x_d\) is again normal, with mean 0 and variance \(\|x\|^2\).
+
+From here on the averaging is built into \(W\): every entry is independent \(N(0, 1/n)\), which is a standard normal divided by \(\sqrt n\). Such a squeeze \(x \mapsto Wx\) is a **random projection**. Each of the \(n\) rows then gives a noisy reading whose square is, on average, one \(n\)-th of the true squared length. So \(\|Wx\|^2\), the sum of the \(n\) squares, is the average of \(n\) independent full-size readings, and averages settle down, just as empirical risk settles on true risk in [lesson 4](../../04-uniform-convergence/3-page/3-page.html).
+
+The squared length after, divided by the squared length before, is the **stretch**: 1 is perfect. The **distortion** is how far the stretch is from 1, so 0 is perfect. And because \(W x_1 - W x_2 = W(x_1 - x_2)\), keeping distances is the same as keeping lengths of differences. So we study one vector \(x\).
+
+**Lemma (one vector survives a random squeeze).** Take any message \(x \ne 0\) in \(\mathbb R^d\), decided before the dice are rolled, and let \(W \in \mathbb R^{n,d}\) be a random projection. For any slack \(\varepsilon\) above 0 and at most \(1/2\), the chance that \(\|Wx\|^2/\|x\|^2\) lands more than \(\varepsilon\) away from 1 is at most \(2e^{-\varepsilon^2 n/6}\).
+
+::: formula
+\[ \part{prob}{\mathbb P\Big[} \part{off}{\Big| \part{ratio}{\frac{\|Wx\|^2}{\|x\|^2}} - 1 \Big| > \part{eps}{\varepsilon}} \part{prob}{\Big]} \le \part{bound}{2\, e^{-\varepsilon^2 n/6}} \]
+
+```python
+import math
+import random
+rng = random.Random(3)
+n = 200
+<<eps|eps = 0.3>>
+trials, bad = 20000, 0
+for _ in range(trials):
+    readings = [rng.gauss(0, 1) for _ in range(n)]
+    <<ratio|ratio = sum(r * r for r in readings) / n>>
+    <<off|bad += abs(ratio - 1) > eps>>
+<<bound|bound = 2 * math.exp(-eps ** 2 * n / 6)>>
+print(<<prob|bad / trials>>, <<bound|round(bound, 4)>>)
 ```
 
-Compressing a message is \(y = (u_1 \cdot x, \dots, u_n \cdot x)\), recovering it is \(\tilde x = \sum_j y_j u_j\).
+```text
+0.00375 0.0996
+```
 
-**Cost.** The two routes take the time found in the previous section, plus \(O(d^2)\) or \(O(m^2)\) space for the matrix, and \(O(nmd)\) to turn \(n\) eigenvectors of \(B\) into components. Storing the components is \(O(nd)\). After that, compressing or recovering one message costs \(O(nd)\) time, or \(O(ns)\) to compress a message with only \(s\) nonzero counts. If you need only the top \(n\) components, power iteration with deflation, as in the snippet above, costs \(O(k^2)\) per multiplication for a \(k \times k\) matrix, times the number of iterations, times \(n\); how many iterations it needs depends on the gap between consecutive eigenvalues.
+- ratio: The stretch. For a message of length 1, each row gives a standard normal reading divided by \(\sqrt n\), so the program averages the squared readings.
+  Here: with \(n = 200\), each of 20,000 random squeezes gives one stretch.
+- eps: \(\varepsilon\) is the slack you allow.
+  Here: 0.3, so the band runs from 0.7 to 1.3.
+- off: The bad event: the ratio leaves the band.
+- prob: \(\mathbb P[\cdot]\) is the chance of that event, over the random draw of \(W\). The message \(x\) was fixed first.
+  Here: it happened in 0.375% of the draws.
+- bound: A ceiling on that chance. It shrinks exponentially in \(n\).
+  Here: 0.0996.
+- all: For any one message fixed in advance, a random projection has distortion above \(\varepsilon\) with probability at most \(2e^{-\varepsilon^2 n/6}\).
+:::
 
-**A demonstration.** Let’s watch PCA find a line we planted. Draw points \((x, x + y)\) with \(x\) uniform on \([-1, 1]\) and a small Gaussian noise \(y\) with mean 0 and standard deviation 0.1. The points lie near the diagonal line, so the top principal component should be close to \((1/\sqrt 2, 1/\sqrt 2) \approx (0.707, 0.707)\). The snippet centres the points, builds the \(2 \times 2\) scatter matrix, and takes its top eigenvector in closed form:
+Notice the room between 0.00375 and 0.0996. The bound is a promise from someone careful, not an estimate.
+
+The proof has a short outline. With \(\|x\| = 1\), each row’s sum times \(\sqrt n\) is standard normal, so \(n\|Wx\|^2\) is a sum of \(n\) squared standard normals. That sum has a name, **chi-squared with \(n\) degrees of freedom**, \(\chi^2_n\), and its mean is \(n\). The only job left is to show it rarely strays from \(n\). The trick is **Chernoff’s method**: put the sum in an exponent, so that a sum becomes a product and the independent factors average one by one; apply Markov’s inequality (lesson 4); then pick the steepness of the exponential that gives the best bound.
+
+[[diagram:distortion]]
+
+::: cauliflower
+The two folds below hold the whole proof. Skip them the first time. Nothing later in the lesson needs their insides.
+:::
+
+::: fold Chi-squared concentration, proved by Chernoff’s method
+If \(X_1, \dots, X_k\) are independent standard normals, \(Z = X_1^2 + \dots + X_k^2\) has the chi-squared distribution with \(k\) degrees of freedom, written \(Z \sim \chi^2_k\). Each \(X_i^2\) has mean 1, so \(\mathbb E[Z] = k\), where \(\mathbb E\) is the expected value.
+
+**Lemma (chi-squared concentration).** Let \(Z \sim \chi^2_k\). Then for every \(\varepsilon \in (0, 1)\) for the first inequality, and every \(\varepsilon \in (0, 1/2]\) for the second,
+
+::: formula
+\[ \part{low}{\mathbb P\big[Z \le (1 - \varepsilon)k\big]} \le \part{bound}{e^{-\varepsilon^2 k/6}}, \qquad \part{high}{\mathbb P\big[Z \ge (1 + \varepsilon)k\big]} \le \part{bound}{e^{-\varepsilon^2 k / 6}} \]
+
+```python
+import math
+def above(k, t):
+    term, total = math.exp(-t / 2), 0.0
+    for j in range(k // 2):
+        total += term
+        term *= t / 2 / (j + 1)
+    return total
+
+k, eps = 200, 0.3
+<<low|low = 1 - above(k, (1 - eps) * k)>>
+<<high|high = above(k, (1 + eps) * k)>>
+<<bound|bound = math.exp(-eps ** 2 * k / 6)>>
+print(f"{<<low|low>>:.5f} {<<high|high>>:.5f} {<<bound|bound>>:.4f}")
+```
+
+```text
+0.00043 0.00275 0.0498
+```
+
+- low: The chance that \(Z\) falls a fraction \(\varepsilon\) or more below its mean \(k\). The function `above` is the exact upper tail for even \(k\).
+  Here: below 140, chance 0.00043.
+- high: The chance it lands a fraction \(\varepsilon\) or more above.
+  Here: above 260, chance 0.00275.
+- bound: One ceiling for each side.
+  Here: \(e^{-3} \approx 0.0498\).
+- all: A sum of \(k\) squared standard normals strays from \(k\) by a fraction \(\varepsilon\) with a chance that shrinks like \(e^{-\varepsilon^2 k/6}\).
+:::
+
+*Proof.* Markov’s inequality says that \(Y \ge 0\) satisfies \(\mathbb P[Y \ge a] \le \mathbb E[Y]/a\) for every \(a > 0\).
+
+*Lower tail.*
+
+::: steps
+**Exponentiate.** For \(\lambda > 0\), the event \(Z \le (1-\varepsilon)k\) is the event \(e^{-\lambda Z} \ge e^{-\lambda(1-\varepsilon)k}\), so Markov gives \(\mathbb P[Z \le (1-\varepsilon)k] \le e^{\lambda(1-\varepsilon)k}\, \mathbb E[e^{-\lambda Z}]\).
+Why: \(t \mapsto e^{-\lambda t}\) is decreasing and positive.
+
+**Split the sum.** \(\mathbb E[e^{-\lambda Z}] = \big(\mathbb E[e^{-\lambda X_1^2}]\big)^k\).
+Why: the exponential of a sum is a product, independent factors have a product expectation, and all \(k\) look alike.
+
+**Bound one factor.** \(\mathbb E[e^{-\lambda X_1^2}] \le 1 - \lambda + \tfrac32\lambda^2 \le e^{-\lambda + \frac32\lambda^2}\).
+Why: \(e^{-a} \le 1 - a + a^2/2\) for \(a \ge 0\) (the difference is 0 at 0 and its slope \(-1 + a + e^{-a}\) is never negative), with \(\mathbb E X_1^2 = 1\), \(\mathbb E X_1^4 = 3\); and \(1 + t \le e^t\).
+
+**Pick the best λ.** Together, \(\mathbb P[Z \le (1-\varepsilon)k] \le e^{-\varepsilon k\lambda + \frac32 k \lambda^2}\). At \(\lambda = \varepsilon/3\) the exponent is \(-\varepsilon^2 k/3 + \varepsilon^2 k/6 = -\varepsilon^2 k/6\).
+Why: it holds for every \(\lambda > 0\), so take the one that gives the smallest bound.
+:::
+
+*Upper tail.*
+
+::: steps
+**One exact average.** For \(\lambda < 1/2\), \(\mathbb E[e^{\lambda X_1^2}] = \int e^{\lambda t^2} \frac{e^{-t^2/2}}{\sqrt{2\pi}}\,dt = \int \frac{e^{-(1-2\lambda)t^2/2}}{\sqrt{2\pi}}\,dt = (1 - 2\lambda)^{-1/2}\).
+Why: \(e^{-t^2/2}/\sqrt{2\pi}\) is the bell curve; substituting \(s = t\sqrt{1 - 2\lambda}\) turns the last integral into the bell curve again, whose integral is 1, times \((1-2\lambda)^{-1/2}\).
+
+**Same move as before.** For \(0 < \lambda < 1/2\), \(\mathbb P[Z \ge (1+\varepsilon)k] \le e^{-\lambda(1+\varepsilon)k}\,(1 - 2\lambda)^{-k/2}\).
+Why: Markov on \(e^{\lambda Z}\), then independence.
+
+**Pick λ.** With \(\lambda = \frac{\varepsilon}{2(1+\varepsilon)} < 1/2\), we get \(1 - 2\lambda = \frac{1}{1+\varepsilon}\) and \(\lambda(1+\varepsilon) = \varepsilon/2\), so the bound is \(\exp\big(-\frac k2 (\varepsilon - \ln(1+\varepsilon))\big)\).
+Why: this \(\lambda\) makes the bound smallest.
+
+**Clean up.** \(\ln(1+\varepsilon) \le \varepsilon - \varepsilon^2/2 + \varepsilon^3/3\), so \(\varepsilon - \ln(1+\varepsilon) \ge \varepsilon^2/2 - \varepsilon^3/3 \ge \varepsilon^2/3\), and the exponent is at most \(-\varepsilon^2 k/6\).
+Why: the difference \(\varepsilon - \varepsilon^2/2 + \varepsilon^3/3 - \ln(1+\varepsilon)\) is 0 at 0 with slope \(\varepsilon^3/(1+\varepsilon) \ge 0\); and \(\varepsilon \le 1/2\) gives \(\varepsilon^3/3 \le \varepsilon^2/6\).
+:::
+
+\(\blacksquare\)
+
+Both averages are easy to check by simulation:
+
+```python
+import math
+import random
+rng = random.Random(4)
+lam = 0.2
+xs = [rng.gauss(0, 1) for _ in range(400000)]
+exp_moment = sum(math.exp(lam * x * x) for x in xs) / len(xs)
+fourth = sum(x ** 4 for x in xs) / len(xs)
+print(round(exp_moment, 3), round((1 - 2 * lam) ** -0.5, 3))
+print(round(fourth, 2))
+```
+
+It prints `1.289 1.291` and `2.97`, against the exact values 1.291 and 3.
+
+The limit \(\varepsilon \le 1/2\) is not fussiness. At \(\varepsilon = 1\) the inequality of the last step fails, and so does the clean bound:
+
+```python
+import math
+eps, k = 1.0, 400
+t = (1 + eps) * k / 2
+tail, term = 0.0, math.exp(-t)
+for j in range(k // 2):
+    tail += term
+    term *= t / (j + 1)
+print(f"{tail:.1e} {math.exp(-eps ** 2 * k / 6):.1e}")
+grid = [j / 1000 for j in range(1, 501)]
+ok = all(e - math.log1p(e) >= e * e / 3 for e in grid)
+print(ok, round(1 - math.log(2), 4), round(1 / 3, 4))
+```
+
+It prints `6.2e-29 1.1e-29` and `True 0.3069 0.3333`: the true chance is more than five times the would-be bound, while up to one half the step holds.
+:::
+
+::: fold The one-vector lemma, proved, with two more checks
+*Proof.*
+
+::: steps
+**Make the length 1.** Divide \(x\) by \(\|x\|\).
+Why: the ratio doesn’t change.
+
+**One row, one standard normal.** With \(w_i\) row \(i\) of \(\sqrt n\, W\), whose entries are standard normals, \(w_i \cdot x\) is \(N(0, \|x\|^2) = N(0, 1)\), and the \(n\) rows are independent.
+Why: the bell-curve fact above, and the entries of \(W\) are independent.
+
+**So the squared length is chi-squared.** \(n\|Wx\|^2 = \sum_{i=1}^n (w_i \cdot x)^2 \sim \chi^2_n\), and the stretch in the lemma is that divided by \(n\).
+Why: that is the definition of \(\chi^2_n\).
+
+**Two tails, one union bound.** Leaving the band means \(n\|Wx\|^2 < (1-\varepsilon)n\) or \(> (1+\varepsilon)n\), so the chance is at most \(e^{-\varepsilon^2 n/6} + e^{-\varepsilon^2 n/6}\).
+Why: the union bound of [lesson 2](../../02-a-gentle-start/3-page/3-page.html), and the chi-squared lemma for each tail.
+:::
+
+\(\blacksquare\)
+
+The bell-curve fact, on a message with seven counts:
 
 ```python
 import random
-rng = random.Random(1)
-pts = []
-for _ in range(1000):
-    x = rng.uniform(-1, 1)
-    pts.append((x, x + rng.gauss(0, 0.1)))
-mu = [sum(p[k] for p in pts) / len(pts) for k in (0, 1)]
-c = [(p[0] - mu[0], p[1] - mu[1]) for p in pts]
-a = sum(p[0] * p[0] for p in c)
-b = sum(p[0] * p[1] for p in c)
-d = sum(p[1] * p[1] for p in c)
-lam = (a + d) / 2 + (((a - d) / 2) ** 2 + b * b) ** 0.5
-u = (b, lam - a)
-norm = (u[0] ** 2 + u[1] ** 2) ** 0.5
-print([round(t / norm, 3) for t in u])
+rng = random.Random(2)
+x = [3, 0, 1, 2, 0, 4, 1]
+draws = [sum(rng.gauss(0, 1) * t for t in x)
+         for _ in range(100000)]
+mean = sum(draws) / len(draws)
+var = sum((t - mean) ** 2 for t in draws) / len(draws)
+print(sum(t * t for t in x), round(mean, 2), round(var, 1))
 ```
 
-It prints `[0.703, 0.711]`. Projecting a point \((x, x + y)\) onto \((1/\sqrt2, 1/\sqrt 2)\) stores the single number \((2x + y)/\sqrt 2\), and recovering it gives \((x + y/2,\; x + y/2)\): the noise is split evenly between the two coordinates and the point lands on the diagonal.
+It prints `31 0.01 30.8`. And one message of five words out of 50,000, squeezed to 400 numbers. Only five columns of \(W\) ever touch it, so the code makes just those, each from its own seed. It draws standard normals and divides by \(n\) at the end:
 
-**Build it yourself.** Using only the Python standard library:
+```python
+import random
+n = 400
+x = {7: 3, 1205: 1, 4410: 2, 30001: 1, 49999: 4}
+
+def column(j):
+    rng = random.Random(j)
+    return [rng.gauss(0, 1) for _ in range(n)]
+
+Wx = [0.0] * n
+for j, count in x.items():
+    Wx = [a + count * b for a, b in zip(Wx, column(j))]
+norm2 = sum(c * c for c in x.values())
+print(norm2, round(sum(a * a for a in Wx) / n / norm2, 3))
+```
+
+It prints `31 1.127`. The squared length came out 12.7% too large, inside the band for \(\varepsilon = 0.3\), where the lemma’s bound is \(2e^{-6} \approx 0.005\).
+:::
+
+## Every distance at once
+
+The filter doesn’t need one distance kept. It needs all of them. An archive of 30 messages has \(30 \cdot 29/2 = 435\) pairs, so there are 435 difference vectors to keep. Call that set \(Q\).
+
+Easy. Each one fails with chance at most \(2e^{-\varepsilon^2 n/6}\), so by the union bound, **some** one fails with chance at most \(2|Q|\,e^{-\varepsilon^2 n/6}\), where \(|Q|\) counts them. Now turn it around. Set that equal to the failure chance \(\delta\) you can live with, and solve for \(n\):
+
+::: formula
+\[ \part{n}{n} \ge \part{six}{\frac{6 \part{log}{\ln\big(2 \part{q}{|Q|} / \part{delta}{\delta}\big)}}{\part{eps}{\varepsilon^2}}} \]
+
+```python
+import math
+m = 30
+<<q|Q = m * (m - 1) // 2>>
+<<eps|eps = 0.3>>
+<<delta|delta = 0.05>>
+<<log|log = math.log(2 * Q / delta)>>
+<<n|n = math.ceil(>><<six|6 * log / eps ** 2>><<n|)>>
+print(Q, round(log, 2), n)
+```
+
+```text
+435 9.76 651
+```
+
+- q: How many vectors you want kept. For all distances among \(m\) messages, it is the number of pairs.
+  Here: 435.
+- delta: The chance you accept of the promise failing, over the draw of \(W\).
+  Here: 5%.
+- log: The natural logarithm. A thousand times more pairs adds only about 7 to it.
+  Here: 9.76.
+- eps: The slack. It is squared, so halving it needs four times the rows.
+  Here: 0.3.
+- six: The number of rows the union bound asks for.
+  Here: 650.9.
+- n: Round up to a whole number of rows.
+  Here: 651.
+- all: For \(\varepsilon\) up to one half, and messages chosen without seeing \(W\): with this many random numbers each, every squared distance in your set stays within \(\varepsilon\), except with probability at most \(\delta\).
+:::
+
+So 651 numbers instead of 50,000, for all 435 distances at once.
+
+::: guess
+The vocabulary grows from 50,000 words to five million. How many numbers per message does the same promise ask for now?
+
+- A hundred times more: That is how much longer the messages got. Look at the formula again: where is \(d\)?
+- About twice as many: A logarithm of \(d\) would do something like that, but there isn’t even a logarithm of \(d\).
++ Exactly the same: Yes. \(d\) isn’t in the formula at all.
+
+---
+
+The dimension you need depends on how many distances you keep, how sharply, and how surely. The size of the vocabulary never enters. Still 651. Even doubling the archive adds only about \(6 \ln 4/\varepsilon^2\) rows, about 92 here (four, because twice the messages is about four times the pairs).
+:::
+
+[[diagram:jl]]
+
+That is the **Johnson-Lindenstrauss lemma**.
+
+**Lemma (Johnson-Lindenstrauss).** Let \(Q\) be a finite set of nonzero vectors in \(\mathbb R^d\), fixed before \(W\) is drawn, let \(\delta \in (0, 1)\), and let \(n\) be an integer such that \(\varepsilon = \sqrt{6 \ln(2|Q|/\delta)/n} \le \frac12\). Then, with probability at least \(1 - \delta\) over a random projection \(W \in \mathbb R^{n,d}\),
+
+\[ \sup_{x \in Q} \left| \frac{\|Wx\|^2}{\|x\|^2} - 1 \right| \le \varepsilon . \]
+
+Here \(\sup\) over a finite set just means the largest value. **The worst of all your distances is still within \(\varepsilon\).**
+
+*Proof.* By the one-vector lemma, each \(x \in Q\) leaves the band with probability at most \(2e^{-\varepsilon^2 n/6}\) (this is where \(\varepsilon \le 1/2\) is needed). By the union bound, some \(x\) does with probability at most \(2|Q|e^{-\varepsilon^2 n/6}\). With \(\varepsilon\) as defined, \(\varepsilon^2 n/6 = \ln(2|Q|/\delta)\), so that is exactly \(\delta\). \(\blacksquare\)
+
+::: fold Try it: 30 messages, 651 numbers each
+Thirty messages of about 20 words out of 50,000, squeezed to 651 numbers. The program reports the worst of the 435 distortions of a squared distance.
+
+```python
+import math
+import random
+d, m, n = 50000, 30, 651
+rng = random.Random(8)
+msgs = [{rng.randrange(d): rng.randint(1, 5) for _ in range(20)}
+        for _ in range(m)]
+cols = {}
+def col(j):
+    if j not in cols:
+        r = random.Random(j)
+        cols[j] = [r.gauss(0, 1 / math.sqrt(n)) for _ in range(n)]
+    return cols[j]
+proj = [[sum(c * col(j)[i] for j, c in x.items())
+         for i in range(n)] for x in msgs]
+def sq(a, b):
+    return sum((a.get(k, 0) - b.get(k, 0)) ** 2 for k in a | b)
+worst = max(abs(math.dist(proj[i], proj[j]) ** 2
+                / sq(msgs[i], msgs[j]) - 1)
+            for i in range(m) for j in range(i))
+print(round(worst, 3))
+```
+
+It prints `0.212`, inside the promised 0.3.
+
+The guarantee is about squared lengths. For lengths themselves, take square roots: \(\sqrt{1-\varepsilon} \le \|Wx\|/\|x\| \le \sqrt{1+\varepsilon}\), a slightly tighter band.
+:::
+
+::: romanesco
+Draw \(W\) before the mail, and don’t let senders see it. The lemma is about messages that don’t depend on \(W\). Somebody who knows \(W\) can write two different messages whose difference \(W\) all but wipes out. With real-valued lists, the squeezed distance is exactly zero.
+:::
+
+## Fix the bug
+
+Back to the slow mail room. Your manager wants a promise in writing: every pairwise squared distance among this week’s 200 messages stays within 30% of its true value, with probability at least 95%, using at most 1,000 numbers per message. Storage bills every number, so she wants the fewest that our lemma can put that promise on. In the second week she has a surprise for you.
+
+The house rule: the squeeze is chosen on Monday morning, before this week’s mail arrives. Your two candidates are PCA, fitted on last week’s 200 messages, and a random projection with the \(n\) you choose.
+
+[[lab-act2]]
+
+Measuring is not certifying. In the first week, at \(n = 500\) the lemma’s failure bound is \(2 \cdot 19{,}900\, e^{-0.09 \cdot 500/6} \approx 22\), and a probability bound above 1 says nothing. The draw you saw happened to be fine. Next Monday’s draw carries no such promise from this lemma.
+
+The fewest numbers this lemma can promise there is 906. That is the price of an easy proof, not the truth: exact chi-squared tails, with the same union bound, certify week 1 at about 550.
+
+And week 2 showed where to haggle. The failure chance \(\delta\) sits inside a logarithm, so giving it away buys little. The slack \(\varepsilon\) is squared, and the number of pairs you promise is yours to choose. For all pairs among the whole 200,000-message archive, the lemma asks for 1,828 numbers: over her budget, and still 27 times shorter than 50,000.
+
+No theorem here certifies PCA at all. Its components are mixes of last week’s messages, which used about 10,700 of the 50,000 words, and on average almost four fifths of each new message’s squared length falls on the other words.
+
+::: fold Check the exact-tail number yourself
+The exact chance that a \(\chi^2_n\) variable leaves the band, for even \(n\), times 19,900 pairs:
+
+```python
+import math
+
+def above(k, t):
+    logs = (-t / 2 + j * math.log(t / 2) - math.lgamma(j + 1)
+            for j in range(k // 2))
+    return sum(math.exp(v) for v in logs)
+
+def outside(n, eps):
+    return above(n, (1 + eps) * n) + 1 - above(n, (1 - eps) * n)
+
+n = 300
+while 19900 * outside(n, 0.3) > 0.05:
+    n += 2
+print(n)
+```
+
+It prints `550`.
+:::
+
+## The desk writes in
+
+::: recap
+1. With \(n < d\), some nonzero \(v\) has \(Wv = 0\), so **no squeeze recovers every message**.
+2. **PCA** loses the least squared error on the mail it saw: recover with the shadow (\(W = U^\top\)), losing least is keeping most, and the most is kept along the top \(n\) eigenvectors of the scatter matrix. The loss is the sum of the dropped eigenvalues.
+3. A **random projection** looks at nothing. Each row gives a noisy reading of a squared length that is right on average, \(n\) rows average the noise away, and a union bound covers every pair: \(n = 6\ln(2|Q|/\delta)/\varepsilon^2\) numbers, for \(\varepsilon\) up to one half, with no \(d\) in it.
+4. PCA promises nothing on mail it hasn’t seen. A random projection promises distances, with high probability, for any batch chosen without seeing \(W\). One lucky measurement is not that promise.
+:::
+
+The filter is fast again, and for a week nobody complains. Then the compliance desk writes in. A customer is disputing a quarantined message, and the desk has to show exactly which watchlist words it contained, and how often.
+
+You open the archive. It holds the numbers you certified, several hundred per message, each a blend of all the counts. You try to run them backwards, and you know why you can’t: every squeeze with \(n < d\) has a null space, and this one was built to keep distances, not words.
+
+And yet. Look at the message in dispute. It has about 60 nonzero counts out of 50,000. Does the null space really matter for a message that is almost all zeros? Could a cleverer decoder, using only that fact, read the words back exactly, from far fewer than 50,000 numbers? That’s the next lesson: compressed sensing.
+
+## If you still have some appetite
+
+Everything here is optional, and none of it is needed for the next lesson.
+
+::: questions
+**Isn’t PCA simply the best way to reduce dimension?** It is the best linear squeeze with a linear recovery, measured by squared error, on the archive it was fitted to. A decoder that isn’t linear can do far better on sparse messages (next lesson), and on unseen mail PCA promises nothing.
+
+**A random matrix loses information at random. Surely it’s worse than a fitted one?** For keeping distances of mail it has never seen, it is the one with the guarantee. Its weak spot is different: the messages must not be chosen after seeing \(W\).
+
+**My messages have 60 nonzero counts. Why not just store those?** For plain distances between sparse messages, that can be cheaper than several hundred numbers. The squeeze pays off when the vectors are dense, like lesson 22’s cluster centers, or when a tool wants short lists of one fixed length.
+:::
+
+### Check yourself
+
+::: pencil
+**1.** All six messages of a new archive have a “meeting” count of exactly 1, and they are not all on one line. Is PCA with \(n = 2\), without centering, exact (total error 0)? And after centering? What must you store besides the two numbers per message?
+
+:::: answer Check your answer
+Without centering, no. The messages lie on a plane that misses the origin, and three points of it that are not on one line are linearly independent. So \(A\) has three positive eigenvalues, and the leftover error \(D_{3,3}\) is positive. After centering, every \(x_i - \mu\) lies in a two-dimensional plane through the origin, so \(D_{3,3} = 0\) and the error is 0. Store the mean \(\mu\), three numbers, once.
+::::
+:::
+
+::: pencil
+**2.** Where does the Johnson-Lindenstrauss proof use that \(Q\) is fixed before \(W\) is drawn? Show that the conclusion can fail completely if a sender picks two messages after seeing \(W\), whatever \(n < d\) is.
+
+:::: answer Check your answer
+The one-vector lemma gives a probability over \(W\) for an \(x\) fixed in advance, and the union bound adds up \(|Q|\) such statements. Both need \(x\) not to depend on \(W\). A sender who sees \(W\) takes \(v \ne 0\) with \(Wv = 0\), any \(x_1\), and \(x_2 = x_1 + v\). Then \(\|Wx_1 - Wx_2\| = 0\) while \(\|x_1 - x_2\| = \|v\| > 0\): the ratio is 0. (This argues with real-valued vectors. Real word counts limit which \(v\) a sender can use, but the order “first the messages, then \(W\)” is what the proof needs.)
+::::
+:::
+
+::: pencil
+**3.** The archive grows to 1,000 messages, and you want all pairwise squared distances within 25% with probability at least 99%. How many numbers does the lemma ask for? What if the vocabulary grows to five million? A teammate ships \(n = 1{,}000\) because her one draw measured under 0.25. What does the failure bound say?
+
+:::: answer Check your answer
+\(|Q| = 499{,}500\) and \(n = \lceil 6\ln(2 \cdot 499{,}500/0.01)/0.25^2 \rceil = 1{,}769\). The vocabulary changes nothing. At \(n = 1{,}000\) the bound is \(2 \cdot 499{,}500\, e^{-0.0625 \cdot 1000/6} \approx 29.9\): above 1, so the lemma promises nothing. Her draw was measured, not certified.
+::::
+:::
+
+### Code to build
+
+::: fold Build PCA yourself
+Standard library only.
 
 ```python
 import random
@@ -431,274 +1002,16 @@ if __name__ == "__main__":
     print("all asserts pass")
 ```
 
-1. Implement `top_eigen(M, n)`: power iteration with deflation on a symmetric matrix given as a list of rows, returning the \(n\) pairs \((\lambda, u)\) with the largest eigenvalues first. Start each iteration from a vector that is not perpendicular to the answer (for instance \(u_i = 1/(i + 1 + t)\) for the \(t\)-th eigenvector).
-2. Implement `pca(X, n, use_gram)`: build \(A = X^\top X\) when `use_gram` is false, and \(B = XX^\top\) with the \(X^\top v / \|X^\top v\|\) step when it is true; when it is `None`, choose as the pseudocode does. Return the components as a list of \(n\) vectors.
-3. Implement `compress`, `recover` and `objective` (the total squared error). The first two asserts are the worked example; the third checks that both routes agree.
-4. The `wide` archive has 8 messages over 3,000 words. Your `pca` must take the Gram route here: building a \(3{,}000 \times 3{,}000\) scatter matrix in pure Python would take minutes. Before running it, predict the error at \(n = 3\) from the formula for the leftover error: the archive’s total squared length is 326 and the top three eigenvalues of \(B\) are 44.6, 43.18 and 41.79.
-
-## Where PCA breaks
-
-PCA is the best linear squeeze on the archive you trained it on. Two things about the mail room make that less comforting than it sounds.
-
-The first is the shape of word-count data. PCA wins when the messages sit near a low-dimensional subspace, like our six messages near a plane. Word counts do not look like that. Take the extreme case: a vocabulary of \(d\) words, and an archive of \(d\) messages, where message \(i\) is the single word \(i\), once. That message is the vector \(e_i\), all zeros except a 1 in position \(i\) (the **standard basis** vectors). Before reading on, how much can PCA keep with \(n\) numbers per message?
-
-Very little. The scatter matrix is \(A = \sum_i e_i e_i^\top = I\), every eigenvalue is 1, every direction is as good as every other, and the leftover error is the sum of the \(d - n\) discarded eigenvalues, \(d - n\). Per message, that is an average error of \((d - n)/d\), out of a total squared length of 1. With \(d = 10\) and \(n = 3\):
-
-```python
-d, n = 10, 3
-E = [[int(i == j) for j in range(d)] for i in range(d)]
-U = E[:n]
-err = 0
-for x in E:
-    proj = [sum(u[k] * x[k] for k in range(d)) for u in U]
-    rec = [sum(p * u[k] for p, u in zip(proj, U))
-           for k in range(d)]
-    err += sum((a - b) ** 2 for a, b in zip(x, rec))
-print(err / d, (d - n) / d)
-```
-
-It prints `0.7 0.7`: seven of the ten messages vanish entirely. Whenever \(n \le d/2\), the average error is more than half of each message. Yet each of these messages is described by one number and one word index; they are about as simple as messages get. PCA cannot see that kind of simplicity, because it looks only for a subspace.
-
-The second problem is time. PCA fits the archive it was given. Next week’s messages use other words, and their mass outside the span of last week’s archive is simply lost: every principal component is a mix of last week’s messages, so it is zero on every word that last week never used. And the archive changes every day.
-
-What we want for the nearest-neighbour filter is different: a squeeze chosen once, before any message arrives, that keeps every distance between messages nearly the same, whatever messages arrive. That sounds too good to exist. It exists, and it is random.
-
-## Random projections
-
-Here is the plan, in words. Fill a compression matrix \(W\) with random numbers, chosen before you see any message. Squeeze every message with it. Then prove that, with high probability, every distance between messages comes out nearly unchanged. No archive, no eigenvectors, no fitting.
-
-Why would distances survive a random squeeze? Think of what one row of \(W\) does: it takes a random weighted sum of the counts. Its square is a noisy reading of the message’s squared length, too small sometimes, too large other times, but right on average. With \(n\) independent rows, the average of \(n\) noisy readings is close to the truth, for the same reason that the empirical risk of lesson 4 is close to the true risk. The surprise is how few rows suffice, and that the number does not depend on \(d\) at all.
-
-**Distortion.** Squeezing two messages \(x_1\) and \(x_2\) with \(W\) **does not distort their distance much** when the ratio
-
-\[ \frac{\|Wx_1 - Wx_2\|}{\|x_1 - x_2\|} \]
-
-is close to 1. The numerator is the distance after squeezing, the denominator the distance before. In one sentence: **the squeeze keeps a distance when the distance after is nearly the distance before.** Because \(W\) is linear, \(Wx_1 - Wx_2 = W(x_1 - x_2)\), so the ratio is \(\|Wx\|/\|x\|\) with \(x = x_1 - x_2\), the difference of the two messages. From now on we study one vector \(x\) and the ratio \(\|Wx\|/\|x\|\); keeping distances is keeping the lengths of differences.
-
-**Gaussian entries.** The random numbers we use are **normal** (Gaussian). A standard normal random variable, written \(N(0, 1)\), has the familiar bell-shaped distribution with mean 0 and variance 1; \(N(0, \sigma^2)\) is the same bell stretched to variance \(\sigma^2\). We need one fact about it, which we use without proof: **if \(w_1, \dots, w_d\) are independent \(N(0, 1)\) and \(x \in \mathbb R^d\) is fixed, then \(\sum_j w_j x_j\) is again normal, with mean 0 and variance \(\sum_j x_j^2 = \|x\|^2\).** Here is a message with seven counts, \(x = (3, 0, 1, 2, 0, 4, 1)\), \(\|x\|^2 = 31\), and 100,000 random rows:
-
-```python
-import random
-rng = random.Random(2)
-x = [3, 0, 1, 2, 0, 4, 1]
-norm2_x = sum(t * t for t in x)
-draws = []
-for _ in range(100000):
-    w = [rng.gauss(0, 1) for _ in x]
-    draws.append(sum(a * b for a, b in zip(w, x)))
-mean = sum(draws) / len(draws)
-var = sum((t - mean) ** 2 for t in draws) / len(draws)
-print(norm2_x, round(mean, 2), round(var, 1))
-```
-
-It prints `31 0.01 30.8`: mean near 0, variance near 31. So one row’s reading, squared, is \(\|x\|^2\) times the square of a standard normal, and on average it equals \(\|x\|^2\).
-
-Now a real message. It has five nonzero counts among 50,000 words, and we squeeze it with \(n = 400\) Gaussian rows. Only five columns of \(W\) ever touch it, so the code generates just those, each from its own seed (column \(j\) is always the same 400 numbers). The quantity printed is \(\|Wx\|^2 / (n\|x\|^2)\): the squared length after squeezing, divided by \(n\) because each of the \(n\) rows contributes \(\|x\|^2\) on average.
-
-```python
-import random
-n = 400
-x = {7: 3, 1205: 1, 4410: 2, 30001: 1, 49999: 4}
-
-def column(j):
-    rng = random.Random(j)
-    return [rng.gauss(0, 1) for _ in range(n)]
-
-Wx = [0.0] * n
-for j, count in x.items():
-    Wx = [a + count * b for a, b in zip(Wx, column(j))]
-norm2_x = sum(c * c for c in x.values())
-ratio = sum(a * a for a in Wx) / n / norm2_x
-print(norm2_x, round(ratio, 3))
-```
-
-It prints `31 1.127`: the squared length came out 12.7% too large. Is that typical, or bad luck? The next result answers exactly that.
-
-### One vector at a time
-
-To state it we need one more name. If \(X_1, \dots, X_k\) are independent standard normals, the sum of their squares \(Z = X_1^2 + \dots + X_k^2\) has the **chi-squared distribution with \(k\) degrees of freedom**, written \(Z \sim \chi^2_k\) (“\(Z\) is drawn from chi-squared \(k\)”). Each \(X_i^2\) has mean 1, so \(\mathbb E[Z] = k\), where \(\mathbb E\) is the expected value, the long-run average.
-
-**Lemma (chi-squared concentration).** Let \(Z \sim \chi^2_k\). Then for every \(\varepsilon \in (0, 1)\), and for every \(\varepsilon \in (0, 1/2]\) respectively,
-
-\[ \mathbb P\big[Z \le (1 - \varepsilon)k\big] \le e^{-\varepsilon^2 k/6}, \qquad \mathbb P\big[Z \ge (1 + \varepsilon)k\big] \le e^{-\varepsilon^2 k / 6}. \]
-
-- \(\mathbb P[\cdot]\) is the probability of the event in brackets.
-- \((1 - \varepsilon)k\) and \((1 + \varepsilon)k\) are the edges of a band of relative width \(\varepsilon\) around the mean \(k\).
-- \(\varepsilon \in (0, 1/2]\) means \(\varepsilon\) is above 0 and at most one half.
-
-In one sentence: **a sum of \(k\) squared standard normals strays from \(k\) by a fraction \(\varepsilon\) with probability that shrinks like \(e^{-\varepsilon^2 k/6}\).** With \(k = 200\) and \(\varepsilon = 0.3\), each tail has probability at most \(e^{-3} \approx 0.0498\), so straying in either direction has probability at most about 0.0996.
-
-*Proof.* Both tails use the same move, called **Chernoff’s method**: turn the event into one about an exponential, then apply Markov’s inequality. Markov’s inequality (used in lesson 4) says that a random variable \(Y \ge 0\) satisfies \(\mathbb P[Y \ge a] \le \mathbb E[Y]/a\) for every \(a > 0\).
-
-*Lower tail.* Fix \(\lambda > 0\). Since \(t \mapsto e^{-\lambda t}\) is decreasing, \(Z \le (1 - \varepsilon) k\) happens exactly when \(e^{-\lambda Z} \ge e^{-\lambda(1-\varepsilon)k}\). Markov’s inequality gives
-
-\[ \mathbb P\big[Z \le (1-\varepsilon)k\big] \le e^{\lambda(1-\varepsilon)k}\, \mathbb E\big[e^{-\lambda Z}\big] = e^{\lambda(1-\varepsilon)k}\, \Big(\mathbb E\big[e^{-\lambda X_1^2}\big]\Big)^k . \]
-
-The equality uses independence: \(e^{-\lambda Z} = \prod_i e^{-\lambda X_i^2}\), the expectation of a product of independent factors is the product of their expectations, and all \(k\) factors have the same distribution. Next, \(e^{-a} \le 1 - a + a^2/2\) for every \(a \ge 0\). (The difference \(g(a) = 1 - a + a^2/2 - e^{-a}\) is 0 at \(a = 0\), and its derivative \(-1 + a + e^{-a}\) is at least 0 because \(e^{-a} \ge 1 - a\).) With \(a = \lambda X_1^2\), and using the two moments \(\mathbb E[X_1^2] = 1\) and \(\mathbb E[X_1^4] = 3\) of a standard normal,
-
-\[ \mathbb E\big[e^{-\lambda X_1^2}\big] \le 1 - \lambda + \tfrac32 \lambda^2 \le e^{-\lambda + \frac32\lambda^2}, \]
-
-where the last step is \(1 + t \le e^t\). Put this back:
-
-\[ \mathbb P\big[Z \le (1-\varepsilon)k\big] \le e^{\lambda(1-\varepsilon)k - \lambda k + \frac32 \lambda^2 k} = e^{-\varepsilon k \lambda + \frac32 k\lambda^2}. \]
-
-This holds for every \(\lambda > 0\), so pick the best: \(\lambda = \varepsilon/3\) gives the exponent \(-\varepsilon^2 k/3 + \varepsilon^2 k/6 = -\varepsilon^2 k/6\).
-
-*Upper tail.* Here we need the exact exponential moment of one squared normal. For \(\lambda < 1/2\),
-
-\[ \mathbb E\big[e^{\lambda X_1^2}\big] = \int_{-\infty}^{\infty} e^{\lambda t^2} \frac{e^{-t^2/2}}{\sqrt{2\pi}}\,dt = \int_{-\infty}^{\infty} \frac{e^{-(1 - 2\lambda)t^2/2}}{\sqrt{2\pi}}\,dt = (1 - 2\lambda)^{-1/2}. \]
-
-The fraction \(e^{-t^2/2}/\sqrt{2\pi}\) is the bell curve of a standard normal, so the first integral is the definition of the expectation. The two exponentials merge into one. The last step substitutes \(s = t\sqrt{1 - 2\lambda}\), which turns the integrand into the bell curve again (whose integral is 1) times \(dt/ds = (1-2\lambda)^{-1/2}\). In one sentence: **squaring a standard normal and exponentiating with rate \(\lambda\) averages to \((1 - 2\lambda)^{-1/2}\).** Both moments are easy to check by simulation:
-
-```python
-import math
-import random
-rng = random.Random(4)
-lam = 0.2
-xs = [rng.gauss(0, 1) for _ in range(400000)]
-exp_moment = sum(math.exp(lam * x * x) for x in xs) / len(xs)
-fourth = sum(x ** 4 for x in xs) / len(xs)
-print(round(exp_moment, 3), round((1 - 2 * lam) ** -0.5, 3))
-print(round(fourth, 2))
-```
-
-It prints `1.289 1.291` and `2.97`, against the exact values 1.291 and 3.
-
-Now the same Chernoff move, with \(e^{+\lambda Z}\) and \(0 < \lambda < 1/2\):
-
-\[ \mathbb P\big[Z \ge (1+\varepsilon)k\big] \le e^{-\lambda(1+\varepsilon)k}\, \mathbb E\big[e^{\lambda Z}\big] = e^{-\lambda(1+\varepsilon)k}\,(1 - 2\lambda)^{-k/2}. \]
-
-Choose \(\lambda = \frac{\varepsilon}{2(1+\varepsilon)}\), which is below 1/2. Then \(1 - 2\lambda = \frac{1}{1+\varepsilon}\) and \(\lambda(1+\varepsilon) = \varepsilon/2\), so the bound becomes
-
-\[ e^{-\varepsilon k/2}\,(1+\varepsilon)^{k/2} = \exp\Big(-\tfrac{k}{2}\big(\varepsilon - \ln(1+\varepsilon)\big)\Big). \]
-
-It remains to show \(\varepsilon - \ln(1 + \varepsilon) \ge \varepsilon^2/3\) when \(\varepsilon \le 1/2\). First, \(\ln(1+\varepsilon) \le \varepsilon - \varepsilon^2/2 + \varepsilon^3/3\) for \(\varepsilon \ge 0\): the difference \(f(\varepsilon) = \varepsilon - \varepsilon^2/2 + \varepsilon^3/3 - \ln(1+\varepsilon)\) is 0 at 0 and has derivative \(1 - \varepsilon + \varepsilon^2 - \frac{1}{1+\varepsilon} = \frac{\varepsilon^3}{1 + \varepsilon} \ge 0\). So \(\varepsilon - \ln(1+\varepsilon) \ge \varepsilon^2/2 - \varepsilon^3/3\), and when \(\varepsilon \le 1/2\) we have \(\varepsilon^3/3 \le \varepsilon^2/6\), leaving at least \(\varepsilon^2/3\). The exponent is then at most \(-\frac k2 \cdot \frac{\varepsilon^2}{3} = -\varepsilon^2 k/6\). \(\blacksquare\)
-
-The restriction \(\varepsilon \le 1/2\) is not fussiness: at \(\varepsilon = 1\) the inequality fails, and so does the clean bound itself. The first snippet checks the inequality on a grid up to 1/2 and at \(\varepsilon = 1\). The second computes the exact chance that a \(\chi^2_{400}\) variable reaches 800, using the exact upper tail of \(\chi^2_k\) at \(t\) for an even \(k\), \(\sum_{j < k/2} e^{-t/2}(t/2)^j / j!\).
-
-```python
-import math
-grid = [k / 1000 for k in range(1, 501)]
-ok = all(e - math.log1p(e) >= e * e / 3 for e in grid)
-print(ok, round(1 - math.log(2), 4), round(1 / 3, 4))
-```
-
-```python
-import math
-eps, k = 1.0, 400
-t = (1 + eps) * k / 2
-tail, term = 0.0, math.exp(-t)
-for j in range(k // 2):
-    tail += term
-    term *= t / (j + 1)
-print(f"{tail:.1e} {math.exp(-eps ** 2 * k / 6):.1e}")
-```
-
-They print `True 0.3069 0.3333` (at \(\varepsilon = 1\) the left side is 0.3069, below 1/3) and `6.2e-29 1.1e-29` (the true tail is more than five times the would-be bound \(e^{-400/6}\)). Everything in this lesson uses \(\varepsilon \le 1/2\).
-
-**Lemma (one vector survives a random squeeze).** Fix \(x \in \mathbb R^d\), \(x \ne 0\). Let \(W \in \mathbb R^{n,d}\) have independent \(N(0,1)\) entries. Then for every \(\varepsilon \in (0, 1/2]\),
-
-\[ \mathbb P\left[\, \left| \frac{\|(1/\sqrt n)\,Wx\|^2}{\|x\|^2} - 1 \right| > \varepsilon \right] \le 2\, e^{-\varepsilon^2 n/6}. \]
-
-- \((1/\sqrt n)W\) is the matrix \(W\) with every entry divided by \(\sqrt n\); dividing the squared length by \(n\) undoes the “each row contributes \(\|x\|^2\) on average” effect we saw.
-- The fraction is the squared distortion ratio; subtracting 1 and taking the absolute value \(|\cdot|\) measures how far it is from perfect.
-- The probability is over the random draw of \(W\); \(x\) is fixed first.
-
-In one sentence: **for any one fixed message, a random squeeze to \(n\) numbers gets its squared length wrong by more than a fraction \(\varepsilon\) with probability at most \(2e^{-\varepsilon^2 n/6}\).** For the message above, \(n = 400\) and \(\varepsilon = 0.3\) give at most \(2e^{-6} \approx 0.005\): our 12.7% error was well within the band.
-
-*Proof.* Divide \(x\) by its length; both sides are unchanged, so assume \(\|x\| = 1\). Let \(w_i\) be row \(i\) of \(W\). By the Gaussian fact, \(w_i \cdot x\) is \(N(0, \|x\|^2) = N(0, 1)\). The rows are independent, so the \(n\) values \(w_1 \cdot x, \dots, w_n \cdot x\) are independent standard normals, and \(\|Wx\|^2 = \sum_{i=1}^n (w_i \cdot x)^2\) is \(\chi^2_n\). The event in the lemma is that \(\|Wx\|^2\) leaves the band \([(1-\varepsilon)n, (1+\varepsilon)n]\); it is the union of the two tail events, and by the union bound (lesson 2: the probability that one of several events happens is at most the sum of their probabilities) its probability is at most \(e^{-\varepsilon^2 n/6} + e^{-\varepsilon^2 n/6}\). \(\blacksquare\)
-
-Here is the lemma as a simulation: draw a \(\chi^2_{200}\) variable 20,000 times and count how often \(Z/n\) leaves the band of width 0.3.
-
-```python
-import math
-import random
-rng = random.Random(3)
-n, eps, trials = 200, 0.3, 20000
-bad = 0
-for _ in range(trials):
-    Z = sum(rng.gauss(0, 1) ** 2 for _ in range(n))
-    bad += abs(Z / n - 1) > eps
-print(bad / trials, round(2 * math.exp(-eps ** 2 * n / 6), 4))
-```
-
-It prints `0.00375 0.0996`. The bound holds with plenty of room: it is a guarantee, not an estimate.
-
-[[diagram:distortion]]
-
-## The Johnson-Lindenstrauss lemma
-
-One message is not enough. The filter needs every pairwise distance in the archive at once. The fix is the union bound again: if each of \(|Q|\) vectors fails with probability at most \(2e^{-\varepsilon^2 n/6}\), then some vector fails with probability at most \(2|Q|e^{-\varepsilon^2 n/6}\). Set that equal to the failure probability \(\delta\) you can live with, and solve for \(n\).
-
-With numbers: an archive of 200 messages has \(200 \cdot 199/2 = 19{,}900\) pairs. You want every squared distance within 30% (\(\varepsilon = 0.3\)) with probability at least 95% (\(\delta = 0.05\)). Before reading on, guess the order of magnitude of \(n\): tens, hundreds, or thousands?
-
-To keep the next formula readable, we put the \(1/\sqrt n\) inside the matrix: from now on, a **random projection** is \(x \mapsto Wx\) where every entry of \(W \in \mathbb R^{n,d}\) is independent \(N(0, 1/n)\) (a standard normal divided by \(\sqrt n\)).
-
-**Lemma (Johnson-Lindenstrauss).** Let \(Q\) be a finite set of nonzero vectors in \(\mathbb R^d\), let \(\delta \in (0, 1)\), and let \(n\) be an integer such that
-
-\[ \varepsilon = \sqrt{\frac{6 \ln(2|Q|/\delta)}{n}} \le \frac12 . \]
-
-Then, with probability at least \(1 - \delta\) over the choice of a random projection \(W \in \mathbb R^{n,d}\),
-
-\[ \sup_{x \in Q} \left| \frac{\|Wx\|^2}{\|x\|^2} - 1 \right| \le \varepsilon . \]
-
-- \(|Q|\) is how many vectors \(Q\) contains; for distances in an archive of \(m\) messages, \(Q\) is the set of differences \(x_i - x_j\), \(i < j\), and \(|Q| = m(m-1)/2\).
-- \(\ln\) is the natural logarithm.
-- \(\sup_{x \in Q}\) is the largest value over all \(x\) in \(Q\) (for a finite set it is just the maximum).
-- The definition of \(\varepsilon\) can be turned around: the guarantee holds at accuracy \(\varepsilon\) as soon as \(n \ge 6\ln(2|Q|/\delta)/\varepsilon^2\).
-
-In one sentence: **with probability at least \(1 - \delta\), a random projection to \(n = 6\ln(2|Q|/\delta)/\varepsilon^2\) numbers keeps every squared length in \(Q\) within a fraction \(\varepsilon\), and \(n\) does not depend on \(d\).**
-
-*Proof.* \(W\) is \((1/\sqrt n)\) times a matrix with standard normal entries, so for each fixed \(x \in Q\) the one-vector lemma says \(\big|\|Wx\|^2/\|x\|^2 - 1\big| > \varepsilon\) with probability at most \(2e^{-\varepsilon^2 n/6}\) (this needs \(\varepsilon \le 1/2\), which the hypothesis provides). By the union bound over the \(|Q|\) vectors, the probability that the supremum exceeds \(\varepsilon\) is at most \(2|Q|e^{-\varepsilon^2 n/6}\). With \(\varepsilon\) as defined, \(\varepsilon^2 n/6 = \ln(2|Q|/\delta)\), so \(2|Q|e^{-\varepsilon^2 n/6} = 2|Q| \cdot \delta/(2|Q|) = \delta\). \(\blacksquare\)
-
-Our archive, term by term:
-
-```python
-import math
-m, eps, delta = 200, 0.3, 0.05
-Q = m * (m - 1) // 2
-n = math.ceil(6 * math.log(2 * Q / delta) / eps ** 2)
-print(Q, n)
-```
-
-It prints `19900 906`. Nine hundred and six numbers per message instead of 50,000, and the guarantee covers all 19,900 distances at once. Notice what is not in the formula: \(d\). The same 906 would do for a vocabulary of five million words. The dimension you need grows only with the logarithm of the number of distances you want to keep.
-
-Here is the lemma at work on 30 random messages of about 20 words each, out of 50,000. The formula with \(|Q| = 435\) pairs gives \(n = 651\); the code squeezes all 30 messages and reports the worst squared-distance distortion over the 435 pairs.
-
-```python
-import math
-import random
-d, m, n = 50000, 30, 651
-rng = random.Random(8)
-msgs = [{rng.randrange(d): rng.randint(1, 5) for _ in range(20)}
-        for _ in range(m)]
-cols = {}
-def col(j):
-    if j not in cols:
-        r = random.Random(j)
-        cols[j] = [r.gauss(0, 1 / math.sqrt(n)) for _ in range(n)]
-    return cols[j]
-proj = [[sum(c * col(j)[i] for j, c in x.items())
-         for i in range(n)] for x in msgs]
-def sq(a, b):
-    return sum((a.get(k, 0) - b.get(k, 0)) ** 2 for k in a | b)
-worst = max(abs(math.dist(proj[i], proj[j]) ** 2
-                / sq(msgs[i], msgs[j]) - 1)
-            for i in range(m) for j in range(i))
-print(round(worst, 3))
-```
-
-It prints `0.212`, inside the promised 0.3.
-
-Two warnings before we use this. First, the guarantee is about squared lengths; for lengths themselves, \(1 - \varepsilon \le \|Wx\|^2/\|x\|^2 \le 1 + \varepsilon\) gives \(\sqrt{1-\varepsilon} \le \|Wx\|/\|x\| \le \sqrt{1+\varepsilon}\), a slightly tighter band. Second, and more important, **the set \(Q\) must be fixed before \(W\) is drawn**. The probability is over \(W\) for a given \(Q\). If someone picks the messages after seeing \(W\), they can pick two messages whose difference lies in the null space of \(W\) (it always has one, since \(n < d\)), and that distance is squeezed to 0. In the mail room this means: draw \(W\) once, keep it secret from senders, and the guarantee covers any batch of messages that does not depend on it.
-
-[[diagram:jl]]
-
-## Random projection as code
-
+1. `top_eigen(M, n)`: power iteration with deflation on a symmetric table, returning the \(n\) pairs \((\lambda, u)\), largest first. Start the \(t\)-th vector from \(u_i = 1/(i + 1 + t)\), so it isn’t perpendicular to the answer.
+2. `pca(X, n, use_gram)`: build \(A = X^\top X\) when `use_gram` is false, \(B = XX^\top\) and the \(X^\top v\) step when it is true, and choose as the pseudocode does when it is `None`. Return the \(n\) components.
+3. `compress`, `recover`, and `objective`, the total squared error.
+4. The `wide` archive has 8 messages over 3,000 words, so `pca` must take the Gram route. Before running it, predict the error at \(n = 3\): the total squared length is 326 and the top three eigenvalues of \(B\) are 44.6, 43.18 and 41.79.
+:::
+
+::: fold Build a random projection yourself
 ```
 RandomProjection(n, d, seed):
-  W ← n × d matrix, each entry drawn independently from N(0, 1/n)
+  W ← n × d table, entries drawn independently from N(0, 1/n)
   output: x ↦ W x
 
 JLDimension(|Q|, ε, δ):
@@ -706,9 +1019,7 @@ JLDimension(|Q|, ε, δ):
   output: ⌈ 6 ln(2|Q|/δ) / ε² ⌉
 ```
 
-**Cost.** Drawing \(W\) takes \(O(nd)\) time and \(O(nd)\) space, or no stored space at all if each column is regenerated from its own seed, as in the snippets. Squeezing one message costs \(O(nd)\), or \(O(ns)\) for a message with \(s\) nonzero counts (only \(s\) columns are touched). Comparing two squeezed messages then costs \(O(n)\) instead of \(O(d)\). For the 200-message archive at \(n = 906\) with about 60 words per message, squeezing everything is about \(200 \cdot 60 \cdot 906 \approx 10.9\) million multiplications, done once, with no fitting at all.
-
-**Build it yourself.**
+**Cost.** Drawing \(W\) takes \(O(nd)\) time and space, or no stored space if each column is regenerated from its seed. Squeezing a message costs \(O(nd)\), or \(O(ns)\) with \(s\) nonzero counts. Comparing two squeezed messages costs \(O(n)\) instead of \(O(d)\). For 200 messages of about 60 words at \(n = 906\), squeezing them all is about \(200 \cdot 60 \cdot 906 \approx 10.9\) million multiplications, done once, with no fitting.
 
 ```python
 import math
@@ -739,50 +1050,50 @@ if __name__ == "__main__":
     print("all asserts pass")
 ```
 
-1. Implement `jl_dimension` from the lemma.
-2. Implement `project(msgs, n)`: messages are dictionaries from word index to count; build each squeezed message from the columns `column(j, n)` of the words it uses, generating each column once.
-3. Implement `sq_dist` for two dictionaries and `max_distortion`, the largest \(\big|\|Wx_i - Wx_j\|^2/\|x_i - x_j\|^2 - 1\big|\) over pairs. The asserts check you against the snippet above, and against \(n = 100\), where the worst pair is distorted by more than half.
-4. Redraw the matrix twenty times (give `column` a second seed, for instance `random.Random(j + 100000 * t)` for draw \(t\)) and run `max_distortion` at \(n = 651\) on the same thirty messages each time. How many of the twenty land under 0.3? How many does the lemma promise?
+1. `jl_dimension`, from the lemma.
+2. `project(msgs, n)`: build each squeezed message from the columns `column(j, n)` of the words it uses, generating each column once.
+3. `sq_dist` for two dictionaries, and `max_distortion`, the largest \(\big|\|Wx_i - Wx_j\|^2/\|x_i - x_j\|^2 - 1\big|\) over pairs.
+4. Draw the matrix twenty times (for draw \(t\), seed column \(j\) with \(j + 100000\,t\)) and run `max_distortion` at \(n = 651\) each time. How many land under 0.3? How many does the lemma promise?
+:::
 
-## Fix the bug
+### Problems
 
-Back to the slow mail room. The nearest-neighbour filter needs the distances between this week’s messages, and your manager wants a promise, not a hope: every one of the pairwise squared distances among this week’s 200 messages must stay within 30% of its true value (\(\varepsilon = 0.3\)), with probability at least 95% (\(\delta = 0.05\)). The budget is at most 1,000 stored numbers per message. Storage is billed per number, so the squeeze must use the fewest numbers that carry the promise. The challenge runs three weeks, each with its own archive and requirements. And there is a rule of the house: the squeeze is chosen on Monday morning, before this week’s messages arrive, and each message is squeezed as soon as it comes in.
+Three to chew on. Open a hint before you open a solution.
 
-You have two candidates. PCA, fitted on last week’s 200 messages, with up to 199 components. Or a random projection, with \(n\) of your choice. Before you open the lab, decide which one the theory can certify and which \(n\) it needs. Then think about this: the lab also shows the measured worst distortion on this week’s actual messages, and at \(n = 500\) it happens to come out at 0.243, under 0.3. Is \(n = 500\) good enough?
+**Problem 1 (PCA chases variance).** Say the archive \(x_1, \dots, x_m \in \mathbb R^d\) is already centered, and you draw one of its messages \(x\) at random, each with probability \(1/m\), so that \(\mathbb E[x] = 0\). You store one number, \(\langle w, x\rangle\) (the dot product), with \(w\) of length 1. (a) Show that the number varies the most, meaning \(\operatorname{Var}[\langle w, x\rangle] = \frac1m \sum_i \langle w, x_i\rangle^2\) is largest, when \(w\) is the first principal component. (b) Call that one \(w_1\). Now you want a second number that says something new: among unit vectors \(w\) with \(\mathbb E[\langle w_1, x\rangle\langle w, x\rangle] = 0\), show that the second principal component varies the most.
 
-[[lab-act2]]
+::: fold Hints for problem 1
+First: write the variance with the scatter matrix \(A\).
 
-Measuring is not certifying. At \(n = 500\) the Johnson-Lindenstrauss bound on the failure probability is \(2 \cdot 19{,}900\, e^{-0.09 \cdot 500/6} \approx 22\), which promises nothing (a probability bound above 1 is no bound). The draw you see happened to be fine; next week’s draw has no such promise. Only \(n \ge 906\) carries the 95% guarantee, and it fits the budget. PCA cannot be certified at all: its components are mixes of last week’s messages, which used about 10,700 of the 50,000 words, and on average almost four fifths of each new message’s squared length falls on words outside them and is lost.
+Second: write \(w\) in the eigenvector axes, \(w = \sum_j c_j v_j\). What do the weights \(c_j^2\) add up to?
 
-## What people get wrong
+Third, for (b): \(\mathbb E[\langle w_1, x\rangle\langle w, x\rangle] = \frac1m w_1^\top A w\), and \(w_1\) is an eigenvector.
+:::
 
-**“PCA is the best way to reduce dimension.”** It is the best linear squeeze with linear recovery, measured by total squared error, on the archive it was fitted to. With a nonlinear decoder, sparse messages can be recovered from far fewer numbers than PCA needs (lesson 23b), and for messages outside the archive PCA promises nothing.
+::: fold Solution for problem 1
+(a) The variance is \(\frac1m w^\top Aw = \frac1m\sum_j D_{j,j}c_j^2\) with \(\sum_j c_j^2 = 1\). A weighted average of the \(D_{j,j}\) is at most \(D_{1,1}\), reached at \(w = v_1\). (b) The constraint is \(\frac1m w_1^\top Aw = \frac{D_{1,1}}{m}\langle w_1, w\rangle = 0\). If \(D_{1,1} > 0\), then \(c_1 = 0\), and the best of \(\sum_{j \ge 2} D_{j,j}c_j^2\) is \(D_{2,2}\), at \(w = v_2\). If \(D_{1,1} = 0\), every variance is 0.
+:::
 
-**“A random matrix loses information at random, so it must be worse than a fitted one.”** For keeping distances, the random projection is the one that comes with a guarantee for messages it has never seen, and its dimension depends on how many distances you keep, not on \(d\). Its weakness is different: the messages must not be chosen after seeing \(W\).
+**Problem 2 (dot products survive too).** Some search tools compare messages by dot products instead of distances. Take a finite set \(Q \subset \mathbb R^d\), no vector in it longer than 1, fixed before the draw. Pick \(\delta \in (0, 1)\), and an \(n\) for which \(\varepsilon = \sqrt{6\ln(2|Q|^2/\delta)/n} \le 1/2\). Show that, with probability at least \(1 - \delta\), a random projection \(W \in \mathbb R^{n,d}\) changes no dot product \(\langle u, v\rangle\) with \(u, v \in Q\) by more than \(\varepsilon\).
 
-**“The Johnson-Lindenstrauss dimension grows with the number of words.”** There is no \(d\) in \(n = 6\ln(2|Q|/\delta)/\varepsilon^2\). Doubling the vocabulary changes nothing; doubling the archive adds about \(6 \ln 4/\varepsilon^2\) rows.
+::: fold Hints for problem 2
+First: \(\langle a, b\rangle = \frac14\big(\|a + b\|^2 - \|a - b\|^2\big)\).
 
-## Recap and the next bug
+Second: which set of vectors must keep its lengths? Count it.
+:::
 
-1. A **compression matrix** \(W \in \mathbb R^{n,d}\) squeezes a message into \(n\) weighted sums; with \(n < d\) its null space makes exact recovery of every message impossible.
-2. **PCA** minimizes the total squared round-trip error over linear squeezes and recoveries. The best pair is \(W = U^\top\) with orthonormal columns, the columns are the eigenvectors of the scatter matrix \(A = \sum_i x_i x_i^\top\) for its \(n\) largest eigenvalues, and the error left over is the sum of the discarded eigenvalues. When \(d \gg m\), eigenvectors of the \(m \times m\) Gram matrix \(XX^\top\) give the same components at cost \(O(m^3 + m^2 d)\).
-3. A **random projection** with \(N(0, 1/n)\) entries keeps the squared length of any one fixed vector within \(\varepsilon\) except with probability \(2e^{-\varepsilon^2 n/6}\) (for \(\varepsilon \le 1/2\)), by chi-squared concentration and Chernoff’s method. The **Johnson-Lindenstrauss lemma** adds a union bound: \(n = 6\ln(2|Q|/\delta)/\varepsilon^2\) numbers keep a whole set \(Q\), independently of \(d\).
-4. PCA bets on a subspace and fits the archive, so it promises nothing for messages it has not seen. A random projection bets on nothing about the messages, certifies the distances of any batch chosen before it was drawn, and fixes the mail room’s speed. Measuring one draw is not certifying: at \(n = 500\) the measured worst distortion was 0.243 and the lemma’s bound was 22.
+::: fold Solution for problem 2
+Apply Johnson-Lindenstrauss to the nonzero vectors \(u + v\) and \(u - v\) with \(u, v \in Q\): at most \(|Q|^2\) of them. With probability at least \(1 - \delta\), each keeps its squared length within a factor \(1 \pm \varepsilon\) (zero vectors trivially). Subtracting, \(|\langle Wu, Wv\rangle - \langle u, v\rangle| \le \frac\varepsilon4\big(\|u + v\|^2 + \|u - v\|^2\big) = \frac\varepsilon4 (2\|u\|^2 + 2\|v\|^2) \le \varepsilon\).
+:::
 
-The filter is fast again, and for a week nobody complains. Then the compliance desk writes in. A customer is disputing a quarantined message, and the desk has to show exactly which watchlist words it contained and how often. You open the archive: 906 numbers per message, each a weighted sum of the counts. You try to reverse them, and you remember why you cannot. Every squeeze with \(n < d\) has a null space, and the random projection was built to keep distances, not words. Yet look at the message in dispute. It has about 60 nonzero counts out of 50,000. Does the null space care about a message that is almost all zeros? Could a cleverer decoder, using nothing but the fact that most counts are zero, read the words back exactly, from far fewer than 50,000 numbers? That is the next lesson: compressed sensing.
+**Problem 3 (PCA on features you never write down).** A kernel \(K(x, x') = \langle \psi(x), \psi(x')\rangle\) takes constant time to evaluate, while \(\psi\) may have infinitely many coordinates. You have points \(x_1, \dots, x_m\) from any domain, and you want the \(n\) numbers that PCA on \(\psi(x_1), \dots, \psi(x_m)\) would store for each one (this is kernel PCA). Get them in time polynomial in \(m\) and \(n\), calling only \(K\), and check that every table you build is finite.
 
-## Concept check
+::: fold Hints for problem 3
+First: which of the two routes to PCA never needs the coordinates?
 
-Write your answers down before moving on to the next lesson, with your reasoning, not just the answer.
+Second: don’t write the components down. Write the stored number of point \(k\) as a sum of kernel values.
+:::
 
-1. All six messages of a new archive lie on the plane where the “meeting” count is exactly 1 (so the plane does not pass through the origin), and the messages are not all on one line. Is uncentered PCA with \(n = 2\) exact on this archive, meaning total error 0? Is PCA with \(n = 2\) exact after centering? Use the formula for the leftover error, and say what you must store besides the two numbers per message in the centered case.
-2. In the proof of the Johnson-Lindenstrauss lemma, the union bound runs over the vectors of \(Q\). Where does the proof use that \(Q\) is fixed before \(W\) is drawn? Show that the conclusion can fail completely if a sender may choose two messages after seeing \(W\), whatever \(n < d\) is.
-3. Your archive grows to 1,000 messages and you want all pairwise squared distances within 25% with probability at least 99%. How many numbers per message does the Johnson-Lindenstrauss lemma ask for? What changes if the vocabulary grows from 50,000 to five million words? And a teammate ships the 1,000-message archive at \(n = 1{,}000\) numbers per message because the worst distortion on her one draw came out under 0.25: what does the lemma’s failure bound say at that \(n\)?
-
-## Problems
-
-Once the concept check is done, try these. Hints come one at a time in the chat, and no full solutions.
-
-- **Problem 1 (PCA as maximizing variance).** Let \(x_1, \dots, x_m \in \mathbb R^d\) and let \(x\) be a random vector equal to each \(x_i\) with probability \(1/m\); assume \(\mathbb E[x] = 0\). (a) Show that the unit vector \(w\) maximizing the variance of the stored number, \(\operatorname{Var}[\langle w, x\rangle] = \frac1m \sum_i \langle w, x_i\rangle^2\), is the first principal component. (b) Let \(w_1\) be the first principal component. Show that among unit vectors \(w\) with \(\mathbb E[\langle w_1, x\rangle\langle w, x\rangle] = 0\) (the two stored numbers are uncorrelated), the variance of \(\langle w, x\rangle\) is maximized by the second principal component.
-- **Problem 2 (random projections keep dot products).** Let \(Q\) be a finite set of vectors in \(\mathbb R^d\) with \(\|x\| \le 1\) for every \(x \in Q\). Let \(\delta \in (0, 1)\) and let \(n\) be such that \(\varepsilon = \sqrt{6\ln(2|Q|^2/\delta)/n} \le 1/2\). Prove that with probability at least \(1 - \delta\) over a random projection \(W \in \mathbb R^{n,d}\), \(|\langle Wu, Wv\rangle - \langle u, v\rangle| \le \varepsilon\) for every \(u, v \in Q\).
-- **Problem 3 (kernel PCA).** Let \(x_1, \dots, x_m\) be points of any domain \(\mathcal X\), let \(\psi\) map \(\mathcal X\) into a possibly infinite-dimensional space with a dot product, and let \(K(x, x') = \langle \psi(x), \psi(x')\rangle\) be a kernel (lesson 16) that can be evaluated in constant time. Kernel PCA applies PCA to \(\psi(x_1), \dots, \psi(x_m)\) and outputs each point’s \(n\) stored numbers. Show how to compute these outputs in time polynomial in \(m\) and \(n\), using only evaluations of \(K\). Check that every matrix product and every eigendecomposition you use involves only finite matrices you can actually compute.
+::: fold Solution for problem 3
+Build \(B_{i,j} = K(x_i, x_j)\), \(m \times m\), with \(O(m^2)\) evaluations, and find its top \(n\) eigenpairs \((\lambda_j, v_j)\) with unit \(v_j\), in \(O(m^3)\). When \(\lambda_j > 0\), the component \(u_j = \sum_i v_{j,i}\psi(x_i)/\sqrt{\lambda_j}\) has length 1, since \(\|\sum_i v_{j,i}\psi(x_i)\|^2 = v_j^\top Bv_j = \lambda_j\). Never write it down. The \(j\)-th number of point \(k\) is \(\langle u_j, \psi(x_k)\rangle = (Bv_j)_k/\sqrt{\lambda_j} = \sqrt{\lambda_j}\,v_{j,k}\). If fewer than \(n\) eigenvalues are positive, the other stored numbers are 0. Total \(O(m^2 + m^3 + nm)\).
+:::

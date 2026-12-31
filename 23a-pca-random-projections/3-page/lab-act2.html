@@ -1,3 +1,46 @@
+<template id="fix-lab">
+  <div data-k="task" data-after="task">
+    <p><b data-k="week"></b></p>
+    <p data-k="task-text"></p>
+    <p class="k-muted" data-k="streak"></p>
+  </div>
+  <div data-k="ask"></div>
+  <div class="k-stack" data-after="open">
+    <div class="row" role="group" aria-label="What to weaken" data-k="weaken" hidden>
+      <button type="button" data-weak="eps">Allow ε = 0.35</button>
+      <button type="button" data-weak="delta">Allow δ = 0.5</button>
+      <button type="button" data-weak="m">Promise batches of 40</button>
+    </div>
+    <div class="row" role="group" aria-label="Squeeze">
+      <button type="button" data-method="pca">PCA fitted on last week</button>
+      <button type="button" data-method="rp">Random projection</button>
+    </div>
+    <div class="control">
+      <label data-for="n-num">Numbers per message, n</label>
+      <div class="k-n">
+        <input data-k="n-range" type="range" min="50" max="2000" step="1" aria-label="Numbers per message, slider">
+        <input data-k="n-num" type="number" min="50" max="2000" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="submit">Certify, then squeeze the week</button>
+      <button type="button" data-k="redraw" hidden>Measure another Monday’s weights</button>
+      <button type="button" data-k="advance" class="k-primary" hidden>Next week</button>
+      <button type="button" data-k="retry" hidden>Try a new week</button>
+      <button type="button" data-k="another" hidden>Try another</button>
+    </div>
+    <canvas data-k="stage" class="stage" role="img"></canvas>
+    <div class="k-win" data-k="win" hidden>
+      <p class="k-win-head">Fixed: the nearest-neighbour queue runs fast again</p>
+      <ol data-k="win-list"></ol>
+      <p data-k="win-story"></p>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="result" data-k="result"></div>
+      <p data-k="why"></p>
+    </div>
+  </div>
+</template>
 <div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: certify three weeks of mail</button>
+  <button type="button" class="k-primary" id="start-act2">Fix the bug: certify two weeks of mail</button>
 </div>

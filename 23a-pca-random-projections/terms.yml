@@ -1,0 +1,117 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+compression matrix:
+  kind: idea
+  tip: "The table of numbers that squeezes a message: one row per number you store, one column per word."
+  formal: \(W \in \mathbb R^{n,d}\) with \(n < d\), storing \(y = Wx\).
+recovery matrix:
+  kind: idea
+  tip: "The table that turns the stored numbers back into a full-length message."
+  formal: \(U \in \mathbb R^{d,n}\), giving \(\tilde x = Uy\).
+recovered message:
+  kind: mail
+  tip: "What you get back from the stored numbers. It may or may not equal the original."
+squared error:
+  kind: idea
+  only: ["23a"]
+  tip: "Take the difference in every entry, square it, and add up."
+null space:
+  kind: idea
+  tip: "All the changes to a message that the squeeze can’t see, because it turns them into zero."
+  formal: \(\{v : Wv = 0\}\).
+principal component analysis:
+  also: [PCA]
+  kind: idea
+  tip: "A way to squeeze that looks at your data and keeps the directions along which it spreads the most, measured from the origin."
+principal component:
+  also: [principal components]
+  kind: idea
+  tip: "One of the directions PCA keeps: an axis along which the messages, measured from the origin, spread the most."
+  formal: An eigenvector of the scatter matrix for one of its largest eigenvalues.
+orthonormal:
+  kind: idea
+  tip: "Each of length 1, and every two of them at right angles."
+scatter matrix:
+  kind: idea
+  tip: "One table that records how much each pair of words shows up together across the archive."
+  formal: \(A = \sum_i x_i x_i^\top\).
+outer product:
+  kind: idea
+  tip: "A list times a list, giving a table of every entry times every entry."
+trace:
+  kind: idea
+  only: ["22", "23a", "23b"]
+  tip: "The sum of the entries on the diagonal of a square table."
+Gram matrix:
+  kind: idea
+  tip: "The table of dot products between every pair of messages."
+  formal: \(B = XX^\top\).
+standard normal:
+  also: [standard normals]
+  kind: idea
+  tip: "A random number from the bell curve centered on 0 with variance 1."
+  formal: \(N(0, 1)\).
+distortion:
+  kind: idea
+  only: ["23a"]
+  tip: "How far the squeeze bends a length: squared length after divided by before, minus 1, ignoring the sign."
+chi-squared:
+  kind: idea
+  tip: "The distribution of a sum of squares of independent standard normals."
+  formal: \(\chi^2_n\) for a sum of \(n\) of them.
+Chernoff’s method:
+  kind: idea
+  tip: "Put the quantity in an exponent, then use Markov’s inequality, then pick the best steepness."
+random projection:
+  also: [random projections]
+  kind: idea
+  tip: "A squeeze by a matrix of random numbers, drawn without looking at the data."
+  formal: \(x \mapsto Wx\) with independent \(N(0, 1/n)\) entries.
+Johnson-Lindenstrauss lemma:
+  also: [Johnson-Lindenstrauss]
+  kind: idea
+  tip: "A random squeeze to a few times log(number of distances) over ε² numbers keeps them all, with high probability."
+"symbol x tilde":
+  tex: \tilde x
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "“x tilde”: the recovered message, what comes back from the stored numbers."
+"symbol x squared error":
+  tex: \|x - \tilde x\|^2
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "The squared error: how far the recovered message is from the original, squared."
+"symbol squeeze y":
+  tex: y = Wx
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "Squeeze the message x with the matrix W and store the result, y."
+"symbol scatter":
+  tex: A = \sum_i x_i x_i^\top
+  kind: symbol
+  only: ["23a"]
+  tip: "Add up, over all messages, the table of every count times every count."
+"symbol spread":
+  symbol: "D_j,j"
+  kind: symbol
+  only: ["23a"]
+  tip: "The eigenvalue of axis j: how much the archive spreads along it."
+"symbol capture":
+  symbol: "β_j"
+  kind: symbol
+  only: ["23a"]
+  tip: "How much of axis j your chosen directions capture, between 0 and 1."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "“Epsilon”: the slack on a squared length, how far from 1 the ratio may stray."
+"symbol delta":
+  symbol: "δ"
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "“Delta”: the chance you accept, over the draw of W, that the promise fails."
+"symbol q size":
+  tex: |Q|
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "How many vectors the set Q holds."

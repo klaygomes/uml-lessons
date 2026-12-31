@@ -99,7 +99,7 @@ def jl(eps=0.3, delta=0.05):
         return 6 * math.log(2 * Q / delta) / eps ** 2
     ms = [round(10 ** (1 + i * 5 / 200)) for i in range(201)]
     pts = [[m, need(m)] for m in ms]
-    marks = {str(m): math.ceil(need(m)) for m in (30, 200, 1000000)}
+    marks = {str(m): math.ceil(need(m)) for m in (30, 1000)}
     return {"eps": eps, "delta": delta, "curve": pts, "marks": marks}
 
 

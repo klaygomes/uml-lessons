@@ -97,6 +97,32 @@ export default k => {
     return out;
   };
 
+  const shadow = L => {
+    const ph = L.phone;
+    const s = ph ? 62 : 70, ox = ph ? 46 : 180, oy = ph ? 250 : 270;
+    const p = (a, b) => [ox + s * a, oy - s * b];
+    const [mx, my] = p(3, 2), [fx, fy] = p(2.5, 2.5), [lx, ly] = p(3, 3);
+    const out = [
+      T(16, 24, 'one message and its shadow on a line', 'k-name'),
+      line(ox, oy, ox + s * 3.6, oy, { cls: 'k-axis' }),
+      line(ox, oy, ox, oy - s * 3, { cls: 'k-axis' }),
+      T(ox + s * 3.6, oy + 20, 'free', 'k-tick', 'end'),
+      T(ox - 8, oy - s * 3 + 4, 'prize', 'k-tick', 'end'),
+      line(ox, oy, lx, ly, { cls: 'k-guide' }),
+      T(lx + 6, ly, 'the line', 'k-label'),
+      line(ox, oy, fx, fy, { cls: 'l23a-kept' }),
+      line(mx, my, fx, fy, { cls: 'l23a-err' }),
+      circle(fx, fy, 5, { cls: 'l23a-pt-hollow' }),
+      circle(mx, my, 6, { cls: 'l23a-pt' }),
+      T(mx + 10, my + 16, '(3, 2)', 'k-num'),
+    ];
+    const y = oy + 52;
+    out.push(line(16, y - 5, 40, y - 5, { cls: 'l23a-kept' }), T(48, y, 'kept: 12.5', 'k-label'),
+      line(16, y + 19, 40, y + 19, { cls: 'l23a-err' }), T(48, y + 24, 'lost: 0.5', 'k-note-accent'),
+      T(16, y + 52, 'squared length 13 = 12.5 + 0.5', 'k-num'));
+    return out;
+  };
+
   const pca = L => {
     const ph = L.phone, P = DATA.pca, [u1, u2] = P.u;
     const at = (a, b) => [0, 1, 2].map(i => a * u1[i] + b * u2[i]);
@@ -129,36 +155,20 @@ export default k => {
       T(lg[0] + 30, lg[1], ph ? 'distance to the plane:' : 'distance to the plane: what two numbers lose', 'k-label'),
       ph ? T(lg[0] + 30, lg[1] + 18, 'what two numbers lose', 'k-label') : '');
 
-    const col = ph ? { x: 16, bar: 130, max: 116, emax: 90, y: 392 } : { x: 330, bar: 446, max: 100, emax: 70, y: 52 };
-    const row = (y, label, v, solid, cls = 'k-num') => [
-      T(col.x, y, label, 'k-label'),
-      rect(col.bar, y - 10, Math.max(1.5, v / 48 * col.max), 12, { cls: solid ? 'l23a-bar' : 'l23a-bar-hollow' }),
-      T(col.bar + Math.max(1.5, v / 48 * col.max) + 6, y, String(v), cls),
-    ];
-    const E = P.errors;
-    let y = col.y;
-    out.push(T(col.x, y, 'total squared error', 'k-name'));
-    y += 22; out.push(T(col.x, y, 'one number', 'k-tick'));
-    y += 18; out.push(...row(y, 'free axis', E.free_axis, false));
-    y += 18; out.push(...row(y, 'junk direction', E.junk, false));
-    y += 18; out.push(...row(y, 'best line', E.best_line, true));
-    y += 22; out.push(T(col.x, y, 'two numbers', 'k-tick'));
-    y += 18; out.push(...row(y, 'hand-made pair', fmt(E.hand_made, 1), false));
-    y += 18; out.push(...row(y, 'best plane', E.best_plane, true, 'k-num-accent'));
-    y += 18; out.push(T(col.x, y, 'solid: PCA; outline: by hand', 'k-tick'));
-
-    y += 34;
-    out.push(T(col.x, y, 'eigenvalues of A, n = 2', 'k-name'));
+    const col = ph ? { x: 16, bar: 92, max: 130, y: 394 } : { x: 330, bar: 400, max: 110, y: 110 };
     const lam = P.eigenvalues;
+    let y = col.y;
+    out.push(T(col.x, y, 'spread along each axis', 'k-name'));
     const erow = (yy, label, v, kept) => [
       T(col.x, yy, label, 'k-label'),
-      rect(col.bar, yy - 10, Math.max(1.5, v / 50 * col.emax), 12, { cls: kept ? 'l23a-bar' : 'l23a-bar-accent' }),
-      T(col.bar + Math.max(1.5, v / 50 * col.emax) + 6, yy, `${fmt(v)} ${kept ? 'kept' : 'lost'}`, kept ? 'k-num' : 'k-num-accent'),
+      rect(col.bar, yy - 10, Math.max(1.5, v / 50 * col.max), 12, { cls: kept ? 'l23a-bar' : 'l23a-bar-accent' }),
+      T(col.bar + Math.max(1.5, v / 50 * col.max) + 6, yy, fmt(v), kept ? 'k-num' : 'k-num-accent'),
     ];
-    y += 22; out.push(...erow(y, '1st', lam[0], true));
-    y += 18; out.push(...erow(y, '2nd', lam[1], true));
-    y += 18; out.push(...erow(y, '3rd', lam[2], false));
-    y += 22; out.push(T(col.x, y, `kept ${fmt(lam[0] + lam[1])} + lost ${fmt(lam[2])} = ${P.total}`, 'k-num'));
+    y += 26; out.push(...erow(y, '1st', lam[0], true));
+    y += 22; out.push(...erow(y, '2nd', lam[1], true));
+    y += 22; out.push(...erow(y, '3rd', lam[2], false));
+    y += 30; out.push(T(col.x, y, 'two numbers keep the two long bars', 'k-label'));
+    y += 18; out.push(T(col.x, y, 'and lose the short amber one', 'k-note-accent'));
     return out;
   };
 
@@ -170,8 +180,8 @@ export default k => {
     const lo = 1 - D.eps, hi = 1 + D.eps;
     const bottom = top + 3 * rowH + 2 * gap;
     const out = [
-      T(16, 24, ph ? 'one message, squeezed to n numbers:' : 'one message, squeezed to n random numbers: where the ratio lands', 'k-name'),
-      ph ? T(16, 42, 'where the ratio lands', 'k-name') : '',
+      T(16, 24, ph ? 'one message, squeezed to n numbers:' : 'one message, squeezed to n random numbers: where the stretch lands', 'k-name'),
+      ph ? T(16, 42, 'where the stretch lands', 'k-name') : '',
       ph ? T(16, top - 18, 'outside the band:', 'k-tick') : '',
       rect(X(lo), top - 12, X(hi) - X(lo), bottom - top + 12, { cls: 'l23a-band' }),
       line(X(lo), top - 12, X(lo), bottom, { cls: 'l23a-band-edge' }),
@@ -179,10 +189,9 @@ export default k => {
       T(X(1), top - 18, 'band 1 ± 0.3', 'k-tick', 'middle'),
       line(x0, bottom, x0 + w, bottom, { cls: 'k-axis' }),
       ...[0.4, 0.7, 1, 1.3, 1.6].map(v => T(X(v), bottom + 18, String(v), 'k-tick', 'middle')),
-      T(x0 + w, bottom + 38, 'ratio ‖Wx‖² / (n‖x‖²)', 'k-tick', 'end'),
+      T(x0 + w, bottom + 38, 'stretch ‖Wx‖² / ‖x‖²', 'k-tick', 'end'),
     ];
-    if (!ph) out.push(T(448, top - 18, 'outside the band', 'k-tick', 'start'),
-      T(448, top + 2, 'exact', 'k-tick', 'start'), T(526, top + 2, 'bound', 'k-tick', 'start'));
+    if (!ph) out.push(T(448, top - 18, 'outside the band', 'k-tick', 'start'));
     D.rows.forEach((R, i) => {
       const y0 = top + i * (rowH + gap), base = y0 + rowH;
       const Y = v => base - v / R.peak * (rowH - 8);
@@ -200,13 +209,14 @@ export default k => {
         path(d, { cls: 'k-curve' }),
         T(16, y0 + 24, `n = ${R.n}`, 'k-name'),
       ];
-      if (ph) kids.push(T(16, y0 + 42, `exact ${sci(R.outside)}`, 'k-tick'), T(16, y0 + 60, `bound ${sci(R.bound)}`, 'k-tick'));
-      else kids.push(T(448, y0 + 38, sci(R.outside), 'k-num'), T(526, y0 + 38, sci(R.bound), 'k-num'));
-      out.push(step(i + 1, `n = ${R.n}: share outside the band ${sci(R.outside)}, bound ${sci(R.bound)}`, g({ anim: appear(i) }, kids)));
+      const share = ['13%', '0.3%', '0.000002%'][i];
+      if (ph) kids.push(T(16, y0 + 44, share, 'k-num-accent'));
+      else kids.push(T(448, y0 + 38, share, 'k-num-accent'));
+      out.push(step(i + 1, `n = ${R.n}: ${share} of squeezes fall outside the band`, g({ anim: appear(i) }, kids)));
     });
     const ky = bottom + (ph ? 62 : 60);
     out.push(rect(16, ky - 11, 16, 12, { cls: 'l23a-tail' }),
-      T(40, ky, 'shaded: the ratio leaves the band', 'k-label'),
+      T(40, ky, 'shaded: the stretch leaves the band', 'k-label'),
       T(ph ? 16 : 330, ph ? ky + 20 : ky, 'heights scaled per row', 'k-tick'));
     return out;
   };
@@ -233,16 +243,14 @@ export default k => {
       ...[0, 1000, 2000].map(v => T(P.x0 - 8, P.Y(v) + 4, v.toLocaleString('en-US'), 'k-tick', 'end')),
       ...ticks.map(([m, s]) => T(LX(m), P.y1 + 18, s, 'k-tick', 'middle')),
       T(P.x1, P.y1 + 38, 'messages in the archive, m (log scale)', 'k-tick', 'end'),
-      line(P.x0, P.Y(1000), P.x1, P.Y(1000), { cls: 'k-guide' }),
-      T(P.x1, P.Y(1000) + 18, 'budget 1,000', 'k-tick', 'end'),
     ];
     const d = J.curve.map(([m, n], i) => `${i ? 'L' : 'M'}${r2(LX(m))} ${r2(P.Y(n))}`).join('');
     out.push(path(d, { cls: 'l23a-jl-a' }), path(d, { cls: 'l23a-jl-b' }));
-    const m30 = J.marks['30'], m200 = J.marks['200'];
-    out.push(circle(LX(30), P.Y(m30), 5, { cls: 'l23a-pt-hollow' }),
-      T(LX(30) + 4, P.Y(m30) + 22, ph ? '30: 651' : '30 messages: 651', 'k-num', 'start'),
-      circle(LX(200), P.Y(m200), 6, { cls: 'l23a-pt-accent' }),
-      T(LX(200) - 6, P.Y(m200) - 14, ph ? '200: 906' : '200 messages: 906', 'k-num-accent', 'middle'));
+    const m30 = J.marks['30'], m1k = J.marks['1000'];
+    out.push(circle(LX(30), P.Y(m30), 6, { cls: 'l23a-pt-accent' }),
+      T(LX(30) + 4, P.Y(m30) + 24, ph ? '30: 651' : '30 messages: 651', 'k-num', 'start'),
+      circle(LX(1000), P.Y(m1k), 6, { cls: 'l23a-pt-accent' }),
+      T(LX(1000) - (ph ? 34 : 70), P.Y(m1k) - 26, ph ? '1,000: 1,121' : '1,000 messages: 1,121', 'k-num-accent', 'middle'));
     const ky = ph ? P.y1 + 64 : P.y1 + 64;
     out.push(line(16, ky - 4, 40, ky - 4, { cls: 'l23a-jl-a' }),
       T(48, ky, 'vocabulary d = 50,000', 'k-label'),
@@ -256,6 +264,7 @@ export default k => {
     '.k-fig .l23a-pt { fill: var(--ink); }',
     '.k-fig .l23a-pt-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); }',
     '.k-fig .l23a-pt-accent { fill: var(--accent); }',
+    '.k-fig .l23a-kept { stroke: var(--ink); stroke-width: var(--line-mark); stroke-linecap: round; }',
     '.k-fig .l23a-err { stroke: var(--accent); stroke-width: var(--line-mark); stroke-linecap: round; }',
     '.k-fig .l23a-plane { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); }',
     '.k-fig .l23a-best-line { stroke: var(--ink); stroke-width: var(--line-strong); stroke-dasharray: 8 4; }',
@@ -276,20 +285,24 @@ export default k => {
 
   return [
     fig('squeeze', [320, 512], 'Two messages, one stored pair',
-      'Left, three axes for the word counts free, prize and meeting, with the messages (3, 2, 0) and (2, 3, 0). The compression matrix W sends both to the same stored pair (5, 0), drawn on the right on two axes, free plus prize and meeting. The recovery matrix U sends (5, 0) back to (2.5, 2.5, 0), halfway between the two messages, a squared error of 0.5 for each. A dashed line through the origin along (1, −1, 0) is the null space: everything on it is squeezed to 0, and the two messages differ by exactly such a vector.',
-      'Both messages are squeezed to (5, 0), so no recovery can tell them apart. They differ by (1, −1, 0), a vector of the null space, which the squeeze turns into 0.',
+      'On the left, the messages (3, 2, 0) and (2, 3, 0) on the axes free, prize and meeting. W sends both to the stored pair (5, 0). U brings that pair back as (2.5, 2.5, 0), halfway between them. A dashed line along (1, −1, 0) is the null space: everything on it is stored as zero.',
+      'Two different messages, one stored pair. They differ by (1, −1, 0), which the squeeze turns into zero.',
       squeeze, 4),
-    fig('pca', [380, 680], 'The best plane for six messages',
-      'Six messages drawn in three dimensions on the axes free, prize and meeting. A shaded plane through the origin, spanned by the top two eigenvectors of the scatter matrix, passes close to all six, and a dashed line inside it marks the top eigenvector, the best single line. Short segments join each message to the plane. Beside it, the total squared errors: free axis 48, junk direction 32, best line 28.13 with one number; hand-made pair 2.0 and best plane 1.19 with two numbers. Below, the eigenvalues 49.87 and 26.94, kept, and 1.19, lost, which add up to 78.',
-      'The six messages lie close to a plane through the origin. Two stored numbers per message lose only the short distances to that plane, 1.19 in total, which is the eigenvalue PCA throws away.',
+    fig('shadow', [380, 380], 'Kept and lost',
+      'A message with 3 free and 2 prize, and a line from the origin halfway between the two axes. The shadow of the message on the line is at (2.5, 2.5). The part of the line up to the shadow is what you keep, squared length 12.5. The short segment from the message to its shadow is what you lose, 0.5. Together they make the squared length of the message, 13.',
+      'Kept and lost are at right angles, so their squares add up to the squared length of the message, whichever line you pick.',
+      shadow),
+    fig('pca', [380, 524], 'The best plane for six messages',
+      'Six messages on the axes free, prize and meeting, with a shaded plane through the origin passing close to all of them and a dashed line inside it, the best single line. Short amber segments join each message to the plane. Three bars give the spread along the axes: 49.87, 26.94 and 1.19.',
+      'Two numbers keep the two axes that spread the most. The loss, 1.19, is what the third axis would have kept.',
       pca),
-    fig('distortion', [370, 470], 'The band tightens as n grows',
-      'Three distributions of the ratio of the squared length after squeezing to n times the squared length before, for n = 50, 200 and 800 random rows, each the chi-squared distribution with n degrees of freedom divided by n. A band from 0.7 to 1.3 is shaded across all three. The distribution narrows around 1 as n grows. The share outside the band, exactly and with the bound 2 e to the minus 0.09 n over 6: n = 50, 0.129 and 0.945; n = 200, 0.00318 and 0.0996; n = 800, 1.86 times 10 to the minus 8 and 1.23 times 10 to the minus 5.',
-      'More rows, a tighter spread around 1. The bound is always above the exact share outside the band, and both shrink exponentially in n.',
+    fig('distortion', [370, 410], 'The spread tightens as n grows',
+      'Three curves show where the squared length after divided by the squared length before lands, for n = 50, 200 and 800 random rows. A band from 0.7 to 1.3 is shaded. The curve narrows around 1 as n grows, and the share outside the band falls from 13% to 0.3% to 0.000002%.',
+      'More rows, a tighter spread around 1. The share outside the band falls fast.',
       distortion, 3),
-    fig('jl', [380, 450], 'The vocabulary never enters',
-      'The number of numbers per message that the Johnson-Lindenstrauss lemma needs, 6 ln(2|Q|/δ)/ε² with |Q| = m(m − 1)/2, plotted against the number of messages m on a log scale from 10 to a million, for ε = 0.3 and δ = 0.05. It rises slowly, from about 500 to about 2,000. Thirty messages need 651, two hundred need 906, under the budget line at 1,000. A curve for a vocabulary of 5,000,000 words lies exactly on the curve for 50,000 words. Far above, past a break in the axis, a line at 50,000 marks the length of one message before squeezing.',
-      'The dimension grows only with the logarithm of the number of distances. The vocabulary size never enters, so the curves for 50,000 and 5,000,000 words coincide.',
+    fig('jl', [380, 420], 'The vocabulary never enters',
+      'The numbers per message that the Johnson-Lindenstrauss lemma asks for, against the number of messages on a log scale, for ε = 0.3 and δ = 0.05. It rises slowly from about 500 to about 2,000: 651 for 30 messages and 1,121 for 1,000. The curve for a vocabulary of 5,000,000 words lies exactly on the curve for 50,000.',
+      'Many more messages cost only a few more numbers. The vocabulary costs nothing at all.',
       jl),
   ];
 };

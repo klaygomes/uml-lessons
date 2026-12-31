@@ -147,12 +147,11 @@ export default k => {
       plate(P.X(3.9), P.Y(1.38), ['‖', { b: 'v' }, ' − ', { b: 'u' }, '‖'], 'k-label', 'start'),
       rows(nx, ny, dy, [
         [false, ['the line: score 0'], 'k-name'],
-        [false, ['s = ⟨', { b: 'w' }, ', ', { b: 'x' }, '⟩ + b, ‖', { b: 'w' }, '‖ = 1']],
-        [false, [{ b: 'v' }, ' = ', { b: 'x' }, ' − s', { b: 'w' }, ' is on the line']],
-        [false, ['‖', { b: 'x' }, ' − ', { b: 'v' }, '‖ = |s|'], 'k-num-accent'],
-        [false, ['for any ', { b: 'u' }, ' on the line:']],
-        [false, ['‖', { b: 'x' }, ' − ', { b: 'u' }, '‖', { sup: '2' }, ' = ‖', { b: 'x' }, ' − ', { b: 'v' }, '‖', { sup: '2' }]],
-        [null, ['+ ‖', { b: 'v' }, ' − ', { b: 'u' }, '‖', { sup: '2' }, ' ≥ s', { sup: '2' }]],
+        [false, ['walk from ', { b: 'x' }, ' along ', { b: 'w' }]],
+        [false, ['you land on ', { b: 'v' }, ', after |s|'], 'k-num-accent'],
+        [false, ['s is the score, ‖', { b: 'w' }, '‖ = 1']],
+        [false, ['any other spot ', { b: 'u' }, ' is']],
+        [false, ['farther from ', { b: 'x' }]],
       ]),
     ];
   };
@@ -160,34 +159,36 @@ export default k => {
   const marginBand = L => {
     const ph = L.phone, sl = L.slug;
     const xs = [-0.5, 5.5], ys = [-0.5, 4];
-    const P = ph ? sq(xs, ys, 30, 40, 46) : sq(xs, ys, 48, 40, 52);
+    const P = ph ? sq(xs, ys, 30, 40, 46) : sq(xs, ys, 60, 40, 82);
     const pos = { A: [9, 4, 'start'], B: [12, 18, 'start'], C: [9, -7, 'start'], D: [9, 16, 'start'],
       E: [-12, -8, 'end'], F: [-9, -7, 'end'], G: [-12, -8, 'end'], H: [-9, -7, 'end'] };
-    const G = [1, 2], foot = [G[0] + SVM.margin * uSvm[0], G[1] + SVM.margin * uSvm[1]];
-    const tx = ph ? 16 : 384, ty = ph ? P.y1 + 66 : 52, dy = ph ? 22 : 26;
+    const E = [0, 0], G = [1, 2], B = [3, 0], near = [0.6, 1.2];
+    const m = 0.28, along = [-1 / Math.sqrt(5), -2 / Math.sqrt(5)], back = [2 / Math.sqrt(5), -1 / Math.sqrt(5)];
+    const c1 = [near[0] + m * along[0], near[1] + m * along[1]], c2 = [c1[0] + m * back[0], c1[1] + m * back[1]], c3 = [near[0] + m * back[0], near[1] + m * back[1]];
+    const corner = `M${[c1, c2, c3].map(p => `${r2(P.X(p[0]))} ${r2(P.Y(p[1]))}`).join('L')}`;
     return [
-      strip(P, fSvm, -3, 3),
       grid(P, [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4]),
       axisTitles(P),
-      cut(P, p => fSvm(p) - 3, 'l15a-edge'),
-      cut(P, p => fSvm(p) + 3, 'l15a-edge'),
-      cut(P, fPer, 'l15a-faint'),
-      cut(P, fSvm),
-      seg(P, G, foot, 'l15a-measure'),
-      plate(P.X(1.5), P.Y(1.95), [SVM.margin.toFixed(3)], 'k-num', 'start'),
-      ['B', 'E', 'G'].map(n => ring(P.X(at(n)[1]), P.Y(at(n)[2]))),
+      step(4, 'the street: the widest line, its two curbs, 1.342 on each side',
+        strip(P, fSvm, -3, 3),
+        cut(P, p => fSvm(p) - 3, 'l15a-edge'),
+        cut(P, p => fSvm(p) + 3, 'l15a-edge'),
+        cut(P, fSvm)),
+      step(2, 'a string stretched from E to G',
+        seg(P, E, G, 'l15a-string')),
+      step(3, 'a ruler from B to the string, meeting it at a right angle at (0.6, 1.2), 2.683 long',
+        seg(P, B, near, 'l15a-measure'),
+        path(corner, { cls: 'l15a-corner' }),
+        circle(P.X(near[0]), P.Y(near[1]), 4, { cls: 'l15a-junk' }),
+        plate(P.X(0.72), P.Y(1.32), ['(0.6, 1.2)'], 'k-num', 'start'),
+        plate(P.X(1.9), P.Y(0.22), ['2.683'], 'k-num', 'middle')),
+      step(4, 'half of the ruler on each side of the line',
+        plate(P.X(2.45), P.Y(0.62), ['1.342'], 'k-num-accent', 'start'),
+        plate(P.X(0.95), P.Y(0.45), ['1.342'], 'k-num-accent', 'start')),
+      step(1, 'B, E and G ringed: the three that touched the curbs',
+        ['B', 'E', 'G'].map(n => ring(P.X(at(n)[1]), P.Y(at(n)[2])))),
       messages(P, pos),
-      keyRow(tx, ty),
-      rows(tx, ty + dy + 4, dy, [
-        [(x, y) => lineMark(x, y, 'k-curve'), ['hard-SVM’s line']],
-        [null, ['2x', { sub: '1' }, ' − x', { sub: '2' }, ' − 3 = 0']],
-        [(x, y) => lineMark(x, y, 'l15a-edge'), ['score +1 or −1']],
-        [(x, y) => rect(x, y - 11, 26, 14, { cls: 'l15a-band-key' }), ['the margin band']],
-        [(x, y) => ring(x + 13, y - 4, 8), ['B, E, G: score exactly 1']],
-        [(x, y) => line(x, y - 4, x + 26, y - 4, { cls: 'l15a-measure' }), ['margin 3/√5 ≈ 1.342']],
-        [(x, y) => lineMark(x, y, 'l15a-faint'), ['the Perceptron’s line']],
-        [null, ['its margin: 0.243']],
-      ]),
+      keyRow(ph ? 16 : 120, P.y1 + (ph ? 66 : 68)),
     ];
   };
 
@@ -202,7 +203,7 @@ export default k => {
       const pos = { A: [9, 4, 'start'], B: [9, 16, 'start'], C: [9, -7, 'start'], D: [9, 16, 'start'],
         E: [-8, 16, 'end'], F: [-9, -7, 'end'], G: [-10, -8, 'end'], H: [-9, -7, 'end'] };
       return g({},
-        text(P.x0, P.y0 - 14, sc === 1 ? 'the lifted messages' : 'every lifted message × 10', { anchor: 'start', cls: 'k-name' }),
+        text(P.x0, P.y0 - 14, sc === 1 ? 'with the glued 1' : 'the same × 10', { anchor: 'start', cls: 'k-name' }),
         grid(P, [0, 1, 2, 3, 4, 5], [0, 1, 2, 3], v => String(v * sc)),
         cut(P, fSvm),
         arrow(sl, [O, [P.X(A[1]) - 6, P.Y(A[2]) + 2.5]], { cls: 'k-arrow l15a-rho spoke' }),
@@ -222,11 +223,11 @@ export default k => {
       p1, p2,
       ph ? [
         text(16, ny, 'drawn in the plane; γ and ρ are', { anchor: 'start', cls: 'k-note' }),
-        text(16, ny + 20, 'measured on the lifted vectors', { anchor: 'start', cls: 'k-note' }),
-        rich(16, ny + 40, ['(1, x', { sub: '1' }, ', x', { sub: '2' }, ')'], 'k-note', 'start'),
+        text(16, ny + 20, 'measured with the glued 1', { anchor: 'start', cls: 'k-note' }),
+        rich(16, ny + 40, ['as (1, x', { sub: '1' }, ', x', { sub: '2' }, ')'], 'k-note', 'start'),
       ] : [
         text(40, ny, 'drawn in the plane; γ and ρ are', { anchor: 'start', cls: 'k-note' }),
-        rich(40, ny + 20, ['measured on the lifted vectors (1, x', { sub: '1' }, ', x', { sub: '2' }, ')'], 'k-note', 'start'),
+        rich(40, ny + 20, ['measured with the glued 1, as (1, x', { sub: '1' }, ', x', { sub: '2' }, ')'], 'k-note', 'start'),
       ],
     ];
   };
@@ -263,12 +264,12 @@ export default k => {
           [(x, y) => arrow(sl, [[x, y - 4], [x + 24, y - 4]], { cls: 'k-arrow l15a-edit' }), ['G′: one more “free”']],
           [(x, y) => cross(x + 12, y - 4, { 'aria-hidden': 'true' }), [k.fmt(SAFE.perceptron_after, 3), ': junk']],
         ]))),
-      step(3, 'hard-SVM’s line clears every circle, margin 1.342; edited G keeps signed score 0.447, above the floor 0.342',
+      step(3, 'the widest line clears every circle, margin 1.342; edited G keeps signed score 0.447, above the floor 0.342',
         g({ anim: { k: 'in', d: 2.9, len: 0.8 } },
           cut(P, fSvm),
           seg(P, Ge, foot, 'l15a-measure')),
         g({ anim: { k: 'in', d: 3.3, len: 0.8 } }, rows(tx, ty + 7 * dy, dy, [
-          [(x, y) => lineMark(x, y, 'k-curve'), ['hard-SVM’s line']],
+          [(x, y) => lineMark(x, y, 'k-curve'), ['the widest line']],
           [null, ['margin 1.342: clears all']],
           [(x, y) => line(x, y - 4, x + 26, y - 4, { cls: 'l15a-measure' }), ['G′ keeps ', SAFE.svm_after.toFixed(3)], 'k-num'],
           [null, ['floor γ − 1 = ', SAFE.floor.toFixed(3)]],
@@ -292,8 +293,10 @@ export default k => {
     '.k-fig .l15a-band { fill: var(--paper-2); }',
     '.k-fig .l15a-band-key { fill: var(--paper-2); stroke: var(--rule); stroke-width: var(--line-hair); }',
     '.k-fig .l15a-edge { stroke: var(--ink-soft); stroke-width: var(--line-hair); stroke-dasharray: 6 4; fill: none; }',
+    '.k-fig .l15a-string { stroke: var(--accent); stroke-width: var(--line-mark); stroke-linecap: round; fill: none; }',
     '.k-fig .l15a-faint { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }',
     '.k-fig .l15a-measure { stroke: var(--ink); stroke-width: var(--line-mark); stroke-linecap: butt; }',
+    '.k-fig .l15a-corner { fill: none; stroke: var(--ink); stroke-width: var(--line-strong); }',
     '.k-fig .l15a-thin { stroke: var(--ink-soft); stroke-width: var(--line-hair); fill: none; }',
     '.k-fig .l15a-gap { stroke: var(--accent); stroke-width: var(--line-mark); }',
     '.k-fig .l15a-vu { stroke: var(--ink); stroke-width: var(--line-mark); }',
@@ -314,21 +317,26 @@ export default k => {
       'The eight messages on a grid, the count of “free” across and the count of “meeting” up, junk filled and keep hollow, labelled A to H. The Perceptron’s line 4x1 − x2 − 3 = 0 separates them, with the junk side tinted, but passes 0.243 from the lunch invitation G, shown as a small circle around G that just touches the line. Arrows of length 1 add one “free” to E, G and H; each lands on the junk side at E′ (1, 0), G′ (2, 2) and H′ (2, 3), marked with a cross.',
       'One more “free” is a step of 1 to the right. G had 0.243 of room, so G′ lands on the junk side, and so do E′ and H′.',
       graze),
-    fig('distance', [300, 520], 'The shortest way to the line',
+    fig('distance', [300, 340], 'The shortest way to the line',
       'A point x above a line, the line’s unit normal w drawn from a point of the line, the foot point v = x − s w where the walk from x along w meets the line, and the segment from x to v, of length |s|. A second point u on the line makes a right angle at v, so the dashed segment from x to u is the hypotenuse: its square is the square of |s| plus the square of the length from v to u, never less than s squared.',
-      'Walk from x straight along w and you reach the line after |s|. Any other point u of the line is further: x, v and u make a right angle at v.',
+      'Here w has length 1. Walk from x straight along it and you reach the line after |s|. Any other point u of the line is further: x, v and u make a right angle at v.',
       distance),
-    fig('margin-band', [330, 520], 'The widest band',
-      'The eight messages and hard-SVM’s line 2x1 − x2 − 3 = 0, with the two parallel lines where the score is +1 and −1, 2x1 − x2 = 6 and 2x1 − x2 = 0, and the band between them tinted. B, E and G sit exactly on the edges of the band and are ringed. A thick segment from G to the line measures the margin, 3 over root 5, about 1.342. The Perceptron’s line is dotted for comparison; its margin was 0.243.',
-      'Hard-SVM’s line sits in the middle of the widest empty band: B, E and G touch its edges, each 1.342 from the line, against the Perceptron’s 0.243.',
-      marginBand),
+    { ...fig('margin-band', [540, 380], 'No street can be wider',
+      'The eight messages on a grid. Step by step: B, E and G are ringed; a string runs straight from E to G; a ruler goes from B to the string, meets it at a right angle at (0.6, 1.2) and measures 2.683; last, the widest line 2x1 − x2 − 3 = 0 is drawn with its two curbs, which pass through B and through E and G, 1.342 on each side.',
+      'Every street between the two banks has to fit between B and the string. The last step draws one that fills the gap.',
+      marginBand, 4), notes: [
+      'B, E and G: the three that touched the curbs of your widest street.',
+      'Stretch a string from E to G. All of it lies on the keep bank.',
+      'The shortest way from B to the string meets it at a right angle: 2.683.',
+      'A street with 1.342 on each side of its line fills that gap exactly.',
+    ] },
     fig('scale', [350, 724], 'Scaling changes nothing real',
-      'Two copies of the same picture: the eight messages, hard-SVM’s line, the radius ρ drawn from the origin to A and the margin γ drawn from G to the line. On the left the tick marks read 0 to 5; on the right every message is multiplied by 10 and they read 0 to 50. Measured on the lifted vectors, γ goes from 0.8018 to 8.0178 and ρ from 5.4772 to 54.7723, and ρ over γ is 6.83 in both.',
-      'Multiply every lifted message by 10 and the picture only changes its ruler: γ and ρ both grow ten times, and ρ / γ stays 6.83, so (ρ / γ)² stays 46.67.',
+      'Two copies of the same picture: the eight messages, the widest line, the radius ρ drawn from the origin to A and the margin γ drawn from G to the line. On the left the tick marks read 0 to 5; on the right every glued message is multiplied by 10 and they read 0 to 50. Measured with the glued 1, γ goes from 0.8018 to 8.0178 and ρ from 5.4772 to 54.7723, and ρ over γ is 6.83 in both.',
+      'Multiply every glued message by 10 and the picture only changes its ruler: γ and ρ both grow ten times, and ρ / γ stays 6.83, so (ρ / γ)² stays 46.67.',
       scale),
     fig('safety', [340, 540], 'A margin is a safety distance',
-      'The eight messages, each with a dashed circle of radius 1, the length of a one-word edit. First the Perceptron’s line, whose margin is 0.243: it cuts the circles of E, F, G and H, and those cut stretches are highlighted. Then G’s one-word edit, an arrow from (1, 2) to (2, 2), crosses that line: signed score −0.728, junk. Last, hard-SVM’s line, with margin 1.342, clears every circle; the same edit leaves G at signed score 0.447, above the floor γ − 1 = 0.342 marked by a tick.',
-      'Every circle has radius 1, one word. The Perceptron’s line cuts four of them, so a one-word edit can carry G across. Hard-SVM’s line clears them all, and the edited G keeps 0.447.',
+      'The eight messages, each with a dashed circle of radius 1, the length of a one-word edit. First the Perceptron’s line, whose margin is 0.243: it cuts the circles of E, F, G and H, and those cut stretches are highlighted. Then G’s one-word edit, an arrow from (1, 2) to (2, 2), crosses that line: signed score −0.728, junk. Last, the widest line, with margin 1.342, clears every circle; the same edit leaves G at signed score 0.447, above the floor γ − 1 = 0.342.',
+      'Every circle has radius 1, one word. The Perceptron’s line cuts four of them, so a one-word edit can carry G across. The widest line clears them all, and the edited G keeps 0.447.',
       safety, 3),
   ];
 };

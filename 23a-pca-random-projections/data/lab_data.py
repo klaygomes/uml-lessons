@@ -10,8 +10,8 @@ MODEL = HERE.parent / "3-page" / "model.js"
 D, WORDS, MARGIN = 50000, 60, 0.02
 X = [(3, 2, 0), (2, 2, 1), (4, 3, 0), (0, 1, 3), (1, 0, 4), (0, 0, 2)]
 WEEKS = [{"m": 200, "seed": 101, "eps": 0.3, "delta": 0.05, "budget": 1000, "probe": [100, 300, 500, 906]},
-         {"m": 100, "seed": 201, "eps": 0.25, "delta": 0.05, "budget": 1500, "probe": [1171]},
-         {"m": 300, "seed": 301, "eps": 0.4, "delta": 0.01, "budget": 800, "probe": [601]}]
+         {"m": 200, "seed": 201, "eps": 0.35, "delta": 0.05, "budget": 700, "probe": [666]},
+         {"m": 40, "seed": 201, "eps": 0.3, "delta": 0.05, "budget": 700, "probe": [690]}]
 
 
 def draw(m, seed):

@@ -1,0 +1,62 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+margin:
+  also: [margins]
+  kind: idea
+  not: ["error margin"]
+  only: ["15a", "15b", "16"]
+  tip: "How much room a separator leaves: the distance from it to the closest training message."
+  formal: \(\min_i y_i (\langle \mathbf w, \mathbf x_i \rangle + b) / \|\mathbf w\|\) for a separating \((\mathbf w, b)\). The bias term stays out of the length.
+hard-SVM:
+  kind: idea
+  tip: "The learner that picks, among the lines that get every training message right, the one with the most room."
+  formal: \(\operatorname{argmax}_{\|\mathbf w\| = 1, b} \min_i y_i (\langle \mathbf w, \mathbf x_i \rangle + b)\) on separable data with both labels.
+quadratic program:
+  also: [quadratic programs]
+  kind: idea
+  tip: "Find the numbers that make a sum of squares, or a curve like it, as small as possible while some weighted sums stay above given values."
+  formal: A quadratic objective under linear inequality constraints. Efficient to solve when the objective is convex.
+homogeneous:
+  kind: idea
+  tip: "With no bias term: the line goes through the origin."
+  formal: \(\mathbf x \mapsto \operatorname{sign}(\langle \mathbf w, \mathbf x \rangle)\).
+radius:
+  kind: idea
+  not: ["a radius", "real radius", "of radius"]
+  only: ["15a", "15b"]
+  tip: "No message is longer than this: how far the mail reaches."
+edit:
+  also: [edits]
+  kind: mail
+  only: ["15a", "15b"]
+  tip: "A change to a message, seen as an arrow added to its word counts. Adding or removing one word has length 1."
+"symbol gamma":
+  symbol: "γ"
+  kind: symbol
+  only: ["15a", "15b"]
+  tip: "“Gamma”: a margin, the room a separator leaves."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["15a", "15b"]
+  tip: "“Rho”: the radius of the mail, the length of the longest message."
+  formal: \(\|\mathbf x\| \le \rho\) with probability 1.
+"symbol w zero":
+  tex: \mathbf w_0
+  kind: symbol
+  only: ["15a"]
+  tip: "“w zero”: the shortest weights that give every training message a signed score of at least 1."
+"formula w hat":
+  tex: \hat{\mathbf w}
+  kind: symbol
+  only: ["15a"]
+  tip: "“w hat”: the winning weights, shrunk to length 1."
+"formula norm":
+  tex: \|\mathbf w\|
+  kind: symbol
+  only: ["15a"]
+  tip: "The length of the weight list, bias term not included."
+"symbol e":
+  tex: \mathbf e
+  kind: symbol
+  only: ["15a"]
+  tip: "An edit: the arrow added to a message."

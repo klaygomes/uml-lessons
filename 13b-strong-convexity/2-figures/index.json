@@ -1,13 +1,25 @@
 {
   "strong-convexity": {
     "title": "Below the chord by a margin",
-    "caption": "At the midpoint the graph sags 3.5625 below the chord, more than the 1.5625 the definition asks for with σ = 0.5. Under the whole graph runs a parabola that touches it only at the minimizer, the kink at w = 1.",
+    "caption": "At the midpoint the graph sags 3.5625 below the chord, more than the 1.5625 the definition asks for with σ = 0.5. The corner at w = 1 causes no trouble: the definition never takes a slope.",
+    "animated": false,
+    "phone": true
+  },
+  "two-bowls": {
+    "title": "Two bowls, one message apart",
+    "caption": "From u to v the old bowl climbs 0.137 and the new one drops 0.137. The floor says the climb is at least 0.053. The bowls differ in one message out of three, and that message accounts for the climb plus the drop, 0.274.",
+    "animated": false,
+    "phone": true
+  },
+  "valley": {
+    "title": "Too flat, too steep",
+    "caption": "With almost no price the filter jumps and fresh mail pays for it. With a huge price it cannot leave zero. The error on fresh mail is lowest in between, while the training loss only rises.",
     "animated": false,
     "phone": true
   },
   "tradeoff": {
     "title": "Fit against stability",
-    "caption": "The fit rises with λ while the certified bound falls steeply, bottoms out near λ = 0.1 and rises again. The true risk is lowest at the smallest λ: the bound picks the λ it can prove things about, not the truly best one.",
+    "caption": "The training loss rises with λ while the certified bound falls steeply, bottoms out near λ = 0.1 and rises again. The true risk is lowest at the smallest λ: the bound picks the λ it can prove things about, not the truly best one.",
     "animated": false,
     "phone": true
   }

@@ -1,0 +1,21 @@
+<template id="roll-lab">
+  <div data-k="ask"></div>
+  <div class="k-stack" data-after="open">
+    <div class="control">
+      <label data-for="n">Random numbers per message: <output data-k="n-out"></output></label>
+      <input data-k="n" type="range" min="0" max="6" step="1">
+    </div>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="roll">Roll new weights</button>
+      <button type="button" data-k="reset">Reset</button>
+    </div>
+    <canvas data-k="stage" class="stage" role="img"></canvas>
+    <p class="k-muted">One dot per pair of messages: its squared distance after the squeeze, divided by the one before. Inside the shaded band means within 30%.</p>
+    <pre data-k="code" class="code"></pre>
+    <div class="readout" aria-live="polite">
+      <div class="result" data-k="result"></div>
+      <p data-k="why"></p>
+    </div>
+  </div>
+</template>
+<div class="lab" id="lab-roll"></div>
