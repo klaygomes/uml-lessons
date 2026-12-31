@@ -1,0 +1,148 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+compressed sensing:
+  kind: idea
+  tip: "Store a few weighted sums of a message that is mostly zeros, and later get the whole message back from them."
+watchlist:
+  kind: mail
+  tip: "The list of flagged words that the compliance desk cares about."
+sparse:
+  also: [s-sparse, 1-sparse]
+  kind: idea
+  tip: "Mostly zeros. An s-sparse message uses at most s different words."
+  formal: \(\|x\|_0 \le s\).
+decoder:
+  also: [decoders]
+  kind: idea
+  only: ["23b"]
+  tip: "Any rule that takes the stored numbers and returns a full-length message."
+isometry:
+  kind: idea
+  tip: "A map that keeps every length exactly."
+restricted isometry property:
+  also: [RIP]
+  kind: idea
+  tip: "The squeeze keeps the squared length of every sparse vector nearly right, so it can’t wipe one out, as long as epsilon is below 1."
+  formal: \(\big|\|Wx\|^2/\|x\|^2 - 1\big| \le \varepsilon\) for every nonzero s-sparse \(x\): \((\varepsilon, s)\)-RIP.
+RIP constant:
+  kind: idea
+  tip: "The worst case: how far from 1 the stretch of a sparse vector can get."
+  formal: The smallest \(\varepsilon\) for which the matrix is \((\varepsilon, s)\)-RIP.
+simplex:
+  kind: idea
+  only: ["23b"]
+  tip: "The triangle’s big sibling: corners that are all the same distance from each other. Six of them need five dimensions."
+linear program:
+  also: [linear programs]
+  kind: idea
+  tip: "Make a weighted sum as small or as large as possible, while other weighted sums obey given equalities and inequalities. Computers solve these quickly."
+threshold:
+  also: [thresholds]
+  kind: idea
+  tip: "A cut-off value: things count one way below it and another way above it."
+net:
+  kind: idea
+  only: ["23b"]
+  tip: "A finite set of points so dense that every point of the sphere is close to one of them."
+"symbol ell zero":
+  tex: \|x\|_0
+  kind: symbol
+  tip: "“The zero norm” of x: how many entries are not zero, so how many different words the message uses."
+"symbol ell one":
+  tex: \|v\|_1
+  kind: symbol
+  only: ["23b"]
+  tip: "“The ell-one norm” of v: add up the entries, ignoring signs."
+"symbol x s":
+  symbol: "x_s"
+  kind: symbol
+  only: ["23b"]
+  tip: "“x sub s”: keep the s biggest entries of x, ignoring signs, and set the rest to zero."
+"symbol x star":
+  tex: x^\star
+  kind: symbol
+  only: ["23b"]
+  tip: "“x star”: the answer of the linear program, the matching message with the smallest total."
+"symbol rho rip":
+  symbol: "ρ"
+  kind: symbol
+  only: ["23b"]
+  tip: "“Rho”: a number built from epsilon, below 1 exactly when epsilon is below 0.414."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  tip: "“Epsilon”: how much slack you allow, how far off still counts as good enough: on an error, a length or a distance."
+least squares:
+  kind: idea
+  tip: "Choosing the numbers that make the sum of the squared misses as small as possible."
+"formula squeeze":
+  tex: {y = Wx}
+  kind: symbol
+  tip: "Squeeze the message x with the matrix W and store the result, y."
+"formula least length":
+  tex: {\tilde x = \tfrac12 W^\top y}
+  kind: symbol
+  only: ["23b"]
+  tip: "The matching message of least length, for this W: turn W on its side, multiply by the stored numbers, and halve."
+"formula undo":
+  tex: {UWx = x}
+  kind: symbol
+  only: ["23b"]
+  tip: "Squeeze with W, recover with U, and you get the very message you started with."
+"formula invisible":
+  tex: {v = (1, -\varphi, -\varphi, 0, 1, 0)}
+  kind: symbol
+  only: ["23b"]
+  tip: "A list of counts that this W turns into three zeros. Phi is the golden ratio, about 1.618."
+"formula pair rip":
+  tex: {(0.447, 2)}
+  kind: symbol
+  only: ["23b"]
+  tip: "Every list of at most 2 words has its squared length right to within 0.447."
+"formula rip 2s":
+  tex: {(\varepsilon, 2s)}
+  kind: symbol
+  tip: "Slack epsilon, on every list of at most 2s words: twice the number of words a message uses."
+"formula rip 2":
+  tex: {(\varepsilon, 2)}
+  kind: symbol
+  only: ["23b"]
+  tip: "Slack epsilon, on every list of at most 2 words."
+"formula threshold":
+  tex: {\varepsilon < \frac{1}{1 + \sqrt 2}}
+  kind: symbol
+  only: ["23b"]
+  tip: "The slack must be below about 0.414."
+"formula threshold short":
+  tex: {\varepsilon < 1/(1+\sqrt 2)}
+  kind: symbol
+  only: ["23b"]
+  tip: "The slack must be below about 0.414."
+"formula argmin zero":
+  tex: {\tilde x \in \operatorname{argmin}_{v : Wv = y} \|v\|_0}
+  kind: symbol
+  only: ["23b"]
+  tip: "x tilde is one of the messages that squeeze to y with the fewest words."
+"formula argmin one":
+  tex: {x^\star \in \operatorname{argmin}_{v : Wv = y} \|v\|_1}
+  kind: symbol
+  only: ["23b"]
+  tip: "x star is one of the messages that squeeze to y with the smallest total."
+"formula ell one":
+  tex: {\|v\|_1 = \sum_{i=1}^d |v_i|}
+  kind: symbol
+  only: ["23b"]
+  tip: "The ell-one norm: add up the entries of v, ignoring signs."
+"formula choose":
+  tex: {\binom{50000}{60}}
+  kind: symbol
+  only: ["23b"]
+  tip: "“50,000 choose 60”: how many different sets of 60 words there are."
+"formula rows":
+  tex: {s \ln(d/\varepsilon)/\varepsilon^2}
+  kind: symbol
+  only: ["23b"]
+  tip: "Grows with the words per message s, only slowly with the dictionary d, and with one over the slack squared."
+ball:
+  also: [balls]
+  kind: idea
+  tip: "All the points within a given distance of a center."

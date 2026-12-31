@@ -1,0 +1,97 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+soft-SVM:
+  kind: idea
+  tip: "Hard-SVM that lets a message break the margin, and charges it for how far."
+  formal: \(\operatorname{argmin}_{\mathbf w, b} \lambda\|\mathbf w\|^2 + L_S^{\text{hinge}}((\mathbf w, b))\).
+slack:
+  also: [slacks]
+  kind: idea
+  only: ["15b", "16"]
+  tip: "How much one message’s rule is relaxed: how far its signed score may fall short of 1."
+  formal: \(\xi_i \ge 0\) with \(y_i(\langle \mathbf w, \mathbf x_i \rangle + b) \ge 1 - \xi_i\).
+support vector:
+  also: [support vectors]
+  kind: idea
+  not: ["support vector machine", "support vector machines"]
+  tip: "A training message exactly on the margin. Hard-SVM’s weights can be built from these alone, though one of them may get weight 0."
+  formal: For homogeneous hard-SVM, an \(\mathbf x_i\) with \(|\langle \mathbf w_0, \mathbf x_i \rangle| = 1\).
+dual problem:
+  also: [dual]
+  kind: idea
+  only: ["15b", "16"]
+  tip: "A second problem with one unknown weight per training message. For hard-SVM its best value equals the first problem’s."
+  formal: \(\max_{\boldsymbol\alpha \ge \mathbf 0} \sum_i \alpha_i - \frac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j \langle \mathbf x_j, \mathbf x_i \rangle\).
+weak duality:
+  kind: idea
+  tip: "Choosing second can only help: the smallest of the worst cases is at least the largest of the best ones."
+  formal: \(\min_x \max_y f(x, y) \ge \max_y \min_x f(x, y)\).
+strong duality:
+  kind: idea
+  tip: "The order of choosing stops mattering: the two values are equal."
+  formal: \(\min_x \max_y f = \max_y \min_x f\). True for hard-SVM, not for every function.
+dual coordinate ascent:
+  kind: idea
+  only: ["15b", "16"]
+  tip: "Improve one message’s weight at a time, keeping the others fixed, round after round."
+ramp loss:
+  kind: idea
+  tip: "The hinge loss, but never more than 1."
+  formal: \(\min\{1, \max\{0, 1 - y \langle \mathbf w, \mathbf x \rangle\}\}\).
+scale insensitive:
+  kind: idea
+  tip: "Multiplying the weights by a positive number changes nothing."
+bag of words:
+  kind: mail
+  tip: "A message turned into one yes or no per dictionary word: is it in there?"
+comparator:
+  also: [comparators]
+  kind: idea
+  only: ["15b"]
+  tip: "A fixed weight vector, chosen before seeing data, that the promise measures the learner against."
+"symbol lambda":
+  symbol: "λ"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Lambda”: how dear the length of the weights is, compared with slack."
+"symbol xi":
+  symbol: "ξ_i"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Xi i”: the slack of message i."
+"symbol alpha":
+  symbol: "α_i"
+  kind: symbol
+  only: ["15b", "16"]
+  tip: "“Alpha i”: the weight that training message i gets when the weight vector is built."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Theta”: the running sum of the messages that triggered an update, each times its label."
+"symbol w bar":
+  tex: \bar{\mathbf w}
+  kind: symbol
+  only: ["15b"]
+  tip: "“w bar”: the average of the weights over all the steps."
+"formula w zero":
+  tex: \mathbf w_0
+  kind: symbol
+  only: ["15b"]
+  tip: "“w zero”: the shortest weights that give every training message a signed score of at least 1."
+"symbol big b":
+  symbol: "B"
+  kind: symbol
+  only: ["15b"]
+  tip: "The length budget: the comparison weights are no longer than this."
+  formal: \(\|\mathbf u\| \le B\).
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Rho”: the radius of the mail, the length of the longest message. It is also the speed limit of the hinge loss."
+  formal: \(\|\mathbf x\| \le \rho\) for every message the source can send.
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Epsilon”: the error you are willing to accept."

@@ -14,14 +14,13 @@ with contextlib.redirect_stdout(io.StringIO()):
 LAMS = [0.01, 0.012, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.05, 0.06, 0.07, 0.08, 0.1,
         0.12, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0]
 STREAMS = [
-    {"name": "Inbox", "what": "the main inbox, read as message bodies", "words": 25, "target": 0.18, "budget": 50000,
+    {"name": "Inbox", "what": "the main inbox, read as message bodies", "words": 25, "target": 0.18, "budget": 45000,
      "comps": [["wide", 2, 0.12], ["middle", 4, 0.04], ["tight", 16, 0.01]]},
-    {"name": "Subject lines", "what": "the triage queue, which reads only subject lines", "words": 4, "target": 0.065, "budget": 250000,
+    {"name": "Subject lines", "what": "the triage queue, which reads only subject lines", "words": 4, "target": 0.065, "budget": 185000,
      "comps": [["wide", 2, 0.15], ["middle", 4, 0.045], ["tight", 16, 0.01]]},
-    {"name": "Newsletters", "what": "subscribed newsletters, read in full", "words": 100, "target": 0.35, "budget": 50000,
+    {"name": "Newsletters", "what": "subscribed newsletters, read in full", "words": 100, "target": 0.35, "budget": 32000,
      "comps": [["wide", 2, 0.11], ["middle", 4, 0.05], ["tight", 16, 0.01]]},
 ]
-WITHIN = 1.02
 
 
 def r(v, n=4):
@@ -63,19 +62,14 @@ def stream(S):
     best = min(ok, key=lambda c: c["need"])
     out["answer"] = best["name"]
     out["need"] = best["need"]
-    out["top"] = math.floor(best["need"] * WITHIN)
-    a, c0 = best["b2"], 2 * rho2 / out["top"]
-    disc = (S["target"] - best["h"]) ** 2 - 4 * a * c0
-    out["window_at_top"] = [r(((S["target"] - best["h"]) - math.sqrt(disc)) / (2 * a), 5),
-                            r(((S["target"] - best["h"]) + math.sqrt(disc)) / (2 * a), 5)]
     return out
 
 
-data = {"act1": act1(), "streams": [stream(S) for S in STREAMS], "within": WITHIN}
+data = {"act1": act1(), "streams": [stream(S) for S in STREAMS]}
 (HERE / "lab-data.js").write_text("window.LAB_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")
 for row in data["act1"]:
     print(row["lam"], row["w"], row["margin"], row["hinge"], row["penalty"], row["objective"], row["mistakes"])
 for s in data["streams"]:
-    print(s["name"], s["answer"], s["need"], s["top"], s["window_at_top"])
+    print(s["name"], s["answer"], s["need"])
     for c in s["comps"]:
         print("  ", c)

@@ -1,4 +1,10 @@
 {
+  "squeeze": {
+    "title": "The total trust shrinks, and the best expert is inside it",
+    "caption": "Each round the total loses half of what you paid, as a share of itself. Each expert’s trust is a slice of the total, so the total can never drop below the better one’s.",
+    "animated": false,
+    "phone": true
+  },
   "cover": {
     "title": "The flipping adversary forces regret",
     "caption": "Whatever a deterministic learner predicts, the adversary declares the opposite, and one of the two constant hypotheses is right on at least half the rounds. A coin it cannot see in advance changes the game.",

@@ -1,7 +1,7 @@
 {
   "slack": {
     "title": "Slack: the shortfall below 1",
-    "caption": "Each bar runs from a message to the dashed line on its own side, and its slack is how far the signed score falls short of 1. I sits exactly on G, so one of them must pay.",
+    "caption": "Each bar runs from a message to the dashed line on its own side, and its slack is how far the signed score falls short of 1 (the bias term counts in the length here). I sits exactly on G, so one of them must pay.",
     "animated": false,
     "phone": true
   },
@@ -31,7 +31,7 @@
   },
   "sgd": {
     "title": "Soft-SVM by SGD as a loop",
-    "caption": "Every step shrinks the weights by dividing by λt and, when the picked message has signed score below 1, adds it to θ: a Perceptron that insists on a margin. The output is the average of the weights.",
+    "caption": "Every step shrinks the weights by dividing by λt and, when the picked message has signed score below 1, adds it times its label to θ: a Perceptron that insists on a margin. The output is the average of the weights.",
     "animated": true,
     "phone": true
   }

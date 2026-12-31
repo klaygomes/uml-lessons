@@ -1,3 +1,37 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: certify four weeks of mail</button>
+<div class="lab" id="lab2">
+  <div data-k="ask" class="k-predict"></div>
+  <div class="k-body" data-k="body" hidden>
+    <p data-k="task"></p>
+    <p class="k-streak" data-k="streak"></p>
+    <div class="k-group k-two" role="group" aria-label="Learner" data-k="learners"><span>Learner</span></div>
+    <div class="control" data-k="eta-box">
+      <label for="lab2-eta">Step size η: <output data-k="eta-out"></output></label>
+      <input id="lab2-eta" data-k="eta" type="range" min="0" max="600" step="1">
+    </div>
+    <p class="k-formula" data-k="formula"></p>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="submit">Sign this certificate, then run the week</button>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="result" data-k="result"></div>
+      <p data-k="why"></p>
+    </div>
+    <canvas data-k="stage" class="stage" role="img" hidden></canvas>
+    <div class="key" data-k="key" hidden>
+      <span><i class="k-regret"></i>regret so far</span>
+      <span><i class="k-bound"></i>certificate</span>
+      <span><i class="k-budget"></i>budget</span>
+    </div>
+    <div class="k-win" data-k="win" hidden>
+      <p class="k-win-head">Fixed: every week ships with a promise</p>
+      <ol data-k="win-list"></ol>
+      <p class="note">Came out: the expected regret against this adversary.</p>
+      <p>The newsletter can be reported on Monday and kept on Tuesday now. Trust shifts, nothing empties, and the promise was written down before the week started.</p>
+    </div>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="advance" hidden>Next week</button>
+      <button type="button" data-k="retry" hidden>Start this week again</button>
+      <button type="button" class="quiet" data-k="another" hidden>Try another week</button>
+    </div>
+  </div>
 </div>

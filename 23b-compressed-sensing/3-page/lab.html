@@ -1,4 +1,5 @@
 <style>
+.lab [hidden] { display: none !important; }
 .lab [data-k="explore-controls"]:not([hidden]), .lab [data-k="fix-controls"]:not([hidden]), .lab .k-panel:not([hidden]) { display: grid; gap: var(--space-3); }
 .lab .k-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .lab .k-group > span { font-weight: var(--weight-bold); margin-right: var(--space-1); }
@@ -78,13 +79,14 @@
   <div data-k="ask"></div>
   <div data-k="explore-controls">
     <div class="k-tabs" role="group" aria-label="Panel" data-k="tabs">
-      <button type="button" data-tab="1">1 · The smear</button>
-      <button type="button" data-tab="2">2 · Sparsest and ℓ₁</button>
-      <button type="button" data-tab="3">3 · Grow the ball</button>
+      <button type="button" data-tab="3">1 · Grow the ball</button>
+      <button type="button" data-tab="1">2 · The smear</button>
+      <button type="button" data-tab="2">3 · Fewest words or smallest total</button>
     </div>
     <div class="k-panel" data-k="panel1">
-      <p class="note">The desk’s squeeze: the icosahedron matrix, six words into three stored numbers. Its decoder returns the shortest message that squeezes to them.</p>
-      <div class="k-pick">
+      <div data-k="ask1"></div>
+      <p class="note">The desk’s squeeze: the icosahedron matrix, six words into three stored numbers. Its decoder returns the matching message of least length.</p>
+      <div class="k-pick" data-k="smear-controls">
         <label data-for="w1">Word</label>
         <select data-k="w1"></select>
         <div class="control">
@@ -95,7 +97,7 @@
       </div>
     </div>
     <div class="k-panel" data-k="panel2" hidden>
-      <p class="note">The same squeeze. Two other decoders: the sparsest search tries every set of one word, then every set of two, and the smallest-ℓ₁ decoder returns the matching message with the smallest total.</p>
+      <p class="note">The same squeeze. Two other decoders: the fewest-words decoder tries every set of one word, then every set of two, and the smallest-ℓ₁ decoder returns the matching message with the smallest total.</p>
       <div class="k-pair">
         <div class="k-pick">
           <label data-for="w2a">First word</label>
@@ -117,7 +119,7 @@
       <div class="row"><button type="button" data-k="twin">Show a twin pair</button></div>
     </div>
     <div class="k-panel" data-k="panel3" hidden>
-      <p class="note">Three words, free, prize and winner, squeezed to two numbers. The message free 2 is stored as y = (0, 2). Every message (2 + t, t, t) stores the same y: the line. The picture is the flat slice through the origin that holds the line; across it, prize and winner both count t.</p>
+      <p class="note" data-k="slice-note">The picture is the flat slice through the origin that holds the line; across it, prize and winner both count t.</p>
       <div data-k="ask3"></div>
       <div class="control" data-k="t-box">
         <label data-for="t">Position on the line, t: <output data-k="t-out">0</output></label>
@@ -137,7 +139,7 @@
       <ul class="k-pairs" data-k="pairs"></ul>
     </div>
     <div class="k-cert">
-      <label data-for="const">RIP constant for one-word messages</label>
+      <label data-for="const">RIP constant for two words (what one-word messages need)</label>
       <input data-k="const" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.000">
       <span class="k-row-note">read it off the table</span>
     </div>

@@ -1,7 +1,19 @@
 {
+  "moves": {
+    "title": "Three moves against a mistake",
+    "caption": "Three moves against a mistake: it has to be cheap, it has to be invisible, and on a good enough matrix (ρ below 1) both at once leave it no room.",
+    "animated": true,
+    "phone": true,
+    "notes": [
+      "Here is an imagined mistake, word by word.",
+      "It can’t cost more than it saves: the words x doesn’t use total no more than x’s words.",
+      "It stores nothing, so the rest must cancel the important words, and RIP makes that weak.",
+      "So the important part is at most ρ times itself. Below 1, that means zero."
+    ]
+  },
   "smear": {
     "title": "One word in, six words out",
-    "caption": "The shortest message that matches the three stored numbers uses all six words, gives urgent half its count and makes three counts negative. It still squeezes back to exactly the stored numbers.",
+    "caption": "The matching message of least length uses all six words, gives urgent half its count and makes three counts negative. It still squeezes back to exactly the stored numbers.",
     "animated": true,
     "phone": true
   },
@@ -13,7 +25,7 @@
   },
   "rip": {
     "title": "Six columns, one constant",
-    "caption": "Every two columns meet at the same angle, so the constant is 0.447. That is below 1, so the sparsest search is certified, but just above 0.414, so the linear program’s result does not cover this matrix.",
+    "caption": "This is a flat picture of arrows in space, so the angles look uneven: prize and winner seem to make one straight line only because of where you stand. In space, the lines through any two columns meet at the same angle, so the constant is 0.447. That is below 1, so the fewest-words decoder is certified, but just above 0.414, so the linear program’s result does not cover this matrix.",
     "animated": false,
     "phone": true
   },

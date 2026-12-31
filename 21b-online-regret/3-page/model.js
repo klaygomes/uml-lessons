@@ -62,18 +62,19 @@
   const pcert = (C, norm, R = 1) => C + R * norm * Math.sqrt(C) + R * R * norm * norm;
   const pterms = (C, norm, R = 1) => [C, R * norm * Math.sqrt(C), R * R * norm * norm];
 
-  function perceptron(pool, eta = 1) {
+  function perceptron(pool, eta = 1, once = false) {
     let w = [0, 0];
-    const steps = [];
+    const steps = [], sent = new Set();
     for (;;) {
       let pick = -1, worst = Infinity;
       pool.forEach(([x0, x1, y], i) => {
         const s = y * dot(w, [x0, x1]);
-        if (s <= 0 && s < worst) { worst = s; pick = i; }
+        if (s <= 0 && s < worst && !(once && sent.has(i))) { worst = s; pick = i; }
       });
       if (pick < 0) return { mistakes: steps.length, steps, w };
       const [x0, x1, y] = pool[pick];
       w = [w[0] + eta * y * x0, w[1] + eta * y * x1];
+      sent.add(pick);
       steps.push({ pick, w: w.slice() });
     }
   }

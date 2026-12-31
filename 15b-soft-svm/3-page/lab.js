@@ -61,8 +61,7 @@
     const explore = mode === 'explore', canvas = $('stage');
     const st = explore
       ? { predicted: false, li: 0, hard: false, pinned: null, anim: null }
-      : { predicted: false, si: 0, tries: [], streak: 0, shipped: false, out: false, solved: false, comp: 1, busy: false, ships: [], anim: null, won: 0 };
-    const TRIES = 3;
+      : { predicted: false, si: 0, shipped: false, solved: false, comp: 0, busy: false, ships: [], last: null, anim: null, won: 0 };
     const now = () => PATH[st.li];
 
     function planeBox(s) {
@@ -106,8 +105,7 @@
           label(s, 'I on G', x + 11, yy - 8, { color: c.ink, size: fig, align: 'left', plate: true });
         } else label(s, NAMES[i], x + 8, yy - 6, { color: pays ? c.accentInk : c.ink, size: fig, align: 'left', plate: true });
       });
-      if (!st.predicted) label(s, 'locked until you predict', B.x + B.w / 2 + 20, B.y + B.h / 2 - 34, { color: c.soft, size: fig });
-      else if (st.hard) {
+      if (st.hard) {
         label(s, 'no line: infeasible', B.x + B.w - 2, B.y + 18, { color: c.accentInk, size: fig, weight: 600, plate: true, align: 'right', max: B.x + B.w });
       }
       return B;
@@ -145,7 +143,7 @@
       } else if (st.hard) {
         label(s, 'hard-SVM allows no slack,', L, y1 - 4, { color: c.soft, size: fig, align: 'left', max: R });
         label(s, 'and no line meets every constraint', L, y1 + 12, { color: c.soft, size: fig, align: 'left', max: R });
-      } else label(s, 'locked until you predict', L, y1 + 4, { color: c.soft, size: fig, align: 'left', max: R });
+      }
       if (st.pinned && !st.pinned.hard) {
         label(s, `pinned λ = ${st.pinned.lam}`, L, y1 + 62, { color: c.input, size: fig, align: 'left' });
         tape(st.pinned.slack, y1 + 76, c.input, [3, 2], 0.9, 10, false);
@@ -191,44 +189,37 @@
     const certOf = (S, c, lam, m) => ({ h: c.h, pen: lam * c.b2, est: 2 * S.rho2 / (lam * m), total: c.h + lam * c.b2 + 2 * S.rho2 / (lam * m) });
     const bestAt = (S, c, m) => c.h + Math.sqrt(8 * S.rho2 * c.b2 / m);
 
+    const live = () => {
+      const S = streamNow(), lam = readLam(), raw = $('m2').value.trim().replace(/[,\s]/g, ''), m = Number(raw);
+      if (!(lam >= 1e-4 && lam <= 1) || !/^\d+$/.test(raw) || m < 1000) return null;
+      return { lam, m, ...certOf(S, compNow(), lam, m) };
+    };
+
     function drawFix(s) {
-      const { pen, c } = s, fig = size('--text-fig'), micro = size('--text-micro'), S = streamNow(), wide = s.w >= 600;
+      const { pen, c } = s, fig = size('--text-fig'), micro = size('--text-micro'), S = streamNow();
       const L = 16, R = s.w - 16, SC = S.target <= 0.25 ? 0.5 : 0.8, X = v => L + (R - L) * Math.min(v, SC) / SC;
-      label(s, wide ? `Certificate receipts for ${S.name}, one row per submission` : `Receipts for ${S.name}`, L, 18, { color: c.ink, align: 'left', size: micro, font: 'ui', weight: 600, max: R });
-      const top = 44, gap = 50, axisY = top + TRIES * gap + 4;
-      const tx = X(S.target);
-      pen.line([[tx, top - 10], [tx, axisY]], c.ink, 1.5, [5, 3]);
-      label(s, `target ${S.target}`, tx + 5, top - 2, { color: c.ink, size: fig, align: 'left', max: R });
-      if (!st.predicted) label(s, 'locked until you predict', (L + R) / 2, top + 50, { color: c.soft, size: fig });
-      else if (!st.tries.length) label(s, 'press Certify and train to print a receipt', L, top + 26, { color: c.soft, size: fig, align: 'left', max: tx - 8 });
-      st.tries.forEach((p, k) => {
-        const y = top + 14 + k * gap, latest = k === st.tries.length - 1;
-        const u = latest && st.anim ? ease(clamp(st.anim.u / 0.9)) : 1, sweep = L + (X(p.total) - L) * u;
-        const parts = [[p.h, 'h'], [p.pen, 'p'], [p.est, 'e']];
+      label(s, `Certificate for ${S.name}, live`, L, 18, { color: c.ink, align: 'left', size: micro, font: 'ui', weight: 600, max: R });
+      const y = 58, axisY = 82, tx = X(S.target), p = live();
+      pen.line([[tx, 32], [tx, axisY]], c.ink, 1.5, [5, 3]);
+      label(s, `target ${S.target}`, tx + 5, 40, { color: c.ink, size: fig, align: 'left', max: R });
+      if (p) {
         let a = 0;
-        parts.forEach(([v, kind]) => {
-          const x0 = X(a), x1 = Math.min(X(a + v), sweep);
+        [[p.h, 'h'], [p.pen, 'p'], [p.est, 'e']].forEach(([v, kind]) => {
+          const x0 = X(a), x1 = X(a + v);
           a += v;
           if (x1 <= x0) return;
-          if (kind === 'h') pen.rect(x0, y - 6, x1 - x0, 12, c.ink, latest ? 1 : 0.5);
-          else if (kind === 'p') pen.rect(x0, y - 6, x1 - x0, 12, c.soft, latest ? 1 : 0.5);
-          else { pen.line([[x0, y - 6], [x1, y - 6], [x1, y + 6], [x0, y + 6], [x0, y - 6]], c.ink, 1.5, [], latest ? 1 : 0.5); hatch(s, x0, y - 6, x1 - x0, 12, c.soft); }
+          if (kind === 'h') pen.rect(x0, y - 8, x1 - x0, 16, c.ink);
+          else if (kind === 'p') pen.rect(x0, y - 8, x1 - x0, 16, c.soft);
+          else { pen.line([[x0, y - 8], [x1, y - 8], [x1, y + 8], [x0, y + 8], [x0, y - 8]], c.ink, 1.5); hatch(s, x0, y - 8, x1 - x0, 16, c.soft); }
         });
-        if (u < 1) { pen.line([[sweep, y - 10], [sweep, y + 10]], c.ink, 1.5); return; }
-        const pass = p.ship, past = p.total > SC;
-        const ex = X(p.total) + 10;
-        if (pass) { pen.dot(ex, y, 4, c.ok); pen.tick(ex + 14, y, c.ok); }
-        else pen.rect(Math.min(ex, R - 8) - 4, y - 4, 8, 8, c.accent, latest ? 1 : 0.6);
-        const text = `${p.cname}, m = ${num(p.m)}: ${g4(p.total)}${past ? ', past the bar' : ''}${!pass && p.total <= S.target ? ', refused' : ''}${pass ? ', shipped' : ''}`;
-        label(s, text, L, y + 22, { color: pass ? c.ink : latest ? c.accentInk : c.soft, size: fig, align: 'left', max: R, weight: latest ? 600 : 400, plate: true });
-      });
+        if (p.total > SC) label(s, 'past the bar →', R, y - 14, { color: c.accentInk, size: fig, align: 'right' });
+      }
       pen.line([[L, axisY], [R, axisY]], c.rule, 1);
       const ticks = SC <= 0.5 ? [0, 0.1, 0.2, 0.3, 0.4, 0.5] : [0, 0.2, 0.4, 0.6, 0.8];
-      ticks.filter(v => v <= SC + 1e-9).forEach((v, k, arr) => { pen.line([[X(v), axisY], [X(v), axisY + 4]], c.soft, 1); label(s, String(v), X(v), axisY + 17, { color: c.soft, size: fig, align: k === 0 ? 'left' : k === arr.length - 1 ? 'right' : 'center' }); });
-      label(s, wide ? 'certificate: expected 0-1 true risk, at most' : 'certificate', L, axisY + 36, { color: c.soft, size: fig, align: 'left', max: R });
+      ticks.forEach((v, k) => { pen.line([[X(v), axisY], [X(v), axisY + 4]], c.soft, 1); label(s, String(v), X(v), axisY + 17, { color: c.soft, size: fig, align: k === 0 ? 'left' : k === ticks.length - 1 ? 'right' : 'center' }); });
     }
 
-    const heightFor = w => (explore ? exploreHeight(w) : 44 + TRIES * 50 + 4 + 44);
+    const heightFor = w => (explore ? exploreHeight(w) : 108);
     const stage = K.stage(canvas, s => { if (explore) drawReceipt(s, drawPlane(s)); else drawFix(s); }, { height: heightFor });
     const loop = K.loop(host, dt => {
       if (!st.anim) { loop.stop(); return; }
@@ -243,82 +234,69 @@
     }
 
     function exploreWhy() {
-      if (!st.predicted) return 'Answer the question above to open the lab. Until then nothing runs.';
       if (st.hard) return 'Hard-SVM demands signed score at least 1 from every message. I and G have the same counts and opposite labels, so any line gives them signed scores t and −t, and both cannot reach 1. The program has no feasible point and returns nothing: last night’s job. Move the slider to go back to soft-SVM.';
-      const r = now(), lam = r.lam, pay = payers(r), parts = [];
-      parts.push(`Paying slack: ${pay.map(([n, v]) => `${n} ${v.toFixed(3)}`).join(', ')}. Training mistakes (signed score ≤ 0): ${r.mistakes}, I and J.`);
-      if (lam <= HARD) parts.push(`At λ = ${lamText(lam)} soft-SVM returns exactly the hard-SVM line of the eight, w = (−1, 2/3, −1/3): every one of the eight has signed score at least 1, and only I and J pay. On this slider that holds from ${HARD} down; below that, a smaller λ only lowers the price of length, λ‖w‖², not the line.`);
-      else if (r.w[0] === -0.5 && r.w[1] === 0.5) parts.push(`The line x₁ − x₂ = 1, w = (−0.5, 0.5, −0.5): E, on the right side but inside the margin, pays 0.5 so that w can be shorter. On this slider the line stays put from 0.08 to 0.15; only λ‖w‖² changes.`);
-      else if (lam < 0.08) parts.push(`Between the hard-SVM line of the eight and x₁ − x₂ = 1 the line turns: ${pay.filter(([n]) => n !== 'I' && n !== 'J').map(([n]) => n).join(' and ')} of the eight now pay a little slack, and the lifted margin widens as λ grows.`);
-      else parts.push(`Length is expensive now: w shrinks to length ${(1 / r.margin).toFixed(3)}, the lifted margin 1/‖w‖ widens to ${r.margin.toFixed(3)}, and slack spreads to ${pay.length} messages.`);
-      if (st.li === 0) parts.push('This is the left end of the slider, 0.01: violations cost a hundred times as much as length.');
-      if (st.li === LAMS.length - 1) parts.push('This is the right end of the slider, λ = 1: only A and D pay nothing.');
-      return parts.join(' ');
+      const r = now(), lam = r.lam, pay = payers(r);
+      const who = `Paying slack: ${pay.map(([n]) => n).join(', ')}. `;
+      if (lam <= HARD) return `${who}This is last month’s street: the eight all reach 1, and only I and J pay. It stays for every λ from ${HARD} down.`;
+      if (r.w[0] === -0.5 && r.w[1] === 0.5) return `${who}E gives up some room so that w can be shorter. The line stays put from λ = 0.08 to 0.15.`;
+      if (lam < 0.08) return `${who}The line is turning away from last month’s street: some of the eight now pay a little.`;
+      return `${who}Length is expensive now: w is short, and ${pay.length} of the ten pay.`;
     }
 
     function exploreRender() {
       const on = st.predicted, r = now();
+      ['explore-controls', 'stage', 'key-ex', 'readout', 'buttons', 'jump'].forEach(k => { $(k).hidden = !on; });
       $('lam').disabled = !on; $('lam').value = String(st.li); $('lam-out').textContent = lamText(r.lam);
       $('hard').disabled = !on; $('hard').setAttribute('aria-pressed', String(st.hard));
       ['pin', 'reset'].forEach(k => { $(k).disabled = !on; });
       $('key-pin').hidden = !st.pinned;
       const lines = [];
-      if (!on) lines.push(div(['locked until you predict']));
-      else if (st.hard) lines.push(div([['span', 'hard-SVM on the ten messages: no feasible point, no filter', 'changed']]));
+      if (st.hard) lines.push(div([['span', 'hard-SVM on the ten messages: no feasible point, no filter', 'changed']]));
       else {
         lines.push(div([`λ = ${lamText(r.lam)} · w = (b, w₁, w₂) = ${vecText(r.w)}`]));
         lines.push(div([`λ‖w‖² = ${g4(r.penalty)} · hinge risk ${g4(r.hinge)} · objective ${g4(r.objective)}`]));
-        lines.push(div([`lifted margin 1/‖w‖ = ${r.margin.toFixed(3)} · training mistakes ${r.mistakes}`]));
+        lines.push(div([`room 1/‖w‖ = ${r.margin.toFixed(3)} · training mistakes ${r.mistakes} (I and J)`]));
       }
       $('result').replaceChildren(...lines);
       $('why').textContent = exploreWhy();
       $('compare').hidden = !st.pinned || st.hard;
       if (st.pinned && !st.hard) {
         const p = st.pinned, same = p.lam === r.lam;
-        $('compare').textContent = `Pinned λ = ${p.lam}: objective ${g4(p.objective)}, hinge ${g4(p.hinge)}, lifted margin ${p.margin.toFixed(3)}. Now λ = ${r.lam}: objective ${g4(r.objective)}, hinge ${g4(r.hinge)}, lifted margin ${r.margin.toFixed(3)}.${same ? ' Same setting as the pin.' : r.lam > p.lam ? ` A larger λ: ${r.margin > p.margin + 1e-9 ? 'a wider lifted margin' : 'the same lifted margin'} and ${r.hinge > p.hinge + 1e-9 ? 'more slack' : 'the same slack'}.` : ` A smaller λ: ${r.margin < p.margin - 1e-9 ? 'a narrower lifted margin' : 'the same lifted margin'} and ${r.hinge < p.hinge - 1e-9 ? 'less slack' : 'the same slack'}.`}`;
+        $('compare').textContent = `Pinned λ = ${p.lam}: objective ${g4(p.objective)}, hinge ${g4(p.hinge)}, room 1/‖w‖ ${p.margin.toFixed(3)}. Now λ = ${r.lam}: objective ${g4(r.objective)}, hinge ${g4(r.hinge)}, room 1/‖w‖ ${r.margin.toFixed(3)}.${same ? ' Same setting as the pin.' : r.lam > p.lam ? ` A larger λ: ${r.margin > p.margin + 1e-9 ? 'more room 1/‖w‖' : 'the same room 1/‖w‖'} and ${r.hinge > p.hinge + 1e-9 ? 'more slack' : 'the same slack'}.` : ` A smaller λ: ${r.margin < p.margin - 1e-9 ? 'less room 1/‖w‖' : 'the same room 1/‖w‖'} and ${r.hinge < p.hinge - 1e-9 ? 'less slack' : 'the same slack'}.`}`;
       }
       canvas.setAttribute('aria-label', !on ? 'The soft-SVM lab, waiting for your prediction.' : st.hard ? 'Hard-SVM on the ten messages: no line is drawn, the program has no feasible point.' : `λ = ${r.lam}. Soft-SVM line with w = ${vecText(r.w)}. Slack: ${payers(r).map(([n, v]) => `${n} ${v.toFixed(3)}`).join(', ')}. Hinge risk ${g4(r.hinge)}, objective ${g4(r.objective)}.`);
     }
 
+    const g5 = (v, t) => (g4(v) === g4(t) && v > t ? v.toFixed(6) : g4(v));
+
     function fixWhy(p, S) {
-      if (p.kind === 'bad') return 'Type λ between 0.0001 and 1 and a whole number of labels m, at least 1,000.';
-      if (p.kind === 'over') return `${num(p.m)} labels do not fit the budget of ${num(S.budget)}. No submission was used.`;
-      const c = S.comps[p.ci], ans = S.comps.find(q => q.name === S.answer), est = p.est, pen = p.pen;
-      const fits = c.need && c.need <= S.budget;
-      if (p.ci !== S.comps.indexOf(ans) && !fits) {
-        const why = c.h >= S.target ? `its hinge risk alone, ${c.h}, is already above ${S.target}` : c.h >= ans.h ? `its hinge risk, ${c.h}, leaves too little room under ${S.target}` : `its norm, B² = ${c.b2}, makes λB² and 2ρ²/(λm) too large together`;
-        return `Even at the best λ and the full budget of ${num(S.budget)} labels, the ${c.name} comparator certifies only ${g4(c.best_at_budget)}: ${why}.`;
-      }
-      if (p.total > S.target) {
-        if (p.m < c.need) return `At m = ${num(p.m)} the best possible certificate for the ${c.name} comparator, at its best λ, is ${g4(bestAt(S, c, p.m))}, above ${S.target}: too few labels for this comparator.`;
-        if (pen > est) return `The penalty term λB² = ${g4(pen)} dominates (the estimation term is ${g4(est)}): λ = ${lamFmt(p.lam)} forces a shorter separator than this comparator.`;
-        return `The estimation term 2ρ²/(λm) = ${g4(est)} dominates (the penalty is ${g4(pen)}): λ = ${lamFmt(p.lam)} is too little regularization for ${num(p.m)} labels.`;
-      }
-      if (c.name !== S.answer) return `Certified ${g4(p.total)} ≤ ${S.target} with ${num(p.m)} labels, but another comparator on the menu certifies the target with fewer labels, and operations pays per label.`;
-      if (p.m > S.top) return `Certified ${g4(p.total)} ≤ ${S.target}, but with ${num(p.m)} labels: operations refuses a request more than 2% above the fewest labels that certify this stream.`;
-      return `Certified ${g4(p.total)} ≤ ${S.target} with ${num(p.m)} labels. The fewest that certify: ${num(S.need)}, at λ = ${lamFmt(Math.sqrt(2 * S.rho2 / (c.b2 * S.need)))}.`;
+      const c = compNow();
+      if (!p) return 'Type λ between 0.0001 and 1 and a whole number of labels m, at least 1,000.';
+      if (p.m > S.budget) return `${num(p.m)} labels don’t fit the budget of ${num(S.budget)}.`;
+      if (p.total <= S.target) return `${g4(p.total)} is at most ${S.target}, within the budget. You can sign it.`;
+      if (c.h >= S.target) return `This comparator’s violations alone, ${c.h}, are above ${S.target}. No λ and no number of labels can help: change the comparator.`;
+      const balanced = p.pen < 1.1 * p.est && p.est < 1.1 * p.pen;
+      if ((balanced || p.m === S.budget) && c.best_at_budget > S.target) return `Even with the best λ and all ${num(S.budget)} labels, the ${c.name} comparator’s ceiling stays at ${g4(c.best_at_budget)}. Try another comparator.`;
+      if (balanced && c.h + 2 * Math.sqrt(p.pen * p.est) <= S.target) return 'The two prices are nearly equal, and you are very close. Move λ a touch more toward the balance.';
+      if (balanced) return `The two prices are about equal, so λ is about as good as it gets here. Only more labels lower both.`;
+      if (p.pen > p.est) return `Long weights cost most: λB² = ${g4(p.pen)}. A smaller λ shrinks that and grows the other price.`;
+      return `Few labels cost most: 2ρ²/(λm) = ${g4(p.est)}. A larger λ${p.m < S.budget ? ' or more labels' : ''} shrinks it.`;
     }
 
     function submit() {
-      if (!st.predicted || st.shipped || st.out || st.busy) return;
-      const S = streamNow(), lam = readLam(), mRaw = $('m2').value.trim().replace(/[,\s]/g, ''), m = Number(mRaw);
-      if (!(lam >= 1e-4 && lam <= 1) || !/^\d+$/.test(mRaw) || m < 1000) { st.last = { kind: 'bad' }; render(); return; }
-      if (m > S.budget) { st.last = { kind: 'over', m }; render(); return; }
+      if (!st.predicted || st.shipped || st.busy) return;
+      const S = streamNow(), p = live();
+      if (!p || p.m > S.budget || p.total > S.target) return;
       st.busy = true; render();
       setTimeout(() => {
-        const c = compNow(), cert = certOf(S, c, lam, m), run = ST.train(S.words, lam, m);
-        const ok = c.name === S.answer && cert.total <= S.target && m <= S.top;
-        const p = { kind: 'try', ci: st.comp, cname: c.name, lam, m, ...cert, error: run.error, pass: cert.total <= S.target, ship: ok };
-        st.tries.push(p); st.last = p; st.busy = false;
-        if (ok) {
-          st.shipped = true; st.streak += 1;
-          st.ships.push({ name: S.name, cname: c.name, m, lam, total: cert.total, target: S.target });
-          if (st.streak >= 3) { st.solved = true; st.won += 1; }
-        } else if (st.tries.length >= TRIES) { st.out = true; st.streak = 0; st.ships = []; }
-        animate();
+        const run = ST.train(S.words, p.lam, p.m), c = compNow();
+        st.busy = false; st.shipped = true;
+        st.last = { ...p, error: run.error };
+        st.ships.push({ name: S.name, cname: c.name, m: p.m, lam: p.lam, total: p.total, target: S.target });
+        if (st.ships.length >= D.streams.length) { st.solved = true; st.won += 1; }
         render();
-        if (st.solved) document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
-        (st.shipped ? (st.solved ? $('another') : $('advance')) : st.out ? $('another') : $('submit')).focus();
+        document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
+        (st.solved ? $('another') : $('advance')).focus();
       }, 30);
     }
 
@@ -334,45 +312,34 @@
     }
 
     function fixRender() {
-      const on = st.predicted, S = streamNow(), done = st.shipped || st.out, nextS = D.streams[(st.si + 1) % D.streams.length];
-      $('task-text').textContent = `${S.name}: ${S.what}. No message has more than ${S.words} distinct vocabulary words, so ρ = √${S.words} = ${Math.sqrt(S.words)}. Operations ships this stream’s filter only with a certificate at most ${S.target}, from the soft-SVM theorem, within ${num(S.budget)} labels. Labels cost money, so it refuses a request more than 2% above the fewest labels that certify. Three submissions per stream; ship three streams in a row.`;
-      $('streak').textContent = `${S.name} · ρ = ${Math.sqrt(S.words)} · target ${S.target} · budget ${num(S.budget)} labels · submission ${Math.min(st.tries.length + (done ? 0 : 1), TRIES)} of ${TRIES} · shipped in a row: ${st.streak} of 3`;
-      $('comps').querySelectorAll('button').forEach((b, k) => { b.setAttribute('aria-pressed', String(k === st.comp)); b.disabled = !on || done || st.busy; });
-      ['lam2', 'lam2-slide', 'm2', 'm2-slide', 'submit'].forEach(k => { $(k).disabled = !on || done || st.busy; });
-      $('submit').textContent = st.busy ? 'Training on the stand-in…' : 'Certify and train';
+      const on = st.predicted, S = streamNow(), nextS = D.streams[(st.si + 1) % D.streams.length];
+      ['task', 'fix-controls', 'stage', 'key-fix', 'readout', 'buttons'].forEach(k => { $(k).hidden = !on; });
+      $('task-text').textContent = `${S.name}: ${S.what}. No bias term, and no message has more than ${S.words} distinct vocabulary words, so ρ = √${S.words} = ${Math.sqrt(S.words)}. Ship this filter with a certificate at most ${S.target}, using at most ${num(S.budget)} labels.`;
+      $('streak').textContent = `${S.name} · ρ = ${Math.sqrt(S.words)} · target ${S.target} · budget ${num(S.budget)} labels · streams shipped: ${st.ships.length} of 3`;
+      $('comps').querySelectorAll('button').forEach((b, k) => { b.setAttribute('aria-pressed', String(k === st.comp)); b.disabled = !on || st.shipped || st.busy; });
+      ['lam2', 'lam2-slide', 'm2', 'm2-slide'].forEach(k => { $(k).disabled = !on || st.shipped || st.busy; });
+      const p = st.shipped ? st.last : live(), ok = p && p.m <= S.budget && p.total <= S.target;
+      $('submit').disabled = !on || st.shipped || st.busy || !ok;
+      $('submit').textContent = st.busy ? 'Training on the stand-in…' : st.shipped ? 'Shipped' : 'Ship with this certificate';
       $('advance').hidden = !(st.shipped && !st.solved);
       $('advance').textContent = `Next stream: ${nextS.name}`;
-      $('another').hidden = !(st.out || st.solved);
-      const p = st.last, lines = [];
-      if (!on) lines.push(div(['locked until you predict']));
-      else if (!p || p.kind !== 'try') lines.push(div([`${compNow().name} comparator · λ = ${readLam() > 0 ? lamFmt(readLam()) : '?'} · m = ${readM() > 0 ? num(readM()) : '?'}: not submitted yet`]));
-      else {
-        lines.push(div([`${p.cname} comparator · λ = ${lamFmt(p.lam)} · m = ${num(p.m)}`]));
-        lines.push(div([`certificate ${p.h} + λB² ${g4(p.pen)} + 2ρ²/(λm) ${g4(p.est)} = `, ['span', g4(p.total), p.ship ? 'k-pass' : p.pass ? '' : 'changed'], ` · target ${S.target}`]));
-        lines.push(div([`trained on the stand-in by SGD (${ST.D.toLocaleString('en-US')} words, ${num(p.m)} labels): error on ${num(ST.TEST)} fresh stand-in messages ${(p.error * 100).toFixed(1)}%`]));
+      $('another').hidden = !st.solved;
+      $('another').textContent = 'Start again';
+      const lines = [];
+      if (p) {
+        lines.push(div([`violations ${p.h} + long weights ${g4(p.pen)} + few labels ${g4(p.est)}`]));
+        lines.push(div(['certificate ', ['span', g5(p.total, S.target), ok ? 'k-pass' : 'changed'], ` · target ${S.target} · ${num(p.m)} labels`]));
+        if (st.shipped) lines.push(div([`stand-in run (${ST.D.toLocaleString('en-US')} words): error on ${num(ST.TEST)} fresh messages ${(p.error * 100).toFixed(1)}%`]));
       }
       $('result').replaceChildren(...lines);
-      let why;
-      if (!on) why = 'Answer the question above to open the controls.';
-      else if (!p) why = `Choose a comparator, λ and m, then press Certify and train. Each submission within the budget uses one of ${TRIES}. The stand-in is a small simulated world with the same number of words per message; its error is one run, not a certificate, and it does not decide anything.`;
-      else {
-        why = fixWhy(p, S);
-        if (p.kind === 'try') {
-          if (st.solved) why += ' Three streams shipped in a row.';
-          else if (st.shipped) why += ` Shipped in a row: ${st.streak} of 3.`;
-          else if (st.out) why += ` That was submission ${TRIES} of ${TRIES}: this stream keeps last month’s weights, and the streak starts again.`;
-          else why += ` Submission ${st.tries.length} of ${TRIES}.`;
-          if (!st.shipped && p.error < p.total && !p.pass) why += ` The stand-in’s ${(p.error * 100).toFixed(1)}% does not ship anything: tomorrow’s training sequence will be different.`;
-        }
-      }
-      $('why').textContent = why;
+      $('why').textContent = st.shipped ? `${S.name} ships. The stand-in’s error is one run in a small simulated world; the certificate is what you signed.` : fixWhy(p, S);
       $('win').hidden = !st.solved;
       if (st.solved) {
         countDown($('win-now'), 3, 0, String(st.won));
-        rich($('win-rounds'), st.ships.slice(-3).flatMap((q, k) => [`${k ? ' ' : ''}${q.name}: ${q.cname} comparator, `, ['b', num(q.m)], ' labels, λ = ', ['b', lamFmt(q.lam)], ', certificate ', ['b', g4(q.total)], ` ≤ ${q.target}.`]));
-        $('win-story').textContent = 'The nightly job no longer comes back empty: soft-SVM needs no separable mail, and every filter ships with a certificate written before training, with no dictionary size in it.';
+        rich($('win-rounds'), st.ships.flatMap((q, k) => [`${k ? ' ' : ''}${q.name}: ${q.cname} comparator, `, ['b', num(q.m)], ' labels, λ = ', ['b', lamFmt(q.lam)], ', certificate ', ['b', g4(q.total)], ` ≤ ${q.target}.`]));
+        $('win-story').textContent = 'Every filter ships with a certificate written before training, with no dictionary size in it.';
       }
-      canvas.setAttribute('aria-label', `${S.name}: target ${S.target}, ${st.tries.length} submissions.${p && p.kind === 'try' ? ` Last: ${p.cname} comparator, certificate ${g4(p.total)}.` : ''}`);
+      canvas.setAttribute('aria-label', p ? `${S.name}: certificate ${g4(p.total)}, target ${S.target}.` : `${S.name}: no certificate yet.`);
     }
 
     function buildComps() {
@@ -400,11 +367,11 @@
         right: 'hard8',
         hints: {
           getI: 'I sits exactly on G with the opposite label. A line that calls that point junk gets G wrong instead. Whatever a line does there, what does the pair pay together?',
-          getJ: 'J, (3, 1), sits among the junk: B is (3, 0), C is (4, 1) and A is (5, 2). A line that keeps the eight right and also puts J on the keep side must pass through the narrow gap between J and A. How long must w get to give them all signed score 1, and what does that length cost?',
+          getJ: 'J sits one word from B and from C. To keep all nine right with room, the line has to be very steep. Score G with such a line: what does I, on the same point, then pay?',
           none: 'Soft-SVM’s program always has a feasible point: give every message enough slack. The question is which line has the smallest objective.',
         },
-        explain: 'At λ = 0.01 soft-SVM returns w = (−1, 2/3, −1/3), the hard-SVM line of the eight: I pays 2, J pays 5/3, and the other eight pay nothing. I sits on G, so with t the score of that point, the pair pays max{0, 1 − t} + max{0, 1 + t} ≥ 2 whichever way the line goes. Once violations are dear enough, the best a line can do is fit the eight with signed score at least 1 and take the unavoidable slack on I and J. Now slide λ up and watch the receipt.',
-        onSolved: () => { st.predicted = true; st.li = 0; animate(); render(); },
+        explain: 'Last month’s street. At λ = 0.01 soft-SVM fits the eight completely and pays only on I, 2, and on J, 5/3. Now slide λ up and watch the receipt.',
+        onSolved: () => { st.predicted = true; st.li = 0; animate(); render(); document.dispatchEvent(new CustomEvent('k:solved', { detail: 'price' })); },
         focusAfter: () => $('lam'),
       });
       $('lam').addEventListener('input', () => { st.li = Number($('lam').value); st.hard = false; animate(); render(); });
@@ -420,7 +387,6 @@
     } else {
       $('key-ex').hidden = true; $('key-fix').hidden = false;
       ['explore-controls', 'pin', 'jump', 'reset'].forEach(k => { $(k).hidden = true; });
-      ['task', 'fix-controls'].forEach(k => { $(k).hidden = false; });
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       const S0 = D.streams[0], tight = S0.comps[2];
@@ -432,7 +398,7 @@
           easy: `Its hinge risk is tiny, but at the best λ the two λ-terms add up to √(8ρ²B²/m). Put in ρ² = 25, B² = ${tight.b2} and m = ${num(S0.budget)}.`,
           barely: `Work out √(8 · 25 · ${tight.b2} / ${num(S0.budget)}) and add ${tight.h}. How does that compare with ${S0.target}?`,
         },
-        explain: `At its best λ, ${tight.lam_at_budget}, the tight comparator certifies ${tight.h} + ${g4(tight.best_at_budget - tight.h)} = ${g4(tight.best_at_budget)}, far above ${S0.target}: its norm costs more than its small hinge risk saves. It would need ${num(tight.need)} labels. The smallest hinge risk is not the best comparator. Now the month’s three streams.`,
+        explain: `At its best λ, ${tight.lam_at_budget}, the tight comparator certifies ${tight.h} + ${g4(tight.best_at_budget - tight.h)} = ${g4(tight.best_at_budget)}, far above ${S0.target}: its norm costs more than its small hinge risk saves. This promise would need ${num(tight.need)} labels from it. The smallest hinge risk is not the best comparator. Now ship the month’s three streams.`,
         onSolved: () => { st.predicted = true; render(); },
         focusAfter: () => $('comps').querySelector('button'),
       });
@@ -447,8 +413,8 @@
       $('submit').addEventListener('click', submit);
       buildComps();
       const next = () => {
-        Object.assign(st, { si: (st.si + 1) % D.streams.length, tries: [], shipped: false, out: false, last: null, anim: null, comp: 1 });
-        if (st.solved) { st.solved = false; st.streak = 0; st.ships = []; }
+        if (st.solved) Object.assign(st, { solved: false, ships: [] });
+        Object.assign(st, { si: (st.si + 1) % D.streams.length, shipped: false, last: null, comp: 0 });
         $('lam2').value = '0.1'; $('lam2-slide').value = String(lamToSlide(0.1));
         $('m2').value = '10000'; $('m2-slide').value = String(mToSlide(streamNow(), 10000));
         buildComps();

@@ -101,7 +101,8 @@
       if (v > POS || v < -NEG) label(s, 'past the axis', neg ? B.x : B.x + B.w, y - bh / 2 - 2, { color: s.c.soft, align: neg ? 'left' : 'right' });
       const txt = f3(v);
       if (neg) label(s, txt, zero + 5, y + 4, { color: s.c.accentInk, lo: B.x, hi: B.x + B.w });
-      else label(s, txt, zero + w + 4, y + 4, { color: s.c.ink, lo: B.x, hi: B.x + B.w });
+      else if (zero + w + 4 + measureText(s, txt) <= B.x + B.w) label(s, txt, zero + w + 4, y + 4, { color: s.c.ink });
+      else label(s, txt, zero + w - 3, y + 4, { color: s.c.paper, align: 'right' });
     });
   }
 
@@ -221,13 +222,13 @@
     }
     WORDS.forEach((w, g) => { if (wide) label(s, w, x0 + g * 5 * cell + g * 8, ty + cell + 14, { color: s.c.soft, font: 'ui' }); });
     const ly = ty + cell + (wide ? 64 : 44), X = v => x0 + 8 + clamp(v, 0, 1.05) / 1.05 * (x1 - x0 - 16);
-    label(s, 'RIP constant for one-word messages', x0, ly - 22, { color: s.c.soft, font: 'ui' });
+    label(s, 'RIP constant for two words', x0, ly - 22, { color: s.c.soft, font: 'ui' });
     s.pen.line([[X(0), ly], [X(1.05), ly]], s.c.soft, 1);
     [0, 0.5, 1].forEach(v => { s.pen.line([[X(v), ly - 3], [X(v), ly + 3]], s.c.soft, 1); label(s, v.toFixed(1), X(v), ly + 16, { color: s.c.soft, align: 'center' }); });
     s.pen.line([[X(M.LIMIT), ly - 12], [X(M.LIMIT), ly + 4]], s.c.ink, 1.5, [3, 3]);
     label(s, 'ℓ₁: below 0.4142', X(M.LIMIT) - 4, ly - 6, { color: s.c.ink, align: 'right', plate: true, font: 'ui' });
     s.pen.line([[X(1), ly - 12], [X(1), ly + 4]], s.c.ink, 1.5, [3, 3]);
-    label(s, 'sparsest: below 1', X(1) - 4, ly - 6, { color: s.c.ink, align: 'right', plate: true, font: 'ui' });
+    label(s, 'fewest words: below 1', X(1) - 4, ly - 6, { color: s.c.ink, align: 'right', plate: true, font: 'ui' });
     if (view.claim !== null) { s.pen.dot(X(view.claim), ly, 5, s.c.input); label(s, `you claim ${view.claim.toFixed(3)}`, X(view.claim), ly + 32, { color: s.c.input, align: 'center' }); }
   }
 
@@ -244,7 +245,7 @@
     let anim = null;
 
     const st = explore ? {
-      predicted: false, tab: 1, w1: 3, c1: 5, pin1: null,
+      predicted: false, tab: 3, w1: 3, c1: 5, pin1: null,
       w2a: 0, c2a: 2, w2b: 4, c2b: 2, twin: false,
       p3: false, t: 0, grown: false, rc: 0, rd: 0, pin3: null, phase: 1,
     } : {
@@ -258,11 +259,11 @@
 
     function view1() {
       const x = msg1(), y = M.measure(M.ICO, x);
-      return { x, y, phase: st.phase, pinned: st.pin1, outs: [{ title: 'decoded: shortest matching message', short: 'decoded', v: st.predicted ? M.shortest(M.ICO, y) : null }] };
+      return { x, y, phase: st.phase, pinned: st.pin1, outs: [{ title: 'decoded: least length', short: 'decoded', v: st.predicted ? M.shortest(M.ICO, y) : null }] };
     }
     function view2() {
       const x = st.twin ? TWIN_A : msg2(), y = M.measure(M.ICO, x);
-      return { x, y, phase: st.phase, twin: st.twin ? TWIN_B : null, outs: [{ title: 'sparsest search', short: 'sparsest', v: M.sparsest(M.ICO, y).v }, { title: 'smallest ℓ₁ total', short: 'smallest ℓ₁ total', v: M.l1(M.ICO, y).v }] };
+      return { x, y, phase: st.phase, twin: st.twin ? TWIN_B : null, outs: [{ title: 'fewest words', short: 'fewest words', v: M.sparsest(M.ICO, y).v }, { title: 'smallest ℓ₁ total', short: 'smallest ℓ₁ total', v: M.l1(M.ICO, y).v }] };
     }
 
     const C = () => st.opts[st.sq];
@@ -273,9 +274,9 @@
       wide: { budget: 5, search: false },
     };
     const NEXT = ['vendor', 'frozen', 'wide'];
-    const DEC = [['shortest', 'Shortest matching message'], ['sparsest', 'Sparsest search'], ['l1', 'Linear program']];
-    const DEC_NAME = { shortest: 'the shortest matching message', sparsest: 'the sparsest search', l1: 'the linear program' };
-    const RES = [['sparsest', 'Sparsest-message result (constant below 1)'], ['l1', 'ℓ₁ result (constant below 0.4142)'], ['none', 'No result: the tests are enough']];
+    const DEC = [['shortest', 'Least length'], ['sparsest', 'Fewest words'], ['l1', 'Linear program']];
+    const DEC_NAME = { shortest: 'the least-length decoder', sparsest: 'the fewest-words decoder', l1: 'the linear program' };
+    const RES = [['sparsest', 'Fewest-words result (constant below 1)'], ['l1', 'ℓ₁ result (constant below 0.4142)'], ['none', 'No result: the tests are enough']];
 
     function catalog(kind) {
       const r = st.r;
@@ -338,7 +339,6 @@
     const pulse = () => { halt(); animate(0, 1, 1.2, v => { st.phase = v; }); };
 
     function why1() {
-      if (!st.predicted) return 'Answer the question above to open the lab. Until then the decoder’s answer stays hidden.';
       const c = count(st.c1), w = WORDS[st.w1], off = M.dot(M.ICO[0], M.ICO[1]) / 2 * c;
       const parts = [`The decoder returns ${q(w)} at half its count, ${f3(c / 2)}, and every other word at ±${f3(Math.abs(off))}: six words claimed, one true.`];
       if (st.c1 === 1) parts.push('This is the left end of the slider.');
@@ -352,22 +352,22 @@
       const x = st.twin ? TWIN_A : msg2(), y = M.measure(M.ICO, x), sp = M.sparsest(M.ICO, y), l = M.l1(M.ICO, y);
       const nw = M.words(x), okS = M.exact(sp.v, x), okL = M.exact(l.v, x);
       if (st.twin) return `Twins: free 1 + claim 1 and prize 1.618 + winner 1.618 (the dashed bars) store the same three numbers, ${y.map(f3).join(', ')}. Both decoders see only those numbers, so both answer free 1 + claim 1 for both messages: right on one, wrong on the other. No decoder can be right on every two-word message from three numbers.`;
-      if (nw === 1) return `One word: both decoders return it exactly. The sparsest search tried ${sp.tried} set${sp.tried === 1 ? '' : 's'} of words before one fit. The smallest-ℓ₁ answer has total ${f3(l.total)}, the message’s own total.`;
+      if (nw === 1) return `One word: both decoders return it exactly. The fewest-words decoder found it in set number ${sp.tried} that it tried. The smallest-ℓ₁ answer has total ${f3(l.total)}, the message’s own total.`;
       const parts = [];
-      parts.push(okS ? `The sparsest search returns your two words after trying ${sp.tried} sets.` : `The sparsest search returns a different message, ${listMsg(sp.v)}, after ${sp.tried} sets: it stores the same three numbers.`);
+      parts.push(okS ? `The fewest-words decoder returns your two words. They were set number ${sp.tried} that it tried.` : `The fewest-words decoder returns a different message, ${listMsg(sp.v)}, set number ${sp.tried} that it tried: it stores the same three numbers.`);
       parts.push(okL ? `The smallest-ℓ₁ decoder also returns your message${l.ties ? ', tied with another message of the same total' : ''}.` : `The smallest-ℓ₁ decoder returns ${listMsg(l.v)}, with total ${f3(l.total)} against your message’s ${f3(M.l1norm(x))}: wrong.`);
       parts.push('Two words on three numbers have no guarantee: press Show a twin pair.');
       return parts.join(' ');
     }
 
     function why3() {
-      if (!st.p3) return 'Answer the question above to open this panel.';
+      if (!st.p3) return '';
       const t = st.t / 60, parts = [];
       if (st.t === -120) parts.push('This is the left end of the slider.');
       if (st.t === 60) parts.push('This is the right end of the slider.');
-      if (st.t === 0) parts.push('The true message, one word: the smallest ℓ₁ total on the line, 2. It is not the shortest.');
-      else if (st.t === -40) parts.push('The shortest message on the line, length 1.633, and it uses all three words: the smear again, in three dimensions.');
-      else if (t > -2 / 3 && t < 0) parts.push('Between the two: shorter than the true message, with a larger ℓ₁ total, and all three words in use.');
+      if (st.t === 0) parts.push('The true message, one word: the smallest ℓ₁ total on the line, 2. It is not the one of least length.');
+      else if (st.t === -40) parts.push('The message of least length on the line, 1.633, and it uses all three words: the smear again, in three dimensions.');
+      else if (t > -2 / 3 && t < 0) parts.push('Between the two: less long than the true message, with a larger ℓ₁ total, and all three words in use.');
       else parts.push(`Past both points: the length and the ℓ₁ total both grow as you move ${t > 0 ? 'right' : 'left'}.`);
       if (!st.grown) parts.push('Press Grow the balls.');
       else parts.push('The round ball touches the line at a smeared point; the cornered ball reaches the line first at its corner on the free axis, where the message uses one word.');
@@ -375,29 +375,36 @@
     }
 
     function exploreRender() {
-      const on = st.predicted;
+      const on = st.p3;
+      const smear = st.predicted;
+      const first = !st.p3;
+      ['tabs', 'result', 'why', 'uw-wrap', 'pin', 'reset', 'jump'].forEach(k => { $(k).hidden = first; });
+      canvas.hidden = first || (st.tab === 1 && !smear);
       host.querySelectorAll('[data-tab]').forEach(b => { b.setAttribute('aria-pressed', String(Number(b.dataset.tab) === st.tab)); b.disabled = !on; });
       [1, 2, 3].forEach(k => { $(`panel${k}`).hidden = st.tab !== k; });
-      ['w1', 'c1'].forEach(k => { $(k).disabled = !on; });
+      ['w1', 'c1'].forEach(k => { $(k).disabled = !smear; });
+      $('smear-controls').hidden = !smear; $('slice-note').hidden = !st.p3;
       $('w1').value = String(st.w1); $('c1').value = String(st.c1); $('c1-out').textContent = cnt(count(st.c1));
       $('w2a').value = String(st.w2a); $('w2b').value = String(st.w2b);
       $('c2a').value = String(st.c2a); $('c2b').value = String(st.c2b);
       $('c2a-out').textContent = cnt(count(st.c2a)); $('c2b-out').textContent = cnt(count(st.c2b));
       $('c2b').disabled = st.w2b < 0;
       $('twin').setAttribute('aria-pressed', String(st.twin));
-      const on3 = on && st.p3;
+      const on3 = st.p3;
+      $('t-box').hidden = !on3; $('grow').hidden = !on3;
       $('t').disabled = !on3; $('grow').disabled = !on3; $('t').value = String(st.t);
       $('t-out').textContent = K.fmt(st.t / 60, 3);
-      $('pin').disabled = !on || st.tab === 2 || (st.tab === 3 && !on3);
-      $('reset').disabled = !on;
-      $('key-bars').hidden = st.tab === 3; $('key-ball').hidden = st.tab !== 3;
+      $('pin').disabled = false;
+      $('pin').hidden = first || st.tab === 2 || (st.tab === 1 && !smear);
+      $('reset').disabled = false;
+      $('key-bars').hidden = first || st.tab === 3 || (st.tab === 1 && !smear); $('key-ball').hidden = first || st.tab !== 3;
       $('key-twin').hidden = !(st.tab === 2 && st.twin); $('key-pin').hidden = !(st.tab === 1 && st.pin1);
       $('key-pin3').hidden = !(st.tab === 3 && st.pin3 !== null);
-      $('uw-wrap').hidden = !(on && st.tab === 1);
+      $('uw-wrap').hidden = !(smear && st.tab === 1);
+      $('result').hidden = first || (st.tab === 1 && !smear); $('why').hidden = $('result').hidden;
       const lines = [];
       let why = '', cmp = null;
-      if (!on) { lines.push(div(['locked until you predict'])); why = why1(); }
-      else if (st.tab === 1) {
+      if (st.tab === 1 && smear) {
         const v = view1(), out = v.outs[0].v;
         lines.push(div([`stored: (${v.y.map(f3).join(', ')})`]));
         lines.push(div(['decoded: ', ['span', listMsg(out), 'changed']]));
@@ -410,10 +417,10 @@
       } else if (st.tab === 2) {
         const v = view2();
         lines.push(div([`message: ${listMsg(v.x)} · stored: (${v.y.map(f3).join(', ')})`]));
-        lines.push(div(['sparsest search: ', ['span', listMsg(v.outs[0].v), M.exact(v.outs[0].v, v.x) ? '' : 'changed']]));
+        lines.push(div(['fewest words: ', ['span', listMsg(v.outs[0].v), M.exact(v.outs[0].v, v.x) ? '' : 'changed']]));
         lines.push(div(['smallest ℓ₁ total: ', ['span', listMsg(v.outs[1].v), M.exact(v.outs[1].v, v.x) ? '' : 'changed']]));
         why = why2();
-      } else {
+      } else if (st.tab === 3) {
         const t = st.t / 60, p = [2 + t, t, t];
         if (on3) {
           lines.push(div([`message: free ${f3(p[0])}, prize ${f3(p[1])}, winner ${f3(p[2])}`]));
@@ -422,17 +429,17 @@
             const pp = [2 + st.pin3, st.pin3, st.pin3];
             cmp = `Pinned: t = ${K.fmt(st.pin3, 3)}, length ${f3(M.norm(pp))}, ℓ₁ total ${f3(M.l1norm(pp))}. Now: length ${f3(M.norm(p))}, ℓ₁ total ${f3(M.l1norm(p))}.`;
           }
-        } else lines.push(div(['locked until you predict']));
+        }
         why = why3();
       }
       $('result').replaceChildren(...lines);
       $('why').textContent = why;
       $('compare').hidden = !cmp; if (cmp) $('compare').textContent = cmp;
-      canvas.setAttribute('aria-label', !on ? 'The squeeze lab, waiting for your prediction.' : st.tab === 3 ? `The slice through the line of matching messages; your point at t = ${K.fmt(st.t / 60, 3)}.` : `Message bars, the three stored numbers and the decoded bars.`);
+      canvas.setAttribute('aria-label', st.tab === 3 ? `The slice through the line of matching messages; your point at t = ${K.fmt(st.t / 60, 3)}.` : `Message bars, the three stored numbers and the decoded bars.`);
     }
 
     const RULE_TEXT = {
-      story: 'Every disputed message uses one watchlist word. Ship a squeeze and a decoder only with a certificate: a result of this lesson that covers the pair. House rules: the decoder must be the linear program, because the watchlist will grow to thousands of words; and at most 4 stored numbers.',
+      story: 'Today every disputed message uses one watchlist word. Ship a squeeze and a decoder only with a certificate: a result of this lesson that covers the pair. House rules: the decoder must be the linear program, because later the watchlist will grow to thousands of words, and messages will use dozens of them; and at most 4 stored numbers.',
       vendor: 'Another desk, the same promise. A vendor offers four squeezes of the six words, A to D, each with its table of column dot products. House rules: the linear program, and at most 4 stored numbers.',
       frozen: 'A desk whose six-word watchlist will never grow, so trying every set of words is allowed here: six sets of one word. Storage is tighter, at most 3 stored numbers. Any decoder may ship, with a certificate.',
       wide: 'A desk that can store 5 numbers per message, but needs the linear program, because its watchlist will grow. The vendor’s four squeezes are A to D.',
@@ -467,6 +474,7 @@
     function fixRender() {
       const on = st.predicted, Cs = CASES[st.kind], c = C(), done = st.shipped || st.out;
       const n = c.cols[0].length;
+      ['task', 'fix-controls', 'key-tests', 'result', 'why'].forEach(k => { $(k).hidden = !on; }); canvas.hidden = !on;
       $('task-text').textContent = RULE_TEXT[st.kind];
       $('streak').textContent = `${st.kind === 'story' ? 'the compliance desk' : 'another desk'} · certificate ${Math.min(st.tries + (done ? 0 : 1), 3)} of 3 · budget ${Cs.budget} numbers${Cs.search ? ' · search allowed' : ' · linear program only'}`;
       host.querySelectorAll('[data-sq]').forEach(b => { b.setAttribute('aria-pressed', String(Number(b.dataset.sq) === st.sq)); b.disabled = !on || done; });
@@ -529,11 +537,11 @@
       if (Math.abs(typed - k) > 0.0006) {
         return Math.abs(typed - k) < 0.006
           ? `Your ${$('const').value.trim()} is close to this squeeze’s constant, but not it: type three decimals, as the table shows them.`
-          : `Your ${typed.toFixed(3)} is not the RIP constant of ${c.name} for one-word messages. For columns of length 1 it is the largest absolute dot product between two different columns in the table.`;
+          : `Your ${typed.toFixed(3)} is not the RIP constant of ${c.name} for two words. For columns of length 1 it is the largest absolute dot product between two different columns in the table.`;
       }
-      if (st.res !== st.dec) return `You cite the ${st.res === 'l1' ? 'ℓ₁ result' : 'sparsest-message result'}, but your decoder is ${DEC_NAME[st.dec]}: each result is about its own decoder.`;
+      if (st.res !== st.dec) return `You cite the ${st.res === 'l1' ? 'ℓ₁ result' : 'fewest-words result'}, but your decoder is ${DEC_NAME[st.dec]}: each result is about its own decoder.`;
       const lim = st.res === 'l1' ? M.LIMIT : 1;
-      if (k >= lim) return `The ${st.res === 'l1' ? 'ℓ₁ result needs the constant below 0.4142' : 'sparsest-message result needs the constant below 1'}, and ${c.name} has ${k.toFixed(3)}: ${tests.ok} of 30 on the tests is not a certificate.`;
+      if (k >= lim) return `The ${st.res === 'l1' ? 'ℓ₁ result needs the constant below 0.4142' : 'fewest-words result needs the constant below 1'}, and ${c.name} has ${k.toFixed(3)}: ${tests.ok} of 30 on the tests is not a certificate.`;
       if (st.dec === 'sparsest' && !Cs.search) return `Certified (${k.toFixed(3)} is below 1), but you would search every set of words: six sets here, about 1.0 × 10^200 at 60 words out of 50,000. The house rules require the linear program.`;
       if (n > Cs.budget) return `Certified (${k.toFixed(3)} is below ${st.res === 'l1' ? '0.4142' : '1'}), but you store ${n} numbers and the budget is ${Cs.budget}.`;
       return null;
@@ -557,7 +565,7 @@
       if (err) { st.last = { ok: false, text: err }; if (st.tries >= 3) st.out = true; render(); (st.out ? $('retry') : $('ship')).focus(); return; }
       st.shipped = true;
       const lim = st.res === 'l1' ? '0.4142' : '1';
-      st.last = { ok: true, text: `Certified: the RIP constant of ${c.name} is ${k.toFixed(3)}, below ${lim}, so the ${st.res === 'l1' ? 'ℓ₁ result' : 'sparsest-message result'} recovers every one-word message exactly, from ${n} numbers. The ${tests.ok} of 30 on the tests agrees, but the certificate is what ships.` };
+      st.last = { ok: true, text: `Certified: the RIP constant of ${c.name} is ${k.toFixed(3)}, below ${lim}, so the ${st.res === 'l1' ? 'ℓ₁ result' : 'fewest-words result'} recovers every one-word message exactly, from ${n} numbers. The ${tests.ok} of 30 on the tests agrees, but the certificate is what ships.` };
       st.ledger.push({ name: st.kind === 'story' ? 'The compliance desk' : `Another desk (${CASES[st.kind].search ? 'search allowed' : 'linear program'}, budget ${CASES[st.kind].budget})`, sq: c.name, dec: DEC_NAME[st.dec], k, lim });
       const first = !st.solved;
       st.solved = true;
@@ -596,9 +604,9 @@
       fillWords($('w1')); fillWords($('w2a')); fillWords($('w2b'), true);
       gridTable($('uw'), M.ICO, { hot: true, half: true });
       const qd = document.createElement('div');
-      $('ask').replaceChildren(qd); $('ask').className = 'k-predict';
+      $('ask1').replaceChildren(qd); $('ask1').className = 'k-predict';
       K.ask(qd, {
-        question: 'Predict first. The desk’s smear and the true message, 2.5 times ‘urgent’, squeeze to the same three numbers. The true message has ℓ₁ total 2.5. What is the smear’s ℓ₁ total?',
+        question: 'Predict. The desk’s smear and the true message, 2.5 times ‘urgent’, squeeze to the same three numbers. The true message has ℓ₁ total 2.5. What is the smear’s ℓ₁ total?',
         options: [['1.25', '1.25'], ['1.77', 'About 1.77'], ['2.5', '2.5, the same'], ['4.05', 'About 4.05']],
         right: '4.05',
         hints: {
@@ -606,14 +614,14 @@
           1.77: 'Your 1.77 is the smear’s length, √(1.25² + 5 × 0.559²): squares, then a root. The ℓ₁ total skips both and adds the absolute values.',
           2.5: 'Your 2.5 would make the two messages tie. Add the smear’s six absolute values: 1.25 for ‘urgent’, and what for each of the other five?',
         },
-        explain: '1.25 + 5 × 0.559 = 4.05, against 2.5 for the true message. The smear is the shorter of the two (length 1.77 against 2.5), yet the true message has the smaller total, so a decoder that minimizes the ℓ₁ total would never pick this smear. The lab is open: change the word and the count, then try panels 2 and 3.',
+        explain: '1.25 + 5 × 0.559 = 4.05, against 2.5 for the true message. The smear is the shorter of the two (length 1.77 against 2.5), yet the true message has the smaller total, so a decoder that minimizes the ℓ₁ total would never pick this smear. Now change the word and the count, then try panel 3.',
         onSolved: () => { st.predicted = true; pulse(); render(); },
         focusAfter: () => $('w1'),
       });
       const q3 = document.createElement('div');
       $('ask3').replaceChildren(q3); $('ask3').className = 'k-predict';
       K.ask(q3, {
-        question: 'Before the balls grow: at which t does the round ball, the one that measures length, first touch the line?',
+        question: 'Three words, free, prize and winner, are squeezed to two numbers. The message free 2 is stored as y = (0, 2), and so is every message (2 + t, t, t): a whole line of them. Before any balloon grows: at which t does the round ball, the one that measures length, first touch the line?',
         options: [['0', 't = 0, the true message'], ['-1/3', 't = −1/3'], ['-2/3', 't = −2/3'], ['-1', 't = −1']],
         right: '-2/3',
         hints: {
@@ -621,7 +629,7 @@
           '-1/3': 'Your t = −1/3 gives (1.667, −0.333, −0.333), of length 1.732, shorter than 2. Is it the lowest point of (2 + t)² + 2t²?',
           '-1': 'Your t = −1 gives (1, −1, −1), of length 1.732. Is it the lowest point of (2 + t)² + 2t²?',
         },
-        explain: '(2 + t)² + 2t² = 3t² + 4t + 4 is lowest where its slope 6t + 4 is zero, at t = −2/3: the message (1.333, −0.667, −0.667), of length 1.633, with all three words. The round ball touches there. Press Grow the balls to see where the cornered one touches.',
+        explain: '(2 + t)² + 2t² = 3t² + 4t + 4 is lowest where its slope 6t + 4 is zero, at t = −2/3: the message (1.333, −0.667, −0.667), of length 1.633, with all three words. The round ball touches there. Press Grow the balls to see where the cornered one touches. Panels 2 and 3 are open too.',
         onSolved: () => { st.p3 = true; render(); },
         focusAfter: () => $('grow'),
       });
@@ -647,12 +655,12 @@
       });
       $('reset').addEventListener('click', () => {
         halt();
-        Object.assign(st, { tab: 1, w1: 3, c1: 5, pin1: null, w2a: 0, c2a: 2, w2b: 4, c2b: 2, twin: false, t: 0, grown: false, rc: 0, rd: 0, pin3: null, phase: 1 });
+        Object.assign(st, { tab: 3, w1: 3, c1: 5, pin1: null, w2a: 0, c2a: 2, w2b: 4, c2b: 2, twin: false, t: 0, grown: false, rc: 0, rd: 0, pin3: null, phase: 1 });
         render(); $('reset').focus();
       });
     } else {
       ['explore-controls', 'pin', 'jump', 'reset', 'key-bars', 'key-ball'].forEach(k => { $(k).hidden = true; });
-      ['task', 'fix-controls', 'key-tests'].forEach(k => { $(k).hidden = false; });
+      
       DEC.forEach(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.dec = v; b.addEventListener('click', () => { st.dec = v; changed(); b.focus(); }); $('decoders').append(b); });
       RES.forEach(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.res = v; b.addEventListener('click', () => { st.res = v; st.last = null; render(); b.focus(); }); $('results').append(b); });
       st.opts = catalog('story');
@@ -661,15 +669,15 @@
       const qd = document.createElement('div');
       $('ask').replaceChildren(qd); $('ask').className = 'k-predict';
       K.ask(qd, {
-        question: 'One prediction first. The five-row simplex stores five numbers for six words, nearly one number per word. With the desk’s current decoder, the shortest matching message, how many of the 30 test messages come back exactly?',
+        question: 'One prediction first. The five-row simplex stores five numbers for six words, nearly one number per word. With the desk’s current decoder, the one that returns the matching message of least length, how many of the 30 test messages (each of six words, with counts 1 to 5) come back exactly?',
         options: [['30', '30 of 30'], ['15', '15 of 30'], ['5', '5 of 30'], ['0', '0 of 30']],
         right: '0',
         hints: {
           30: 'Your 30 of 30 says five numbers are enough for six words with a matrix decoder. Six columns in five dimensions: is there a nonzero v with Wv = 0?',
-          15: 'Your 15 says some counts survive and others do not. The shortest decoder is a matrix: if it gets 1 times ‘urgent’ wrong, what does it do to 2 times ‘urgent’?',
+          15: 'Your 15 says some counts survive and others do not. The least-length decoder is a matrix: if it gets 1 times ‘urgent’ wrong, what does it do to 2 times ‘urgent’?',
           5: 'Your 5 says one word survives. The simplex treats all six words alike, with dot product −1/5 between every two columns. Could one word be special?',
         },
-        explain: '0 of 30. Six unit columns with every dot product −1/5 add up to zero (the squared length of their sum is 6 + 30 × (−1/5) = 0), so v = (1, 1, 1, 1, 1, 1) is invisible after the squeeze. The shortest matching message drops that direction from every message: 2.5 times ‘urgent’ comes back as urgent 2.083 and every other word −0.417. Five numbers do not rescue a matrix decoder. Now the desk.',
+        explain: '0 of 30. Six unit columns with every dot product −1/5 add up to zero (the squared length of their sum is 6 + 30 × (−1/5) = 0), so v = (1, 1, 1, 1, 1, 1) is invisible after the squeeze. The least-length decoder drops that direction from every message: 2.5 times ‘urgent’ comes back as urgent 2.083 and every other word −0.417. Five numbers do not rescue a matrix decoder. Now the desk.',
         onSolved: () => { st.predicted = true; changed(); },
         focusAfter: () => host.querySelector('[data-sq]'),
       });

@@ -44,7 +44,19 @@ def surrogate(score=-0.4):
             "zero_one": int(score <= 0)}
 
 
-data = {"cover": cover(), "weights": weights(), "surrogate": surrogate()}
+def squeeze(beta=0.5, T=4):
+    trust, rows = [1.0, 1.0], [{"trust": [1.0, 1.0]}]
+    for _ in range(T):
+        p = trust[1] / sum(trust)
+        y = int(p < 0.5)
+        before = sum(trust)
+        trust = [t * (beta if i != y else 1) for i, t in enumerate(trust)]
+        rows.append({"trust": trust[:], "paid": round(abs(p - y), 2),
+                     "factor": round(sum(trust) / before, 2)})
+    return rows
+
+
+data = {"squeeze": squeeze(), "cover": cover(), "weights": weights(), "surrogate": surrogate()}
 Path(__file__).with_name("figures.json").write_text(
     json.dumps(data, indent=1) + "\n")
 c, w = data["cover"], data["weights"]

@@ -1,0 +1,28 @@
+<style>
+.lab .k-mail { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.lab .k-mail button { font-family: var(--font-mono); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.lab .k-mail button[aria-pressed="true"] { text-decoration: line-through; color: var(--ink-soft); border-style: dashed; }
+.lab .k-street { max-width: 30rem; }
+.key .k-curb { width: var(--space-3); height: var(--space-3); border: var(--line-strong) solid var(--accent); border-radius: 50%; }
+.key .k-was { width: var(--space-5); height: 0; border-top: var(--line-strong) dashed var(--input); }
+@media (max-width: 520px) { .lab .k-mail { grid-template-columns: 1fr 1fr; } .lab .k-mail button { min-height: calc(var(--space-10) + var(--space-1)); } }
+</style>
+<div class="lab" id="lab-street">
+  <div data-k="ask"></div>
+  <p class="note" data-after="open">Last lesson’s hard-SVM on the eight messages (the bias term stays out of the length). Tap a message to throw it out of the training mail, tap again to bring it back. How much mail can you throw out before the street moves?</p>
+  <canvas data-k="stage" class="stage k-street" role="img" data-after="open"></canvas>
+  <div class="key" data-after="open">
+    <span><i class="k-junk"></i>junk</span>
+    <span><i class="k-keep"></i>keep</span>
+    <span><i class="k-line"></i>street’s center</span>
+    <span><i class="k-band"></i>curbs, score ±1</span>
+    <span><i class="k-curb"></i>on a curb</span>
+    <span><i class="k-was"></i>center with all eight</span>
+  </div>
+  <div class="k-mail" role="group" aria-label="Throw a message out, or bring it back" data-k="mail" data-after="open"></div>
+  <div class="readout" aria-live="polite" data-after="open">
+    <p data-k="numbers"></p>
+    <p data-k="why"></p>
+  </div>
+  <div class="row" data-after="open"><button type="button" data-k="reset">Reset</button></div>
+</div>

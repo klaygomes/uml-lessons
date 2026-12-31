@@ -1,0 +1,26 @@
+<div class="lab" id="lab3">
+  <p><strong>One more promise to sign.</strong> The filter is a halfspace over two word counts, junk +1 and keep −1, every message of length at most R = 1. The spammers promise only that the dashed line separates every message with some room. Each round they send, among the messages they haven’t sent yet, the one your filter gets most wrong, until none of those gets past it.</p>
+  <p><strong>Your job:</strong> certify at most 60 mistakes. Choose the length of your comparison vector w*, which points straight across the dashed line. Its margin band is 1/‖w*‖ wide on each side, and every message inside adds to its shortfall C. No message is sent twice, so the mistake rounds can’t fall short by more than C.</p>
+  <p class="k-streak" data-k="streak"></p>
+  <div class="control">
+    <label for="lab3-norm">Comparison length ‖w*‖: <output data-k="norm-out"></output></label>
+    <input id="lab3-norm" data-k="norm" type="range" min="10" max="200" step="1">
+  </div>
+  <canvas data-k="stage" class="stage" role="img"></canvas>
+  <div class="key">
+    <span><i class="k-junk"></i>junk</span>
+    <span><i class="k-keep"></i>keep</span>
+    <span><i class="k-short"></i>inside the band: a shortfall</span>
+    <span><i class="k-band"></i>margin band</span>
+    <span><i class="k-sep"></i>separating line</span>
+    <span><i class="k-line"></i>your filter’s boundary</span>
+  </div>
+  <div class="row">
+    <button type="button" class="k-primary" data-k="submit">Certify, then run</button>
+    <button type="button" data-k="reset">Reset</button>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div class="result" data-k="result"></div>
+    <p data-k="why"></p>
+  </div>
+</div>

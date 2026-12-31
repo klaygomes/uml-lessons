@@ -51,7 +51,7 @@
   </div>
   <div data-k="ask"></div>
   <div data-k="explore-controls">
-    <p class="note">The ten messages, lifted to (1, x₁, x₂), so the bias term is the first weight and is part of the norm. Soft-SVM minimizes λ‖w‖² plus the hinge risk; each message’s slack is its hinge loss.</p>
+    <p class="note">The ten messages, each with a 1 in front, (1, x₁, x₂), so the bias term is the first weight and counts in the length. Soft-SVM minimizes λ‖w‖² plus the hinge risk; each message’s slack is its hinge loss.</p>
     <div class="control">
       <label data-for="lam">λ, the price of length: <output data-k="lam-out">0.1</output></label>
       <input data-k="lam" type="range" min="0" max="1" step="1" value="0">
@@ -82,7 +82,7 @@
       </div>
     </div>
     <div class="row">
-      <button type="button" class="k-primary" data-k="submit">Certify and train</button>
+      <button type="button" class="k-primary" data-k="submit">Ship with this certificate</button>
     </div>
   </div>
   <canvas data-k="stage" class="stage" role="img" tabindex="-1"></canvas>
@@ -95,9 +95,9 @@
     <span data-k="key-pin" hidden><i class="k-pin"></i>pinned λ</span>
   </div>
   <div class="key" data-k="key-fix" hidden>
-    <span><i class="k-hinge"></i>hinge risk of u</span>
-    <span><i class="k-pen"></i>λB²</span>
-    <span><i class="k-est"></i>2ρ²/(λm)</span>
+    <span><i class="k-hinge"></i>violations (hinge risk of u)</span>
+    <span><i class="k-pen"></i>long weights λB²</span>
+    <span><i class="k-est"></i>few labels 2ρ²/(λm)</span>
     <span><i class="k-target"></i>target</span>
   </div>
   <div class="k-win" data-k="win" hidden>
@@ -106,12 +106,12 @@
     <p>Streams still running last month’s weights: <b data-k="win-now">3</b></p>
     <p class="k-story" data-k="win-story"></p>
   </div>
-  <div class="readout" aria-live="polite">
+  <div class="readout" aria-live="polite" data-k="readout">
     <div class="result" data-k="result"></div>
     <p data-k="why"></p>
     <p class="compare" data-k="compare" hidden></p>
   </div>
-  <div class="row">
+  <div class="row" data-k="buttons">
     <button type="button" data-k="pin">Pin this</button>
     <button type="button" class="k-primary" data-k="advance" hidden>Next stream</button>
     <button type="button" class="quiet" data-k="another" hidden>Try another</button>

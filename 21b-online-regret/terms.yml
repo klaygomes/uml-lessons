@@ -1,0 +1,159 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+regret:
+  kind: idea
+  tip: "How many more mistakes (or how much more loss) you piled up than the best fixed choice, looking back."
+  formal: The learner’s total loss minus that of the best fixed rule or vector, on the worst sequence.
+sublinear:
+  kind: idea
+  tip: "Growing more slowly than the number of rounds, so the regret per round goes to zero."
+  formal: \(\mathrm{Regret}(T)/T \to 0\) as \(T \to \infty\).
+deterministic:
+  kind: idea
+  tip: "Uses no chance: the same past always gives the same answer."
+expert:
+  also: [experts]
+  kind: idea
+  tip: "Somebody whose advice you may follow, such as one rule of your class."
+imitator:
+  also: [imitators]
+  kind: idea
+  only: ["21b"]
+  tip: "An expert built to copy a rule: it follows SOA, except on a fixed list of rounds."
+cost:
+  also: [costs]
+  kind: idea
+  only: ["21b"]
+  not: ["cost per round"]
+  tip: "What following one expert would have lost you on this round, from 0 to 1."
+weight:
+  also: [weights]
+  kind: idea
+  tip: "A number that says how strongly one thing counts: a word in a score, an expert in a vote, an edge in a graph."
+trust:
+  kind: idea
+  only: ["21b"]
+  tip: "The number each expert holds. A wrong expert keeps only part of it."
+Weighted-Majority:
+  kind: idea
+  tip: "The learner that keeps a trust for every expert, cuts it after each mistake, and follows an expert with chance equal to its share."
+step size:
+  also: [step sizes]
+  kind: idea
+  tip: "The number that says how much one round changes the learner: how far a step goes, or how hard a wrong expert is cut."
+prediction:
+  also: [predictions]
+  kind: idea
+  only: ["21b"]
+  tip: "What the learner announces before the label: an answer, or here the chance of saying junk."
+online convex optimization:
+  kind: idea
+  tip: "A game of rounds: you pick a vector, then see a convex loss, then pay it."
+Online Gradient Descent:
+  kind: idea
+  tip: "After each round, a small step against the slope of the loss you just paid."
+projection:
+  kind: idea
+  only: ["21b"]
+  tip: "Moving a vector that left the allowed set back to the closest point of it."
+shortfall:
+  kind: idea
+  only: ["21b"]
+  tip: "How far a comparison vector misses a signed score of 1, added over the messages counted."
+comparison vector:
+  kind: idea
+  tip: "One fixed vector that you measure the learner against. The learner never sees it."
+  formal: Written \(\mathbf w^\star\).
+"symbol eta":
+  symbol: "η"
+  kind: symbol
+  only: ["21b"]
+  tip: "“Eta”: the step size."
+"symbol pt":
+  symbol: "p_t"
+  kind: symbol
+  only: ["21b"]
+  tip: "The prediction on round t. With a coin, the chance of saying junk."
+"symbol w star":
+  tex: \mathbf w^\star
+  kind: symbol
+  only: ["21b"]
+  tip: "“w star”: the fixed vector you compare with."
+"formula regret":
+  tex: \mathrm{Regret}_A(\mathcal H, T)
+  kind: symbol
+  tip: "How far learner A can fall behind the best choice in H over T rounds, at worst."
+"formula sqrt bound":
+  tex: \sqrt{2 \log(d) \, T}
+  kind: symbol
+  only: ["21b"]
+  tip: "Weighted-Majority’s ceiling on the regret with d experts and T rounds."
+"formula beta":
+  tex: \beta = e^{-\eta}
+  kind: symbol
+  only: ["21b"]
+  tip: "The slice of its trust a wrong expert keeps: all of it at eta zero, less as eta grows."
+"formula beta m":
+  tex: \beta^{M^\star}
+  kind: symbol
+  only: ["21b"]
+  tip: "What is left of the best expert’s trust after it has been cut once for each of its mistakes."
+"formula slice v":
+  tex: e^{-\eta v_{t,i}}
+  kind: symbol
+  only: ["21b"]
+  tip: "The slice of trust expert i keeps after round t: all of it for cost 0, less for a higher cost."
+"formula expected cost":
+  tex: \langle \mathbf w^{(t)}, \mathbf v_t \rangle
+  kind: symbol
+  only: ["21b"]
+  tip: "What you expect to pay this round: each expert’s cost, weighted by your chance of following it."
+"formula expected cost sum":
+  tex: \sum_i w_i^{(t)} v_{t,i}
+  kind: symbol
+  only: ["21b"]
+  tip: "What you expect to pay this round: each expert’s cost, weighted by your chance of following it."
+"formula eta star":
+  tex: \eta = \sqrt{2 \log(d)/T}
+  kind: symbol
+  only: ["21b"]
+  tip: "The step size that makes the two parts of the bound equal: smaller for longer games."
+"formula eta star ln":
+  tex: \eta = \sqrt{2 \ln d / T}
+  kind: symbol
+  only: ["21b"]
+  tip: "The step size that makes the two parts of the bound equal: smaller for longer games."
+"formula vote p":
+  tex: p_t = \sum_i w_i^{(t)} h_i(x_t)
+  kind: symbol
+  only: ["21b"]
+  tip: "Your chance of saying junk: the total weight of the rules that say junk."
+"formula cost rule":
+  tex: v_{t,i} = |h_i(x_t) - y_t|
+  kind: symbol
+  only: ["21b"]
+  tip: "Rule i’s cost on round t: 1 if it got the message wrong, 0 if right."
+"formula sublinear ratio":
+  tex: \mathrm{Regret}_A(\mathcal H, T)/T \to 0
+  kind: symbol
+  only: ["21b"]
+  tip: "The regret per round goes to zero as the game gets longer."
+"formula mistake sum":
+  tex: \sum_t |p_t - y_t|
+  kind: symbol
+  only: ["21b"]
+  tip: "Your expected number of mistakes, added over the rounds."
+"formula stretch":
+  tex: \ln(1/\beta)/(1-\beta)
+  kind: symbol
+  only: ["21b"]
+  tip: "How much each of the best expert’s mistakes is stretched in your ceiling. Near 1 for a gentle cut."
+"symbol beta":
+  symbol: "β"
+  kind: symbol
+  only: ["21b"]
+  tip: "“Beta”: the slice of its trust a wrong expert keeps."
+"symbol w tilde":
+  tex: \tilde w
+  kind: symbol
+  only: ["21b"]
+  tip: "“w tilde”: an expert’s raw trust, before dividing by the total."

@@ -231,12 +231,12 @@ export default k => {
           circle(sx, P.Y(S.hinge), 5, { cls: 'l21b-pt-accent' }),
           rich(sx + 10, P.Y(S.hinge) - 4, ['f', { sub: 't' }, ` = ${fmt(S.hinge, 1)}`], 'k-num-accent'),
           rich(sx - 10, P.Y(S.zero_one) + 18, [`0-1 loss ${S.zero_one}`], 'k-num', 'end'),
-          rich(sx, P.y1 + 42, [...wt, ': ', fmt(S.score, 1)], 'k-num-accent', 'middle'));
+          text(sx, P.y1 + 42, `your score: ${fmt(S.score, 1)}`, { cls: 'k-num-accent' }));
       } else {
         const sx = P.X(0.6);
         out.push(line(P.x0, P.Y(0) - 2, P.x1, P.Y(0) - 2, { cls: 'k-curve' }),
           line(sx, P.y1, sx, P.Y(1.5), { cls: 'k-guide' }),
-          rich(sx, P.Y(1.5) - 8, [...wt, ' > 0'], 'k-num', 'middle'),
+          text(sx, P.Y(1.5) - 8, 'your score > 0', { cls: 'k-num' }),
           rich(P.x1, P.Y(0.4), ['f', { sub: 't' }, ' ≡ 0'], 'k-num', 'end'));
       }
       return out;
@@ -265,7 +265,34 @@ export default k => {
     ];
   };
 
+  const squeeze = L => {
+    const ph = L.phone, R = DATA.squeeze;
+    const base = ph ? 232 : 224, unit = ph ? 76 : 80, x0 = ph ? 52 : 72, dx = ph ? 56 : 116, bw = ph ? 32 : 56;
+    const out = [text(16, 24, 'total trust of the two experts', { anchor: 'start', cls: 'k-label' })];
+    out.push(line(x0 - 24, base, x0 + 4 * dx + bw, base, { cls: 'k-axis' }));
+    R.forEach((r, i) => {
+      const x = x0 + i * dx, [a, b] = r.trust, total = a + b;
+      out.push(rect(x, base - a * unit, bw, a * unit, { cls: 'l21b-keep' }),
+        rect(x, base - total * unit, bw, b * unit, { cls: 'l21b-junk' }),
+        text(x + bw / 2, base - total * unit - 8, String(Math.round(total * 100) / 100), { cls: 'k-num' }),
+        text(x + bw / 2, base + 18, i ? `${i}` : 'start', { cls: 'k-tick' }));
+      if (i) {
+        out.push(text(x + bw / 2, base + 46, r.paid.toFixed(2), { cls: 'k-num-accent' }),
+          text(x + bw / 2, base + 68, `×${r.factor.toFixed(2)}`, { cls: 'k-num' }));
+      }
+    });
+    out.push(text(x0 - 16, base + 18, 'after', { anchor: 'end', cls: 'k-tick' }),
+      text(x0 - 16, base + 46, 'paid', { anchor: 'end', cls: 'k-tick' }),
+      text(x0 - 16, base + 68, 'total', { anchor: 'end', cls: 'k-tick' }));
+    const ky = base + 104;
+    out.push(rect(16, ky - 10, 12, 12, { cls: 'l21b-keep' }), text(34, ky, 'always keep', { anchor: 'start', cls: 'k-label' }),
+      rect(ph ? 16 : 150, (ph ? ky + 22 : ky) - 10, 12, 12, { cls: 'l21b-junk' }), text(ph ? 34 : 168, ph ? ky + 22 : ky, 'always junk', { anchor: 'start', cls: 'k-label' }));
+    return out;
+  };
+
   const css = [
+    '.k-fig .l21b-keep { fill: var(--paper-2); stroke: var(--ink); stroke-width: var(--line-strong); }',
+    '.k-fig .l21b-junk { fill: var(--ink-soft); stroke: var(--ink); stroke-width: var(--line-strong); }',
     '.k-fig .l21b-sub { font-size: var(--text-fig); }',
     '.k-fig .l21b-const { stroke: var(--ink-soft); stroke-width: var(--line-hair); }',
     '.k-fig .l21b-pred { fill: var(--paper); stroke: var(--accent); stroke-width: var(--line-strong); }',
@@ -294,6 +321,10 @@ export default k => {
   });
 
   return [
+    fig('squeeze', [344, 366], 'The total trust shrinks, and the best expert is inside it',
+      'Five stacked bars: the trust of always keep and always junk at the start and after rounds 1 to 4 against the flipper, each wrong expert keeping half. The totals are 2, 1.5, 1, 0.75 and 0.5. The learner paid 0.50, 0.67, 0.50 and 0.67, and each time the total was multiplied by 0.75, 0.67, 0.75 and 0.67: it lost half of what was paid. Each expert’s own trust is a slice of the total, so the total is never smaller than either one.',
+      'Each round the total loses half of what you paid, as a share of itself. Each expert’s trust is a slice of the total, so the total can never drop below the better one’s.',
+      squeeze),
     fig('cover', [404, 540], 'The flipping adversary forces regret',
       'Ten rounds against two constant hypotheses, always junk and always keep, drawn as two flat lines. On every round the learner predicts one label and the adversary declares the other, so the learner makes 10 mistakes while each constant hypothesis makes 5, a regret of 5, half of the rounds. Below, a fair coin that says junk with probability one half, and the label sealed in an envelope before the coin lands: the coin expects half a mistake per round, 5 in 10.',
       'Whatever a deterministic learner predicts, the adversary declares the opposite, and one of the two constant hypotheses is right on at least half the rounds. A coin it cannot see in advance changes the game.',

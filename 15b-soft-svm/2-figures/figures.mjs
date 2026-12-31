@@ -109,7 +109,7 @@ export default k => {
         [(x, y) => rect(x, y - 11, 26, 14, { cls: 'l15b-band-key' }), ['the margin band']],
         [(x, y) => g({}, line(x + 13, y - 12, x + 13, y + 4, { cls: 'l15b-slack' }), line(x + 7, y - 12, x + 19, y - 12, { cls: 'l15b-slack-cap' })), ['slack ξ: shortfall below 1']],
         [null, ['E inside; I, J on the wrong side'], 'k-num-accent'],
-        [null, [`hinge ${k.fmt(SL.hinge, 1)} + λ‖`, { b: 'w' }, `‖`, { sup: '2' }, ` ${k.fmt(SL.penalty, 3)} = ${k.fmt(SL.objective, 3)}`], 'k-num'],
+        [null, [`avg ${k.fmt(SL.hinge, 1)} + λ‖`, { b: 'w' }, `‖`, { sup: '2' }, ` ${k.fmt(SL.penalty, 3)} = ${k.fmt(SL.objective, 3)}`], 'k-num'],
       ]),
     ];
   };
@@ -409,7 +409,7 @@ export default k => {
   return [
     fig('slack', [340, 620], 'Slack: the shortfall below 1',
       'The ten messages on a grid, the count of “free” across and the count of “meeting” up, junk filled and keep hollow. I has the same counts as G, so its filled dot sits inside G’s ring. Soft-SVM’s line at λ = 0.1, x1 − x2 − 1 = 0, runs between two dashed lines where the signed score is 1 on each side, with the margin band between them tinted. Three bars run from a message to the dashed line on its own side: E, on the right side but inside the band, has slack 0.5; I and J, on the wrong side, have slack 2 and 1.5. Every other message has slack 0. The hinge risk is 0.4, the penalty λ times the squared length of w is 0.075, and the objective is 0.475.',
-      'Each bar runs from a message to the dashed line on its own side, and its slack is how far the signed score falls short of 1. I sits exactly on G, so one of them must pay.',
+      'Each bar runs from a message to the dashed line on its own side, and its slack is how far the signed score falls short of 1 (the bias term counts in the length here). I sits exactly on G, so one of them must pay.',
       slack),
     fig('bounds', [380, 420], 'Labels against dictionary size',
       'A log-log chart of the labels needed for an estimation term of 0.1 against the dictionary size d, from 1,000 to 1,000,000 words. The VC route, m = d over 0.1 squared, is a dashed rising line with square markers, from 100,000 labels at d = 1,000 to 100 million at d = 1,000,000. The margin route, m = rho squared B squared over 0.1 squared with rho squared B squared = 10,000, is a flat solid line at 1 million labels with round markers. The two meet at d = 10,000. At d = 100,000 a vertical bar marks the gap between 10 million and 1 million: a factor of 10. Constants are omitted.',
@@ -429,7 +429,7 @@ export default k => {
       duality, 5),
     fig('sgd', [316, 428], 'Soft-SVM by SGD as a loop',
       'A loop of five boxes. Weights: w is theta over lambda t. Running total: add w to the total. Pick a message: i at random. Signed score below 1: test y_i times the inner product of w and x_i. If yes, the Perceptron update adds y_i x_i to theta; either way the loop returns to the weights for step t + 1. After T steps the output is w bar, the total over T.',
-      'Every step shrinks the weights by dividing by λt and, when the picked message has signed score below 1, adds it to θ: a Perceptron that insists on a margin. The output is the average of the weights.',
+      'Every step shrinks the weights by dividing by λt and, when the picked message has signed score below 1, adds it times its label to θ: a Perceptron that insists on a margin. The output is the average of the weights.',
       sgd, 7),
   ];
 };
