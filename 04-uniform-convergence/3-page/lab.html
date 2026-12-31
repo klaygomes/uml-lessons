@@ -10,7 +10,7 @@
 .lab .ends .k-mark::before { content: ""; position: absolute; left: 50%; top: calc(-1 * var(--space-1)); height: var(--space-1); border-left: var(--line-hair) solid var(--ink-soft); }
 .lab .ends .k-at-60 { left: calc(6 / 22 * 100%); }
 .lab .ends .k-at-200 { left: calc(11 / 22 * 100%); }
-.lab .ends .k-at-1419 { left: calc(20 / 22 * 100%); }
+.lab .ends .k-at-1400 { left: calc(20 / 22 * 100%); }
 .lab .ends .k-budget { left: calc(2490 / 3990 * 100%); }
 .lab input.k-num { width: 5.5em; font: var(--weight-medium) var(--text-ui) / var(--leading-ui) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--input); background: var(--paper); border: var(--line-strong) solid var(--input); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); margin-left: var(--space-1); }
 .lab button.k-primary, .act2 button.k-primary { background: var(--input); border-color: var(--input); color: var(--paper); font-weight: var(--weight-bold); }
@@ -44,7 +44,7 @@
   .lab .k-train-row { gap: var(--space-3); }
   .lab .k-train-row button { padding: var(--space-3); }
   .lab .row button { flex: 1 1 auto; }
-  .lab .ends .k-at-1419 { display: none; }
+  .lab .ends .k-at-1400 { display: none; }
 }
 </style>
 <template id="uc-lab">
@@ -62,7 +62,7 @@
     <div class="control">
       <label data-for="m">Examples per week, m: <output data-k="m-out">60</output></label>
       <input data-k="m" type="range" min="0" max="22" step="1" value="6">
-      <div class="ends" aria-hidden="true"><span>10</span><span class="k-mark k-at-60">60</span><span class="k-mark k-at-200">200</span><span class="k-mark k-at-1419">1,419</span><span>2,000</span></div>
+      <div class="ends" aria-hidden="true"><span>10</span><span class="k-mark k-at-60">60</span><span class="k-mark k-at-200">200</span><span class="k-mark k-at-1400">1,400</span><span>2,000</span></div>
     </div>
   </div>
   <div data-k="fix-controls" hidden>
@@ -75,6 +75,7 @@
       <button type="button" class="k-primary" data-k="run2">Run 300 weeks</button>
     </div>
   </div>
+  <pre data-k="code"></pre>
   <canvas data-k="stage" class="stage" role="img"></canvas>
   <div class="key" data-k="key">
     <span><i class="k-true"></i>true risk</span>
@@ -86,9 +87,9 @@
     <span data-k="key-pin" hidden><i class="k-pin"></i>pinned</span>
   </div>
   <div class="k-win" data-k="win" hidden>
-    <p class="k-win-head" data-k="win-head">Fixed: the release note is true</p>
+    <p class="k-win-head" data-k="win-head">Fixed: the release note is backed</p>
     <p>Examples per week: <b data-k="win-m"></b> for <span data-k="win-k"></span>, within the budget of 2,500.</p>
-    <p>Dashboard against production, on average: version one promised 18% and delivered 28%, a gap of 9.6 points. Now the gap is <b data-k="win-gap"></b> points.</p>
+    <p>Last month, 30 rows on 60 labels: promised 18%, delivered 28%. The average gap today: <b data-k="win-gap"></b> points.</p>
     <p>Weeks the release note was false: <b data-k="win-false"></b> of 300.</p>
     <button type="button" class="k-primary" data-k="next" hidden>Next round</button>
   </div>

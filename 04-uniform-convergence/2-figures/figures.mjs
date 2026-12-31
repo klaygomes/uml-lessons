@@ -48,7 +48,7 @@ export default k => {
         line(P.X(0.24), P.Y(0.24), P.X(0.41), P.Y(0.41), { cls: 'k-curve-soft' }))),
       step(2, 'the thirty rows of one typical week, true risk against empirical risk', g({ anim: { k: 'in', d: 0.9, len: 0.6 } },
         R.map((r, j) => circle(P.X(r), P.Y(WEEK60[j] / 60), 3.5, { cls: j === 6 ? 'l4-win' : j === 0 ? 'l4-hide' : 'l4-dot' })))),
-      step(3, 'ERM sweeps up from the bottom and stops at the lowest dot, h 7', g({ anim: { k: 'move', dy: P.Y(0.1) - win[1], d: 1.6, len: 1.2 } },
+      step(3, 'ERM picks the lowest dot, h 7', g({ anim: { k: 'in', d: 1.6, len: 0.8 } },
         line(P.x0, win[1], P.x1, win[1], { cls: 'l4-sweep' }),
         text(P.x1 - 4, win[1] + 18, ph ? 'ERM: lowest dot' : 'ERM ships the lowest dot', { anchor: 'end', cls: 'k-label' }))),
       step(4, 'the winner h 7 shows 0.183 but its true risk is 0.280: luck minus 0.097', g({ anim: { k: 'in', d: 3, len: 0.6 } },
@@ -101,7 +101,7 @@ export default k => {
       [(x, y) => circle(x + 7, y, 2.5, { cls: 'l4-dot' }), 'empirical risk'],
       [(x, y) => diamond(x + 7, y, 5, 'l4-out'), 'outside its band'],
     ];
-    const pos = ph ? [[0, 0], [150, 0], [0, 26], [150, 26]] : [[0, 0], [150, 0], [270, 0], [410, 0]];
+    const pos = ph ? [[0, 0], [150, 0], [0, 26], [150, 26]] : [[0, 0], [200, 0], [0, 26], [200, 26]];
     return [
       panel(panels[0], WEEK60, 60, false),
       panel(panels[1], WEEK200, 200, true),
@@ -197,39 +197,39 @@ export default k => {
 
   const discretization = L => {
     const ph = L.phone;
-    const P = ph ? plot({ x: 40, y: 50, w: 252, h: 90, xs: [0, 1000], ys: [-1.5, 1.5] })
-      : plot({ x: 60, y: 50, w: 480, h: 90, xs: [0, 1000], ys: [-1.5, 1.5] });
-    const th = P.X(500);
+    const P = ph ? plot({ x: 40, y: 50, w: 252, h: 90, xs: [0, 1], ys: [-1.5, 1.5] })
+      : plot({ x: 60, y: 50, w: 480, h: 90, xs: [0, 1], ys: [-1.5, 1.5] });
+    const th = P.X(0.5);
     const zx = ph ? 16 : 60, zw = ph ? 288 : 480, zy = 196, zh = 76, ay = zy + 48;
     const n = ph ? 5 : 9, mid = Math.floor(n / 2), dx = zw / (n + 1);
     const floats = range(0, n - 1).map(i => zx + dx * (i + 1));
     const [f0, f1] = [floats[mid], floats[mid + 1]];
     return [
-      axes(P, { xTicks: [0, 250, 750, 1000].map(v => [v, String(v)]), yTicks: [], zero: false }),
-      text(P.x1, P.y1 - 10, ph ? 'length x' : 'message length x', { anchor: 'end', cls: 'k-tick' }),
+      axes(P, { xTicks: [0, 0.25, 0.75, 1].map(v => [v, String(v)]), yTicks: [], zero: false }),
+      text(P.x1, P.y1 - 10, ph ? '! per word' : 'exclamation marks per word, x', { anchor: 'end', cls: 'k-tick' }),
       line(P.X(0), P.Y(-1), th, P.Y(-1), { cls: 'k-curve-soft' }),
-      line(th, P.Y(1), P.X(1000), P.Y(1), { cls: 'k-curve' }),
-      text(P.X(250), P.Y(-1) - 10, 'h says −1', { cls: 'k-label' }),
-      text(P.X(750), P.Y(1) - 10, 'h says +1', { cls: 'k-label' }),
+      line(th, P.Y(1), P.X(1), P.Y(1), { cls: 'k-curve' }),
+      text(P.X(0.25), P.Y(-1) - 10, 'h says −1', { cls: 'k-label' }),
+      text(P.X(0.75), P.Y(1) - 10, 'h says +1', { cls: 'k-label' }),
       line(th, P.y0 - 6, th, P.y1 - 8, { cls: 'k-guide' }),
-      text(th, P.y0 - 14, 'cutoff θ = 500', { cls: 'k-num' }),
+      text(th, P.y0 - 14, 'cutoff θ = 0.5', { cls: 'k-num' }),
       rect(th - 8, P.y1 - 8, 16, 16, { cls: 'l4-zoom' }),
       path(`M${th - 8} ${P.y1 + 8}L${zx} ${zy}M${th + 8} ${P.y1 + 8}L${zx + zw} ${zy}`, { cls: 'k-guide' }),
       rect(zx, zy, zw, zh, { cls: 'l4-zoom' }),
       path(`M${f0} ${zy + 26}L${f0} ${zy + 32}L${f1} ${zy + 32}L${f1} ${zy + 26}`, { cls: 'l4-span' }),
-      text((f0 + f1) / 2 + (ph ? 0 : 20), zy + 20, '5.7e-14 apart', { cls: 'k-tick' }),
+      text((f0 + f1) / 2 + (ph ? 0 : 20), zy + 20, '1.1e-16 apart', { cls: 'k-tick' }),
       line(zx + 8, ay, zx + zw - 8, ay, { cls: 'k-axis' }),
       floats.map((x, i) => (i === mid ? '' : circle(x, ay, 3.5, { cls: 'l4-dot' }))),
       circle(f0, ay, 6, { cls: 'l4-win' }),
-      text(f0, ay + 22, 'θ = 500', { cls: 'k-num-accent' }),
-      text(zx, zy + zh + 24, ph ? 'zoomed in: θ sits on a 64-bit float' : 'zoomed in near 500: θ can only sit on a 64-bit float', { anchor: 'start', cls: 'k-label' }),
+      text(f0, ay + 22, 'θ = 0.5', { cls: 'k-num-accent' }),
+      text(zx, zy + zh + 24, ph ? 'zoomed in: θ sits on a 64-bit float' : 'zoomed in near 0.5: θ can only sit on a 64-bit float', { anchor: 'start', cls: 'k-label' }),
       rich(zx, zy + zh + 52, ['at most 2', { sup: '64' }, ' cutoffs, so a finite class:'], { cls: 'k-num' }),
       lines(zx, zy + zh + 74, ph ? ['about 9,610 examples', 'for ε = 0.1, δ = 0.05'] : ['about 9,610 examples for ε = 0.1, δ = 0.05'], { cls: 'k-num' }),
     ];
   };
 
   const css = [
-    '.k-fig .l4-sub { font-size: var(--text-fig); }',
+    '.k-fig .l4-sub { font-size: 0.75em; }',
     '.k-fig .l4-dot { fill: var(--ink); }',
     '.k-fig .l4-hide { fill: none; }',
     '.k-fig .l4-win { fill: var(--accent); stroke: var(--paper); stroke-width: var(--line-hair); }',
@@ -256,7 +256,7 @@ export default k => {
       'The thirty rows of one typical week of 60 examples, each a dot at its true risk across and its empirical risk up, with the diagonal where the two are equal; ERM ships the lowest dot, h 7, which shows 0.183 but has true risk 0.280, luck minus 0.097, while the best row h 1 shows 0.317 at rank 14; the lowest dots all sit below the diagonal.',
       'One typical week of the 30-row dashboard. Each dot is a row: across, its true risk; up, what the dashboard shows. On the dashed diagonal a row shows exactly its true risk. ERM ships the lowest dot, h₇: shown 0.183, true 0.280. The lowest dots all sit below the line, where rows look better than they are.',
       winnersCurse, 5),
-    fig('representative', [370, 710], 'Every row inside its band',
+    fig('representative', [392, 710], 'Every row inside its band',
       'Two panels of the thirty rows, each drawn as a band of plus or minus 0.1 around its true risk with the empirical risk as a dot; with 60 examples a week, row h 18 falls outside its band, luck plus 0.132, so the week is not 0.1-representative; with 200 examples a week every dot is inside its band.',
       'Each row gets a band from its true risk minus 0.1 to plus 0.1. A training sequence is 0.1-representative when every dot lands inside its own band. The typical week of 60 examples fails on one row, h₁₈; a week of 200 examples passes.',
       representative),
@@ -265,11 +265,11 @@ export default k => {
       'The chance that one row with true risk 0.3 is off by more than 0.1, on a log scale. Chebyshev falls like 1/m and Hoeffding falls exponentially: Hoeffding starts worse and is the lower bound from m = 124 on. Both stay above the exact tail, because each must hold for every distribution it covers: Chebyshev for every one with that variance, Hoeffding for every one with that range.',
       concentration),
     fig('union', [440, 480], 'Some row off, at most the sum',
-      'A grid of thirty rows by forty simulated weeks of 60 examples, a cell filled when that row is off by more than 0.1 that week; the union row below marks the weeks where some row is off, 39 of 40; laid end to end the filled cells make 109, 2.7 times the row; over 10,000 weeks some row is off in 0.952 of weeks, the rows added up give 2.79, and Hoeffding allows 18.07.',
+      'A grid of thirty rows by a few dozen simulated weeks of 60 examples, a cell filled when that row is off by more than 0.1 that week; the union row below marks the weeks where some row is off, all but one; laid end to end the filled cells fill that row nearly three times over; over 10,000 weeks some row is off in 0.952 of weeks, the rows added up give 2.79, and Hoeffding allows 18.07.',
       'Each column is one week, each line one row of the dashboard. A week is bad when some row is off, so the bad weeks are the union of the rows’ bad weeks. Added up row by row, the filled cells count every overlap again, which is why the sum can never be smaller.',
       union, 6),
     fig('discretization', [380, 400], 'A real cutoff is a float',
-      'The threshold hypothesis says minus 1 below the cutoff theta = 500 and plus 1 above it; zoomed in near 500, theta can only sit on one of the 64-bit floating-point numbers, neighbours 5.7 times 10 to the minus 14 apart, so the class has at most 2 to the 64 cutoffs and about 9,610 examples suffice for epsilon 0.1 and delta 0.05.',
+      'The threshold hypothesis says minus 1 below the cutoff theta = 0.5 and plus 1 above it; zoomed in near 0.5, theta can only sit on one of the 64-bit floating-point numbers, neighbours just above it 1.1 times 10 to the minus 16 apart, so the class has at most 2 to the 64 cutoffs and about 9,610 examples suffice for epsilon 0.1 and delta 0.05.',
       'A threshold hypothesis says −1 below its cutoff θ and +1 above it. Zoom in far enough and θ can only sit on a 64-bit float, so the class has at most 2⁶⁴ members: about 9,610 examples for ε = 0.1 and δ = 0.05, or 13,538 with the cleaner formula.',
       discretization),
   ];

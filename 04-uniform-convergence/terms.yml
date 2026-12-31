@@ -1,0 +1,103 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+dashboard:
+  kind: mail
+  tip: "Your team’s table: one row per hypothesis, each with its empirical risk on a fresh batch of labels."
+luck:
+  kind: idea
+  only: ["4"]
+  tip: "A hypothesis’s empirical risk minus its true risk. Below zero, it looks better than it is."
+  formal: \(L_S(h) - L_{\mathcal D}(h)\).
+unbiased:
+  kind: idea
+  tip: "It may be off on any one sample, but it’s right on average."
+  formal: An estimate whose expectation equals the quantity it estimates.
+winner’s curse:
+  kind: idea
+  tip: "Pick the best-looking of many noisy scores, and the winner’s score usually flatters it."
+  formal: \(\mathbb E[L_S(h_S)] \le \min_{h \in \mathcal H} L_{\mathcal D}(h) \le \mathbb E[L_{\mathcal D}(h_S)]\).
+ε-representative:
+  also: [representative]
+  kind: idea
+  tip: "A training sequence on which no hypothesis in the class is off from its true risk by more than ε."
+  formal: \(|L_S(h) - L_{\mathcal D}(h)| \le \varepsilon\) for every \(h \in \mathcal H\).
+uniform convergence:
+  also: [uniform convergence property]
+  kind: idea
+  tip: "Enough labels make every hypothesis’s empirical risk accurate at once, with as high a chance as you ask, and how many is enough doesn’t depend on the world."
+linearity of expectation:
+  kind: idea
+  tip: "The average of a sum is the sum of the averages, even when the parts depend on each other."
+law of large numbers:
+  kind: idea
+  tip: "The average of more and more independent draws of the same random number approaches its mean."
+random variable:
+  kind: idea
+  tip: "A number that depends on chance, like this week’s mistake count."
+variance:
+  kind: idea
+  tip: "How widely a number spreads: the average squared distance from its mean."
+  formal: \(\operatorname{Var}[Z] = \mathbb E[(Z - \mathbb E[Z])^2]\).
+Markov’s inequality:
+  also: [Markov]
+  kind: idea
+  tip: "A number that is never negative can’t often be far above its average."
+  formal: For \(Z \ge 0\) and \(a > 0\): \(\mathbb P[Z \ge a] \le \mathbb E[Z]/a\).
+Chebyshev’s inequality:
+  also: [Chebyshev]
+  kind: idea
+  tip: "A number with a small spread is rarely far from its average."
+  formal: \(\mathbb P[|Z - \mathbb E Z| \ge a] \le \operatorname{Var}[Z]/a^2\).
+Hoeffding’s inequality:
+  also: [Hoeffding]
+  kind: idea
+  not: ["Hoeffding’s lemma"]
+  tip: "A ceiling on how often an average of independent, bounded numbers strays far from its mean. It falls exponentially as you add numbers."
+Hoeffding’s lemma:
+  kind: idea
+  tip: "A ceiling on the average of e to a multiple of a bounded number whose mean is 0."
+discretization trick:
+  kind: idea
+  tip: "A computer stores only finitely many values, so a class set by a few numbers is finite after all."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  tip: "The tolerance: how far off you’re willing to let things be."
+  formal: A number strictly between 0 and 1.
+"symbol h s":
+  symbol: "h_S"
+  kind: symbol
+  tip: "The hypothesis the learner returns after seeing the training sequence S."
+"symbol min over h":
+  tex: \min_{h \in \mathcal H} L_{\mathcal D}(h)
+  kind: symbol
+  tip: "The smallest true risk in the class."
+"symbol argmin":
+  symbol: "argmin"
+  kind: symbol
+  tip: "The set of choices that reach the smallest value."
+"symbol m uc":
+  tex: m^{\mathrm{UC}}_{\mathcal H}
+  kind: symbol
+  tip: "How many labels are enough for every hypothesis in H to be accurate, with the chance you ask for. UC is for uniform convergence."
+"symbol m uc of":
+  tex: m^{\mathrm{UC}}_{\mathcal H}(\varepsilon, \delta)
+  kind: symbol
+  tip: "A number of labels that puts every hypothesis within ε of its true risk, with probability at least 1 − δ."
+"symbol expectation s":
+  tex: \mathbb E_S[L_S(h)] = L_{\mathcal D}(h)
+  kind: symbol
+  tip: "Averaged over all possible training sequences, what h shows is its true risk. This needs h chosen before the labels."
+"symbol unit pair":
+  tex: (0,1)^2
+  kind: symbol
+  tip: "A pair of numbers, each strictly between 0 and 1."
+"symbol lambda":
+  symbol: "λ"
+  kind: symbol
+  only: ["4"]
+  tip: "A positive number we’re free to choose, tuned later to get the lowest ceiling."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  only: ["4"]
+  tip: "In the threshold, the cutoff. In the finite-class proof, θ with an index is one example’s loss."

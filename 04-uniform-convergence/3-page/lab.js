@@ -2,14 +2,14 @@
 (() => {
   const K = window.Kit, U = window.UcSim, SEED = 20261127;
   const EPS = 0.05, BUDGET = 2500, M_MIN = 10, M_MAX2 = 4000, WEEKS1 = 1000, WEEKS2 = 300, VMAX = 0.6, SMAX = 0.4;
-  const STEPS = [10, 15, 20, 30, 40, 50, 60, 80, 100, 125, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1419, 1600, 2000];
+  const STEPS = [10, 15, 20, 30, 40, 50, 60, 80, 100, 125, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1400, 1600, 2000];
   const V1 = { shown: 0.1791, delivered: 0.2755 };
   const ROUNDS = [
-    { k: 30, eps: 0.05, delta: 0.05, story: 'Round 1 of 3. The dashboard has the thirty one-feature hypotheses: 30 rows.' },
-    { k: 465, eps: 0.05, delta: 0.05, story: 'Round 2 of 3. The team adds every hypothesis that uses two features: 465 rows.' },
-    { k: 4525, eps: 0.05, delta: 0.05, story: 'Round 3 of 3. Now every hypothesis that uses up to three features: 4,525 rows.' },
+    { k: 30, eps: 0.05, delta: 0.05, story: 'Round 1 of 2. The dashboard has the thirty one-feature hypotheses: 30 rows.' },
+    { k: 465, eps: 0.05, delta: 0.05, story: 'Round 2 of 2. The pull request got merged: every two-feature hypothesis is in, 465 rows. Time to put your prediction to the test.' },
   ];
   const MORE = [
+    { k: 4525, eps: 0.05, delta: 0.05, story: 'Your teammate has another pull request: every hypothesis with up to three features. 4,525 rows, same promise.' },
     { k: 30, eps: 0.05, delta: 0.01, story: 'Next quarter. Thirty rows again, but your manager wants the release note true in 99 weeks out of 100.' },
     { k: 465, eps: 0.06, delta: 0.05, story: 'A looser note. 465 rows, and the team agrees to promise 0.06 instead of 0.05.' },
     { k: 1000, eps: 0.05, delta: 0.05, story: 'A partner team’s dashboard has 1,000 rows, with the same promise as yours.' },
@@ -76,6 +76,7 @@
       : { predicted: false, round: 0, more: -1, m: 60, run: null, runs: 0, view: null, running: null, solved: false, passed: false };
     const mOf = () => (explore ? STEPS[st.mi] : st.m);
     const cur = () => (explore ? { k: st.k, eps: EPS, delta: 0.05 } : st.more >= 0 ? MORE[st.more] : ROUNDS[st.round]);
+    const code = K.code($('code'), explore ? 'rows = {k}\nm = {m}' : 'rows = {k}\neps = {eps}\ndelta = {delta}\nm = {m}');
 
     function plan(w) {
       const phone = w < 560, rowH = 24, v = st.view, c = cur();
@@ -264,10 +265,10 @@
       const gap = S.delivered - S.shown;
       if (k === 1) return `One row: ERM has nothing to choose, so there is no winner’s curse. On average the dashboard shows ${dec(S.shown)} against a true risk of 0.25: a fixed row is unbiased. ${S.nonrep >= 0.01 ? `Single weeks still wobble: in ${pct(S.nonrep)} of weeks the row was more than 0.05 off.` : `At this m, single weeks barely wobble: ${pct(S.nonrep)} of weeks were more than 0.05 off.`}`;
       if (m === STEPS[0]) return `The near end, 10 examples a week: every empirical risk is a multiple of 0.1, and among ${num(k)} rows some row nearly always has a lucky week. The dashboard promises ${dec(S.shown)}, production finds ${dec(S.delivered)}: a gap of ${pts(gap)} points.`;
-      if (m === STEPS[STEPS.length - 1]) return `The far end, 2,000 examples a week: every row’s luck is small, so the winner’s luck has nowhere to hide. The gap is down to ${pts(gap)} points, and ${pct(S.nonrep)} of weeks were not 0.05-representative.`;
-      if (S.nonrep > 0.5) return `${rowsText(k)} and ${num(m)} examples: the dashboard promises ${dec(S.shown)} on average and production finds ${dec(S.delivered)}, a gap of ${pts(gap)} points. In ${pct(S.nonrep)} of weeks some row sat outside its band, and the winner is usually one of those lucky rows. More rows bring more lucky candidates; more examples shrink every row’s luck.`;
+      if (m === STEPS[STEPS.length - 1]) return `The far end, 2,000 examples a week: every row’s luck is small, so the winner’s luck has nowhere to hide. The gap is down to ${pts(gap)} points, and ${S.nonrep ? `only ${pct(S.nonrep)} of weeks were` : 'not one of these weeks was'} unrepresentative at 0.05.`;
+      if (S.nonrep > 0.5) return `${rowsText(k)} and ${num(m)} examples: the dashboard promises ${dec(S.shown)} on average and production finds ${dec(S.delivered)}, a gap of ${pts(gap)} points. In ${pct(S.nonrep)} of weeks some row sat outside its band. ${S.off > 0.5 ? 'Usually the winner is one of those lucky rows.' : `The winner itself was flattered by more than 0.05 in ${pct(S.off)} of weeks.`} More rows bring more lucky candidates; more examples shrink the luck all down the dashboard.`;
       if (S.nonrep > 0.05) return `Closing in: ${pct(S.nonrep)} of weeks still have some row outside its band, and the gap between dashboard and production is ${pts(gap)} points. Keep raising m and watch the amber squares thin out.`;
-      return `Every row inside its band in all but ${pct(S.nonrep)} of weeks: this dashboard is now trustworthy row by row, and the gap is down to ${pts(gap)} points. The next section gives this property its name.`;
+      return `Every row inside its band in ${S.nonrep ? `all but ${pct(S.nonrep)} of weeks` : 'every one of these weeks'}: this dashboard is now trustworthy row by row, and the gap is down to ${pts(gap)} points. The next section gives this property its name.`;
     }
 
     function act1Render() {
@@ -277,6 +278,8 @@
       host.querySelectorAll('[data-rows]').forEach(b => { b.setAttribute('aria-pressed', String(Number(b.dataset.rows) === st.k)); b.disabled = !open || Boolean(st.running); });
       ['m', 'week', 'weeks'].forEach(k => { $(k).disabled = !open || Boolean(st.running); });
       $('pin').disabled = !open || !S || Boolean(st.running);
+      ['explore-controls', 'code', 'week', 'weeks', 'reset'].forEach(k => { $(k).hidden = !open; });
+      $('pin').hidden = !open || !st.touched;
       const parts = [];
       if (v) {
         const e = v.counts[v.win] / v.m, r = U.risk(v.k, v.win);
@@ -288,7 +291,7 @@
         parts.push(line(`Not 0.05-representative: ${pct(S.nonrep)} of weeks · shipped row more than 0.05 above its dashboard number: ${pct(S.off)}`));
       }
       $('result').replaceChildren(...parts);
-      $('why').textContent = !open ? 'Answer the two questions above to unlock the controls. This is one typical week of the 30-row dashboard at 60 examples.' : st.running ? `Running ${num(WEEKS1)} weeks at this setting…` : exploreWhy();
+      $('why').textContent = !open ? 'Answer the two questions above and the controls appear. This is one typical week of the 30-row dashboard at 60 examples.' : st.running ? `Running ${num(WEEKS1)} weeks at this setting…` : exploreWhy();
       $('key-pin').hidden = !st.pinned;
       $('compare').hidden = !st.pinned || !S;
       if (st.pinned && S) {
@@ -303,7 +306,7 @@
       const c = cur(), cert = U.certified(c.k, c.eps, c.delta), m = st.run.m;
       if (st.run.over) return 'over';
       if (m < cert) return st.run.stats.nonrep > c.delta ? 'false' : 'kind';
-      if (m > Math.ceil(cert * 1.02)) return 'waste';
+      if (m > Math.floor(cert * 1.02)) return 'waste';
       return 'pass';
     }
 
@@ -317,10 +320,10 @@
       const b = bound >= 1 ? `at ${num(m)} examples the theorem’s bound on the chance of a bad week is above 1, so it promises nothing`
         : `at ${num(m)} examples the theorem bounds the chance of a bad week only by ${bound.toPrecision(bound < c.delta * 1.01 ? 6 : 2)}, which is above δ = ${c.delta}`;
       const verdict = evaluate();
-      if (verdict === 'false') return `In ${pct(S.nonrep)} of the weeks some row was more than ${c.eps} off: the release note’s promise was false in those weeks. And ${b}.`;
-      if (verdict === 'kind') return `This world was kind to you: ${S.nonrep ? `only ${pct(S.nonrep)} of the 300 weeks had` : 'none of the 300 weeks had'} a row more than ${c.eps} off. But your promise must hold for every distribution, and ${b}. You are guessing, not guaranteeing.`;
-      if (verdict === 'waste') return `The guarantee holds at ${num(m)} examples, but the theorem certifies this dashboard with fewer: your users would label more messages every week than the promise needs. Find the smallest number the theorem certifies.`;
-      return `Certified: every row within ${c.eps} with probability at least ${pct(1 - c.delta)}. The shipped hypothesis stayed within ${c.eps} of its dashboard number ${S.off ? `in all but ${pct(S.off)} of weeks` : `in every one of the ${num(S.n)} weeks`}.`;
+      if (verdict === 'false') return `In ${pct(S.nonrep)} of the weeks some row was more than ${c.eps} off, so in those weeks nothing stood behind the release note. It actually came out false in ${pct(S.broke)} of weeks. And ${b}.`;
+      if (verdict === 'kind') return `This world was kind to you: ${S.nonrep ? `only ${pct(S.nonrep)} of the 300 weeks had` : 'none of the 300 weeks had'} a row more than ${c.eps} off. But your promise must hold for every distribution, and ${b}. The theorem doesn’t back your note.`;
+      if (verdict === 'waste') return `The guarantee holds at ${num(m)} examples, but that is more than 2% above the smallest number the theorem certifies: your users would label messages every week that the promise doesn’t need. Go lower.`;
+      return `Certified: every row within ${c.eps} with probability at least ${pct(1 - c.delta)}. ${S.off ? `In all but ${pct(S.off)} of weeks` : `In every one of the ${num(S.n)} weeks`}, production found the shipped hypothesis at most ${c.eps} worse than its dashboard number.`;
     }
 
     let counting = 0;
@@ -342,7 +345,7 @@
       if (document.activeElement !== $('m2-num')) $('m2-num').value = st.m;
       ['m2', 'm2-num', 'run2'].forEach(k => { $(k).disabled = !st.predicted || Boolean(st.running); });
       $('task-text').textContent = c.story;
-      $('task-goal').textContent = `The release note promises ε = ${c.eps} with δ = ${c.delta}, and the budget is 2,500 labels a week. Goal: the smallest number of examples a week that guarantees, whatever the world, that every row is within ε of its true risk with probability at least 1 − δ.`;
+      $('task-goal').textContent = `The release note promises ε = ${c.eps} with δ = ${c.delta}, and the budget is 2,500 labels a week. Goal: find the smallest number of examples a week for which the theorem certifies, whatever the world, that every row is within ε of its true risk with probability at least 1 − δ. Up to 2% above the smallest still passes. The theorem’s log is the natural one.`;
       $('key-band-text').textContent = `band of ±${c.eps} around it`;
       $('key-full-text').textContent = 'a week the release note was false: the shipped row more than ε above its dashboard number or more than 2ε above the best';
       const parts = [];
@@ -357,11 +360,12 @@
       $('why').textContent = fixWhy();
       const finalRound = st.more >= 0 || st.round === ROUNDS.length - 1;
       $('win').hidden = !pass;
+      $('ask').hidden = st.round > 0 || st.more >= 0;
       $('next').hidden = !pass || finalRound;
       $('another').hidden = !st.solved || !pass;
       if (pass) {
         const S = st.run.stats;
-        $('win-head').textContent = !finalRound ? `Round ${st.round + 1} certified` : st.more >= 0 ? 'Fixed for this dashboard too' : 'Fixed: the release note is true';
+        $('win-head').textContent = !finalRound ? `Round ${st.round + 1} certified` : st.more >= 0 ? 'Fixed for this dashboard too' : 'Fixed: the release note is backed';
         $('win-m').textContent = num(st.run.m);
         $('win-k').textContent = rowsText(c.k);
         $('win-false').textContent = num(S.marks.filter(f => f & 4).length);
@@ -374,6 +378,7 @@
 
     function render() {
       if (explore) act1Render(); else act2Render();
+      code({ ...cur(), m: mOf() });
       stage.resize();
     }
 
@@ -418,7 +423,7 @@
         render();
       };
       K.ask(q1, {
-        question: 'Predict first. The team grows the dashboard from 30 rows to 465, still 60 examples a week. On average over many weeks, the winner’s empirical risk will…',
+        question: 'Predict first. The team grows the dashboard from 30 rows to 465, still 60 examples a week. The new rows are no better and no worse than the old ones. On average over many weeks, the winner’s empirical risk will…',
         options: [['up', 'Go up'], ['down', 'Go down'], ['same', 'Stay about the same']], right: 'down',
         hints: {
           up: 'Every new row is one more chance for a lucky week, and the winner is the smallest number on the dashboard. Does the smallest of more noisy numbers get bigger?',
@@ -433,17 +438,17 @@
               down: 'The winner is picked for its luck as much as for its quality, and the 465 rows spread over the same true risks, 0.25 to 0.40. Does a bigger lottery pick a better row?',
               up: 'Most rows sit in the same 0.25 to 0.40 band as before, and the winner still comes from the crowd of decent rows having a lucky week. Would it drift toward the worst rows?',
             },
-            explain: 'It stays near 0.27: the winner is still a middling row having a lucky week. The dashboard now promises about 13% while production still finds about 27%, so the gap grows from about 10 points to about 14. The lab has pinned the 30-row dashboard and is running the 465-row one.',
+            explain: 'It stays near 0.27: the winner is still a middling row having a lucky week. With 465 rows the dashboard promises about 13% while production still finds about 27%, so the gap grows from about 10 points to about 15. To show you, the lab ran both sizes and pinned the 30-row one. Now drag the labels up to 2,000 and watch the amber dots.',
             onSolved: afterBoth,
             focusAfter: () => $('m'),
           });
         },
         focusAfter: () => q2.querySelector('button'),
       });
-      host.querySelectorAll('[data-rows]').forEach(b => b.addEventListener('click', () => { st.k = Number(b.dataset.rows); newWeek(true); runWeeks(false); render(); }));
+      host.querySelectorAll('[data-rows]').forEach(b => b.addEventListener('click', () => { st.touched = true; st.k = Number(b.dataset.rows); newWeek(true); runWeeks(false); render(); }));
       let queued = 0;
       $('m').addEventListener('input', () => {
-        st.mi = Number($('m').value); $('m-out').textContent = num(mOf());
+        st.mi = Number($('m').value); st.touched = true; $('m-out').textContent = num(mOf()); $('pin').hidden = false; code({ k: st.k, m: mOf() });
         if (queued) return;
         queued = requestAnimationFrame(() => { queued = 0; newWeek(true); runWeeks(false); render(); });
       });
@@ -452,7 +457,7 @@
       $('pin').addEventListener('click', () => { st.pinned = { k: st.k, m: mOf(), ...st.stats }; render(); });
       $('reset').addEventListener('click', () => {
         st.resets++;
-        Object.assign(st, { k: 30, mi: 6, seed: SEED + 104659 * st.resets, weekN: 0, batchN: 0, pinned: null, running: null });
+        Object.assign(st, { k: 30, mi: 6, touched: false, seed: SEED + 104659 * st.resets, weekN: 0, batchN: 0, pinned: null, running: null });
         loop.stop();
         newWeek(false);
         if (st.predicted) runWeeks(false); else st.stats = null;
