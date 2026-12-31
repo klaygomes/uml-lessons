@@ -29,6 +29,20 @@ It should feel like the sibling of the STM32 course (https://www.estacouveflor.c
 
 Read only the paragraphs, top to bottom, and ask of each: does somebody say this to somebody? Three plain statements in a row are the warning sign.
 
+## Make the hard parts easy to enter
+
+The owner finds some lessons, figures, and labs very complex and hard to understand. A new voice alone doesn't fix that. Explaining better comes first, jokes second.
+
+- **One new idea at a time.** If a paragraph, a figure, or a lab brings two, split it. Three new symbols in one formula are too many: meet them one by one before it.
+- **Smallest case first.** Three messages and two rules, counted by hand, before anything with an m in it. Then let one thing grow.
+- **Picture, then words, then formula, then proof.** The reader should be able to guess the formula before seeing it.
+- **Say the point of a theorem in one plain sentence** before stating it, and what it lets you do in the mail room after it.
+- **Proofs in steps with a reason each.** First the trick in one sentence, then the steps, each with its "because". Long bookkeeping goes into a fold, complete, with a line that says what it shows.
+- **Say where it gets hard**, and what the reader may skip the first time and still follow the rest.
+- **Figures:** the reader should get the point within ten seconds. At most five things to look at, words instead of symbols where possible, and what matters most is what the eye meets first. Split or redraw a figure that needs its caption to be understood.
+- **Labs:** one question, one main control, one result to watch. Extra controls and readouts appear only when they're needed. The first touch must already do something visible.
+- Simplifying never means dropping a condition or saying something that's only almost true. If you simplify, say so and give the exact version after it.
+
 ## Let the reader do the work
 
 A moment replaces explanation. It never repeats it. Turn a paragraph into a scene, don't add a scene below it.
