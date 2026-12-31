@@ -160,6 +160,7 @@ print(L_S)
 - The build stops when a step or a code mark names a part the formula does not have, when a step has no code, when the program fails, or when its output differs from the `text` fence. It runs with `python3 -I`.
 - Code is optional: leave out both fences.
 - The program is shown whole, with only the current piece lit: a program that grows step by step starts in its middle, because the steps go from the inside of the formula out.
+- Pointing at, tapping, or arrowing to a piece of the formula lights its partner and shows that step’s sentence in a bubble; the innermost piece under the pointer wins, found by where its ink is. `check_look.mjs` notes glyphs that no step speaks for.
 - Pointing at or tapping a piece lights its partner. Without JavaScript, in print and in `1-prose.html` the steps are a plain list.
 - A statement stays whole in its box, and a sentence that a formula interrupts stays whole: the button, steps, code and output come after. Several readers there are labelled “Read the first formula with me” and so on. A sentence goes on when the formula does not end with a full stop and the next paragraph starts in lower case, or the formula ends with a comma.
 - The formula gets no symbol tips. `_kit/math.mjs` is the skill's renderer with KaTeX `trust` limited to `\htmlClass`.
@@ -307,7 +308,7 @@ node _kit/lab_states.mjs NN-slug
 
 `check_python.mjs` runs every complete program of every lesson in Pyodide and in `python3` and compares what they print. `check_runner.mjs` serves the built demo and presses the buttons (a program that works, one that fails, one that never ends, a stub), then presses Run on every program of every lesson page. `node _kit/check_runner.mjs NN-slug` presses one lesson's. An unsolved exercise may stop with an error; a missing name in it is still reported. Set `SHOTS=prefix` to keep pictures.
 
-`check_look.mjs` fails on sideways scrolling, blocks off the column, uneven space between blocks, overlapping or cut off text in figures, a tip that leaves the screen, and console errors.
+`check_look.mjs` fails on sideways scrolling, blocks off the column, space between blocks that differs from the house distances (`docs/style.md`), overlapping or cut off text in figures, a tip that leaves the screen, and console errors.
 
 ## Running Python in the page
 

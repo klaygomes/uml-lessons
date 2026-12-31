@@ -272,13 +272,13 @@
     pop = owner = null;
   };
   const place = (target) => {
-    const boxes = (partsOf.get(target) || [target]).map(part => part.getBoundingClientRect());
+    const boxes = target.tipBox ? [target.tipBox()] : (partsOf.get(target) || [target]).map(part => part.getBoundingClientRect());
     const left = Math.min(...boxes.map(b => b.left)), right = Math.max(...boxes.map(b => b.right));
     const at = { left, width: right - left, top: Math.min(...boxes.map(b => b.top)), bottom: Math.max(...boxes.map(b => b.bottom)) }, gap = 8;
     const width = pop.offsetWidth, height = pop.offsetHeight, view = html.clientWidth;
     pop.style.left = `${Math.max(gap, Math.min(at.left + at.width / 2 - width / 2, view - width - gap))}px`;
     const below = at.bottom + gap, above = at.top - height - gap;
-    pop.style.top = `${Math.max(gap, below + height <= innerHeight - gap || above < gap ? Math.min(below, innerHeight - height - gap) : above)}px`;
+    pop.style.top = `${Math.max(gap, (below + height <= innerHeight - gap && !(target.tipAbove && above >= gap)) || above < gap ? Math.min(below, innerHeight - height - gap) : above)}px`;
   };
   let copies = 0;
   const figureCopy = figure => {
@@ -315,10 +315,10 @@
       return box;
     });
   };
-  const open = target => {
+  const open = (target, made) => {
     if (owner === target) return clearTimeout(timer);
     hide();
-    const parts = content(target);
+    const parts = made || content(target);
     if (!parts) return;
     owner = target;
     pop = el('div', { className: 'tip-pop', id: 'tip-pop' }, ...parts);
@@ -350,6 +350,11 @@
     else if (!pop?.contains(e.target)) hide();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  window.Tip = {
+    show: (target, nodes, delay = 0) => { clearTimeout(timer); if (delay && owner !== target) timer = setTimeout(() => open(target, nodes), delay); else open(target, nodes); },
+    leave: later,
+    hide,
+  };
   addEventListener('scroll', () => { if (pop && owner) place(owner); }, { passive: true });
   addEventListener('resize', hide);
 })();

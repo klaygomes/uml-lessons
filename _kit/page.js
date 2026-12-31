@@ -1,5 +1,5 @@
 (() => {
-  const WORDS = Object.assign({"step_through": "Step through the figure", "count": "{at} of {total}", "back": "Back", "next": "Next", "replay": "Replay the animation", "replay_label": "Replay the animation: {title}", "figure": "figure", "just_tell": "Just tell me", "read_it": "Read it with me", "close": "Close", "read_label": "Read the formula step by step", "copy_program": "Copy the program", "copied": "Copied", "copy_failed": "Copy did not work", "stuck": "I’m stuck, show me anyway", "stuck_sure": "Press again to open it. The lab stays right here.", "show_working": "Show the working", "opened": "You have fixed it, so this part is open to read.", "read_nth": "Read the {nth} formula with me", "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]}, window.UI?.page);
+  const WORDS = Object.assign({"step_through": "Step through the figure", "count": "{at} of {total}", "back": "Back", "next": "Next", "replay": "Replay the animation", "replay_label": "Replay the animation: {title}", "figure": "figure", "just_tell": "Just tell me", "read_it": "Read it with me", "close": "Close", "read_label": "Read the formula step by step", "copy_program": "Copy the program", "copied": "Copied", "copy_failed": "Copy did not work", "formula_parts": "The formula. Use the arrow keys to hear about each part.", "stuck": "I’m stuck, show me anyway", "stuck_sure": "Press again to open it. The lab stays right here.", "show_working": "Show the working", "opened": "You have fixed it, so this part is open to read.", "read_nth": "Read the {nth} formula with me", "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]}, window.UI?.page);
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const shown = fig => getComputedStyle(fig).display !== 'none';
@@ -145,29 +145,93 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
       if (e.key === 'Escape') close.click();
     });
+    const nameOf = part => [...part.classList].find(c => c.startsWith('fp-') && c !== 'fp-lit').slice(3);
     const partAt = node => {
       const part = node.closest?.('.fp');
-      return part && areas.some(area => area.contains(part)) ? [...part.classList].find(c => c.startsWith('fp-') && c !== 'fp-lit').slice(3) : null;
+      return part && areas.some(area => area.contains(part)) ? nameOf(part) : null;
     };
-    areas.forEach(area => area.addEventListener('pointerover', e => {
+    const formula = math.querySelector('.k-reader-formula');
+    const inked = part => {
+      const range = document.createRange(), boxes = [];
+      for (const node of [part, ...part.querySelectorAll('*')]) {
+        if (node.matches('.pstrut, .katex-strut, .strut, .vlist-s')) continue;
+        if (node.matches('svg, .frac-line')) boxes.push(node.getBoundingClientRect());
+        for (const text of node.childNodes) {
+          if (text.nodeType !== Node.TEXT_NODE || !text.nodeValue.replace(/\u200b/g, '').trim() || node.closest('.katex-mathml')) continue;
+          range.selectNodeContents(text);
+          boxes.push(range.getBoundingClientRect());
+        }
+      }
+      return boxes.filter(r => r.width && r.height);
+    };
+    const around = boxes => new DOMRect(Math.min(...boxes.map(r => r.left)), Math.min(...boxes.map(r => r.top)),
+      Math.max(...boxes.map(r => r.right)) - Math.min(...boxes.map(r => r.left)), Math.max(...boxes.map(r => r.bottom)) - Math.min(...boxes.map(r => r.top)));
+    const holds = (r, x, y, pad = 0) => x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+    const under = (x, y) => {
+      const found = [...formula.querySelectorAll('.katex-html .fp')].map(part => {
+        const boxes = inked(part);
+        if (!boxes.length) return null;
+        const all = around(boxes), grow = Math.max(0, 24 - Math.min(all.width, all.height)) / 2;
+        const rank = boxes.some(r => holds(r, x, y)) ? 0 : holds(all, x, y) ? 1 : holds(all, x, y, grow) ? 2 : 3;
+        return { part, rank, size: all.width * all.height };
+      }).filter(p => p && p.rank < 3);
+      return found.sort((a, b) => a.rank - b.rank || a.size - b.size)[0]?.part;
+    };
+    const words = part => {
+      const step = steps.find(li => li.dataset.part === nameOf(part));
+      if (!step) return null;
+      part.tipBox = () => around(inked(part));
+      part.tipAbove = true;
+      return [make('div', { className: 'k-part-tip' })].map(tip => { tip.append(...[...step.children].map(node => node.cloneNode(true))); return tip; });
+    };
+    const tell = (part, delay) => {
+      const said = part && words(part);
+      if (said) window.Tip?.show(part, said, delay);
+      return Boolean(said);
+    };
+    formula.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
-      const name = partAt(e.target);
-      if (name) light(name); else rest();
-    }));
-    areas.forEach(area => area.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); }));
-    areas.forEach(area => area.addEventListener('click', e => {
-      if (!e.target.closest('.k-reader-formula, pre.k-src')) return;
-      const name = partAt(e.target);
+      const part = under(e.clientX, e.clientY);
+      if (part) { light(nameOf(part)); tell(part, 80); } else { rest(); window.Tip?.leave(); }
+    });
+    formula.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { rest(); window.Tip?.leave(); } });
+    formula.addEventListener('click', e => {
+      const part = under(e.clientX, e.clientY);
+      const name = part ? nameOf(part) : null;
       const step = steps.findIndex(li => li.dataset.part === name);
       if (box.classList.contains('open')) { if (step >= 0) show(step); }
-      else if (e.target.closest('.k-reader-formula')) set(true, Math.max(step, 0));
-      else light(name);
-    }));
-    const source = box.querySelector('pre.k-src');
-    if (source && navigator.clipboard) {
+      else set(true, Math.max(step, 0));
+      if (part) { e.stopPropagation(); window.Tip?.hide(); light(name); tell(part); }
+    });
+    const source = () => box.querySelector('pre.k-src');
+    source()?.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const name = partAt(e.target); if (name) light(name); else rest(); });
+    source()?.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); });
+    source()?.addEventListener('click', e => {
+      const name = partAt(e.target);
+      const step = steps.findIndex(li => li.dataset.part === name);
+      if (!box.classList.contains('open')) light(name); else if (step >= 0) show(step);
+    });
+    let spot = -1;
+    formula.tabIndex = 0;
+    formula.setAttribute('role', 'group');
+    formula.setAttribute('aria-label', WORDS.formula_parts);
+    formula.addEventListener('keydown', e => {
+      const parts = [...formula.querySelectorAll('.katex-html .fp')].filter(part => steps.some(li => li.dataset.part === nameOf(part)));
+      const way = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!way || !parts.length) return;
+      e.preventDefault();
+      spot = (spot < 0 && way < 0 ? parts.length - 1 : spot + way + parts.length) % parts.length;
+      light(nameOf(parts[spot]));
+      window.Tip?.hide();
+      tell(parts[spot]);
+      live.textContent = steps.find(li => li.dataset.part === nameOf(parts[spot])).textContent;
+    });
+    formula.addEventListener('blur', () => { spot = -1; rest(); window.Tip?.leave(); });
+    const program = source();
+    if (program && navigator.clipboard) {
       const copy = make('button', { type: 'button', className: 'k-copy quiet', textContent: WORDS.copy_program });
-      copy.addEventListener('click', () => navigator.clipboard.writeText(`${source.textContent}\n`).then(() => { copy.textContent = WORDS.copied; }, () => { copy.textContent = WORDS.copy_failed; }));
-      source.after(copy);
+      copy.addEventListener('click', () => navigator.clipboard.writeText(`${program.textContent}\n`).then(() => { copy.textContent = WORDS.copied; }, () => { copy.textContent = WORDS.copy_failed; }));
+      program.after(copy);
     }
     areas.forEach(area => area.classList.add('live'));
     open.setAttribute('aria-expanded', 'false');

@@ -115,7 +115,18 @@ A closing `:::` stands alone on its line. Nothing else nests.
 
 ## The look
 
-The colors, fonts, and spacing of the STM32 course, through `tokens.css`. Each kind of text has one look, on every page:
+The colors, fonts, and spacing of the STM32 course, through `tokens.css`.
+
+| Between | Distance |
+|---|---|
+| Paragraphs, lists, tables, and a heading and its text | 17 px |
+| Code, or a formula with its steps, and what is around it | 30 px |
+| A box, figure, or lab and what is around it | 43 px |
+| The end of a section and the next heading | 77 px |
+
+`check_look.mjs` holds these.
+
+A table never widens the page. Its text cells wrap; if it still does not fit, it scrolls and a shaded edge shows that there is more. Each kind of text has one look, on every page:
 
 | Level | Look |
 |---|---|

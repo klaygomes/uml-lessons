@@ -110,12 +110,14 @@
   --space-20: 80px;
 
   --space-gutter: 25px;
-  --space-block: var(--space-6);
-  --space-section: var(--space-14);
-  --space-heading-after: var(--space-4);
+  --space-block: 17px;
+  --space-section: 76.5px;
+  --space-heading-after: 17px;
   --space-header-gap: var(--space-3);
   --space-header-top: 42px;
-  --space-header-after: var(--space-20);
+  --space-header-after: 93px;
+  --space-box: 43px;
+  --space-code: 30px;
   --space-page-bottom: var(--space-20);
   --space-list: var(--space-2);
   --space-lab: var(--space-5);
@@ -151,9 +153,9 @@
   :root {
     --text-table: 12.5px;
     --text-math-display: 0.77em;
-    --space-cell-x: var(--space-3);
-    --space-header-top: var(--space-6);
-    --space-header-after: var(--space-6);
+    --space-cell-x: var(--space-2);
+    --space-header-top: 34px;
+    --space-header-after: 19px;
     --space-lab: var(--space-4);
     --space-panel-x: var(--space-4);
   }

@@ -11,7 +11,8 @@ pre.code code, pre.output code { font-size: 1em; }
 :not(.katex-mathml) > math { font-family: var(--font-math); font-size: var(--text-math); }
 .rule-box { max-width: 100%; }
 table.worked { font-family: var(--font-mono); font-size: var(--text-table); font-variant-numeric: tabular-nums; }
-table.worked td { white-space: nowrap; }
+table.worked td { white-space: normal; }
+table.worked td .katex { white-space: nowrap; }
 table.worked th { white-space: normal; vertical-align: bottom; line-height: var(--leading-heading); }
 table.worked td:first-child, table.worked th:first-child { font-family: var(--font-ui); white-space: normal; color: var(--ink-soft); width: 1%; }
 
@@ -105,3 +106,6 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 @media print { .k-reader-controls, .k-reader-open, .k-copy { display: none !important; } }
 .k-reader pre.k-src .k-line { display: block; padding-left: 4ch; text-indent: -4ch; }
+.k-part-tip { display: grid; gap: var(--space-2); }
+.k-part-tip p { margin: 0; }
+.table { --under: var(--paper); background: linear-gradient(to right, var(--under) 30%, transparent) 0 0 / 40px 100%, linear-gradient(to left, var(--under) 30%, transparent) 100% 0 / 40px 100%, radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 28%, transparent), transparent) 0 0 / 14px 100%, radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 28%, transparent), transparent) 100% 0 / 14px 100%; background-repeat: no-repeat; background-attachment: local, local, scroll, scroll; }

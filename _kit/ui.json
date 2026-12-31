@@ -161,6 +161,7 @@
   "copy_program": "Copy the program",
   "copied": "Copied",
   "copy_failed": "Copy did not work",
+  "formula_parts": "The formula. Use the arrow keys to hear about each part.",
   "stuck": "I’m stuck, show me anyway",
   "stuck_sure": "Press again to open it. The lab stays right here.",
   "show_working": "Show the working",

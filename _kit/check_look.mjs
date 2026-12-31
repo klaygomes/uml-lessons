@@ -54,6 +54,17 @@ async function measure(phone) {
     if (heights.size > 1) broken.push(`${name} changes height between steps: ${[...heights].join(', ')}`);
     box.querySelectorAll('.k-reader-controls button')[2].click();
   }
+  for (const [number, formula] of [...document.querySelectorAll('.k-reader-formula')].entries()) {
+    const steps = document.querySelectorAll('[data-reader]')[number]?.querySelectorAll('.k-reader-steps > li') || [];
+    const named = new Set([...steps].map(li => li.dataset.part));
+    const silent = [];
+    for (const leaf of formula.querySelectorAll('.katex-html span')) {
+      const text = [...leaf.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue.replace(/\u200b/g, '').trim()).join('');
+      if (!/[\p{L}\p{N}∑∏∫√‖∥]/u.test(text) || leaf.closest('.mrel, .mbin, .mpunct, .mopen, .mclose')) continue;
+      if (![...named].some(name => leaf.closest(`.fp-${name}`))) silent.push(text);
+    }
+    if (silent.length && named.size) broken.push(`note: formula ${number + 1}: pointing at “${silent.join(' ')}” says nothing`);
+  }
   document.querySelectorAll('details.k-fold, details.k-more, details.k-answer, main > .toc details').forEach(d => { d.open = true; });
   document.querySelectorAll('.k-working-body').forEach(body => { body.hidden = false; });
   await new Promise(done => setTimeout(done, 120));
@@ -74,6 +85,7 @@ async function measure(phone) {
     const r = e.getBoundingClientRect();
     if (Math.abs(r.right - right) > 1.5 || (!e.matches('.mascot') && Math.abs(r.left - left) > 1.5)) problems.push(`off the column (${Math.round(r.left - left)}, ${Math.round(r.right - right)}): ${name(e)}`);
   }
+  const distance = (e, plain) => (e.matches('.moment, .mascot, .guess, .k-statement, figure, .lab') ? 43 : e.matches('pre, .k-runbox, .k-reader') ? 30 : plain);
   for (const section of main.querySelectorAll('section, .k-proof, .k-more-body, .k-fold-body, .k-guess-held')) {
     if (!shown(section)) continue;
     const gap = parseFloat(getComputedStyle(section).rowGap);
@@ -83,7 +95,8 @@ async function measure(phone) {
       if (a.matches('h2') || (phone && b.matches('.mascot'))) continue;
       const space = b.getBoundingClientRect().top - a.getBoundingClientRect().bottom;
       if (space < -0.5) problems.push(`overlap: ${name(a)} and ${name(b)}`);
-      else if (Math.abs(space - gap) > 2) problems.push(`uneven spacing, ${Math.round(space)} instead of ${Math.round(gap)} px, before ${name(b)}`);
+      const wanted = Math.max(distance(a, gap), distance(b, b.matches('h3') ? 25 : gap));
+      if (space >= -0.5 && Math.abs(space - wanted) > 2) problems.push(`uneven spacing, ${Math.round(space)} instead of ${Math.round(wanted)} px, before ${name(b)}`);
     }
   }
   for (const svg of main.querySelectorAll('figure svg.k-fig, .lab svg')) {
@@ -159,6 +172,7 @@ if (!CHROME) {
 const profile = mkdtempSync(join(tmpdir(), 'look-'));
 const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--allow-file-access-from-files', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
 const problems = [];
+const notes = [];
 const found = [];
 const offered = new Set();
 const marked = new Set();
@@ -204,7 +218,11 @@ try {
     }
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: `(${measure})(${screen === 'phone'})`, awaitPromise: true, returnByValue: true }, sessionId);
     if (exceptionDetails) problems.push(`${where}: the check itself failed: ${exceptionDetails.exception?.description?.split('\n')[0]}`);
-    else problems.push(...[...new Set(result.value)].slice(0, 8).map(p => `${where}: ${p}`));
+    else {
+      const said = [...new Set(result.value)];
+      problems.push(...said.filter(p => !p.startsWith('note: ')).slice(0, 8).map(p => `${where}: ${p}`));
+      if (screen === 'desktop') notes.push(...said.filter(p => p.startsWith('note: ')).map(p => `note: ${page.replace(`${ROOT}/`, '')}: ${p.slice(6)}`));
+    }
     const symbols = await send('Runtime.evaluate', { returnByValue: true, expression: `[JSON.parse(document.getElementById('symbol-tips')?.textContent || '[]').map(s => s.name), [...document.querySelectorAll('.term-symbol')].map(e => e.dataset.term)]` }, sessionId);
     symbols.result?.value[0].forEach(name => offered.add(name));
     symbols.result?.value[1].forEach(name => marked.add(name));
@@ -228,5 +246,6 @@ if (listing) {
   await new Promise(done => process.stdout.write(JSON.stringify(found), done));
   process.exit(0);
 }
+if (notes.length) console.log(notes.sort().join('\n'));
 console.log(problems.sort().join('\n') || `The look holds on ${pages.length} pages, at ${Object.values(SCREENS).join(' and ')} px, always light.`);
 process.exit(problems.length ? 1 : 0);

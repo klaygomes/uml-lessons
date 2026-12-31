@@ -51,13 +51,13 @@ def topbar(root, assets, switch=""):
 <nav class="site-bar" aria-label="{W["site_nav"]}">
 <button type="button" class="bar-button menu-button" aria-controls="site-side" aria-expanded="false" aria-label="{W["all_lessons"]}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 <a class="brand" href="{root}/index.html"><img src="{assets}/site/art/romanesco.webp" alt="" width="40" height="40"><span>{course.NAME}</span></a>
-<div class="bar-links">{"".join(f'<a href="{href}">{label}</a>' for label, href in W["bar_links"])}</div>{switch}
+{switch}<div class="bar-links">{"".join(f'<a href="{href}">{label}</a>' for label, href in W["bar_links"])}</div>
 <button type="button" class="bar-button search-button" data-root="{root}" aria-label="{W["search_course"]}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
 </nav>
 """
 
 
-def sidebar(root, current):
+def sidebar(root, current, switch=""):
     out = [f'<nav class="site-side" id="site-side" aria-label="{W["lessons_nav"]}"><a class="side-home{" current" if current == "home" else ""}" href="{root}/index.html">{W["start_here"]}</a>']
     for name, rows in course.parts():
         opened = " open" if any(r["n"] == current for r in rows) else ""
@@ -66,6 +66,9 @@ def sidebar(root, current):
             f'<span class="n">{r["n"]}</span><span>{html.escape(r["title"])}</span></a></li>'
             for r in rows if r["folder"])
         out.append(f"<details{opened}><summary>{html.escape(name)}</summary><ol>{items}</ol></details>")
+    here = ' current" aria-current="page' if current == "credits" else ""
+    out.append(f'<a class="side-home{here}" href="{root}/credits.html">{words.ui("credits")["title"]}</a>')
+    out.append(switch.replace('class="language"', 'class="side-home side-language"'))
     out.append("</nav>")
     return "".join(out)
 
@@ -130,9 +133,10 @@ def wrap(page, root, number, entries, path=None, named=True):
         raise SystemExit("shell.html needs <div class=\"wrap\"> holding a <header> and a <footer>")
     title = header.group(0)
     if number:
+        name = re.sub(r"<[^>]+>", "", re.search(r"<h1>(.*?)</h1>", title, re.S).group(1)).strip()
         title = title.replace("<h1>", f'<h1><span class="n">{number}</span> ', 1)
-        where = " <span aria-hidden=\"true\">›</span> ".join(
-            f"<span>{html.escape(x)}</span>" for x in (part_of(number), W["lesson"].format(n=number)) if x)
+        part = part_of(number)
+        where = (f'<span>{html.escape(part)}</span><span class="sep" aria-hidden="true">&gt;</span>' if part else "") + f'<span class="here"><span class="n">{number}</span> {name}</span>'
     else:
         where = f"<span>{course.NAME}</span>" if named else ""
     crumbs = f'<nav class="crumbs" aria-label="{W["where"]}">{where}</nav>' if where else ""
@@ -145,7 +149,7 @@ def wrap(page, root, number, entries, path=None, named=True):
         inner += credit(number)
     assets = os.path.relpath(course.ASSETS, path.parent) if path else root
     switch, alternates = counterpart(path)
-    built = (topbar(root, assets, switch) + banner(crumbs, title) + '<div class="site">\n' + sidebar(root, number or "")
+    built = (topbar(root, assets, switch) + banner(crumbs, title) + '<div class="site">\n' + sidebar(root, number or ("credits" if path and path.name == "credits.html" else ""), switch)
              + '\n<main class="wrap" id="story">' + inner + "</main>\n" + on_page(entries) + "\n</div>\n" + FOOTER.format(line=W["footer_line"].format(name=course.NAME), source=SOURCE, root=root, source_word=W["source"], credits_word=W["credits_link"]) + scripts(assets, bool(number)))
     page = page[:start] + built + page[end + len("</div>"):]
     at = page.find("<style")
