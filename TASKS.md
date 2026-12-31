@@ -11,6 +11,9 @@ Rules: `docs/style.md`. Task text for one lesson: `docs/revision-brief.md`. Noth
 - [x] Shared look, moments, folds, tips, search, start page (`_kit/`, `site/`, `terms.yml`)
 - [x] License MITNC-1.1
 - [ ] Lesson 1, the pilot: rewritten, reviewed by a mathematician and a newcomer, second round
+- [ ] Tips that cover a whole expression, such as S ~ D^m (owner, 2026-12-31)
+- [ ] Formula reader, "Read it with me": from the inside out, one part lit, next to the Python that does the same; replaces the symbol-by-symbol folds
+- [ ] Python in the page (Pyodide): a Run button on every program, and "Build it yourself" with friendly results. Tested 2026-12-31: 685 of 686 programs print the same as python3
 - [ ] The owner approves lesson 1
 - [ ] Lessons 2 to 31: rewrite, math check against the old text and the book (also for sentences too close to the book), newcomer check, terms
 - [ ] Old figures with cut or overlapping text: lesson 3 `ladder`, lesson 4 `representative`, lesson 24b `lda` on phones
