@@ -1,0 +1,111 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+compression scheme:
+  also: [compression schemes]
+  kind: idea
+  tip: "A way to pick a few training examples, plus a way to rebuild from them a rule that does as well on all the training examples as the class can."
+  formal: \(\kappa: \mathcal Z^m \to [m]^k\) and \(B: \mathcal Z^k \to \mathcal H\) with \(B(S_{\kappa(S)})\) consistent on realizable \(S\), or an ERM on any \(S\).
+compression bound:
+  also: [compression bounds]
+  kind: idea
+  tip: "A ceiling on the true risk of a rule that can be rebuilt from a few of its training examples, judged by the others."
+leftovers:
+  also: [leftover, leftover examples, leftover messages]
+  kind: idea
+  tip: "The training examples whose positions are not on the kept list."
+  formal: The lesson calls their sequence \(V\), and the error on them \(L_V\).
+rebuilder:
+  kind: idea
+  tip: "The function that makes a rule out of the kept examples alone."
+  formal: The reconstruction function \(B: \mathcal Z^k \to \mathcal H\).
+chooser:
+  kind: idea
+  tip: "The function that reads all the training mail and writes down which positions to keep."
+  formal: The compression function \(\kappa\).
+Bernstein’s inequality:
+  also: [Bernstein]
+  kind: idea
+  tip: "A bound on how far a sum of small independent numbers strays from its mean, using how much they really vary."
+convex hull:
+  kind: idea
+  tip: "All weighted averages of a set of points: the shape a rubber band makes around them."
+monomial:
+  also: [monomials]
+  kind: idea
+  tip: "A product of coordinates, such as x₁ times x₃ squared."
+"symbol kappa":
+  symbol: "κ"
+  kind: symbol
+  tip: "“Kappa”: the chooser, which turns a training sequence into a list of positions."
+  only: ["30"]
+"symbol B":
+  tex: B
+  kind: symbol
+  only: ["30"]
+  tip: "The rebuilder: kept examples in, rule out."
+"symbol S I":
+  symbol: "S_I"
+  kind: symbol
+  only: ["30"]
+  tip: "“S sub I”: the examples at the positions listed in I."
+"symbol lists":
+  symbol: "[ m ]^k"
+  kind: symbol
+  only: ["30"]
+  tip: "All lists of k positions, each from 1 to m, repeats allowed. There are m to the power k of them."
+"symbol V":
+  tex: V
+  kind: symbol
+  only: ["30"]
+  tip: "The leftover examples."
+"symbol L V":
+  symbol: "L_V"
+  kind: symbol
+  only: ["30"]
+  tip: "“L sub V”: the share of the leftover examples that the rule gets wrong."
+"symbol A S":
+  tex: A(S)
+  kind: symbol
+  only: ["30"]
+  tip: "The rule the learner A returns after training on S."
+"formula kappa":
+  tex: \kappa: \mathcal Z^m \to [m]^k
+  kind: symbol
+  only: ["30"]
+  tip: "The chooser takes m examples and returns a list of k positions."
+Gaussian elimination:
+  kind: idea
+  tip: "The school method for solving linear equations: remove one unknown at a time."
+convex combination:
+  also: [convex combinations]
+  kind: idea
+  tip: "A weighted average of points: the shares are never negative and add up to 1."
+"formula fooled":
+  tex: m^k (1-\varepsilon)^{m-k}
+  kind: symbol
+  only: ["30"]
+  tip: "The most the chance of being fooled can be: the number of lists, times the chance that one bad rule passes its exam."
+"formula pass":
+  tex: (1-\varepsilon)^{9996}
+  kind: symbol
+  only: ["30"]
+  tip: "The chance that a rule wrong with chance ε still gets 9,996 fresh messages in a row right, at most."
+"formula draw":
+  tex: S \sim \mathcal D^m
+  kind: symbol
+  only: ["30"]
+  tip: "S is m examples drawn independently from D."
+"formula rebuilt":
+  tex: A(S) = B(S_I)
+  kind: symbol
+  only: ["30"]
+  tip: "The rule the learner returns is what the rebuilder makes of the examples at the listed positions."
+"formula rebuilder":
+  tex: B: \mathcal Z^k \to \mathcal H
+  kind: symbol
+  only: ["30"]
+  tip: "The rebuilder takes k examples and returns a rule of the class."
+"formula corollary":
+  tex: 8k\log(m/\delta)/m
+  kind: symbol
+  only: ["30"]
+  tip: "The theorem’s ceiling when every leftover is right."

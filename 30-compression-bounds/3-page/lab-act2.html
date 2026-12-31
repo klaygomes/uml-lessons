@@ -1,3 +1,36 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: certify the three-score filter</button>
+<style>
+.k30 .ticks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.k30 .ticks button { min-height: 44px; line-height: var(--leading-ui); }
+.k30 pre { margin: 0; }
+.k30 .week2 { display: grid; gap: var(--space-3); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-4); }
+.k30 [hidden] { display: none; }
+.k30 .lane { stroke: var(--rule); stroke-width: 1; }
+.k30 .span { stroke: var(--ink); stroke-width: 4; }
+.k30 .reach { stroke: var(--ink-soft); stroke-width: 1.25; stroke-dasharray: 4 3; }
+.k30 .out { fill: var(--accent); }
+.k30 svg.wide { max-width: 460px; }
+.k30 button.go { justify-self: center; background: var(--input); border-color: var(--input); color: var(--paper); font-weight: var(--weight-bold); }
+.k30 button.go:hover { background: var(--ink); border-color: var(--ink); }
+</style>
+<div class="lab k30" id="lab2">
+  <p><b>Week 1: clean mail, 12,000 labels. For each of the three scores, which junk messages does the chooser keep?</b> Tick as few or as many as you like, then test the scheme.</p>
+  <div class="ticks" data-k="ticks" role="group" aria-label="Junk messages to keep for each score"></div>
+  <svg class="wide" data-k="lanes" viewBox="0 0 340 300" role="img" aria-label="Sample junk messages on three scores"></svg>
+  <p class="legend"><span>■ junk in a sample, raised when kept</span><span>solid bar: the rebuilt box</span><span>dashed: where the junk reaches</span><span>amber: junk the box loses</span></p>
+  <pre data-k="code"></pre>
+  <button type="button" class="go" data-k="test">Test the scheme</button>
+  <p class="why" data-k="why" aria-live="polite"></p>
+  <div class="week2" data-k="week2" hidden>
+    <p><b>Week 2: some users mislabelled.</b> The best box still gets 1 leftover in 100 wrong. The short formula needs zero, so only the long theorem applies. It works on the same list: keep the best box, drop the mail it gets wrong, compress the rest. Compliance lets you go over budget on one condition: name the number of labels first, from this week’s 1 in 100, then certify on a fresh batch of that size. Take it that the fresh batch comes out 1 in 100 wrong too.</p>
+    <div data-k="ask"></div>
+    <div data-k="buy" hidden>
+      <div class="control">
+        <label>Labels m: <output data-k="m-out"></output></label>
+        <input data-k="m" type="range" min="12000" max="30000" step="1000" value="12000" aria-label="Labels m">
+      </div>
+      <pre data-k="code2"></pre>
+      <p class="why" data-k="why2" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="row"><button type="button" data-k="reset">Reset</button></div>
 </div>

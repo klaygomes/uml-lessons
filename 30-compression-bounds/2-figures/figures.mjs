@@ -69,31 +69,31 @@ export default k => {
   const V = DATA.variance;
   const variance = L => {
     const ph = L.phone, sl = L.slug;
-    const P = ph ? k.plot({ x: 48, y: 36, w: 256, h: 176, xs: [0, 60], ys: [0, 0.13] })
-      : k.plot({ x: 64, y: 36, w: 504, h: 188, xs: [0, 60], ys: [0, 0.13] });
-    const bw = ph ? 3 : 6;
-    const bars = V.pmf.filter(([, p]) => p > 0.0005).map(([j, p]) => rect(P.X(j) - bw / 2, P.Y(p), bw, P.Y(0) - P.Y(p), { cls: 'k-bar' }));
-    const pdf = x => Math.exp(-((x - V.mean) ** 2) / (2 * V.wide_var)) / Math.sqrt(2 * Math.PI * V.wide_var);
+    const P = ph ? k.plot({ x: 48, y: 36, w: 256, h: 176, xs: [-45, 45], ys: [0, 0.13] })
+      : k.plot({ x: 64, y: 36, w: 504, h: 188, xs: [-45, 45], ys: [0, 0.13] });
+    const bw = ph ? 2 : 4;
+    const bars = V.pmf.filter(([j, p]) => p > 0.0005 && j - V.mean <= 45).map(([j, p]) => rect(P.X(j - V.mean) - bw / 2, P.Y(p), bw, P.Y(0) - P.Y(p), { cls: 'k-bar' }));
+    const pdf = x => Math.exp(-(x ** 2) / (2 * V.wide_var)) / Math.sqrt(2 * Math.PI * V.wide_var);
     const brk = (a, b, y) => g({}, line(P.X(a), P.Y(y), P.X(b), P.Y(y), { cls: 'l30-brk' }),
       line(P.X(a), P.Y(y) - 5, P.X(a), P.Y(y) + 5, { cls: 'l30-brk' }), line(P.X(b), P.Y(y) - 5, P.X(b), P.Y(y) + 5, { cls: 'l30-brk' }));
     const y1 = 0.098, y2 = 0.118;
     const ly = P.y1 + (ph ? 62 : 64);
-    const mx = P.X(V.marker);
+    const mx = P.X(V.marker - V.mean);
     return [
-      k.axes(P, { zero: false, xTicks: [0, 10, 20, 30, 40, 50, 60].filter(v => !ph || v % 20 === 0).map(v => [v, String(v)]), yTicks: [[0, '0'], [0.05, '0.05'], [0.1, '0.10']] }),
-      T(P.x1, P.y1 + 36, 'mistakes in 1,000 messages', 'k-tick', 'end'),
+      k.axes(P, { zero: false, xTicks: [-40, -20, 0, 20, 40].map(v => [v, k.fmt(v, 0)]), yTicks: [[0, '0'], [0.05, '0.05'], [0.1, '0.10']] }),
+      T(P.x1, P.y1 + 36, 'count minus its mean', 'k-tick', 'end'),
       T(P.x0, P.y0 - 14, 'chance', 'k-tick'),
       line(mx, P.Y(0.085), mx, P.y1, { cls: 'l30-marker' }),
-      ph ? [T(mx + 6, P.Y(0.075), '35: 15 extra', 'k-label'), T(mx + 6, P.Y(0.075) + 18, 'mistakes', 'k-label')]
-        : T(mx + 6, P.Y(0.075), '35: 15 extra mistakes', 'k-label'),
+      ph ? [T(mx + 6, P.Y(0.075), '15 extra', 'k-label'), T(mx + 6, P.Y(0.075) + 18, 'mistakes', 'k-label')]
+        : T(mx + 6, P.Y(0.075), '15 extra mistakes', 'k-label'),
       bars,
-      k.curve(P, pdf, { cls: 'k-curve-soft', from: 0, to: 60 }),
-      brk(V.mean - V.sd, V.mean + V.sd, y1),
-      T(P.X(V.mean), P.Y(y1) - 9, 'spread about 4.4', 'k-num', 'middle'),
-      brk(V.mean - V.wide_sd, V.mean + V.wide_sd, y2),
-      T(P.X(V.mean), P.Y(y2) - 9, 'spread about 16', 'k-num', 'middle'),
-      ph ? k.legend(sl, 16, ly, [['bar', 'mistake count, error rate 0.02'], ['k-curve-soft', 'worst case, variance 250']], { cols: 1, dy: 22 })
-        : k.legend(sl, 64, ly, [['bar', 'mistake count at error rate 0.02'], ['k-curve-soft', 'worst case, variance 250']], { dx: 300 }),
+      k.curve(P, pdf, { cls: 'k-curve-soft', from: -45, to: 45 }),
+      brk(-V.sd, V.sd, y1),
+      T(P.X(0), P.Y(y1) - 9, 'spread about 4.4', 'k-num', 'middle'),
+      brk(-V.wide_sd, V.wide_sd, y2),
+      T(P.X(0), P.Y(y2) - 9, 'spread about 16', 'k-num', 'middle'),
+      ph ? k.legend(sl, 16, ly, [['bar', 'mistakes, rate 0.02 (mean 20)'], ['k-curve-soft', '1,000 fair coins (mean 500)']], { cols: 1, dy: 22 })
+        : k.legend(sl, 64, ly, [['bar', 'mistake count, mean 20'], ['k-curve-soft', '1,000 fair coins, mean 500']], { dx: 300 }),
     ];
   };
 
@@ -107,15 +107,8 @@ export default k => {
     for (let i = 1; i <= 8; i++) for (let j = 1; j <= 8; j++) cells.push(rect(cx(j), cy(i), c, c, { cls: 'l30-cell' }));
     const pick = ([i, j], n, last) => g({},
       rect(cx(j) + 2, cy(i) + 2, c - 4, c - 4, { cls: last ? 'k-box-accent' : 'l30-past', rx: 2 }),
-      rich(cx(j) + c / 2, cy(i) + c / 2 + 4, ['S', { sub: String(n) }], last ? 'k-num-accent' : 'k-tick', 'middle'));
+      T(cx(j) + c / 2, cy(i) + c / 2 + 4, String(n), last ? 'k-num-accent' : 'k-tick', 'middle'));
     const gw = 8 * c;
-    const rx = ph ? 16 : 360, ry = ph ? gy + gw + 128 : 72;
-    const ruler = g({},
-      T(rx, ry, 'm = 10,000, k = 4', 'k-label'),
-      rich(rx, ry + 30, ['lists: m', { sup: 'k' }, ' = 10', { sup: String(LI.count_exp) }], 'k-num'),
-      arrow(L.slug, [[rx + 20, ry + 42], [rx + 20, ry + 74]]),
-      T(rx + 34, ry + 62, 'take the log', 'k-tick'),
-      rich(rx, ry + 96, ['k log m = ', String(LI.log.toFixed(1))], 'k-num-accent'));
     return [
       rich(gx + gw / 2, gy - 26, ['second position i', { sub: '2' }], 'k-tick', 'middle'),
       [1, 2, 3, 4, 5, 6, 7, 8].map(j => T(cx(j) + c / 2, gy - 8, String(j), 'k-tick', 'middle')),
@@ -123,13 +116,15 @@ export default k => {
       ph ? rich(16, gy - 8, ['i', { sub: '1' }], 'k-tick') : rich(gx - 8, gy - 8, ['i', { sub: '1' }], 'k-tick', 'end'),
       cells,
       rect(gx - 5, gy - 0 - 5, gw + 10, gw + 10, { cls: 'l30-outline', rx: 4 }),
-      ph ? [T(16, gy + gw + 26, 'some list is bad: chance at', 'k-label'), rich(16, gy + gw + 46, ['most m', { sup: 'k' }, ' δ = 64 δ'], 'k-label'),
-        T(16, gy + gw + 72, 'each cell: one list, bad with', 'k-tick'), T(16, gy + gw + 92, 'chance at most δ', 'k-tick')]
-        : [rich(gx - 5, gy + gw + 26, ['some list is bad: chance at most m', { sup: 'k' }, ' δ = 64 δ'], 'k-label'),
-          rich(gx - 5, gy + gw + 48, ['each cell: one list (i', { sub: '1' }, ', i', { sub: '2' }, '), bad with chance at most δ'], 'k-tick')],
-      picks.map((p, n) => step(n + 1, n === 3 ? 'the learner picks the list (4, 4): still inside the outline' : `a new training sequence: the learner picks (${p.join(', ')})`,
+      ph ? [T(16, gy + gw + 26, 'each cell: one list, fools us', 'k-label'), T(16, gy + gw + 46, 'with chance at most p', 'k-label'),
+        rich(16, gy + gw + 72, ['any cell: at most m', { sup: 'k' }, ' p = 64 p'], 'k-num'),
+        T(16, gy + gw + 100, 'run 1 to 4: the list picked on', 'k-tick'), T(16, gy + gw + 118, 'four lots of new mail', 'k-tick')]
+        : [T(348, 72, 'small case: 8 messages, lists of 2', 'k-name'),
+          T(348, 108, 'each cell: one list, fools us', 'k-label'), T(348, 128, 'with chance at most p', 'k-label'),
+          rich(348, 162, ['any cell: at most m', { sup: 'k' }, ' p = 64 p'], 'k-num'),
+          T(348, 204, 'run 1 to 4: the list picked', 'k-tick'), T(348, 222, 'on four lots of new mail;', 'k-tick'), T(348, 240, 'amber: the latest one', 'k-tick')],
+      picks.map((p, n) => step(n + 1, n === 3 ? 'run 4: the learner picks the list (4, 4), still inside the outline' : `new mail: the learner picks (${p.join(', ')})`,
         g(fadeIn(0.2 + n * 1.1, 0.6), pick(p, n + 1, n === 3)))),
-      step(5, 'ten thousand positions, lists of four: the log of 10 to the 16 is 36.8', g(fadeIn(4.8), ruler)),
     ];
   };
 
@@ -365,13 +360,13 @@ export default k => {
       'Each end of each interval is set by one junk example. The box rebuilt from the list (1, 4, 1, 2) alone lands on the tightest box.',
       compressRebuild, 4),
     fig('variance', [312, 330], 'A quiet count and a loud one',
-      `Mistake counts over 1,000 messages on an axis from 0 to 60. Bars: the count at error rate 0.02, centred at 20 with a spread of about 4.4 either way. A dashed bell: a worst-case quantity with the same mean and variance 250, spread about 16. A vertical marker at 35, 15 extra mistakes.`,
-      'Both have mean 20. The mistake count at error rate 0.02 swings about 4.4 either way; the worst-case quantity swings about 16.',
+      `Two counts, each minus its own mean, on an axis from -45 to 45. Bars: mistakes in 1,000 messages at error rate 0.02, mean 20, spread about 4.4 either way. A dashed bell: heads in 1,000 fair coins, mean 500, spread about 16. A vertical marker at 15 extra mistakes.`,
+      'Each count, minus its own mean. Mistakes at rate 0.02 (mean 20) swing about 4.4 either way. A thousand fair coins (mean 500), the worst case Hoeffding allows for, swing about 16.',
       variance),
-    fig('union-over-indices', [344, 520], 'Every list, one outline',
-      `An 8 by 8 grid of cells for m = 8 and k = 2: each cell is one list (i1, i2) of positions, and each is bad with chance at most delta. An outline around the whole grid says some list is bad with chance at most m to the k times delta, 64 delta. Each new training sequence S1, S2, S3, S4 makes the learner pick a list: (2, 7), (5, 1), (8, 3) and (4, 4). Every pick lands inside the outline. A side note: for m = 10,000 and k = 4 there are 10 to the 16 lists, and the log of that is ${LI.log.toFixed(1)}.`,
-      'Whatever list the learner picks after looking, it is one of the cells inside the outline. For ten thousand messages and lists of four, the log of the count is about 36.8.',
-      union, 5),
+    fig('union-over-indices', [344, 430], 'Every list, one outline',
+      `A small case: an 8 by 8 grid of cells for 8 messages and lists of 2 positions, each cell one list that fools us with chance at most p. An outline around the whole grid: any cell fools us with chance at most m to the k times p, 64 p. On four lots of new mail the learner picks (2, 7), (5, 1), (8, 3) and (4, 4), marked 1 to 4; every pick lands inside the outline.`,
+      'Whatever list the learner picks after looking, it is one of the cells inside the outline, so the chance of being fooled is at most the sum over all cells.',
+      union, 4),
     fig('agnostic-upgrade', [348, 448], 'Discard the mistakes, then compress',
       `Three rows of the same ${A.S.length} capitals scores, junk dots above the line and keep dots below. Row 1: an ERM threshold with its ${ag.erm_errors} mistakes crossed. Row 2: those ${ag.erm_errors} faded out, ${ag.clean} left, now realizable. Row 3: one kept example, number ${ag.kept}, ringed, and the threshold rebuilt from it, which makes the same ${ag.th_errors} mistakes as the ERM threshold.`,
       `The ERM threshold makes ${ag.erm_errors} mistakes. Without them the ${ag.clean} that remain are realizable, and the threshold rebuilt from one kept example makes the same ${ag.th_errors}.`,

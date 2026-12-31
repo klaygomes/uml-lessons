@@ -7,13 +7,13 @@
   },
   "variance": {
     "title": "A quiet count and a loud one",
-    "caption": "Both have mean 20. The mistake count at error rate 0.02 swings about 4.4 either way; the worst-case quantity swings about 16.",
+    "caption": "Each count, minus its own mean. Mistakes at rate 0.02 (mean 20) swing about 4.4 either way. A thousand fair coins (mean 500), the worst case Hoeffding allows for, swing about 16.",
     "animated": false,
     "phone": true
   },
   "union-over-indices": {
     "title": "Every list, one outline",
-    "caption": "Whatever list the learner picks after looking, it is one of the cells inside the outline. For ten thousand messages and lists of four, the log of the count is about 36.8.",
+    "caption": "Whatever list the learner picks after looking, it is one of the cells inside the outline, so the chance of being fooled is at most the sum over all cells.",
     "animated": true,
     "phone": true
   },
