@@ -6,7 +6,6 @@ import tempfile
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent
-ROOT = KIT.parent
 sys.path.insert(0, str(KIT))
 
 import blocks  # noqa: E402
@@ -85,13 +84,14 @@ def page(folder: Path, md: Path, body: str) -> str:
     other = "1-sheet.html" if not sheet else "1-prose.html"
     other_label = DOCS["1-sheet.md" if not sheet else "1-prose.md"] + (f" {W['has_answers']}" if not sheet else "")
     kit_css = (KIT / "page.css").read_text(encoding="utf-8")
+    assets = chrome.relative_assets(folder)
     shell = f"""<!doctype html>
-<html lang="en">
+<html lang="{W["lang"]}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-<link rel="stylesheet" href="../tokens.css">
-<link rel="stylesheet" href="../lesson.css">
+<link rel="stylesheet" href="{assets}/tokens.css">
+<link rel="stylesheet" href="{assets}/lesson.css">
 <style>
 {kit_css}
 </style>
@@ -103,7 +103,7 @@ def page(folder: Path, md: Path, body: str) -> str:
 </div>
 </html>
 """
-    return chrome.wrap(shell, "..", None, chrome.contents(body))
+    return chrome.wrap(shell, "..", None, chrome.contents(body), folder / md.name.replace(".md", ".html"))
 
 
 def build(folder: Path) -> list[Path]:
@@ -113,17 +113,17 @@ def build(folder: Path) -> list[Path]:
         if not md.exists():
             continue
         out = folder / name.replace(".md", ".html")
-        sources = [md, course.ROOT / "terms.yml", course.ROOT / "series.md", *course.ROOT.glob("[0-3]*/terms.yml"), *KIT.glob("*.py"), *KIT.glob("*.css")]
+        sources = [md, course.ROOT / "terms.yml", course.ASSETS / "series.md", *course.ROOT.glob("[0-3]*/terms.yml"), *KIT.glob("*.py"), *KIT.glob("*.css")]
         if out.exists() and out.stat().st_mtime >= max(source.stat().st_mtime for source in sources):
             built.append(out)
             continue
         src = folder / name.replace(".md", ".src.html")
         src.write_text(page(folder, md, render(md)), encoding="utf-8")
-        run = subprocess.run(["node", str(KIT / "math.mjs"), str(src), str(out), "--css", "../katex/katex.min.css"],
+        run = subprocess.run(["node", str(KIT / "math.mjs"), str(src), str(out), "--css", f"{chrome.relative_assets(folder)}/katex/katex.min.css"],
                              capture_output=True, text=True)
         errors = run.stderr.count("math error")
         if errors:
-            print(f"{md.relative_to(ROOT)}: {errors} formula(s) failed to render", file=sys.stderr)
+            print(f"{md.relative_to(course.ROOT)}: {errors} formula(s) failed to render", file=sys.stderr)
         if not out.exists():
             raise SystemExit(run.stderr)
         src.unlink()
@@ -132,10 +132,10 @@ def build(folder: Path) -> list[Path]:
 
 
 def main() -> None:
-    folders = [Path(a) for a in sys.argv[1:]] or sorted(p for p in ROOT.glob("[0-3][0-9]*-*/") if p.is_dir())
+    folders = [Path(a) for a in sys.argv[1:]] or sorted(p for p in course.ROOT.glob("[0-3][0-9]*-*/") if p.is_dir())
     for folder in folders:
         for out in build(folder.resolve()):
-            print(out.relative_to(ROOT))
+            print(out.relative_to(course.ROOT))
 
 
 if __name__ == "__main__":

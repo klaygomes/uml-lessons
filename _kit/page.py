@@ -187,6 +187,40 @@ def check(html):
     return problems
 
 
+def same_anchors(body, original):
+    """Give sections and folds the ids the original has, so that links and build.py work in both editions."""
+    for tag, pattern, ids in (("section", r'<section id="([^"]+)">', blocks.section_ids(original)),
+                              ("fold", r'<details class="k-fold" id="([^"]+)">', blocks.fold_ids(original))):
+        found = re.findall(pattern, body)
+        if len(found) != len(ids):
+            raise SystemExit(f"the translation has {len(found)} {tag}s and the original has {len(ids)}")
+        queue = iter(ids)
+        body = re.sub(pattern, lambda m: m.group(0).replace(f'id="{m.group(1)}"', f'id="{next(queue)}"'), body)
+    return body
+
+
+def heading_ids(body, lesson):
+    """Give every h3 an id; a translated page takes the ids of the English one."""
+    taken = set(re.findall(r'\sid="([^"]+)"', body))
+    english = []
+    built = course.ASSETS / lesson.name / "3-page" / "3-page.html"
+    if course.TRANSLATED and built.exists():
+        english = re.findall(r'<h3 id="([^"]+)"', built.read_text(encoding="utf-8"))
+    if len(english) != len(re.findall(r"<h3>", body)):
+        english = []
+    queue = iter(english)
+
+    def one(m):
+        first = next(queue, None) or re.sub(r"[^a-z0-9]+", "-", html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).lower()).strip("-") or "part"
+        name, n = first, 2
+        while name in taken:
+            name, n = f"{first}-{n}", n + 1
+        taken.add(name)
+        return f'<h3 id="{name}">{m.group(1)}</h3>'
+
+    return re.sub(r"<h3>(.*?)</h3>", one, body, flags=re.S)
+
+
 def contents(body, items):
     if len(items) < 4:
         return body
@@ -229,22 +263,27 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     body = wrap_working(body, working)
     body = motion_text(body, still_text)
     number = number or course.number_of(lesson)
+    original = course.ASSETS / lesson.name / "1-prose.md"
+    if course.TRANSLATED:
+        body = same_anchors(body, original.read_text(encoding="utf-8"))
     root = chrome.relative_root(here)
+    assets = chrome.relative_assets(here)
     entries = chrome.contents(body)
+    body = heading_ids(body, lesson)
     body = blocks.finish(body, number, root, lesson, here)
     body = terms.mark(body, terms_of or number)
     body = contents(body, entries)
     body = highlight.highlight(body)
     page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body + "\n" + terms.symbols(terms_of or number) + terms.formals(terms_of or number))
-    page = chrome.wrap(page, root, number, entries)
+    page = chrome.wrap(page, root, number, entries, here / "3-page.html")
     (here / "3-page.src.html").write_text(page, encoding="utf-8")
-    subprocess.run(["node", str(KIT / "math.mjs"), str(here / "3-page.src.html"), str(here / "3-page.html"), "--css", f"{root}/katex/katex.min.css"], check=True)
+    subprocess.run(["node", str(KIT / "math.mjs"), str(here / "3-page.src.html"), str(here / "3-page.html"), "--css", f"{assets}/katex/katex.min.css"], check=True)
     for css in ("tokens.css", "lesson.css"):
-        text = (KIT.parent / css).read_text(encoding="utf-8").replace('url("site/', f'url("{root}/site/')
+        text = (KIT.parent / css).read_text(encoding="utf-8").replace('url("site/', f'url("{assets}/site/')
         (here / css).write_text(text, encoding="utf-8")
     html = (here / "3-page.html").read_text(encoding="utf-8")
     if not html.lstrip().lower().startswith("<!doctype"):
-        html = '<!doctype html>\n<html lang="en">\n' + html.lstrip() + "\n</html>\n"
+        html = f'<!doctype html>\n<html lang="{words.ui("kit")["lang"]}">\n' + html.lstrip() + "\n</html>\n"
         (here / "3-page.html").write_text(html, encoding="utf-8")
     problems = check(html) + broken_links(html, here) + [f"missing slot {m}" for m in missing]
     print(f"{here / '3-page.html'}: {len(html) // 1024} KB, {len(slots)} slots filled")

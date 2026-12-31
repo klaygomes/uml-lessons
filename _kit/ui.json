@@ -62,7 +62,28 @@
   "has_answers": "(has the answers)",
   "spoilers_title": "Spoilers ahead",
   "spoilers": "This sheet has the answers to the lab and to the concept check. If you’re taking the lesson, go there first.",
-  "built_on_lesson": "[{name}: built on the lesson page]"
+  "built_on_lesson": "[{name}: built on the lesson page]",
+  "name": "The Mail Room",
+  "lang": "en",
+  "other_lang": "pt-BR",
+  "other_language": "Português",
+  "untranslated": "",
+  "bar_links": [
+   [
+    "STM32, step by step",
+    "https://www.estacouveflor.com/stm32-lessons/"
+   ],
+   [
+    "Esta couve flor",
+    "https://www.estacouveflor.com/"
+   ]
+  ],
+  "statement_words": "Proposition|Theorem|Lemma|Corollary|Definition|Claim|Fact",
+  "proof_words": "Proof",
+  "after_words": "Read|In plain|In words|In one sentence|Here|From the inside|Inside out|The idea|Why|Before|This |Let’s",
+  "lesson_word": "[Ll]esson",
+  "why": "Why:",
+  "stop_words": "a an and are as at be by for from has have in is it its no not of on or so that the their then there this to was we what when which with you your"
  },
  "home": {
   "lead": "Build a mail filter that learns, and find out why it can.",

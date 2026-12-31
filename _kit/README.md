@@ -70,6 +70,7 @@ Found by itself, with nothing to write: statements (`**Theorem`, `**Definition` 
 | `build-figures.mjs` | Writes `NAME.html` (wide) and `NAME.phone.html` (phone) per figure, each a standalone diagram that passes diagram-design's `self_check.py` and `verify-geometry.py`, plus `index.json` with captions. |
 | `page.py` | Builds the page and runs the build checks. |
 | `moments.py` | Turns the `:::` blocks of the lesson text into HTML. |
+| `localize.py` | The Portuguese edition. See `docs/translation.md`. |
 | `reader.py` | The `::: formula` block. |
 | `math.mjs` | Renders the math with KaTeX from `LEARNING_LADDER_HOME`. |
 | `blocks.py` | Finds statements, proofs and program output, and links mentions of earlier lessons. |
@@ -296,7 +297,7 @@ node _kit/check_runner.mjs
 node _kit/lab_states.mjs NN-slug
 ```
 
-`lab_states.mjs` plays with every lab of one page (buttons, sliders, menus, Reset, Try another) and prints each message it saw, with the control settings and the last actions that led to it. Numbers are folded together. It samples, it doesn't prove: `--steps N` looks longer, and text drawn on a canvas isn't seen.
+`lab_states.mjs` plays with every lab of one page (buttons, sliders, menus, Reset, Try another) and prints each message it saw, with the control settings and the last actions that led to it. Numbers are folded together. It samples, it doesn't prove: `--steps N` looks longer, and text drawn on a canvas isn't seen. It first answers each opening question, and stops an episode after `--seconds` (40). Every `h3` on a page has an id made from its words (a translated page takes the English ones), so links can point at it.
 
 `check_python.mjs` runs every complete program of every lesson in Pyodide and in `python3` and compares what they print. `check_runner.mjs` serves the built demo and presses the buttons (a program that works, one that fails, one that never ends, a stub), then presses Run on every program of every lesson page. `node _kit/check_runner.mjs NN-slug` presses one lesson's. An unsolved exercise may stop with an error; a missing name in it is still reported. Set `SHOTS=prefix` to keep pictures.
 

@@ -81,7 +81,7 @@ def steps(lines, slots, fail):
         fail("every step ends with a “Why:” line")
     if not found:
         fail("no steps in this block")
-    return "<ol>" + "".join(f'<li><div>{render(step, slots)}</div><p class="why">{prose().inline(why)}</p></li>'
+    return "<ol>" + "".join(f'<li><div>{render(step, slots)}</div><p class="why"><b>{words.ui("kit")["why"]}</b> {prose().inline(why)}</p></li>'
                            for step, why in found) + "</ol>"
 
 

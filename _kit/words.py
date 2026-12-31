@@ -15,6 +15,14 @@ def ui(section):
     return UI[section]
 
 
+def handover():
+    """The script that gives the shared scripts their words, for an edition other than the English one."""
+    if not os.environ.get("UI_JSON"):
+        return ""
+    data = json.dumps({name: UI[name] for name in SCRIPTS}, ensure_ascii=False).replace("<", "\\u003c")
+    return f"<script>window.UI={data};</script>\n"
+
+
 def synced(path):
     text = path.read_text(encoding="utf-8")
     return LINE.sub(lambda m: m.group(1) + json.dumps(UI[m.group(3)], ensure_ascii=False) + m.group(2), text)

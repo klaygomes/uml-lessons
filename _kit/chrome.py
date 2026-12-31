@@ -34,20 +34,24 @@ def relative_root(folder):
     return os.path.relpath(course.ROOT, folder)
 
 
+def relative_assets(folder):
+    return os.path.relpath(course.ASSETS, folder)
+
+
 def url(row, root):
-    return f'{root}/{row["folder"].name}/3-page/3-page.html'
+    return f'{root}/{row["path"]}/3-page/3-page.html'
 
 
 def part_of(number):
     return next((name for name, rows in course.parts() if any(r["n"] == number for r in rows)), "")
 
 
-def topbar(root):
+def topbar(root, assets, switch=""):
     return f"""<a class="skip" href="#story">{W["skip"]}</a>
 <nav class="site-bar" aria-label="{W["site_nav"]}">
 <button type="button" class="bar-button menu-button" aria-controls="site-side" aria-expanded="false" aria-label="{W["all_lessons"]}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-<a class="brand" href="{root}/index.html"><img src="{root}/site/art/romanesco.webp" alt="" width="40" height="40"><span>{course.NAME}</span></a>
-<div class="bar-links"><a href="https://www.estacouveflor.com/stm32-lessons/">STM32, step by step</a><a href="https://www.estacouveflor.com/">Esta couve flor</a></div>
+<a class="brand" href="{root}/index.html"><img src="{assets}/site/art/romanesco.webp" alt="" width="40" height="40"><span>{course.NAME}</span></a>
+<div class="bar-links">{"".join(f'<a href="{href}">{label}</a>' for label, href in W["bar_links"])}</div>{switch}
 <button type="button" class="bar-button search-button" data-root="{root}" aria-label="{W["search_course"]}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
 </nav>
 """
@@ -90,16 +94,32 @@ def banner(crumbs, header):
     return f'<div class="banner"><div class="banner-text">{crumbs}{header}</div></div>\n'
 
 
-def head_links(root):
-    return f'<link rel="stylesheet" href="{root}/site/site.css">\n'
+def head_links(assets, alternates=""):
+    return f'<link rel="stylesheet" href="{assets}/site/site.css">\n' + alternates + words.handover()
 
 
-def scripts(root, lesson):
-    runner = f'<script src="{root}/site/python.js" defer></script>\n' if lesson else ""
-    return f'<script src="{root}/site/site.js" defer></script>\n' + runner
+def scripts(assets, lesson):
+    runner = f'<script src="{assets}/site/python.js" defer></script>\n' if lesson else ""
+    return f'<script src="{assets}/site/site.js" defer></script>\n' + runner
 
 
-def wrap(page, root, number, entries):
+def counterpart(path):
+    """The language switch and hreflang links for a page that exists in the other edition too."""
+    if not path:
+        return "", ""
+    relative = path.relative_to(course.ROOT)
+    other = (course.ASSETS if course.TRANSLATED else course.ASSETS / "pt") / relative
+    if not other.exists():
+        return "", ""
+    english = f"{course.SITE_URL}{relative.as_posix()}"
+    portuguese = f"{course.SITE_URL}pt/{relative.as_posix()}"
+    alternates = (f'<link rel="alternate" hreflang="en" href="{english}">\n'
+                  f'<link rel="alternate" hreflang="pt-BR" href="{portuguese}">\n')
+    href = os.path.relpath(other, path.parent)
+    return f'<a class="language" href="{href}" hreflang="{W["other_lang"]}" lang="{W["other_lang"]}">{W["other_language"]}</a>', alternates
+
+
+def wrap(page, root, number, entries, path=None):
     """Rearrange a filled shell: its crumbs and header move into the banner, its wrap becomes the story column."""
     page = re.sub(r'<link rel="preconnect"[^>]*>\n?', "", page)
     header = re.search(r"[ \t]*<header>.*?</header>\n?", page, re.S)
@@ -123,26 +143,29 @@ def wrap(page, root, number, entries):
     inner = inner[:footer] + (pager(root, number) if number else "") + lesson_footer(inner[footer:])
     if number:
         inner += credit(number)
-    built = (topbar(root) + banner(crumbs, title) + '<div class="site">\n' + sidebar(root, number or "")
-             + '\n<main class="wrap" id="story">' + inner + "</main>\n" + on_page(entries) + "\n</div>\n" + FOOTER.format(line=W["footer_line"].format(name=course.NAME), source=SOURCE, root=root, source_word=W["source"], credits_word=W["credits_link"]) + scripts(root, bool(number)))
+    assets = os.path.relpath(course.ASSETS, path.parent) if path else root
+    switch, alternates = counterpart(path)
+    built = (topbar(root, assets, switch) + banner(crumbs, title) + '<div class="site">\n' + sidebar(root, number or "")
+             + '\n<main class="wrap" id="story">' + inner + "</main>\n" + on_page(entries) + "\n</div>\n" + FOOTER.format(line=W["footer_line"].format(name=course.NAME), source=SOURCE, root=root, source_word=W["source"], credits_word=W["credits_link"]) + scripts(assets, bool(number)))
     page = page[:start] + built + page[end + len("</div>"):]
     at = page.find("<style")
-    return page[:at] + head_links(root) + page[at:] if at >= 0 else head_links(root) + page
+    return page[:at] + head_links(assets, alternates) + page[at:] if at >= 0 else head_links(assets, alternates) + page
 
 
 def contents(body):
     return re.findall(r'<section id="([^"]+)">\n<h2>(.*?)</h2>', body)
 
 
-def standalone(title, lead, body):
+def standalone(title, lead, body, path):
     """A page that isn't a lesson, such as the credits."""
+    assets = relative_assets(path.parent)
     page = f"""<!doctype html>
-<html lang="en">
+<html lang="{W["lang"]}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="{assets}/tokens.css">
+<link rel="stylesheet" href="{assets}/lesson.css">
 <style>
 </style>
 <div class="wrap">
@@ -152,4 +175,4 @@ def standalone(title, lead, body):
 </div>
 </html>
 """
-    return wrap(page, ".", None, contents(body))
+    return wrap(page, ".", None, contents(body), path)

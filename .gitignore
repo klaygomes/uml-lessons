@@ -12,3 +12,9 @@ read-aloud*/
 .impeccable/
 *.log
 **/test*.html
+
+pt/*/2-figures/
+pt/*/3-page/shell.html
+pt/*/3-page/lab*
+pt/*/3-page/build.py
+pt/*/3-page/3-page.src.html

@@ -1,6 +1,7 @@
 """The course plan, its parts, and the terms, read from series.md and terms.yml."""
 import functools
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -8,8 +9,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import words
 
-ROOT = Path(__file__).resolve().parent.parent
-NAME = "The Mail Room"
+ASSETS = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("COURSE_ROOT") or ASSETS).resolve()
+TRANSLATED = ROOT != ASSETS
+SITE_URL = "https://www.estacouveflor.com/uml-lessons/"
+NAME = words.ui("kit")["name"]
 
 PARTS = list(zip(words.ui("kit")["parts"], [
     ["1", "2", "3", "4", "5"],
@@ -22,9 +26,9 @@ PARTS = list(zip(words.ui("kit")["parts"], [
 ]))
 
 
-def folder(number):
+def folder(number, root=ASSETS):
     digits, part = (number[:-1], number[-1]) if number[-1] in "ab" else (number, "")
-    return next(iter(sorted(ROOT.glob(f"{int(digits):02d}{part}-*/"))), None)
+    return next(iter(sorted(root.glob(f"{int(digits):02d}{part}-*/"))), None)
 
 
 @functools.lru_cache(maxsize=None)
@@ -35,15 +39,29 @@ def heading(lesson_folder):
     return next((line[2:].strip() for line in prose.read_text(encoding="utf-8").splitlines() if line.startswith("# ")), None)
 
 
+def leads():
+    path = ROOT / "leads.json"
+    return json.loads(path.read_text(encoding="utf-8")) if TRANSLATED and path.exists() else {}
+
+
 def plan():
-    text = (ROOT / "series.md").read_text(encoding="utf-8")
+    """One row per lesson. In a translation, a lesson not yet translated points at the original."""
+    text = (ASSETS / "series.md").read_text(encoding="utf-8")
     section = text.split("## Course plan", 1)[1].split("\n## ", 1)[0]
-    rows = []
+    rows, own = [], leads()
     for line in section.splitlines():
         m = re.match(r"\| (\d+[ab]?) \| ([^|]+) \| ([^|]+) \|", line)
-        if m:
-            at = folder(m.group(1))
-            rows.append({"n": m.group(1), "title": (at and heading(at)) or m.group(2).strip(), "lead": m.group(3).strip(), "folder": at})
+        if not m:
+            continue
+        number, title, lead = m.group(1), m.group(2).strip(), m.group(3).strip()
+        at = folder(number)
+        translated = TRANSLATED and at is not None and (ROOT / at.name / "1-prose.md").exists()
+        here = ROOT / at.name if translated else at
+        title = (here and heading(here)) or title
+        if TRANSLATED and not translated:
+            title += words.ui("kit")["untranslated"]
+        rows.append({"n": number, "title": title, "lead": own.get(number, lead), "folder": here,
+                     "path": at and os.path.relpath(here, ROOT), "translated": translated or not TRANSLATED})
     return rows
 
 
@@ -73,7 +91,7 @@ def scalar(text):
 
 def read_terms(path, lesson=None):
     found, name = {}, None
-    where = path.relative_to(ROOT)
+    where = path.relative_to(ASSETS)
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -110,7 +128,7 @@ def terms(number=None):
     here = rank.get(number, -1) if number else len(rows)
     sources = [read_terms(ROOT / "terms.yml")]
     sources += [read_terms(row["folder"] / "terms.yml", row["n"]) for row in rows[:here + 1]
-                if row["folder"] and (row["folder"] / "terms.yml").exists()]
+                if row["folder"] and row["translated"] and (row["folder"] / "terms.yml").exists()]
     latest = {}
     for found in sources:
         for name, entry in found.items():

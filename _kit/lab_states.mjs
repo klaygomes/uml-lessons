@@ -9,17 +9,18 @@ const args = process.argv.slice(2);
 const option = (name, fallback) => { const at = args.indexOf(name); return at < 0 ? fallback : Number(args.splice(at, 2)[1]); };
 const STEPS = option('--steps', 900);
 const EPISODE = 150;
+const LIMIT = option('--seconds', 40) * 1000;
 const given = args[0] && resolve(args[0]);
 const page = given && (existsSync(given) && statSync(given).isDirectory() ? join(given, '3-page', '3-page.html') : given);
 if (!CHROME) { console.log('Set CHROME to the path of Chrome or Chromium.'); process.exit(1); }
-if (!page || !existsSync(page)) { console.log('usage: node _kit/lab_states.mjs NN-slug [--steps 900]   (build the page first)'); process.exit(1); }
+if (!page || !existsSync(page)) { console.log('usage: node _kit/lab_states.mjs NN-slug [--steps 900] [--seconds 40]   (build the page first)'); process.exit(1); }
 
 function labRoots() {
   const found = [...document.querySelectorAll('main .lab, main .act2')];
   return found.filter(node => !found.some(other => other !== node && other.contains(node)));
 }
 
-async function walk(index, steps, seed) {
+async function walk(index, steps, seed, millis) {
   let state = seed;
   const random = () => (state = (state * 48271) % 2147483647) / 2147483647;
   document.querySelectorAll('details').forEach(d => { d.open = true; });
@@ -65,10 +66,24 @@ async function walk(index, steps, seed) {
       else seen.set(shape, { text, values: new Set([text]), settings: settings(), after: history.slice(-4) });
     }
   };
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  const press = async (label, node) => { history.push(label); node.click(); await settle(); read(); };
+  const answer = async () => {
+    for (const ask of current().querySelectorAll('.k-ask')) {
+      const options = [...ask.querySelectorAll('button:not(.quiet)')].filter(node => !node.disabled && visible(node));
+      const turn = options.length ? seed % options.length : 0;
+      for (const node of [...options.slice(turn), ...options.slice(0, turn)]) {
+        if (!node.disabled && node.isConnected) await press(`press “${nameOf(node)}”`, node);
+      }
+    }
+  };
+  const until = performance.now() + millis;
   await settle();
   read();
-  for (let step = 0; step < steps; step++) {
-    const choices = actions();
+  for (let step = 0; step < steps && performance.now() < until; step++) {
+    if (step === 0 || step === 20) await answer();
+    let choices = actions();
+    for (let wait = 0; wait < 20 && !choices.length; wait++) { await pause(100); choices = actions(); }
     if (!choices.length) break;
     const counts = choices.map(c => tried.get(c.key) || 0);
     const weights = counts.map((n, i) => (/reset|try another|again/i.test(choices[i].label) ? 0.15 : 1) / (1 + n) ** 2);
@@ -129,7 +144,12 @@ try {
     const episodes = Math.max(1, Math.round(STEPS / EPISODE));
     for (let episode = 0; episode < episodes; episode++) {
       const tab = await open();
-      const { messages } = await tab.evaluate(`${labRoots}; (${walk})(${index}, ${EPISODE}, ${episode * 7919 + index + 1})`);
+      let timer;
+      const late = new Promise(done => { timer = setTimeout(done, LIMIT + 20000); });
+      const walked = await Promise.race([tab.evaluate(`${labRoots}; (${walk})(${index}, ${EPISODE}, ${episode * 7919 + index + 1}, ${LIMIT})`), late]);
+      clearTimeout(timer);
+      if (!walked) { errors.add(`Lab ${index + 1}: the page stopped answering`); break; }
+      const { messages } = walked;
       for (const m of messages) {
         const kept = found.get(m.shape);
         if (kept) kept.count += m.count;

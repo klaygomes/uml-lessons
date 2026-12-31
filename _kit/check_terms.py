@@ -49,7 +49,7 @@ def read(path, cache):
 def all_entries(rows):
     found = [(name, e, "terms.yml") for name, e in course.read_terms(course.ROOT / "terms.yml").items()]
     for row in rows:
-        path = row["folder"] and row["folder"] / "terms.yml"
+        path = row["folder"] and row["translated"] and row["folder"] / "terms.yml"
         if path and path.exists():
             found += [(name, e, f"{row['folder'].name}/terms.yml") for name, e in course.read_terms(path, row["n"]).items()]
     return found
@@ -62,8 +62,8 @@ def term_problems(rows, checked):
     problems = [f"{where}: {name} is introduced in unknown lesson {e['lesson']}" for name, e, where in entries if str(e["lesson"]) not in order]
     wanted = {row["n"] for row in checked}
     started = {str(e["lesson"]) for _, e, _ in entries} & wanted
-    table = (course.ROOT / "series.md").read_text(encoding="utf-8").split("## Lessons", 1)[1].split("\n## ", 1)[0]
-    for line in table.splitlines():
+    table = (course.ASSETS / "series.md").read_text(encoding="utf-8").split("## Lessons", 1)[1].split("\n## ", 1)[0]
+    for line in [] if course.TRANSLATED else table.splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
         if len(cells) > 4 and cells[0] in started:
             for new in cells[4].split(","):
@@ -110,7 +110,7 @@ def link_problems(rows, whole):
 def on_the_pages(rows):
     """Notes from the built pages: formulas marked only in part, and the tips each lesson inherits."""
     pages = [str(p) for row in rows if row["folder"] for p in [row["folder"] / "3-page/3-page.html"] if p.exists()]
-    run = subprocess.run(["node", str(course.ROOT / "_kit/check_look.mjs"), "--formulas", *pages], capture_output=True, text=True)
+    run = subprocess.run(["node", str(course.ASSETS / "_kit/check_look.mjs"), "--formulas", *pages], capture_output=True, text=True)
     if run.returncode:
         return [f"note: formulas and inherited tips NOT checked: {(run.stdout + run.stderr).strip()[:200]}"]
     found = json.loads(run.stdout)
@@ -120,7 +120,10 @@ def on_the_pages(rows):
         folder = shown["page"].split("/")[0]
         number = course.number_of(folder)
         terms = course.terms(number)
-        inherited = sorted(name for name in shown["tips"] if str(terms[name]["lesson"]) != number)
+        gone = sorted(set(shown["tips"]) - set(terms))
+        if gone:
+            notes.append(f"note: rebuild {folder}/3-page: it was built before these terms changed: {', '.join(gone)}")
+        inherited = sorted(name for name in shown["tips"] if name in terms and str(terms[name]["lesson"]) != number)
         if inherited:
             notes.append(f"note: {folder} shows inherited tips, check each is true here: {', '.join(inherited)}")
     return notes
@@ -129,12 +132,12 @@ def on_the_pages(rows):
 def main():
     rows = course.plan()
     asked = {Path(a).resolve().name for a in sys.argv[1:]}
-    checked = [r for r in rows if r["folder"] and (not asked or r["folder"].name in asked)]
+    checked = [r for r in rows if r["folder"] and r["translated"] and (not asked or r["folder"].name in asked)]
     if asked and len(checked) != len(asked):
         sys.exit(f"give lesson folders, such as {rows[0]['folder'].name}")
     problems, notes = term_problems(rows, checked)
     problems += link_problems(checked, not asked)
-    problems += [f"{path}: run python3 _kit/words.py" for path in words.stale()]
+    problems += [] if course.TRANSLATED else [f"{path}: run python3 _kit/words.py" for path in words.stale()]
     notes += on_the_pages(checked)
     print("\n".join(notes + problems) or "Terms and links are fine.")
     sys.exit(bool(problems))

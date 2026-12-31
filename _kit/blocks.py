@@ -6,12 +6,14 @@ import re
 
 import course
 import markup
+import moments
 import words
 
-STATEMENT = re.compile(r"^<p><strong>(Proposition|Theorem|Lemma|Corollary|Definition|Claim|Fact)\b")
-PROOF = re.compile(r"^<p><em>Proof\b")
+KIT = words.ui("kit")
+STATEMENT = re.compile(rf"^<p><strong>({KIT['statement_words']})\b")
+PROOF = re.compile(rf"^<p><em>({KIT['proof_words']})\b")
 QED = re.compile(r"\\blacksquare|\\square|∎|□")
-AFTER = re.compile(r"^(Read|In plain|In words|In one sentence|Here|From the inside|Inside out|The idea|Why|Before|This |Let’s)")
+AFTER = re.compile(rf"^({KIT['after_words']})")
 HEADER = re.compile(r"^[A-Za-z][\w’' -]*(\(.*\))?:?\s*$")
 CONTAINERS = {"k-guess-held", "k-fold", "k-fold-body", "k-more", "k-more-body", "k-working", "k-working-body"}
 
@@ -244,7 +246,8 @@ def markdown_links(body, rows, lesson, base, root):
         path, hash_, anchor = target.partition("#")
         extra = ""
         if path and lesson and not re.match(r"[a-z]+:", path):
-            found = next((c for c in (lesson / "3-page" / path, lesson / path) if c.exists()), None)
+            original = course.ASSETS / lesson.name
+            found = next((c for c in (lesson / "3-page" / path, lesson / path, original / "3-page" / path, original / path) if c.exists()), None)
             if found:
                 found = found.resolve()
                 target = os.path.relpath(found, base) + hash_ + anchor
@@ -255,6 +258,16 @@ def markdown_links(body, rows, lesson, base, root):
 
     body = LINK.sub(one, CODE.sub(keep, body))
     return re.sub(r"\x01(\d+)\x01", lambda m: kept[int(m.group(1))], body)
+
+
+def section_ids(markdown):
+    headings = re.findall(r"^## (.*)$", re.sub(r"^```.*?^```", "", markdown, flags=re.S | re.M), re.M)
+    return [re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") for title in headings]
+
+
+def fold_ids(markdown):
+    taken = set()
+    return [moments.fold_id(title, taken) for title in re.findall(r"^::: fold (.*?)\s*$", markdown, re.M)]
 
 
 def links(body, number, root, folder=None, base=None):
@@ -268,7 +281,7 @@ def links(body, number, root, folder=None, base=None):
         if i is None or i >= here or not rows[i]["folder"]:
             return m.group(0)
         row = rows[i]
-        href = f'{root}/{row["folder"].name}/3-page/3-page.html'
+        href = f'{root}/{row["path"]}/3-page/3-page.html'
         return (f'<a class="lesson-link" href="{href}" data-title="{html.escape(row["title"])}" '
                 f'data-lead="{html.escape(row["lead"])}">{m.group(0)}</a>')
 
@@ -276,7 +289,7 @@ def links(body, number, root, folder=None, base=None):
     for _, token, is_text, stack in markup.walk(body):
         if is_text and not any(name in ("a", "pre", "code", "button", "h1", "h2", "h3", "svg", "summary")
                               or "k-guess-options" in markup.classes(opening) for name, opening in stack):
-            token = re.sub(r"\b([Ll]esson\s)(\d+[ab]?)\b", lesson, token)
+            token = re.sub(rf"\b((?:{KIT['lesson_word']})\s)(\d+[ab]?)\b", lesson, token)
         out.append(token)
     return "".join(out)
 

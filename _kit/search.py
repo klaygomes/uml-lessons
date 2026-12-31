@@ -5,9 +5,10 @@ import re
 import tempfile
 
 import course
+import words as words_ui
 import moments
 
-STOP = set("a an and are as at be by for from has have in is it its no not of on or so that the their then there this to was we what when which with you your".split())
+STOP = set(words_ui.ui("kit")["stop_words"].split())
 
 
 def slug(title):
@@ -54,14 +55,15 @@ def sections(text):
 
 def lessons():
     for row in course.plan():
-        prose = row["folder"] and row["folder"] / "1-prose.md"
+        prose = row["folder"] and row["translated"] and row["folder"] / "1-prose.md"
         if not prose or not prose.exists():
             continue
-        yield [row["n"], row["title"], f'{row["folder"].name}/3-page/3-page.html', sections(prose.read_text(encoding="utf-8"))]
+        yield [row["n"], row["title"], f'{row["path"]}/3-page/3-page.html', sections(prose.read_text(encoding="utf-8"))]
 
 
 def write():
     out = course.ROOT / "site" / "search-index.js"
+    out.parent.mkdir(exist_ok=True)
     data = json.dumps(list(lessons()), ensure_ascii=False, separators=(",", ":"))
     with tempfile.NamedTemporaryFile("w", dir=out.parent, delete=False, encoding="utf-8") as f:
         f.write(f"window.SEARCH_INDEX={data};\n")

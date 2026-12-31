@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -10,8 +10,8 @@ const CHROME = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/Ma
 const DEMO = '_kit/demo/moments/3-page/3-page.html';
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const shots = process.env.SHOTS;
-const asked = process.argv.slice(2).map(given => basename(resolve(given)));
-const lessons = readdirSync(ROOT).filter(name => /^\d\d[ab]?-/.test(name) && existsSync(join(ROOT, name, '3-page', '3-page.html')) && (!asked.length || asked.includes(name))).sort();
+const asked = process.argv.slice(2).map(given => relative(ROOT, resolve(given)));
+const lessons = (asked.length ? asked : readdirSync(ROOT).filter(name => /^\d\d[ab]?-/.test(name)).sort()).filter(name => existsSync(join(ROOT, name, '3-page', '3-page.html')));
 
 if (!CHROME) { console.log('Runner NOT checked: set CHROME.'); process.exit(1); }
 if (!asked.length && !existsSync(join(ROOT, DEMO))) { console.log(`Build the demo first: python3 ${DEMO.replace('3-page.html', 'build.py')}`); process.exit(1); }

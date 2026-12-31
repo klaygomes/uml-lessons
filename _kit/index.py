@@ -16,9 +16,9 @@ def lesson(row):
     title = html.escape(row["title"])
     if page.exists():
         title = f'<a href="{chrome.url(row, ".")}">{title}</a>'
-    quiet = [f'<a href="{folder.name}/{name}">{label}</a>'
+    quiet = [f'<a href="{row["path"]}/{name}">{label}</a>'
              for name, label in (("1-prose.html", W["lesson_text"]), ("1-sheet.html", W["sheet"]))
-             if (folder / name).exists()]
+             if row["translated"] and (folder / name).exists()]
     return (f'<li><span class="n">{n}</span><div><h3>{title}</h3><p>{html.escape(row["lead"])}</p>'
             f'<p class="extras">{" · ".join(quiet)}</p></div></li>')
 
@@ -34,13 +34,15 @@ def build():
         sections.append(f'<section id="part-{i}">\n<h2>{html.escape(name)}</h2>\n<ol class="course">\n'
                         + "\n".join(lesson(r) for r in rows) + "\n</ol>\n</section>")
     body = "\n".join(sections)
+    path = course.ROOT / "index.html"
+    assets = chrome.relative_assets(course.ROOT)
     page = f"""<!doctype html>
-<html lang="en">
+<html lang="{words.ui("kit")["lang"]}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{course.NAME}</title>
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="{assets}/tokens.css">
+<link rel="stylesheet" href="{assets}/lesson.css">
 <style>
 .mascot {{ font-family: var(--font-ui); }}
 </style>
@@ -52,10 +54,10 @@ def build():
 </div>
 </html>
 """
-    page = chrome.wrap(page, ".", None, chrome.contents(body))
+    page = chrome.wrap(page, ".", None, chrome.contents(body), path)
     page = page.replace('class="side-home"', 'class="side-home current"', 1)
-    (course.ROOT / "index.html").write_text(page, encoding="utf-8")
-    print(course.ROOT / "index.html")
+    path.write_text(page, encoding="utf-8")
+    print(path)
     print(search.write())
     credits.build()
 
