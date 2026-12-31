@@ -72,7 +72,8 @@ def render(md: Path) -> str:
         body = subprocess.run([sys.executable, str(moments.LADDER / "scripts/prose.py"), str(flat), *args],
                               capture_output=True, text=True, check=True).stdout
     number = course.number_of(md.parent)
-    body = blocks.finish(body, number, "..")
+    blocks.check_held(body)
+    body = blocks.finish(body, number, "..", md.parent, md.parent)
     body = terms.mark(body, number)
     return links_to_page(highlight.highlight(body)) + terms.symbols(number) + terms.formals(number)
 

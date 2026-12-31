@@ -244,7 +244,7 @@ def extract(text, slots, where="1-prose.md", first=1, made=None, folded=False, t
                 fail("“::: /guess” ends what a guess holds back; there is no guess above it in this section", number)
             anchor, at = guessed
             place(f'<div class="k-guess-held" data-held="{anchor}">', at)
-            place("</div>")
+            place("</div><!--/guess-held-->")
             guessed = None
             continue
         if colons == 3 and rest:

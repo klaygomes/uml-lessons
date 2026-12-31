@@ -9,6 +9,7 @@ from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import course
+import markup
 import words
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -89,6 +90,9 @@ def link_problems(rows, whole):
     cache, problems = {}, []
     for path in filter(Path.exists, pages):
         page = read(path, cache)
+        wrong = markup.misnested(path.read_text(encoding="utf-8"))
+        if wrong:
+            problems.append(f"{path.relative_to(course.ROOT)}: elements closed in the wrong order: {wrong}")
         where = path.relative_to(course.ROOT)
         problems += [f"{where}: {p}" for p in sorted(set(page.tips))]
         for link in page.links:

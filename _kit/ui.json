@@ -173,7 +173,7 @@
   "why_offline": "there is no connection",
   "stopped": "Stopped. Nothing is kept from that run.",
   "printed": "Your run printed",
-  "all_pass": "All {all} checks pass. You built that, and it works!",
+  "all_pass": "{all} of {all} checks pass. You built it, and it works.",
   "some_pass": "{passed} of {all} checks pass so far. Keep going.",
   "passes": "✓ Passes",
   "not_yet": "✗ Not yet",

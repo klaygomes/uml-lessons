@@ -52,6 +52,10 @@ Voice and limits are in `docs/style.md`; read it first. Blocks go in `1-prose.md
 | Prediction in a lab | `Kit.ask(el, { question, options, right, hints, explain })` | Before the reader touches the main control |
 | Tips | `NN-slug/terms.yml`, see `docs/terms.instructions.md` | A word or a symbol your lesson introduces or changes |
 
+Links are written `[text](target)`: `#anchor`, `https://...`, or a path such as `../../02-a-gentle-start/3-page/3-page.html` (from your lesson or from its `3-page` folder). A broken one fails the build.
+
+`working`, `more` and `::: /guess` take whole blocks. A passage that starts inside a fold, statement, steps or other block and ends outside it stops the build and says where.
+
 Found by itself, with nothing to write: statements (`**Theorem`, `**Definition` and so on), proofs (`*Proof` up to `\blacksquare`), program output (a bare fence after "It prints"), links for "lesson N", Run buttons on Python, previous and next.
 
 ## Files
@@ -289,9 +293,12 @@ node _kit/check_look.mjs
 node _kit/check_look.mjs NN-slug/3-page/3-page.html
 node _kit/check_python.mjs
 node _kit/check_runner.mjs
+node _kit/lab_states.mjs NN-slug
 ```
 
-`check_python.mjs` runs every complete program of every lesson in Pyodide and in `python3` and compares what they print. `check_runner.mjs` serves the built demo and presses the buttons: a program that works, one that fails, one that never ends, and a stub.
+`lab_states.mjs` plays with every lab of one page (buttons, sliders, menus, Reset, Try another) and prints each message it saw, with the control settings and the last actions that led to it. Numbers are folded together. It samples, it doesn't prove: `--steps N` looks longer, and text drawn on a canvas isn't seen.
+
+`check_python.mjs` runs every complete program of every lesson in Pyodide and in `python3` and compares what they print. `check_runner.mjs` serves the built demo and presses the buttons (a program that works, one that fails, one that never ends, a stub), then presses Run on every program of every lesson page. `node _kit/check_runner.mjs NN-slug` presses one lesson's. An unsolved exercise may stop with an error; a missing name in it is still reported. Set `SHOTS=prefix` to keep pictures.
 
 `check_look.mjs` fails on sideways scrolling, blocks off the column, uneven space between blocks, overlapping or cut off text in figures, a tip that leaves the screen, and console errors.
 

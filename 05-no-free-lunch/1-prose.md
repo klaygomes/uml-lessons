@@ -974,7 +974,7 @@ Is there a perfect class? In principle, yes: the one holding only the Bayes opti
 
 You told Theo why no filter can believe everything, proved it, and then went after his with a ladder. He has gone quiet.
 
-The team hasn’t. New idea: no more yes/no tables. The filter computes a **spam score** for each message, any real number, and learns one line: junk when the score is at least \(\theta\). Every real number \(\theta\) gives a rule \(h_\theta\), so the class \(\{h_\theta : \theta \in \mathbb R\}\) has one rule for every point on the number line.
+The team hasn’t. New idea: no more yes/no tables. The filter computes a **spam score** for each message, a number between 0 and 1, and learns one line: junk when the score is above \(t\). Every number \(t\) from 0 to 1 gives a rule \(h_t\), so the class \(\{h_t : t \in [0, 1]\}\) has one rule for every point in between.
 
 That’s infinitely many rules. Every guarantee you own runs through \(\log|\mathcal H|\), which is now infinite, so all of them go silent. It looks like Theo’s filter all over again. And yet your teammate tries it with a few dozen labels, and it holds up on fresh mail. What do thresholds have that a count of rules can’t see?
 

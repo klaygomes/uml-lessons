@@ -1,6 +1,6 @@
 (() => {
   const here = document.currentScript.src;
-  const WORDS = Object.assign({"program": "Python program {number}", "check": "Check my work", "run": "Run", "stop": "Stop", "change": "Change it", "reset": "Reset", "copy": "Copy", "editor": "{label}, yours to change. Tab leaves the editor.", "forgotten": "Back to the lesson’s version. Yours is forgotten.", "copied": "Copied.", "copy_failed": "Copying did not work here.", "saved": "This is your version, saved in this browser.", "cant": "Python can’t run here ({why}). The program is still yours: copy it and run it with python3.", "why_file": "the page was opened from a file", "why_missing": "this browser is missing something Python needs", "why_load": "it did not load", "why_offline": "there is no connection", "stopped": "Stopped. Nothing is kept from that run.", "printed": "Your run printed", "all_pass": "All {all} checks pass. You built that, and it works!", "some_pass": "{passed} of {all} checks pass so far. Keep going.", "passes": "✓ Passes", "not_yet": "✗ Not yet", "stopped_with": " It stopped with: {why}", "line": "Line {line}: ", "traceback": "The whole traceback", "nothing": "It ran, and printed nothing.", "waking": "Waking Python up…", "fetching": "Fetching Python, about 6 MB, only this once: {percent}%", "starting": "Starting Python…", "running": "Running…", "counting": "Still counting…", "counting_long": "Still counting… Some of these try thousands of cases. Stop works if you’d rather not wait."}, window.UI?.python);
+  const WORDS = Object.assign({"program": "Python program {number}", "check": "Check my work", "run": "Run", "stop": "Stop", "change": "Change it", "reset": "Reset", "copy": "Copy", "editor": "{label}, yours to change. Tab leaves the editor.", "forgotten": "Back to the lesson’s version. Yours is forgotten.", "copied": "Copied.", "copy_failed": "Copying did not work here.", "saved": "This is your version, saved in this browser.", "cant": "Python can’t run here ({why}). The program is still yours: copy it and run it with python3.", "why_file": "the page was opened from a file", "why_missing": "this browser is missing something Python needs", "why_load": "it did not load", "why_offline": "there is no connection", "stopped": "Stopped. Nothing is kept from that run.", "printed": "Your run printed", "all_pass": "{all} of {all} checks pass. You built it, and it works.", "some_pass": "{passed} of {all} checks pass so far. Keep going.", "passes": "✓ Passes", "not_yet": "✗ Not yet", "stopped_with": " It stopped with: {why}", "line": "Line {line}: ", "traceback": "The whole traceback", "nothing": "It ran, and printed nothing.", "waking": "Waking Python up…", "fetching": "Fetching Python, about 6 MB, only this once: {percent}%", "starting": "Starting Python…", "running": "Running…", "counting": "Still counting…", "counting_long": "Still counting… Some of these try thousands of cases. Stop works if you’d rather not wait."}, window.UI?.python);
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   let worker, waiting, queue = Promise.resolve();
 
@@ -13,7 +13,7 @@
     waiting = null;
   }
 
-  function start(code, onStatus) {
+  function start(code, onStatus, exercise) {
     return new Promise(done => {
       if (!supported()) return done({ unavailable: location.protocol === 'file:' ? WORDS.why_file : WORDS.why_missing, out: '', error: null, checks: [] });
       if (!worker) {
@@ -27,12 +27,12 @@
         };
       }
       waiting = { done, status: onStatus };
-      worker.postMessage({ id: 1, code });
+      worker.postMessage({ id: 1, code, exercise });
     });
   }
 
   const Python = {
-    run: (code, { onStatus = () => {} } = {}) => (queue = queue.then(() => start(code, onStatus))),
+    run: (code, { onStatus = () => {}, exercise = false } = {}) => (queue = queue.then(() => start(code, onStatus, exercise))),
     stop,
     supported,
   };
@@ -178,6 +178,7 @@
       status.textContent = WORDS.waking;
       let timers = [];
       const answer = await Python.run(current(), {
+        exercise: stub,
         onStatus: data => {
           if (data.type === 'progress') status.textContent = fill(WORDS.fetching, { percent: Math.round(data.share * 100) });
           if (data.type === 'starting') status.textContent = WORDS.starting;

@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -134,10 +134,10 @@ async function formulas() {
   })];
 }
 
-async function connect(port) {
+async function connect(profile) {
   for (let attempt = 0; attempt < 200; attempt++) {
     try {
-      const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+      const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]}/json/version`)).json();
       const socket = new WebSocket(webSocketDebuggerUrl);
       await new Promise(done => { socket.onopen = done; });
       return socket;
@@ -154,14 +154,13 @@ if (!CHROME) {
 }
 
 const profile = mkdtempSync(join(tmpdir(), 'look-'));
-const port = 9400 + (process.pid % 500);
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--allow-file-access-from-files', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--allow-file-access-from-files', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
 const problems = [];
 const found = [];
 const offered = new Set();
 const marked = new Set();
 try {
-  const socket = await connect(port);
+  const socket = await connect(profile);
   const waiting = new Map();
   const listeners = new Map();
   let id = 0;

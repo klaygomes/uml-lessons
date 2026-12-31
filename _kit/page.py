@@ -18,6 +18,7 @@ import blocks
 import chrome
 import course
 import highlight
+import markup
 import moments
 import terms
 import words
@@ -59,17 +60,29 @@ def append_blocks(body, here, append):
 
 def block_range(body, sid, first, last):
     start, end = section_bounds(body, sid)
-    a = body.index(first, start, end)
+    a = body.find(first, start, end)
+    b = body.find(last, body.rfind("\n", start, a) + 1, end) if a >= 0 else -1
+    if a < 0 or b < 0:
+        raise SystemExit(f"section “{sid}” has no passage from “{first[:60]}” through “{last[:60]}”")
     a = body.rindex("\n", start, a) + 1
-    b = body.index(last, a, end)
+    whole_element = markup.element_end(body, b)
+    if whole_element:
+        return a, whole_element
     if body.rfind("<figure", a, b) > body.rfind("</figure>", a, b):
         b = body.index("</figure>", b) + len("</figure>")
     return a, body.index("\n", b)
 
 
+def whole(body, sid, a, b, option, first):
+    torn = blocks.cut(body, a, b)
+    if torn:
+        raise SystemExit(f"{option} in section “{sid}”, from “{first[:60]}”, cuts through {torn}")
+
+
 def wrap_more(body, more):
     for m in more or []:
         a, b = block_range(body, m["section"], m["from"], m["through"])
+        whole(body, m["section"], a, b, "more", m["from"])
         label = html.escape(m.get("button", words.ui("kit")["show_more"]))
         box = (f'<details class="k-more"><summary>{label}</summary>'
                f'<div class="k-more-body">\n{body[a:b]}\n</div></details>')
@@ -80,6 +93,7 @@ def wrap_more(body, more):
 def wrap_working(body, working):
     for w in working or []:
         a, b = block_range(body, w["section"], w["from"], w["through"])
+        whole(body, w["section"], a, b, "working", w["from"])
         note = w.get("note", words.ui("kit")["working_note"])
         label = html.escape(w.get("button", words.ui("kit")["working_button"]))
         ready = re.sub(r"\s*\([^()]*\)$", "", w.get("button", ""))
@@ -130,8 +144,29 @@ def fill(shell, here, body):
     return re.sub(r"<!--(BODY|KIT|FILE|BASE64)(?::([\w./-]+))?-->", directive, shell)
 
 
+def broken_links(page, here):
+    found = []
+    markupless = re.sub(r"<(script|style)\b.*?</\1>", "", page, flags=re.S)
+    own = set(re.findall(r'\sid="([^"]+)"', markupless))
+    for link in dict.fromkeys(re.findall(r'<(?:a|img|link|script)\b[^>]*?\s(?:href|src)="([^"]+)"', page)):
+        if re.match(r"[a-z]+:|//", link):
+            continue
+        path, _, anchor = link.partition("#")
+        target = (here / path.split("?")[0]).resolve() if path else None
+        if target and not target.exists():
+            found.append(f"broken link: {link}")
+        elif anchor and (not target or target.suffix == ".html"):
+            ids = set(re.findall(r'\sid="([^"]+)"', target.read_text(encoding="utf-8"))) if target else own
+            if anchor not in ids:
+                found.append(f"broken link: {link} (no such anchor)")
+    return found
+
+
 def check(html):
     problems = []
+    wrong = markup.misnested(html)
+    if wrong:
+        problems.append(f"elements closed in the wrong order: {wrong}")
     if EM_DASH in html:
         problems.append(f"{html.count(EM_DASH)} em dash(es)")
     if re.search(r"\[\[[\w:-]+\]\]", html):
@@ -188,6 +223,7 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
                               capture_output=True, text=True, check=True).stdout
     if drop_heading:
         body = re.sub(rf'(<section id="{re.escape(drop_heading)}">\n)<h2>.*?</h2>\n', r"\1", body, count=1)
+    blocks.check_held(body)
     body = append_blocks(body, here, append)
     body = wrap_more(body, more)
     body = wrap_working(body, working)
@@ -195,7 +231,7 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     number = number or course.number_of(lesson)
     root = chrome.relative_root(here)
     entries = chrome.contents(body)
-    body = blocks.finish(body, number, root)
+    body = blocks.finish(body, number, root, lesson, here)
     body = terms.mark(body, terms_of or number)
     body = contents(body, entries)
     body = highlight.highlight(body)
@@ -210,7 +246,7 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     if not html.lstrip().lower().startswith("<!doctype"):
         html = '<!doctype html>\n<html lang="en">\n' + html.lstrip() + "\n</html>\n"
         (here / "3-page.html").write_text(html, encoding="utf-8")
-    problems = check(html) + [f"missing slot {m}" for m in missing]
+    problems = check(html) + broken_links(html, here) + [f"missing slot {m}" for m in missing]
     print(f"{here / '3-page.html'}: {len(html) // 1024} KB, {len(slots)} slots filled")
     for p in problems:
         print(f"problem: {p}")

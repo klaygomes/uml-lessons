@@ -75,3 +75,41 @@ def walk(body):
         yield i, part, False, stack
         if kind == "open":
             stack.append((name, part))
+
+
+def misnested(source):
+    """The first element closed in the wrong order, or never closed, as a sentence; None when all is well."""
+    stack = []
+    for i, part in enumerate(TOKEN.split(source)):
+        if not i % 2:
+            continue
+        name, kind = tag_of(part)
+        if kind == "open":
+            stack.append(name)
+        elif kind == "close":
+            if not stack:
+                return f"</{name}> closes nothing"
+            if stack[-1] != name:
+                return f"</{name}> comes while <{stack[-1]}> is still open"
+            stack.pop()
+    return f"<{stack[-1]}> is never closed" if stack else None
+
+
+def element_end(source, at):
+    """When position `at` lies inside an opening tag, the end of that element; otherwise None."""
+    pos, name, depth = 0, None, 0
+    for i, part in enumerate(TOKEN.split(source)):
+        end = pos + len(part)
+        if i % 2:
+            tag, kind = tag_of(part)
+            if name is None:
+                if kind == "open" and pos < at < end:
+                    name, depth = tag, 1
+            elif tag == name and kind in ("open", "close"):
+                depth += 1 if kind == "open" else -1
+                if not depth:
+                    return end
+        if name is None and end > at:
+            return None
+        pos = end
+    return None

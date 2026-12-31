@@ -17,7 +17,7 @@ class _Checks(ast.NodeTransformer):
                         ast.Lambda(ast.arguments([], [], None, [], [], None, []), node.test)], [])
         return ast.copy_location(ast.Expr(call), node)
 
-def _run(source):
+def _run(source, exercise=False):
     random.seed()
     checks = {}
     def _check(line, text, test):
@@ -31,8 +31,7 @@ def _run(source):
     error = None
     try:
         tree = ast.parse(source, "program")
-        stub = _stub(tree)
-        if stub:
+        if exercise or _stub(tree):
             space["_check"] = _check
             tree = ast.fix_missing_locations(_Checks(source).visit(tree))
         exec(compile(tree, "program", "exec"), space)
@@ -99,7 +98,7 @@ async function start() {
   return python;
 }
 
-onmessage = async ({ data: { id, code } }) => {
+onmessage = async ({ data: { id, code, exercise } }) => {
   let python;
   try {
     python = await (ready ||= start());
@@ -115,7 +114,7 @@ onmessage = async ({ data: { id, code } }) => {
   python.setStdout(sink);
   python.setStderr(sink);
   const run = python.globals.get('_run');
-  const result = run(code);
+  const result = run(code, Boolean(exercise));
   const { error, checks } = result.toJs({ dict_converter: Object.fromEntries });
   result.destroy();
   run.destroy();
