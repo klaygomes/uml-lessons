@@ -8,8 +8,6 @@ X = list(itertools.product((0, 1), repeat=6))
 INDEX = {x: i for i, x in enumerate(X)}
 EXPLORE_SEEDS = [7, 11, 3, 21, 16, 9, 28, 5]
 EXPLORE_M = [30, 100, 300, 1000, 3000]
-FIX_SEEDS = [7, 21, 11, 3, 28, 13, 36, 5]
-FIX_M = list(range(50, 1001, 50))
 
 
 def predict(h, x):
@@ -61,21 +59,13 @@ MASKS = [(mask, e, bin(mask ^ truth_mask).count("1"),
           [i for i in range(64) if mask >> i & 1]) for mask, e in table.items()]
 
 
-def analyse(S, hist):
+def analyse(S):
     c0, c1 = [0] * 64, [0] * 64
     for x, y in S:
         (c1 if y else c0)[INDEX[x]] += 1
     ones = sum(c1)
     d = [c0[i] - c1[i] for i in range(64)]
     wrong = [ones + sum(d[i] for i in bits) for _, _, _, bits in MASKS]
-    if not hist:
-        rows = []
-        for n in range(1, 7):
-            inside = [(v, k) for k, v in enumerate(wrong) if MASKS[k][1]["count"][n]]
-            best = min(v for v, _ in inside)
-            pick = min(k for v, k in inside if v == best)
-            rows.append({"wrong": best, "ship": show(MASKS[pick][1]["rep"][n]), "own": n, "p": MASKS[pick][2]})
-        return rows
     caps = []
     for n in range(1, 7):
         inside = [(v, k) for k, v in enumerate(wrong) if any(MASKS[k][1]["count"][1:n + 1])]
@@ -85,12 +75,11 @@ def analyse(S, hist):
         pick = min(tied, key=lambda k: (own(k), k))
         row = {"wrong": best, "ship": show(MASKS[pick][1]["rep"][own(pick)]),
                "own": own(pick), "p": MASKS[pick][2]}
-        if hist:
-            counts = {}
-            for k in tied:
-                counts[MASKS[k][2]] = counts.get(MASKS[k][2], 0) + sum(MASKS[k][1]["count"][1:n + 1])
-            row["ties"] = sum(counts.values())
-            row["hist"] = sorted(counts.items())
+        counts = {}
+        for k in tied:
+            counts[MASKS[k][2]] = counts.get(MASKS[k][2], 0) + sum(MASKS[k][1]["count"][1:n + 1])
+        row["ties"] = sum(counts.values())
+        row["hist"] = sorted(counts.items())
         caps.append(row)
     return caps
 
@@ -98,12 +87,8 @@ def analyse(S, hist):
 explore = []
 for seed in EXPLORE_SEEDS:
     S = draw(max(EXPLORE_M), seed)
-    explore.append({"seed": seed, "runs": {m: analyse(S[:m], True) for m in EXPLORE_M}})
-fix = []
-for seed in FIX_SEEDS:
-    S = draw(max(FIX_M), seed)
-    fix.append({"seed": seed, "runs": {m: analyse(S[:m], False) for m in FIX_M}})
+    explore.append({"seed": seed, "runs": {m: analyse(S[:m]) for m in EXPLORE_M}})
 
 out = Path(__file__).resolve().parent / "lab-data.js"
-out.write_text("window.LAB_DATA = " + json.dumps({"explore": explore, "fix": fix}, separators=(",", ":")) + ";\n", encoding="utf-8")
+out.write_text("window.LAB_DATA = " + json.dumps({"explore": explore}, separators=(",", ":")) + ";\n", encoding="utf-8")
 print(out, out.stat().st_size)

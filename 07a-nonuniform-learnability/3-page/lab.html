@@ -6,6 +6,8 @@
 .lab .k-weights .control label { font-weight: var(--weight-medium); font-size: var(--text-caption); }
 .lab .k-rest { font-size: var(--text-caption); color: var(--ink-soft); margin: 0; }
 .lab .k-rest b { font-family: var(--font-mono); font-weight: var(--weight-medium); color: var(--ink); }
+.lab .k-own summary { cursor: pointer; font-size: var(--text-caption); }
+.lab .k-own[open] { display: grid; gap: var(--space-3); }
 .lab .k-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .lab .k-presets span { font-size: var(--text-caption); color: var(--ink-soft); margin-right: var(--space-1); }
 .lab .k-presets button { padding: var(--space-2) var(--space-3); font-size: var(--text-caption); }
@@ -36,7 +38,6 @@
 .lab .key .k-share { width: var(--space-4); height: var(--space-3); background: var(--input); }
 .lab .key .k-rest-i { width: var(--space-4); height: var(--space-3); background: var(--rule); }
 .lab .key .k-bar { width: var(--space-4); height: 0; border-top: var(--line-strong) dashed var(--ink-soft); }
-.lab .key .k-pin { width: var(--space-4); height: var(--space-3); border: var(--line-strong) dashed var(--input); }
 .lab canvas.stage { width: 100%; display: block; }
 .lab .note, .lab .k-ask .k-q, .lab .readout p { max-width: var(--layout-measure); }
 .k-predict { display: grid; gap: var(--space-2); border-left: var(--line-mark) solid var(--input); padding-left: var(--space-4); }
@@ -51,10 +52,12 @@
 }
 </style>
 <template id="nul-lab">
-  <div class="task" data-k="task" hidden><p class="story" data-k="task-text"></p></div>
+  <div class="task" data-after="open"><div data-k="task" hidden><p class="story" data-k="task-text"></p></div></div>
   <div data-k="ask"></div>
+  <div data-after="open">
+  <pre data-k="code"></pre>
   <div data-k="explore-controls">
-    <p class="note">Each column is a size cap n: ERM searches every list of size at most n on the same labelled messages. The black tick is the smallest empirical risk at that cap; the amber marks to its right are the true risks of every list tied at it, longer where more lists share that risk. The grey bar on your cap is its gap with the whole budget δ = 0.05, as in lesson 4.</p>
+    <p class="note">Each column is a size cap n. The short line is the fewest mistakes any list of size at most n makes on the labels. The amber marks are the true risks of all the lists tied there. The grey bar on your cap is its gap.</p>
     <div class="k-two">
       <div class="control">
         <label data-for="m">Labelled messages, m: <output data-k="m-out">30</output></label>
@@ -69,22 +72,24 @@
     </div>
   </div>
   <div data-k="fix-controls" hidden>
-    <fieldset class="k-weights" data-k="weights">
-      <legend>Weights w(n): each size’s share of the budget δ = 0.05</legend>
-    </fieldset>
-    <p class="k-rest" data-k="rest"></p>
     <div class="k-presets" role="group" aria-label="Weight presets">
-      <span>Presets:</span>
-      <button type="button" data-preset="pi">6/(π²n²)</button>
-      <button type="button" data-preset="two">2⁻ⁿ</button>
-      <button type="button" data-preset="even">1/6 each</button>
+      <span>Share δ:</span>
       <button type="button" data-preset="one">all on size 1</button>
-      <button type="button" data-preset="zero">clear</button>
+      <button type="button" data-preset="short">half on 1, half on 2</button>
+      <button type="button" data-preset="pi">6/(π²n²)</button>
     </div>
-    <p class="k-gaps" data-k="gaps"></p>
+    <details class="k-own">
+      <summary>Set the six shares yourself</summary>
+      <fieldset class="k-weights" data-k="weights">
+        <legend>Weights w(n): each size’s share of the budget δ = 0.05</legend>
+      </fieldset>
+      <p class="k-rest" data-k="rest"></p>
+      <div class="k-presets"><button type="button" data-preset="zero">clear all shares</button></div>
+      <p class="k-gaps" data-k="gaps"></p>
+    </details>
     <div class="k-train-row">
       <div class="control">
-        <label data-for="labels">Labels to buy (budget 1,000): <output data-k="labels-out">100</output></label>
+        <label data-for="labels">Labels in this batch (at most 1,000): <output data-k="labels-out">100</output></label>
         <input data-k="labels" type="range" min="50" max="1000" step="50" value="100">
         <div class="ends" aria-hidden="true"><span>50</span><span>1,000</span></div>
       </div>
@@ -97,8 +102,8 @@
     <span><i class="k-tie"></i>true risks of the tied lists</span>
     <span><i class="k-gap"></i>gap, up to the bound</span>
     <span><i class="k-share"></i>share of δ</span>
-    <span data-k="key-pin" hidden><i class="k-pin"></i>pinned</span>
   </div>
+  <p class="note" data-k="note2" hidden>In this chart each column holds only the lists of exactly that size, the ones new at that rung. Size 2 shows 26 − 6 = 20.</p>
   <div class="key" data-k="key2" hidden>
     <span><i class="k-share"></i>share of δ for sizes 1 to 6</span>
     <span><i class="k-rest-i"></i>left for sizes 7 and up</span>
@@ -115,20 +120,20 @@
   <div class="k-win" data-k="win" hidden>
     <p class="k-win-head">Fixed: the reviewer signs</p>
     <p data-k="win-cert"></p>
-    <p>Messages filed wrong next week, per 1,000: <b data-k="win-now"></b><span data-k="win-first-wrap">; with all the weight on size 1, it was <span data-k="win-first"></span></span>.</p>
+    <p data-k="win-tries" hidden></p>
+    <p>Messages filed wrong next week, on average, per 1,000: <b data-k="win-now"></b><span data-k="win-first-wrap">; with all the weight on size 1, it was <span data-k="win-first"></span></span>.</p>
     <p class="k-story" data-k="win-story"></p>
   </div>
   <div class="readout" aria-live="polite">
     <div class="result" data-k="result"></div>
     <p data-k="why"></p>
-    <p class="compare" data-k="compare" hidden></p>
   </div>
   <div class="row">
-    <button type="button" data-k="pin">Pin this</button>
-    <button type="button" data-k="resample">Resample</button>
-    <button type="button" class="quiet" data-k="another" hidden>New week of labels</button>
+    <button type="button" data-k="resample">Try another week</button>
+    <button type="button" class="quiet" data-k="another" hidden>Buy another batch</button>
     <button type="button" data-k="reset">Reset</button>
   </div>
   <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+  </div>
 </template>
 <div class="lab" id="lab"></div>

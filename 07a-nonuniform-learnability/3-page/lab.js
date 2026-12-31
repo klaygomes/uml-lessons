@@ -4,13 +4,74 @@
   const SIZES = [0, 6, 26, 158, 1266, 12662, 151946];
   const EXPLORE_M = [30, 100, 300, 1000, 3000];
   const F_LIST = '(((3, 1), (1, 0), (2, 1), (5, 0), (4, 1)); 0)';
+  const TRUTH = [[3, 1], [1, 0], [2, 1], [5, 0], [4, 1]];
   const PRESETS = {
     pi: n => 6 / (Math.PI ** 2 * n * n),
-    two: n => 2 ** -n,
-    even: () => 1 / 6,
+    short: n => (n <= 2 ? 0.5 : 0),
     one: n => (n === 1 ? 1 : 0),
     zero: () => 0,
   };
+
+  let table = null;
+  function buildTable() {
+    const F = [1, 2, 3, 4, 5, 6].map(j => {
+      let lo = 0, hi = 0;
+      for (let i = 0; i < 64; i++) if ((i >> (6 - j)) & 1) { if (i < 32) lo |= 1 << i; else hi |= 1 << (i - 32); }
+      return [lo, hi];
+    });
+    const seen = new Map();
+    const rec = (tests, remLo, remHi, lo, hi, used, top) => {
+      const n = Math.max(1, top);
+      for (let d = 0; d < 2; d++) {
+        const a = (d ? lo | remLo : lo) >>> 0, b = (d ? hi | remHi : hi) >>> 0, key = a * 4294967296 + ',' + b;
+        let e = seen.get(key);
+        if (!e) seen.set(key, e = { lo: a, hi: b, rep: [] });
+        if (!e.rep[n] || e.rep[n].tests.length > tests.length) e.rep[n] = { tests: tests.slice(), d };
+      }
+      for (let j = 1; j <= 6; j++) {
+        if (used & (1 << j)) continue;
+        const [fl, fh] = F[j - 1], fireLo = remLo & fl, fireHi = remHi & fh;
+        for (let label = 0; label < 2; label++) {
+          tests.push([j, label]);
+          rec(tests, remLo & ~fl, remHi & ~fh, label ? lo | fireLo : lo, label ? hi | fireHi : hi, used | (1 << j), Math.max(top, j));
+          tests.pop();
+        }
+      }
+    };
+    rec([], -1, -1, 0, 0, 0, 0);
+    const on = e => Array.from({ length: 64 }, (_, i) => ((i < 32 ? e.lo >>> i : e.hi >>> (i - 32)) & 1));
+    const truth = Array.from({ length: 64 }, (_, i) => {
+      for (const [j, label] of TRUTH) if ((i >> (6 - j)) & 1) return label;
+      return 0;
+    });
+    const masks = [...seen.values()].map(e => {
+      const bits = on(e);
+      return { rep: e.rep, ones: bits.flatMap((v, i) => (v ? [i] : [])), p: bits.filter((v, i) => v !== truth[i]).length };
+    });
+    return { truth, bySize: [1, 2, 3, 4, 5, 6].map(n => masks.filter(e => e.rep[n])) };
+  }
+  const show = h => (h.tests.length ? `((${h.tests.map(t => `(${t[0]}, ${t[1]})`).join(', ')}); ${h.d})` : `((); ${h.d})`);
+  function drawBatch() {
+    if (!table) table = buildTable();
+    return Array.from({ length: 1000 }, () => {
+      const i = Math.floor(Math.random() * 64);
+      return [i, Math.random() < 0.1 ? 1 - table.truth[i] : table.truth[i]];
+    });
+  }
+  function erm(S) {
+    const d = new Array(64).fill(0);
+    let ones = 0;
+    for (const [i, y] of S) { d[i] += y ? -1 : 1; ones += y; }
+    return table.bySize.map((list, k) => {
+      let best = Infinity, pick = null;
+      for (const e of list) {
+        let wrong = ones;
+        for (const i of e.ones) wrong += d[i];
+        if (wrong < best || (wrong === best && e.rep[k + 1].tests.length < pick.rep[k + 1].tests.length)) { best = wrong; pick = e; }
+      }
+      return { wrong: best, ship: show(pick.rep[k + 1]), p: pick.p };
+    });
+  }
 
   const root = document.documentElement;
   const size = k => parseFloat(getComputedStyle(root).getPropertyValue(k));
@@ -80,7 +141,7 @@
     pen.text('risk', A.L - 8, A.T - 8, { align: 'right', color: c.soft, size: fig });
     for (let k = 1; k <= 6; k++) {
       pen.text(phone ? String(k) : exact ? `size ${k}` : `n = ${k}`, A.X(k), A.B + 18, { color: c.ink, size: fig });
-      if (!phone) pen.text(`${num(exact ? SIZES[k] - SIZES[k - 1] : SIZES[k])} lists`, A.X(k), A.B + 34, { color: c.soft, size: fig });
+      if (!phone) pen.text(exact ? `${num(SIZES[k] - SIZES[k - 1])} new` : `${num(SIZES[k])} lists`, A.X(k), A.B + 34, { color: c.soft, size: fig });
     }
   }
   function gapBar(s, A, k, ls, top, color) {
@@ -101,14 +162,16 @@
     const explore = mode === 'explore', canvas = $('stage');
 
     const st = explore
-      ? { predicted: false, seed: 0, mi: 0, cap: 3, pinned: null, grow: 1 }
-      : { predicted: false, w: [0, 1, 0, 0, 0, 0, 0], labels: 100, caseN: 0, run: null, solved: false, grow: 1, drawn: 0 };
+      ? { predicted: false, seed: 0, mi: 0, cap: 3, grow: 1 }
+      : { predicted: false, w: [0, 1, 0, 0, 0, 0, 0], labels: 100, batches: 0, bought: 0, run: null, solved: false, grow: 1, drawn: 0 };
     const target = () => (explore
       ? [1, 2, 3, 4, 5, 6].map(k => (k === st.cap ? 1 : 0)).concat(0)
       : st.w.slice(1).concat(Math.max(0, 1 - st.w.slice(1).reduce((a, b) => a + b, 0))));
     const anim = { from: target(), to: target(), t: 1 };
     const shares = () => anim.from.map((v, i) => mix(v, anim.to[i], 1 - (1 - clamp(anim.t)) ** 3));
 
+    const reveal = K.hold(host);
+    const codeLine = K.code($('code'), explore ? 'm = {m}  # labels\nn = {n}  # size cap' : 'w = [{w}]  # sizes 1 to 6\nm = {m}  # labels in this batch');
     const loop = K.loop(host, dt => {
       anim.t = Math.min(1, anim.t + dt / 0.45);
       st.grow = Math.min(1, st.grow + dt / (explore ? 0.5 : 1.2));
@@ -158,13 +221,6 @@
           const len = (4 + (half - 10) * Math.sqrt(n / maxC)) * st.grow;
           pen.rect(cx + 3, A.Y(risk(p)) - 1.5, len, 3, c.accent);
         });
-        const P = st.pinned;
-        if (P && P.k === k) {
-          lsTick(s, A, k, P.ls, c.input, [4, 3]);
-          s.ctx.strokeStyle = c.input; s.ctx.lineWidth = 1.5; s.ctx.setLineDash([4, 3]);
-          s.ctx.strokeRect(cx + 1, A.Y(P.hi) - 4, half - 4, A.Y(P.lo) - A.Y(P.hi) + 8);
-          s.ctx.setLineDash([]);
-        }
       }
     }
 
@@ -178,7 +234,7 @@
       const { pen, c, w } = s, phone = w < 560, A = plotArea(s), micro = size('--text-micro'), fig = size('--text-fig');
       strip(s, shares(), {
         L: A.L, title: 'confidence budget δ = 0.05, shared out',
-        label: (i, v, width) => (i === 6 ? (width > 34 ? '7 and up' : width > 16 ? '7+' : '') : width > 44 ? `${i + 1}: ${f3(v)}` : width > 12 ? String(i + 1) : ''),
+        label: (i, v, width) => (i === 6 ? (width > 34 ? '7 and up' : width > 16 ? '7+' : '') : width > 44 ? `${i + 1}: ${f3(v)}` : width > 22 ? String(i + 1) : ''),
       });
       axes(s, A, phone, true);
       pen.line([[A.L, A.Y(BAR)], [A.R, A.Y(BAR)]], c.soft, 1.5, [6, 4]);
@@ -195,7 +251,7 @@
         gapBar(s, A, k, ls, Math.max(ls, top), run.ship === k && done ? (st.solved ? c.ok : c.accent) : null);
         lsTick(s, A, k, ls, c.ink);
         if (done) {
-          const label = !Number.isFinite(g) ? '∞' : b > YMAX ? `↑ ${f3(b)}` : phone ? f3(b) : f4(b);
+          const label = !Number.isFinite(g) ? '∞' : b > YMAX ? `↑ ${f3(b)}` : Math.abs(b - BAR) < 0.0006 ? b.toFixed(5) : phone ? f3(b) : f4(b);
           plateText(s, label, A.X(k) - A.col / 4 + 2, A.Y(Math.min(b, YMAX)) - 6, c.ink);
         }
       });
@@ -211,13 +267,15 @@
     function exploreWhy(I) {
       const range = I.lo === I.hi ? `every one of them has true risk ${f3(I.lo)}` : `their true risks run from ${f3(I.lo)} to ${f3(I.hi)}`;
       const lists = `${num(I.ties)} ${I.ties === 1 ? 'list' : 'lists'}`;
+      const tie = I.ties === 1 ? 'reaches' : 'tie at';
+      const all = I.ties === 1 ? `its true risk is ${f3(I.lo)}` : range;
       let head;
-      if (st.cap <= 2) head = `Lists of size at most ${st.cap} only see features 1 to ${st.cap}, and the stream’s first test is feature 3, the unknown sender. ${lists} tie at the best empirical risk and ${range}: no better than “everything is junk”.`;
-      else if (I.ties >= 20) head = `Too few labels for this many lists: ${lists} fit the ${num(I.m)} labels equally well, and ${range}. Nothing in the labels tells them apart, so ERM’s pick is a lottery.`;
+      if (st.cap <= 2) head = `Lists of size at most ${st.cap} only see ${st.cap === 1 ? 'feature 1' : 'features 1 and 2'}, and the stream’s first test is feature 3, the unknown sender. ${lists} ${tie} the best empirical risk and ${all}: no better than “everything is junk”.`;
+      else if (I.ties >= 20) head = `Too few labels for this many lists: ${lists} fit the ${num(I.m)} labels equally well, and ${range}. The labels can’t tell them apart, so which one ERM returns is down to how it breaks ties.`;
       else if (I.lo === I.hi && I.lo === 0.1) head = `Enough labels: only ${I.ties === 1 ? 'f itself ties' : `lists with f’s labels tie (${lists}, f and copies of it with a test that never changes a label)`}, true risk 0.100, the best any list can do.`;
-      else head = `${lists} ${I.ties === 1 ? 'reaches' : 'tie at'} the best empirical risk, and ${range}.`;
+      else head = `${lists} ${tie} the best empirical risk, and ${all}.`;
       const certify = `The gap of all ${num(SIZES[st.cap])} lists with the whole budget on them is ${f3(I.g)}, so this cap certifies at best ${f3(I.ls)} + ${f3(I.g)} = ${f3(I.b)}.`;
-      const ends = st.mi === 4 ? ' 3,000 labels is the far end of this lab: the gap still grows with the cap, only more slowly.' : st.mi === 0 ? ' Thirty labels is the bug’s case: the gaps are wider than most of the risks they would certify.' : '';
+      const ends = st.mi === 4 ? ' Even at 3,000 labels, a bigger cap still has a wider gap.' : st.mi === 0 ? ' At 30 labels the gap alone is above 0.30 at every cap.' : '';
       const top = st.cap === 6 ? ' Cap 6 is the largest here, but nothing stops the catalogue at 6: the next cap’s gap is wider still.' : '';
       return `${head} ${certify}${ends}${top}`;
     }
@@ -225,9 +283,9 @@
     function exploreRender() {
       const I = capInfo();
       $('m').value = st.mi; $('cap').value = st.cap;
+      codeLine({ m: m(), n: st.cap });
       $('m-out').textContent = num(m()); $('cap-out').textContent = st.cap;
-      ['m', 'cap', 'pin', 'resample', 'reset'].forEach(k => { $(k).disabled = !st.predicted; });
-      $('key-pin').hidden = !st.pinned;
+      ['m', 'cap', 'resample', 'reset'].forEach(k => { $(k).disabled = !st.predicted; });
       if (!st.predicted) {
         $('result').replaceChildren(div([`Cap ${st.cap} · ${num(m())} labels · |H`, ['sub', String(st.cap)], `| = ${num(SIZES[st.cap])} lists`]));
         $('why').textContent = 'Answer the question above to open the lab. It starts on the bug’s case: thirty labels.';
@@ -237,13 +295,6 @@
           div(['smallest empirical risk ', ['span', `${f3(I.ls)} (${I.wrong}/${num(I.m)})`, 'num'], ` · ${num(I.ties)} tied · true risks `, ['span', I.lo === I.hi ? f3(I.lo) : `${f3(I.lo)} to ${f3(I.hi)}`, I.hi > 0.2 ? 'num changed' : 'num']]),
           div(['gap with the whole δ ', ['span', f3(I.g), 'num'], ' · bound ', ['span', f3(I.b), 'num']]));
         $('why').textContent = exploreWhy(I);
-      }
-      $('compare').hidden = !(st.predicted && st.pinned);
-      if (st.predicted && st.pinned) {
-        const P = st.pinned, same = P.k === st.cap && P.m === I.m && P.seed === st.seed;
-        const say = X => `cap ${X.k}, ${num(X.m)} labels: ${num(X.ties)} tied, true risks ${X.lo === X.hi ? f3(X.lo) : `${f3(X.lo)} to ${f3(X.hi)}`}, gap ${f3(X.g)}`;
-        $('compare').textContent = same ? `Pinned this setting (${say(P)}). Change the labels or the cap to compare.`
-          : `Pinned: ${say(P)}. Now: ${say(I)}.${P.k === st.cap ? ' The dashed marks on this column are the pinned ones.' : ` Move the cap back to ${P.k} to see the pinned marks.`}${P.seed !== st.seed ? ' The pin is from another draw of labels.' : ''}`;
       }
       canvas.setAttribute('aria-label', !st.predicted ? 'Six columns for size caps 1 to 6 on a risk axis; the lists are hidden until you predict.'
         : `Cap ${st.cap} at ${num(I.m)} labels: smallest empirical risk ${f3(I.ls)}, ${I.ties} tied lists with true risks ${f3(I.lo)} to ${f3(I.hi)}, gap ${f3(I.g)}, bound ${f3(I.b)}. The whole budget sits on cap ${st.cap}.`);
@@ -276,22 +327,26 @@
 
     function verdict(run) {
       const B = fixBounds(run), S = B[run.ship - 1], b = f4(S.b);
-      if (run.solved) return '';
       const full = Math.min(...B.map(x => x.ls + gap(x.k, run.m, 1)));
-      if (full > BAR) return `Best certificate ${b}: at ${num(run.m)} labels even the whole budget on one size leaves a gap too wide for the reviewer’s 0.20.`;
-      const high = run.w[3] + run.w[4] + run.w[5] + run.w[6];
-      if (high === 0) return `No budget for sizes 3 to 6, so no list of those sizes can be certified: their gaps are infinite. SRM ships ${listName(S.r.ship)} with bound ${b}, and the reviewer does not sign.`;
+      if (full > BAR) return `Best certificate ${b}. On this batch of ${num(run.m)} labels, even the whole budget on one size would leave every bound above 0.20.`;
+      const none = [1, 2, 3, 4, 5, 6].filter(n => run.w[n] === 0);
+      if ([3, 4, 5, 6].every(n => run.w[n] === 0)) return `SRM prices each list at its own size, and sizes ${none.join(', ')} got no share, so none of those lists can ship. It ships ${listName(S.r.ship)} with bound ${b}. Too high to sign.`;
       const rest = 1 - run.w.slice(1).reduce((a, x) => a + x, 0);
-      return `Best certificate ${b}, from size ${S.k}: empirical risk ${f4(S.ls)} plus a gap of ${f4(S.g)}, because size ${S.k} got only ${f3(run.w[S.k])} of the budget.${rest > 0.005 ? ` ${f3(rest)} of it went to sizes 7 and up, which never win on this stream.` : ''} The reviewer does not sign.`;
+      return `Best certificate ${b}, from size ${S.k}: empirical risk ${f4(S.ls)} plus a gap of ${f4(S.g)}, with size ${S.k} holding ${f3(run.w[S.k])} of the budget.${rest > 0.005 ? ` ${f3(rest)} of the budget sits on sizes 7 and up, which this lab doesn’t search.` : ''} Too high to sign.`;
     }
 
+    const promise = k => Math.max(0, 100 - 5 * k);
     function fixWhy() {
       const run = st.run;
-      if (!st.predicted) return 'Answer the question above to unlock the controls.';
-      if (!run) return 'Set the weights for sizes 1 to 6 and how many labels to buy, then press “Draw labels”. The weights lock when the labels are drawn.';
+      if (!st.predicted) return '';
+      if (!run && sumW() < 0.0005) return 'No size from 1 to 6 has a share, so no list here could be certified. Give at least one size a share.';
+      if (!run) return st.batches === 0 ? 'Pick how to share δ and how many labels to buy, then press “Draw labels”. The shares lock when the labels are drawn.'
+        : `Batch ${st.batches + 1} of this review. Its labels have not been drawn yet.`;
       if (st.grow < 1) return `Your users label ${num(run.m)} messages…`;
-      if (run.solved) return `SRM ships ${listName(fixBounds(run)[run.ship - 1].r.ship)}, certified at ${f4(fixBounds(run)[run.ship - 1].b)}.`;
-      return `${verdict(run)} These weights are now locked to these labels: weights changed after seeing labels would not be a certificate. Press “New week of labels” to try other weights on fresh labels.`;
+      const S = fixBounds(run)[run.ship - 1];
+      if (run.solved) return `SRM ships ${listName(S.r.ship)}, certified at ${f4(S.b)}.`;
+      if (run.passed) return `${f4(S.b)}, under the bar! Then the reviewer asks: “How many batches did you try?” ${run.batch}. Each batch had its own 5% chance of a misleading draw, and you kept one that passed. All you can still promise is ${promise(run.batch)}%, not 95%. Not signed. “Reset” starts a new practice review.`;
+      return `${verdict(run)} The shares are locked to these labels. You can buy another batch and see what the reviewer says about it, or press “Reset” for a new review.`;
     }
 
     let counting = 0;
@@ -314,38 +369,39 @@
       const run = st.run, done = run && st.grow >= 1, locked = Boolean(run);
       weightsUI();
       const rest = Math.max(0, 1 - sumW());
-      rich($('rest'), ['Left for sizes 7 and up: ', ['b', f3(rest)], rest > 0.005 ? ' (lists that long never win on this stream, so this share is spent on nothing)' : '']);
+      rich($('rest'), ['Left for sizes 7 and up: ', ['b', f3(rest)], rest > 0.005 ? '. The lab leaves those lists out: on this stream each one labels the mail like some list of size at most 6.' : '']);
       host.querySelectorAll('[data-preset]').forEach(b => { b.disabled = !st.predicted || locked; });
-      $('labels').value = st.labels; $('labels').disabled = !st.predicted || locked; $('train').disabled = !st.predicted || locked;
+      $('labels').value = st.labels; $('labels').disabled = !st.predicted || locked; $('train').disabled = !st.predicted || locked || sumW() < 0.0005;
       $('labels-out').textContent = num(st.labels);
       const gl = [1, 2, 3, 4, 5, 6].map(n => `${n}:\u00a0${fmtGap(gap(n, st.labels, st.w[n]), f3)}`);
       rich($('gaps'), [`Gaps at ${num(st.labels)} labels with these weights, before any data (size: gap): `, ['b', gl.join('\u00a0· ')], '. ∞ means no share, so no certificate.']);
-      $('task-text').textContent = st.caseN === 0
-        ? 'This week: the stream from the lesson. Write the weights for sizes 1 to 6 into the change, buy at most 1,000 labels, and ship a list whose SRM bound at δ = 0.05 is at most 0.20. Next week’s inbox shows how the list really does.'
-        : `Week ${st.caseN + 1}: fresh labels from the same stream. Same deal: weights fixed before the labels, at most 1,000 labels, a bound of at most 0.20.`;
+      $('task-text').textContent = 'The deal: one batch of at most 1,000 labels, shares fixed before it, and a bound of at most 0.20 at δ = 0.05.';
+      if (codeLine) codeLine({ w: [1, 2, 3, 4, 5, 6].map(n => String(Math.round(st.w[n] * 1000) / 1000)).join(', '), m: st.labels });
       const parts = [];
       if (done) {
         const S = fixBounds(run)[run.ship - 1];
-        parts.push(div([`${num(run.m)} labels · SRM ships a list of size ${S.k} · its bound `, ['span', f4(S.b), run.solved ? 'num ok' : 'num changed'], ` (bar 0.20)`]));
+        parts.push(div([`batch ${run.batch} · ${num(run.m)} labels (${num(st.bought)} bought in this review) · SRM ships a list of size ${S.k} · its bound `, ['span', Math.abs(S.b - BAR) < 0.0006 ? S.b.toFixed(5) : f4(S.b), run.solved ? 'num ok' : 'num changed'], ` (bar 0.20)`]));
         parts.push(div(['the list: ', ['span', S.r.ship, 'num'], ' · true risk ', ['span', f3(risk(S.r.p)), 'num']]));
-      } else parts.push(div([locked ? 'drawing labels…' : 'no labels drawn yet']));
+      } else parts.push(div([locked ? 'drawing labels…' : `batch ${st.batches + 1}: no labels drawn yet`]));
       $('result').replaceChildren(...parts);
       $('why').textContent = fixWhy();
       const S = done ? fixBounds(run)[run.ship - 1] : null, r = S ? risk(S.r.p) : 0;
       K.meter($('meter'), r, { max: 0.4, known: Boolean(done), text: done ? `${f3(r)}` : '?' });
       $('meter').classList.toggle('k-ok', Boolean(done && run.solved));
       $('win').hidden = !(done && run.solved);
-      $('another').hidden = !done;
+      $('another').hidden = !done || run.solved;
       if (done && run.solved) {
-        rich($('win-cert'), ['Certified: ', ['b', f4(S.b)], ` with ${num(run.m)} labels and weights written in before the labels. With probability at least 95%, every list’s true risk is at most its bound, so the shipped list’s is at most `, ['b', f4(S.b)], '.']);
+        $('win-tries').hidden = st.drawn < 2;
+        $('win-tries').textContent = `You’ve drawn ${st.drawn} batches here, counting those before Reset. A real project has no Reset. Counted as one review, the union bound would promise only ${promise(st.drawn)}%, not 95%.`;
+        rich($('win-cert'), ['Certified: ', ['b', f4(S.b)], ` with your first batch, ${num(run.m)} labels, and weights written in before it. With probability at least 95%, every list’s true risk is at most its bound, so the shipped list’s is at most `, ['b', f4(S.b)], `.${run.m < 1000 ? ` And you left ${num(1000 - run.m)} labels unspent.` : ''}`]);
         const base = risk(run.caps[0].p);
         $('win-first').textContent = num(Math.round(base * 1000));
         countDown($('win-now'), base, r, run.id);
         $('win-story').textContent = S.r.p === 0
-          ? 'The reviewer signs, your teammate gets her lists of any length, and next week’s inbox makes the fewest mistakes any list can: only the 10% of labels users disagree on.'
-          : run.w[5] === 0 && run.w[6] === 0
-            ? 'Certified, but size 5 lists were ruled out before the data arrived, so the five-test list f could never ship. The reviewer signs all the same: the promise is about the bound, not about finding the best list.'
-            : 'Certified with a shorter list: the size-5 list fit the labels better, but its share left it a wider gap. The reviewer signs; the promise is about the bound, not about finding the best list.';
+          ? 'The reviewer signs, your teammate gets her lists of any length, and on average next week’s inbox sees the fewest mistakes any list can make: the 10% where users disagree.'
+          : run.w[5] === 0
+            ? 'Certified, but size 5 had no share at all, so the five-test list f could never ship. The reviewer signs all the same: the promise is about the bound, not about finding the best list.'
+            : 'Certified, though not with the list your users have in mind. The reviewer signs: the promise is about the bound, not about finding the best list.';
         document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
       }
       canvas.setAttribute('aria-label', done
@@ -359,45 +415,44 @@
     }
 
     if (explore) {
-      ['task', 'fix-controls', 'meter', 'another', 'win', 'key2'].forEach(k => { $(k).hidden = true; });
+      ['task', 'fix-controls', 'meter', 'another', 'win', 'key2', 'note2'].forEach(k => { $(k).hidden = true; });
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'Predict first. At 30 labels, 720 lists tie at cap 6, with true risks from 0.100 to 0.425. Now your users label 300 messages, and the cap stays at 6. How many lists tie for the smallest empirical risk, and what are their true risks?',
-        options: [['many', 'Still hundreds, from 0.10 to 0.43'], ['dozens', 'A few dozen, from 0.10 to 0.20'], ['two', 'Two, both with true risk 0.100'], ['three', 'One: the three-test list, 0.125']], right: 'two',
+        question: 'Predict first. At 30 labels, a crowd of lists tied for the best score at cap 6. Now your users label 300 messages, and the cap stays at 6. How many lists tie for the smallest empirical risk, and what are their true risks?',
+        options: [['many', 'About as many as at 30, with risks all over'], ['dozens', 'A few dozen, from 0.10 to 0.20'], ['two', 'Two, both with true risk 0.100'], ['three', 'One: the three-test list, 0.125']], right: 'two',
         hints: {
-          many: 'Hundreds was the count at 30 labels, when each of the 64 kinds of message turned up about once or not at all. At 300 each kind turns up about five times: two lists that label even one kind differently now usually make different numbers of mistakes.',
+          many: 'There were 720 at 30 labels, when each of the 64 kinds of message turned up about once or not at all. At 300 each kind turns up about five times: two lists that label even one kind differently now usually make different numbers of mistakes.',
           dozens: 'A few dozen would mean many different labellings fit 300 messages exactly as well. The tie is only over the very smallest number of mistakes: how many labellings can make exactly that few?',
           three: 'The three-test list is what SRM ships at 300 labels, with its bound. ERM at cap 6 looks only at empirical risk, and cap 6 also holds the five-test list f: which of the two fits 300 labels better?',
         },
-        explain: 'At 300 labels the best list at cap 6 makes 34 mistakes, and only two lists make that few: f, and a copy of f with an extra test that never changes a label. Both have true risk 0.100. The lab now shows 300 labels at cap 6. Move the cap and the label count to watch the ties grow and collapse, and the gap grow with the cap.',
-        onSolved: () => { st.predicted = true; st.mi = 2; st.cap = 6; animate(true); render(); },
+        explain: 'At 30 labels, 720 lists tied, with true risks from 0.100 to 0.425. At 300 labels the best list at cap 6 makes 34 mistakes, and only two lists make that few: f, and a copy of f with an extra test that never changes a label. Both have true risk 0.100. The lab now shows 300 labels at cap 6. Move the cap and the label count to watch the ties grow and collapse, and the gap grow with the cap.',
+        onSolved: () => { st.predicted = true; st.mi = 2; st.cap = 6; reveal('open'); stage.resize(); animate(true); render(); },
         focusAfter: () => $('cap'),
       });
       $('m').addEventListener('input', () => { st.mi = Number($('m').value); animate(true); render(); });
       $('cap').addEventListener('input', () => { st.cap = Number($('cap').value); animate(true); render(); });
-      $('pin').addEventListener('click', () => { st.pinned = { ...capInfo(), seed: st.seed }; render(); });
       $('resample').addEventListener('click', () => { st.seed = (st.seed + 1) % D.explore.length; animate(true); render(); });
       $('reset').addEventListener('click', () => {
-        Object.assign(st, { seed: 0, mi: 0, cap: 3, pinned: null });
+        Object.assign(st, { seed: 0, mi: 0, cap: 3 });
         animate(true); render(); $('reset').focus();
       });
     } else {
-      ['explore-controls', 'pin', 'resample', 'jump', 'key1'].forEach(k => { $(k).hidden = true; });
-      ['task', 'fix-controls', 'meter', 'key2'].forEach(k => { $(k).hidden = false; });
+      ['explore-controls', 'resample', 'jump', 'key1'].forEach(k => { $(k).hidden = true; });
+      ['task', 'fix-controls', 'meter', 'key2', 'note2'].forEach(k => { $(k).hidden = false; });
       $('reset').classList.add('quiet');
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'One prediction before you start. Suppose you draw 1,000 labels with all the weight on size 1, see that a size-5 list fits them best, then move all the weight to size 5 and work out the bound again on the same labels. It comes to 0.183. Can the reviewer sign that?',
-        options: [['yes', 'Yes: 0.183 is under 0.20'], ['risk', 'Yes, if that list’s true risk is low'], ['no', 'No: the weights were picked after seeing the labels'], ['whole', 'No: one size may not take the whole budget']], right: 'no',
+        question: 'Predict first. Put the whole budget on size 1 and buy all 1,000 labels. What ships, and does the reviewer sign?',
+        options: [['yes', 'A long list, and yes: 1,000 labels is plenty'], ['f', 'The five-test list f, but no'], ['junk', 'A one-test list at best, and no'], ['none', 'Nothing at all ships']], right: 'junk',
         hints: {
-          yes: 'The number 0.183 is right for those weights and those labels. The question is whether the 95% promise behind it still holds. Which size would you have backed if the labels had come out differently?',
-          risk: 'The reviewer never sees the true risk: it is what next week’s inbox reveals. A certificate has to be signed from the labels alone.',
-          whole: 'All the weight on one size is a legal weight function: the shares sum to 1. That would be fine if it was chosen before the labels.',
+          yes: 'The labels are plenty, but a size with no share has no promise, so its bound is infinite. Which sizes still have a finite bound here?',
+          f: 'The list f has size 5. What share of the budget did size 5 get, and what is the gap of a size with no share?',
+          none: 'One size still has a share, so one size still has a finite bound. SRM ships the smallest one there is.',
         },
-        explain: 'The union bound gave each size its share before the data. Moving the share to whichever size looks best on these labels means the share follows the luck of the draw, and no budget covers that. So in the lab the weights lock when you draw, and other weights need a new week of labels. Now set the weights and buy labels.',
-        onSolved: () => { st.predicted = true; render(); },
+        explain: 'Only size 1 has a share, so only size 1 has a finite bound. The best it holds is no better than “everything is junk”, and its bound stays far above 0.20 however well a longer list fits. A size you give nothing can never ship. Now find a plan that passes.',
+        onSolved: () => { st.predicted = true; reveal('open'); stage.resize(); render(); },
         focusAfter: () => host.querySelector('[data-preset="pi"]'),
       });
       host.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
@@ -406,23 +461,22 @@
       }));
       $('labels').addEventListener('input', () => { st.labels = Number($('labels').value); render(); });
       $('train').addEventListener('click', () => {
-        st.drawn++;
-        const week = D.fix[st.caseN % D.fix.length], caps = week.runs[st.labels];
-        const run = { id: st.drawn, m: st.labels, w: st.w.slice(), caps };
+        const caps = erm(drawBatch().slice(0, st.labels));
+        st.batches++;
+        st.bought += st.labels;
+        const run = { id: ++st.drawn, batch: st.batches, m: st.labels, w: st.w.slice(), caps };
         const B = fixBounds(run);
         run.ship = B.reduce((a, x) => (x.b < a.b ? x : a)).k;
-        run.solved = B[run.ship - 1].b <= BAR;
+        run.passed = B[run.ship - 1].b <= BAR;
+        run.solved = run.passed && run.batch === 1;
         st.run = run; st.solved = run.solved;
         animate(true); render();
       });
-      const newWeek = keep => {
-        st.caseN++;
-        Object.assign(st, { run: null, solved: false });
-        if (!keep) { st.w = [0, 1, 0, 0, 0, 0, 0]; st.labels = 100; }
-        animate();
-      };
-      $('another').addEventListener('click', () => { newWeek(true); render(); host.querySelector('[data-preset="pi"]').focus(); });
-      $('reset').addEventListener('click', () => { newWeek(false); render(); $('reset').focus(); });
+      $('another').addEventListener('click', () => { Object.assign(st, { run: null, solved: false }); animate(); render(); host.querySelector('[data-preset="pi"]').focus(); });
+      $('reset').addEventListener('click', () => {
+        Object.assign(st, { run: null, solved: false, batches: 0, bought: 0, labels: 100, w: [0, 1, 0, 0, 0, 0, 0] });
+        animate(); render(); $('reset').focus();
+      });
     }
     render();
     return { host };

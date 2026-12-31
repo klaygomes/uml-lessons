@@ -1,8 +1,14 @@
 {
   "decision-list": {
-    "title": "A list, its sizes, and five messages",
-    "caption": "A message goes down the list until a test fires: this one has FREE and a link but a known sender, so test 1 passes it on and test 2 says keep. Each size class holds the one before, and there is no last size. The list with tests on features 1 to 5 copies any labelling of the five one-feature messages, all 32 of them.",
+    "title": "A message goes down a list",
+    "caption": "Test 1 asks about the sender and passes this message on. Test 2 sees FREE and says keep. The link test is never asked.",
     "animated": true,
+    "phone": true
+  },
+  "ladder": {
+    "title": "Each size holds the one before",
+    "caption": "Every list of size 3 is also in size 4, 5 and so on. The number in each box is how many lists it holds, and the ladder has no top.",
+    "animated": false,
     "phone": true
   },
   "budget": {
@@ -13,7 +19,7 @@
   },
   "srm-curve": {
     "title": "The bound picks a size",
-    "caption": "At 300 labels, longer lists fit the labels better but pay a wider gap. The bound, the two added, is smallest at size 3, 0.2714, so SRM ships the three-test list even though size 5 fits the labels best.",
+    "caption": "At 300 labels, longer lists fit the labels better but pay a wider gap. The bound, the two added, is smallest at size 3, 0.2714, so SRM ships the three-test list even though sizes 5 and 6 fit the labels best.",
     "animated": true,
     "phone": true
   }

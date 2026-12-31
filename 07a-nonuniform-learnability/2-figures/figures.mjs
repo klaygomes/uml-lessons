@@ -21,8 +21,8 @@ export default k => {
 
   const decisionList = L => {
     const ph = L.phone, sl = L.slug;
-    const bx = ph ? 16 : 24, bw = ph ? 148 : 168, bh = 44;
-    const cx = ph ? 232 : 260, cw = 64, ch = 28;
+    const bx = ph ? 16 : 150, bw = ph ? 148 : 180, bh = 44;
+    const cx = ph ? 240 : 410, cw = 64, ch = 28;
     const ys = [76, 144, 212, 280];
     const tests = [
       ['unknown sender?', 'test 1, feature 3', 'junk'],
@@ -40,15 +40,8 @@ export default k => {
       return g({}, rect(left, y - 12, w, 16, { cls: 'k-mask' }), text(x, y, s, { anchor, cls }));
     };
 
-    const rx = ph ? 16 : 356, ry = ph ? 364 : 52, rw = ph ? 288 : 228;
-    const rings = ph ? [[72, 32], [124, 60], [176, 88], [228, 116]] : [[72, 32], [120, 60], [168, 88], [216, 116]];
-    const outerH = 140;
-    const nestTop = ph ? 344 : 36;
-    const shTop = ph ? 540 : 220;
-    const col = i => rx + rw * (i + 0.5) / 5;
-
     return [
-      rich(bx, 36, ['message: x', { sub: '1' }, ' = 1, x', { sub: '2' }, ' = 1, x', { sub: '3' }, ' = 0'], 'k-num'),
+      text(bx, 36, ph ? 'FREE, a link, known sender' : 'a message: says FREE, has a link, known sender', { anchor: 'start', cls: 'k-num' }),
       arrow(sl, [[mid, 48], [mid, ys[0] - 2]]),
       step(1, 'the sender is known, so test 1 does not fire and the message goes down',
         g({ anim: fade(0.2) }, down(0, 'accent'), plate(mid + 10, ys[0] + bh + 16, 'absent', 'k-num-accent', 'start'))),
@@ -58,23 +51,20 @@ export default k => {
         g({ anim: fade(1.3) }, right(ys[1], 'accent'), plate((bx + bw + cx - 5) / 2, ys[1] + bh / 2 - 10, 'present', 'k-num-accent')),
         g({ anim: fade(1.9) }, rect(cx - 5, ys[1] + (bh - ch) / 2 - 5, cw + 10, ch + 10, { cls: 'l7-ring', rx: 6 }))),
       tests.map(([name, sub, lab], i) => g({}, k.box(bx, ys[i], bw, bh, { name, sub }), chip(ys[i], lab))),
-      step(3, 'lists by size: each class sits inside the next, and there is no last one',
-        g({ anim: fade(2.6, 1) },
-          text(rx, nestTop, 'lists by size', { anchor: 'start', cls: 'k-name' }),
-          path(`M${rx} ${ry + outerH}L${rx} ${ry}L${rx + rw} ${ry}`, { cls: 'l7-nest' }),
-          path(`M${rx + rw} ${ry}L${rx + rw} ${ry + outerH}L${rx} ${ry + outerH}`, { cls: 'l7-open' }),
-          rings.map(([w, h]) => rect(rx, ry, w, h, { cls: 'l7-nest', rx: 4 })),
-          rings.map(([w, h], i) => rich(rx + w - 8, ry + h - 9, [H, { sub: String(i + 1) }, ` ${SIZES[i].toLocaleString('en-US')}`], 'k-num', 'end')),
-          text(rx + rw - 8, ry + outerH - 9, 'no last size', { anchor: 'end', cls: 'k-label' }))),
-      step(4, 'five one-feature messages: the list with tests 1 to 5 fits every one of their 32 labellings',
-        g({ anim: fade(3.9, 1) },
-          rich(rx, shTop, ['e', { sub: '1' }, ' to e', { sub: '5' }, ': one feature each'], 'k-name'),
-          [0, 1, 2, 3, 4].map(i => g({},
-            rich(col(i), shTop + 28, ['e', { sub: String(i + 1) }], 'k-tick', 'middle'),
-            text(col(i), shTop + 48, [0, 1, 2, 3, 4].map(j => (j === i ? '1' : '0')).join(''), { cls: 'k-num' }),
-            rich(col(i), shTop + 68, ['y', { sub: String(i + 1) }], 'k-tick', 'middle'))),
-          rich(rx, shTop + 96, ['((1, y', { sub: '1' }, '), …, (5, y', { sub: '5' }, '); 0)'], 'k-num'),
-          text(rx, shTop + 118, 'fits all 32 of 32 labellings', { anchor: 'start', cls: 'k-num' }))),
+    ];
+  };
+
+  const ladder = L => {
+    const ph = L.phone;
+    const x = ph ? 16 : 24, w = ph ? 288 : 552, y = 40, h = 150;
+    const rings = ph ? [[72, 40], [132, 68], [192, 96], [252, 124]] : [[120, 40], [220, 68], [320, 96], [430, 124]];
+    return [
+      text(x, 26, 'lists by size', { anchor: 'start', cls: 'k-name' }),
+      path(`M${x} ${y + h}L${x} ${y}L${x + w} ${y}`, { cls: 'l7-nest' }),
+      path(`M${x + w} ${y}L${x + w} ${y + h}L${x} ${y + h}`, { cls: 'l7-open' }),
+      rings.map(([rw, rh]) => rect(x, y, rw, rh, { cls: 'l7-nest', rx: 4 })),
+      rings.map(([rw, rh], i) => rich(x + rw - 8, y + rh - 9, [H, { sub: String(i + 1) }, ` ${SIZES[i].toLocaleString('en-US')}`], 'k-num', 'end')),
+      text(x + w - 8, y + h - 9, 'no last size', { anchor: 'end', cls: 'k-label' }),
     ];
   };
 
@@ -151,7 +141,7 @@ export default k => {
         g({ anim: fade(0.2, 0.9) }, path(poly(LS), { cls: 'k-curve-soft' }), LS.map((v, i) => sq(P.X(N[i]), P.Y(v))))),
       step(2, 'the gap rises with the size, from 0.0998 to 0.1812',
         g({ anim: fade(1.3, 0.9) }, path(poly(GAP), { cls: 'l7-dotted' }), GAP.map((v, i) => ho(P.X(N[i]), P.Y(v))))),
-      step(3, 'the bound, their sum, falls and then rises again',
+      step(3, 'the bound, their sum, is lowest at size 3',
         path(poly(BOUND), { cls: 'k-curve', pathLength: 1, anim: { k: 'draw', d: 2.4, len: 1.2 } }),
         g({ anim: fade(3.4, 0.5) }, BOUND.map((v, i) => dot(P.X(N[i]), P.Y(v))),
           shown.map(i => text(P.X(N[i]), P.Y(BOUND[i]) + (ph && i === 0 ? 20 : -12), BOUND[i].toFixed(4), { cls: 'k-num' })))),
@@ -191,17 +181,21 @@ export default k => {
   });
 
   return [
-    fig('decision-list', [360, 684], 'A list, its sizes, and five messages',
-      'Left, the opening decision list as a chain of four boxes: unknown sender (feature 3) says junk, FREE (feature 1) says keep, a link (feature 2) says junk, otherwise keep; a message with x1 = 1, x2 = 1, x3 = 0 skips test 1 because the sender is known and is labelled keep by test 2. Right, the classes of lists by size nested inside each other, H1 with 6 lists inside H2 with 26, H3 with 158 and H4 with 1,266, with no last size; below, the five messages e1 to e5, each with one feature present, and the list ((1, y1), ..., (5, y5); 0), which fits all 32 of their labellings.',
-      'A message goes down the list until a test fires: this one has FREE and a link but a known sender, so test 1 passes it on and test 2 says keep. Each size class holds the one before, and there is no last size. The list with tests on features 1 to 5 copies any labelling of the five one-feature messages, all 32 of them.',
-      decisionList, 4),
+    fig('decision-list', [360, 360], 'A message goes down a list',
+      'The opening decision list as a chain of four boxes: unknown sender (feature 3) says junk, FREE (feature 1) says keep, a link (feature 2) says junk, otherwise keep. A message that says FREE, has a link and comes from a known sender skips test 1 and is labelled keep by test 2.',
+      'Test 1 asks about the sender and passes this message on. Test 2 sees FREE and says keep. The link test is never asked.',
+      decisionList, 2),
+    fig('ladder', [210, 210], 'Each size holds the one before',
+      'Nested boxes: the class H1 with 6 lists inside H2 with 26, inside H3 with 158, inside H4 with 1,266, inside an open frame marked no last size.',
+      'Every list of size 3 is also in size 4, 5 and so on. The number in each box is how many lists it holds, and the ladder has no top.',
+      ladder),
     fig('budget', [464, 464], 'One budget, six shares',
       'A bar of total width delta = 0.05 split in proportion to the weights 6 over pi squared n squared: size 1 gets 0.6079 of it, size 2 0.152, size 3 0.0675, size 4 0.038, size 5 0.0243, size 6 0.0169, and sizes 7 and up share the remaining 0.0933. Below, for each size, the gap at 300 labels with the whole budget, 0.0956, 0.1076, 0.1208, 0.1344, 0.148, 0.1613, next to the gap with its own share, 0.0998, 0.1213, 0.1381, 0.1533, 0.1676, 0.1812.',
       'The confidence budget of 0.05 split with the weights 6/(π²n²). Each size certifies its lists with only its own share, so its gap at 300 labels is wider than with the whole budget, and the smaller the share, the more it widens.',
       budget, 3),
     fig('srm-curve', [430, 400], 'The bound picks a size',
       'At 300 labels, plotted against the size from 1 to 6: the best empirical risk steps down, 0.37, 0.37, 0.1333, 0.1333, 0.1133, 0.1133; the gap with each size\'s share rises, 0.0998 to 0.1812; their sum, the bound, is 0.4698, 0.4913, 0.2714, 0.2866, 0.2809, 0.2945, smallest at size 3, which SRM ships.',
-      'At 300 labels, longer lists fit the labels better but pay a wider gap. The bound, the two added, is smallest at size 3, 0.2714, so SRM ships the three-test list even though size 5 fits the labels best.',
+      'At 300 labels, longer lists fit the labels better but pay a wider gap. The bound, the two added, is smallest at size 3, 0.2714, so SRM ships the three-test list even though sizes 5 and 6 fit the labels best.',
       srmCurve, 4),
   ];
 };
