@@ -118,27 +118,28 @@ window.Kit = (() => {
   }
 
 
-  function ask(root, { question, options, right, explain, hints = {}, reveal = 'Show me the answer', solved = null, onSolved = () => {}, focusAfter = null }) {
+  function ask(root, { question, options, right, explain, hints = {}, reveal = 'Show me the answer', solved = null, onSolved = () => {}, focusAfter = null, plain = false, labelledBy = null }) {
+    const copy = x => (x instanceof Node ? x.cloneNode(true) : x);
     root.classList.add('k-ask');
     root.replaceChildren();
     const q = document.createElement('p'); q.className = 'k-q'; q.textContent = question;
-    const row = document.createElement('div'); row.className = 'row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', question);
+    const row = document.createElement('div'); row.className = 'row'; row.setAttribute('role', 'group'); row.setAttribute(labelledBy ? 'aria-labelledby' : 'aria-label', labelledBy || question);
     const fb = document.createElement('p'); fb.className = 'k-feedback'; fb.tabIndex = -1; fb.setAttribute('aria-live', 'polite');
     const buttons = options.map(([value, label]) => {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.value = value;
+      const b = document.createElement('button'); b.type = 'button'; b.append(label); b.dataset.value = value;
       b.addEventListener('click', () => choose(value, b));
       return b;
     });
     const more = document.createElement('button'); more.type = 'button'; more.className = 'quiet'; more.textContent = reveal;
     more.addEventListener('click', () => finish(true));
     row.append(...buttons, more);
-    root.append(q, row, fb);
+    root.append(...(question ? [q] : []), row, fb);
     const labelOf = v => options.find(([o]) => o === v)[1];
     function finish(shown, silent = false) {
       buttons.forEach(b => { b.disabled = true; if (b.dataset.value === right) { b.classList.add('k-right'); b.setAttribute('aria-pressed', 'true'); } });
       more.hidden = true;
       fb.classList.remove('k-bad');
-      fb.textContent = `${shown ? `The right choice: “${labelOf(right)}”. ` : 'Right. '}${explain}`;
+      fb.replaceChildren(...(shown ? ['The right choice: “', copy(labelOf(right)), '”. '] : plain ? [] : ['Right. ']), copy(explain));
       if (silent) return;
       onSolved(shown);
       const next = focusAfter && focusAfter();
@@ -149,7 +150,7 @@ window.Kit = (() => {
       b.disabled = true; b.classList.add('k-wrong');
       const not = document.createElement('span'); not.className = 'k-not'; not.textContent = ' · not this'; b.append(not);
       fb.classList.add('k-bad');
-      fb.textContent = `Not quite. ${hints[value] || ''} Try again.`;
+      fb.replaceChildren(...(plain ? [copy(hints[value] || '')] : ['Not quite. ', copy(hints[value] || ''), ' Try again.']));
       (buttons.find(x => !x.disabled) || more).focus();
     }
     if (solved) finish(solved === 'shown', true);

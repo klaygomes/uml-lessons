@@ -72,6 +72,32 @@
     requestAnimationFrame(() => focusable.focus({ preventScroll: true }));
   });
 
+  if (window.Kit) document.querySelectorAll('[data-guess]').forEach(box => {
+    const list = box.querySelector('.k-guess-options');
+    const items = [...list.children];
+    const held = [...box.querySelectorAll(':scope > .k-guess-reveal'), ...document.querySelectorAll(`[data-held="${box.dataset.guess}"]`)];
+    const part = name => Object.fromEntries(items.map((li, i) => [String(i), li.querySelector(name)]));
+    const labels = part('.k-guess-label'), reactions = part('.k-guess-reaction');
+    const right = String(items.findIndex(li => li.hasAttribute('data-right')));
+    const root = document.createElement('div');
+    list.replaceWith(root);
+    held.forEach(node => node.classList.add('k-concealed'));
+    Kit.ask(root, {
+      labelledBy: box.querySelector('.k-guess-q').id, options: Object.entries(labels), right,
+      hints: reactions, explain: reactions[right], plain: true, reveal: 'Just tell me',
+      onSolved: () => held.forEach(node => node.classList.remove('k-concealed')),
+    });
+  });
+  const uncover = () => {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    let node = target?.closest('.k-concealed');
+    if (!node) return;
+    while (node) { node.classList.remove('k-concealed'); node = node.parentElement.closest('.k-concealed'); }
+    target.scrollIntoView();
+  };
+  addEventListener('hashchange', uncover);
+  uncover();
+
   document.querySelectorAll('.k-working').forEach(box => {
     const button = box.querySelector('.k-working-open'), body = box.querySelector('.k-working-body');
     const reveal = () => { body.hidden = false; if (button) button.hidden = true; box.querySelector('.k-working-note').hidden = true; };

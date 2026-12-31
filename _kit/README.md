@@ -30,7 +30,7 @@ flowchart LR
 | `moments.py` | Turns the `:::` blocks of the lesson text into HTML. |
 | `blocks.py` | Finds statements, proofs and program output, and links mentions of earlier lessons. |
 | `terms.py` | Marks term mentions from `terms.yml` and lists the symbol tips of a page. |
-| `chrome.py` | Top bar, chapter list, banner, page contents, previous and next. |
+| `chrome.py` | Top bar, chapter list, banner, page contents, previous and next, and the closing credit to the book (chapter number from the lesson number). |
 | `course.py` | Reads the course plan and the terms; names the parts of the course. |
 | `markup.py` | Small HTML token helpers. |
 | `read.py` | Renders `1-prose.md` and `1-sheet.md` to readable pages. |
@@ -80,6 +80,7 @@ The writer's syntax and when to use each block are in `docs/style.md`. An unknow
 |---|---|
 | `::: talk`, `questions`, `pencil`, `think`, `recap` | `:::: answer TITLE` belongs inside `pencil`. |
 | `::: romanesco`, `broccoli`, `cauliflower` | The cast. |
+| `::: guess` | A question, two to five options as `- label: reaction` with `+` instead of `-` on the right one (the label ends at the first `: `), then optionally a line with `---` and the reveal. A later `::: /guess` in the same section also holds back everything in between. Uses `Kit.ask`, so the shell needs `lab.js` and `page.js`. Without them (plain text, no JavaScript) and in print, all of it shows. |
 | `::: fold Title` | A closed `<details>`. May hold anything, other blocks included, but no `##` heading and no other fold. Opens when a link or a search result points inside it, and prints open. |
 | `::: steps` | Numbered steps; each step ends with a `Why: ...` line. For proofs; may sit between `*Proof.*` and `\blacksquare`. |
 

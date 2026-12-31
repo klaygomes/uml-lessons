@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -10,16 +10,33 @@ const SCREENS = { desktop: 1280, phone: 390 };
 const THEMES = ['light', 'dark'];
 const TABS = Number(process.env.TABS || 8);
 
-const asked = process.argv.slice(2).map(path => resolve(path));
+const asked = process.argv.slice(2).map(given => {
+  const path = resolve(given);
+  const page = !existsSync(path) || !statSync(path).isDirectory() ? path
+    : [join(path, '3-page', '3-page.html'), join(path, '3-page.html')].find(existsSync);
+  if (page && page.endsWith('.html') && existsSync(page)) return page;
+  console.log(`No built page at ${given}. Give a lesson folder that has 3-page/3-page.html (run its 3-page/build.py first) or an .html file.`);
+  process.exit(1);
+});
 const pages = asked.length ? asked : [join(ROOT, 'index.html'), ...readdirSync(ROOT).filter(name => /^\d\d[ab]?-/.test(name)).sort()
   .map(name => join(ROOT, name, '3-page', '3-page.html')).filter(existsSync)];
 
 async function measure(phone) {
   await document.fonts.ready;
+  const broken = [];
+  for (const box of document.querySelectorAll('[data-guess]')) {
+    const tell = box.querySelector('.k-ask button.quiet');
+    if (!tell) continue;
+    const held = [...box.querySelectorAll(':scope > .k-guess-reveal'), ...document.querySelectorAll(`[data-held="${box.dataset.guess}"]`)];
+    if (held.some(node => node.getClientRects().length)) broken.push(`${box.dataset.guess} shows its answer before the choice`);
+    tell.click();
+    if (held.some(node => node.classList.contains('k-concealed'))) broken.push(`${box.dataset.guess} does not open on “Just tell me”`);
+  }
+  document.querySelectorAll('.k-concealed').forEach(node => node.classList.remove('k-concealed'));
   document.querySelectorAll('details.k-fold, details.k-more, details.k-answer, main > .toc details').forEach(d => { d.open = true; });
   document.querySelectorAll('.k-working-body').forEach(body => { body.hidden = false; });
   await new Promise(done => setTimeout(done, 120));
-  const problems = [];
+  const problems = broken;
   const html = document.documentElement;
   const main = document.querySelector('main.wrap');
   const name = e => e.tagName.toLowerCase() + (e.classList[0] ? `.${e.classList[0]}` : '') + ` "${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
@@ -34,7 +51,7 @@ async function measure(phone) {
     const r = e.getBoundingClientRect();
     if (Math.abs(r.right - right) > 1.5 || (!e.matches('.mascot') && Math.abs(r.left - left) > 1.5)) problems.push(`off the column (${Math.round(r.left - left)}, ${Math.round(r.right - right)}): ${name(e)}`);
   }
-  for (const section of main.querySelectorAll('section, .k-proof, .k-more-body, .k-fold-body')) {
+  for (const section of main.querySelectorAll('section, .k-proof, .k-more-body, .k-fold-body, .k-guess-held')) {
     if (!shown(section)) continue;
     const gap = parseFloat(getComputedStyle(section).rowGap);
     const kids = [...section.children].filter(shown);

@@ -46,6 +46,7 @@ def build():
 <header><h1>{course.NAME}</h1><p class="question">Build a mail filter that learns, and find out why it can.</p></header>
 {body}
 <footer>{chrome.LICENSE}</footer>
+<p class="k-credit">The course follows {chrome.BOOK}</p>
 </div>
 </html>
 """

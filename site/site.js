@@ -119,7 +119,7 @@
     const seen = new Map();
     const fontOf = node => ['mathcal', 'mathbb'].find(f => node.classList.contains(f)) || '';
     for (const node of document.querySelectorAll('main .katex-html .mord, main .katex-html .mbin')) {
-      if (node.childElementCount || node.closest('h1, h2, h3, h4, .lab, figure, nav, .msupsub')) continue;
+      if (node.childElementCount || node.closest('h1, h2, h3, h4, .lab, .k-guess-options, button, figure, nav, .msupsub')) continue;
       const scripts = node.nextElementSibling?.classList.contains('msupsub') ? node.nextElementSibling : null;
       const mark = !scripts ? undefined : scripts.querySelector('.vlist-t2') ? '_' : '^';
       const found = symbols.find(s => clean(node) === s.base && fontOf(node) === s.font && s.mark === mark && (!mark || clean(scripts) === s.script));

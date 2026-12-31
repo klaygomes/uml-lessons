@@ -63,3 +63,4 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 .k-steps .why { grid-column: 2; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
 .k-steps .why::before { content: "Why: "; font-weight: var(--weight-bold); }
 @media (max-width: 520px) { .k-steps > ol > li { grid-template-columns: var(--space-5) minmax(0, 1fr); } }
+@media screen { .k-concealed { display: none !important; } }

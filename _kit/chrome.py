@@ -10,6 +10,14 @@ LICENSE = ('<span>Text, figures, labs, and code: <a href="https://github.com/kla
            'MIT + No Capture License (MITNC-1.1)</a></span>')
 
 
+BOOK = ('<a href="https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/">Understanding Machine Learning</a> '
+        'by Shai Shalev-Shwartz and Shai Ben-David (Cambridge University Press, 2014), told our own way.')
+
+
+def credit(number):
+    return f'<p class="k-credit">This lesson follows chapter {number.rstrip("ab")} of {BOOK}</p>\n'
+
+
 def relative_root(folder):
     return os.path.relpath(course.ROOT, folder)
 
@@ -100,6 +108,8 @@ def wrap(page, root, number, entries):
     inner = inner.replace(header.group(0), "", 1)
     footer = inner.rfind("<footer")
     inner = inner[:footer] + (pager(root, number) if number else "") + inner[footer:]
+    if number:
+        inner += credit(number)
     built = (topbar(root) + banner(crumbs, title) + '<div class="site">\n' + sidebar(root, number or "")
              + '\n<main class="wrap" id="story">' + inner + "</main>\n" + on_page(entries) + "\n</div>\n" + scripts(root))
     page = page[:start] + built + page[end + len("</div>"):]

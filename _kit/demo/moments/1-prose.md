@@ -42,6 +42,22 @@ print(2 ** 4, 2 ** 16)
 ::::
 :::
 
+::: guess
+The memorizer has seen 8 of the 16 messages and says “keep” to the rest. On the 8 it hasn’t seen, about how many does it get wrong, if \(f(x)\) is a coin?
+
+- None, it’s consistent: Consistent with what it **saw**. These it never saw.
++ About 4: Yes. On a fresh message it knows nothing, so it’s a coin.
+- All \(8\): Then it would be a great filter, turned upside down.
+
+---
+
+It gets \(\tfrac12 \cdot 8 = 4\) wrong on average, and its true risk is \(L_{\mathcal D}(h) = 0.25\).
+:::
+
+This paragraph waits for your guess too, because it says the number: a quarter of all mail.
+
+::: /guess
+
 ::: think
 If the memorizer is wrong on half of the new messages, what would a learner that is wrong on **all** of them know?
 :::

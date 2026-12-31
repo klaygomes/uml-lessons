@@ -14,9 +14,11 @@ MOMENTS = {
     "pencil": "Your move",
     "think": "Stop for a second",
     "recap": "Take this with you",
+    "guess": "Take a guess",
 }
 CAST = {"romanesco": "Keep in mind", "broccoli": "Not working?", "cauliflower": "This can wait"}
 PLAIN = {"steps"}
+OPTION = re.compile(r"^([-+]) +(.*)$")
 OPENER = re.compile(r"^:::(?!:)\s*(.*?)\s*$")
 SPEAKER = re.compile(r"^\*\*([^*]+?):\*\*")
 QUESTION = re.compile(r"^\*\*((?:(?!\*\*).)+?\?[”\"’')]*)\*\*[ \t]*")
@@ -86,7 +88,58 @@ def steps(lines, slots, fail):
                            for step, why in found) + "</ol>"
 
 
-def inside(name, lines, answers, slots, fail):
+def split_option(text, fail):
+    maths = []
+
+    def stash(m):
+        maths.append(m.group(0))
+        return f"\x00{len(maths) - 1}\x00"
+
+    label, sep, reaction = prose().MATH.sub(stash, text).partition(": ")
+    if not sep or not label.strip() or not reaction.strip():
+        fail(f"an option is written “label: reaction”, not “{text}”")
+    return [re.sub(r"\x00(\d+)\x00", lambda m: maths[int(m.group(1))], part.strip()) for part in (label, reaction)]
+
+
+def guess(lines, slots, fail, key):
+    fence, cut = False, len(lines)
+    for i, line in enumerate(lines):
+        fence ^= line.startswith("```")
+        if not fence and line.strip() == "---":
+            cut = i
+            break
+    head, reveal = lines[:cut], lines[cut + 1:]
+    start = next((i for i, line in enumerate(head) if OPTION.match(line)), None)
+    if start is None or not any(line.strip() for line in head[:start]):
+        fail("a guess is a question, then options as “- label: reaction” with “+” on the right one")
+    options = []
+    for line in head[start:]:
+        m = OPTION.match(line)
+        if m:
+            options.append([m.group(1) == "+", m.group(2)])
+        elif line.strip() and line.startswith(" "):
+            options[-1][1] += f" {line.strip()}"
+        elif line.strip():
+            fail(f"after the options comes a line with --- and then the reveal, not “{line}”")
+    if not 2 <= len(options) <= 5:
+        fail("a guess has two to five options")
+    if sum(right for right, _ in options) != 1:
+        fail("exactly one option of a guess starts with “+”")
+    items = []
+    for right, text in options:
+        label, reaction = (prose().inline(part) for part in split_option(text, fail))
+        mark = " data-right" if right else ""
+        items.append(f'<li{mark}><span class="k-guess-label">{label}</span>: <span class="k-guess-reaction">{reaction}</span></li>')
+    body = (f'<div class="k-guess-q" id="{key}-question">{render(head[:start], slots)}</div>\n'
+            f'<ul class="k-guess-options">{"".join(items)}</ul>')
+    if any(line.strip() for line in reveal):
+        body += f'\n<div class="k-guess-reveal">{render(reveal, slots)}</div>'
+    return body
+
+
+def inside(name, lines, answers, slots, fail, key=""):
+    if name == "guess":
+        return guess(lines, slots, fail, key)
     if name == "steps":
         return steps(lines, slots, fail)
     if name in ("talk", "questions"):
@@ -118,8 +171,8 @@ def inside(name, lines, answers, slots, fail):
     return body
 
 
-def block(name, lines, answers, slots, fail):
-    content = inside(name, lines, answers, slots, fail)
+def block(name, lines, answers, slots, fail, key=""):
+    content = inside(name, lines, answers, slots, fail, key)
     if not re.sub(r"<[^>]+>", "", content).strip() and "<figure" not in content:
         fail(f"the {name} block is empty")
     if name in PLAIN:
@@ -127,7 +180,8 @@ def block(name, lines, answers, slots, fail):
     if name in CAST:
         return (f'<div class="mascot {name}" role="note"><p class="mascot-label">{html.escape(CAST[name])}</p>\n'
                 f"{content}\n</div>")
-    return (f'<div class="moment {name}" role="note"><p class="moment-label">{html.escape(MOMENTS[name])}</p>\n'
+    data = f' data-guess="{key}"' if name == "guess" else ""
+    return (f'<div class="moment {name}" role="note"{data}><p class="moment-label">{html.escape(MOMENTS[name])}</p>\n'
             f"{content}\n</div>")
 
 
@@ -137,16 +191,18 @@ def extract(text, slots, where="1-prose.md", first=1, made=None, folded=False, t
     taken = set() if taken is None else taken
     name, lines, answers, answer, opened = None, [], [], None, 0
     title, depth = "", 0
+    guessed = None
     fence, seen_section = False, folded
 
     def fail(message, line=None):
         raise Stop(where, line or opened, message)
 
-    def place(content):
+    def place(content, at=None):
         key = f"moment-{len(made) + 1}"
         made[key] = content
         slots[key] = content
-        out.extend(["", f"[[{key}]]", ""])
+        at = len(out) if at is None else at
+        out[at:at] = ["", f"[[{key}]]", ""]
 
     for number, line in enumerate(text.split("\n"), first):
         if line.startswith("```"):
@@ -154,7 +210,7 @@ def extract(text, slots, where="1-prose.md", first=1, made=None, folded=False, t
         if not fence and line.startswith("## "):
             if name or folded:
                 fail(f"the {name or 'fold'} block is not closed before the next heading", number if folded else None)
-            seen_section = True
+            seen_section, guessed = True, None
         marker = None if fence else re.match(r"^\s*(:{3,})\s*(.*?)\s*$", line)
         if marker and line != line.lstrip():
             fail("a ::: line starts at the margin", number)
@@ -182,6 +238,14 @@ def extract(text, slots, where="1-prose.md", first=1, made=None, folded=False, t
                 out.append(line)
             continue
         colons, rest = len(marker.group(1)), marker.group(2)
+        if colons == 3 and rest == "/guess":
+            if name or not guessed:
+                fail("“::: /guess” ends what a guess holds back; there is no guess above it in this section", number)
+            anchor, at = guessed
+            place(f'<div class="k-guess-held" data-held="{anchor}">', at)
+            place("</div>")
+            guessed = None
+            continue
         if colons == 3 and rest:
             kind, _, label = rest.partition(" ")
             if name:
@@ -202,7 +266,10 @@ def extract(text, slots, where="1-prose.md", first=1, made=None, folded=False, t
                 fail("close the answer with :::: before the :::", number)
             if not name:
                 fail("a ::: that closes nothing", number)
-            place(block(name, lines, answers, slots, fail))
+            key = f"guess-{len(made) + 1}"
+            place(block(name, lines, answers, slots, fail, key))
+            if name == "guess":
+                guessed = (key, len(out))
             name = None
         elif colons == 4 and rest.startswith("answer"):
             if name != "pencil" or answer:

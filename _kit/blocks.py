@@ -10,7 +10,7 @@ PROOF = re.compile(r"^<p><em>Proof\b")
 QED = re.compile(r"\\blacksquare|\\square|∎|□")
 AFTER = re.compile(r"^(Read|In plain|In words|In one sentence|Here|From the inside|Inside out|The idea|Why|Before|This |Let’s)")
 HEADER = re.compile(r"^[A-Za-z][\w’' -]*(\(.*\))?:?\s*$")
-CONTAINERS = {"k-fold", "k-fold-body", "k-more", "k-more-body", "k-working", "k-working-body"}
+CONTAINERS = {"k-guess-held", "k-fold", "k-fold-body", "k-more", "k-more-body", "k-working", "k-working-body"}
 
 
 class Block:
@@ -120,7 +120,8 @@ def links(body, number, root):
 
     out = []
     for _, token, is_text, stack in markup.walk(body):
-        if is_text and not any(name in ("a", "pre", "code", "button", "h1", "h2", "h3", "svg", "summary") for name, _ in stack):
+        if is_text and not any(name in ("a", "pre", "code", "button", "h1", "h2", "h3", "svg", "summary")
+                              or "k-guess-options" in markup.classes(opening) for name, opening in stack):
             token = re.sub(r"\[([^\]\[\x00]+)\]\(((?:#|https?://)[^\s()]+)\)", r'<a href="\2">\1</a>', token)
             token = re.sub(r"\b([Ll]esson\s)(\d+[ab]?)\b", lesson, token)
         out.append(token)
