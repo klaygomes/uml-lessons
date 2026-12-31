@@ -269,7 +269,7 @@ export default k => {
     const ky = Bq.y1 + 62;
     return [
       clip(ca, A), clip(cb, Bq),
-      text(A.x0, ph ? 24 : 24, 'subgradient descent, six messages', { anchor: 'start', cls: 'k-label' }),
+      text(A.x0, ph ? 24 : 24, 'exact steps, all six messages', { anchor: 'start', cls: 'k-label' }),
       text(Bq.x0, ph ? Bq.y0 - 32 : 24, 'SGD, one message per step', { anchor: 'start', cls: 'k-label' }),
       panelAxes(A, [0, 1, 2, 3], [-3, -2, -1, 0], ph),
       panelAxes(Bq, [0, 1, 2, 3], [-3, -2, -1, 0], ph),
@@ -277,7 +277,7 @@ export default k => {
         g({ 'clip-path': `url(#${ca})`, ...fade(0) }, levels.map(c => path(contour(fHinge, A, c, 140, 150), { cls: 'l14a-contour' }))),
         g({ 'clip-path': `url(#${cb})`, ...fade(0) }, levels.map(c => path(contour(fHinge, Bq, c, 140, 150), { cls: 'l14a-contour' })))),
       star(...at(A, HG.w_star)), star(...at(Bq, HG.w_star)),
-      step(2, 'subgradient descent walks straight to the bottom and rattles around it',
+      step(2, 'exact descent heads for the bottom and rattles around it',
         g({ 'clip-path': `url(#${ca})` }, path(poly(A, sub), { cls: 'l14a-walk', pathLength: 1, ...draw(1, 2) }))),
       step(3, 'SGD steps 1 to 4, each from one drawn message',
         g(fade(3), [0, 1, 2, 3].map(stepArrow))),
@@ -293,7 +293,7 @@ export default k => {
         [keyLine('l14a-more'), ['next 100 steps']],
         [keyLine('l14a-avg'), ['running average of the iterates']],
         [(x, y) => star(x + 14, y, 7), ['lowest point']],
-        [keyLine('l14a-walk'), [ph ? 'subgradient descent, 108 steps' : 'subgradient descent, 108 steps; η = 0.5 in both']],
+        [keyLine('l14a-walk'), [ph ? 'exact descent, 108 steps' : 'exact descent, 108 steps; η = 0.5 in both']],
       ], 12, ky, ph ? 0 : 345, 22, ph ? 1 : 2),
       ph ? rich(12, ky + 118, ['step size η = 0.5 in both panels'], 'k-tick', 'start') : '',
     ];
@@ -429,6 +429,10 @@ export default k => {
     '.k-fig .l14a-diamond-accent { fill: var(--accent); stroke: var(--ink); stroke-width: var(--line-hair); }',
     '.k-fig .l14a-square { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); }',
     '.k-fig .l14a-env { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); }',
+    '.k-fig .l14a-pos { fill: var(--ink-soft); }',
+    '.k-fig .l14a-neg { fill: var(--accent); }',
+    '.k-fig .l14a-mean { stroke: var(--accent); stroke-width: var(--line-mark); }',
+    '.k-fig .l14a-height { stroke: var(--ink); stroke-width: var(--line-strong); stroke-dasharray: 6 4; }',
     '.k-fig .l14a-env-flap { stroke: var(--ink); stroke-width: var(--line-hair); fill: none; }',
   ].join(' ');
 
@@ -436,6 +440,84 @@ export default k => {
     name, w: 600, h: size[0], phone: { w: 320, h: size[1] }, title, desc, caption, steps,
     eyebrow: 'Lesson 14a · gradient descent and SGD', css, body: (kk, L) => body(L),
   });
+
+  const RAY = [[0.8, 0.2, 1], [0.6, 0.6, 1], [0.9, 0.4, 1], [0.1, 0.9, -1], [0.4, 0.8, -1], [0.7, 0.3, -1]]
+    .map(([a, b, y]) => y * (a * 15 / 7 - b * 65 / 28));
+  const along = s => RAY.reduce((t, m) => t + Math.max(0, 1 - s * m), 0) / 6;
+  const bowl = L => {
+    const ph = L.phone, sl = L.slug;
+    const mk = (x, y) => plot({ x, y, w: ph ? 252 : 244, h: 200, xs: [-0.2, 2.2], ys: [0, 1.2] });
+    const A = ph ? mk(48, 56) : mk(48, 56);
+    const Bq = ph ? mk(48, 372) : mk(344, 56);
+    const curve = P => path(poly(P, samp(along, -0.2, 2.2, 240)), { cls: 'l14a-fn' });
+    const frame = P => [
+      rect(P.x0, P.y0, P.w, P.h, { cls: 'k-frame', fill: 'none' }),
+      [0, 0.5, 1].map(v => text(P.x0 - 8, P.Y(v) + 4, v.toFixed(1), { anchor: 'end', cls: 'k-tick' })),
+      text(P.x0, P.y1 + 18, 'start', { anchor: 'start', cls: 'k-tick' }),
+    ];
+    const at = (P, s) => [P.X(s), P.Y(along(s))];
+    const drop = 1 - along(1);
+    const slope = RAY.reduce((t, m) => t + m, 0) / 6;
+    const [mx, hi, lo] = [1.05, (along(0.3) + along(1.8)) / 2, along(1.05)];
+    return [
+      text(A.x0, 24, 'from where you stand', { anchor: 'start', cls: 'k-label' }),
+      text(Bq.x0, ph ? Bq.y0 - 30 : 24, 'at the end of the walk', { anchor: 'start', cls: 'k-label' }),
+      frame(A), frame(Bq),
+      curve(A), curve(Bq),
+      path(poly(A, [[-0.1, 1 + 0.1 * slope], [1.25, 1 - 1.25 * slope]]), { cls: 'l14a-support' }),
+      line(A.X(1), A.Y(1), A.X(1), A.Y(1 - slope), { cls: 'k-guide' }),
+      line(A.x0, A.Y(1), A.X(1), A.Y(1), { cls: 'k-guide' }),
+      dot(...at(A, 0), 4), star(...at(A, 1)),
+      dot(A.X(1), A.Y(1 - slope), 3),
+      text(A.X(1), A.y1 + 18, 'target', { cls: 'k-tick' }),
+      plate(A.X(0.04), A.Y(1) - 10, ['you'], 'k-num', 'start'),
+      plate(A.X(1.08), A.Y(0.82), ['height above'], 'k-num', 'start'),
+      plate(A.X(1.08), A.Y(0.82) + 17, ['target: ' + drop.toFixed(3)], 'k-num', 'start'),
+      plate(A.X(1.08), A.Y(0.2) + 4, ['slope’s drop:'], 'k-num-accent', 'start'),
+      plate(A.X(1.08), A.Y(0.2) + 21, [slope.toFixed(3)], 'k-num-accent', 'start'),
+      path(poly(Bq, [[0.3, along(0.3)], [1.8, along(1.8)]]), { cls: 'l14a-support' }),
+      line(Bq.X(mx), Bq.Y(hi), Bq.X(mx), Bq.Y(lo), { cls: 'k-guide' }),
+      dot(...at(Bq, 0.3), 4), dot(...at(Bq, 1.8), 4),
+      dot(Bq.X(mx), Bq.Y(hi), 3), ring(Bq.X(mx), Bq.Y(lo), 6),
+      plate(Bq.X(mx) + 8, Bq.Y(hi) - 8, ['average height'], 'k-num', 'start'),
+      plate(Bq.X(mx), Bq.Y(lo) + 26, ['height of the average place'], 'k-num-accent', 'middle'),
+      ph ? rich(12, Bq.y1 + 48, ['thick: the risk on the way to the target'], 'k-tick', 'start') : rich(12, A.y1 + 48, ['thick: the risk along the straight line to the target'], 'k-tick', 'start'),
+      ph ? [rich(12, Bq.y1 + 66, ['thin: left, the slope where you stand;'], 'k-tick', 'start'), rich(12, Bq.y1 + 84, ['right, the stick between two places'], 'k-tick', 'start')]
+        : rich(12, A.y1 + 66, ['thin: left, the slope where you stand; right, a stick between two places'], 'k-tick', 'start'),
+    ];
+  };
+
+  const draws = L => {
+    const ph = L.phone;
+    const names = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const x0 = ph ? 30 : 60, wd = ph ? 278 : 500, lo = -1.4, hi = 2.3;
+    const X = v => x0 + wd * (v - lo) / (hi - lo);
+    const Y = i => 62 + i * 34;
+    const mean = RAY.reduce((t, m) => t + m, 0) / 6, height = 1 - along(1);
+    const bot = Y(6) - 4;
+    const vline = (v, cls) => line(X(v), 40, X(v), bot, { cls });
+    return [
+      text(12, 24, 'progress of each draw, standing at (0, 0)', { anchor: 'start', cls: 'k-label' }),
+      step(1, 'six draws, six amounts of progress: two go backwards',
+        g(fade(0), RAY.map((m, i) => [
+          rect(Math.min(X(0), X(m)), Y(i) - 10, Math.abs(X(m) - X(0)), 20, { cls: m < 0 ? 'l14a-neg' : 'l14a-pos' }),
+          text(16, Y(i) + 5, names[i], { anchor: 'start', cls: 'k-label' }),
+          text(m < 0 ? X(m) - 6 : X(m) + 6, Y(i) + 5, k.fmt(m, 2), { anchor: m < 0 ? 'end' : 'start', cls: 'k-num' }),
+        ]))),
+      line(X(0), 40, X(0), bot, { cls: 'k-axis' }),
+      text(X(0), bot + 18, '0', { cls: 'k-tick' }),
+      step(2, 'the average over the six draws', g(fade(1), vline(mean, 'l14a-mean'))),
+      step(3, 'the height above the target', g(fade(2), vline(height, 'l14a-height'))),
+      step(2, 'the average has a number', g(fade(1), [
+        line(12, bot + 40, 40, bot + 40, { cls: 'l14a-mean' }),
+        rich(48, bot + 45, ['average of the six: ' + mean.toFixed(3)], 'k-num-accent', 'start'),
+      ])),
+      step(3, 'and it is above the height', g(fade(2), [
+        line(12, bot + 66, 40, bot + 66, { cls: 'l14a-height' }),
+        rich(48, bot + 71, ['your height above the target: ' + height.toFixed(3)], 'k-num', 'start'),
+      ])),
+    ];
+  };
 
   const lw = LG.w_star, rb = LG.w_bar_100;
   return [
@@ -445,7 +527,7 @@ export default k => {
       descent, 6),
     fig('telescope', [420, 520], 'The drops in distance telescope',
       'Four iterates at squared distances 9, 7, 6 and 4 from w star, on dashed circles centred at w star, the first iterate at the start 0, joined by three step arrows. Below, the sum (a1 minus a2) plus (a2 minus a3) plus (a3 minus a4): a2 and a3 appear once with each sign and are struck through, leaving a1 minus a4, which is at most a1, the squared length of w star. With the numbers, (9 minus 7) plus (7 minus 6) plus (6 minus 4) equals 9 minus 4.',
-      'Every step’s progress is paid for by a drop in distance, plus (η/2)‖vₜ‖². Summed over the steps, the drops telescope to the first squared distance minus the last, never more than ‖w*‖².',
+      'Every step’s progress is its drop in squared distance over 2η, plus (η/2)‖vₜ‖². Summed over the steps, the drops telescope to the first squared distance minus the last, never more than ‖w*‖².',
       telescope, 3),
     fig('subgradient', [410, 720], 'A fan of supporting lines at a crease',
       'Left: the V of the absolute value of x, from minus 2 to 2, with lines through the origin of slopes minus 1, minus 0.3, 0.5 and 1 that all stay on or below the V, and a dashed line of slope 1.1 that climbs above the V for positive x. Right: the hinge loss max of 0 and 1 minus the signed score, for signed scores from minus 1 to 3, with slope minus 1 on the left, slope 0 on the right, a crease at 1, and a fan of lines through the crease with slopes between minus 1 and 0.',
@@ -453,12 +535,20 @@ export default k => {
       subgradient),
     fig('sgd', [460, 890], 'Exact steps against one-message steps',
       `Two panels with the polygonal contour lines of the hinge risk of the six-message world, w1 from minus 0.5 to 3 and w2 from minus 3.25 to 0.5, lowest point at (15/7, minus 65/28), about (2.14, minus 2.32). Left: subgradient descent with step size 0.5 using all six messages walks in a nearly straight line to the bottom and rattles around it for 108 steps. Right: SGD with step size 0.5, eight steps from the worked table, each tagged with its drawn message, B, E, A, C, A, D, D, D, ending at (1.2, minus 1.05); then 100 more steps zigzag around the bottom, and the running average of the iterates traces a smooth curve that ends at (${HG.sgd_avg[HG.sgd_avg.length - 1][0].toFixed(2)}, ${HG.sgd_avg[HG.sgd_avg.length - 1][1].toFixed(2)}).`,
-      'With all six messages, every step heads downhill. With one random message per step the path zigzags, but its running average glides towards the bottom.',
+      'With all six messages, exact descent heads for the bottom and then rattles around it. With one random message per step the path zigzags, but its running average glides towards the bottom.',
       sgd, 6),
     fig('tradeoff', [400, 460], 'Timid against bold step sizes',
       'The certified gap against the step size eta on a log axis from 0.005 to 0.5, for B equal 5, rho equal 1 and T equal 10,000. The timid term B squared over 2 eta T falls, the noise term eta rho squared over 2 rises, and their sum is U-shaped with its lowest value 0.05 at eta equal 0.05, touching the line epsilon equal 0.05. At eta equal 0.025 and 0.1 the sum is 0.0625 both times.',
       'The timid term falls as η grows and the noise term rises; their sum bottoms out at 0.05 when η = 0.05. Halving or doubling η costs the same: 0.0625.',
       tradeoff),
+    fig('bowl', [330, 680], 'The bowl between you and the target',
+      'The hinge risk of the six-message world along the straight line from the start to the target, a convex curve made of straight pieces, 1 at the start and 0.485 at the target. Left: the slope at the start, extended as a straight line to the target, drops 0.702, while the curve itself drops only 0.515. Right: two places on the curve joined by a straight stick; the height of the average place, on the curve, is below the average of the two heights.',
+      'Your slope promises a bigger drop than the bowl delivers, and never a smaller one. The average of two places sits no higher than they do on average.',
+      bowl),
+    fig('draws', [345, 345], 'Six draws, six amounts of progress',
+      'Six horizontal bars, one per message, giving the progress of each draw from the weights (0, 0): A 1.25, B minus 0.11, C 1.00, D 1.88, E 1.00, F minus 0.80. A line marks their average, 0.702, and another marks the height above the target, 0.515, to its left.',
+      'B and F go backwards. The average of all six is still more than your height above the target.',
+      draws, 3),
     fig('stream', [320, 600], 'From a nightly retrain to a stream',
       'Top lane: the archive of 2,000,000 messages feeds the exact solver, which takes six hours and reads every message at each step, cost O(md) per step, so the filter ships tomorrow. Bottom lane: users’ fresh labels arrive as a stream of envelopes; each enters one SGD step, w becomes w plus eta y x when the signed score is below 1, cost O(d) per step; a running average is kept, and the filter ships after T steps.',
       'The exact solver reads the whole archive at every step. SGD reads one fresh label per step, keeps a running average, and ships after T steps.',

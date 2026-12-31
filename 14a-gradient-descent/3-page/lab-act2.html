@@ -1,3 +1,37 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: ship this week’s filters within hours</button>
+<div class="lab" id="lab2">
+  <div data-k="ask"></div>
+  <div class="l14a-body" data-k="body" hidden>
+    <p class="l14a-story" data-k="task"></p>
+    <div class="control">
+      <label for="l14a-eta">One step size for all three, η: <output data-k="eta-out"></output></label>
+      <input id="l14a-eta" data-k="eta" type="range" min="0.005" max="0.25" step="0.005" value="0.2">
+    </div>
+    <div class="row" data-k="extra" hidden role="group" aria-label="Extra hours"><span>Hold back for 4 more hours:</span><button type="button" data-more="0">filter 1</button><button type="button" data-more="1">filter 2</button><button type="button" data-more="2">filter 3</button></div>
+    <div class="l14a-filter" data-k="f0">
+      <p><b data-part="head"></b></p>
+      <div class="l14a-track" aria-hidden="true"><i class="l14a-timid" style="left:0"></i><i class="l14a-noise"></i><i class="l14a-mark" style="left:50%"></i></div>
+      <p data-part="verdict"></p>
+    </div>
+    <div class="l14a-filter" data-k="f1">
+      <p><b data-part="head"></b></p>
+      <div class="l14a-track" aria-hidden="true"><i class="l14a-timid" style="left:0"></i><i class="l14a-noise"></i><i class="l14a-mark" style="left:50%"></i></div>
+      <p data-part="verdict"></p>
+    </div>
+    <div class="l14a-filter" data-k="f2">
+      <p><b data-part="head"></b></p>
+      <div class="l14a-track" aria-hidden="true"><i class="l14a-timid" style="left:0"></i><i class="l14a-noise"></i><i class="l14a-mark" style="left:50%"></i></div>
+      <p data-part="verdict"></p>
+    </div>
+    <div class="key">
+      <span><i class="k-timid"></i>timid term B²/(2ηT): steps too small</span>
+      <span><i class="k-noise"></i>noise term η/2: steps too big</span>
+      <span><i class="k-target"></i>that filter’s target ε</span>
+    </div>
+    <pre data-k="code"></pre>
+    <div class="row"><button type="button" class="k-primary" data-k="ship">Promise this η</button><button type="button" data-k="never">No single η can sign all three</button></div>
+    <div class="row" data-k="pairs" hidden role="group" aria-label="Which two filters can’t agree"><button type="button" data-pair="01">1 and 2</button><button type="button" data-pair="02">1 and 3</button><button type="button" data-pair="12">2 and 3</button></div>
+    <div class="readout" aria-live="polite"><p data-k="count"></p><p data-k="why"></p></div>
+    <div class="k-win" data-k="win" hidden><p class="k-win-head">Fixed: the filters keep up, and you only signed what you could</p><p data-k="win-text"></p></div>
+    <div class="row"><button type="button" data-k="next" hidden>Next round</button><button type="button" class="quiet" data-k="reset">Start over</button></div>
+  </div>
 </div>

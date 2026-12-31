@@ -1,0 +1,82 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+step size:
+  also: [step sizes]
+  kind: idea
+  tip: "The number that says how far each step goes. Many people call it the learning rate."
+iterate:
+  also: [iterates]
+  kind: idea
+  tip: "Where the weights stand at one step of the walk."
+stochastic gradient descent:
+  also: [SGD]
+  kind: idea
+  tip: "A walk that steps along a random direction which is right on average, usually computed from one example."
+crease:
+  also: [creases, kink, kinks]
+  kind: idea
+  tip: "A corner in a graph, where there is no single slope."
+subgradient:
+  also: [subgradients]
+  kind: idea
+  tip: "The slope of a flat plane that touches the graph at your point and never rises above it."
+  formal: \(\mathbf v\) with \(f(\mathbf u) \ge f(\mathbf w) + \langle \mathbf u - \mathbf w, \mathbf v \rangle\) for every \(\mathbf u\) in the domain.
+supporting plane:
+  also: [supporting planes, supporting line, supporting lines]
+  kind: idea
+  tip: "A flat plane that touches the graph at your point, maybe at others too, and nowhere rises above it."
+subgradient descent:
+  kind: idea
+  tip: "Exact descent that uses any subgradient where there is no gradient. At a crease, a step may not go downhill."
+step lemma:
+  kind: idea
+  tip: "A limit on how much progress all the steps of a walk can make towards any target."
+telescoping sum:
+  kind: idea
+  tip: "A sum of differences where each middle term cancels with its neighbor, leaving only the first and the last."
+certified gap:
+  kind: idea
+  tip: "A ceiling, fixed before any data, on how far the output sits above the best weights in the ball, on average over the random draws."
+  formal: \(B^2/(2\eta T) + \eta\rho^2/2\).
+ball:
+  kind: idea
+  only: ["14a"]
+  tip: "All weight vectors no longer than B."
+projection:
+  kind: idea
+  only: ["14a"]
+  tip: "Moving weights that left the allowed set back to the closest point of it."
+"symbol eta":
+  symbol: "η"
+  kind: symbol
+  only: ["14a", "14b"]
+  tip: "“Eta”: the step size, how far each step goes."
+"formula subgradient set":
+  tex: \partial f(\mathbf w)
+  kind: symbol
+  only: ["14a", "14b"]
+  tip: "The set of all subgradients of f at w."
+"symbol w star":
+  tex: \mathbf w^\star
+  kind: symbol
+  only: ["14a"]
+  tip: "“w star”: the best weights in the ball, or whichever fixed target you compare with."
+"symbol iterate t":
+  tex: \mathbf w^{(t)}
+  kind: symbol
+  only: ["14a", "14b"]
+  tip: "The weights where you stand before step t. The t counts steps, it is not a power."
+"symbol step direction":
+  tex: \mathbf v_t
+  kind: symbol
+  only: ["14a"]
+  tip: "The direction of step t. You subtract η times it from the weights."
+"formula max signed":
+  tex: f(\mathbf w) = \max_{i \in [m]} \left(1 - y_i\langle \mathbf w, \mathbf x_i \rangle\right)
+  kind: symbol
+  only: ["14a"]
+  tip: "How far the worst example falls short of a signed score of 1."
+"symbol big b":
+  symbol: "B"
+  kind: symbol
+  only: ["14a", "14b"]
+  tip: "The radius of the ball: how long the weights you compare with may be. The walk itself can leave the ball unless you project it."

@@ -7,7 +7,7 @@
   },
   "telescope": {
     "title": "The drops in distance telescope",
-    "caption": "Every step’s progress is paid for by a drop in distance, plus (η/2)‖vₜ‖². Summed over the steps, the drops telescope to the first squared distance minus the last, never more than ‖w*‖².",
+    "caption": "Every step’s progress is its drop in squared distance over 2η, plus (η/2)‖vₜ‖². Summed over the steps, the drops telescope to the first squared distance minus the last, never more than ‖w*‖².",
     "animated": true,
     "phone": true
   },
@@ -19,7 +19,7 @@
   },
   "sgd": {
     "title": "Exact steps against one-message steps",
-    "caption": "With all six messages, every step heads downhill. With one random message per step the path zigzags, but its running average glides towards the bottom.",
+    "caption": "With all six messages, exact descent heads for the bottom and then rattles around it. With one random message per step the path zigzags, but its running average glides towards the bottom.",
     "animated": true,
     "phone": true
   },
@@ -27,6 +27,18 @@
     "title": "Timid against bold step sizes",
     "caption": "The timid term falls as η grows and the noise term rises; their sum bottoms out at 0.05 when η = 0.05. Halving or doubling η costs the same: 0.0625.",
     "animated": false,
+    "phone": true
+  },
+  "bowl": {
+    "title": "The bowl between you and the target",
+    "caption": "Your slope promises a bigger drop than the bowl delivers, and never a smaller one. The average of two places sits no higher than they do on average.",
+    "animated": false,
+    "phone": true
+  },
+  "draws": {
+    "title": "Six draws, six amounts of progress",
+    "caption": "B and F go backwards. The average of all six is still more than your height above the target.",
+    "animated": true,
     "phone": true
   },
   "stream": {

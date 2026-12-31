@@ -32,7 +32,7 @@ def L_hinge(w):
 
 
 def v_hinge(w, x, y):
-    return (-y * x[0], -y * x[1]) if y * dot(w, x) < 1 else (0.0, 0.0)
+    return (-y * x[0], -y * x[1]) if y * dot(w, x) < 1 - 1e-9 else (0.0, 0.0)
 
 
 def running(ws):
