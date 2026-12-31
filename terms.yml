@@ -122,7 +122,7 @@ No-Free-Lunch theorem:
   also: [No-Free-Lunch]
   kind: idea
   lesson: 1
-  tip: "For any learner that has seen less than half of the possible messages, there’s a world where it often does badly, although another learner would do well there."
+  tip: "For any learner that has seen less than half of the possible messages, there’s a world where it has a real chance of doing badly, although another learner would do well there."
 reinforcement learning:
   kind: idea
   lesson: 1
@@ -281,7 +281,7 @@ distribution-free:
   term: empirical risk
   kind: symbol
   lesson: 1
-  tip: "“L sub S”: the empirical risk, the share of the examples in S that are wrong."
+  tip: "“L sub S”: the empirical risk, the share of the examples in S that the hypothesis gets wrong."
 "symbol ld":
   symbol: "L_D"
   term: true risk

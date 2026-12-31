@@ -1,13 +1,13 @@
 {
   "messages": {
     "title": "All 16 messages, eight of them seen",
-    "caption": "The whole napkin world. A message is junk exactly when its first bit, “FREE”, is 1. Four unseen junk messages sail right past the memorizer.",
+    "caption": "All of the tiny world. A message is junk exactly when its first bit, “FREE”, is 1. Four unseen junk messages sail right past the memorizer.",
     "animated": false,
     "phone": true
   },
   "funnel": {
-    "title": "Each example halves the crowd",
-    "caption": "With every hypothesis allowed, each example halves the crowd. After eight, 256 are still standing, and on any unseen message they split down the middle.",
+    "title": "Each new message halves the crowd",
+    "caption": "With every hypothesis allowed, each new message halves the crowd. After eight, 256 are still standing, and on any unseen message they split down the middle.",
     "animated": true,
     "phone": true
   },

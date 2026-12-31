@@ -1,6 +1,6 @@
 # Coverage of the rewrite, lesson 1
 
-Two layers: the main path (about 4,850 words) is complete as a story; folds (about 2,800 words) hold proofs, readings, code, the build-it challenge and every answer. The three survey sections come after the recap. "Fold" below means a `::: fold` in the section named.
+Two layers: the main path (about 4,300 words, the extras after the cliffhanger included) is complete as a story; folds (about 3,600 words) hold proofs, readings, code, surveys and every answer. "Fold" below means a `::: fold` in the section named.
 
 ## Where a first-time reader gets lost, and what changed
 
@@ -21,6 +21,10 @@ Two layers: the main path (about 4,850 words) is complete as a story; folds (abo
 | Lab, act 1, impostors | The impostors the text asked you to watch were gone at once | A chosen first draw: two impostors alive at m = 4, the learner returns one; the slider drops to 4 after the guess |
 | Lab, act 2 | Bet about controls nobody had seen; the lab's chance disagreed with the text | The bet is self-contained; `guarantee()` is the union bound, shown as "at most" |
 | Pairs triangle on a phone | Caption cut off; key about numbers it doesn't show | Two-line caption; that key entry hidden |
+
+## Final order
+
+Opening to Fix the bug as before, then Lost?, Recap, The next bug. After it, under "Still not tired?": concept check, code and build-it, what people get wrong, and three off-duty folds (why learn, kinds of learning with the taxonomy figure, where the theory sits). Points 54-58, 63, 65-69 and 71 below now live there. Proposition 2's statement and "may we multiply?" open its proof fold; the true-risk formula is in the formulas fold; the line-up table of impostors became two sentences; "Stop for a second" became a guess.
 
 ## Point by point
 
@@ -65,21 +69,15 @@ Two layers: the main path (about 4,850 words) is complete as a story; folds (abo
 | Screen | What makes it worth reading | What the reader feels |
 |---|---|---|
 | Opening | 100%, then the phone | “Wait, what?” |
-| Rat and pigeon | Poisoned bait; being the pigeon for a minute | Amused, hooked |
-| Napkin world, pencil | A secret we share; four wrongs counted by hand | Small win |
-| Two report cards | The coin explained; “lot of good that did us” | Wry |
-| 256 survivors | Guess, then the crowd; the backwards one is proud | Surprise |
-| Twins | Four hypotheses paired by hand | “Oh, that’s why” |
-| Lab 1 | A wrong guess is likely; impostors to drag to death | Play |
-| Rat talk | A quarrel | Company |
-| Bias figure | Three suspects thrown out with a reason each | Satisfaction |
-| Coincidence | A confession; U in the dock; the manager wants a promise | Curiosity, then a win |
-| Fix the bug | Spammers read the release notes; bet; “Surely it can’t lose?” | Daring |
-| Lab 2 | Lose with the big class | “Hey!” |
-| Why it lost | Loner against half-truth teller; the line-up | Detective work |
-| Win | The inbox empties | Pride |
-| Code and mistakes | Solution to compare; three meeting-room replies | Ready for the meeting |
-| Four plot twists | Guess the name of each new mail room | Light game |
-| Why learn, where it sits | Sarcasm, failing disks; newcomer questions | Relaxed. The calmest screen |
-| Concept check | The rat meets the hoarder; a third button | Tested, not trapped |
-| The next bug | The win counted, the manager at the door | Wants lesson 2 |
+| Rat and pigeon | Poisoned bait; being the pigeon | Amused, hooked |
+| Napkin world, pencil | A secret; four wrongs counted by hand | Small win |
+| Two report cards | One card at a time, one formula | Still with it |
+| Guess: how many others | Buttons before the number | “Hundreds?!” |
+| Twins | Four paired by hand | “Oh, that’s why” |
+| Lab 1 | Impostors to drag to death | Play |
+| The busy spout, rat talk | Same sip, different blame; a quarrel | Curiosity, company |
+| Bias figure | Suspects thrown out with reasons | Satisfaction |
+| Suspects in the dock | A guess on coin luck, then the manager | Game, then a win |
+| Fix the bug | Bet, lose, detective work, win | Daring, then pride |
+| Recap, the next bug | Short, then the manager | Wants lesson 2 now |
+| Still not tired? | Optional; answers folded; sarcasm dare | Free to leave, pleased to stay |

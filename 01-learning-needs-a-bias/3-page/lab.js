@@ -343,7 +343,7 @@
       if (sv.risk >= 0.01) return `${run.cls === 'pairs' ? 'Beaten! ' : ''}${k} hypothes${k === 1 ? 'is is' : 'es are'} consistent, and the one returned is wrong on ${riskText(sv.risk)} of fresh messages.${bigNote(run) ? ` ${bigNote(run)}` : ''}${tail}`;
       if (run.cls === 'three') return `The learner returned ${hName(sv.hy)}, true risk ${riskText(sv.risk)}: this class happened to contain this week’s junk feature. That’s the rat’s gamble. Next week the spammers can move to any of the ten features, and nothing promises this class will have it. The guarantee needs a class that contains every possible junk feature.${tail}`;
       const g = run.sure, many = g.count === 1 ? 'the one wrong hypothesis' : `one of the ${g.count} wrong hypotheses`;
-      if (g.chance > 0.01) return `The learner returned the truth, true risk ${riskText(sv.risk)}, but that was luck${k > 1 ? `: ${k} hypotheses were consistent and it picked one blindfolded` : ''}. With ${labelsText(run.m)}, the chance that ${many} in this class was still consistent ${g.chance >= 1 ? 'can be anything: this many labels promise nothing yet' : `is at most ${chanceText(g.chance)}`}. ${bigNote(run) || 'How many labels does this class need before that chance falls under 1%? Work it out with the formula from above, then train again.'}${tail}`;
+      if (g.chance > 0.01) return `${k > 1 ? `The learner returned the truth, true risk ${riskText(sv.risk)}, but that was luck: ${k} hypotheses were consistent and it picked one blindfolded.` : `Only the truth survived this time, true risk ${riskText(sv.risk)}. A nice draw, but not a promise.`} With ${labelsText(run.m)}, the chance that ${many} in this class was still consistent ${g.chance >= 1 ? 'has a ceiling above 100% here, so it promises you nothing yet' : `is at most ${chanceText(g.chance)}`}. ${bigNote(run) || `How many labels does this class need before that chance falls under 1%? Work it out with ${run.cls === 'pairs' ? 'the formula under “Lost? Here’s why”' : 'the ceiling from “How long does a coincidence last?”, one term for each wrong hypothesis'}, then train again.`}${tail}`;
       if (over) return `The learner returned ${hName(sv.hy)}, true risk 0%, but ${labelsText(run.m)} is over this week’s budget of ${BUDGET}: your users won’t click that many.`;
       const name = hName(sv.hy), f = CASES[st.caseIx] + 1;
       return st.caseIx === 0
@@ -359,8 +359,10 @@
       $('train').disabled = !st.predicted;
       $('task-text').textContent = !st.predicted
         ? 'The spammers changed their trick: some other feature marks junk now, and nobody knows which. Before you get the controls, a bet.'
-        : st.caseIx === 0
+        : st.caseIx === 0 && st.cls === 'pairs' && st.labels === BUDGET
         ? `The big class is loaded, with all ${BUDGET} labels of your budget. Press “Label and train” and see how it does. The goal: true risk under 1%, and a chance under 1% that a wrong hypothesis is still consistent. Change anything you like after that.`
+        : st.caseIx === 0
+        ? `Pick a class, set your labels, and press “Label and train”. The goal: true risk under 1%, and a chance under 1% that a wrong hypothesis is still consistent.`
         : 'The spammers moved again! Another feature marks junk this week. Same budget, same goal.';
       const known = Boolean(run && (run.sieve ? run.sieve.hy : true));
       K.meter($('meter'), known ? run.risk : 0, { max: 0.5, known: Boolean(run), text: !known ? 'none returned' : riskText(run.risk) });
@@ -383,6 +385,9 @@
         let after = 0; for (let x = 0; x < N; x++) if (missed(x)) after++;
         $('win-risk').textContent = riskText(run.risk);
         $('win-before').textContent = num(run.mem.wrong);
+        $('inbox-key').textContent = K.reduced.matches
+          ? 'Each square is one of the 1,024 possible messages. Amber is junk that got through: version one on the left, today on the right. Enjoy the silence.'
+          : 'Each square is one of the 1,024 possible messages. Watch the amber ones, the junk that got through version one, wink out. Enjoy the silence.';
         countDown($('win-after'), run.mem.wrong, after);
         $('inbox').setAttribute('aria-label', `This week’s 1,024 fresh messages: ${num(run.mem.wrong)} junk messages reached the inbox with version one, ${num(after)} now.`);
         document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
@@ -501,7 +506,7 @@
         render(); $('train').focus();
       });
       $('reset').addEventListener('click', () => {
-        Object.assign(st, { cls: 'any', labels: 5, run: null, solved: false });
+        Object.assign(st, { cls: 'pairs', labels: BUDGET, run: null, solved: false });
         render(); $('reset').focus();
       });
     }
