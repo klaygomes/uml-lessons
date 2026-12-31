@@ -1,20 +1,56 @@
-# Revising a lesson's text
+# How a lesson is retold
 
-You revise lesson {N}, folder `{FOLDER}`, so that it follows `docs/style.md`. You write only in that folder.
+Lesson 1 (`01-learning-needs-a-bias/`) is approved by the owner: it's the measure for voice, shape, figures, labs, tips, and formula readers. Read its page like a student before anything else.
 
-1. Read `docs/style.md`, `series.md`, "The learner's rules" in `TASKS.md`, the lesson's `1-prose.md` and `1-sheet.md`, its `3-page/lab.html`, `lab-act2.html`, `lab.js`, `build.py`, `shell.html`, and its figures' captions in `2-figures/figures.mjs`.
-2. For the target voice, read `book/chapters/15-buzzer.qmd`, `17-interrupts.qmd`, `33-dma.qmd`, and `38-rs485.qmd` in `/Users/cleiton/translation-project`. Take the voice and the teaching ideas, not the sentences.
-3. List every idea, definition, statement, proof step, number, exercise, and slot of the old text in `{FOLDER}/1-coverage.md`, and after writing mark each **kept** (section), **moved**, or **dropped** (why). Dropping a definition, a statement, a proof step, or a number isn't allowed.
-4. Before writing, read the old lesson as somebody who meets it all for the first time, and list the places where you'd get lost: too many new things at once, a symbol too early, a figure that needs decoding, a lab with too many controls. That list goes at the top of `1-coverage.md`, and each place gets fixed as "Make the hard parts easy to enter" in `docs/style.md` says. Figures and labs may be simplified, split, or redrawn; their numbers stay right.
-   Then rewrite `1-prose.md`. Tell it again, don't patch it. Keep the `[[slot]]` lines and the Python programs; run each program (`python3 -I`) and compare its output with the text.
-5. The labs, captions, and the lead in `shell.html` are text too: give them the same voice. Behavior may get simpler, numbers stay right. Prose must not reveal the answer to a lab's prediction above that lab.
-6. Update `1-sheet.md` where names of sections or wording changed. Fix `build.py` where it finds a passage by its text or section.
-7. Build (`source {LADDER_ENV}; python3 {FOLDER}/3-page/build.py`) and run `python3 -I _kit/check_prose.py {FOLDER}`. Look at the page at 1280 and 390 px.
+One author per lesson, writing only in the lesson's folder. The author doesn't check their own work: a mathematician and a newcomer who haven't seen it before do. Then the author gets one round of corrections. Nobody but the lead commits.
 
-The main path (everything outside folds) aims at 4,000 to 5,000 words. The whole lesson's length follows from clarity: shorter where a moment or a figure replaces an explanation, longer where a step was missing.
-8. Last of all, the fun check: go through the page screen by screen and write down in `1-coverage.md` what makes each one worth reading (a guess, a surprise, a quarrel, a win) and what the reader feels there. An empty line means that screen gets another try.
+## The author
 
-Don't commit. Report: what you changed in the structure, which moments and why there, what you're unsure about in the math, and any mistake you found in the old text.
+Read `docs/style.md`, your lesson's row and its neighbors in `docs/story.md`, the block list in `_kit/README.md`, "The learner's rules" in `TASKS.md`, and all files of your lesson. For the voice also read lesson 1's `1-prose.md` completely.
+
+1. **Get lost first.** Read the old lesson as somebody who meets it for the first time, and list where you'd get lost: too many new things at once, a symbol too early, a figure that needs decoding, a lab with too many controls. The list opens `1-coverage.md`, with what you did about each.
+2. **Lose nothing.** `1-coverage.md` also lists every idea, definition, statement, proof step, number, exercise, and slot of the old text, each **kept** (where), **moved**, or **dropped** (why). Definitions, statements, proof steps, and conditions are never dropped. They may move into a fold.
+3. **Tell it again** in `1-prose.md`:
+   - Opening scene, question, smallest case, aha, lab, cliffhanger as in `docs/story.md`.
+   - Main path 4,000 to 5,000 words, folds not counted. Full proofs, long derivations, simulations, pseudocode with cost, and build-it go into folds.
+   - The lab that fixes the bug comes as early as it can. The reader may lose first. After the win: short recap, the next bug, and only then the extras under a friendly heading.
+   - Every question has its answer on the page, folded or behind a `guess`, never readable on the same screen. That includes the concept check.
+   - Every formula with more than about three pieces gets a formula reader, beside the Python that does the same, and then no symbol-by-symbol text.
+   - Every program runs (`python3 -I`), and its output is what the text says.
+   - Nothing taken from the book: put it away and tell it your way, with your own examples and your own order inside a section wherever the math allows. Facts about the world get a source in the sheet.
+   - Mention later lessons only as "later on", and earlier ones by link.
+4. **Figures and labs** get the same care: one point per figure, one question and one main control per lab, further controls when they're needed, the setting shown as a line of code. Numbers and winning conditions stay right. Every message must be true in the state in which it appears, also after Reset. A win must not be luck.
+5. **Tips** in the lesson's own `terms.yml`: every new word, symbol, and whole expression, in plain words, with a formal line where it adds something. Review the inherited ones (below).
+6. **Sheet** `1-sheet.md`: section names, numbers, answers, sources.
+7. **Check:** `source {LADDER_ENV}`, `python3 {FOLDER}/3-page/build.py`, `python3 -I _kit/check_prose.py {FOLDER}`, `node _kit/check_look.mjs {FOLDER}`, `python3 _kit/check_terms.py {FOLDER}`, `node _kit/check_python.mjs {FOLDER}`. Drive both labs through losing, winning, and Reset. Look at every figure, lab, and reader at 1280 and 390 px.
+8. **Fun check**, last: screen by screen, in `1-coverage.md`, what makes it worth reading and what the reader feels. An empty line means another try.
+
+Write your report to `{REPORT}` (what changed in the structure, mistakes in the old text, doubts about the math, what you need from the kit) and answer with at most ten lines.
+
+## The mathematician
+
+You haven't seen the lesson before and have no expectation about the result. Don't read `1-coverage.md`, git history of the new text, or other reviews.
+
+1. Prove each statement yourself before reading its proof, then compare: gaps, missing conditions, wrong order.
+2. Recompute every number: text, tables, figures, tips, readers, exercises, answers. Run the programs. Simulate what the labs claim, in several states, and check every message and the winning condition.
+3. Read every informal line, joke, caption, and tip as a claim. True, or only almost?
+4. Compare with the old text (`git show {OLD}:{FOLDER}/1-prose.md`): is any definition, condition, or proof step gone or weaker?
+5. Compare with the book's chapter (PDF: `/Users/cleiton/Library/Mobile Documents/3L68KQB4HG~com~readdle~CommonDocuments/Documents/understanding-machine-learning-theory-algorithms.pdf`, pages in `book/map.md`, use `pdftotext`): results stated correctly, and no sentence, list, or example sequence copied or nearly so.
+
+Edit nothing. Write to `{REPORT}`: errors by seriousness with quote, evidence, and corrected wording in the lesson's tone; then what you confirmed, briefly. Answer with the number of errors and the three most serious.
+
+## The newcomer
+
+You're an experienced developer without machine learning background, with rusty math, who has read the lessons before this one (skim their recaps) and has about an hour. You have no stake in the result. Take the built page in a headless browser at 1280 px, then 390 px. Don't read `1-coverage.md`, the sheet, or other reviews.
+
+1. Read the main path once without opening folds. Write from memory what you learned, then compare: what did you get wrong, and which passage caused it?
+2. Do the guesses, exercises, and labs honestly before looking at answers.
+3. Open the folds. Is anything needed on the main path that only a fold says?
+4. Screen by screen, one word for what you felt, as a curve from 1 to 5. Where did you smile, where did you get lost or bored, where would you have stopped, and do you want the next lesson?
+5. The voice: which lines sound like a machine, a lecture, or an ad? Which show off instead of being plain?
+6. The page: cut off, overlapping, unreadable, confusing.
+
+Edit nothing. Write to `{REPORT}`: the ten obstacles that hurt most, each with quote and a concrete better version, the curve, and what must not be touched. Answer with the three most serious and whether you enjoyed it.
 
 ## Tips a lesson inherits
 
