@@ -370,6 +370,8 @@ Why: \(\log 2 \approx 0.693\), and a larger numerator only loosens the bound.
 With any weights you like, not only ones from codes, as long as they are positive, add up to at most 1 and were chosen before the labels, the third step reads: with probability at least \(1 - \delta\), every \(h\) has \(L_{\mathcal D}(h) \le L_S(h) + \sqrt{(-\log w(h) + \log(2/\delta))/(2m)}\), and SRM with one list per class returns
 
 \[ \operatorname*{argmin}_{h \in \mathcal H} \bigg[ L_S(h) + \sqrt{\frac{-\log w(h) + \log(2/\delta)}{2m}} \bigg]. \]
+Tip: Pick the rule with the lowest total of two things: how often it is wrong on your labels, and a price that is higher the smaller its weight is.
+Formal: Needs \(w(h) > 0\), \(\sum_h w(h) \le 1\), and weights chosen before the labels.
 
 A weight is at most 1, so \(-\log w(h)\) is a cost that is never negative, and the smaller the weight, the bigger the cost. For the 7-bit list it is \(\log 128 = 4.852\). The theorem rounds that up to 7, which is why this version gives 0.3767 where the theorem says 0.4012.
 

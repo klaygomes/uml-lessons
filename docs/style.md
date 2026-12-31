@@ -133,3 +133,5 @@ The colors, fonts, and spacing of the STM32 course, through `tokens.css`. Each k
 - Nothing boxed inside a box. Same distance between blocks everywhere.
 - Every number a lab lets the reader choose shows up in a line of code when a program would contain it.
 - Never set a color or a size inside a lesson. Add it to `tokens.css` or `_kit/page.css`.
+
+The course has one theme, light, like the STM32 course.

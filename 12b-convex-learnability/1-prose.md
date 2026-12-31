@@ -236,6 +236,8 @@ The adversary moves it from the weight into the message. The rare one becomes \(
 Let \(\mathcal H = \{w : |w| \le 1\}\), \(z_1 = (1/\mu, 0)\), \(z_2 = (1, -1)\), \(\mathcal D_1\) with mass \(\mu\) on \(z_1\) and \(\mathcal D_2\) with all its mass on \(z_2\). Steps 2 and 4 of the proof above don’t change. In step 3, if the learner returns \(\hat w < -1/2\), pick \(\mathcal D_1\):
 
 \[ \begin{aligned} L_{\mathcal D_1}(\hat w) - \min_w L_{\mathcal D_1}(w) &\ge \mu (\hat w / \mu)^2 - L_{\mathcal D_1}(0) \\ &\ge \frac{1}{4\mu} - (1 - \mu) > \varepsilon, \end{aligned} \]
+Tip: If the learner answers below \(-1/2\), the rare message alone costs it so much that it ends up more than \(\varepsilon\) worse than the best weight for that world.
+Formal: Uses \(\min_w L_{\mathcal D_1}(w) \le L_{\mathcal D_1}(0)\).
 
 because the rare term is \(\mu (\hat w/\mu)^2 = \hat w^2/\mu > \frac{1}{4\mu}\) when \(\hat w^2 > \frac14\), and \(L_{\mathcal D_1}(0) = 1 - \mu\) as before. It’s the chain you read above, with a new rare term. If \(\hat w \ge -1/2\), pick \(\mathcal D_2\): \(L_{\mathcal D_2}(\hat w) - \min_w L_{\mathcal D_2}(w) \ge (-1/2 + 1)^2 - 0 > \varepsilon\), since \(w = -1\) is in the class and has loss 0.
 
@@ -299,7 +301,7 @@ The loss stayed smooth and the weights stayed short. The damage hides in the num
 
 ### The promise
 
-**The Lipschitz kind is learnable. The smooth kind is too, with one more promise: the all-zero weights never cost more than 1, on any example.** You’ll prove both later on. Today you only need what comes out of the first. There is a simple learner, stochastic gradient descent (it nudges the weights a little after each example, then averages them), which looks at each example once. Its answer \(\bar{\mathbf w}\) (“w bar”) on \(m\) i.i.d. examples satisfies
+**The Lipschitz kind is learnable. The smooth kind is too, with one more promise: the all-zero weights never cost more than 1, on any example.** You’ll prove both later on. Today you only need what comes out of the first. There is a simple learner, stochastic gradient descent (it nudges the weights a little after each example, then averages them), which looks at each example once. If the loss keeps its limit \(\rho\) for all weights, as the hinge does, its answer \(\bar{\mathbf w}\) (“w bar”) on \(m\) i.i.d. examples satisfies
 
 ::: formula
 \[ \part{avg}{\mathbb E_S \left[ \part{mine}{L_{\mathcal D}(\bar{\mathbf w})} \right]} \le \part{best}{\min_{\mathbf w \in \mathcal H} L_{\mathcal D}(\mathbf w)} + \part{extra}{\frac{\part{rho}{\rho} \, \part{ball}{B}}{\part{root}{\sqrt m}}}. \]
@@ -439,10 +441,13 @@ The base-2 logistic loss equals 1 at \(z = 0\), only decreases, and stays positi
 Say a learner \(A\) keeps its promise on the hinge loss:
 
 \[ L^{\text{hinge}}_{\mathcal D}(A(S)) \le \min_{\mathbf w \in \mathcal H} L^{\text{hinge}}_{\mathcal D}(\mathbf w) + \varepsilon. \]
+Tip: On new mail, the learner's average hinge loss is at most \(\varepsilon\) above the smallest one that any allowed weights can get.
 
 Here \(L^{\text{hinge}}_{\mathcal D}\) is the true risk measured with the hinge: the average hinge loss on a fresh example from \(\mathcal D\). The hinge is at least the 0-1 loss on every example, so its average is at least as big too. Shrink the left side to mistakes and the inequality still holds:
 
 \[ L^{0-1}_{\mathcal D}(A(S)) \le \min_{\mathbf w \in \mathcal H} L^{\text{hinge}}_{\mathcal D}(\mathbf w) + \varepsilon. \]
+Tip: The learner's rate of mistakes on new mail stays under the same ceiling, because counting mistakes never gives a bigger number than the hinge does.
+Formal: The ceiling uses the best hinge risk in \(\mathcal H\), not the best 0-1 risk.
 
 **A promise about mistakes, paid for in hinge loss.** To see what you’re paying, add and subtract the best 0-1 risk in the class.
 

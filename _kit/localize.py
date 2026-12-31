@@ -291,6 +291,7 @@ def skeleton(path):
         "slots": re.findall(r"^\[\[[\w:-]+\]\]", bare, re.M),
         "display formulas": [formula(f) for f in re.findall(r"^\\\[.*?\\\]", bare, re.S | re.M)],
         "inline formulas": sorted({formula(f) for f in re.findall(r"\\\((.+?)\\\)", bare, re.S)}),
+        "formula tips": re.findall(r"^[ \t]*(Tip|Formal):", bare, re.M),
         "formula steps": re.findall(r"^- ([a-z][a-z0-9-]*)(?: \(no code\))?:", bare, re.M),
         "code fences": fences,
     }

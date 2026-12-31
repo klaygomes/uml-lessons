@@ -79,6 +79,7 @@ Yet hers learns. You watched it. What does a threshold have that a count of rule
 First, your teammate’s rules, written down properly. There is one for each real number \(t\):
 
 \[ h_t(x) = \mathbb 1[x > t]. \]
+Tip: The rule with cutoff \(t\) answers 1, junk, when the score is above \(t\), and 0, keep, otherwise.
 
 Here \(x\) is a score, and the **indicator** \(\mathbb 1[\cdot]\) turns “yes” into 1 and “no” into 0. With \(t = 0.6\), a score of 0.75 gets 1, junk, while 0.3 and 0.6 get 0, keep. All of them together are the class of **thresholds**, \(\mathcal H_{\mathrm{thr}} = \{h_t : t \in \mathbb R\}\).
 
@@ -212,6 +213,8 @@ Try all three buttons, and add dots. Two of these classes hit a wall, wherever y
 If \(\mathcal H\) is finite, then \(|\mathcal H_C| \le |\mathcal H|\), since every labelling needs at least one rule to produce it. Shattering \(C\) takes \(2^{|C|}\) labellings, so it’s impossible once \(2^{|C|} > |\mathcal H|\). Hence
 
 \[ \mathrm{VCdim}(\mathcal H) \le \log_2 |\mathcal H|, \]
+Tip: A finite list of rules can only shatter as many points as the number of times you can halve the list, because each extra point doubles the labellings it has to produce.
+Formal: Holds for every finite class \(\mathcal H\); it is an upper bound and can be far from the true VC dimension.
 
 where \(\log_2 16 = 4\) because \(2^4 = 16\). Lesson 1’s four one-feature rules get \(\log_2 4 = 2\): four rules make at most four labellings, enough for two points, short of the eight that three need. **A list can’t shatter more points than the number of times its size can be halved.** The bound can be very loose. Take the scores \(1, 2, \dots, 16\) and the thresholds on them:
 

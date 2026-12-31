@@ -17,7 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocks
 import chrome
 import course
+import formulas
 import highlight
+import stamp
 import markup
 import moments
 import terms
@@ -221,6 +223,11 @@ def heading_ids(body, lesson):
     return re.sub(r"<h3>(.*?)</h3>", one, body, flags=re.S)
 
 
+def lead(body):
+    """The paragraph that opens the first section is set larger."""
+    return re.sub(r'\A(\s*(?:<nav\b.*?</nav>\s*)?<section id="[^"]+">\s*(?:<h2>.*?</h2>\s*)?)<p>', r'\1<p class="lead">', body, count=1, flags=re.S)
+
+
 def contents(body, items):
     if len(items) < 4:
         return body
@@ -242,6 +249,7 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     if figures and (lesson / "2-figures" / "figures.mjs").exists():
         subprocess.run(["node", str(KIT / "build-figures.mjs"), str(lesson / "2-figures" / "figures.mjs")], check=True, stdout=subprocess.DEVNULL)
     source = (lesson / "1-prose.md").read_text(encoding="utf-8")
+    source, tips = formulas.extract(source)
     slots, missing = slots_for(lesson, source)
     prose, made = moments.extract(source, slots, lesson / "1-prose.md")
     slots.update(made)
@@ -271,8 +279,9 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     entries = chrome.contents(body)
     body = heading_ids(body, lesson)
     body = blocks.finish(body, number, root, lesson, here)
+    body, lost = formulas.attach(body, tips, words.ui("site")["formally"])
     body = terms.mark(body, terms_of or number)
-    body = contents(body, entries)
+    body = contents(lead(body), entries)
     body = highlight.highlight(body)
     page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body + "\n" + terms.symbols(terms_of or number) + terms.formals(terms_of or number))
     page = chrome.wrap(page, root, number, entries, here / "3-page.html")
@@ -285,7 +294,8 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     if not html.lstrip().lower().startswith("<!doctype"):
         html = f'<!doctype html>\n<html lang="{words.ui("kit")["lang"]}">\n' + html.lstrip() + "\n</html>\n"
         (here / "3-page.html").write_text(html, encoding="utf-8")
-    problems = check(html) + broken_links(html, here) + [f"missing slot {m}" for m in missing]
+    stamp.stamp(here / "3-page.html")
+    problems = check(html) + broken_links(html, here) + [f"missing slot {m}" for m in missing] + [f"this tip’s formula is not on the page: {tip[:60]}" for tip in lost] + [f"no display formula right before: {line[:60]}" for line in formulas.stray((lesson / "1-prose.md").read_text(encoding="utf-8"))]
     print(f"{here / '3-page.html'}: {len(html) // 1024} KB, {len(slots)} slots filled")
     for p in problems:
         print(f"problem: {p}")

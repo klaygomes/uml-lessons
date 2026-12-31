@@ -4,11 +4,15 @@
 @font-face { font-family: "JetBrains Mono"; src: url("../../../../site/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
 :root {
+  color-scheme: light;
   --paper: #FBFAF7;
   --panel: #FFFFFF;
   --paper-2: #F1EEF4;
   --ink: #1F1A24;
   --ink-soft: #635B6C;
+  --ink-caption: #6B6373;
+  --ink-side: #555554;
+  --code-inline: rgb(126 35 179 / 0.11);
   --rule: #DDD3E4;
   --accent: #B96F00;
   --accent-ink: #8A4F00;
@@ -67,28 +71,29 @@
   --text-fig-name: 15px;
   --text-fig-note: 17px;
   --text-fig-math: 18px;
-  --text-micro: 13px;
-  --text-small: 14.5px;
-  --text-caption: 15px;
-  --text-ui: 16px;
-  --text-body: 18px;
-  --text-h3: 20px;
+  --text-micro: 14px;
+  --text-side: 15.725px;
+  --text-small: 15.3px;
+  --text-caption: 15.3px;
+  --text-ui: 17px;
+  --text-body: 19.125px;
+  --text-h3: 21.25px;
   --text-result: 19px;
-  --text-lead: clamp(20px, 2.4vw, 22px);
-  --text-banner-lead: clamp(20px, 2.4vw, 24px);
-  --text-h2: clamp(25px, 3vw, 30px);
-  --text-h1: clamp(34px, 5vw, 56px);
-  --text-table: 14px;
-  --text-code: 14px;
+  --text-lead: clamp(21.25px, 2.4vw, 23.375px);
+  --text-banner-lead: 25.5px;
+  --text-h2: 31.875px;
+  --text-h1: clamp(38.25px, 5vw, 63.75px);
+  --text-table: 16.15px;
+  --text-code: 14.875px;
   --text-math: 1.02em;
   --text-math-display: 1.12em;
 
   --leading-body: 1.75;
-  --leading-ui: 1.5;
+  --leading-ui: 1.55;
   --leading-caption: 1.5;
   --leading-code: 1.65;
   --leading-heading: 1.2;
-  --leading-title: 1.05;
+  --leading-title: 1;
   --tracking-title: -0.03em;
   --tracking-heading: -0.02em;
 
@@ -104,13 +109,13 @@
   --space-18: 72px;
   --space-20: 80px;
 
-  --space-gutter: var(--space-6);
+  --space-gutter: 25px;
   --space-block: var(--space-6);
   --space-section: var(--space-14);
   --space-heading-after: var(--space-4);
   --space-header-gap: var(--space-3);
-  --space-header-top: var(--space-10);
-  --space-header-after: var(--space-10);
+  --space-header-top: 42px;
+  --space-header-after: var(--space-20);
   --space-page-bottom: var(--space-20);
   --space-list: var(--space-2);
   --space-lab: var(--space-5);
@@ -119,11 +124,11 @@
   --space-cell-x: var(--space-5);
   --space-cell-y: var(--space-2);
 
-  --layout-measure: 760px;
-  --layout-breakout: 760px;
-  --layout-side: 240px;
-  --layout-onpage: 232px;
-  --layout-bar: 68px;
+  --layout-measure: 778px;
+  --layout-breakout: 778px;
+  --layout-side: 226px;
+  --layout-onpage: 226px;
+  --layout-bar: 74px;
 
   --radius-sm: 8px;
   --radius: 12px;
@@ -144,32 +149,12 @@
 
 @media (max-width: 520px) {
   :root {
-    --text-body: 17px;
     --text-table: 12.5px;
-    --text-math-display: 0.86em;
+    --text-math-display: 0.77em;
     --space-cell-x: var(--space-3);
-    --space-gutter: var(--space-4);
     --space-header-top: var(--space-6);
+    --space-header-after: var(--space-6);
     --space-lab: var(--space-4);
     --space-panel-x: var(--space-4);
   }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #17141B; --panel: #211C28; --paper-2: #2C2634; --ink: #ECE8F0; --ink-soft: #B3ABBD; --rule: #443B50;
-    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #86AAF2; --input-soft: #22345C; --ok: #6CC684; --ok-soft: #1B3320;
-    --brand: #D3AEF5; --brand-2: #B98AE8; --lilac: #2E213F; --lilac-strong: #402E58; --magenta: #F291B8; --magenta-2: #E06C9C; --brand-fill: #3A0D63;
-    --tone-broccoli: #22331A; --tone-broccoli-ink: #C2E39A; --tone-cauliflower: #352B14; --tone-cauliflower-ink: #F2D486;
-    --code-bg: #00222B; --ink-faded: #6B6275; --lit: #5A4A0C; --lit-edge: #F0A73A; --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7); --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.45), 0 18px 40px -16px rgb(0 0 0 / 0.8);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #17141B; --panel: #211C28; --paper-2: #2C2634; --ink: #ECE8F0; --ink-soft: #B3ABBD; --rule: #443B50;
-  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #86AAF2; --input-soft: #22345C; --ok: #6CC684; --ok-soft: #1B3320;
-  --brand: #D3AEF5; --brand-2: #B98AE8; --lilac: #2E213F; --lilac-strong: #402E58; --magenta: #F291B8; --magenta-2: #E06C9C; --brand-fill: #3A0D63;
-  --tone-broccoli: #22331A; --tone-broccoli-ink: #C2E39A; --tone-cauliflower: #352B14; --tone-cauliflower-ink: #F2D486;
-  --code-bg: #00222B; --ink-faded: #6B6275; --lit: #5A4A0C; --lit-edge: #F0A73A; --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7); --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.45), 0 18px 40px -16px rgb(0 0 0 / 0.8);
-  color-scheme: dark;
 }

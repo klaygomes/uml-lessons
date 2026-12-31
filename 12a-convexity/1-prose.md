@@ -126,6 +126,7 @@ Before turning the stick into a definition, one word about where the weights may
 **Definition (convex set).** A set \(C\) in a vector space is **convex** if for any two vectors \(\mathbf u, \mathbf v \in C\) and every \(\alpha \in [0, 1]\),
 
 \[ \alpha \mathbf u + (1 - \alpha) \mathbf v \in C. \]
+Tip: Go any fraction of the way from one member of the set to another, in a straight line, and you're still inside the set.
 
 Here \(\alpha\) (alpha) is a mixing knob between 0 and 1: at 1 you stand on \(\mathbf u\), at 0 on \(\mathbf v\), at one half in the middle. The mix is called a **convex combination** of the two points. In plain words: **every point on the segment between two members is also a member.** A disc is convex, so is the whole space, and so is the ball \(\{\mathbf w : \|\mathbf w\| \le B\}\) of all weights no longer than \(B\) (the length \(\|\mathbf w\|\) is the square root of the sum of the squared entries). You’ll meet that ball again soon.
 
@@ -261,10 +262,12 @@ Read it as a promise to a searcher: **once you can’t improve by looking around
 *Proof.* Let \(\mathbf u\) be a local minimum with radius \(r\), and let \(\mathbf v\) be any point, possibly far away. Walk a small fraction \(\alpha\) of the way from \(\mathbf u\) towards \(\mathbf v\). The point \(\mathbf u + \alpha(\mathbf v - \mathbf u)\) is at distance \(\alpha \|\mathbf v - \mathbf u\|\) from \(\mathbf u\), so for \(\alpha > 0\) small enough (any \(\alpha \le r / \|\mathbf v - \mathbf u\|\), and at most 1) it is inside \(B(\mathbf u, r)\). Local minimality then gives
 
 \[ f(\mathbf u) \le f(\mathbf u + \alpha(\mathbf v - \mathbf u)). \]
+Tip: A small enough step from \(\mathbf u\) towards \(\mathbf v\) doesn't take you any lower, because \(\mathbf u\) is the lowest point in its neighborhood.
 
 But \(\mathbf u + \alpha(\mathbf v - \mathbf u) = \alpha \mathbf v + (1 - \alpha)\mathbf u\) is a convex combination, so convexity gives
 
 \[ f(\mathbf u + \alpha(\mathbf v - \mathbf u)) \le (1 - \alpha) f(\mathbf u) + \alpha f(\mathbf v). \]
+Tip: The graph never rises above the straight stick, so the height at that nearby point is at most the same mix of the heights at the two ends.
 
 Chain the two: \(f(\mathbf u) \le (1 - \alpha) f(\mathbf u) + \alpha f(\mathbf v)\). Subtract \((1 - \alpha) f(\mathbf u)\) from both sides to get \(\alpha f(\mathbf u) \le \alpha f(\mathbf v)\), and divide by \(\alpha > 0\): \(f(\mathbf u) \le f(\mathbf v)\). Since \(\mathbf v\) was arbitrary, \(\mathbf u\) is a global minimum. \(\square\)
 :::
@@ -361,6 +364,7 @@ f(\alpha \mathbf w_1 + (1 - \alpha)\mathbf w_2) &= g(\langle \alpha \mathbf w_1 
 &\le \alpha g(\langle \mathbf w_1, \mathbf x \rangle + y) + (1 - \alpha) g(\langle \mathbf w_2, \mathbf x \rangle + y),
 \end{aligned}
 \]
+Tip: Mixing the weights first amounts to mixing the two numbers that go into \(g\). Since \(g\) is convex, the result is no higher than the same mix of the two heights.
 
 where the first three lines only rewrite the argument of \(g\), and the last step is convexity of \(g\) at the two numbers \(\langle \mathbf w_i, \mathbf x \rangle + y\). The last line is \(\alpha f(\mathbf w_1) + (1 - \alpha) f(\mathbf w_2)\). \(\square\)
 
@@ -380,6 +384,7 @@ g(\alpha \mathbf u + (1 - \alpha)\mathbf v) &= \max_i f_i(\alpha \mathbf u + (1 
 &= \alpha g(\mathbf u) + (1 - \alpha) g(\mathbf v).
 \end{aligned}
 \]
+Tip: At a mix of two points, the biggest of the functions is no higher than the same mix of the biggest values at the two points. So taking the maximum keeps the bowl shape.
 
 The first inequality applies convexity of each \(f_i\) inside the maximum. The second holds because, for each \(i\), \(\alpha f_i(\mathbf u) \le \alpha \max_j f_j(\mathbf u)\) and \((1 - \alpha) f_i(\mathbf v) \le (1 - \alpha)\max_j f_j(\mathbf v)\), so the bracket is at most the right side for every \(i\), and hence so is its maximum. For the weighted sum,
 
@@ -390,6 +395,8 @@ g(\alpha \mathbf u + (1 - \alpha)\mathbf v) &= \sum_i w_i f_i(\alpha \mathbf u +
 &= \alpha g(\mathbf u) + (1 - \alpha) g(\mathbf v),
 \end{aligned}
 \]
+Tip: Each function stays under its own stick, and adding them with weights that aren't negative keeps that true, so the weighted sum stays under its stick too.
+Formal: Needs every \(w_i \ge 0\), since a negative weight would flip the inequality.
 
 where the inequality needs \(w_i \ge 0\): multiplying an inequality by a negative weight would flip it. \(\square\)
 
@@ -404,6 +411,7 @@ For example, \(|x| = \max\{x, -x\}\), and both \(x\) and \(-x\) are convex (a li
 (2 ⇒ 1.) Take \(u < v\), \(\alpha \in (0, 1)\) and \(x = \alpha u + (1 - \alpha) v\), so \(u < x < v\). The mean value theorem says that between two points a differentiable function somewhere has slope equal to its average slope, so there are points \(\xi_1 \in (u, x)\) and \(\xi_2 \in (x, v)\) with \(f(x) - f(u) = f'(\xi_1)(x - u)\) and \(f(v) - f(x) = f'(\xi_2)(v - x)\). Since \(\xi_1 < \xi_2\) and \(f'\) is nondecreasing, \(f'(\xi_1) \le f'(\xi_2)\). Now \(x - u = (1 - \alpha)(v - u)\) and \(v - x = \alpha(v - u)\), so
 
 \[ \alpha\,(f(x) - f(u)) = \alpha (1 - \alpha)(v - u) f'(\xi_1) \le \alpha(1 - \alpha)(v - u) f'(\xi_2) = (1 - \alpha)(f(v) - f(x)). \]
+Tip: The slope on the right stretch is at least the slope on the left one, so the change in height from \(u\) to \(x\), times \(\alpha\), is at most the change from \(x\) to \(v\), times \(1 - \alpha\).
 
 Expand: \(\alpha f(x) - \alpha f(u) \le (1 - \alpha) f(v) - (1 - \alpha) f(x)\), so \(f(x) \le \alpha f(u) + (1 - \alpha) f(v)\). The cases \(u > v\) and \(\alpha \in \{0, 1\}\) follow by symmetry or are trivial.
 
@@ -412,6 +420,8 @@ Expand: \(\alpha f(x) - \alpha f(u) \le (1 - \alpha) f(v) - (1 - \alpha) f(x)\),
 Two examples. \(f(x) = x^2\) has \(f'' = 2 > 0\), so it’s convex. **Softplus**, \(f(x) = \log(1 + \exp(x))\), has slope
 
 \[ f'(x) = \frac{\exp(x)}{1 + \exp(x)} = \frac{1}{\exp(-x) + 1}. \]
+Tip: The slope of softplus is always between 0 and 1, and it keeps climbing as \(x\) grows.
+Formal: This slope is the logistic function.
 
 The first fraction is the chain rule (the slope of \(\log(1 + t)\) is \(1/(1 + t)\), times the slope \(\exp(x)\) of the inside); the second divides top and bottom by \(\exp(x)\). The slope climbs from 0 towards 1 as \(x\) grows, so softplus is convex. Differentiating once more, \(f''(x) = f'(x) f'(-x)\), the logistic function of lesson 9b times its mirror image. A grid check of all of it, tangents included:
 
@@ -525,6 +535,7 @@ The trick: slide the stick’s far end back towards \(\mathbf w\) until the stic
 *Proof.* For \(\alpha \in (0, 1]\), convexity with the points \(\mathbf u\) and \(\mathbf w\) gives \(f(\mathbf w + \alpha(\mathbf u - \mathbf w)) \le (1 - \alpha) f(\mathbf w) + \alpha f(\mathbf u)\). Subtract \(f(\mathbf w)\) and divide by \(\alpha\):
 
 \[ \frac{f(\mathbf w + \alpha(\mathbf u - \mathbf w)) - f(\mathbf w)}{\alpha} \le f(\mathbf u) - f(\mathbf w). \]
+Tip: Step part of the way from \(\mathbf w\) to \(\mathbf u\): the change in height, divided by the fraction you walked, is never more than the change for the whole trip.
 
 The left side is how much \(f\) changes when you step a fraction \(\alpha\) of the way towards \(\mathbf u\), divided by \(\alpha\). As \(\alpha\) shrinks towards 0, it tends to the slope of \(\alpha \mapsto f(\mathbf w + \alpha(\mathbf u - \mathbf w))\) at 0 (the arrow \(\mapsto\) reads “sends \(\alpha\) to”), and the chain rule says that slope is each weight’s rate times how fast that weight moves, \(\langle \nabla f(\mathbf w), \mathbf u - \mathbf w \rangle\). The right side doesn’t depend on \(\alpha\), so the inequality survives the limit. Rearranging gives the claim. \(\square\)
 
@@ -728,6 +739,8 @@ print(round(<<true|f(v)>>, 4), round(ceil, 4))
 Why is the bottom of the ceiling special? Because wherever the ceiling is low, the function is at least that low. So jump straight to it. The bottom of that bowl is a step of size \(1/\beta\) against the gradient, \(\mathbf v = \mathbf w - \frac1\beta \nabla f(\mathbf w)\), and putting it into the ceiling gives
 
 \[ f(\mathbf v) \le f(\mathbf w) - \frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2. \]
+Tip: One step of the right size against the gradient lowers \(f\) by at least a guaranteed amount, and the steeper the slope where you start, the bigger that amount.
+Formal: For a \(\beta\)-smooth \(f\) and the step \(\mathbf v = \mathbf w - \nabla f(\mathbf w)/\beta\).
 
 **One step of size \(1/\beta\) against the gradient is *guaranteed* to lower \(f\) by at least \(\|\nabla f(\mathbf w)\|^2/(2\beta)\).** In the figure, the guarantee is a drop of 1.5516, and the real drop is even better, 1.9297. A step of \(1/\beta\) can never go uphill.
 
@@ -735,20 +748,26 @@ Why is the bottom of the ceiling special? Because wherever the ceiling is low, t
 *Proof of the quadratic upper bound.* Walk from \(\mathbf w\) to \(\mathbf v\) along the segment and set \(h(t) = f(\mathbf w + t(\mathbf v - \mathbf w))\) for \(t \in [0, 1]\). By the chain rule, \(h'(t) = \langle \nabla f(\mathbf w + t(\mathbf v - \mathbf w)), \mathbf v - \mathbf w \rangle\), which is continuous in \(t\) because the gradient is Lipschitz. The fundamental theorem of calculus gives
 
 \[ f(\mathbf v) - f(\mathbf w) = h(1) - h(0) = \int_0^1 \langle \nabla f(\mathbf w + t(\mathbf v - \mathbf w)), \mathbf v - \mathbf w \rangle \, dt. \]
+Tip: The total change in height from \(\mathbf w\) to \(\mathbf v\) is all the little changes along the straight walk between them, added up.
+Formal: The fundamental theorem of calculus.
 
 The integral sign \(\int_0^1 \dots \, dt\) adds up the quantity inside over every \(t\) from 0 to 1, in infinitely thin slices of width \(dt\): **the total change along the segment is the sum of all the small changes along the way.** For \(f(x) = x^2\) from 1 to 3, \(h'(t) = 4 + 8t\), and adding it up gives \(4 + 4 = 8 = 9 - 1\). Now add and subtract \(\nabla f(\mathbf w)\) inside the inner product:
 
 \[ f(\mathbf v) - f(\mathbf w) = \langle \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle + \int_0^1 \langle \nabla f(\mathbf w + t(\mathbf v - \mathbf w)) - \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle \, dt. \]
+Tip: The change in height is what the slope at the start predicts, plus a correction for how much the slope changes along the way.
 
 By Cauchy–Schwarz and then smoothness, the quantity under the integral is at most \(\beta t \|\mathbf v - \mathbf w\|^2\), since the two points where the gradient is taken are \(t\|\mathbf v - \mathbf w\|\) apart. Adding up \(\beta t\) from 0 to 1 gives \(\beta/2\) (the area of a triangle of width 1 and height \(\beta\)), so the integral is at most \(\frac\beta2 \|\mathbf v - \mathbf w\|^2\). \(\square\)
 
 *The step.* With \(\mathbf v - \mathbf w = -\frac1\beta \nabla f(\mathbf w)\), the bound reads
 
 \[ f(\mathbf v) \le f(\mathbf w) - \frac1\beta \|\nabla f(\mathbf w)\|^2 + \frac{\beta}{2} \cdot \frac{1}{\beta^2} \|\nabla f(\mathbf w)\|^2 = f(\mathbf w) - \frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2. \]
+Tip: Put the downhill step into the ceiling: the slope term takes away twice as much as the bowl term gives back, so half of it remains as a guaranteed drop.
 
 And when \(f\) is convex and \(\beta\)-smooth, floor and ceiling together say
 
 \[ 0 \le f(\mathbf v) - f(\mathbf w) - \langle \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle \le \frac{\beta}{2}\|\mathbf v - \mathbf w\|^2. \]
+Tip: The height of the graph above its tangent is never below zero and never above a bowl whose steepness is set by \(\beta\).
+Formal: For a convex, \(\beta\)-smooth \(f\).
 
 The middle is the height of the graph above its tangent. For softplus at \(w = 0\), \(v = 2\), it’s \(2.1269 - 1.6931 = 0.4338\), between 0 and the bowl’s 0.5.
 :::
@@ -757,6 +776,8 @@ The middle is the height of the graph above its tangent. For softplus at \(w = 0
 Rearranged, the step guarantee says \(\frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2 \le f(\mathbf w) - f(\mathbf v)\). If in addition \(f\) is never negative, the right side is at most \(f(\mathbf w)\), and
 
 \[ \|\nabla f(\mathbf w)\|^2 \le 2\beta f(\mathbf w). \]
+Tip: Where the function's value is small, its slope has to be small too.
+Formal: For a \(\beta\)-smooth \(f\) that is never negative.
 
 A function with this property is called **self-bounded**: where its value is small, its gradient must be small too. For \(x^2\) (which is 2-smooth) at 3, \(36 = 2 \cdot 2 \cdot 9\), equality. A later lesson leans on this.
 
@@ -819,6 +840,7 @@ So which \(\beta\) does your filter’s risk have? The recipe has three lines. H
 *Proof.* By the chain rule, \(\nabla f(\mathbf w) = g'(\langle \mathbf w, \mathbf x \rangle + b)\,\mathbf x\). So for any \(\mathbf v, \mathbf w\),
 
 \[ \|\nabla f(\mathbf v) - \nabla f(\mathbf w)\| = |g'(\langle \mathbf v, \mathbf x \rangle + b) - g'(\langle \mathbf w, \mathbf x \rangle + b)| \, \|\mathbf x\| \le \beta \, |\langle \mathbf v - \mathbf w, \mathbf x \rangle| \, \|\mathbf x\| \le \beta \|\mathbf x\|^2 \|\mathbf v - \mathbf w\|, \]
+Tip: Move the weights, and the gradient changes by at most \(\beta\), times the squared length of the message, times how far you moved.
 
 using the chain rule for both gradients (they share the factor \(\mathbf x\), whose length comes out), the smoothness of \(g\), and then Cauchy–Schwarz. \(\square\)
 
@@ -1004,6 +1026,7 @@ It prints `1.0`, `2.985`, `0.993` and `15.196 3.0`.
 *Proof.* Apply the two conditions one after the other:
 
 \[ |f(\mathbf w_1) - f(\mathbf w_2)| = |g_1(g_2(\mathbf w_1)) - g_1(g_2(\mathbf w_2))| \le \rho_1 \|g_2(\mathbf w_1) - g_2(\mathbf w_2)\| \le \rho_1 \rho_2 \|\mathbf w_1 - \mathbf w_2\|. \]
+Tip: Chain two functions that each have a speed limit, and the chain's speed limit is the two limits multiplied.
 
 The special case uses \(\rho_2 = \|\mathbf v\|\) from the linear example. \(\square\)
 

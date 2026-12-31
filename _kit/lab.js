@@ -50,9 +50,6 @@ window.Kit = (() => {
       if (canvas.height !== ch) canvas.height = ch;
       s.redraw();
     };
-    const recolor = () => { s.c = colors(); s.redraw(); };
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let queued = 0;
     new ResizeObserver(() => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; s.resize(); }); }).observe(canvas);
     s.resize();

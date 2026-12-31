@@ -190,6 +190,8 @@ Look at the list it prints. Even \(\operatorname{gap}(1)\) is twice the 0.0144 f
 
 **Theorem (the certificate).** Let the \(m\) labelled messages be drawn i.i.d. from the source \(\mathcal D\) of the fresh mail. With probability at least \(1 - \delta\) over that draw, every vote \(h\) of \(T\) stumps, for every \(T \le 100\), satisfies
 \[ L_{\mathcal D}(h) \le L_S(h) + \operatorname{gap}(T). \]
+Tip: A vote is wrong on fresh mail no more often than it is on your labels, plus a price for how many rounds it has, except on an unlucky draw.
+Formal: Holds for all votes of \(T \le 100\) stumps at once, with probability at least \(1 - \delta\) over the i.i.d. labelled messages.
 
 **The true risk is at most the empirical risk plus a price that grows with \(T\).** We call the right-hand side the **certified risk**. You can compute it from your own labels, and it’s what goes in the contract.
 
@@ -414,6 +416,8 @@ So on the line the class grows at least like \(T\). The other direction says it 
 ::: fold The size of the class of votes: statement, proof and numbers
 **Lemma (the VC dimension of a vote).** Let \(B\) be a base class with \(d = \operatorname{VCdim}(B)\), and assume \(T \ge 3\) and \(d \ge 3\). Then
 \[ \operatorname{VCdim}(L(B, T)) \le T(d + 1)\big(3 \log(T(d + 1)) + 2\big). \]
+Tip: Letting \(T\) rules vote lets you shatter only about \(T\) times as many points as the class those rules come from, give or take a logarithm.
+Formal: For \(T \ge 3\) and \(d = \mathrm{VCdim}(B) \ge 3\).
 
 (Here \(d\) is a VC dimension, not the number of words. The value \(d = 3\) below is for illustration.)
 
@@ -429,11 +433,14 @@ We use two tools. **Sauer’s lemma** (lesson 6b): a class of VC dimension \(d\)
 
 **Use the shattering.** All \(2^m\) labellings of \(C\) occur, so \(2^m < m^{(d+1)T}\). The left side doubles with each new point and the right side is only a power of \(m\), so this fails for large \(m\). Taking logarithms,
 \[ m < a \log m, \qquad a = \frac{(d + 1)T}{\log 2}. \]
+Tip: The number of shattered points is smaller than a fixed multiple of its own logarithm, which stops it from being large.
+Formal: From \(2^m < m^{(d+1)T}\), taking logarithms.
 
 **Turn it into a bound on \(m\).** Claim: for \(a > 0\) and \(x > 0\), if \(x \ge 2a \log a\) then \(x \ge a \log x\). If \(a \le \sqrt e\), the function \(x - a \log x\) is smallest at \(x = a\) (its derivative \(1 - a/x\) changes sign there), where it equals \(a(1 - \log a) \ge 0\), so \(x \ge a \log x\) for every \(x > 0\). If \(a > \sqrt e\), then \(2 \log a > 1\), so \(2a \log a > a\), and \(x - a \log x\) increases for \(x > a\). At \(x = 2a \log a\) it equals \(a \log\big(a / (2 \log a)\big)\), which is nonnegative because \(a - 2 \log a\) is smallest at \(a = 2\), where it is \(2 - 2 \log 2 > 0\). So the claim holds. Read it backwards: \(m < a \log m\), so \(m < 2a \log a\).
 
 **Unpack \(a\).**
 \[ 2a \log a = \frac{2}{\log 2}(d+1)T \Big( \log((d+1)T) + \log\frac{1}{\log 2} \Big). \]
+Tip: This writes out the limit on the number of points with the short name replaced by what it stands for.
 With \(2/\log 2 \approx 2.885\) and \(\log(1/\log 2) \approx 0.367\), this is at most \((d + 1)T\big(2.885 \log((d+1)T) + 1.06\big) \le (d + 1)T\big(3 \log((d+1)T) + 2\big)\). So every shattered set is smaller than the lemma’s bound. \(\blacksquare\)
 
 **Numbers**, for \(d = 3\) and \(T = 10\). The program compares logarithms: it finds the largest \(m\) at which the count still allows \(2^m\) labellings, then the in-between bound \(2a \log a\), then the lemma’s bound, and the lemma again at \(T = 40\) and 100.

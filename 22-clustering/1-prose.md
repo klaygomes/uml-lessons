@@ -308,6 +308,8 @@ Change where the centers may sit, or what a message pays, and you get other cost
 Not every cost has centers. The **sum of in-cluster distances** adds up how far apart the members of each group are:
 
 \[ G_{\text{SOD}}(C_1, \dots, C_k) = \sum_{i=1}^k \sum_{x, y \in C_i} d(x, y). \]
+Tip: In each group, add up the distance from every member to every other one, so each pair counts twice, then add the groups' totals. A small number means tight groups.
+Formal: Ordered pairs, so each distance is counted twice.
 
 The pairs are ordered, so each pair of messages is counted twice (and \(x = y\) adds 0). A group at 0, 6 and 8 costs \(2 \times (6 + 8 + 2) = 32\):
 

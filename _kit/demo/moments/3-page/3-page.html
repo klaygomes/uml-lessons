@@ -3,10 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kit demo</title>
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="lesson.css">
-<link rel="stylesheet" href="../../../../site/site.css">
-<link rel="stylesheet" href="../../../../katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css?v=7e9edde41f">
+<link rel="stylesheet" href="lesson.css?v=b26173bf64">
+<link rel="stylesheet" href="../../../../site/site.css?v=ef3e126e0c">
+<link rel="stylesheet" href="../../../../katex/katex.min.css?v=00e0b09417">
 <style>
 .k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
 .k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
@@ -251,7 +251,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 <nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol><li><a href="#every-moment-in-one-place">Every moment in one place</a></li><li><a href="#statements-proofs-and-output">Statements, proofs, and output</a></li><li><a href="#a-formula-read-with-you">A formula, read with you</a></li><li><a href="#a-lab-that-waits">A lab that waits</a></li><li><a href="#programs-you-can-run">Programs you can run</a></li><li><a href="#a-fold-and-a-side-road">A fold and a side road</a></li></ol></details></nav>
 <section id="every-moment-in-one-place">
 <h2>Every moment in one place</h2>
-<p>The filter met a new message, and it had no idea what to do. That’s the whole problem, and this page is only here to try the look of things. Ask the <span class="term term-idea" tabindex="0" data-term="learner" data-label="Good to know" data-tip="The algorithm that reads your labelled examples and returns a rule.">learner</span> to keep its empirical risk small, and it will. Ask about the true risk, and it goes quiet. For example, the <span class="term term-mail" tabindex="0" data-term="memorizer" data-label="In the mail room" data-tip="Version one of your filter: it repeats the label of any message it has seen and answers “keep” to everything else.">memorizer</span> is consistent, which you can check against every <span class="term term-idea" tabindex="0" data-term="example" data-label="Good to know" data-tip="A message together with the label somebody gave it.">example</span> in the <span class="term term-idea" tabindex="0" data-term="training sequence" data-label="Good to know" data-tip="Everything your users labelled, in the order it came in, without removing duplicates.">training sequence</span>, as in <a class="lesson-link" href="../../../../01-learning-needs-a-bias/3-page/3-page.html" data-title="Learning Needs a Bias" data-lead="Why does a filter that is perfect on every labelled message still guess like a coin on new ones?">lesson 1</a>.</p>
+<p class="lead">The filter met a new message, and it had no idea what to do. That’s the whole problem, and this page is only here to try the look of things. Ask the <span class="term term-idea" tabindex="0" data-term="learner" data-label="Good to know" data-tip="The algorithm that reads your labelled examples and returns a rule.">learner</span> to keep its empirical risk small, and it will. Ask about the true risk, and it goes quiet. For example, the <span class="term term-mail" tabindex="0" data-term="memorizer" data-label="In the mail room" data-tip="Version one of your filter: it repeats the label of any message it has seen and answers “keep” to everything else.">memorizer</span> is consistent, which you can check against every <span class="term term-idea" tabindex="0" data-term="example" data-label="Good to know" data-tip="A message together with the label somebody gave it.">example</span> in the <span class="term term-idea" tabindex="0" data-term="training sequence" data-label="Good to know" data-tip="Everything your users labelled, in the order it came in, without removing duplicates.">training sequence</span>, as in <a class="lesson-link" href="../../../../01-learning-needs-a-bias/3-page/3-page.html" data-title="Learning Needs a Bias" data-lead="Why does a filter that is perfect on every labelled message still guess like a coin on new ones?">lesson 1</a>.</p>
 <div class="moment talk" role="note"><p class="moment-label">Overheard in the mail room</p>
 <div class="bubble speaker-1"><p data-defines="empirical risk"><strong>Empirical risk:</strong> I’m zero. Perfect score.</p></div>
 <div class="bubble speaker-2"><p data-defines="true risk"><strong>True risk:</strong> On the eight messages you saw, <span class="k-glue"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L_S(h) = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>.</span> Now try a ninth.</p></div>
@@ -393,8 +393,8 @@ total = <span class="c-builtin">sum</span>(S)
 <p>The Mail Room, a course from <a href="https://www.estacouveflor.com/">Esta couve flor</a>.</p>
 <ul><li><a href="https://github.com/klaygomes/uml-lessons">Source on GitHub</a></li><li><a href="../../../../credits.html">Credits and license</a></li></ul>
 </footer>
-<script src="../../../../site/site.js" defer></script>
-<script src="../../../../site/python.js" defer></script>
+<script src="../../../../site/site.js?v=c0beed250f" defer></script>
+<script src="../../../../site/python.js?v=d4935676cd" defer></script>
 
 <script>
 /* Canvas drawing adapted from the iwrzwr visual archive, Sample Hold Ladder. MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
@@ -449,9 +449,6 @@ window.Kit = (() => {
       if (canvas.height !== ch) canvas.height = ch;
       s.redraw();
     };
-    const recolor = () => { s.c = colors(); s.redraw(); };
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     let queued = 0;
     new ResizeObserver(() => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; s.resize(); }); }).observe(canvas);
     s.resize();

@@ -172,6 +172,7 @@ So \(x_{\pi_1(x)}\) is the **nearest neighbour** of \(x\) in \(S\), and \(x_{\pi
 **The k-NN rule.** Fix a number \(k\). Given \(x \in \mathcal X\) (read \(\in\) as “in”), look up the labels \(\{y_{\pi_i(x)} : i \le k\}\) of its \(k\) nearest neighbours and let the majority win. An odd \(k\) avoids tied votes. With \(k = 1\) it is the 1-NN rule,
 
 \[ h_S(x) = y_{\pi_1(x)}. \]
+Tip: To label a new message, find the labelled message closest to it and give the same answer.
 
 Here \(h_S\) is the hypothesis built from \(S\), and in words it says: **copy the label of the closest labelled message.**
 
@@ -1475,10 +1476,14 @@ Let \(u = m^{1/(d+1)}\).
 
 **Thin boxes, counted directly.** Call a box thin for \(x\) when it holds fewer than \(k\) training messages. Draw \(m + 1\) messages and pick one at random to be \(x\). Its box is thin exactly when it holds at most \(k\) of all \(m + 1\). Each box can have at most \(k\) messages like that, so at most \(rk\) of the \(m + 1\) sit that way. The chance is at most
 \[ \frac{rk}{m+1} \le \frac{(0.6\,u)^d\, k}{u^{d+1}} \le \frac{k}{u} = k\, m^{-1/(d+1)}. \]
+Tip: Each box can put only a few messages in that bad spot, so even over all the boxes they are a small share, and the share shrinks as the training set grows.
+Formal: At most \(rk\) of the \(m + 1\) messages, with \(r \le (0.6\,u)^d\) and \(m = u^{d+1}\).
 
 **The good case.** Fix all the messages so that \(x\)’s box holds at least \(k\) training ones. Then the \(k\) nearest, call them \(x_1, \dots, x_k\), are within \(\varepsilon\sqrt d\) of \(x\). Let \(p_i = \eta(x_i)\) and \(p = \frac1k\sum p_i\). Their labels are independent coins, and \(h_S(x)\) is their majority. By Problem 2 and then the majority fact,
 
 \[ \begin{aligned} \mathbb P[h_S(x) \neq y] &\le \mathbb E\, \mathbb P_{y \sim p}[y \neq h_S(x)] + |p - \eta(x)| \\ &\le \Big(1 + \sqrt{8/k}\Big) \min\{p, 1 - p\} \\ &\quad + |p - \eta(x)|. \end{aligned} \]
+Tip: The chance of a wrong answer is at most the best you could do against a coin with the neighbours' average bias, stretched by a factor that gets closer to 1 the more neighbours you ask, plus how far that average is from the true chance at \(x\).
+Formal: Problem 2 first, then the majority fact, averaged over the neighbours' labels, for \(k \ge 10\).
 
 **Back to \(x\).** Lipschitz gives \(|p - \eta(x)| \le c\varepsilon\sqrt d\), and \(\min\{p, 1-p\} \le \min\{\eta(x), 1 - \eta(x)\} + |p - \eta(x)|\). Since \(1 + \sqrt{8/k} \le 2\) for \(k \ge 10\), the error is at most \((1 + \sqrt{8/k}) \min\{\eta(x), 1 - \eta(x)\} + 3c\varepsilon\sqrt d\). Averaging over \(x\) gives \((1 + \sqrt{8/k}) L_{\mathcal D}(f_{\mathcal D}) + 3c\varepsilon\sqrt d\).
 

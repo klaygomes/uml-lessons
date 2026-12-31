@@ -66,6 +66,8 @@ So from now on, \(\mathcal D\) is a distribution over pairs: a **joint distribut
 With two labels, one number per message covers the second step:
 
 \[ \eta(x) = \mathbb P[\, y = 1 \mid x \,]. \]
+Tip: For each message, this number is the chance that it gets labelled junk, given that this is the message that arrived.
+Formal: \(\eta\) is the conditional probability of label 1 given \(x\).
 
 Read the bar as “given”. **\(\eta(x)\) (eta) is the chance that message \(x\), once it’s here, gets labelled junk.** For the newsletter, \(\eta = 0.7\): a coin that lands on junk seven times in ten.
 
@@ -576,6 +578,7 @@ It prints `41 41.0` and `45 25.0`. Answering 45, right in the middle, beats answ
 Take your hypotheses \(\mathcal H\) and a set \(Z\) of examples. A **loss function** is any function
 
 \[ \ell: \mathcal H \times Z \to \mathbb R_+. \]
+Tip: A loss function takes a hypothesis and one example, and returns a cost that is zero or more.
 
 A hypothesis and an example go in, a cost of 0 or more comes out. For prediction, \(Z = \mathcal X \times \mathcal Y\). We allow any set \(Z\), because in some problems, such as grouping messages nobody labelled, an example isn’t a pair at all.
 
@@ -631,6 +634,8 @@ Does the new true risk agree with the old one? With the 0-1 loss, yes. A random 
 - with probability at least \(1 - \delta\) over the choice of those \(m\) examples,
 
 \[ L_{\mathcal D}(h) \le \min_{h' \in \mathcal H} L_{\mathcal D}(h') + \varepsilon. \]
+Tip: On fresh examples, the returned hypothesis costs on average at most \(\varepsilon\) more than the best the class could have done.
+Formal: Required with probability at least \(1 - \delta\) over the \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) examples, for every distribution \(\mathcal D\) over \(Z\).
 
 It’s the same promise, at most \(\varepsilon\) worse than the best in the class, with risk now meaning expected loss.
 

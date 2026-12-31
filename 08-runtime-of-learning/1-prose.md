@@ -291,6 +291,8 @@ It prints `10 10`. Each feature gets one of three marks, `None` for absent, 0 fo
 By lesson 2’s bound, ERM learns \(\mathcal H_C^n\) in the realizable case with \(m \ge \log(|\mathcal H_C^n|/\delta)/\varepsilon\) examples. When \(n \ge 2\) and \(\delta \le 1/2\), this is at most \(n \log(3/\delta)/\varepsilon\), a simpler expression worth having:
 
 \[ \log\frac{3^n + 1}{\delta} \le \log\frac{2 \cdot 3^n}{\delta} = n \log 3 + \log 2 + \log\frac1\delta \le n \log 3 + 2 \log \frac 1\delta \le n \log 3 + n \log \frac1\delta. \]
+Tip: Each step replaces something by a thing at least as big, ending with a simpler upper limit that is easy to read: a fixed amount for each feature.
+Formal: For \(n \ge 2\) and \(\delta \le 1/2\).
 
 In order: \(1 \le 3^n\); the logarithm of a product is a sum; \(\log 2 \le \log(1/\delta)\), which is exactly \(\delta \le 1/2\); and \(2 \le n\) with \(\log(1/\delta) \ge 0\). The right side is \(n \log(3/\delta)\). Divide by \(\varepsilon\).
 
@@ -463,6 +465,7 @@ The conjunction filter ships and holds for a while. Then the security team walks
 Each kind is a conjunction. Junk is **any** of them.
 
 \[ h(x) = A_1(x) \vee A_2(x) \vee A_3(x). \]
+Tip: The message is junk when at least one of the three conjunctions says so.
 
 Each \(A_i\) is a conjunction, called a **term**, and \(\vee\) means “or”. Such a rule is a **3-term DNF formula** (disjunctive normal form: an OR of ANDs). The security team’s is \((F \wedge L) \vee (U \wedge N) \vee (L \wedge U \wedge \neg F)\). You can’t write it as one conjunction.
 
@@ -485,6 +488,8 @@ It prints `0011 [0, 1, 0] 1`, `0110 [0, 0, 1] 1` and `1001 [0, 0, 0] 0`: the thr
 Are three terms expensive in labels? Count the rules. Each term is one of \(3^n\) sensible conjunctions (every feature on, off, or ignored; a term that’s never true adds nothing). Three terms make at most \(3^{3n}\) rules, and that’s generous, since shuffling the terms changes nothing. So the logarithm of the class size is at most \(3n \log 3\), and
 
 \[ m \ge \frac{3n \log 3 + \log(1/\delta)}{\varepsilon} \]
+Tip: This many examples are enough, and the number grows in step with the number of features.
+Formal: Realizable case, ERM over 3-term DNF formulas, accuracy \(\varepsilon\), failure chance \(\delta\). It counts labels, not running time.
 
 examples are enough. With 30 features, \(\varepsilon = 0.05\) and \(\delta = 0.01\): \((98.9 + 4.6)/0.05\), so 2,070 labels.
 
@@ -529,6 +534,8 @@ A learner that may answer from outside the class is called **representation inde
 OR distributes over AND, the way multiplication distributes over addition. Smallest case, two terms, one of them a single letter:
 
 \[ F \vee (L \wedge U) = (F \vee L) \wedge (F \vee U). \]
+Tip: “\(F\), or else both \(L\) and \(U\)” says the same as “\(F\) or \(L\), and also \(F\) or \(U\)”.
+Formal: OR distributes over AND.
 
 Try 0100, a link and nothing else. On the left, F is false and so is “L and U”: keep. On the right, \(F \vee L\) is true but \(F \vee U\) is false, so the AND is false: keep. An OR of ANDs became an AND of ORs. Each little OR is called a **clause**.
 
@@ -919,9 +926,11 @@ Assume realizability: some rectangle labels every example correctly. Eight examp
 | 7 | 0.50 | 0.80 | keep |
 | 8 | 0.40 | 0.10 | keep |
 
-The **tightest box** takes, for each score, the smallest and the largest value among the junk:
+The **tightest box** takes, for each score, the smallest and the largest value among the junk (so it needs at least one junk message):
 
 \[ a_i = \min\{ x_i : (x, 1) \in S \}, \qquad b_i = \max\{ x_i : (x, 1) \in S \}. \]
+Tip: For each score, the box starts at the lowest value seen among the junk and ends at the highest one.
+Formal: Needs at least one junk message in \(S\).
 
 \((x, 1) \in S\) reads “message \(x\) with label 1, junk, is in the training sequence”. The junk capitals are 0.35, 0.6, 0.5 and 0.75, so \(a_1 = 0.35\) and \(b_1 = 0.75\). The junk links give \(a_2 = 0.25\) and \(b_2 = 0.5\). The box is \([0.35, 0.75] \times [0.25, 0.5]\), where \(\times\) pairs a capitals value from the first interval with a links value from the second.
 

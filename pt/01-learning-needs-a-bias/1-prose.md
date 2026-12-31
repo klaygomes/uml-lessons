@@ -177,6 +177,7 @@ O memorizador acerta os oito rótulos. Quantas **outras** hipóteses também ace
 Uma hipótese escolhe um rótulo para cada uma das 16 mensagens, então existem \(2^{16} = 65{,}536\) hipóteses. Cada mensagem nova joga fora todas as que discordam do rótulo dela, que são exatamente a metade das que ainda estavam de pé. Depois das oito, o número de sobreviventes é
 
 \[ 2^{16 - 8} = 2^8 = 256. \]
+Tip: Cada rótulo que chega derruba metade das hipóteses que ainda estavam de pé. Depois de oito, sobram 256, e todas elas concordam com tudo o que você viu.
 :::
 
 Ou seja, existem outras 255, e a sua não tem nada de especial. Elas concordam nas oito mensagens vistas e, juntas, cobrem todos os jeitos possíveis de rotular as outras oito. Uma delas é a verdade. Uma outra erra todas as mensagens inéditas, uma por uma, e se orgulha do próprio histórico tanto quanto as demais.
@@ -288,6 +289,7 @@ Opinião desse tipo não sai de graça. Quanto mais decidido o aprendiz já cheg
 Vamos dar um viés ao aprendiz e ver como ele trabalha. Ele recebe só quatro hipóteses, uma por feature, e cada uma simplesmente copia a sua feature como rótulo. “Remetente desconhecido é spam” é a \(h_U\): na 1011, ela lê o bit U, vê um 1 e diz spam. Em símbolos, com \(x_j\) para o bit da feature \(j\) na mensagem \(x\):
 
 \[ \mathcal H_1 = \{ h_F, h_L, h_U, h_N \}, \qquad h_j(x) = x_j. \]
+Tip: A classe tem quatro hipóteses, uma para cada feature. Cada uma olha só o bit da sua feature e repete esse valor como resposta.
 
 (O 1 pequenininho é de “uma feature”.)
 
@@ -371,6 +373,8 @@ Antes, dois sinais. \(S \sim \mathcal D^m\) quer dizer que as \(m\) mensagens s�
 **Proposição 2 (quanto tempo uma coincidência sobrevive).** Seja \(\mathcal D\) uniforme nas 16 mensagens do nosso mundinho, e seja \(S \sim \mathcal D^m\). Para cada hipótese errada \(h_j \in \{h_L, h_U, h_N\}\),
 
 \[ \mathbb P_{S \sim \mathcal D^m}\left[ L_S(h_j) = 0 \right] = 2^{-m}, \]
+Tip: Uma regra errada acerta todos os \(m\) rótulos com a mesma chance de uma moeda honesta dar cara \(m\) vezes seguidas.
+Formal: Vale para cada uma das três \(h_j\) erradas, separadamente, com \(\mathcal D\) uniforme nas 16 mensagens e \(S \sim \mathcal D^m\).
 
 e a probabilidade de que pelo menos uma das três sobreviva é
 

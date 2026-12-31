@@ -528,6 +528,8 @@ Why: \(\log(P[x]/0)\) is infinite.
 
 **The sum.** Otherwise take \(t = Q[x]/P[x]\) and sum over the \(x\) with \(P[x] > 0\), written \(x : P[x] > 0\):
 \[ \begin{aligned} -D_{\mathrm{RE}}(P\|Q) &= \sum_{x : P[x] > 0} P[x]\log\frac{Q[x]}{P[x]} \\ &\le \sum_{x : P[x] > 0} P[x]\left(\frac{Q[x]}{P[x]} - 1\right) \\ &= \sum_{x : P[x] > 0} Q[x] - 1 \le 0. \end{aligned} \]
+Tip: Swap each logarithm for the number inside it minus 1, which is never smaller. What is left is \(Q\)’s total on those outcomes minus 1, which can't be above zero, so the divergence can't be negative.
+Formal: Uses \(\log t \le t - 1\).
 
 Why: the inequality, then \(P[x]\) cancels and the \(P[x]\) add to 1, and \(Q\)’s total on some outcomes is at most 1.
 
@@ -681,6 +683,8 @@ Everything below is extra: the theorem behind the two bars, measured values, the
 
 (b) For every \(\alpha > 0\),
 \[ \mathbb E_S\left[\Delta(\hat\theta)\right] \le \frac{m\theta^\star(1-\theta^\star) + \alpha^2}{\alpha(m + \alpha)} \le \frac{m/4 + \alpha^2}{\alpha(m + \alpha)}. \]
+Tip: On average over training samples, the extra cost of the estimate with pseudo-counts stays under the first cap. The second cap is looser, but you can use it without knowing how rare the word is.
+Formal: For every \(\alpha > 0\).
 
 (c) For \(\alpha = 0\) and \(0 < \theta^\star < 1\), \(\mathbb P_S[\Delta(\hat\theta) = \infty] \ge (1 - \theta^\star)^m > 0\), so \(\mathbb E_S[\Delta(\hat\theta)] = \infty\).
 
@@ -920,6 +924,7 @@ print(round(best[0], 3), best[1:])
 ::: steps
 **Split the distance.** Write \(x_i - \mu = (x_i - \hat\mu) + (\hat\mu - \mu)\) and square:
 \[ \begin{aligned} \sum_{i} (x_i - \mu)^2 &= \sum_{i} (x_i - \hat\mu)^2 + m(\hat\mu - \mu)^2 \\ &\quad + 2(\hat\mu - \mu)\sum_{i}(x_i - \hat\mu). \end{aligned} \]
+Tip: The squared distances to any centre split into the squared distances to the average, a part for how far the centre is from the average, and a mixed part.
 
 Why: only the first term of \(L\) depends on \(\mu\), so this sum is what to shrink.
 
@@ -1096,6 +1101,8 @@ Now the payoff.
 
 *Proof.* Put the last two formulas together with \(\mathbb P[\theta] = 1\):
 \[ \begin{aligned} \mathbb P[X = 1 \mid S] &= \frac{\int_0^1 \theta \cdot \theta^k(1-\theta)^{m-k}\,d\theta}{\int_0^1 \theta^k(1-\theta)^{m-k}\,d\theta} \\ &= \frac{I(k + 1, m - k)}{I(k, m - k)}, \end{aligned} \]
+Tip: The chance that the next one is a 1 is the average of all the values the coin’s bias could have, where values that explain the data better count more.
+Formal: Uniform prior, \(k\) ones among \(m\).
 where \(I(a, b) = \int_0^1 \theta^a(1 - \theta)^b\,d\theta\), and the denominator is \(\mathbb P[S]\). The prediction is the likelihood-weighted average of \(\theta\). So we need \(I\).
 
 ::: steps
@@ -1105,6 +1112,8 @@ Why: check small cases. \(I(0, 0) = 1\), the unit square, and \(I(1, 1) = 1/6 = 
 
 **By parts.** \(\int_0^1 u\,dv = [uv]_0^1 - \int_0^1 v\,du\), where \([uv]_0^1\) is \(uv\) at 1 minus at 0. Take \(u = (1 - \theta)^b\) and \(dv = \theta^a d\theta\), so \(v = \theta^{a+1}/(a + 1)\). For \(b \ge 1\):
 \[ \begin{aligned} I(a, b) &= \left[\frac{\theta^{a+1}}{a+1}(1-\theta)^b\right]_0^1 + \frac{b}{a + 1} I(a + 1, b - 1) \\ &= \frac{b}{a+1}\,I(a + 1, b - 1). \end{aligned} \]
+Tip: Integrating by parts trades one power of \(1 - \theta\) for one more power of \(\theta\), with a factor in front. The edge term drops out because it is zero at both ends.
+Formal: For \(b \ge 1\).
 
 Why: it’s the product rule, integrated, and the bracket is 0 at both ends. Each step moves one power from \(1-\theta\) to \(\theta\).
 

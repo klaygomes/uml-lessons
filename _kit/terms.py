@@ -11,7 +11,7 @@ import words
 LABELS = words.ui("kit")["tip_labels"]
 SKIP_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "pre", "code", "a", "button", "figure", "figcaption", "svg",
              "summary", "nav", "th", "script", "style", "label", "output", "select"}
-SKIP_CLASSES = {"k-reader-formula", "k-reader-steps", "k-reader-code", "k-guess-options", "lab", "moment-label", "mascot-label", "k-ask", "k-predict", "pending", "question"}
+SKIP_CLASSES = {"k-reader-formula", "k-reader-steps", "k-reader-code", "k-guess-options", "lab", "moment-label", "mascot-label", "k-ask", "k-predict", "pending", "question", "k-formula-tip"}
 BLOCK_TAGS = {"p", "li", "td", "dt", "dd"}
 
 

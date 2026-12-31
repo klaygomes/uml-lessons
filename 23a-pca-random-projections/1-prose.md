@@ -29,12 +29,14 @@ A and B were \(\sqrt{1 + 1} \approx 1.41\) apart. Now they’re 0 apart: identic
 What you just did by hand is a matrix. A **compression matrix** \(W\) has \(n\) rows, one per number you store, and \(d\) columns, one per word, with \(n < d\). The math writes that as \(W \in \mathbb R^{n,d}\). The stored list is \(y = Wx\): each entry is one row of \(W\) times the message, entry by entry, added up. Your rule is
 
 \[ W = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}. \]
+Tip: The top row adds the “free” and “prize” counts together, and the bottom row keeps the “meeting” count.
 
 To get a message back, you use a second matrix, the **recovery matrix** \(U \in \mathbb R^{d,n}\). It turns \(y\) into the **recovered message** \(\tilde x = Uy\), with \(d\) entries again. For a stored (5, 0) a fair guess is to split the 5 in half: (2.5, 2.5, 0). The tilde says “roughly \(x\)”. The damage is the **squared error** \(\|x - \tilde x\|^2\), where \(\|v\|\) is the length of the list \(v\) and \(\|v\|^2\) is the sum of its squared entries. For A that’s \(0.5^2 + 0.5^2 = 0.5\).
 
 B also comes back as (2.5, 2.5, 0). No cleverer \(U\), and no other procedure, can help, because A and B are stored as the same thing. They differ by \(v = (1, -1, 0)\), and \(Wv = 0\), so
 
 \[ W(x + v) = Wx + Wv = Wx. \]
+Tip: Adding the invisible difference \(v\) to a message changes nothing in what gets stored, because \(W\) turns \(v\) into zeros.
 
 Whenever \(n < d\), there is such an invisible \(v \ne 0\): the equations \(Wv = 0\) are only \(n\) equations in \(d\) unknowns, and those always have a solution besides zero. The set of all \(v\) with \(Wv = 0\) is the **null space** of \(W\). **So no squeeze lets you recover every message.**
 
@@ -366,6 +368,8 @@ It prints `75.92 76.81`: close, never past.
 The diagonal of \(x_i x_i^\top\) holds the squared counts, so \(\operatorname{trace}(A) = \sum_i \|x_i\|^2\). The trace also equals the sum of all eigenvalues: diagonal entry \(i\) of \(VDV^\top\) is \(\sum_j V_{i,j}^2 D_{j,j}\), and each column of \(V\) has squared length 1. So the smallest total squared error is
 
 \[ \sum_{i=1}^m \|x_i\|^2 - \sum_{j=1}^n D_{j,j} = \sum_{j=n+1}^{d} D_{j,j}. \]
+Tip: What you lose is everything the messages had minus what the kept directions capture, and that comes to the eigenvalues you threw away, added up.
+Formal: Eigenvalues sorted from largest to smallest, keeping the top \(n\).
 :::
 
 ::: fold Find the eigenvalues yourself: power iteration
@@ -436,6 +440,8 @@ For real mail, \(A\) is \(50{,}000 \times 50{,}000\). Fit on 2,000 messages and 
 Stack the messages as the rows of a table \(X\). Then \(A = X^\top X\), and the Gram matrix is \(B = XX^\top\), with entry \((i, j)\) equal to \(x_i \cdot x_j\). Suppose \(Bv = \lambda v\). Multiply both sides by \(X^\top\) and regroup:
 
 \[ (X^\top X)(X^\top v) = \lambda\, (X^\top v). \]
+Tip: Take an answer to the small problem, run it back through the table of messages, and you get an answer to the big one, with the same stretch number.
+Formal: It is an eigenvector of \(A\) when \(X^\top v \ne 0\), which holds for \(\lambda > 0\).
 
 So \(X^\top v = \sum_i v_i x_i\) is an eigenvector of \(A\) with the same eigenvalue. **Solve the small problem, then translate the answer into the big one.** The other way round works too: if \(Au = \lambda u\) with \(\lambda > 0\), then \(Xu\) is an eigenvector of \(B\) with that eigenvalue. So \(A\) and \(B\) have the same positive eigenvalues, and the top \(n\) of \(B\) give the top \(n\) of \(A\). Eigenvectors \(v\) at right angles give components at right angles, since \((X^\top v) \cdot (X^\top v') = v^\top B v' = 0\).
 
@@ -827,7 +833,61 @@ That is the **Johnson-Lindenstrauss lemma**.
 
 **Lemma (Johnson-Lindenstrauss).** Let \(Q\) be a finite set of nonzero vectors in \(\mathbb R^d\), fixed before \(W\) is drawn, let \(\delta \in (0, 1)\), and let \(n\) be an integer such that \(\varepsilon = \sqrt{6 \ln(2|Q|/\delta)/n} \le \frac12\). Then, with probability at least \(1 - \delta\) over a random projection \(W \in \mathbb R^{n,d}\),
 
-\[ \sup_{x \in Q} \left| \frac{\|Wx\|^2}{\|x\|^2} - 1 \right| \le \varepsilon . \]
+::: formula
+\[ \part{sup}{\sup_{\part{set}{x \in Q}}} \part{off}{\left| \part{ratio}{\frac{\part{after}{\|Wx\|^2}}{\part{before}{\|x\|^2}}} - 1 \right|} \le \part{eps}{\varepsilon} . \]
+
+```python
+import math
+import random
+d, m, n = 50000, 30, 651
+rng = random.Random(8)
+msgs = [{rng.randrange(d): rng.randint(1, 5) for _ in range(20)}
+        for _ in range(m)]
+cols = {}
+def col(j):
+    if j not in cols:
+        r = random.Random(j)
+        cols[j] = [r.gauss(0, 1 / math.sqrt(n)) for _ in range(n)]
+    return cols[j]
+proj = [[sum(c * col(j)[i] for j, c in x.items())
+         for i in range(n)] for x in msgs]
+<<set|Q = [(i, j) for i in range(m) for j in range(i)]>>
+def before(i, j):
+    a, b = msgs[i], msgs[j]
+    return <<before|sum((a.get(k, 0) - b.get(k, 0)) ** 2 for k in a | b)>>
+def after(i, j):
+    return <<after|math.dist(proj[i], proj[j]) ** 2>>
+def ratio(p):
+    return <<ratio|after(*p) / before(*p)>>
+def off(p):
+    return <<off|abs(ratio(p) - 1)>>
+p = <<sup|max(Q, key=off)>>
+print(len(Q), before(*p), round(after(*p), 1), round(ratio(p), 3))
+print(round(off(p), 3), off(p) <= <<eps|0.3>>)
+```
+
+```text
+435 492 596.3 1.212
+0.212 True
+```
+
+- before: The true squared length of one vector \(x\), here the difference between two messages.
+  Here: 492, for the pair that ends up worst.
+- after: The squared length of the same vector once it is squeezed to \(n\) numbers.
+  Here: 596.3, with \(n = 651\).
+- ratio: After divided by before, the stretch: 1 is perfect.
+  Here: 1.212.
+- off: How far the stretch is from 1, too long or too short alike.
+  Here: 0.212.
+- set: The vectors you want kept, listed before \(W\) is drawn.
+  Here: the 435 differences among 30 messages.
+- sup: \(\sup\) over a finite list is just the largest value, so it picks the unluckiest vector.
+  Here: no other pair is off by more than 0.212.
+- eps: The slack the lemma promises for this \(n\), this many vectors and this \(\delta\).
+  Here: 0.3, with \(\delta = 0.05\).
+- all: After the random squeeze, even the unluckiest vector on your list has its squared length off by at most the fraction \(\varepsilon\). A bad roll of \(W\) can break this, with a chance of at most \(\delta\), as long as \(Q\) was fixed first and \(\varepsilon \le 1/2\).
+  Here: \(0.212 \le 0.3\).
+:::
 
 Here \(\sup\) over a finite set just means the largest value. **The worst of all your distances is still within \(\varepsilon\).**
 

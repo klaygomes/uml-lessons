@@ -156,6 +156,8 @@ Three facts turn this into your floor.
 2. Adding a convex function keeps the sag: if \(f\) is \(\sigma\)-strongly convex and \(g\) is convex, then \(f + g\) is still \(\sigma\)-strongly convex.
 3. From a lowest point \(\mathbf u\) of a \(\sigma\)-strongly convex \(f\), climbing to any \(\mathbf w\) costs at least a parabola:
 \[ f(\mathbf w) - f(\mathbf u) \ge \frac{\sigma}{2}\|\mathbf w - \mathbf u\|^2. \]
+Tip: Walk away from the lowest point in any direction, and the function goes up at least as fast as a bowl.
+Formal: For a \(\sigma\)-strongly convex \(f\) with minimizer \(\mathbf u\).
 
 The third one is your floor: **from its lowest point, a strongly convex function climbs at least like \(\frac\sigma2\|\mathbf w - \mathbf u\|^2\).**
 
@@ -165,10 +167,12 @@ The idea behind 3 is short. Draw a chord from the bottom to anywhere. Just past 
 *Proof of 1.* Expand the squared norm of a mixture. With \(\mathbf p = \alpha \mathbf w + (1 - \alpha)\mathbf u\),
 
 \[ \|\mathbf p\|^2 = \alpha^2\|\mathbf w\|^2 + 2\alpha(1 - \alpha)\langle \mathbf w, \mathbf u \rangle + (1 - \alpha)^2\|\mathbf u\|^2. \]
+Tip: The squared length of the mix, multiplied out the way you would expand \((a + b)^2\).
 
 Now compute \(\alpha\|\mathbf w\|^2 + (1 - \alpha)\|\mathbf u\|^2 - \|\mathbf p\|^2\). The coefficient of \(\|\mathbf w\|^2\) is \(\alpha - \alpha^2 = \alpha(1 - \alpha)\), that of \(\|\mathbf u\|^2\) is \((1 - \alpha) - (1 - \alpha)^2 = \alpha(1 - \alpha)\), and the cross term is \(-2\alpha(1 - \alpha)\langle \mathbf w, \mathbf u \rangle\). Together,
 
 \[ \begin{aligned} &\alpha\|\mathbf w\|^2 + (1 - \alpha)\|\mathbf u\|^2 - \|\mathbf p\|^2 \\ &\quad = \alpha(1 - \alpha)\left(\|\mathbf w\|^2 - 2\langle \mathbf w, \mathbf u \rangle + \|\mathbf u\|^2\right) \\ &\quad = \alpha(1 - \alpha)\|\mathbf w - \mathbf u\|^2. \end{aligned} \]
+Tip: Mixing the two squared lengths gives more than the squared length of the mixed point, and the extra is set exactly by how far apart the two points are and where you stop between them.
 
 Multiply by \(\lambda\): the chord of \(\lambda\|\cdot\|^2\) lies above the function by exactly \(\lambda\,\alpha(1 - \alpha)\|\mathbf w - \mathbf u\|^2 = \frac{2\lambda}{2}\alpha(1 - \alpha)\|\mathbf w - \mathbf u\|^2\). The definition holds with \(\sigma = 2\lambda\), with equality.
 
@@ -177,6 +181,8 @@ Multiply by \(\lambda\): the chord of \(\lambda\|\cdot\|^2\) lies above the func
 *Proof of 3.* Write the definition with the mixture \(\mathbf u + \alpha(\mathbf w - \mathbf u) = \alpha\mathbf w + (1 - \alpha)\mathbf u\), subtract \(f(\mathbf u)\) from both sides, and divide by \(\alpha > 0\):
 
 \[ \frac{f(\mathbf u + \alpha(\mathbf w - \mathbf u)) - f(\mathbf u)}{\alpha} \le f(\mathbf w) - f(\mathbf u) - \frac{\sigma}{2}(1 - \alpha)\|\mathbf w - \mathbf u\|^2. \]
+Tip: Walk a fraction of the way from the bottom towards \(\mathbf w\): the climb, divided by that fraction, is at most the climb for the whole trip minus the sag.
+Formal: The definition of strong convexity, with \(f(\mathbf u)\) subtracted and both sides divided by \(\alpha > 0\).
 
 (The \(f(\mathbf u)\) terms: \(\alpha f(\mathbf w) + (1 - \alpha)f(\mathbf u) - f(\mathbf u) = \alpha(f(\mathbf w) - f(\mathbf u))\).) Since \(\mathbf u\) is a minimizer, the numerator on the left is at least 0, so the left side is at least 0. Therefore \(f(\mathbf w) - f(\mathbf u) \ge \frac\sigma2(1 - \alpha)\|\mathbf w - \mathbf u\|^2\) for every \(\alpha \in (0, 1)\). Let \(\alpha \to 0\). \(\blacksquare\)
 
@@ -219,6 +225,8 @@ It prints `1.0 0.2955`. The minimizer sits right on the kink, and across the gri
 Now apply it. If every loss \(\ell(\cdot, z)\) is convex, their average \(L_S\) is convex, so by parts 1 and 2 the objective \(f_S = L_S + \lambda\|\cdot\|^2\) is **\(2\lambda\)-strongly convex**, on any data at all. By part 3, for every \(\mathbf v\),
 
 \[ f_S(\mathbf v) - f_S(A(S)) \ge \lambda \|\mathbf v - A(S)\|^2. \]
+Tip: Any other weights cost more than the winner, by at least \(\lambda\) times their squared distance from it.
+Formal: \(f_S\) is \(2\lambda\)-strongly convex and \(A(S)\) is its minimizer.
 
 There’s your floor, \(\lambda\) times the squared distance. Lesson 13a showed it for ridge. Now it holds for every convex loss.
 
@@ -324,6 +332,8 @@ A loss is **\(\rho\)-Lipschitz** when moving the weights a distance \(\Delta\) c
 Call the movement \(\Delta = \|A(S^{(i)}) - A(S)\|\). Each of the two differences on the right is at most \(\rho\Delta\), so \(\lambda\Delta^2 \le 2\rho\Delta/m\). One side grows with \(\Delta^2\), the other only with \(\Delta\), and the square wins unless \(\Delta\) is small:
 
 \[ \Delta \le \frac{2\rho}{\lambda m}. \]
+Tip: Swapping one message can move the weights only so far, and a heavier price or more messages make that distance smaller.
+Formal: For convex, \(\rho\)-Lipschitz losses, with \(\Delta = \|A(S^{(i)}) - A(S)\|\).
 
 The change in loss is at most \(\rho\) times that, so **for convex \(\rho\)-Lipschitz losses the learner is stable with rate \(2\rho^2/(\lambda m)\)**. In words: double the labels, and you halve that ceiling. In the one-word world with the absolute loss, \(\rho = 0.4\); with \(\lambda = 0.05\) and \(m = 20\) the ceiling is 0.32.
 
@@ -361,10 +371,12 @@ print(round(2 * rho / (lam * m), 2))
 *Proof.* By Lipschitzness,
 
 \[ \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \le \rho\,\Delta, \qquad \ell(A(S), z') - \ell(A(S^{(i)}), z') \le \rho\,\Delta. \]
+Tip: The loss has a speed limit, so moving the weights by \(\Delta\) can change the loss on either swapped message by at most \(\rho\) times \(\Delta\).
 
 So the stability inequality gives \(\lambda\Delta^2 \le 2\rho\Delta/m\). If \(\Delta = 0\) there is nothing to prove. Otherwise divide by \(\lambda\Delta\) to get \(\Delta \le 2\rho/(\lambda m)\). Put that back into the first bound:
 
 \[ \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \le \rho\,\Delta \le \frac{2\rho^2}{\lambda m}. \]
+Tip: Now that the distance the weights move has a limit, so does the rise in loss on the message that was taken out.
 
 This holds for every \(S\), \(z'\) and \(i\), so it holds in expectation. The theorem that stable rules do not overfit turns it into the bound on the gap. \(\blacksquare\)
 
@@ -453,26 +465,35 @@ Keep \(\Delta = \|A(S^{(i)}) - A(S)\|\), and write \(a = \ell(A(S), z_i)\) and \
 *Proof.* **Step 1: each swapped loss changes by little.** Apply the ceiling to \(\ell(\cdot, z_i)\) at \(\mathbf w = A(S)\), then Cauchy–Schwarz, then self-boundedness:
 
 \[ \ell(A(S^{(i)}), z_i) - a \le \langle \nabla\ell(A(S), z_i), A(S^{(i)}) - A(S) \rangle + \frac\beta2\Delta^2 \le \sqrt{2\beta a}\;\Delta + \frac\beta2\Delta^2. \]
+Tip: The loss on the removed message can rise by at most a slope part plus a bowl part, and the slope part is small when that loss was already small.
 
 The same with the roles of \(S\) and \(S^{(i)}\) exchanged, for \(\ell(\cdot, z')\) at \(A(S^{(i)})\), gives
 
 \[ \ell(A(S), z') - b \le \sqrt{2\beta b}\;\Delta + \frac\beta2\Delta^2. \]
+Tip: The same bound from the other side: how much more the old weights can lose on the new message than the new weights do.
 
 **Step 2: the minimizer moves by little.** Put both into the stability inequality:
 
 \[ \lambda\Delta^2 \le \frac{\sqrt{2\beta}\,(\sqrt a + \sqrt b)\,\Delta + \beta\Delta^2}{m}. \]
+Tip: Moving costs the learner at least \(\lambda\Delta^2\), and that cost can't be more than what the two bounds above allow, divided by \(m\).
+Formal: The stability inequality with both bounds from step 1.
 
 If \(\Delta = 0\) the change is 0 and we’re done. Otherwise multiply by \(m\), move \(\beta\Delta^2\) to the left, and divide by \(\Delta\): \((\lambda m - \beta)\Delta \le \sqrt{2\beta}(\sqrt a + \sqrt b)\). The assumption \(\beta \le \lambda m/2\) gives \(\lambda m - \beta \ge \lambda m/2 > 0\), so
 
 \[ \Delta \le \frac{2\sqrt{2\beta}}{\lambda m}\left(\sqrt a + \sqrt b\right) = \frac{\sqrt{8\beta}}{\lambda m}\left(\sqrt a + \sqrt b\right). \]
+Tip: Solved for the distance: the weights move little when both training losses were small, or when a heavy price or lots of messages hold them in place.
+Formal: Needs \(\beta \le \lambda m / 2\).
 
 **Step 3: back into step 1.** Substitute this for \(\Delta\) in the first inequality of step 1:
 
 \[ \begin{aligned} &\ell(A(S^{(i)}), z_i) - a \\ &\quad \le \sqrt{2\beta a}\,\frac{\sqrt{8\beta}}{\lambda m}(\sqrt a + \sqrt b) + \frac\beta2\cdot\frac{8\beta}{(\lambda m)^2}(\sqrt a + \sqrt b)^2 \\ &\quad = \frac{4\beta}{\lambda m}\sqrt a(\sqrt a + \sqrt b) + \frac{4\beta^2}{(\lambda m)^2}(\sqrt a + \sqrt b)^2. \end{aligned} \]
+Tip: Putting that limit on the movement back into the first bound leaves the rise in loss written only with the two training losses, \(a\) and \(b\).
 
 Three small inequalities tidy it up. First, \(\sqrt a(\sqrt a + \sqrt b) \le (\sqrt a + \sqrt b)^2\), since \(\sqrt b \ge 0\). Second, \(\beta/(\lambda m) \le 1/2\) by assumption, so \(4\beta^2/(\lambda m)^2 \le 2\beta/(\lambda m)\). That makes the right side at most \(\frac{6\beta}{\lambda m}(\sqrt a + \sqrt b)^2\). Third, \((p + q)^2 \le 2(p^2 + q^2)\), because \(2(p^2 + q^2) - (p + q)^2 = (p - q)^2 \ge 0\). With \(p = \sqrt a\), \(q = \sqrt b\),
 
 \[ \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \le \frac{12\beta}{\lambda m}\left(\ell(A(S), z_i) + \ell(A(S^{(i)}), z')\right). \]
+Tip: The loss on the removed message rises by at most the two training losses added together, times a factor that shrinks as the price or the number of messages grows.
+Formal: For convex, nonnegative, \(\beta\)-smooth losses with \(\lambda \ge 2\beta/m\).
 
 **Step 4: take expectations** over \(S, z', i\). The first term on the right has mean \(\mathbb E[L_S(A(S))]\), since \(i\) is uniform. So does the second: \(S^{(i)}\) is itself an i.i.d. sequence of \(m\) examples whose \(i\)th entry is \(z'\), so \(\ell(A(S^{(i)}), z')\) is distributed exactly like \(\ell(A(S), z_i)\). The right side therefore has mean \(\frac{24\beta}{\lambda m}\mathbb E[L_S(A(S))]\). \(\blacksquare\)
 
@@ -527,6 +548,7 @@ It prints `0.002 0.3451`, then `0.1325`. The simulated change is 0.002 and the b
 Put the two halves together. The expected true risk is the expected training loss plus the expected overfitting gap:
 
 \[ \begin{aligned} \mathbb E_S[L_{\mathcal D}(A(S))] &= \mathbb E_S[L_S(A(S))] \\ &\quad + \mathbb E_S[L_{\mathcal D}(A(S)) - L_S(A(S))]. \end{aligned} \]
+Tip: The average error on new mail is the average training error plus the average overfitting gap, because the training error was added and then taken away.
 
 The second term is the replace-one change, which you’ve just bounded. A heavier \(\lambda\) shrinks the share \(24\beta/(\lambda m)\), and the whole Lipschitz bound. So turn \(\lambda\) up forever?
 
@@ -694,10 +716,13 @@ There’s a second kind of promise, for when you haven’t measured anything. Co
 The ceiling is this:
 
 \[ \mathbb E_S[L_S(A(S))] \le L_{\mathcal D}(\mathbf w^*) + \lambda\|\mathbf w^*\|^2. \]
+Tip: On average, the learner's training loss is no worse than what any fixed weights lose on new mail plus the price of those weights.
+Formal: \(\mathbf w^*\) is chosen without looking at \(S\).
 
 *Proof.* \(A(S)\) minimizes the regularized objective and the penalty is never negative, so
 
 \[ L_S(A(S)) \le L_S(A(S)) + \lambda\|A(S)\|^2 \le L_S(\mathbf w^*) + \lambda\|\mathbf w^*\|^2. \]
+Tip: Adding the price can only make the learner's loss bigger, and even that total is no more than the total for \(\mathbf w^*\), because the learner picked the smallest total there is.
 
 Take expectations. Since \(\mathbf w^*\) is fixed, \(\mathbb E_S[L_S(\mathbf w^*)] = \frac1m\sum_i \mathbb E[\ell(\mathbf w^*, z_i)] = L_{\mathcal D}(\mathbf w^*)\), because each \(z_i \sim \mathcal D\). So \(\mathbb E_S[L_S(A(S))] \le L_{\mathcal D}(\mathbf w^*) + \lambda\|\mathbf w^*\|^2\). Adding the Lipschitz rate \(2\rho^2/(\lambda m)\) on the gap gives the Lipschitz oracle inequality. In the smooth case the gap is at most \(\frac{24\beta}{\lambda m}\mathbb E_S[L_S(A(S))]\), so the true risk is at most \((1 + \frac{24\beta}{\lambda m})\) times the expected training loss, and then the ceiling applies. \(\blacksquare\)
 
@@ -782,6 +807,8 @@ For example, \(\lambda = 24\beta/m\) makes the factor 2: the expected true risk 
 Time to face the auditor. In the campaign world the half square loss is convex, never negative and \(0.968\)-smooth, a number you know from how long a message can be. So for any \(\lambda \ge 2\beta/m\) you can put this in front of her:
 
 \[ \begin{gathered} \text{expected production error} \\ \le \left(1 + \frac{24 \cdot 0.968}{\lambda m}\right) \times \text{expected training loss}. \end{gathered} \]
+Tip: On average over training sets, the error on new mail is at most the training loss plus a percentage on top, and that percentage shrinks with more data or a higher price.
+Formal: Needs \(\lambda \ge 2\beta/m\), here with \(\beta = 0.968\).
 
 The bound needs no simulator. The one thing to measure is the training loss, and real mail hands you that with every night’s training: no extra labels, no swaps. The game below does use one, only to save you weeks of waiting.
 
@@ -857,6 +884,8 @@ As stated, \(A(S)\) searches all of \(\mathbb R^d\) and may end up longer than \
 **Corollary (the smooth kind, on average).** Now the problem is convex-smooth-bounded with numbers \(\beta\) and \(B\), its losses are \(\beta\)-smooth on all of \(\mathbb R^d\), and all-zero weights never cost more than 1: \(\ell(\mathbf 0, z) \le 1\) for every \(z\). Choose an accuracy \(\varepsilon \in (0, 1)\), collect \(m \ge 150\beta B^2/\varepsilon^2\) examples and charge \(\lambda = \varepsilon/(3B^2)\). Whatever the distribution,
 
 \[ \mathbb E_S[L_{\mathcal D}(A(S))] \le \min_{\mathbf w \in \mathcal H} L_{\mathcal D}(\mathbf w) + \varepsilon. \]
+Tip: With that many examples and that price, the learner's error on new mail is, on average, within \(\varepsilon\) of the best weights allowed.
+Formal: For every \(\mathcal D\) in the convex-smooth-bounded problem described above.
 
 With \(\beta = 1\), \(B = 0.7\) and \(\varepsilon = 0.05\) the theorem asks for 29,400 examples and \(\lambda \approx 0.034\).
 
@@ -864,6 +893,7 @@ With \(\beta = 1\), \(B = 0.7\) and \(\varepsilon = 0.05\) the theorem asks for 
 *Proof.* First check that the smooth stability bound applies: \(\lambda m = \varepsilon m/(3B^2) \ge 150\beta B^2/(3B^2\varepsilon) = 50\beta/\varepsilon \ge 50\beta \ge 2\beta\), using \(\varepsilon < 1\). So \(\lambda \ge 2\beta/m\), and with \(C = 1\),
 
 \[ \mathbb E_S[L_{\mathcal D}(A(S))] = \mathbb E_S[L_S(A(S))] + \text{expected gap} \le \left(L_{\mathcal D}(\mathbf w^*) + \lambda\|\mathbf w^*\|^2\right) + \frac{24\beta}{\lambda m}, \]
+Tip: Error on new mail is training loss plus gap. The training loss is capped by what \(\mathbf w^*\) pays, price included, and the gap by \(24\beta/(\lambda m)\), since here the training loss is at most 1.
 
 for every \(\mathbf w^*\). Take \(\mathbf w^*\) a minimizer of \(L_{\mathcal D}\) over \(\mathcal H\) (or a near-minimizer, as before). Then \(\lambda\|\mathbf w^*\|^2 \le \lambda B^2 = \varepsilon/3\), and \(\frac{24\beta}{\lambda m} = \frac{72\beta B^2}{\varepsilon m} \le \frac{72\varepsilon}{150} = 0.48\,\varepsilon\). The excess is at most \(\varepsilon/3 + 0.48\,\varepsilon < 0.82\,\varepsilon \le \varepsilon\). \(\blacksquare\)
 :::
@@ -873,6 +903,8 @@ And the filter you’ve been running all along gets its theorem.
 **Theorem (ridge regression learns).** Take messages \(\mathbf x \in \mathbb R^d\) no longer than 1, labels anywhere in \([-1, 1]\), and any distribution \(\mathcal D\) over such pairs. You want to do nearly as well as the best weights in the ball \(\mathcal H = \{\mathbf w : \|\mathbf w\| \le B\}\). Pick \(\varepsilon \in (0, 1)\), gather \(m \ge 150B^2/\varepsilon^2\) examples and run ridge with \(\lambda = \varepsilon/(3B^2)\). Then
 
 \[ \mathbb E_{S \sim \mathcal D^m}[L_{\mathcal D}(A(S))] \le \min_{\mathbf w \in \mathcal H} L_{\mathcal D}(\mathbf w) + \varepsilon. \]
+Tip: With enough messages and the price set as above, ridge regression ends up, on average, within \(\varepsilon\) of the best weights in the ball, whatever mix of mail it gets.
+Formal: Needs \(\|\mathbf x\| \le 1\) and labels in \([-1, 1]\).
 
 ::: fold The proof, and what it costs in the campaign world
 *Proof.* The half square loss is convex and nonnegative, and \(\beta\)-smooth with \(\beta = \|\mathbf x\|^2 \le 1\). The ball \(\mathcal H\) is convex with norms at most \(B\). And \(\ell(\mathbf 0, (\mathbf x, y)) = y^2/2 \le 1/2 \le 1\). So the problem is convex-smooth-bounded with \(\beta = 1\), and the previous corollary applies. \(\blacksquare\)

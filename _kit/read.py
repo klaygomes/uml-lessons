@@ -11,6 +11,8 @@ sys.path.insert(0, str(KIT))
 import blocks  # noqa: E402
 import chrome  # noqa: E402
 import course  # noqa: E402
+import formulas  # noqa: E402
+import stamp  # noqa: E402
 import highlight  # noqa: E402
 import moments  # noqa: E402
 import terms  # noqa: E402
@@ -56,7 +58,7 @@ def links_to_page(body: str) -> str:
 
 
 def render(md: Path) -> str:
-    text = sectioned(md.read_text(encoding="utf-8"))
+    text, tips = formulas.extract(sectioned(md.read_text(encoding="utf-8")))
     slots = {name: f'<p class="pending">{W["built_on_lesson"].format(name=html.escape(name))}</p>' for name in SLOT.findall(text)}
     text, made = moments.extract(text, slots, md)
     slots.update(made)
@@ -73,6 +75,7 @@ def render(md: Path) -> str:
     number = course.number_of(md.parent)
     blocks.check_held(body)
     body = blocks.finish(body, number, "..", md.parent, md.parent)
+    body, _ = formulas.attach(body, tips, words.ui("site")["formally"])
     body = terms.mark(body, number)
     return links_to_page(highlight.highlight(body)) + terms.symbols(number) + terms.formals(number)
 
@@ -127,6 +130,7 @@ def build(folder: Path) -> list[Path]:
         if not out.exists():
             raise SystemExit(run.stderr)
         src.unlink()
+        stamp.stamp(out)
         built.append(out)
     return built
 

@@ -5,6 +5,7 @@ import chrome
 import course
 import credits
 import search
+import stamp
 import words
 
 W = words.ui("home")
@@ -54,12 +55,14 @@ def build():
 </div>
 </html>
 """
-    page = chrome.wrap(page, ".", None, chrome.contents(body), path)
+    page = chrome.wrap(page, ".", None, chrome.contents(body), path, named=False)
     page = page.replace('class="side-home"', 'class="side-home current"', 1)
     path.write_text(page, encoding="utf-8")
     print(path)
     print(search.write())
     credits.build()
+    for page in (path, course.ROOT / "credits.html"):
+        stamp.stamp(page)
 
 
 if __name__ == "__main__":

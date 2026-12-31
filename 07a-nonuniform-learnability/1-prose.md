@@ -107,6 +107,7 @@ print(size)
 It grows fast: 6, 26, 158, 1,266, 12,662 and then 151,946 lists of size at most 6. But each \(\mathcal H_n\) is finite, and it sits inside the next. Your teammate’s class is all of them together,
 
 \[ \mathcal H = \bigcup_{n \in \mathbb N} \mathcal H_n, \]
+Tip: Your teammate’s class is every list of every finite size, all the smaller classes poured into one.
 
 where the big cup \(\bigcup\) means “put together everything in any of these sets”, one for each \(n\) in \(\mathbb N = \{1, 2, 3, \dots\}\). **A list is in her class when it has some finite size.**
 
@@ -149,6 +150,7 @@ Infinite VC dimension sounds final. Let’s see what it looks like on actual mai
 Here is the stream we’ll use all lesson. Each of features 1 to 6 is present with probability 1/2, independently. Features from 7 on happen never to appear, though the learner doesn’t know that. The junk your users mean follows the pull request’s example with two more tests:
 
 \[ f = ((3, 1), (1, 0), (2, 1), (5, 0), (4, 1); 0). \]
+Tip: This is the list that defines the true junk here: it asks about five features in order, and the first one that is present decides the label. If none is present, the message is kept.
 
 Unknown sender, junk; “FREE”, keep; link, junk; attachment, keep; sent at night, junk; otherwise keep. And as in [lesson 3](../../03-a-formal-learning-model/3-page/3-page.html), users don’t always agree: 10% of the labels come out flipped.
 
@@ -258,10 +260,13 @@ The union bound added up the failure chances of promises that were fixed **befor
 Write the share of size \(n\) as \(w(n)\,\delta\), where \(w(n)\) is the fraction of the budget that size \(n\) gets. The function \(w\) is called the **weight function**. It takes a size and returns a number from 0 to 1, and all the weights together must add up to at most 1:
 
 \[ w(1) + w(2) + w(3) + \cdots \le 1. \]
+Tip: However many sizes there are, the fractions of the budget you hand out to them can never add up to more than the whole of it.
+Formal: \(\sum_{n=1}^{\infty} w(n) \le 1\) with \(0 \le w(n) \le 1\).
 
 With ten sizes you could give each a tenth, no favorites. With infinitely many you can’t: equal positive shares add up to infinity. **You have to lean towards some sizes**, and leaning towards short lists is what you wanted anyway. Two standard choices:
 
 \[ w(n) = \frac{6}{\pi^2 n^2} \qquad \text{and} \qquad w(n) = 2^{-n}. \]
+Tip: Two ways to share the budget over all sizes: one shrinks with the square of the size, the other halves at each step, and both add up to exactly 1.
 
 The second halves at every step: 1/2, 1/4, 1/8, and these add to 1. The first shrinks like \(1/n^2\). The odd-looking \(6/\pi^2 \approx 0.608\) is only there to make it add to exactly 1, since \(1 + 1/4 + 1/9 + \cdots\) comes to \(\pi^2/6\) exactly. We’ll use the first. It’s gentler on long lists: the second leaves size 20 less than a millionth.
 
@@ -429,6 +434,8 @@ Start with the promise. A PAC guarantee names one number of labels that works ag
 **Definition (nonuniform learnability).** A class \(\mathcal H\) is **nonuniformly learnable** if there are a learner \(A\) and a function \(m^{\mathrm{NUL}}_{\mathcal H}: (0,1)^2 \times \mathcal H \to \mathbb N\) such that for every \(\varepsilon, \delta \in (0, 1)\) and every \(h \in \mathcal H\), if \(m \ge m^{\mathrm{NUL}}_{\mathcal H}(\varepsilon, \delta, h)\), then for every distribution \(\mathcal D\), with probability at least \(1 - \delta\) over \(S \sim \mathcal D^m\),
 
 \[ L_{\mathcal D}(A(S)) \le L_{\mathcal D}(h) + \varepsilon. \]
+Tip: The filter the learner returns is wrong on fresh mail at most \(\varepsilon\) more often than the particular rival \(h\), except on an unlucky draw.
+Formal: Required with probability at least \(1 - \delta\) when \(m \ge m^{\mathrm{NUL}}_{\mathcal H}(\varepsilon, \delta, h)\).
 
 In words: the function \(m^{\mathrm{NUL}}\) (NUL for “nonuniform learnability”) takes the accuracy \(\varepsilon\), the failure chance \(\delta\) **and a hypothesis \(h\)**, and returns a number of labels. With that many, what the learner returns, \(A(S)\), is at most \(\varepsilon\) worse than \(h\). The number may grow with \(h\). It still may not depend on the mail stream \(\mathcal D\). Here \(\mathcal D\) is any distribution over pairs of a message and a label, so labels may be noisy (the **agnostic** setting of lesson 3), and risk counts wrong labels, the 0-1 loss.
 
@@ -438,6 +445,8 @@ The old promise implies the new one. If a class is **agnostic PAC learnable**, t
 A class \(\mathcal H\) is agnostic PAC learnable if there are a learner \(A\) and a function \(m_{\mathcal H}: (0,1)^2 \to \mathbb N\) such that for every \(\varepsilon, \delta \in (0, 1)\) and every \(\mathcal D\), if \(m \ge m_{\mathcal H}(\varepsilon, \delta)\), then with probability at least \(1 - \delta\) over \(S \sim \mathcal D^m\),
 
 \[ L_{\mathcal D}(A(S)) \le \min_{h' \in \mathcal H} L_{\mathcal D}(h') + \varepsilon. \]
+Tip: The filter the learner returns is wrong on fresh mail at most \(\varepsilon\) more often than the best rule in the whole class, except on an unlucky draw.
+Formal: Required with probability at least \(1 - \delta\) when \(m \ge m_{\mathcal H}(\varepsilon, \delta)\).
 
 The smallest risk in the class is at most the risk of any one \(h \in \mathcal H\), so the right side is at most \(L_{\mathcal D}(h) + \varepsilon\). That gives \(m^{\mathrm{NUL}}_{\mathcal H}(\varepsilon, \delta, h) = m_{\mathcal H}(\varepsilon, \delta)\).
 :::
@@ -452,6 +461,8 @@ To state it for any ladder of classes, not only lists, turn lesson 4’s questio
 A class \(\mathcal H\) has the **uniform convergence property** if there is a function \(m^{\mathrm{UC}}_{\mathcal H}\) such that for every \(\varepsilon, \delta \in (0, 1)\) and every \(\mathcal D\), any \(m \ge m^{\mathrm{UC}}_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples make every \(h \in \mathcal H\) satisfy \(|L_S(h) - L_{\mathcal D}(h)| \le \varepsilon\), with probability at least \(1 - \delta\). A finite class has it, with
 
 \[ m^{\mathrm{UC}}_{\mathcal H}(\varepsilon, \delta) \le \Big\lceil \frac{\log(2|\mathcal H|/\delta)}{2\varepsilon^2} \Big\rceil. \]
+Tip: For a finite class, this many labels are enough to bring the score of every rule within \(\varepsilon\) of its true risk, except on unlucky draws.
+Formal: For the 0-1 loss and i.i.d. examples; unlucky draws have probability at most \(\delta\).
 
 For \(\mathcal H_3\) at \(\varepsilon = \delta = 0.05\) that is 1,751. And the fundamental theorem of lesson 6a says that, for two labels and the 0-1 loss, uniform convergence, agnostic PAC learnability, PAC learnability and a finite VC dimension all go together.
 :::
@@ -502,10 +513,54 @@ For a finite class the square-root formula has both properties, so we may use it
 **Theorem (the SRM bound).** Let \(w: \mathbb N \to [0, 1]\) with \(\sum_{n=1}^{\infty} w(n) \le 1\), and let \(\mathcal H = \bigcup_n \mathcal H_n\) with each \(\mathcal H_n\) having the uniform convergence property. Then for every \(\delta \in (0, 1)\) and every distribution \(\mathcal D\), with probability at least \(1 - \delta\) over \(S \sim \mathcal D^m\), the following holds simultaneously for every \(n \in \mathbb N\) and every \(h \in \mathcal H_n\):
 
 \[ |L_{\mathcal D}(h) - L_S(h)| \le \varepsilon_n(m, w(n) \cdot \delta). \]
+Tip: For every list of every size, the score on your labels is off from the true risk by no more than the gap that belongs to its size and that size’s share of the budget, except on an unlucky draw.
+Formal: All of these hold together with probability at least \(1 - \delta\).
 
 Consequently, with probability at least \(1 - \delta\),
 
-\[ \forall h \in \mathcal H, \quad L_{\mathcal D}(h) \le L_S(h) + \min_{n : h \in \mathcal H_n} \varepsilon_n(m, w(n) \cdot \delta). \]
+::: formula
+\[ \part{every}{\forall h \in \mathcal H}, \quad \part{true}{L_{\mathcal D}(h)} \le \part{train}{L_S(h)} + \part{min}{\min_{\part{set}{n : h \in \mathcal H_n}}} \part{gap}{\varepsilon_n(m, \part{share}{w(n) \cdot \delta})}. \]
+
+```python
+import math
+
+def gap(n, share):
+    size = 2 * sum(2**k * math.perm(n, k) for k in range(n + 1))
+    return math.sqrt(math.log(2 * size / share) / (2 * 300))
+
+train = 40 / 300
+<<share|share = lambda n: 6 / (math.pi**2 * n**2) * 0.05>>
+sizes = <<set|range(3, 7)>>
+<<gap|gaps = [gap(n, share(n)) for n in sizes]>>
+<<min|price = min(gaps)>>
+print([round(g, 4) for g in gaps])
+print(round(<<train|train>>, 4), round(price, 4))
+print(round(train + price, 4), <<true|0.125>> <= train + price)
+```
+
+```text
+[0.1381, 0.1533, 0.1676, 0.1812]
+0.1333 0.1381
+0.2715 True
+```
+
+- share: The slice of the failure budget that size \(n\) was given before the labels arrived.
+  Here: size 3, the pull request’s list, gets \(0.0675 \times 0.05 \approx 0.0034\).
+- gap: The price of a class: how far a score on your \(m\) labels can be from the truth, when the class may use only that share.
+  Here: \(0.138\) for \(\mathcal H_3\) at 300 labels.
+- set: All the sizes whose class contains your list.
+  Here: 3, 4, 5 and so on forever. The program tries up to 6, and the gaps only grow.
+- min: Every one of those classes offers your list a gap, and you may take the smallest.
+  Here: \(0.138\), from the list’s own size.
+- train: The list’s score on the labels you have.
+  Here: it gets 40 of 300 wrong, \(0.1333\).
+- true: Its risk on fresh mail, the number you care about and can’t see.
+  Here: \(0.125\).
+- every (no code): \(\forall\) reads “for every”: the promise covers all lists at the same time, so you may look at them all and then pick.
+  Here: the pull request’s list, and every other list of every size.
+- all: Every list is wrong on fresh mail no more often than its score on your labels plus the smallest price among the classes that contain it, for all lists at once, except on an unlucky draw (chance at most \(\delta\)).
+  Here: \(0.125 \le 0.1333 + 0.1381\).
+:::
 
 The second line is the one you use. The upside-down A, \(\forall\), reads “for every”. A list of size 3 is also in \(\mathcal H_4\), \(\mathcal H_5\) and so on, each class offers it a gap, and it may take the smallest. With weights that never grow with \(n\), like ours, the gaps of our lists grow with \(n\), so the smallest is the one at the list’s own size, \(n(h) = \min\{n : h \in \mathcal H_n\}\). SRM always uses that one.
 
@@ -520,6 +575,8 @@ Why: each class was given exactly this share.
 
 **Finitely many at once.** For any \(N\),
 \[ \mathcal D^m\Big(\bigcup_{n \le N} B_n\Big) \le \sum_{n \le N} \mathcal D^m(B_n) \le \delta \sum_{n \le N} w(n) \le \delta. \]
+Tip: The chance that at least one of the first \(N\) sizes gets a bad draw is at most the sum of their separate chances, and those shares never add up to more than \(\delta\).
+Formal: Union bound, then \(\mathcal D^m(B_n) \le w(n)\delta\) and \(\sum_n w(n) \le 1\).
 Why: the union bound, then each chance replaced by its share, then shares that never exceed the budget.
 
 **All of them.** The sets \(\bigcup_{n \le N} B_n\) grow with \(N\), and together they make \(\bigcup_n B_n\). So \(\mathcal D^m(\bigcup_n B_n)\) is the limit of their probabilities, which is at most \(\delta\).
@@ -578,6 +635,8 @@ print(n, round(fit[n] + gap[n], 4))
 **Theorem (SRM is a nonuniform learner).** Let \(\mathcal H = \bigcup_n \mathcal H_n\) with each \(\mathcal H_n\) having the uniform convergence property, and let \(w(n) = 6/(\pi^2 n^2)\). Then \(\mathcal H\) is nonuniformly learnable by the SRM rule, with
 
 \[ m^{\mathrm{NUL}}_{\mathcal H}(\varepsilon, \delta, h) \le m^{\mathrm{UC}}_{\mathcal H_{n(h)}}\Big(\frac{\varepsilon}{2}, \frac{6\delta}{(\pi n(h))^2}\Big). \]
+Tip: To keep up with a particular list, SRM needs no more labels than it takes to learn that list’s size alone, at half the tolerance and with that size’s share of the budget.
+Formal: \(n(h)\) is the smallest \(n\) with \(h \in \mathcal H_n\), and the share is \(w(n(h))\,\delta\).
 
 For the three-test list with \(\varepsilon = 0.1\) and \(\delta = 0.05\), a finite class gives a number you can compute:
 
@@ -674,6 +733,8 @@ With the weights \(6/(\pi^2 n^2)\) the extra is \(2\log(\pi^2 n^2/6)/\varepsilon
 Subtract the two finite-class sample sizes, at accuracy \(\varepsilon/2\), one with the share \(w(n)\delta\) and one with the whole budget:
 
 \[ \frac{\log(2|\mathcal H_n|/(w(n)\delta))}{2(\varepsilon/2)^2} - \frac{\log(2|\mathcal H_n|/\delta)}{2(\varepsilon/2)^2} = \frac{2 \log(1/w(n))}{\varepsilon^2}. \]
+Tip: Not knowing the right size in advance costs extra labels, and the cost depends only on how small a share that size was given and on how accurate you want to be.
+Formal: Difference of the two finite-class bounds at accuracy \(\varepsilon/2\), before rounding up.
 
 The logarithms differ by \(\log(1/w(n))\), and \(2(\varepsilon/2)^2 = \varepsilon^2/2\).
 
@@ -711,18 +772,24 @@ A countable union of learnable classes is enough. Here’s the surprise: it’s 
 *Proof, only if.* Suppose \(A\) learns \(\mathcal H\) nonuniformly. For each \(n\), let
 
 \[ \mathcal H_n = \{h \in \mathcal H : m^{\mathrm{NUL}}_{\mathcal H}(1/10, 1/10, h) \le n\}. \]
+Tip: Put into one pile all the rules that the learner can keep up with using at most \(n\) examples.
+Formal: Keeping up means within \(1/10\), with probability at least \(9/10\).
 
 These are new classes: the hypotheses \(A\) can compete with, to within 1/10 and except with probability 1/10, using at most \(n\) examples. Every \(h\) has some finite \(m^{\mathrm{NUL}}\), so \(\mathcal H = \bigcup_n \mathcal H_n\). (If \(A\) were SRM on our lists, sizes 1 to 6 are the ones our theorem would ask 1,058, 1,628, 2,151, 2,682, 3,232 and 3,802 labels for, so \(\mathcal H_{2000}\) would hold every list of size at most 2, and \(\mathcal H_{4000}\) every list of size at most 6.) By the fundamental theorem it’s enough that each \(\mathcal H_n\) has finite VC dimension. We show it is less than \(2n\).
 
 Suppose not. Then \(\mathcal H_n\) shatters a set \(C\) of \(2n\) messages (a subset of a shattered set is shattered). Lesson 5’s argument says: for any learner that sees \(m\) examples, and any \(C\) of size \(2m\), there is a labelling \(f_i: C \to \{0,1\}\) such that, for the distribution \(\mathcal D_i\) that picks a message of \(C\) uniformly and labels it by \(f_i\),
 
 \[ \mathbb E_{S \sim \mathcal D_i^m}\big[L_{\mathcal D_i}(A(S))\big] \ge 1/4. \]
+Tip: There is some way of labelling these messages that leaves the learner's filter wrong at least a quarter of the time, on average over the training sequences it could get.
+Formal: No Free Lunch: \(|C| = 2m\), and \(\mathcal D_i\) is uniform on \(C\) with labels \(f_i\).
 
 Here \(\mathbb E\) is the average over all training sequences. In words: some labelling of \(2m\) messages keeps the learner wrong a quarter of the time on average.
 
 Apply it with \(m = n\). Since \(\mathcal H_n\) shatters \(C\), some \(h \in \mathcal H_n\) agrees with \(f_i\) on all of \(C\), so \(L_{\mathcal D_i}(h) = 0\). Since \(h \in \mathcal H_n\), \(n\) examples are enough to compete with it: with probability at least \(9/10\), \(L_{\mathcal D_i}(A(S)) \le 1/10\). Split the average over that event and its complement, and use that a risk is never above 1:
 
 \[ \mathbb E\big[L_{\mathcal D_i}(A(S))\big] \le \tfrac{1}{10} \cdot 1 + 1 \cdot \tfrac{1}{10} = \tfrac{1}{5} < \tfrac{1}{4}. \]
+Tip: The average risk is small because the learner nearly always does well, and on the rare bad draws the risk still can’t be more than 1.
+Formal: Splits on the event \(L_{\mathcal D_i}(A(S)) \le 1/10\), which has probability at least \(9/10\).
 
 That contradicts No Free Lunch. So the VC dimension of \(\mathcal H_n\) is less than \(2n\), and \(\mathcal H_n\) is agnostic PAC learnable. \(\blacksquare\)
 

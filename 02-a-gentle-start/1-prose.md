@@ -38,10 +38,13 @@ What’s new is that \(\mathcal D\) need not be fair. Shrink to lesson 1’s tin
 The true risk is the mass that \(\mathcal D\) puts on the messages \(h\) gets wrong:
 
 \[ L_{(\mathcal D, f)}(h) = \mathbb P_{x \sim \mathcal D}\left[ h(x) \neq f(x) \right] = \mathcal D(\{ x : h(x) \neq f(x) \}). \]
+Tip: The true risk of a filter is the chance that the next message to arrive is one where its answer differs from the right one.
+Formal: It is the probability, under \(\mathcal D\), of the set of messages where \(h\) and \(f\) disagree.
 
 The empirical risk is the fraction of the positions \(i\) in \([m] = \{1, \dots, m\}\) where \(h\) misses:
 
 \[ L_S(h) = \frac{\left| \{ i \in [m] : h(x_i) \neq y_i \} \right|}{m}. \]
+Tip: The empirical risk is the number of your labelled examples that the filter gets wrong, divided by how many examples there are.
 
 You read both formulas piece by piece in lesson 1. Here is the true risk on the tiny world, with the new secret and all messages equally likely:
 
@@ -272,6 +275,7 @@ Your users label 10 random messages. What’s the chance that \(h_U\) gets all t
 One label lets it through with chance \(1 - 0.25 = 0.75\). The messages are drawn independently, so ten in a row means multiplying ten times:
 
 \[ 0.75^{10} \approx 0.056. \]
+Tip: The rule has to get past ten independent labels, each with a 75% chance, and all of that together happens about 6 times in 100.
 :::
 
 Don’t take the arithmetic’s word for it. Draw 200,000 training sequences of ten messages each, and count how often \(h_U\) walks through unharmed:

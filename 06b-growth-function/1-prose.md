@@ -183,6 +183,8 @@ Want to see the ceiling over your own trees? Press “Add Sauer’s ceiling” i
 There’s a rounder version to carry in your head. If \(1 \le d \le m\), then
 
 \[ \tau_{\mathcal H}(m) \le \left(\frac{em}{d}\right)^d, \]
+Tip: The number of labellings the class can make on \(m\) points grows at most like \(m\) raised to the VC dimension, times a constant.
+Formal: For \(d = \mathrm{VCdim}(\mathcal H)\) with \(1 \le d \le m\).
 
 with \(e \approx 2.718\) again. That’s \(m\) to the fixed power \(d\), times a constant. At \(m = 8\) and \(d = 2\) it says \((4e)^2 \approx 118\), looser than 37 and still far below 256. The gap gets silly fast: at \(m = 1{,}000\), a class of VC dimension 2 has at most 500,501 labellings, while \(2^{1000}\) is a number with 302 digits.
 
@@ -298,6 +300,8 @@ print(sorted(Y0), sorted(Y1), len(Y0) + len(Y1))
 *Step 2: bound \(Y_0\).* \(Y_0\) is exactly the restriction of \(\mathcal H\) to \(C'\): the tails that occur are the labellings of \(C'\). By the induction hypothesis on \(C'\),
 
 \[ \begin{aligned} |Y_0| = |\mathcal H_{C'}| &\le |\{ B \subseteq C' : \mathcal H \text{ shatters } B \}| \\ &= |\{ B \subseteq C : c_1 \notin B,\ \mathcal H \text{ shatters } B \}|. \end{aligned} \]
+Tip: There are no more tails than there are sets the class shatters without using the first point, because the claim is already true for the smaller group of points that leaves it out.
+Formal: Induction hypothesis on \(C' = C \setminus \{c_1\}\).
 
 The last equality only renames the subsets of \(C'\) as the subsets of \(C\) that leave \(c_1\) out (\(\notin\) reads “is not in”). In the example, \(C' = \{0.7\}\) has two shattered subsets, \(\emptyset\) and \(\{0.7\}\), against \(|Y_0| = 2\).
 
@@ -337,18 +341,22 @@ H1 = [t for t in ts
 A tail is in \(Y_1\) exactly when it is the tail of a hypothesis with a partner, so \(Y_1 = \mathcal H'_{C'}\). If no hypothesis has a partner, \(Y_1\) is empty and there is nothing to bound. Otherwise, by the induction hypothesis, now applied to the class \(\mathcal H'\) on \(C'\),
 
 \[ |Y_1| = |\mathcal H'_{C'}| \le |\{ B \subseteq C' : \mathcal H' \text{ shatters } B \}|. \]
+Tip: The tails that show up with both labels are counted by the same claim, applied this time to the smaller class of hypotheses that have a partner.
+Formal: Induction hypothesis for \(\mathcal H'\) on \(C'\), when \(\mathcal H'\) is not empty.
 
 In the example, \(\mathcal H'\) labels 0.7 only as junk, so it shatters only \(\emptyset\): one subset, against \(|Y_1| = 1\).
 
 *Step 4: each set shattered by \(\mathcal H'\) grows by \(c_1\).* Suppose \(\mathcal H'\) shatters \(B \subseteq C'\). Take any labelling of \(B \cup \{c_1\}\), the set \(B\) with the point \(c_1\) added (\(\cup\) reads “together with”). Some \(g \in \mathcal H'\) produces its part on \(B\). The partner \(g'\) of \(g\) agrees with \(g\) on all of \(C'\), hence on \(B\), and gives \(c_1\) the other label; and \(g'\) is itself in \(\mathcal H'\), with \(g\) as its partner. One of \(g, g'\) gives \(c_1\) the label we want. So \(\mathcal H'\) shatters \(B \cup \{c_1\}\), and since \(\mathcal H' \subseteq \mathcal H\), so does \(\mathcal H\). The map \(B \mapsto B \cup \{c_1\}\), which sends each \(B\) to the bigger set, is one-to-one from subsets of \(C'\) to subsets of \(C\) that contain \(c_1\), so
 
 \[ |Y_1| \le |\{ B \subseteq C : c_1 \in B,\ \mathcal H \text{ shatters } B \}|. \]
+Tip: Adding the first point to each set the partner class shatters gives a different set that the whole class shatters, so there are at least as many of those as there are doubled tails.
 
 In the example, \(\mathcal H'\) shatters \(\emptyset\), which grows into \(\{0.3\}\), and thresholds do shatter \(\{0.3\}\).
 
 *Step 5: add.* The shattered subsets of \(C\) split into those without \(c_1\) (Step 2) and those with it (Step 4), so
 
 \[ |\mathcal H_C| = |Y_0| + |Y_1| \le |\{ B \subseteq C : \mathcal H \text{ shatters } B \}|. \qquad \blacksquare \]
+Tip: Put the two counts together: the class makes no more labellings on these points than the number of subsets of them that it shatters.
 
 In the example that is \(3 = 2 + 1 \le 2 + 1 = 3\).
 
@@ -380,6 +388,8 @@ It prints `23 14 9 26` for the last trial: 23 labellings, split into 14 tails pl
 **The rounder bound.** It remains to show \(\sum_{i=0}^{d} \binom{m}{i} \le (em/d)^d\) when \(1 \le d \le m\). Since \(d/m \le 1\), a smaller power of it is bigger, so \((d/m)^d \le (d/m)^i\) for every \(i \le d\). Hence
 
 \[ \begin{aligned} \left(\frac{d}{m}\right)^d \sum_{i=0}^{d} \binom{m}{i} &\le \sum_{i=0}^{d} \binom{m}{i} \left(\frac{d}{m}\right)^i \\ &\le \sum_{i=0}^{m} \binom{m}{i} \left(\frac{d}{m}\right)^i \\ &= \left(1 + \frac{d}{m}\right)^m \le e^d. \end{aligned} \]
+Tip: The sum, shrunk by one common factor, is no bigger than a longer sum that folds into a single power, and that power is never bigger than \(e^d\).
+Formal: Uses \(d/m \le 1\), the binomial theorem and \(1 + q \le e^q\).
 
 Link by link, with \(q = d/m\). The first expression is Sauer’s sum shrunk by \(q^d\). The second gives each term its own, larger, factor \(q^i\). The third lets \(i\) run on to \(m\), which only adds non-negative terms. The **binomial theorem** says that sum is exactly \((1 + q)^m\): multiply out \(m\) copies of \(1 + q\), and you can choose \(q\) from \(i\) of the brackets in \(\binom{m}{i}\) ways. Finally \(1 + q \le e^q\), raised to the power \(m\), gives \(e^{qm} = e^d\). Multiply both ends by \((m/d)^d\). \(\blacksquare\)
 
@@ -514,6 +524,8 @@ It prints `0.0427 0.4273 0.0`. The gap averages 0.043, Markov allows it to reach
 *Step 2: the ghost sample.* Let \(S' = (z'_1, \dots, z'_m) \sim \mathcal D^m\), independent of \(S\). Each \(\ell(h, z'_i)\) has mean \(L_{\mathcal D}(h)\), so by linearity of expectation \(L_{\mathcal D}(h) = \mathbb E_{S'}[L_{S'}(h)]\). Then
 
 \[ \begin{aligned} |L_{\mathcal D}(h) - L_S(h)| &= \left| \mathbb E_{S'}\left[ L_{S'}(h) - L_S(h) \right] \right| \\ &\le \mathbb E_{S'}\left| L_{S'}(h) - L_S(h) \right| \\ &\le \mathbb E_{S'}\left[ \sup_{h' \in \mathcal H} |L_{S'}(h') - L_S(h')| \right]. \end{aligned} \]
+Tip: Your score misses the true risk by no more than this: draw a second, imaginary sample, take the biggest difference any hypothesis shows between its two scores, and average that over all the second samples you could draw.
+Formal: The ghost sample \(S'\) is i.i.d. from \(\mathcal D\) and independent of \(S\).
 
 Left to right: the gap we care about; the true risk rewritten as the average ghost score; “the size of an average is at most the average of the sizes”; and the inside can only grow when replaced by its worst case over the class (the prime in \(h'\) just gives that worst rule its own name). The right side no longer depends on \(h\), so it also bounds the supremum of the left side. For the threshold \(h_{0.5}\) and one real sample of 30 scores:
 
@@ -537,12 +549,16 @@ It prints `0.1 0.1001 0.0001 0.0427`. The ghost scores average the true risk, as
 Taking \(\mathbb E_S\) of both sides, and writing each score as an average of losses,
 
 \[ \begin{aligned} \Delta_i(h) &= \ell(h, z'_i) - \ell(h, z_i), \\ \mathbb E_S[Z] &\le \mathbb E_{S, S'}\left[ \sup_{h \in \mathcal H} \left| \frac{1}{m} \sum_{i=1}^{m} \Delta_i(h) \right| \right]. \end{aligned} \]
+Tip: On average, the biggest gap between a score and the true risk is at most the biggest gap between the scores on two samples of the same size.
+Formal: Here \(Z = \sup_{h \in \mathcal H} |L_{\mathcal D}(h) - L_S(h)|\).
 
 Here \(\Delta_i(h)\) (Delta) is just a short name for ghost loss minus real loss at position \(i\), so the inside is \(L_{S'}(h) - L_S(h)\) written position by position, and \(\mathbb E_{S, S'}\) averages over both samples.
 
 *Step 3: random signs.* The \(2m\) examples \(z_1, \dots, z_m, z'_1, \dots, z'_m\) are i.i.d. So swapping \(z_i\) with \(z'_i\) for some indices \(i\) doesn’t change their joint distribution, nor the average of any function of them. A swap at position \(i\) flips the sign of the \(i\)-th term. So for every sign vector \(\sigma \in \{\pm 1\}^m\),
 
 \[ \begin{aligned} & \mathbb E_{S, S'}\left[ \sup_{h} \left| \frac{1}{m} \sum_{i} \Delta_i(h) \right| \right] \\ &\quad = \mathbb E_{S, S'}\left[ \sup_{h} \left| \frac{1}{m} \sum_{i} \sigma_i \Delta_i(h) \right| \right]. \end{aligned} \]
+Tip: Flipping the sign of some differences changes nothing once you average over all possible samples, because a flip is the same as swapping a real example with its ghost, and both came from the same source.
+Formal: Holds for every fixed \(\sigma\), since the \(2m\) examples are i.i.d.
 
 Here \(\sigma\) (sigma) is a list of \(m\) signs, each \(+1\) or \(-1\); \(\{\pm 1\}^m\) is the set of all \(2^m\) such lists; and \(\sigma_i = -1\) means “swap position \(i\)”. A world small enough to average exactly: scores 0.55, 0.65 or 0.9, equally likely, \(t^\star = 0.6\), two rules (\(t = 0.5\) and \(t = 0.7\)) and \(m = 2\), so there are four sign vectors:
 
@@ -569,6 +585,7 @@ It prints `[0.4938, 0.4938, 0.4938, 0.4938]`: the same value for every sign vect
 Since all \(2^m\) sign vectors give the same value, so does their average. Draw each \(\sigma_i\) as an independent fair \(\pm 1\) coin, and swap the order of the two averages (there are finitely many \(\sigma\), so linearity allows it):
 
 \[ \mathbb E_S[Z] \le \mathbb E_{S, S'}\, \mathbb E_{\sigma}\left[ \sup_{h \in \mathcal H} \left| \frac{1}{m} \sum_{i=1}^{m} \sigma_i \Delta_i(h) \right| \right]. \]
+Tip: Since any fixed choice of signs gives the same average, you can pick the signs by tossing fair coins and average over the tosses too.
 
 \(\mathbb E_\sigma\) is the average over the coins, taken inside the average over the samples.
 
@@ -607,10 +624,14 @@ print(theta)
 With \(S\) and \(S'\) fixed, the \(c_i\) are fixed numbers and only the signs are random. The terms \(\sigma_i c_i\) are independent, each has mean 0, and each lies in \([-1, 1]\). **Hoeffding’s inequality** from lesson 4 says that an average of \(m\) independent variables, each confined to a range of width \(w\), is more than \(\rho\) (rho, a level you choose) from its mean with probability at most \(2\exp(-2m\rho^2/w^2)\), where \(\exp(u)\) is \(e^u\). Lesson 4 stated it for identically distributed variables, but its proof multiplies one bound per variable and never uses that they share a distribution. Here the width is \(w = 2\), and \(2\rho^2/4 = \rho^2/2\), so
 
 \[ \mathbb P_\sigma\left[ |\theta_h| > \rho \right] \le 2 \exp\left( -\frac{m \rho^2}{2} \right). \]
+Tip: For one rule with the two samples held still, the random signs rarely push its average gap far from zero, and the chance drops very fast as the number of examples grows.
+Formal: Hoeffding’s inequality for independent terms in \([-1, 1]\) with mean 0, for every \(\rho > 0\).
 
 The subscript says only the coins are random, and this holds for every \(\rho > 0\). A union bound over the at most \(|\mathcal H_C|\) chosen hypotheses gives
 
 \[ \mathbb P_\sigma\left[ \max_{h} |\theta_h| > \rho \right] \le 2 |\mathcal H_C| \exp\left( -\frac{m \rho^2}{2} \right). \]
+Tip: The chance that any one of the rules goes too far is at most the chances for all the rules that behave differently on these points, added up.
+Formal: Union bound over at most \(|\mathcal H_C|\) rules.
 
 For thresholds on 400 scores, \(|\mathcal H_C| = 401\), with \(m = 200\), in the widest-spread case where every \(c_i = 1\):
 
@@ -637,6 +658,8 @@ It prints `0.2 0.0032 0.037 15`, then `0.35 0.0 9.6e-06 0.0038`. At \(\rho = 0.2
 Apply it with \(a^2 = 2/m\) and \(b = \max(|\mathcal H_C|, e)\); the tail bound of Step 5 still holds with this possibly larger \(b\). Then \(\sqrt{\log b} \le 1 + \sqrt{\log |\mathcal H_C|}\), and \(a = \sqrt{2/m} = 2/\sqrt{2m}\), so
 
 \[ \begin{aligned} \mathbb E_\sigma\left[ \max_h |\theta_h| \right] &\le \frac{2}{\sqrt{2m}} \left( 2 + \sqrt{\log |\mathcal H_C|} \right) \\ &\le \frac{4 + 2\sqrt{\log \tau_{\mathcal H}(2m)}}{\sqrt{2m}}. \end{aligned} \]
+Tip: On average over the coin tosses, the worst gap is small when there are many examples, and having more different labellings raises its limit only very slowly.
+Formal: The tail lemma, then \(|\mathcal H_C| \le \tau_{\mathcal H}(2m)\).
 
 The second \(\le\) is Step 4’s \(|\mathcal H_C| \le \tau_{\mathcal H}(2m)\).
 
@@ -649,6 +672,8 @@ For a non-negative variable, \(\mathbb E[X] = \int_0^\infty \mathbb P[X > \rho]\
 *Proof.* Split at \(\rho_0 = a\sqrt{\log b}\). Below \(\rho_0\), bound the probability by 1, which contributes \(\rho_0\). Above \(\rho_0\), use the tail bound together with \(1 \le \rho/\rho_0\):
 
 \[ \begin{aligned} \int_{\rho_0}^\infty 2b\, e^{-\rho^2/a^2}\, d\rho &\le \frac{2b}{\rho_0} \int_{\rho_0}^\infty \rho\, e^{-\rho^2/a^2}\, d\rho \\ &= \frac{2b}{\rho_0} \cdot \frac{a^2}{2} e^{-\rho_0^2/a^2} \\ &= \frac{2b}{\rho_0} \cdot \frac{a^2}{2b} = \frac{a}{\sqrt{\log b}} \le a, \end{aligned} \]
+Tip: What is left of the area past the splitting point is at most \(a\). The trick is to slip in a factor that is never below 1, which gives an area you can work out exactly.
+Formal: Uses \(\rho/\rho_0 \ge 1\), then \(\log b \ge 1\).
 
 where the last step uses \(\log b \ge 1\). Adding the two parts gives \(a\sqrt{\log b} + a\). \(\blacksquare\)
 
@@ -736,6 +761,8 @@ That’s the arrow you owed. The circle of the fundamental theorem is closed, no
 Write \(u = d \log(2em/d)\). When \(u \ge 4\), we have \(4 \le 2\sqrt u\), so the numerator is at most \(4\sqrt u\) and the bound is at most \(\frac{1}{\delta}\sqrt{8u/m}\). This is at most \(\varepsilon\) when
 
 \[ \begin{aligned} m &\ge \frac{8 d \log(2em/d)}{(\delta\varepsilon)^2} \\ &= \alpha \log m + \alpha \log(2e/d), \quad \alpha = \frac{8d}{(\delta\varepsilon)^2}. \end{aligned} \]
+Tip: There are enough labels once their number is at least a multiple of its own logarithm, plus a constant.
+Formal: A sufficient condition, derived for \(u = d \log(2em/d) \ge 4\).
 
 The left side is “\(\sqrt{8u/m}/\delta \le \varepsilon\)”, squared and solved for \(m\); \(\alpha\) (alpha) is just a name for the coefficient. So enough labels means that \(m\) beats a multiple of its own logarithm plus a constant. The unknown sits on both sides, and a small inequality unties it.
 

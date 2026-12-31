@@ -71,6 +71,8 @@ Now watch a single row. Over eight Mondays of 60 labels each, \(h_{11}\) made 17
 That fairness has a name. For a hypothesis \(h\) that you fix before the labels arrive, the average of \(L_S(h)\) over all possible training sequences is its true risk:
 
 \[ \mathbb E_S[L_S(h)] = L_{\mathcal D}(h). \]
+Tip: If you choose a hypothesis before seeing any labels, its score on your examples is right on average: too high some weeks, too low others, with no lean either way.
+Formal: \(L_S(h)\) is an unbiased estimator of \(L_{\mathcal D}(h)\) for a fixed \(h\) and i.i.d. examples.
 
 Here \(\mathbb E_S\) means “averaged over every training sequence \(S\) that could arrive”. An estimate like this, right on average, is called **unbiased**.
 
@@ -153,6 +155,8 @@ Notice where unbiasedness was used: only for a row chosen *before* the labels. T
 Why is a fixed row unbiased? Recall from lesson 3 that the loss \(\ell(h, z)\) scores \(h\) on one example \(z = (x, y)\), that the true risk is the expected loss on a fresh example, and that the empirical risk is the average loss on the \(m\) examples \(z_1, \dots, z_m\) you have. For junk filtering it’s the 0-1 loss, \(\mathbb 1[h(x) \ne y]\): 1 for a mistake, 0 otherwise. Each \(z_i\) is drawn from \(\mathcal D\), so each \(\ell(h, z_i)\) has expectation \(L_{\mathcal D}(h)\). The expectation of a sum is the sum of the expectations (**linearity of expectation**, which needs no independence), so
 
 \[ \mathbb E_{S \sim \mathcal D^m}[L_S(h)] = \frac{1}{m} \sum_{i=1}^m \mathbb E[\ell(h, z_i)] = L_{\mathcal D}(h). \]
+Tip: The empirical risk is an average of \(m\) losses, each of which is on average the true risk, so the whole average comes out to the true risk too.
+Formal: Linearity of expectation; \(h\) is fixed before \(S\) is drawn.
 
 The middle term moves the average inside the sum; each of the \(m\) pieces is \(L_{\mathcal D}(h)\), and dividing by \(m\) brings the total back to one of them.
 
@@ -445,6 +449,8 @@ It prints `12.6 0.12 0.35`. Since 24 or more mistakes is one way of missing the 
 Why 12.6? Take i.i.d. \(Z_1, \dots, Z_m\) with mean \(\mu\). Expanding the square, \(\operatorname{Var}[\sum_i Z_i] = \sum_{i,j} \mathbb E[(Z_i - \mu)(Z_j - \mu)]\). For \(i \ne j\) independence splits the expectation into \(\mathbb E[Z_i - \mu]\,\mathbb E[Z_j - \mu] = 0\), so only the \(m\) terms with \(i = j\) survive: the sum has variance \(m \operatorname{Var}[Z_1]\). The average is the sum over \(m\), so its variance is \(\operatorname{Var}[Z_1]/m\). Chebyshev on the average then gives
 
 \[ \mathbb P\Big[\Big|\frac{1}{m}\sum_{i=1}^m Z_i - \mu\Big| \ge \varepsilon\Big] \le \frac{\operatorname{Var}[Z_1]}{m \varepsilon^2}. \]
+Tip: Averaging more draws lowers the limit on how likely it is that the average lands \(\varepsilon\) or more away from the true mean.
+Formal: Chebyshev’s inequality for the average of \(m\) i.i.d. variables with finite variance.
 
 This ceiling falls like \(1/m\). For \(h_{11}\) with 60 labels and \(\varepsilon = 0.1\) it says \(0.21/0.6 = 0.35\), the same number as before, now read in empirical risk.
 
@@ -705,10 +711,14 @@ Look where the number of rows ended up: *inside a logarithm*. That’s the rewar
 **Theorem (finite classes have uniform convergence).** Let \(\mathcal H\) be a finite hypothesis class, \(Z\) a domain, and \(\ell: \mathcal H \times Z \to [0,1]\) a loss function. Then \(\mathcal H\) has the uniform convergence property, and the number of labels that makes every row accurate is at most
 
 \[ m^{\mathrm{UC}}_{\mathcal H}(\varepsilon, \delta) \le \left\lceil \frac{\log(2|\mathcal H|/\delta)}{2\varepsilon^2} \right\rceil \]
+Tip: This many labels are enough to make every hypothesis in the class score close to its true risk, all at the same time, except on an unlucky draw.
+Formal: Close means within \(\varepsilon\), and the unlucky draws have probability at most \(\delta\). Finite \(\mathcal H\), losses in \([0, 1]\), i.i.d. examples.
 
 Therefore \(\mathcal H\) is agnostic PAC learnable by ERM, which, with probability at least \(1 - \delta\), gets within \(\varepsilon\) of the best once it has
 
 \[ \begin{gathered} m_{\mathcal H}(\varepsilon, \delta) \le m^{\mathrm{UC}}_{\mathcal H}(\varepsilon/2, \delta) \\ \le \left\lceil \frac{2\log(2|\mathcal H|/\delta)}{\varepsilon^2} \right\rceil \end{gathered} \]
+Tip: This many labels are enough to get every score right to within half of \(\varepsilon\), so the hypothesis with the lowest score is at most \(\varepsilon\) worse than the best one, except on an unlucky draw.
+Formal: Agnostic PAC sample complexity of a finite class with losses in \([0, 1]\), learned by ERM.
 
 The brackets \(\lceil \cdot \rceil\) mean “round up”, and \(\ell\) may be any score from 0 to 1, the 0-1 loss included. The last bound is the first one with \(\varepsilon/2\) put in: four times the labels.
 

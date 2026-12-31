@@ -119,7 +119,7 @@ def counterpart(path):
     return f'<a class="language" href="{href}" hreflang="{W["other_lang"]}" lang="{W["other_lang"]}">{W["other_language"]}</a>', alternates
 
 
-def wrap(page, root, number, entries, path=None):
+def wrap(page, root, number, entries, path=None, named=True):
     """Rearrange a filled shell: its crumbs and header move into the banner, its wrap becomes the story column."""
     page = re.sub(r'<link rel="preconnect"[^>]*>\n?', "", page)
     header = re.search(r"[ \t]*<header>.*?</header>\n?", page, re.S)
@@ -134,8 +134,8 @@ def wrap(page, root, number, entries, path=None):
         where = " <span aria-hidden=\"true\">›</span> ".join(
             f"<span>{html.escape(x)}</span>" for x in (part_of(number), W["lesson"].format(n=number)) if x)
     else:
-        where = f"<span>{course.NAME}</span>"
-    crumbs = f'<nav class="crumbs" aria-label="{W["where"]}">{where}</nav>'
+        where = f"<span>{course.NAME}</span>" if named else ""
+    crumbs = f'<nav class="crumbs" aria-label="{W["where"]}">{where}</nav>' if where else ""
     inner = page[start + len('<div class="wrap">'):end]
     inner = re.sub(r'[ \t]*<nav class="crumbs".*?</nav>\n?', "", inner, count=1, flags=re.S)
     inner = inner.replace(header.group(0), "", 1)
@@ -175,4 +175,4 @@ def standalone(title, lead, body, path):
 </div>
 </html>
 """
-    return wrap(page, ".", None, contents(body), path)
+    return wrap(page, ".", None, contents(body), path, named=False)

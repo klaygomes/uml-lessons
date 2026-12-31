@@ -45,8 +45,11 @@ Go through this list before you hand over. Each line cost an earlier lesson a co
 - An old claim left in `1-sheet.md`. Read it line by line at the end. It is public, so no local file paths.
 - A rule in a lab that the reader can't see, so that a good move is refused without a visible reason.
 - A lab state with no next step, or one that lets the reader redraw until luck wins.
-- A name for a color ("the dark ones") that is wrong in the other theme.
+- A name for a color ("the dark ones") that doesn’t match what the reader sees.
 - The hero of the lesson described and never seen at work: the best player never plays, the network never shows what it learned.
+- A display formula outside a `::: formula` block with no tip on the whole of it. Put `Tip: ...` on the line directly after it: one or two plain sentences that read the whole formula, or, in a proof, what changed from the line before and why that's allowed. `Formal: ...` may follow. A tip on one symbol inside is not enough (`docs/terms.instructions.md`).
+- Lab weeks picked in advance so that only the intended plan wins, while the page says they are new draws with a 95% promise. Take the seeds as they come and see whether the point still holds; if some must be picked, say so on the page.
+- Two methods told as "one works, one is hopeless" from a loose bound. Compute what each really needs before you say it.
 - A statement still nearly word for word from the book.
 
 ## The mathematician

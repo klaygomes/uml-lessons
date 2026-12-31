@@ -9,6 +9,7 @@ from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import course
+import formulas
 import markup
 import words
 
@@ -76,6 +77,9 @@ def term_problems(rows, checked):
         if not prose or not prose.exists():
             continue
         text = prose.read_text(encoding="utf-8")
+        whole = [e["tex"] for e in course.terms(row["n"]).values() if "tex" in e]
+        notes += [f"note: {prose.parent.name}: display formula with no whole tip: {tex[:60]}" for tex in formulas.untipped(text, whole)]
+        problems += [f"{prose.parent.name}: no display formula right before: {line[:60]}" for line in formulas.stray(text)]
         ahead = sorted({n for n in re.findall(r"\b[Ll]essons? (\d+[ab]?)\b", text) if order.get(n, -1) > order[row["n"]]}, key=order.get)
         if ahead:
             notes.append(f"note: {prose.parent.name} points ahead to lesson {', '.join(ahead)}")

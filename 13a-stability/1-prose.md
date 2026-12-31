@@ -266,6 +266,7 @@ Close. Take the nested classes \(\mathcal H_1 \subset \mathcal H_2 \subset \dots
 Tikhonov regularization plus linear regression with the half square loss is called **ridge regression**:
 
 \[ A(S) = \operatorname*{argmin}_{\mathbf w \in \mathbb R^d} \big( \lambda \|\mathbf w\|^2 + L_S(\mathbf w) \big). \]
+Tip: Choose the weights that keep two things small together: the error on your training mail and the size of the weights, with \(\lambda\) as the price of size.
 
 Before any algebra, here’s what it does. Same week, same messages, same replacements, \(\lambda = 0.02\):
 
@@ -593,7 +594,21 @@ When the right side is small, the learner deserves a name. **Stable** means: swa
 
 **Definition (on-average-replace-one stability).** A learner \(A\) is **on-average-replace-one-stable with rate \(\varepsilon(m)\)** when, whatever the distribution \(\mathcal D\), the expected replace-one change stays within \(\varepsilon(m)\):
 
-\[ \begin{aligned} &\mathbb E_{(S, z') \sim \mathcal D^{m+1},\; i \sim U(m)} \big[ \ell(A(S^{(i)}), z_i) \\ &\qquad\qquad - \ell(A(S), z_i) \big] \le \varepsilon(m). \end{aligned} \]
+::: formula
+\[ \begin{aligned} &\part{avg}{\mathbb E_{\part{draw}{(S, z') \sim \mathcal D^{m+1},\; i \sim U(m)}}} \big[ \part{without}{\ell(A(S^{(i)}), z_i)} \\ &\qquad\qquad - \part{with}{\ell(A(S), z_i)} \big] \le \part{rate}{\varepsilon(m)}. \end{aligned} \]
+
+- with: What the learner pays on message \(z_i\) after training on it.
+  Here: ridge in the three-message world pays 0.7262 on \(z_3\).
+- without: What it pays on the same message after you swap it for the fresh one, \(z'\), and train again.
+  Here: 1.3047, so this one swap costs 0.5786.
+- draw: Everything left to luck: \(m\) training messages and one spare from the same mail, and which position you swap.
+  Here: in the campaign world, \(m = 20\) training messages, one spare, and one of 20 positions.
+- avg: One swap can be lucky or unlucky, so average the change over all of that.
+  Here: for ERM on the campaign, about 0.18.
+- rate: The allowance you promise for \(m\) messages, which never grows as \(m\) does.
+  Here: ERM’s \(\varepsilon(20)\) can’t be smaller than about 0.18, because the campaign is one of the distributions it has to cover.
+- all: Swap one training message for a fresh one, train again, and check the message you took out: on average, the loss on it gets worse by at most \(\varepsilon(m)\), whatever the distribution \(\mathcal D\).
+:::
 
 Here \(i \sim U(m)\) says that the position \(i\) is picked uniformly from 1 to \(m\), and the rate \(\varepsilon : \mathbb N \to \mathbb R\) has to be monotonically decreasing: more messages never raise the allowance.
 
@@ -778,6 +793,7 @@ They are independent and identically distributed, so their joint distribution is
 Split:
 
 \[ \begin{aligned} L_{\mathcal D}(A(S)) - \min_h L_{\mathcal D}(h) &= \big[ L_{\mathcal D}(A(S)) - L_S(A(S)) \big] + \big[ L_S(A(S)) - \min_h L_S(h) \big] \\ &\quad + \big[ \min_h L_S(h) - \min_h L_{\mathcal D}(h) \big]. \end{aligned} \]
+Tip: The distance to the best rule, cut into three pieces by adding and subtracting the same terms: the overfitting, how far the learner is from the best training score, and how that best score compares with the best real error.
 
 Take expectations over \(S\). The first bracket is the overfitting gap, at most \(\varepsilon_1(m)\) because stable rules do not overfit. The second is at most \(\varepsilon_2(m)\) by definition. For the third, fix any \(h'\). Then \(\min_h L_S(h) \le L_S(h')\), and \(\mathbb E_S[L_S(h')] = L_{\mathcal D}(h')\) because \(h'\) doesn’t depend on \(S\). So \(\mathbb E_S[\min_h L_S(h)] \le L_{\mathcal D}(h')\) for every \(h'\), hence at most \(\min_h L_{\mathcal D}(h)\), and the third bracket has expectation at most 0. \(\blacksquare\)
 :::

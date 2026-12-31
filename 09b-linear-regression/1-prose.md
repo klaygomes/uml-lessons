@@ -191,8 +191,12 @@ In the lab, the two entries of the gradient are drawn as arrows under the plot. 
 Hunting for two zeros with sliders is fiddly. Let algebra do it. “Both numbers are zero” means the misses add up to 0, and the misses times their counts add up to 0. Write each miss as \(w_0 + w_1 x - y\), collect the unknowns on the left, and the six messages give you
 
 \[ 6 w_0 + 15 w_1 = 300 \]
+Tip: The first condition for the best line: the misses on the six messages, added up, come to zero.
+Formal: One of the two normal equations of least squares.
 
 \[ 15 w_0 + 55 w_1 = 1117 \]
+Tip: The second condition for the best line: the misses, each multiplied by that message’s count, also add up to zero.
+Formal: The other normal equation.
 
 where 6 is the number of messages, 15 the total count, 55 the total of the squared counts, 300 the total score and 1117 the total of count times score.
 
@@ -207,6 +211,7 @@ Multiply the first by 2.5 to get \(15 w_0 + 37.5 w_1 = 750\), and subtract it fr
 This is **least squares**, the algorithm that runs ERM for the square loss. Now the same two equations in a shorter spelling, the one that still works with 50,000 words. Put the four numbers on the left in a square, and the two on the right in a list:
 
 \[ A = \begin{pmatrix} 6 & 15 \\ 15 & 55 \end{pmatrix}, \qquad \mathbf b = (300, 1117). \]
+Tip: The same two equations, with the numbers that multiply the unknowns gathered into a square and the right sides into a list.
 
 A square of numbers like \(A\) is a **matrix**, and \(A \mathbf w\) means: take each row of \(A\) in turn, and take its inner product with \(\mathbf w\) (multiply matching entries, add). The first row gives \(6 w_0 + 15 w_1\). So \(A \mathbf w = \mathbf b\) is nothing but your two equations, written once. With \(d\) words there are \(d + 1\) equations (the extra one is the bias term’s), and the same three letters.
 
@@ -407,6 +412,8 @@ print([round(c, 3) for c in w_hat])
 *Proof.* Using \(V^\top V = I\),
 
 \[ A \hat{\mathbf w} = V D V^\top V D^+ V^\top \mathbf b = V D D^+ V^\top \mathbf b = \sum_{i \,:\, D_{i,i} \ne 0} \mathbf v_i \mathbf v_i^\top \mathbf b, \]
+Tip: Multiplying \(A\) by the proposed solution leaves only the parts of \(\mathbf b\) that point along the directions \(A\) stretches.
+Formal: Uses \(V^\top V = I\).
 
 because \(D D^+\) has a 1 where \(D_{i,i} \ne 0\) and a 0 elsewhere (the colon under the \(\sum\) reads “such that”). So applying \(A\) after \(A^+\) keeps the part of \(\mathbf b\) along the stretched directions and drops the rest. The **span** of some vectors is every combination of them with real weights. The right-hand side is the orthogonal projection of \(\mathbf b\) onto \(U = \operatorname{span}\{ \mathbf v_i : D_{i,i} \ne 0 \}\), the closest point to \(\mathbf b\) in \(U\), and a projection leaves a vector of \(U\) unchanged: if \(\mathbf b = \sum_k c_k \mathbf v_k\) over those \(k\), then \(\mathbf v_i^\top \mathbf b = c_i\) by orthonormality. So it is enough to show \(\mathbf b \in U\), in three steps.
 
@@ -499,6 +506,7 @@ That’s lesson 2’s warning about a class that’s too rich, wearing new cloth
 A one-dimensional polynomial of degree \(n\) is \(p(x) = a_0 + a_1 x + a_2 x^2 + \dots + a_n x^n\), named by its coefficient vector \(\mathbf a = (a_0, \dots, a_n)\). The class of **polynomial regression** predictors of degree \(n\) is \(\mathcal H^n_{\text{poly}} = \{ x \mapsto p(x) \}\), every such polynomial, with \(\mathcal X = \mathcal Y = \mathbb R\). With \(\psi(x) = (1, x, x^2, \dots, x^n)\), a map from \(\mathbb R\) to \(\mathbb R^{n+1}\),
 
 \[ p(x) = \langle \mathbf a, \psi(x) \rangle. \]
+Tip: A polynomial is a weighted sum of the powers of \(x\), so it is a linear predictor on the list of those powers.
 
 So turn each example \((x_i, y_i)\) into \((\psi(x_i), y_i)\), run least squares, and the weights that come out are the coefficients.
 
@@ -587,6 +595,7 @@ If the label is \(+1\), we want \(h_{\mathbf w}(\mathbf x)\) large. If it’s \(
 
 ::: fold The one line of algebra behind it
 \[ 1 - \frac{1}{1 + \exp(-z)} = \frac{\exp(-z)}{1 + \exp(-z)} = \frac{1}{1 + \exp(z)} \]
+Tip: The probability left over after the logistic function of a score is the logistic function of the same score with its sign flipped.
 
 The first step writes 1 as \((1 + \exp(-z))\) over itself and subtracts the tops. The second multiplies top and bottom by \(\exp(z)\).
 :::
@@ -855,6 +864,7 @@ Give every example its own new unknown \(s_i\), meant to end up equal to its mis
 For the start: \(c \le a\) and \(-c \le a\) say exactly \(a \ge |c|\), and \(a = |c|\) is allowed. So introduce \(s_1, \dots, s_m\) and require, for every \(i\),
 
 \[ s_i - \langle \mathbf w, \mathbf x_i \rangle \ge -y_i, \qquad s_i + \langle \mathbf w, \mathbf x_i \rangle \ge y_i. \]
+Tip: The two conditions together force each \(s_i\) to be at least as large as the size of the miss on example \(i\).
 
 Then maximize \(-\sum_i s_i\) over \((\mathbf w, \mathbf s) \in \mathbb R^{d+m}\). The two conditions say \(s_i \ge |\langle \mathbf w, \mathbf x_i \rangle - y_i|\), and at the optimum each \(s_i\) is pushed down until it is equal, or the sum could still shrink.
 :::

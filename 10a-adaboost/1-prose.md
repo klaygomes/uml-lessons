@@ -472,6 +472,8 @@ Why: this holds however a tied score \(f_T = 0\) is labelled, since then the ter
 
 **Step 2: a telescoping product.** It’s enough to bound each round’s ratio, because
 \[ Z_T = \frac{Z_T}{Z_0} = \frac{Z_T}{Z_{T-1}} \cdot \frac{Z_{T-1}}{Z_{T-2}} \cdots \frac{Z_1}{Z_0}. \]
+Tip: The final total is the first total, which is 1, multiplied by the change in each round, because every total in between cancels out.
+Formal: Telescoping product, using \(Z_0 = 1\) and \(Z_t > 0\).
 Everything in between cancels, and \(Z_0 = 1\). So we want \(Z_{t+1}/Z_t \le e^{-2\gamma^2}\) for every \(t\).
 
 **Step 3: the weights are the penalties, rescaled.** We claim that for every \(t \ge 0\) and every \(i\),
@@ -517,6 +519,7 @@ Why: \(N\) is the same for every \(i\).
 
 **Step 4: compute one ratio exactly.** By \(f_{t+1} = f_t + w_{t+1}h_{t+1}\) and Step 3,
 \[ \frac{Z_{t+1}}{Z_t} = \frac{\sum_i e^{-y_i f_t(x_i)}\, e^{-y_i w_{t+1} h_{t+1}(x_i)}}{\sum_j e^{-y_j f_t(x_j)}} = \sum_{i=1}^m D_i^{(t+1)} e^{-y_i w_{t+1} h_{t+1}(x_i)}. \]
+Tip: How much the total shrinks in one round is the average, under that round’s weights, of the factor each message’s penalty is multiplied by.
 The wrong examples weigh \(\varepsilon_{t+1}\) in total and the right ones \(1 - \varepsilon_{t+1}\). And \(e^{w} = \sqrt{(1-\varepsilon)/\varepsilon}\) by the definition of the vote. Writing \(\varepsilon\) for \(\varepsilon_{t+1}\) and \(w\) for \(w_{t+1}\):
 
 ::: formula
@@ -713,6 +716,8 @@ The three pieces share a total weight of 1, however AdaBoost has shuffled it. So
 That’s an edge of \(\gamma = \tfrac12 - \tfrac13 = \tfrac16\), in every round of every night, with no luck involved. (And if a stump ever gets everything right, AdaBoost stops there with a perfect answer.) Put it into the theorem and \(2\gamma^2 T\) becomes \(T/18\):
 
 \[ L_S(h_s) \le e^{-T/18}. \]
+Tip: The share of messages the final vote gets wrong has a ceiling that drops by the same factor with every round.
+Formal: For the hours example, where every round has an edge of at least \(1/6\).
 
 On any night, after \(T\) rounds, at most this share of the 300 messages is wrong. Where that ceiling leaves no room for even one mistake, there is none. Go and find the \(T\) where that happens.
 
@@ -847,9 +852,11 @@ print(<<all2|sorted(low | mids | high)>>)
   Here: ten thresholds for the ten “free” counts.
 :::
 
-Trying them all from scratch costs \(O(dm^2)\), in lesson 2’s big-O notation. But when the threshold slides past example \(i\), only that one changes sides:
+Trying them all from scratch costs \(O(dm^2)\), in lesson 2’s big-O notation. But when the threshold slides past example \(i\), and no other example has the same count, only that one changes sides:
 
 \[ F_j(\theta') = F_j(\theta) + y_i D_i. \]
+Tip: When the threshold moves past one example, the weighted risk changes by that example’s weight: up if it is junk, down if it is keep.
+Formal: Here \(\theta < x_{i,j} \le \theta'\), and no other example lies between the two thresholds.
 
 Its weight is added if it’s junk and subtracted if it’s keep. Start below everything, where \(F\) is the total weight of the keep mail, and walk up.
 
@@ -933,6 +940,7 @@ if __name__ == "__main__":
 The desk used a fact about finite samples. Here’s its big brother, about true risk on the whole line. Let \(\mathcal H\) be the **three-piece hypotheses**: two cuts \(\theta_1 < \theta_2\),
 
 \[ h_{\theta_1, \theta_2, b}(x) = \begin{cases} +b & \text{if } x < \theta_1 \text{ or } x > \theta_2, \\ -b & \text{if } \theta_1 \le x \le \theta_2. \end{cases} \]
+Tip: The rule gives one label to everything outside two cuts and the opposite label to everything between them, cuts included.
 
 One label outside, the other inside, cuts included. Let the **base class** \(B\) be the stumps on the line, the functions \(x \mapsto b \cdot \operatorname{sign}(x - \theta)\), and let \(\mathrm{ERM}_B\) return the stump with the smallest empirical risk. No stump can express a three-piece rule. Yet:
 
@@ -953,8 +961,12 @@ So for every \(\eta > 0\) there’s a stump with true risk at most \(\tfrac13 + 
 
 **Step 2: ERM over stumps finds one nearly that good.** \(B\) has VC dimension 2. By lesson 6a’s fundamental theorem it is agnostic PAC learnable by ERM (agnostic: the labels needn’t come from \(B\), and here they don’t). So there is \(m_B(\varepsilon, \delta)\) such that on \(m \ge m_B(\varepsilon, \delta)\) examples, with probability at least \(1 - \delta\),
 \[ L_{(\mathcal D, f)}(\mathrm{ERM}_B(S)) \le \min_{g \in B} L_{(\mathcal D, f)}(g) + \varepsilon. \]
+Tip: The stump that does best on the examples is, on fresh points, at most \(\varepsilon\) worse than the best stump there is.
+Formal: Holds with probability at least \(1 - \delta\) once \(m \ge m_B(\varepsilon, \delta)\).
 The stump ERM finds is at most \(\varepsilon\) worse on fresh points than the best stump. Take \(\varepsilon = \eta = 1/24\):
 \[ L_{(\mathcal D, f)}(\mathrm{ERM}_B(S)) \le \tfrac13 + \tfrac1{24} + \tfrac1{24} = \tfrac5{12} = \tfrac12 - \tfrac1{12}. \]
+Tip: The best stump is wrong barely more than a third of the time at worst, learning from examples adds a little to that, and the total is still clearly better than a coin flip.
+Formal: Uses \(\eta = \varepsilon = 1/24\), with probability at least \(1 - \delta\).
 That’s a \(\tfrac1{12}\)-weak learner, with \(m_{\mathcal H}(\delta) = m_B(1/24, \delta)\). \(\blacksquare\)
 
 The rule and its cuts in code, with the last line’s arithmetic:

@@ -191,6 +191,8 @@ Watch the first step. All weights are zero, so every message scores 0, so every 
 In symbols, with a counter \(t\) for the steps: \(\mathbf w^{(1)} = (0, 0, 0)\) is where we start, and \(\mathbf w^{(t)}\) means the weights at step \(t\). The \(t\) is in brackets so that nobody takes it for a power. If example \(i\), with vector \(\mathbf x_i\) and label \(y_i\), has a signed score of 0 or less, we **update**:
 
 \[ \mathbf w^{(t+1)} = \mathbf w^{(t)} + y_i \mathbf x_i. \]
+Tip: On a mistake, add the message to the weights if it is junk, and subtract it if it is keep.
+Formal: The Perceptron update, applied when \(y_i \langle \mathbf w^{(t)}, \mathbf x_i \rangle \le 0\).
 
 Multiplying by \(y_i\) is what turns “add junk, subtract keep” into one line.
 
@@ -266,6 +268,8 @@ After adding A, your weights are \((1, 3, 0)\), of size 10. Now the lunch \((1, 
 
 The new weights are \((0, 2, -2)\), and \(4 + 4 = 8\). Every update obeys one piece of arithmetic: new size = old size, plus twice the message’s signed score, plus the message’s own size. Here,
 \[ 8 = 10 + 2 \cdot (-4) + 6. \]
+Tip: The new size of the weights is the old size, plus twice the message’s signed score, which is never above zero on a mistake, plus the size of the message.
+Formal: Size means squared length.
 :::
 
 Now look at the middle term. We only update on a *mistake*, and a mistake means a signed score of 0 or less. So that term can never add anything. **An update raises the size by at most the size of the message**, and the biggest of our eight is C, \((1, 4, 2)\), with 21. After \(T\) updates the size is **at most \(21T\)**.
@@ -285,6 +289,8 @@ Here are both counts on your three updates.
 
 Now put the two side by side. Two arrows can’t agree by more than their lengths multiplied. (That’s the **Cauchy–Schwarz inequality**, proved in a fold at the end of the next section.) The length of \(\mathbf w^\star\) is \(\sqrt{1 + 4 + 4} = 3\), and ours is at most \(\sqrt{21T}\). So
 \[ T \le 3 \sqrt{21 T}. \]
+Tip: The agreement, which is at least the number of updates, can never be larger than the two lengths multiplied together.
+Formal: Cauchy–Schwarz, with \(\|\mathbf w^\star\| = 3\) and \(\|\mathbf w\| \le \sqrt{21T}\).
 
 [[diagram:squeeze]]
 
@@ -354,6 +360,7 @@ On our eight messages the widest margin any separator can leave is about 0.384, 
 ::: fold The full proof, the usual form with \(B\), and the widest separator
 **The statement as it’s usually written.** Assume the examples \((\mathbf x_1, y_1), \dots, (\mathbf x_m, y_m)\) are separable, with the constant 1 already in each vector. Here \(m\) is the number of examples. Let \(R = \max_i \|\mathbf x_i\|\) and
 \[ B = \min \{ \|\mathbf w\| \; : \; y_i \langle \mathbf w, \mathbf x_i \rangle \ge 1 \text{ for all } i \in [m] \}. \]
+Tip: Of all the weight lists that give every example a signed score of at least 1, \(B\) is the length of the shortest.
 
 In words: \([m]\) is lesson 1’s shorthand for \(\{1, \dots, m\}\); the braces collect the lengths of all weight vectors that give every example a signed score of at least 1; \(B\) is the smallest of those lengths. For our eight, \((-1, 2, -2)\) qualifies, so \(B \le 3\).
 
@@ -518,6 +525,7 @@ A **linear program** asks you to make a weighted sum of unknowns as large as pos
 ::: fold Turning separable mail into a linear program, step by step
 In general a linear program is
 \[ \max_{\mathbf w \in \mathbb R^d} \; \langle \mathbf u, \mathbf w \rangle \quad \text{subject to} \quad A \mathbf w \ge \mathbf v. \]
+Tip: Choose the unknowns that make the weighted sum as large as possible, while every one of the listed conditions still holds.
 
 Here \(\mathbf w\) holds the unknowns, \(A\) is a **matrix** (a table of numbers) with \(m\) rows and \(d\) columns, and \(\mathbf v \in \mathbb R^m\), \(\mathbf u \in \mathbb R^d\) are fixed. A small one: find two weights with message A, \((3, 0)\), scoring at least 1 and the invitation \((1, 2)\) at most \(-1\), with \(w_1\) as small as you can.
 
@@ -645,6 +653,8 @@ print(left, right)
 
 Now ask for the labelling “\(+1\) on \(I\), \(-1\) everywhere else”, and suppose \(\mathbf w\) delivers it. So \(\langle \mathbf w, \mathbf x_i \rangle > 0\) on \(I\) and \(\langle \mathbf w, \mathbf x_j \rangle \le 0\) on \(J\). Take the inner product of both sides above with \(\mathbf w\):
 \[ 0 < \sum_{i \in I} a_i \langle \mathbf x_i, \mathbf w \rangle = \sum_{j \in J} |a_j| \langle \mathbf x_j, \mathbf w \rangle \le 0. \]
+Tip: The same quantity is positive when counted one way and zero or less when counted the other way, which can’t happen.
+Formal: Inner product of \(\mathbf w\) with both sides of the dependence; \(I\) is not empty.
 
 The left is positive because \(I\) has at least one term and all its terms are positive. The right is at most 0 (an empty sum is 0). So \(0 < 0\), which is absurd. That labelling can’t be had. \(\blacksquare\)
 

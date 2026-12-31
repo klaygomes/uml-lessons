@@ -177,6 +177,7 @@ Your memorizer gets all eight labels right. How many **other** hypotheses do too
 A hypothesis picks a label for each of the 16 messages, so there are \(2^{16} = 65{,}536\) of them. Each new message throws out every hypothesis that disagrees with its label, which is exactly half of those still standing. After all eight, the survivors number
 
 \[ 2^{16 - 8} = 2^8 = 256. \]
+Tip: Every label you collect halves the number of hypotheses still standing, so after eight halvings, 256 of them still agree with everything you saw.
 :::
 
 So there are 255 others, and yours is not special. They agree on the eight seen messages, and between them they cover every possible way of labelling the other eight. One of them is the truth. One gets every unseen message exactly backwards, and it’s just as proud of its record as the rest.
@@ -288,6 +289,7 @@ Opinions like that aren’t free. The more a learner has made up its mind, the l
 Let’s give your learner a bias and watch it work. It gets only four hypotheses, one per feature, and each one simply copies its feature as the label. “Unknown sender means junk” is \(h_U\): on 1011 it reads the U bit, sees 1, and says junk. In symbols, with \(x_j\) for the bit of feature \(j\) in message \(x\):
 
 \[ \mathcal H_1 = \{ h_F, h_L, h_U, h_N \}, \qquad h_j(x) = x_j. \]
+Tip: The class holds four hypotheses, one for each feature, and each of them answers a message with the value of its own feature bit.
 
 (The little 1 is for “one feature”.)
 
@@ -371,6 +373,8 @@ Two signs first. \(S \sim \mathcal D^m\) means that the \(m\) messages are drawn
 **Proposition 2 (how long a coincidence survives).** Let \(\mathcal D\) be uniform on the 16 messages of our tiny world, and let \(S \sim \mathcal D^m\). For each wrong hypothesis \(h_j \in \{h_L, h_U, h_N\}\),
 
 \[ \mathbb P_{S \sim \mathcal D^m}\left[ L_S(h_j) = 0 \right] = 2^{-m}, \]
+Tip: A wrong rule gets all \(m\) labels right exactly as often as a fair coin comes up heads \(m\) times in a row.
+Formal: Holds for each of the three wrong \(h_j\) on its own, with \(\mathcal D\) uniform on the 16 messages and \(S \sim \mathcal D^m\).
 
 and the probability that at least one of the three survives is
 

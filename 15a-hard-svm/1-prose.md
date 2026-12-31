@@ -290,6 +290,8 @@ print(edited, round(after, 3), round(floor, 3), after >= floor)
 *Proof.* The inner product is linear, so the edited signed score splits in two:
 
 \[ y_i (\langle \mathbf w, \mathbf x_i + \mathbf e \rangle + b) = y_i (\langle \mathbf w, \mathbf x_i \rangle + b) + y_i \langle \mathbf w, \mathbf e \rangle. \]
+Tip: The score after the edit is the score before it, plus whatever the edit adds on its own.
+Formal: The inner product is linear.
 
 The first term is at least \(\gamma\), the smallest signed score on the training messages. For the second, \(|y_i| = 1\), and the Cauchy–Schwarz inequality of lesson 9a gives \(|\langle \mathbf w, \mathbf e \rangle| \le \|\mathbf w\| \, \|\mathbf e\| = \|\mathbf e\|\). So the second term is at least \(-\|\mathbf e\|\), and the sum at least \(\gamma - \|\mathbf e\|\). When \(\|\mathbf e\| < \gamma\), that’s positive. \(\blacksquare\)
 
@@ -331,6 +333,8 @@ So ask for more. How close does the nearest training message come to a hyperplan
 Among unit halfspaces, written out:
 
 \[ \begin{gathered} \operatorname*{argmax}_{(\mathbf w, b) : \|\mathbf w\| = 1} \; \min_{i \in [m]} |\langle \mathbf w, \mathbf x_i \rangle + b| \\ \text{subject to } y_i (\langle \mathbf w, \mathbf x_i \rangle + b) > 0 \text{ for all } i \end{gathered} \]
+Tip: Of all the unit lines that get every message right, take the one whose closest message is farthest away.
+Formal: With \(\|\mathbf w\| = 1\), \(|\langle \mathbf w, \mathbf x_i \rangle + b|\) is the distance from \(\mathbf x_i\) to the line.
 
 On separable \(S\) this is the same as dropping the condition and maximizing the smallest *signed* score:
 
@@ -403,6 +407,8 @@ Why should the *shortest* \(\mathbf w\) give the *widest* street? A score is the
 **Lemma (hard-SVM finds the widest separator).** Suppose \(S\) is separable and contains both labels, and let \((\mathbf w_0, b_0)\) solve the quadratic program. Then for every \((\mathbf w, b)\) with \(\|\mathbf w\| = 1\) and \(\gamma = \min_i y_i (\langle \mathbf w, \mathbf x_i \rangle + b) > 0\),
 
 \[ \min_i \, y_i (\langle \hat{\mathbf w}, \mathbf x_i \rangle + \hat b) \ge \gamma. \]
+Tip: No separating line keeps the mail farther away than hard-SVM's line does: the message closest to hard-SVM's line is at least as far from it as the closest message is from any other line.
+Formal: \(\gamma\) is the margin of any unit halfspace that separates \(S\), and \(\|\hat{\mathbf w}\| = 1\).
 
 In words: **no separating line has a wider margin than the one hard-SVM returns.** The whole proof is a trade. Take anybody’s unit line with margin \(\gamma\), and divide it by \(\gamma\). Now every message scores at least 1, so it’s a legal entry in the program, with length \(1/\gamma\). The program’s winner is the shortest legal entry, so its length is at most \(1/\gamma\). Shrink the winner back to length 1, and its scores of at least 1 become at least \(\gamma\).
 
@@ -447,6 +453,7 @@ One more gift, in plain words first. If the source of your mail keeps a wide str
 **First, drop the bias term.** A **homogeneous** halfspace has no \(b\): \(\mathbf x \mapsto \operatorname{sign}(\langle \mathbf w, \mathbf x \rangle)\). Its hard-SVM is the program you just read with \(b\) gone:
 
 \[ \min_{\mathbf w} \|\mathbf w\|^2 \quad \text{subject to} \quad y_i \langle \mathbf w, \mathbf x_i \rangle \ge 1 \text{ for all } i. \]
+Tip: Of all the weights that give every message a signed score of at least 1, take the shortest. With no \(b\), the line has to go through the origin.
 
 As in lesson 9a, gluing a 1 onto each message turns the bias term into one more weight. There’s one difference, though. The program with \(b\) leaves \(b\) free. The homogeneous one on the glued messages minimizes \(b^2 + \|\mathbf w\|^2\): it **regularizes** \(b\) too, preferring it small. In general the two can return different halfspaces. In practice this usually makes no significant difference to the number of examples needed, and the homogeneous form is much easier to analyze. On our eight they agree, \((b, w_1, w_2) = (-1, \tfrac23, -\tfrac13)\) (next lesson’s solver will confirm it), but the ruler changes: with \(b\) in the length the margin is \(3/\sqrt{14} \approx 0.802\).
 
@@ -594,8 +601,19 @@ Take \(S = (((3, 0), +1))\). Then \(\mathbf w = \mathbf 0\), \(b = 1\) gives a s
 Show that, on a separable training sequence, the rule
 
 \[ \begin{gathered} \operatorname*{argmax}_{(\mathbf w, b) : \|\mathbf w\| = 1} \; \min_{i \in [m]} |\langle \mathbf w, \mathbf x_i \rangle + b| \\ \text{subject to } y_i (\langle \mathbf w, \mathbf x_i \rangle + b) > 0 \text{ for all } i \end{gathered} \]
+Tip: Of all the unit lines that get every message right, take the one whose closest message is farthest away.
+Formal: With \(\|\mathbf w\| = 1\), \(|\langle \mathbf w, \mathbf x_i \rangle + b|\) is the distance from \(\mathbf x_i\) to the line.
 
-is the same as \(\operatorname{argmax}_{(\mathbf w, b) : \|\mathbf w\| = 1} \min_{i \in [m]} y_i (\langle \mathbf w, \mathbf x_i \rangle + b)\). Start from the set \(G = \{(\mathbf w, b) : \|\mathbf w\| = 1 \text{ and } y_i (\langle \mathbf w, \mathbf x_i \rangle + b) > 0 \text{ for all } i\}\), the unit halfspaces that separate.
+is the same as the rule
+
+\[ \operatorname*{argmax}_{(\mathbf w, b) : \|\mathbf w\| = 1} \; \min_{i \in [m]} \, y_i (\langle \mathbf w, \mathbf x_i \rangle + b). \]
+Tip: Of all the unit lines, take the one whose worst-placed message is as far as possible on its correct side. A message on the wrong side counts as a negative distance.
+Formal: The same maximum margin, with no separate condition that every message is right.
+
+Start from the unit halfspaces that separate, and call that set \(G\):
+
+\[ G = \{(\mathbf w, b) : \|\mathbf w\| = 1, \; y_i (\langle \mathbf w, \mathbf x_i \rangle + b) > 0 \text{ for all } i\}. \]
+Tip: All the lines, written with weights of length 1, that put every training message on its correct side.
 
 ::: fold A hint
 What sign does the second rule’s best value have when \(S\) is separable? So where must its winners live? And inside \(G\), how does \(y_i s\) compare with \(|s|\), where \(s\) is the score?

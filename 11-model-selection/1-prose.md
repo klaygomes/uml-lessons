@@ -198,6 +198,7 @@ Why: there are infinitely many classes, so each can’t have all of \(\delta\). 
 
 **Add them up.** With \(\bigcup_d F_d\) the event that at least one class fails,
 \[ \mathbb P\Big[\bigcup_{d} F_d\Big] \le \sum_{d} \mathbb P[F_d] \le \sum_d w(d)\,\delta = \delta. \]
+Tip: The chance that at least one class goes wrong is no bigger than all their chances added up, and the shares of \(\delta\) were picked so that the total is \(\delta\).
 Why: the union bound of lesson 2, then \(\mathbb P[F_d] \le w(d)\,\delta\), then the weights adding to 1.
 
 **Write out the margin.** Outside that event, every class \(d\) and every \(h \in \mathcal H_d\) satisfy \(L_{\mathcal D}(h) \le L_S(h) + \varepsilon_d\). Since \(1/\delta_d = \pi^2 d^2/(6\delta)\), we get \(\log(1/\delta_d) = \log(1/\delta) + 2\log d + \log(\pi^2/6)\).
@@ -317,6 +318,8 @@ print(round(bound, 4), f"{exact:.1e}")
 **Theorem (the hold-out guarantee).** Let \(h\) be a hypothesis and let the loss take values in \([0, 1]\). Let \(V\) be a validation set of size \(m_v\), drawn independently of \(h\). Then for every \(\delta \in (0, 1)\), with probability at least \(1 - \delta\) over the choice of \(V\),
 
 \[ |L_V(h) - L_{\mathcal D}(h)| \le \sqrt{\frac{\log(2/\delta)}{2 m_v}}. \]
+Tip: The error you measure on the validation set is close to the error on new mail, and the more validation examples you have, the closer it has to be. A very unlucky validation set can break this, but that's rare.
+Formal: With probability at least \(1 - \delta\) over \(V\), for one hypothesis chosen without looking at \(V\) and a loss in \([0, 1]\).
 
 *Proof.* The hypothesis usually comes out of a learner, \(h = A(S)\), so it’s random too. The whole proof is about handling that with care.
 
@@ -332,6 +335,8 @@ Why: with \(h\) fixed, \(\theta_i\) depends on the \(i\)-th example only, and \(
 
 **Hoeffding, conditionally.** With \(a = 0\), \(b = 1\) and \(n = m_v\), and reading the bar as “given that”,
 \[ \mathbb P\left[\,|L_V(h) - L_{\mathcal D}(h)| > \varepsilon \,\middle|\, S = s\right] \le 2 e^{-2 m_v \varepsilon^2}. \]
+Tip: With the training data held fixed, a validation score that misses the true error by more than \(\varepsilon\) is unlikely, and it gets much more unlikely with each validation example you add.
+Formal: Hoeffding’s inequality, conditioned on \(S = s\).
 Why: step 3 gives exactly what Hoeffding asks for.
 
 **Unfreeze.** The same bound holds without the condition.
@@ -452,22 +457,29 @@ There’s a second promise hiding in the first. Since no candidate is off by mor
 **Theorem (validation over a finite candidate set).** Let \(H = \{h_1, \dots, h_r\}\) be a set of hypotheses and let the loss take values in \([0, 1]\). Let \(V\) be a validation set of size \(m_v\), drawn independently of \(H\). Then for every \(\delta \in (0, 1)\), with probability at least \(1 - \delta\) over the choice of \(V\),
 
 \[ \forall h \in H: \quad |L_{\mathcal D}(h) - L_V(h)| \le \sqrt{\frac{\log(2|H|/\delta)}{2 m_v}}. \]
+Tip: Every candidate's validation score is close to its error on new mail, all of them at the same time, except for rare bad draws. Trying many more candidates widens the allowed gap only slowly.
+Formal: A finite set of candidates, independent of \(V\), and a loss in \([0, 1]\). With probability at least \(1 - \delta\) over \(V\).
 
 Here \(\forall h \in H\) reads “for every \(h\) in \(H\)”, and \(|H| = r\) counts the candidates. The candidates may come from learners trained on \(S\): then \(H\) depends on \(S\), and that’s fine, because \(V\) doesn’t.
 
 *Proof.* Condition on \(H\), as in the first two steps of the hold-out proof: given \(H\), its members are fixed functions, and \(V\) is still i.i.d. from \(\mathcal D\). Set \(\varepsilon = \sqrt{\log(2r/\delta)/(2m_v)}\) and let \(B_j\) be the event that \(|L_V(h_j) - L_{\mathcal D}(h_j)| > \varepsilon\). Hoeffding, for one fixed \(j\), gives
 
 \[ \mathbb P[B_j \mid H] \le 2e^{-2 m_v \varepsilon^2} = 2e^{-\log(2r/\delta)} = \frac{\delta}{r}. \]
+Tip: The margin \(\varepsilon\) was chosen so that each candidate, taken alone, misses it with a chance of at most \(\delta\) divided by the number of candidates.
 
 The events \(B_1, \dots, B_r\) are far from independent, since they’re all about the same \(V\), and the union bound doesn’t care:
 
 \[ \mathbb P\Big[\bigcup_{j=1}^r B_j \,\Big|\, H\Big] \le \sum_{j=1}^r \frac{\delta}{r} = \delta. \]
+Tip: The chance that at least one candidate misses the margin is at most the single chances added up: \(r\) shares of \(\delta / r\), which make \(\delta\).
+Formal: The union bound, which needs no independence between the events.
 
 Outside that union every candidate is within \(\varepsilon\). The bound doesn’t depend on \(H\), so averaging over \(H\) keeps it. \(\blacksquare\)
 
 **The chain.** Write \(\hat h\) for the candidate with the smallest validation risk (this is ERM over \(H\), on \(V\)) and \(h^\circ\) for the candidate with the smallest true risk. When the theorem’s event holds,
 
 \[ L_{\mathcal D}(\hat h) \le L_V(\hat h) + \varepsilon \le L_V(h^\circ) + \varepsilon \le L_{\mathcal D}(h^\circ) + 2\varepsilon. \]
+Tip: On new mail, the candidate that won on the validation set is at most two margins worse than the best candidate.
+Formal: Holds whenever every candidate is within \(\varepsilon\) on \(V\), so with probability at least \(1 - \delta\).
 
 The first and last steps are the theorem, applied to \(\hat h\) and to \(h^\circ\). The middle one holds because \(\hat h\) has the smallest validation risk. In the team’s case, reading their test set as \(V\), \(\hat h = h_{11}\), \(h^\circ = h_9\), and each number is at least the one before:
 
@@ -771,6 +783,7 @@ print(round(emp, 3), round(margin, 3), <<approx|round(floor, 3)>>)
 *Proof.* Split once more, around \(h^*\):
 
 \[ \begin{aligned} L_S(h_S) &= \big(L_S(h_S) - L_S(h^*)\big) \\ &\quad + \big(L_S(h^*) - L_{\mathcal D}(h^*)\big) + L_{\mathcal D}(h^*). \end{aligned} \]
+Tip: The training error of the learner's rule, cut into three pieces by adding and subtracting the same numbers: its lead over the class's best rule on the training mail, how far that best rule's training score is from its real error, and that real error.
 
 The first bracket is at most 0, because ERM returns a rule with the smallest empirical risk and \(h^*\) is in the class. For the second, \(h^*\) is defined by \(\mathcal D\) and \(\mathcal H\) alone, so it doesn’t depend on \(S\): the training messages play the role of a validation set for it. The hold-out guarantee gives \(L_S(h^*) - L_{\mathcal D}(h^*) \le \sqrt{\log(2/\delta)/(2m)}\) with probability at least \(1 - \delta\). So \(L_S(h_S) \le \sqrt{\log(2/\delta)/(2m)} + L_{\mathcal D}(h^*)\). \(\blacksquare\)
 

@@ -106,7 +106,7 @@ try {
   let id = 0;
   socket.onmessage = ({ data }) => { const m = JSON.parse(data); if (m.id) waiting.get(m.id)(m.result ?? {}); else listeners.get(m.sessionId)?.(m); };
   const send = (method, params = {}, sessionId) => new Promise(done => { waiting.set(++id, done); socket.send(JSON.stringify({ id, method, params, sessionId })); });
-  for (const [width, theme] of asked.length ? [] : [[1280, 'light'], [390, 'dark']]) {
+  for (const [width, theme] of asked.length ? [] : [[1280, 'light'], [390, 'light']]) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const loaded = new Promise(done => listeners.set(sessionId, ({ method, params }) => {

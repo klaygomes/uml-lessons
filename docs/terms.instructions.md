@@ -86,7 +86,23 @@ flowchart TD
 
 A single letter entry is marked only where it is the whole formula (`h_j`, `\mathcal D`). Inside a longer expression nothing is marked except sequences and whole-formula entries. `python3 _kit/check_terms.py` lists the formulas that are marked only in part, so each one is a decision somebody looked at.
 
-### A tip for a whole formula
+### A tip for a whole display formula
+
+Write it in the lesson, on the line right after the formula. No TeX in `terms.yml`.
+
+```text
+\[ ... \]
+Tip: One or two plain sentences on what the whole line says.
+Formal: (optional) the exact name or condition.
+```
+
+- One line each, with nothing between them and the formula. Inline math and bold work. It works inside folds, statements, answers and guesses.
+- The page shows one dotted line under the whole formula, and none under pieces of it. The text never appears in the story; a screen reader reads it after the formula.
+- Not for the `formula` blocks with their own steps.
+- In a translation, translate the text and keep the words `Tip:` and `Formal:`.
+- `python3 _kit/check_terms.py` notes every display formula that has no whole tip.
+
+### A tip for a whole inline formula, or one that repeats
 
 ```yaml
 "formula 1":

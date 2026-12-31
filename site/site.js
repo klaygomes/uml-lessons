@@ -72,7 +72,7 @@
     document.body.append(box);
     let loading;
     const load = () => loading ||= new Promise((done, fail) => {
-      document.head.append(el('script', { src: `${root}/site/search-index.js`, onload: done, onerror: fail }));
+      document.head.append(el('script', { src: `${root}/site/search-index.js?h=${Math.floor(Date.now() / 36e5)}`, onload: done, onerror: fail }));
     });
     let active = 0;
     const show = () => {
@@ -224,6 +224,7 @@
 
     const seen = new Map();
     for (const math of document.querySelectorAll('main .katex-html')) {
+      if (math.closest('.katex-display')?.nextElementSibling?.matches('.k-formula-tip')) continue;
       if (math.closest('h1, h2, h3, h4, .k-formals, .lab, .k-reader-formula, .k-reader-math > .display-math, .k-reader-steps, .k-guess-options, button, figure, nav')) continue;
       const named = whole.get(texKey(math.parentElement.querySelector('annotation').textContent));
       const bases = [...math.querySelectorAll(':scope > .katex-base')];
@@ -250,6 +251,17 @@
         formula.dataset.symbols = '';
       }
     }
+  }
+
+  const wholeTips = new Map();
+  for (const source of document.querySelectorAll('main .k-formula-tip')) {
+    const math = source.previousElementSibling?.querySelector('.katex-html');
+    if (!math || math.closest('button, .lab, .k-guess-options')) continue;
+    math.classList.add('term', 'term-symbol');
+    wholeTips.set(math, source);
+    const formula = math.closest('.katex');
+    formula.tabIndex = 0;
+    formula.dataset.symbols = '';
   }
 
   let pop, owner, timer;
@@ -296,6 +308,7 @@
     }
     const tips = target.matches('.katex') ? [...target.querySelectorAll('.term-symbol')] : [target];
     return tips.map(t => {
+      if (wholeTips.has(t)) return el('div', {}, ...wholeTips.get(t).cloneNode(true).childNodes);
       const box = el('div', {}, ...(t.dataset.label ? [el('strong', { textContent: t.dataset.label })] : []), t.dataset.tip);
       const formal = document.querySelector(`[data-formal="${CSS.escape(t.dataset.term)}"]`);
       if (formal) box.append(el('div', { className: 'tip-formal' }, el('b', { textContent: WORDS.formally }), ' ', ...formal.cloneNode(true).childNodes));
@@ -317,20 +330,23 @@
     owner.setAttribute('aria-describedby', 'tip-pop');
     place(target);
   };
-  const later = () => { clearTimeout(timer); timer = setTimeout(hide, 150); };
+  const later = () => { clearTimeout(timer); timer = setTimeout(hide, 250); };
   const TIPPED = '.term, a.lesson-link, a[href^="#figure-"], .katex[data-symbols]';
   const rawTargetOf = e => (e.target instanceof Element ? e.target.closest(TIPPED) : null);
   const targetOf = e => headOf.get(rawTargetOf(e)) || rawTargetOf(e);
   document.addEventListener('pointerover', e => {
     const target = targetOf(e);
-    if (target && e.pointerType === 'mouse' && !target.matches('.katex')) { clearTimeout(timer); timer = setTimeout(() => open(target), 120); }
+    if (!target || e.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    const around = owner && target !== owner && target.matches('.katex') && target.contains(owner);
+    timer = setTimeout(() => open(target), around ? 500 : 120);
   });
   document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && rawTargetOf(e) && !rawTargetOf(e).contains(e.relatedTarget)) later(); });
   document.addEventListener('focusin', e => { const target = targetOf(e); if (target && target.matches(':focus-visible')) open(target); });
   document.addEventListener('focusout', e => { if (targetOf(e) === owner) later(); });
   document.addEventListener('click', e => {
     const target = targetOf(e);
-    if (target?.matches('.term')) open(target);
+    if (target?.matches('.term, .katex[data-symbols]')) open(target);
     else if (!pop?.contains(e.target)) hide();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });

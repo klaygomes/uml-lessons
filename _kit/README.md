@@ -71,6 +71,7 @@ Found by itself, with nothing to write: statements (`**Theorem`, `**Definition` 
 | `page.py` | Builds the page and runs the build checks. |
 | `moments.py` | Turns the `:::` blocks of the lesson text into HTML. |
 | `numbers.js` | Brazilian numbers in the labs and figures of Portuguese pages. See `docs/translation.md`. |
+| `stamp.py` | Versions the style and script links. See "Fresh files". |
 | `localize.py` | The Portuguese edition. See `docs/translation.md`. |
 | `reader.py` | The `::: formula` block. |
 | `math.mjs` | Renders the math with KaTeX from `LEARNING_LADDER_HOME`. |
@@ -83,7 +84,7 @@ Found by itself, with nothing to write: statements (`**Theorem`, `**Definition` 
 | `read.py` | Renders `1-prose.md` and `1-sheet.md` to readable pages. |
 | `index.py` | Writes the course home, the credits page and the search index. The lead runs it last. |
 | `credits.py` | The credits and license page. |
-| `check_look.mjs` | Opens built pages in headless Chrome at 1280 and 390 px, light and dark. |
+| `check_look.mjs` | Opens built pages in headless Chrome at 1280 and 390 px, with the system set to dark, and fails if a page stops being light. |
 | `check_terms.py` | Terms without a tip, tips in the wrong place, broken links; lists mentions of later lessons as notes. |
 | `demo/moments/` | A sample lesson with every block, a stepped figure and a small lab. |
 
@@ -175,6 +176,10 @@ Found without any mark in the text:
 ## Terms
 
 See `docs/terms.instructions.md`. Words are marked at build time (`terms.py`); symbols and sequences of symbols in the browser (`site/site.js`), on the rendered formula.
+
+## Tips on formulas
+
+A display formula takes its whole tip from the `Tip:` and `Formal:` lines written after it (`formulas.py`; syntax in `docs/terms.instructions.md`). Anywhere on a formula that has a tip opens it, by pointer, touch or keyboard. On a marked piece you get that piece's tip; elsewhere, the whole formula's, or all its pieces'. Small pieces have an invisible target of 24 px.
 
 ## Figures
 
@@ -363,3 +368,16 @@ To move to another version: copy `pyodide.mjs`, `pyodide.asm.mjs`, `pyodide.asm.
 | Punctuation stays with its formula | `math.mjs`, `.k-glue` in `site.css` | An inline formula and the mark, hyphenated word, or bracket touching it are wrapped in one box. A formula that does not fit in the rest of the line moves to the next with its mark; one wider than the column still breaks between its own pieces. (Chrome breaks between a formula and a comma whatever `white-space` says, hence the box.) |
 | "I’m stuck, show me anyway" | `page.js`, words `stuck` and `stuck_sure` in both `ui.json` | Under every locked block (`k-working`), a quiet text button. The first press only asks again; the second opens the block. Escape or leaving the button forgets the first press. No timer and no count of tries, so a reader in a hurry is never made to wait. The lab stays usable. |
 | The verdict comes into view | `page.js` | On screens up to 720 px, after a button in a lab is pressed: if every message that changed (`aria-live`, `role="status"`, `output`, `.readout`, `.k-feedback`) is below the screen, the page scrolls just far enough to show the first. With reduced motion it jumps instead of gliding. Desktop never scrolls. A lab gets this by putting its verdict in a live region. |
+
+## The look
+
+The frame, type, colors and spacing are those of the STM32 course, measured on its live pages; the numbers live in `tokens.css`, `lesson.css` and `site/site.css`. There is one theme, light: no `prefers-color-scheme` or `data-theme` rules anywhere, in pages, figures or labs.
+
+## Fresh files
+
+Hosts let browsers keep style and script files for hours. Every page links them as `file.css?v=fingerprint`, made from the content, so a changed file is fetched at once and an unchanged one changes no page. `build.py`, `index.py` and `read.py` stamp what they write; `python.js` carries its version on to its worker; the search index is fetched afresh every hour. After changing a shared file, stamp the pages nobody rebuilt:
+
+```sh
+python3 _kit/stamp.py          # every page, both languages
+python3 _kit/stamp.py --check  # fails when a page is behind: run before publishing
+```
