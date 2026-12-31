@@ -118,8 +118,8 @@ export default k => {
     const ph = L.phone;
     const ROWS = [
       ['answers included?', [['supervised', true], ['reinforcement', false], ['unsupervised', false]]],
+      ['who picks the examples?', [['helpful', false], ['indifferent nature', true], ['adversarial', false]]],
       ['can the learner ask?', [['passive', true], ['active', false]]],
-      ['what kind of teacher?', [['helpful', false], ['indifferent nature', true], ['adversarial', false]]],
       ['all at once, or as you go?', [['batch', true], ['online', false]]],
     ];
     const cell = (x, y, w, [name, focus]) => g({},

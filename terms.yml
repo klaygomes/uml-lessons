@@ -65,7 +65,7 @@ active learner:
   also: [active learning, active learners]
   kind: idea
   lesson: 1
-  tip: "A learner that asks for the labels it wants, or writes its own test messages."
+  tip: "A learner that asks for the labels it wants, or writes its own messages to be labelled."
 passive learner:
   also: [passive learning, passive learners]
   kind: idea
@@ -89,7 +89,7 @@ generalization:
 bait shyness:
   kind: idea
   lesson: 1
-  tip: "A rat’s habit of nibbling new food, and never touching it again if it made it ill."
+  tip: "A rat’s habit of nibbling new food, and then avoiding it if it made it ill."
 inductive reasoning:
   kind: idea
   lesson: 1
@@ -122,7 +122,7 @@ No-Free-Lunch theorem:
   also: [No-Free-Lunch]
   kind: idea
   lesson: 1
-  tip: "For any learner that has seen less than half of the possible messages, there’s a world where it does badly, although another learner would do well there."
+  tip: "For any learner that has seen less than half of the possible messages, there’s a world where it often does badly, although another learner would do well there."
 reinforcement learning:
   kind: idea
   lesson: 1

@@ -16,4 +16,4 @@ Also by the same author
 - Styling and the behaviour of term tips, search, and the layout check are adapted from stm32-lessons (https://github.com/klaygomes/stm32-lessons), MITNC-1.1.
 
 Source
-- Shai Shalev-Shwartz and Shai Ben-David, Understanding Machine Learning: From Theory to Algorithms, Cambridge University Press, 2014. The lessons are original explanations; no text from the book is reproduced.
+- Shai Shalev-Shwartz and Shai Ben-David, Understanding Machine Learning: From Theory to Algorithms, Cambridge University Press, 2014. The lessons follow its order of topics and teach its results; the explanations, stories, figures, labs, and code are our own, and no text from the book is reproduced.

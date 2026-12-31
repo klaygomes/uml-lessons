@@ -1,36 +1,36 @@
 # Learning Needs a Bias
 
-## The filter that learned nothing
+## The filter that aced everything it had seen
 
 Your new mail filter just sent in its first report, and it’s beautiful: **100%**. Every single message your users had labelled, it gets right. Not one mistake.
 
 Then your phone starts buzzing. The inbox is full of junk! Prize draws, fake invoices, “FREE” in capital letters. You check the messages the filter had never seen before, and there it’s right about as often as a coin.
 
-Welcome to the mail room. Your company gets thousands of messages a day, and a good share of them are junk. Your job, for this whole course, is to build the learner behind the mail filter: people in the company label some messages by hand, clicking “junk” or “keep”, and the learner looks at those and comes up with a way to label all the others.
+Welcome to the mail room. Your company gets thousands of messages a day, a good share of them junk, and you’re building the learner behind the filter. People label some messages by hand, “junk” or “keep”, and the learner has to label all the others.
 
 You shipped version one last week, and you were rather proud of it. It remembers every message a user has ever labelled, and when one of them arrives again, it gives back the user’s label. When a message it has never seen arrives, it plays safe and says “keep”.
 
-So how can a program be perfect on everything it was shown and useless on everything else? And what would it even mean to do better? Don’t answer yet. It’s the very first question of learning theory, and two animals have been working on it for us.
+So how can a program be perfect on everything it was shown and useless on everything else? And what would it even mean to do better? That’s the first question of learning theory, and two animals have been working on it for us.
 
 ## A rat, a pigeon, and a feeder
 
-First, the rat. Rats don’t trust food they don’t know. Offered something new, a rat nibbles a tiny bit and waits. If it gets ill, it will often pin the blame on that food and leave it alone from then on. One bad evening is enough. This is called **bait shyness**.
+First, the rat. Anyone who has tried to poison rats will tell you the annoying part: they taste first. Offered something new, a rat takes a tiny nibble and waits. If it gets ill, it will often blame that food and leave it alone from then on. One bad evening can be enough. This is called **bait shyness**.
 
 And it isn’t just remembering one meal. The rat will turn down pieces it has never met, as long as they smell and taste like the guilty one. Using past examples to label new ones is called **generalization**, and it’s the heart of learning.
 
-Hold your version one up against that. A filter that stores what users marked as junk, and flags a new message only when it matches a stored one exactly, is **learning by memorization**. It does learn from experience, but it has nothing to say about a message it hasn’t seen. A smarter filter would notice what the junk has in common, say some words that keep showing up, and try those on new mail.
+Your version one only does **learning by memorization**: it flags a stored message and has nothing to say about a new one. A smarter filter would notice what the junk has in common, say words that keep showing up, and try those on new mail.
 
-Guessing a general rule from particular cases has a catch, though. It’s called **inductive reasoning**, and it can lead you somewhere silly. Enter the pigeon.
+Guessing a general rule from particular cases has a catch, though. It’s called **inductive reasoning**, and it can lead you somewhere silly. To see how silly, spend a minute as a pigeon.
 
-The psychologist B. F. Skinner put hungry pigeons in a cage with a feeder that dropped food at regular intervals, whatever the birds were doing. When the first food dropped, each pigeon happened to be doing *something*: pecking, say, or turning its head. The bird tied the food to that action and did more of it. So it was probably doing it again when the next food arrived, which tied the knot even tighter. Skinner called this superstition. Picture a pigeon turning its head with great conviction, waiting for a lunch that was coming anyway.
+You’re hungry, and you’re in a box with a food hopper that opens on a timer. Nothing you do will hurry it, but nobody told you that. It opens. What were you doing just then? Turning your head, as it happens. Interesting. You do it some more. Now that you’re turning your head so much, you’re very likely turning it when the hopper opens again. Proof! By the afternoon you’re a pigeon with a method, and lunch keeps arriving to confirm it.
 
-The pigeons generalized too, but from a coincidence.
+The psychologist B. F. Skinner ran that box, watched most of his birds invent rituals of their own, and called it superstition. The pigeons generalized too, but from a coincidence.
 
-So both animals learned from examples, and both ended up with a rule that fits what they saw. One rule is useful and the other is nonsense. What did the rat have that the pigeon didn’t? Keep that question in your pocket, because your filter is in trouble of the same family.
+So both animals learned from examples, and both ended up with a rule that fits what they saw. One rule is useful and the other is nonsense. What did the rat have that the pigeon didn’t? Keep that question in your pocket.
 
 ## A world small enough to hold in your hand
 
-The real mail room has far too many possible messages to think about, so let’s shrink it until it fits on a napkin. Every message is described by just four yes/no **features**:
+Real mail is too big to think about, so let’s shrink it until it fits on a napkin. Every message is described by just four yes/no **features**:
 
 - F: the subject says “FREE”.
 - L: the message has a link.
@@ -39,7 +39,7 @@ The real mail room has far too many possible messages to think about, so let’s
 
 We write a message as four bits, in that order. So 1011 means: says “FREE”, no link, unknown sender, sent at night. Four bits give exactly \(2^4 = 16\) possible messages. We’ll call the set of all of them \(\mathcal X\), the **domain set**. Every message gets a label from \(\mathcal Y = \{0, 1\}\), where 1 means junk and 0 means keep.
 
-Now a secret that we know and the learner doesn’t: in this little world, a message is junk exactly when its subject says “FREE”. The other three features are pure noise. We’ll call this true labelling \(f\), so \(f(x)\) is the first bit of \(x\).
+Now a secret that we know and the learner doesn’t: in this little world, a message is junk exactly when its subject says “FREE”. The rest is noise. We’ll call this true labelling \(f\), so \(f(x)\) is the first bit of \(x\).
 
 Your users label eight messages. One labelled message is an **example**, written \(z = (x, y)\): a message \(x\) and its label \(y\). The examples, in the order the learner sees them, form the **training sequence** \(S = (z_1, \dots, z_8)\). (People often say “training set”, but it’s a sequence: order matters, and repeats are allowed.) Here it is.
 
@@ -68,7 +68,9 @@ Four. It says “keep” to all eight. The four that start with 0 really are kee
 
 [[diagram:messages]]
 
-So the memorizer has two very different report cards: one for the eight messages it was shown, and one for all sixteen. Both deserve a name.
+So that coin was its score on the mail it hadn’t seen. Spread its mistakes over all the mail, seen and unseen, and it’s 4 out of 16.
+
+So there are two very different report cards, and both deserve a name.
 
 The **empirical risk** \(L_S(h)\) is the fraction of the training examples that \(h\) gets wrong. Try it by hand on “unknown sender means junk”, which we’ll call \(h_U\), using only examples 6, 7 and 8. It’s right on 0100, wrong on 1101, wrong on 0010. So \(2/3\). In symbols, for any hypothesis and any \(m\) examples:
 
@@ -139,13 +141,13 @@ When \(S\) is random, we write \(S \sim \mathcal D^m\): the messages are drawn i
 
 ## How many explanations fit?
 
-Here’s the question that cracks the whole thing open.
+Now for the question that gives the game away.
 
 ::: think
 The memorizer’s hypothesis fits all eight labels. It’s one consistent hypothesis. How many others are there? A handful? Dozens? Make a guess before you count.
 :::
 
-A hypothesis on our tiny world picks a label for each of the 16 messages, so there are \(2^{16} = 65{,}536\) of them. Each example throws out every hypothesis that disagrees with it, which is exactly half of those still standing. After all eight, the survivors number
+A hypothesis on our tiny world picks a label for each of the 16 messages, so there are \(2^{16} = 65{,}536\) of them. Each new message throws out every hypothesis that disagrees with its label, which is exactly half of those still standing. After all eight, the survivors number
 
 \[ 2^{16 - 8} = 2^8 = 256. \]
 
@@ -219,13 +221,13 @@ print(sum(h[X.index((1, 0, 0, 0))] for h in H))
 It prints 256 and 128. A hypothesis here is just a tuple of 16 labels, and the proposition is about how many tuples make it through the filter.
 :::
 
-Play with it in a bigger world. The lab has ten features, so 1,024 possible messages, and a hidden junk feature that nobody tells you. You watch two learners: the memorizer, and one that only believes in ten simple hypotheses, \(h_1, \dots, h_{10}\), where \(h_j\) says junk exactly when feature \(j\) is present. A wrong hypothesis that still agrees with every example so far is an **impostor**. Make your guess, and the slider drops to 4 examples, where impostors are still alive. Then drag it up one step at a time and watch them die.
+Now a bigger world: ten features, 1,024 messages, and a secret junk feature. The memorizer races a learner that only believes ten simple stories, \(h_1, \dots, h_{10}\), where \(h_j\) says junk exactly when feature \(j\) is present. A wrong one that still fits every example is an **impostor**. Guess first, then drag the slider up and watch them get caught.
 
 [[lab]]
 
 ## What the rat knows
 
-The psychologists Garcia and Koelling went back to the rats, and what they found is wonderfully specific. Follow a new food with an electric shock instead of nausea, and the rats don’t learn to avoid the food, even after many tries. Follow a *sound* with nausea, and they don’t learn to avoid the sound. Taste and nausea? They connect those readily. Some other coincidences in time, like these two, they pass over, however often they repeat.
+Two psychologists, Garcia and Koelling, then set out to mislead some rats. They followed a *sound* with nausea: the rats went right on ignoring the sound. They followed a new food with an electric shock: the rats didn’t learn to avoid the food, even after many repeats. Only when a taste was followed by nausea did the lesson stick, and then it stuck fast. A rat simply won’t entertain some stories, however often you tell them.
 
 Sounds like a defect, doesn’t it? Let’s ask the two animals.
 
@@ -236,7 +238,7 @@ Sounds like a defect, doesn’t it? Let’s ask the two animals.
 
 **Pigeon:** It fits the data!
 
-**Rat:** So does a lot of nonsense. Where I live, sounds hardly ever give anybody a bellyache, so never blaming them costs me nothing. And no sound can ever fool me into thinking it made me sick.
+**Rat:** So does a lot of nonsense. Where I live, sounds hardly ever give anybody a bellyache, so never blaming them costs me next to nothing. And no sound can ever fool me into thinking it made me sick.
 
 **Pigeon:** And if one day a sound really does?
 
@@ -245,11 +247,11 @@ Sounds like a defect, doesn’t it? Let’s ask the two animals.
 
 The rat was born knowing where to look. That’s the whole lesson, so let’s give it its name. A learner’s **inductive bias** is the prior knowledge it brings before the first example: which explanations it’s even willing to consider. The pigeon has none to speak of, so whatever it happened to be doing becomes the explanation.
 
-How do you put a bias into a program? You fix, in advance, a **hypothesis class** \(\mathcal H\): the set of hypotheses the learner is allowed to return. It looks at the examples, returns a hypothesis from \(\mathcal H\) that fits them, and never strays outside.
+How do you put a bias into a program? You fix, in advance, a **hypothesis class** \(\mathcal H\): the set of hypotheses the learner is allowed to return. It looks at the examples, returns a hypothesis from \(\mathcal H\) that fits them, if one does, and never strays outside.
 
-So your memorizer is the pigeon. It does make a choice, since it always says keep to a message it hasn’t seen. But that’s a tie-breaker, not knowledge: nothing in it has anything to do with junk. Its class was everything: all 65,536 hypotheses were on the table.
+So your memorizer shares the pigeon’s problem: nothing was ruled out before the first example. It does make a choice, since it always says keep to a message it hasn’t seen. But that’s a tie-breaker, not knowledge: nothing in it has anything to do with junk. Its class was everything: all 65,536 hypotheses were on the table.
 
-A bias has a price. The stronger it is, the fewer examples you need, and the less flexible your learner becomes. And you can’t dodge it: some bias is unavoidable. The precise version of that claim is the **No-Free-Lunch theorem**, and we’ll prove it later on.
+A bias has a price: the stronger it is, the fewer examples you need, and the less flexible you get. You can’t dodge it either. The precise version is the **No-Free-Lunch theorem**, and we’ll prove it later on.
 
 ## A bias, one example at a time
 
@@ -257,7 +259,9 @@ Let’s give your learner a bias and watch it work. It gets only four hypotheses
 
 \[ \mathcal H_1 = \{ h_F, h_L, h_U, h_N \}, \qquad h_j(x) = x_j. \]
 
-**\(h_j\) answers with feature \(j\).** Our new learner, call it **consistent-feature**, keeps the ones that agree with every example and returns one of them at random. It has to pick blindly: it has no idea which feature is the real one. Since the truth \(h_F\) is in the class, at least one always survives.
+(The little 1 is for “one feature”.)
+
+**\(h_j\) answers with feature \(j\).** Our new learner, call it **consistent-feature**, keeps the ones that agree with every example and returns one of them at random. It has to pick blindly: it has no idea which feature is the real one. If every name ever got crossed off, it would hand back nothing and report FAIL. Here the truth \(h_F\) is in the class, so at least one always survives.
 
 Feed it the same eight examples. A hypothesis is out the first time its bit and the label disagree.
 
@@ -279,18 +283,23 @@ But look how long \(h_U\) hung on. If your users had stopped after six examples,
 | 7 | 1101 | junk | F | 512 |
 | 8 | 0010 | keep | F | 256 |
 
-Python can replay the table. Each example keeps only the features whose bit matches its label, and each one also halves the count of all hypotheses.
+Python can replay the table. Each example keeps only the features whose bit matches its label, and then really counts, filtering all 65,536 hypotheses.
 
 ```python
+from itertools import product
+
 bits = ["1111", "0000", "1110", "1011",
         "0001", "0100", "1101", "0010"]
 S = [(tuple(map(int, b)), int(b[0])) for b in bits]
 H_1 = {"F": 0, "L": 1, "U": 2, "N": 3}
 alive = set(H_1)
+every_h = list(product([0, 1], repeat=16))
 for i, (x, y) in enumerate(S, 1):
     alive = {j for j in alive if x[H_1[j]] == y}
+    at = int("".join(map(str, x)), 2)
+    every_h = [h for h in every_h if h[at] == y]
     print(i, "".join(sorted(alive, key=H_1.get)),
-          2 ** (16 - i))
+          len(every_h))
 ```
 
 It prints the two survivor columns row by row, from `1 FLUN 32768` down to `8 F 256`.
@@ -298,32 +307,32 @@ It prints the two survivor columns row by row, from `1 FLUN 32768` down to `8 F 
 
 So you can fail like the pigeon, or like the rat.
 
-- **The pigeon’s failure: a class too large for the examples.** So many hypotheses fit that a coincidence can win. The memorizer is the extreme case. More examples, or a smaller class that still holds the truth, cure it (the memorizer would need to see nearly every message).
+- **The pigeon’s failure: a class too large for the examples.** So many hypotheses fit that a coincidence can win. The extreme case is the memorizer’s class, which is everything. More examples, or a smaller class that still holds the truth, cure it (the memorizer would need to see nearly every message).
 - **The rat’s failure: a class that misses the truth.** Drop the rat into a world where sickness really is announced by a click, and it’ll never learn that. No number of examples helps, because the right hypothesis was never let in.
 
 Later on, these two turn into a precise tradeoff.
 
 ## How long does a coincidence last?
 
-I have a confession. I chose those eight examples so that the impostor would last. If your users picked messages at random, how often would it happen? This one you can work out yourself, and it tells you how many labels buy how much safety.
+I have a confession: I chose those eight examples so that the impostor would last. How long does one last when your users label messages at random? You can work that out yourself.
 
-Start with one impostor, U, and one random message. U agrees with F half the time. With two messages there are four equally likely stories (agree and agree, agree and miss, miss and agree, miss and miss), and U survives only the first: \(1/4\). With \(m\) messages, \(1/2^m\).
+Put U in the dock. Its story is “unknown sender means junk”, and it sticks to that story as long as no message contradicts it. On one random message, U and F agree half the time, so U walks free with chance \(1/2\). With two messages there are four equally likely stories (agree and agree, agree and miss, miss and agree, miss and miss), and U survives only the first: \(1/4\). With \(m\) messages, \(1/2^m\).
 
-Now all three impostors, L, U and N, on one message. Each is caught with chance \(1/2\), all three at once with chance \(1/8\), so at least one is still standing with chance \(7/8\).
+Now all three suspects, L, U and N, each wrong on half the messages, and one message to catch them. All three get caught together with chance \(1/2 \cdot 1/2 \cdot 1/2 = 1/8\). Turn that round: the chance that **somebody** is still standing is one minus the chance that nobody is, so \(7/8\). With \(m\) messages, the same move works. Each one is caught with chance \(1 - 2^{-m}\), all three with that cubed, and somebody survives with one minus the cube.
 
-This is the steepest stretch of the page, so the first time through, the bold sentence under the formulas is all you need. For \(m\) messages the same moves give the next statement. Two signs in it: \(S \sim \mathcal D^m\) means that the \(m\) messages are drawn **independently and identically distributed** (i.i.d.), each from the same \(\mathcal D\) and none influencing another, and \(\exists j\) reads “there exists a \(j\)”.
+That’s the whole result. Two signs to meet before it goes formal: \(S \sim \mathcal D^m\) means that the \(m\) messages are drawn **independently and identically distributed** (i.i.d.), each from the same \(\mathcal D\) and none influencing another. And \(\exists j\) reads “there exists a \(j\)”.
 
-**Proposition 2 (how long a coincidence survives).** Let \(S \sim \mathcal D^m\) in our tiny world. For each wrong hypothesis \(h_j \in \{h_L, h_U, h_N\}\),
+**Proposition 2 (how long a coincidence survives).** Let \(\mathcal D\) be uniform on the 16 messages of our tiny world, and let \(S \sim \mathcal D^m\). For each wrong hypothesis \(h_j \in \{h_L, h_U, h_N\}\),
 
 \[ \mathbb P_{S \sim \mathcal D^m}\left[ L_S(h_j) = 0 \right] = 2^{-m}, \]
 
 and the probability that at least one of the three survives is
 
-\[ \mathbb P\left[ \exists j \in \{L, U, N\} : L_S(h_j) = 0 \right] = 1 - \left(1 - 2^{-m}\right)^3 \le 3 \cdot 2^{-m}. \]
+\[ \begin{aligned} &\mathbb P\left[ \exists j \in \{L, U, N\} : L_S(h_j) = 0 \right] \\ &\quad = 1 - \left(1 - 2^{-m}\right)^3 \\ &\quad \le 3 \cdot 2^{-m}. \end{aligned} \]
 
 **Each impostor survives \(m\) random examples with chance \(2^{-m}\), and the chance that any of the three survives is at most three times that.** At \(m = 6\) it’s about \(4.6\%\).
 
-The trick of the proof: fix the F bit. L, U and N are three separate fair coins, so “matches F or not” is three separate fair coins too. That’s true when F is 0 and when F is 1, so it’s true always. Multiply across coins and across messages, and you’re done.
+One thing has to be earned: may we multiply across the three suspects, when all of them are compared with the same F bit? We may. Fix what F says. Then L matches it or not depending on L’s own coin, U on U’s, N on N’s: three coins that don’t talk to each other, whether F is 0 or 1.
 
 ::: fold The full proof, in six steps
 *Proof.* Each impostor is a run of coin flips, and the three runs don’t know anything about each other.
@@ -351,9 +360,11 @@ Put numbers in. With six random examples, the chance that some impostor is still
 :::
 
 ::: fold The independence argument, carefully
-This shows why the three events “L survives”, “U survives” and “N survives” are independent, although all three compare against the same F bit.
+This shows why “L survives”, “U survives” and “N survives” are independent, although all three are compared with the same F bit. In plain words first: once you know what F says, each of the other three bits decides its own match, with its own fair coin. That holds when F says 0 and when it says 1, so knowing F or not makes no difference.
 
-First, within one message. Define three agreement bits, \(b_j = \mathbb 1[x_j = x_F]\), using indicator notation: \(\mathbb 1[\text{statement}]\) is 1 when the statement is true and 0 when it is false. Fix the value of \(x_F\). Then each \(b_j\) is a function of \(x_j\) alone, and \(x_L, x_U, x_N\) are independent fair coins, so \(b_L, b_U, b_N\) are independent fair coins. That is a statement about the case \(x_F = 0\) and, separately, the case \(x_F = 1\). But the answer is the same joint distribution in both cases, so it doesn’t depend on \(x_F\), and averaging over \(x_F\) gives it back unchanged: without any conditioning, \(b_L, b_U, b_N\) are independent fair coins.
+Now with every step shown.
+
+First, within one message. Define three agreement bits, \(b_j = \mathbb 1[x_j = x_F]\), using indicator notation: \(\mathbb 1[\text{statement}]\) is 1 when the statement is true and 0 when it is false. Fix the value of \(x_F\). Then each \(b_j\) is a function of \(x_j\) alone, and \(x_L, x_U, x_N\) are independent fair coins, independent of \(x_F\), so \(b_L, b_U, b_N\) are independent fair coins. That is a statement about the case \(x_F = 0\) and, separately, the case \(x_F = 1\). The joint distribution (the chances of all eight yes/no combinations) is the same in both cases, so averaging over \(x_F\) gives it back unchanged: without knowing \(x_F\), \(b_L, b_U, b_N\) are independent fair coins.
 
 Second, across messages. The \(m\) messages are drawn independently, so the bits of different messages are independent of each other. Together with the first step, all \(3m\) bits \(b_j^{(i)}\) (the agreement bit \(b_j\) of message \(i\)), for \(j \in \{L, U, N\}\) and \(i \in [m]\), are mutually independent. The event “\(h_j\) survives” is “\(b_j^{(i)} = 1\) for every \(i\)”, which depends only on the \(m\) bits in row \(j\). Events built from disjoint groups of independent bits are independent, so the three survival events are independent.
 
@@ -383,9 +394,17 @@ for m in (6, 8):
 It prints `6 0.0471 0.0461 0.0469` and `8 0.0118 0.0117 0.0117`: the simulation lands close to the exact value. At \(m = 6\), random noise even pushes it a hair past the bound, which limits the true chance, not one experiment. Look at what `impostor_survives` checks: hypothesis \(h_j\) survives when bit \(j\) equals the F bit on every message, which is exactly the event \(L_S(h_j) = 0\).
 :::
 
-The simple bound is the handy one. Want less than a 1% chance of any impostor among your three? You need \(3 \cdot 2^{-m} \le 0.01\), so \(2^m \ge 300\). Double until you get there: 256 is too small, 512 will do, so \(m = 9\).
+The ceiling \(3 \cdot 2^{-m}\) is the one to use in a meeting, and here comes your manager.
 
-The bound is just the number of wrong hypotheses, times a factor that halves with every example. That rests on the **union bound**: the chance that at least one of several events happens is at most the sum of their chances. So with more impostors, each wrong on half the messages, put their number where the 3 is. A smaller class has fewer impostors to get rid of, and needs fewer examples. The general version, for any finite class and any distribution, is the first real theorem of the course, and it comes next time.
+::: pencil
+“I want the chance of any impostor, out of those three, under 1%,” says your manager. “And I’m paying per label.” What’s the smallest \(m\) for which \(3 \cdot 2^{-m}\) keeps that promise?
+
+:::: answer Check your answer
+You need \(3 \cdot 2^{-m} \le 0.01\), which is \(2^m \ge 300\). Double until you get there: \(2^8 = 256\) is too small, \(2^9 = 512\) will do. So \(m = 9\): nine clicks from your users, and your manager gets to feel generous.
+::::
+:::
+
+That ceiling is the **union bound** at work: the chance that at least one of several things happens is at most the sum of their chances. So a small class is cheap: few impostors, and every label works against all of them at once.
 
 ::: romanesco
 When somebody promises you a guarantee about learning from random examples, listen for the word “probably”. It’s in there, even when they mumble it.
@@ -393,15 +412,19 @@ When somebody promises you a guarantee about learning from random examples, list
 
 ## Fix the bug
 
-The spammers noticed. This week, junk no longer says “FREE”. Some other feature marks it, and nobody knows which. A hand-written “junk if it says FREE” would be dead in the water. A learner can chase them: you just train it again on fresh examples.
+The spammers have been reading your release notes. This week some other feature marks junk, and they aren’t telling which. “Junk if it says FREE” is now a doorstop, but a learner can simply be trained again.
 
-In the lab below you choose two things: the hypothesis class the learner searches, and how many messages your users label. Every label costs a real person a click, and **your budget this week is 12 labels**. You’re after a filter whose true risk is under 1% on fresh messages, and not by luck: the chance that a wrong hypothesis is still consistent must be under 1% too.
+You choose its hypothesis class and how many messages get labelled, and **your budget is 12 labels**. Whichever feature they pick, you want true risk under 1%, and not by luck: the chance that a wrong hypothesis is still consistent must be under 1% too. (Every wrong one here misses at least a quarter of the mail, so “under 1%” means exactly the right one.)
 
-There are two newcomers on the menu. One is narrower: one feature, but only among the first three. Small is cheap. Is it safe?
+Two new classes are on the menu. The small one has one feature, but only among the first three. The big one has the ten one-feature hypotheses **and** every pair \(h_j \wedge h_k\). The sign \(\wedge\) means “and”: the pair says junk only when features \(j\) and \(k\) are both present. So on 1010, “FREE and unknown sender” says junk, and “FREE and has a link” says keep. That’s \(10 + 45 = 55\) hypotheses, the 45 being \(\binom{10}{2} = 10 \cdot 9 / 2\), the number of ways to pick two features out of ten.
 
-The other is bigger. Besides the ten one-feature hypotheses, it has every pair \(h_j \wedge h_k\). The sign \(\wedge\) means “and”: the pair says junk only when features \(j\) and \(k\) are both present. On 1010, “FREE and unknown sender” says junk, and “FREE and has a link” says keep. That’s 10 singles plus \(\binom{10}{2} = 10 \cdot 9 / 2 = 45\) pairs (“10 choose 2”, the number of ways to pick two features), so 55 hypotheses.
+The big one can say everything the spammers can do. Surely it can’t lose? Place your bet, and then press the button.
 
-It contains the truth. But its impostors aren’t all alike, and that’s the twist. Look at the smallest case. Say F is the junk feature, and compare a lonely impostor, L, with a pair that has the truth inside it, F and L.
+[[lab-act2]]
+
+### Lost? Here’s why
+
+(Haven’t pressed it yet? Go on. Losing first is half the fun.) The big class does contain the truth. The trouble is that its impostors aren’t all alike, and some are much better liars. Take the smallest case. Say F marks junk, and put two suspects side by side: L on its own, and the pair “F and L”, which has the truth inside it.
 
 | F | L | truth: F | impostor: L | impostor: F and L |
 |---|---|---|---|---|
@@ -410,32 +433,39 @@ It contains the truth. But its impostors aren’t all alike, and that’s the tw
 | 1 | 0 | junk | keep, wrong | keep, wrong |
 | 1 | 1 | junk | junk | junk |
 
-The lonely impostor is wrong in two rows of four. The pair is wrong in only one: it’s half right already, so it’s harder to catch. In general, say the junk feature is \(j^*\) and the pair is \(h_{j^*} \wedge h_k\). It disagrees with the truth only when \(j^*\) is present and \(k\) is absent, a quarter of the messages. So it survives each example with probability \(3/4\), not \(1/2\). (A pair *without* the junk feature is wrong on half the messages, like a single.) Here’s the whole zoo:
+The loner is wrong in two rows of four. The pair is wrong in only one: it’s telling half the truth, so it’s much harder to catch. In general, say the junk feature is \(j^*\) and the pair is \(h_{j^*} \wedge h_k\). It disagrees with the truth only when \(j^*\) is present and \(k\) is absent, a quarter of the messages. So it survives each example with probability \(3/4\), not \(1/2\). A pair *without* the junk feature is wrong on half the messages, like a single. Here’s the line-up:
 
-| impostor | how many | survives one example with chance |
+| impostor | how many | survives a label |
 |---|---|---|
-| pair containing \(j^*\), the slow kind | 9 | \(3/4\) |
-| wrong single feature, fast | 9 | \(1/2\) |
-| pair without \(j^*\), fast | 36 | \(1/2\) |
+| slow: pair with \(j^*\) | 9 | \(3/4\) |
+| fast: single | 9 | \(1/2\) |
+| fast: other pair | 36 | \(1/2\) |
 
-These survival events aren’t independent, so we can’t multiply. The union bound still works: add up each impostor’s own survival chance, which can only overcount. That’s 9 slow ones and \(9 + 36 = 45\) fast ones:
+These survivals aren’t independent, so we can’t multiply. The union bound doesn’t mind: add up every suspect’s own chance, which can only overcount. Nine slow ones and \(9 + 36 = 45\) fast ones:
 
 \[ \mathbb P[\text{some impostor survives}] \le 9 \left(\tfrac{3}{4}\right)^m + 45 \cdot 2^{-m}. \]
 
-**Nine slow impostors at \(3/4\), plus forty-five fast ones at \(1/2\), put a ceiling on the danger.** At \(m = 10\) the slow term alone is \(9 \cdot 0.056 \approx 0.51\).
+**Nine slow liars at \(3/4\), plus forty-five fast ones at \(1/2\), put a ceiling on the danger.** At \(m = 10\) the slow ones alone come to \(9 \cdot 0.056 \approx 0.51\).
 
 ```python
 for m in (10, 20):
-    print(m, round(9 * 0.75**m + 45 * 0.5**m, 4))
+    slow = 9 * 0.75**m
+    fast = 45 * 0.5**m
+    print(m, round(slow + fast, 4))
 ```
 
-It prints `10 0.5508` and `20 0.0286`: even at 20 labels, the bound still allows almost a 3% chance of a coincidence. Before you train anything, work out how many labels each class needs to get under 1%, and hold that next to your budget.
+It prints `10 0.5508` and `20 0.0286`. Even at 20 labels, the ceiling still allows almost a 3% chance of a coincidence, and you have 12. Now you know who you’re up against, so [go back up to the lab](#challenge) and win. Count the suspects in each class before you spend a single label.
 
-[[lab-act2]]
+::: fold Stuck? How many labels each class needs
+- **One feature of ten:** \(9 \cdot 2^{-m} \le 0.01\) first holds at \(m = 10\), inside your budget.
+- **One or two features:** the ceiling \(9 (3/4)^m + 45 \cdot 2^{-m}\) first drops under 1% at \(m = 24\), twice your budget.
+- **The first three:** no number of labels helps, if the spammers pick one of the other seven.
+- **Anything goes:** only seeing the messages themselves tells it anything about them.
+:::
 
 ## The two learners as code
 
-Both are tiny. The memorizer is a hash map, fast and cheap, and it fails for reasons that have nothing to do with speed. Consistent-feature crosses names off a list, and that move, picking from a fixed class whatever fits, is most of the course.
+Both fit on a napkin. One is a hash map. The other crosses names off a list, and that move, keeping from a fixed class whatever still fits, is most of this course.
 
 ::: fold Pseudocode and what it costs
 Each learner takes a training sequence \(S\) of \(m\) examples over \(d\) features.
@@ -462,7 +492,7 @@ Here \(x_{i,j}\) is feature \(j\) of the \(i\)-th message.
 
 **Memorize** takes \(O(md)\) time to build, since hashing each \(d\)-bit message costs \(O(d)\), and \(O(md)\) space. Each prediction costs \(O(d)\) expected time. It’s fast, it’s cheap, and its failure has nothing to do with computation. With \(d = 4\) features, it’s choosing among \(2^{16} = 65{,}536\) hypotheses. With any \(d\), there are \(2^d\) messages with one free label each, so \(2^{2^d}\) hypotheses. And Proposition 1 says the examples leave every unseen label balanced among them. So whatever it says off the training sequence is decided by its tie-breaker, not by the data.
 
-**ConsistentFeature** takes \(O(md)\) time and \(O(d)\) space for the set of survivors. It’s the simplest case of searching a fixed class \(\mathcal H\) for a hypothesis that does well on \(S\). Later on it gets a name, empirical risk minimization. For a finite class, the brute-force version costs \(O(m \cdot |\mathcal H|)\) hypothesis evaluations, which is fine for four hypotheses and hopeless for \(2^{2^d}\). A class can be cheap in labels and awful in CPU. That fight comes later.
+**ConsistentFeature** takes \(O(md)\) time and \(O(d)\) space for the set of survivors. It’s the simplest case of searching a fixed class \(\mathcal H\) for a hypothesis that does well on \(S\). Later on it gets a name, empirical risk minimization. For a finite class, the brute-force version costs \(O(m \cdot |\mathcal H|)\) hypothesis evaluations, which is fine for four hypotheses and hopeless for \(2^{2^d}\). A class can also be too big to search, however many labels you have. That fight comes later.
 
 :::
 
@@ -498,80 +528,113 @@ if __name__ == "__main__":
 4. Repeat for \(d = 10\). Predict the formula first.
 :::
 
+::: fold Build it yourself: one solution
+Try your own first. A solved assert feels much better than a copied one.
+
+```python
+import itertools
+
+def memorize(S):
+    table = dict(S)
+    return lambda x: table.get(x, 0)
+
+def consistent_feature(S, d, rng):
+    alive = [j for j in range(d)
+             if all(x[j] == y for x, y in S)]
+    if not alive:
+        return None
+    j = rng.choice(alive)
+    return lambda x: x[j]
+
+def true_risk(h, f, d):
+    X = list(itertools.product([0, 1], repeat=d))
+    return sum(h(x) != f(x) for x in X) / len(X)
+```
+
+For task 2, loop over `S[:i]` and print the features still alive: you should get the table’s column back. For tasks 3 and 4, your measured frequencies should hug \(1 - (1 - 2^{-m})^{d-1}\), so the exponent is 3 for \(d = 4\) and 9 for \(d = 10\).
+:::
+
 ::: broccoli
-An assert fails in the build-it challenge? Read which one. The first is the memorizer: a message it has never seen must get 0. The other two test consistent-feature and `true_risk`. (Compare `x[j]` with the label `y`, not with `x[0]`. These asserts won’t catch that, because here the two are equal, but a learner doesn’t get to know which feature is real.)
+An assert fails? Read which one. The first is the memorizer: a message it has never seen must get 0. The other two test consistent-feature and `true_risk`. (Compare `x[j]` with the label `y`, not with `x[0]`. These asserts won’t catch that, because here the two are equal, but a learner doesn’t get to know which feature is real.)
 :::
 
 ## What people get wrong
 
-**“It’s right on all the training data, so it works.”** You shipped the counterexample.
+**“It’s right on all the training data, so ship it.”** “We did. Remember the phone?”
 
-**“A bias is a flaw to remove.”** It’s the other way round. Without one you learn nothing about a message until you’ve seen it. The real danger is a *wrong* bias, a class with nothing close to the truth in it, and the very same bias can be right in one world and wrong in another.
+**“A bias is a flaw. Let’s remove it.”** “Then it learns nothing about a message until it has seen it.” The danger is a *wrong* bias, and the same one can be right in one world and wrong in another.
 
-**“With a good bias, a few examples are enough.”** Enough with high probability, never for certain.
+**“Our bias is good, so a few examples will do.”** “If they arrive at random: with high probability, never for certain.”
 
 ## Recap
 
 ::: recap
-- Acing the examples (empirical risk 0) says nothing about new messages (true risk) by itself.
+- Acing the examples (empirical risk 0) says nothing by itself about new messages (true risk).
 - Allow every hypothesis, and on each unseen message the survivors split half and half.
-- A bias, a hypothesis class fixed before you see data, is what breaks the tie. The rat has one; the pigeon doesn’t.
+- A bias, a restricted hypothesis class fixed before you see data, is what breaks the tie. The rat has one; the pigeon doesn’t.
 - Coincidences still happen. In a small class they die off exponentially fast as the examples come in.
 :::
 
-Your filter works again. The next three sections are for readers who still have coffee.
-
-## Why learn it at all?
+## Four plot twists: the kinds of learning
 
 ::: cauliflower
-Nothing here to prove. It’s a map of the neighborhood, so put your feet up.
+No proofs from here to the concept check. Stay for the gossip.
 :::
 
-You could write “junk if the subject says FREE”, ship it, and go to lunch. When is it worth making a program learn instead?
+Change one thing about your mail room and you get a different kind of learning. Guess each name before you reach it.
 
-First, when the job is **too complex to program**. Try writing down how you spot a friend’s face in a crowd! You do it all day and can’t say how, and the same goes for understanding speech or driving a car. Then there are jobs no person could do at all, because the data is far too big and tangled to read: genomes, weather, hospital records, telescope images, web search, online shops.
+**Twist one: your users stop clicking.** You have a mountain of mail and not one label. You can still pile up look-alikes (**clustering**) or fish out the oddballs (**anomaly detection**). That’s **unsupervised** learning. With the clicks, it was **supervised**: the examples carried an answer that new messages don’t. And there’s a middle case, **reinforcement learning**: you’re told only how a whole board game ended, and have to work out how good each move along the way was.
 
-Second, **adaptivity**. A program stays the way you wrote it, but the world doesn’t. Handwriting differs from writer to writer, voices from speaker to speaker, and junk changes the moment you block it. A learner can be trained again. Your hand-written rule will just sit there.
+**Twist two: the spammers write your examples.** Now somebody chooses them to fool you: an **adversarial** teacher. It’s the worst case, so a learner that copes with it needn’t fear the others. A **helpful** teacher picks examples that make your life easy. Plain indifferent nature just lets mail happen at random, which is the **statistical** setting, our \(S \sim \mathcal D^m\).
 
-## Kinds of learning
+**Twist three: the filter may ask.** It points at a message, or writes one, and says “what’s this?” That’s an **active** learner. Yours takes what arrives: **passive**.
 
-Learning turns experience into expertise, and four questions sort out what kind you’re doing.
+**Twist four: there’s no time to study first.** Each message must be labelled as it lands, and the truth comes afterwards. That’s **online** learning, where every early mistake is paid for. Studying a pile first and answering later is **batch** learning.
 
 [[diagram:taxonomy]]
 
-**Do the answers come with it?** In **supervised** learning the experience carries something the new messages lack, your users’ clicks, and the learner’s job is to fill in that blank. In **unsupervised** learning nobody clicks anything: you get a heap of mail and have to sum it up, say by flagging the odd ones out (anomaly detection) or grouping look-alikes (clustering). **Reinforcement learning** sits in between. You hear only who won a board game, and you’re expected to work out how good every position was.
+Your filter, and most of this course, live in one corner: **supervised statistical batch learning with a passive learner**. Clustering and online learning get their turn later on.
 
-**Can the learner ask?** A **passive** learner takes what arrives, like your filter. An **active** one can ask for the label of a message it picked, or even wrote itself.
+## Why learn it at all?
 
-**Is the teacher on your side?** A helpful one chooses examples to teach you. An indifferent one, nature, just lets them happen at random. That’s the **statistical** setting, and it’s what \(S \sim \mathcal D^m\) means. An adversarial one is trying to fool you, hello spammers. It’s also the worst case: whatever survives it can survive any teacher.
+Fair question from an engineer: why not write the rule and go to lunch? Try writing the rule for “this email is sarcastic”. Or for telling your own handwriting from a friend’s. You can do both, and you can’t say how: the job is **too complex to program**. Some jobs no human can even attempt, like spotting the one odd login among a billion, or guessing from a data center’s logs which disk dies tonight.
 
-**All at once, or as you go?** A **batch** learner studies a pile of examples first and answers afterwards. An **online** learner has to answer while it’s still learning, and pays for its early mistakes.
-
-This course mostly studies **supervised statistical batch learning with a passive learner**. Online learning and clustering come later on.
+The other reason is **adaptivity**. Code does tomorrow exactly what it did yesterday. Voices differ, handwriting drifts, and spammers change their trick the moment you block it. A learner can be trained again.
 
 ## Where learning theory sits
 
-It’s a branch of computer science with good friends: mathematics, statistics, information theory, game theory and optimization.
+It lives in computer science and borrows from the neighbors: game theory for opponents who fight back, optimization for finding the best candidate, information theory for counting bits, mathematics and statistics for every “probably”.
 
 ::: questions
-**Isn’t this just artificial intelligence?** It can be seen as a branch of it. But it isn’t traditional AI’s project of imitating clever behavior. It’s after the things computers are good at and we aren’t, like finding a pattern across a million messages.
+**Isn’t this just artificial intelligence?** It can be filed there. But it isn’t old-style AI’s project of acting clever like a person. It puts to work what computers are good at, often on jobs beyond us, like finding a pattern across a million messages.
 
-**Isn’t it just statistics?** Close cousins, with different habits.
+**Isn’t it just statistics?** Close cousins. We try to assume as little as possible about where the data comes from (ideally nothing, a **distribution-free** guarantee). We want a promise for the \(m\) labels you actually have, like Proposition 2, where classical statistics often studies data growing without end. A statistician may walk in with a hunch, “night mail is junkier”, and test it, while a learner has to come up with the hunch. And a learner is a program, so it has to finish before lunch.
 :::
-
-1. A statistician may walk in with a hunch (“night mail is junkier”) and test it on data. A learner is supposed to come up with the hunch.
-2. A learner is a program, so how long it runs matters as much as what it guarantees.
-3. Classical statistics often asks what happens as the data grows without end. Here we want a bound for the \(m\) you actually have, like Proposition 2.
-4. Statistics often assumes a particular family of distributions. We try to assume as little as possible about \(\mathcal D\), ideally nothing: a **distribution-free** guarantee. How far that can go is a story for later on.
 
 ## Concept check
 
-Write your answers down before you move on, with your reasoning, not only the answer.
+Write something down before you peek. A wrong answer with a reason beats a right one without.
 
-1. In a new world, food is bad exactly when it’s eaten at night, whatever it tastes like. The rat can only blame tastes. Next to it sits a learner with no bias: it remembers each exact meal (taste and time together) with what happened, and calls any meal it has never had safe. After a very long time, on which meals does each one still go wrong? Which failure is the rat’s, and why can’t more meals rescue it?
-2. In the proof of Proposition 1, the map \(\varphi\) flips a hypothesis’s label at one unseen message \(x'\). Explain why \(\varphi\) sends consistent hypotheses to consistent hypotheses, and why it’s a bijection. Then: what happens to the count \(2^{|\mathcal X|-k}\) if \(S\) contains the same message twice, once labelled junk and once labelled keep?
-3. Now there are \(d = 20\) features, \(\mathcal D\) is uniform on \(\{0,1\}^{20}\), and the truth is one of the twenty one-feature hypotheses. Extend Proposition 2 to this case. What is the smallest \(m\) for which your bound guarantees that some wrong one-feature hypothesis survives with probability at most 0.001? For comparison, after that many examples, what fraction of all possible messages can the memorizer possibly have seen?
+**1. The rat meets the hoarder.** There are finitely many tastes, and sooner or later each one turns up both by day and by night. Food is bad exactly when it’s eaten at night. The rat judges by taste alone: one illness, and it refuses that taste for good. Its neighbor, the hoarder, remembers every meal (taste and time together) with what happened, and calls any meal it has never had safe. After a very long time, which meals does each still get wrong? Which failure is the rat’s?
+
+::: fold Check your answer to question 1
+The hoarder gets none wrong: with finitely many meals, it has eventually had them all. The rat ends up refusing every taste, since each has made it ill some night, so it’s wrong on every daytime meal, and very hungry. That’s the rat’s failure, a class that misses the truth: no taste means “night”, and more meals can’t add it.
+:::
+
+**2. A third button.** Your users now have “junk”, “keep” and “later”, so there are three labels. \(S\) has \(k\) different messages with labels that don’t conflict, and \(x'\) isn’t one of them. In the proof with two labels, survivors came in twins. What replaces the flip? How many survivors are there, and what share of them says “later” at \(x'\)? And what’s the count if the same message was labelled both junk and keep?
+
+::: fold Check your answer to question 2
+Instead of flipping the label at \(x'\), rotate it: junk to keep, keep to later, later to junk. The result still fits \(S\), and you can always rotate back, so nothing is lost or counted twice. The survivors come in triplets. There are \(3^{|\mathcal X| - k}\) of them, and exactly a third says “later” at \(x'\). With a message labelled both ways, no hypothesis fits: the count is 0.
+:::
+
+**3. Twenty features.** Now \(d = 20\), \(\mathcal D\) is uniform on \(\{0,1\}^{20}\), and the truth is one of the twenty one-feature hypotheses. Extend Proposition 2. What’s the smallest \(m\) for which your bound guarantees that the chance **any** wrong one-feature hypothesis survives is at most 0.001? After that many examples, what fraction of all messages can the memorizer possibly have seen?
+
+::: fold Check your answer to question 3
+There are 19 impostors, each surviving with chance \(2^{-m}\) and independently, so the chance that any survives is \(1 - (1 - 2^{-m})^{19} \le 19 \cdot 2^{-m}\). You need \(2^m \ge 19{,}000\): \(2^{14} = 16{,}384\) falls short, so \(m = 15\). The memorizer has then seen at most 15 of \(2^{20} = 1{,}048{,}576\) messages, about 0.0014%. Fifteen labels against a million messages: that’s what a good bias buys.
+:::
 
 ## The next bug
 
-Your manager is at the door. The real mail system has thirty features, not ten, and the people labelling messages are expensive: you can afford a few hundred labels, not thousands. Which hypothesis classes fit that budget? And when the learner hands you a hypothesis that fits all your examples, how sure can you be that its true risk is small? That’s the next lesson.
+Count what you did. You shipped a filter that knew nothing, worked out why, saw that the labels alone could never have saved it, and beat the spammers on a dozen clicks. The inbox is quiet.
+
+It’s quiet for about a minute. Your manager is at the door, looking pleased, which is never good. “Loved the ten features. The real system has thirty. You can have a few hundred labels.” Behind the manager, the impostors are lining up again, and this time there are far more of them. Which hypothesis classes can you still afford? And when one of them hands you a perfect score, how will you know it isn’t a pigeon?

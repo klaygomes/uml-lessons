@@ -1,6 +1,6 @@
 # Coverage of the rewrite, lesson 1
 
-Two layers: the main path (about 4,400 words) is complete as a story; folds (about 2,550 words) hold proofs, readings, code and the build-it challenge; three survey sections (about 600 words) come after the recap. "Fold" below means a `::: fold` in the section named.
+Two layers: the main path (about 4,850 words) is complete as a story; folds (about 2,800 words) hold proofs, readings, code, the build-it challenge and every answer. The three survey sections come after the recap. "Fold" below means a `::: fold` in the section named.
 
 ## Where a first-time reader gets lost, and what changed
 
@@ -26,7 +26,7 @@ Two layers: the main path (about 4,400 words) is complete as a story; folds (abo
 
 | # | Point | Status | Where |
 |---|---|---|---|
-| 1-4 | Mail room, version one, 100% against a coin, the opening question | kept | The filter that learned nothing |
+| 1-4 | Mail room, version one, 100% against a coin, the opening question | kept | The filter that aced everything it had seen |
 | 5-10 | Bait shyness, generalization, memorization, inductive reasoning, Skinner's pigeons, "generalized too, but from a coincidence", the question | kept | A rat, a pigeon, and a feeder |
 | 11-15 | Features, domain and label sets, truth, example, training sequence, table, hypothesis, learner, memorizer | kept | A world small enough to hold in your hand |
 | 16-17 | 4 of 8 unseen wrong; messages figure | moved | pencil and figure, same section |
@@ -51,10 +51,35 @@ Two layers: the main path (about 4,400 words) is complete as a story; folds (abo
 | new | 3 impostors under 1%: m = 9 | added | same section, so concept check 3 is reachable |
 | 54-56 | Pseudocode, costs, ERM remark, build-it | moved | two folds in The two learners as code (broccoli outside) |
 | 57-58 | Why learn, adaptivity | kept | Why learn it at all? (one sentence also in Fix the bug) |
-| 59-62 | Fix the bug, budget of 12, narrow and pair classes, bound, Python | kept | Fix the bug |
+| 59-62 | Fix the bug, budget of 12, narrow and pair classes, bound, Python | kept; the lab comes first, the explanation after it | Fix the bug |
 | 63-64 | Three misconceptions, "probably" | kept | What people get wrong; romanesco in the coincidence section |
-| 65 | Four dimensions, reinforcement | kept | Kinds of learning |
-| 65-66 | Chess, data miner, stockbroker, student, scientist, patients, fraud, smoking examples | dropped or replaced | they followed the book's lists; own examples instead (board game, heap of mail, night mail) |
-| 66-69 | Course focus, neighbors, AI, four differences with statistics | kept, in new words | Kinds of learning; Where learning theory sits |
-| 70 | Recap points and next bug | kept | Recap (four points; the fifth is said in the survey); The next bug |
-| 71 | Three concept checks | kept; 1 is a new question | Concept check |
+| 65 | Four dimensions, reinforcement | kept, told as four plot twists | Four plot twists |
+| 65-66 | Examples that followed the source’s lists | replaced | our own: mail-room twists, sarcasm, handwriting, odd logins, failing disks |
+| 66-69 | Course focus, neighbors, AI, four differences with statistics | kept, new order and shape | Four plot twists; Where learning theory sits (one answer, no numbered list) |
+| 70 | Recap points and next bug | kept | Recap; The next bug (win, then one cliffhanger; footer teaser removed) |
+| 71 | Three concept checks | 1 and 2 are new questions, 3 reworded; all have folded answers. The old question 2’s flip argument is in the proof fold | Concept check |
+| 56 | Build-it stub and four tasks | kept, with a solution fold | The two learners as code |
+
+## Fun check, screen by screen
+
+| Screen | What makes it worth reading | What the reader feels |
+|---|---|---|
+| Opening | 100%, then the phone | “Wait, what?” |
+| Rat and pigeon | Poisoned bait; being the pigeon for a minute | Amused, hooked |
+| Napkin world, pencil | A secret we share; four wrongs counted by hand | Small win |
+| Two report cards | The coin explained; “lot of good that did us” | Wry |
+| 256 survivors | Guess, then the crowd; the backwards one is proud | Surprise |
+| Twins | Four hypotheses paired by hand | “Oh, that’s why” |
+| Lab 1 | A wrong guess is likely; impostors to drag to death | Play |
+| Rat talk | A quarrel | Company |
+| Bias figure | Three suspects thrown out with a reason each | Satisfaction |
+| Coincidence | A confession; U in the dock; the manager wants a promise | Curiosity, then a win |
+| Fix the bug | Spammers read the release notes; bet; “Surely it can’t lose?” | Daring |
+| Lab 2 | Lose with the big class | “Hey!” |
+| Why it lost | Loner against half-truth teller; the line-up | Detective work |
+| Win | The inbox empties | Pride |
+| Code and mistakes | Solution to compare; three meeting-room replies | Ready for the meeting |
+| Four plot twists | Guess the name of each new mail room | Light game |
+| Why learn, where it sits | Sarcasm, failing disks; newcomer questions | Relaxed. The calmest screen |
+| Concept check | The rat meets the hoarder; a third button | Tested, not trapped |
+| The next bug | The win counted, the manager at the door | Wants lesson 2 |
