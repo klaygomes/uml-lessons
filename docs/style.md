@@ -50,6 +50,8 @@ The owner finds some lessons, figures, and labs very complex and hard to underst
 
 - **Two layers.** The main path is one sitting: about 4,000 to 5,000 words, and complete as a story. It holds the ideas, the smallest cases, each result in a plain bold sentence with its exact statement, the trick of each proof in two or three sentences, and the labs. One click away, in a `::: fold`, sits everything a careful reader wants: full proofs, long derivations, the symbol-by-symbol reading of a formula, simulations, pseudocode with its cost, and the build-it challenge. Folding isn't dropping: what's in a fold is as well written and as complete as the rest. The main path never depends on something that only a fold says.
 - **Say it once.** The same number or claim appears in the text, or in the figure, or in the code. Not in all three, and not again in "What people get wrong" and in the recap.
+- **Every question has an answer on the page**, folded under it (`:::: answer Check your answer`), the concept check included. Somebody learning alone must be able to find out whether they got it. The sheet keeps the longer version for a teacher.
+- **On a phone**, the point of a formula or a line of code is visible without scrolling: break long ones into two lines.
 - **The payoff comes early.** The lab that fixes the bug follows as soon as the reader has what it takes, not after the formal part.
 - **One new idea at a time.** If a paragraph, a figure, or a lab brings two, split it. Three new symbols in one formula are too many: meet them one by one before it.
 - **Smallest case first.** Three messages and two rules, counted by hand, before anything with an m in it. Then let one thing grow.
