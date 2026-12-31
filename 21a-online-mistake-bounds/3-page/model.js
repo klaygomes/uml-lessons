@@ -42,7 +42,7 @@
       name: 'Parts A and B (9 hypotheses)', short: 'A and B',
       hyps: [1, 2, 3, 4, 5].map(j => ({ id: `A${j}`, text: `A${j}`, j }))
         .concat([[0, 0], [0, 1], [1, 0], [1, 1]].map(([u, v]) => ({ id: `B${u}${v}`, text: `B${u}${v}`, u, v }))),
-      msgs: ['x0', 'u', 'v', 's1', 's2', 's3', 's4', 's5'].map(s => ({ label: s, value: s })),
+      msgs: ['x0', 'u', 'v', 's1', 's2', 's3', 's4', 's5'].map((s, i) => ({ label: ['prize draw', 'sales pitch', 'survey'][i] || `sender ${s[1]}`, value: s })),
       says: (h, m) => (h.j ? m.value === `s${h.j}` : m.value === 'x0' || (m.value === 'u' && h.u === 1) || (m.value === 'v' && h.v === 1)),
       picker: 'one',
     }),

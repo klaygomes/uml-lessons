@@ -43,6 +43,10 @@ Go through this list before you hand over. Each line cost an earlier lesson a co
 - A name or a letter (w°, B′) used on the main path and explained only in a closed fold.
 - A tip inherited from an earlier lesson that is wrong here, or an `only` that hides an earlier tip from every later lesson (`docs/terms.instructions.md`).
 - An old claim left in `1-sheet.md`. Read it line by line at the end. It is public, so no local file paths.
+- A rule in a lab that the reader can't see, so that a good move is refused without a visible reason.
+- A lab state with no next step, or one that lets the reader redraw until luck wins.
+- A name for a color ("the dark ones") that is wrong in the other theme.
+- The hero of the lesson described and never seen at work: the best player never plays, the network never shows what it learned.
 - A statement still nearly word for word from the book.
 
 ## The mathematician

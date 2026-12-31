@@ -30,25 +30,25 @@ export default k => {
         node(LX, top, bw, bh, ['online learner'], ['updates on ', ...yt]),
         node(UX, top, bw, bh, ['user'], ['junk or keep']),
         node(UX, 168, bw, 48, ['mistakes'], ['+1 if ', ...pt, ' ≠ ', ...yt], 'l21a-tally'),
-        step(1, 'the spammers send the message x t to the learner', g({ anim: { k: 'in', d: 0.2, len: 0.8 } },
-          arrow(sl, [[SX + bw, 82], [LX - 2, 82]]), plate((SX + bw + LX) / 2, 68, ['send ', ...xt]))),
-        step(2, 'the learner announces its prediction p t', g({ anim: { k: 'in', d: 1.2, len: 0.8 } },
-          arrow(sl, [[LX + bw, 82], [UX - 2, 82]]), plate((LX + bw + UX) / 2, 68, ['predict ', ...pt]))),
-        step(3, 'the user reveals the label y t and the learner updates', g({ anim: { k: 'in', d: 2.2, len: 0.8 } },
-          arrow(sl, [[UX, 106], [LX + bw + 2, 106]]), plate((LX + bw + UX) / 2, 126, ['reveal ', ...yt]))),
-        step(3, 'a round where p t differs from y t adds one mistake', g({ anim: { k: 'in', d: 2.6, len: 0.8 } },
-          arrow(sl, [[UX + bw / 2, bot], [UX + bw / 2, 166]]))),
-        step(4, 'the spammers see every past decision', g({ anim: { k: 'in', d: 3.2, len: 0.8 } },
+        g({},
+          arrow(sl, [[SX + bw, 82], [LX - 2, 82]]), plate((SX + bw + LX) / 2, 68, ['send ', ...xt])),
+        g({},
+          arrow(sl, [[LX + bw, 82], [UX - 2, 82]]), plate((LX + bw + UX) / 2, 68, ['predict ', ...pt])),
+        g({},
+          arrow(sl, [[UX, 106], [LX + bw + 2, 106]]), plate((LX + bw + UX) / 2, 126, ['reveal ', ...yt])),
+        g({},
+          arrow(sl, [[UX + bw / 2, bot], [UX + bw / 2, 166]])),
+        step(1, 'the spammers see every past decision', g({ anim: { k: 'in', d: 0.4, len: 0.8 } },
           arrow(sl, [[LX + bw / 2, bot], [LX + bw / 2, 172], [SX + bw / 2, 172], [SX + bw / 2, bot + 2]], { tone: 'accent', cls: 'k-arrow l21a-watch' }),
           plate((SX + LX + bw) / 2, 194, ['they see every decision ', ...pt], 'k-num-accent'))),
-        step(5, 'the batch setting of lessons 2 to 20, for contrast', g({ anim: { k: 'in', d: 4.2, len: 0.8 } },
+        g({},
           line(16, 228, 584, 228, { cls: 'k-grid' }),
           text(16, 252, 'lessons 2 to 20: the whole sequence first, drawn from 𝒟', { anchor: 'start', cls: 'k-tick' }),
           node(16, 266, 128, 36, ['S ∼ 𝒟', { sup: 'm' }], null, 'l21a-ghost'),
           arrow(sl, [[144, 284], [234, 284]], { cls: 'k-arrow l21a-ghost-line' }),
           node(236, 266, 128, 36, ['learner'], null, 'l21a-ghost'),
           arrow(sl, [[364, 284], [454, 284]], { cls: 'k-arrow l21a-ghost-line' }),
-          node(456, 266, 128, 36, ['h'], null, 'l21a-ghost'))),
+          node(456, 266, 128, 36, ['h'], null, 'l21a-ghost')),
       ];
     }
     const bw = 128, bh = 52, x0 = 96, cx = 160;
@@ -59,19 +59,19 @@ export default k => {
       node(x0, 164, bw, bh, ['online learner'], ['updates on ', ...yt]),
       node(x0, 268, bw, bh, ['user'], ['junk or keep']),
       node(x0, 360, bw, 48, ['mistakes'], ['+1 if ', ...pt, ' ≠ ', ...yt], 'l21a-tally'),
-      step(1, 'the spammers send the message x t to the learner', g({ anim: { k: 'in', d: 0.2, len: 0.8 } },
-        arrow(sl, [[cx + 20, 112], [cx + 20, 162]]), plate(cx + 30, 142, ['send ', ...xt], 'k-label', 'start'))),
-      step(2, 'the learner announces its prediction p t', g({ anim: { k: 'in', d: 1.2, len: 0.8 } },
-        arrow(sl, [[cx - 20, 216], [cx - 20, 266]]), plate(cx - 30, 246, ['predict ', ...pt], 'k-label', 'end'))),
-      step(3, 'the user reveals the label y t and the learner updates', g({ anim: { k: 'in', d: 2.2, len: 0.8 } },
-        arrow(sl, [[cx + 20, 268], [cx + 20, 218]]), plate(cx + 30, 246, ['reveal ', ...yt], 'k-label', 'start'))),
-      step(3, 'a round where p t differs from y t adds one mistake', g({ anim: { k: 'in', d: 2.6, len: 0.8 } },
-        arrow(sl, [[cx, 320], [cx, 358]]))),
-      step(4, 'the spammers see every past decision', g({ anim: { k: 'in', d: 3.2, len: 0.8 } },
+      g({},
+        arrow(sl, [[cx + 20, 112], [cx + 20, 162]]), plate(cx + 30, 142, ['send ', ...xt], 'k-label', 'start')),
+      g({},
+        arrow(sl, [[cx - 20, 216], [cx - 20, 266]]), plate(cx - 30, 246, ['predict ', ...pt], 'k-label', 'end')),
+      g({},
+        arrow(sl, [[cx + 20, 268], [cx + 20, 218]]), plate(cx + 30, 246, ['reveal ', ...yt], 'k-label', 'start')),
+      g({},
+        arrow(sl, [[cx, 320], [cx, 358]])),
+      step(1, 'the spammers see every past decision', g({ anim: { k: 'in', d: 0.4, len: 0.8 } },
         arrow(sl, [[x0, 190], [44, 190], [44, 86], [x0 - 2, 86]], { tone: 'accent', cls: 'k-arrow l21a-watch' }),
         plate(54, 132, ['they see'], 'k-num-accent', 'start'),
         plate(54, 150, ['every ', ...pt], 'k-num-accent', 'start'))),
-      step(5, 'the batch setting of lessons 2 to 20, for contrast', g({ anim: { k: 'in', d: 4.2, len: 0.8 } },
+      g({},
         line(16, 428, 304, 428, { cls: 'k-grid' }),
         text(16, 452, 'lessons 2 to 20: the whole', { anchor: 'start', cls: 'k-tick' }),
         text(16, 470, 'sequence first, drawn from 𝒟', { anchor: 'start', cls: 'k-tick' }),
@@ -79,7 +79,7 @@ export default k => {
         arrow(sl, [[96, 504], [118, 504]], { cls: 'k-arrow l21a-ghost-line' }),
         node(120, 486, 80, 36, ['learner'], null, 'l21a-ghost'),
         arrow(sl, [[200, 504], [222, 504]], { cls: 'k-arrow l21a-ghost-line' }),
-        node(224, 486, 80, 36, ['h'], null, 'l21a-ghost'))),
+        node(224, 486, 80, 36, ['h'], null, 'l21a-ghost')),
     ];
   };
 
@@ -189,6 +189,23 @@ export default k => {
     ];
   };
 
+  const glue = L => {
+    const ph = L.phone;
+    const P = ph ? { cx: 160, lx: 80, rx: 240, hw: 66 } : { cx: 300, lx: 170, rx: 430, hw: 100 };
+    const ry = 34, ty = 100, by = 214;
+    const tri = x => path(`M${x} ${ty}L${x - P.hw} ${by}L${x + P.hw} ${by}Z`, { cls: 'l21a-leaf' });
+    const side = (x, a, b) => g({}, tri(x), text(x, by - 36, a, { cls: 'k-name' }), text(x, by - 14, b, { cls: 'k-tick' }));
+    return [
+      path(`M${P.cx} ${ry + 16}L${P.cx} ${ry + 40}L${P.lx} ${ry + 40}L${P.lx} ${ty}`, { cls: 'l21a-edge' }),
+      path(`M${P.cx} ${ry + 16}L${P.cx} ${ry + 40}L${P.rx} ${ry + 40}L${P.rx} ${ty}`, { cls: 'l21a-edge' }),
+      rect(P.cx - 56, ry - 16, 112, 32, { cls: 'k-box-ok', rx: 6 }), text(P.cx, ry + 5, 'message x', { cls: 'k-name' }),
+      plate(P.lx - 10, ty - 8, ['keep'], 'k-tick', 'end'), plate(P.rx + 10, ty - 8, ['junk'], 'k-tick', 'start'),
+      side(P.lx, 'depth d', 'rules: keep'), side(P.rx, 'depth d', 'rules: junk'),
+      line(P.lx - P.hw, by + 20, P.rx + P.hw, by + 20, { cls: 'k-grid' }),
+      text(P.cx, by + 44, 'together: depth d + 1', { cls: 'k-num-accent' }),
+    ];
+  };
+
   const css = [
     '.k-fig .l21a-sub { font-size: var(--text-fig); }',
     '.k-fig .l21a-tally { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); }',
@@ -209,13 +226,17 @@ export default k => {
   });
 
   return [
+    fig('glue', [276, 276], 'Two deep trees make a deeper one',
+      'A message x at the top, with two branches. After the label keep hangs a triangle standing for a tree of depth d, shattered by the rules that say keep on x. After the label junk hangs another tree of depth d, shattered by the rules that say junk on x. Together they form a shattered tree of depth d plus 1.',
+      'If both sides of a message could each carry a tree of depth d, the class before the split carries one of depth d + 1.',
+      glue),
     fig('protocol', [312, 532], 'One round of online learning',
       'A system picture. Three boxes in a row: the spammers, who choose each message x t; the online learner, which is the filter; and the user, who says junk or keep. Arrows show one round: the spammers send x t to the learner, the learner announces its prediction p t to the user, and the user reveals the label y t back to the learner, which updates. Below the user, a tally box adds one mistake whenever p t differs from y t. A dashed arrow runs from the learner back to the spammers, labelled: they see every decision p t. A note says there is no distribution D here. Underneath, in faint dashed boxes for contrast, the batch setting of lessons 2 to 20: S drawn from D to the m, then the learner, then h. In motion, the arrows appear in the order of the round, then the dashed arrow, then the batch contrast.',
-      'One round: a message arrives, the filter predicts, the user reveals the label, and the filter updates. The spammers see every prediction before they choose the next message, and nothing is drawn from a fixed distribution.',
-      protocol, 5),
+      'One round: a message arrives, the filter predicts, the user reveals the label, and the filter updates. The spammers see every prediction before they choose the next message, and nothing has to be drawn from a fixed distribution.',
+      protocol, 1),
     fig('version-space', [334, 640], 'One survivor or a vote',
       'Two columns. Left, Consistent, which follows the first survivor. It starts with the four hypotheses F, L, U, N. Round 1, message 1000 is keep: a mistake, F is struck out, 3 left. Round 2, 0100 is keep: a mistake, L struck, 2 left. Round 3, 0010 is keep: a mistake, U struck, 1 left, N, the truth. Rounds 4 to 6 have no mistake. Total 3 mistakes, against the bound |H| minus 1 equals 3. Right, Halving, which lets the survivors vote. Round 1, 1100 is keep: a mistake, F and L struck, 2 left. Round 2, 0010 is keep: a mistake, U struck, 1 left, N. Rounds 3 to 6 have no mistake. Total 2 mistakes, against the bound log base 2 of |H| equals 2. In motion, the rows appear round by round, both columns together, then the totals.',
-      'Each mistake removes the hypotheses that predicted wrong. Consistent loses one per mistake, so the count goes 4, 3, 2, 1; a mistake by Halving removes the majority, so it goes 4, 2, 1.',
+      'Each mistake removes the hypotheses that predicted wrong. Consistent loses one per mistake, so the count goes 4, 3, 2, 1; a mistake by Halving removes the side it followed, at least half, so it goes 4, 2, 1.',
       versionSpace, 4),
     fig('shattered-tree', [352, 370], 'A depth-2 plan for four hypotheses',
       'A binary tree of messages. The root holds 1100, on which h F and h L say junk and h U and h N say keep. After label 0 the plan goes left to 0010, with h U and h N left; after label 1 it goes right to 1000, with h F and h L left. Under 0010, label 0 leads to h N and label 1 to h U. Under 1000, label 0 leads to h L and label 1 to h F. Each of the four label paths, 0 0, 0 1, 1 0 and 1 1, ends at exactly one hypothesis.',

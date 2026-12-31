@@ -1,0 +1,97 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+round:
+  also: [rounds]
+  kind: idea
+  only: ["21a", "21b"]
+  tip: "One turn of the loop: a message arrives, the learner predicts, the label is revealed, the learner updates."
+prediction:
+  also: [predictions]
+  kind: idea
+  only: ["21a", "21b"]
+  tip: "The label the learner announces before it is told the right one."
+online learner:
+  also: [online learners]
+  kind: idea
+  tip: "A learner that labels each message as it arrives, using only what happened on earlier ones."
+adversary:
+  kind: idea
+  only: ["21a", "21b"]
+  tip: "Whoever chooses each message and, after seeing your prediction, its label, trying to make you wrong."
+realizability:
+  also: [realizable]
+  kind: idea
+  tip: "Some rule in your class is never wrong on the mail it has to label."
+  formal: Some \(h \in \mathcal H\) agrees with every label. Online, \(y_t = h(x_t)\) on every round; with fresh mail drawn at random, its true risk is 0.
+version space:
+  kind: idea
+  tip: "The rules that have agreed with every label so far."
+  formal: \(V_t = \{h \in \mathcal H : h(x_s) = y_s \text{ for all } s < t\}\).
+mistake bound:
+  also: [mistake bounds]
+  kind: idea
+  tip: "A ceiling on how many times a learner can ever be wrong, whatever messages arrive, as long as one rule of its class agrees with every label."
+online learnable:
+  kind: idea
+  tip: "Some online learner has a mistake bound for the class, on labels that one of its rules fits."
+Consistent:
+  kind: idea
+  only: ["21a", "21b"]
+  not: ["consistent hypothesis", "consistent hypotheses"]
+  tip: "The learner that keeps the surviving rules and follows any one of them."
+Halving:
+  kind: idea
+  not: ["halving the range", "halving the interval"]
+  tip: "The learner that lets the surviving rules vote and follows the majority."
+SOA:
+  also: [Standard Optimal Algorithm]
+  kind: idea
+  tip: "The learner that follows whichever side of the surviving rules has the deeper shattered tree."
+  formal: Predicts the \(r\) with the larger \(\mathrm{Ldim}(\{h \in V_t : h(x_t) = r\})\), ties to 1.
+binary tree:
+  also: [binary trees]
+  kind: idea
+  only: ["21a", "21b"]
+  tip: "Here, a plan with branches: each node holds a message, and the label decides whether you go left or right."
+shattered tree:
+  also: [shattered trees]
+  kind: idea
+  tip: "A plan of messages where every possible run of labels is matched by some rule in the class."
+Littlestone dimension:
+  kind: idea
+  tip: "How many rounds in a row an adversary can plan to contradict any learner while some rule still agrees with all its labels."
+  formal: The largest depth of a tree shattered by \(\mathcal H\).
+"formula ldim":
+  tex: \mathrm{Ldim}(\mathcal H)
+  kind: symbol
+  tip: "The Littlestone dimension of the class H."
+"formula mas":
+  tex: M_A(S)
+  kind: symbol
+  tip: "The number of mistakes learner A makes on the sequence S."
+"formula mah":
+  tex: M_A(\mathcal H)
+  kind: symbol
+  tip: "The most mistakes any honest adversary can force on learner A when the truth is in H."
+"symbol pt":
+  symbol: "p_t"
+  kind: symbol
+  only: ["21a", "21b"]
+  tip: "The prediction on round t."
+"symbol yt":
+  symbol: "y_t"
+  kind: symbol
+  only: ["21a", "21b"]
+  tip: "The true label, revealed on round t."
+"symbol xt":
+  symbol: "x_t"
+  kind: symbol
+  only: ["21a", "21b"]
+  tip: "The message that arrives on round t."
+"symbol vt":
+  symbol: "V_t"
+  kind: symbol
+  only: ["21a", "21b"]
+  tip: "The version space at the start of round t: the rules still standing."
+learner:
+  kind: idea
+  tip: "The program that learns from labelled mail and gives back its answers: a whole rule, or one guess at a time."
