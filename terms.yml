@@ -379,7 +379,7 @@ distribution-free:
   kind: symbol
   lesson: 1
   only: ["1"]
-  tip: "Your examples written out one by one, in the order they came in."
+  tip: "Everything your users labelled, in the order it came in, without removing duplicates."
   formal: \(S \in (\mathcal X \times \mathcal Y)^m\): a finite sequence, not a set.
 "symbol returned":
   symbol: "A ( S )"
