@@ -36,7 +36,10 @@ The owner's own words: "don't forget the playfulness, the adaptation must be fun
 
 - **The feeling we want is enjoyment.** Readers should enjoy themselves while reading, and leave each lesson pleased with themselves: "I worked that out", "oh, *that's* why", "one more". Ask of every section what the reader feels there, not only what they learn.
 - Enjoyment comes from curiosity (a question they can't leave alone), from being let in on a secret, from small wins that they earned, and from good company. It dies from walls of symbols, from waiting too long for the point, and from feeling stupid. When something is hard, say so, and celebrate when they're through.
-- End on a high note: a win first, then a cliffhanger they want to follow.
+- End on a high note: the win in the lab, a short recap, and right away the scene that makes them want the next lesson. Everything else (concept check, code, build-it, surveys, neighbors) comes after that scene, under a friendly heading for readers who aren't tired yet. No homework between the win and the cliffhanger.
+- A question is only a question if its answer isn't on the same screen. Use `::: guess` with buttons when a wrong guess is part of the fun.
+- When a formal statement stops the story, tell it as a scene first, with its point in one bold sentence, and put the exact statement at the top of the proof's fold. The main path keeps the statement only when it's short enough to enjoy.
+- Watch for favorite words. The same prop (lunch, the napkin) or the same phrase ("that's the whole trick") twice in a lesson is once too often. A heading must keep what it promises: "plot twists" need a twist.
 - The fun is in the story, not sprinkled on top: animals that argue, spammers who fight back, a manager with a budget, a hypothesis that's proud of its record. The reader wants to know what happens next.
 - Give every abstract thing somebody to be. Impostors get caught, survivors stand around, a bound is a promise from someone careful.
 - Something happens on every screen: a guess, a surprise, a quarrel, a small win, a wrong turn. If a screen holds only explanation, it isn't finished.
