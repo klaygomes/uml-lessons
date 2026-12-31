@@ -270,8 +270,8 @@ export default k => {
 
   return [
     fig('two-answers', [268, 516], 'Two engineers, two splits',
-      'The twelve messages drawn twice, as two rows of six dots: link share 0 to 5 across, payment score 0 for the bottom row and 2 for the top row. Left panel, keep close pairs together, the first engineer: each row is outlined as one group, the top row hollow dots and the bottom row solid. Row neighbours are 1 apart and the rows are 2 apart. Right panel, keep far pairs apart, the second engineer: the left half, link share 0 to 2 in both rows, is outlined as one group of solid dots, and the right half, link share 3 to 5, as one group of hollow dots. The two ends of a row are 5 apart.',
-      'The same twelve messages split two ways. Solid dots form one group and hollow dots the other: the rows keep every 1-apart neighbour together, and the halves keep the 5-apart ends of each row apart.',
+      'The twelve messages drawn twice, as two rows of six dots: link share 0 to 5 across, payment score 0 for the bottom row and 2 for the top row. Left panel, keep close pairs together, the first engineer: each row is outlined as one group, the top row hollow dots and the bottom row solid. Row neighbors are 1 apart and the rows are 2 apart. Right panel, keep far pairs apart, the second engineer: the left half, link share 0 to 2 in both rows, is outlined as one group of solid dots, and the right half, link share 3 to 5, as one group of hollow dots. The two ends of a row are 5 apart.',
+      'The same twelve messages split two ways. Solid dots form one group and hollow dots the other: the rows keep every 1-apart neighbor together, and the halves keep the 5-apart ends of each row apart.',
       twoAnswers),
     fig('dendrogram', [340, 466], 'A dendrogram of five messages',
       'Five messages a to e on one score, at 0, 6, 8, 11 and 13, along the bottom. Above them the single-linkage tree, with merge height on a vertical axis: b and c merge at 2, d and e merge at 2, the two pairs merge at 3, and a joins at 6. On the two upper merges, a hollow circle marks the average-linkage height, 5 and 9.5, and a square the max-linkage height, 7 and 13. Two dashed horizontal cuts: at height 4.5, k = 2 gives {a} and {b, c, d, e}; at height 2.5 the cut gives {a}, {b, c} and {d, e}. In motion, the merges appear one at a time, then the two cuts.',
@@ -291,7 +291,7 @@ export default k => {
       bottleneck),
     fig('impossibility', [348, 532], 'Three properties cannot all hold',
       'The proof as a diagram. By richness, d 1 makes every message alone and d 2 gives another partition. d 3 is alpha times d 2, with every pair at least as far apart as under d 1. An arrow from d 2 to d 3 says scale invariance: F of d 3 equals F of d 2. An arrow from d 1 to d 3 says consistency: F of d 3 equals F of d 1. A box below says: so F of d 1 equals F of d 3 equals F of d 2, but d 2 was picked with F of d 2 different from F of d 1. Each name carries an example on three messages a, b, c: d 1 puts all pairs at 2 and F gives three singletons; d 2 puts ab at 1, bc at 1.6, ac at 2.6 and F gives a and b together, c alone; with alpha 2, d 3 puts the pairs at 2, 3.2 and 5.2 and F gives a and b together, c alone.',
-      'Scale invariance ties d₃ to d₂ and consistency ties it to d₁, so a function with both and with richness would give two different partitions the same output. In the example the function keeps the first tie and breaks the second.',
+      'Scale invariance ties d₃ to d₂ and consistency ties it to d₁, so a function with both would have to give d₁ and d₂ the same groups, though richness let us pick d₂ to give different ones. In the example the function keeps the first tie and breaks the second.',
       impossibility),
   ];
 };

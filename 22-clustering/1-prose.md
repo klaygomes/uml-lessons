@@ -1,177 +1,202 @@
 # Clustering
 
-## Mail with no labels
+## The labellers quit
 
-For twenty-one lessons, someone has been clicking. Every filter you built learned from messages a person had labelled junk or keep, folder or no folder, and every guarantee you proved was a statement about how far those labels could be trusted.
+On Monday the whole labelling team quit, all at once, for a better-paid job with no prize draws in it. The mail didn’t quit. Thousands of messages still arrive every day, and not one of them says junk or keep, or which folder. The company wants what it always wanted: newsletters with newsletters, invoices with invoices, so that each pile can go to the right desk.
 
-On Monday the labelling team quit. All of them, at once, for better pay somewhere with fewer prize draws. The mail has not stopped. Thousands of messages arrive every day, and not one of them carries a label. The company still wants the same thing it always wanted: sort the mail into its kinds, newsletters with newsletters, invoices with invoices, scams with scams, personal mail with personal mail, so that each kind can be routed to the right desk.
+How hard can it be? You have two scores for every message, the **link share** (how much of it is links) and the **payment score** (how much it talks about paying). Both run from 0 to 1, and to keep the arithmetic clean we’ll write them in tenths: a link share of 3 means 0.3. You pick twelve messages, number them, and ask three engineers to split them into two groups. Here they are on the two scores:
 
-So you try. You take the scores you already compute for every message, and you ask three different engineers to group the same twelve messages into two kinds. They come back with three different answers. Each one is defended with a perfectly reasonable argument, each one looks sensible on a plot, and when the manager asks “which one is right?”, nobody can say. There is no label to check against. There is no empirical risk to compute. The thing every previous lesson leaned on, a number that says how wrong you are, has simply gone.
+```
+payment 2:    7    8    9   10   11   12
+payment 0:    1    2    3    4    5    6
+link share:   0    1    2    3    4    5
+```
 
-This lesson is about grouping without labels, which is called **clustering**. We will build the main families of clustering algorithms, prove what each one does and does not guarantee, and then prove something uncomfortable: that no clustering method can have all three of a short list of properties that every reasonable person would want. By the end you will be able to answer the manager honestly, which is not the same as answering with one grouping.
+Neighbors in a row are 1 apart, and the two rows are 2 apart.
 
-## Three answers to one question
+::: guess
+Before you hear from the engineers: how would you split these twelve into two groups?
 
-Let’s look at the twelve messages. Each is described by two of the scores the mail room computes: the **link share** (how much of the message is links) and the **payment score** (how much it talks about paying). Both are numbers between 0 and 1, and to keep the arithmetic clean we will write them in tenths, so a link share of 3 means 0.3. The twelve messages sit in two rows:
+- Bottom row and top row: You’re in good company, since every message’s closest neighbors are in its own row. Hold on to that thought.
+- Left half and right half: Also popular. The two ends of a row are 5 apart, far more than the gap between the rows.
++ It depends on what the groups are for: An annoying answer, and the right one. Now watch how much that sentence costs.
 
-| message | link share | payment score |
-|---|---|---|
-| 1 to 6 | 0, 1, 2, 3, 4, 5 | 0 |
-| 7 to 12 | 0, 1, 2, 3, 4, 5 | 2 |
+---
 
-So message 1 is at \((0, 0)\), message 6 at \((5, 0)\), message 7 at \((0, 2)\) and message 12 at \((5, 2)\). Neighbours in a row are 1 apart. The two rows are 2 apart. Before reading on, if you had to split these twelve into two groups, which split would you choose?
+The three engineers came back with three different splits, and every one of them can defend theirs.
+:::
+
+The **first engineer** says: two messages that are very close must end up together. Every message is 1 away from its neighbor in the row, and nothing in the other row is closer than 2. So the groups are the two rows.
+
+The **second engineer** says: two messages that are far apart must not end up together. Message 1 and message 6 are 5 apart. So she cuts down the middle, into the left half (link share 0 to 2) and the right half (link share 3 to 5).
+
+The **third engineer** hands in eight messages against four, and we’ll catch him at it in a moment.
 
 [[diagram:two-answers]]
 
-The first engineer says: two messages that are very close must end up in the same group. Every message is 1 away from its neighbour in the row, and nothing in the other row is closer than 2. So each row is one group, and the answer is “bottom row, top row”: messages 1 to 6 and messages 7 to 12.
+::: /guess
 
-The second engineer says: two messages that are far apart must not end up in the same group. Message 1 at \((0, 0)\) and message 6 at \((5, 0)\) are 5 apart, far more than anything across the gap between the rows. So she cuts the picture down the middle: the left half (link share 0 to 2, both rows) and the right half (link share 3 to 5, both rows).
+The first two are each following half of one sensible sentence: **similar things should share a group, and different things should not.** The trouble is that the two halves pull against each other.
 
-The third engineer used yet another rule and got eight messages in one group and four in the other. We will meet his rule in a moment.
+Message 1 is like message 2, which is like message 3, and so on down the row. But message 1 is *not* like message 6. “Is similar to” doesn’t carry along a chain. “Shares a group with” does: if 1 is in a group with 2, and 2 is in a group with 3, then 1 is in a group with 3. So a long chain of close messages forces your hand. Keep every close pair together, and the two far ends land in one group. Separate the ends, and somewhere you cut between two close neighbors.
 
-The first two engineers are both following half of the same intuitive sentence: **similar things should share a group, and dissimilar things should be in different groups.** The trouble is that the two halves pull against each other. Here is the precise reason. “Is similar to” is not a transitive relation: message 1 is similar to message 2, which is similar to message 3, and so on to message 6, but message 1 is not similar to message 6. “Shares a group with”, on the other hand, is transitive: if 1 shares a group with 2 and 2 with 3, then 1 shares a group with 3. So a long chain of messages, each close to the next, forces a choice. Keep every close pair together and you must put the whole chain in one group, ends included, and then two dissimilar messages share a group. Separate the ends and you must cut the chain somewhere, separating two similar neighbours.
+There’s a second problem, and it’s worse. Until now your users’ labels were an answer key. This is **unsupervised** learning, as lesson 1 called it: no labels to predict, only messages to organize. Even if you knew exactly how mail arrives, that wouldn’t tell you the right grouping. The same mail can be piled by who sent it, by what it’s about, or by how angry it sounds, and each pile might be exactly what some desk needs.
 
-The second difficulty is deeper, and it is the one that hurts in the mail room. In every earlier lesson there was a ground truth: a label your users gave, against which a hypothesis could be scored. Clustering is **unsupervised** learning, as lesson 1 called it: there are no labels to predict, only messages to organise. Even if you knew the distribution of incoming mail perfectly, it would not tell you what the “correct” grouping is. The same mail could be grouped by sender, by topic or by tone, and each grouping could be exactly what some desk needs, just as recordings of speech can be grouped by the speaker’s accent or by what is being said, and paintings by subject or by style.
+So when the manager looks at your three plots and asks which one is right, you have no error rate to show her. What makes a group a good group?
 
-## What a clustering is
+## Glue the closest ones together
 
-Before we can build anything, we have to say what goes in and what comes out.
+The simplest recipe you could try: put every message in a group of its own, then glue the two closest groups together, and again, and again. Every round there is one group fewer. This is called **linkage** clustering.
 
-**Input: a distance function.** A clustering method receives a finite set \(\mathcal X\) of messages, and a way to say how far apart two of them are: messages 1 and 7 are 2 apart, messages 1 and 6 are 5 apart, and every message is 0 away from itself. Formally, a **distance function** is a function
+All it needs is a number for how far apart two messages are.
 
-\[ d : \mathcal X \times \mathcal X \to \mathbb R_+ \]
+**Definition (distance function).** A **distance function** on a finite set \(\mathcal X\) of messages is a function \(d : \mathcal X \times \mathcal X \to \mathbb R_+\) with \(d(x, y) = d(y, x)\) and \(d(x, x) = 0\) for every \(x, y \in \mathcal X\).
 
-with \(d(x, y) = d(y, x)\) and \(d(x, x) = 0\) for every \(x, y \in \mathcal X\).
+So \(d(x, y)\) is never negative, it’s the same in both directions, and a message is at 0 from itself. Ours is the straight-line distance between the two score lists, \(\|x - y\|\), so messages 1 and 7 are 2 apart.
 
-Let’s read it.
+::: fold Other things that can go in and come out
+Often a distance also obeys the **triangle inequality**, \(d(x, z) \le d(x, y) + d(y, z)\): a detour is never shorter. The definition doesn’t ask for it.
 
-- \(\mathcal X\) is the set of messages to be grouped; in the opening, the twelve messages.
-- \(\mathcal X \times \mathcal X\) is the set of all ordered pairs \((x, y)\) of messages. The arrow says that \(d\) takes one such pair and returns a number.
-- \(\mathbb R_+\) is the set of non-negative real numbers, so a distance is never negative.
-- \(d(x, y) = d(y, x)\) is **symmetry**: the distance from \(x\) to \(y\) is the distance from \(y\) to \(x\).
-- \(d(x, x) = 0\): every message is at distance 0 from itself.
+Some methods are handed a **similarity function** instead, \(s : \mathcal X \times \mathcal X \to [0, 1]\), symmetric, with \(s(x, x) = 1\): large means alike. Some are also told \(k\), the number of groups wanted.
 
-Often, though not always, \(d\) also satisfies the **triangle inequality** \(d(x, z) \le d(x, y) + d(y, z)\): going via \(y\) is never shorter than going straight. In plain words: **a distance function gives every pair of messages a non-negative number, the same in both directions, and zero for a message and itself.** On the twelve messages we use the ordinary straight-line distance, \(d(x, y) = \|x - y\|\), the square root of the summed squared differences of the two scores (lesson 9a used the same norm \(\|\cdot\|\) for vectors). Messages 1 and 7 are at \(\|(0, 0) - (0, 2)\| = 2\); messages 1 and 6 are at 5.
+Two other kinds of output show up. A **soft clustering** gives each message a list of probabilities \((p_1(x), \dots, p_k(x))\), one per group. A **dendrogram** (Greek for “tree drawing”) is a whole family of groupings stacked into a tree: the single messages at the bottom, all of \(\mathcal X\) at the top, and every node in between is the union of its children. You’re about to draw one.
+:::
 
-Instead of a distance, a method may receive a **similarity function** \(s : \mathcal X \times \mathcal X \to [0, 1]\), symmetric, with \(s(x, x) = 1\): large means alike. Some methods also take a number \(k\), the number of groups wanted.
+Try it on five messages \(a, b, c, d, e\) on a single score, at 0, 6, 8, 11 and 13. The closest pairs are \(b, c\) and \(d, e\), each 2 apart. Glue them. Now you have \(\{a\}\), \(\{b, c\}\) and \(\{d, e\}\), and a new question: how far apart are two *groups*?
 
-**Output: a partition.** What comes out is a split of the messages into groups, where every message lands in exactly one group, the way the first engineer put messages 1 to 6 in one group and 7 to 12 in the other. Formally, a **clustering** of \(\mathcal X\) is a partition \(C = (C_1, \dots, C_k)\): a list of sets with
+You could take their closest pair of messages, their farthest pair, or the average over all pairs. Those are **single linkage**, **max linkage** and **average linkage**. Call the two groups \(P\) and \(Q\):
 
-\[ \bigcup_{i=1}^{k} C_i = \mathcal X \quad \text{and} \quad C_i \cap C_j = \emptyset \text{ for all } i \ne j. \]
-
-- Each \(C_i\) is a **cluster**: a set of messages, one group.
-- \(\bigcup_{i=1}^k C_i\) is the union of the \(k\) clusters, everything that is in at least one of them. Setting it equal to \(\mathcal X\) says that every message lands in some cluster.
-- \(C_i \cap C_j\) is the set of messages in both \(C_i\) and \(C_j\), and \(\emptyset\) is the empty set. “For all \(i \ne j\)” says that two different clusters never share a message.
-
-In plain words: **a clustering puts every message into exactly one group.** The first engineer’s answer is \(C_1 = \{1, \dots, 6\}\), \(C_2 = \{7, \dots, 12\}\): the union is all twelve, and the two rows share nothing.
+::: formula
+\[ \begin{aligned} \part{s}{\Delta_{\text{single}}(P, Q)} &= \part{min}{\min} \, \part{pairs}{\{ \part{d}{d(x, y)} : x \in P,\ y \in Q \}} \\ \part{m}{\Delta_{\text{max}}(P, Q)} &= \part{max}{\max} \, \{ d(x, y) : x \in P,\ y \in Q \} \\ \part{a}{\Delta_{\text{average}}(P, Q)} &= \part{avg}{\frac{1}{|P|\,|Q|} \sum_{x \in P,\ y \in Q} d(x, y)} \end{aligned} \]
 
 ```python
-X = set(range(1, 13))
-rows = [set(range(1, 7)), set(range(7, 13))]
-halves = [{1, 2, 3, 7, 8, 9}, {4, 5, 6, 10, 11, 12}]
-bad = [{1, 2, 3}, {3, 4, 5, 6, 7, 8, 9, 10, 11, 12}]
+def d(x, y):
+    return abs(x - y)
 
-def is_partition(C, X):
-    union = set().union(*C)
-    disjoint = all(not (A & B) for i, A in enumerate(C)
-                   for B in C[i + 1:])
-    return union == X and disjoint
-
-print([is_partition(C, X) for C in (rows, halves, bad)])
+P, Q = [0], [6, 8]
+<<pairs|cross = [<<d|d(x, y)>> for x in P for y in Q]>>
+<<s|single>> = <<min|min(cross)>>
+<<m|biggest>> = <<max|max(cross)>>
+<<a|average>> = <<avg|sum(cross) / (len(P) * len(Q))>>
+print(single, biggest, average)
 ```
 
-It prints `[True, True, False]`: both engineers’ answers are partitions, and a grouping that puts message 3 in two places is not.
-
-Two other kinds of output exist. A **soft clustering** gives each message a list of probabilities \((p_1(x), \dots, p_k(x))\), where \(p_i(x)\) is the probability that \(x\) belongs to cluster \(C_i\). And a **dendrogram** (Greek *dendron*, tree, and *gramma*, drawing) is a whole hierarchy of clusterings at once: a tree whose leaves are the single messages, whose root is all of \(\mathcal X\), and whose every inner node is the union of its children. The next section builds one.
-
-## Linkage: merging the closest clusters
-
-The simplest family of clustering methods works bottom up. Start with every message in its own cluster. Then, round after round, merge the two clusters that are closest to each other. Each round there is one cluster fewer, and if you never stop, everything ends up in one cluster. Methods of this kind are called **agglomerative**, and they leave two decisions open: how to measure the distance between two clusters, and when to stop.
-
-**Three ways to measure the distance between clusters.** We have \(d\) between messages; we need a distance \(D(A, B)\) between two sets of messages \(A\) and \(B\). Look at every pair made of one message from each cluster. You can then measure the two clusters by their closest such pair, by the average of all such pairs, or by their farthest such pair. With one message at 0 and a cluster of two at 6 and 8, the cross pairs are 6 and 8 apart, so the three answers are 6, 7 and 8. In symbols, the three common choices are:
-
-\[ D_{\text{single}}(A, B) = \min\{ d(x, y) : x \in A,\ y \in B \}, \]
-
-\[ D_{\text{average}}(A, B) = \frac{1}{|A|\,|B|} \sum_{x \in A,\ y \in B} d(x, y), \]
-
-\[ D_{\text{max}}(A, B) = \max\{ d(x, y) : x \in A,\ y \in B \}. \]
-
-Read them from the inside out.
-
-- \(d(x, y)\) with \(x \in A,\ y \in B\) is the distance of one cross pair: \(x\) taken from cluster \(A\), \(y\) from cluster \(B\). “\(\in\)” reads “is a member of”.
-- The braces \(\{ d(x, y) : x \in A,\ y \in B \}\) collect all of those cross distances; read the colon as “such that”. With \(|A| = 2\) and \(|B| = 3\) there are six of them.
-- \(\min\) takes the smallest of them and \(\max\) the largest.
-- \(|A|\) is the number of messages in \(A\), so \(|A|\,|B|\) is the number of cross pairs. The sum \(\sum_{x \in A,\ y \in B}\) adds up every cross distance, and dividing by the number of pairs gives their average.
-
-In plain words: **single linkage measures two clusters by their closest pair, average linkage by the average pair, and max linkage by their farthest pair.** Take \(A = \{0\}\) and \(B = \{6, 8\}\), messages at those positions on a single score. The cross distances are 6 and 8, so single linkage says 6, average linkage 7, and max linkage 8.
-
-```python
-from statistics import mean
-
-def cross(A, B):
-    return [abs(x - y) for x in A for y in B]
-
-A, B = [0], [6, 8]
-print(min(cross(A, B)), mean(cross(A, B)), max(cross(A, B)))
+```text
+6 8 7.0
 ```
 
-It prints `6 7 8`.
+- d: The distance between one message \(x\) from the first group and one message \(y\) from the second.
+  Here: from 0 to 6 is 6.
+- pairs: All such cross distances, collected. “\(\in\)” reads “is in”, and the colon reads “for all”.
+  Here: two of them, 6 and 8.
+- min: Keep the smallest.
+  Here: 6.
+- s: That’s the single linkage distance between the groups. \(\Delta\) is a capital delta.
+  Here: 6.
+- max: Or keep the largest of the same list.
+  Here: 8.
+- m: The max linkage distance.
+  Here: 8.
+- avg: Or add them all up and divide by how many there are. \(|P|\) is the number of messages in \(P\), so \(|P|\,|Q|\) is the number of cross pairs.
+  Here: \((6 + 8) / 2\).
+- a: The average linkage distance.
+  Here: 7.
+- all: One list of cross distances, three ways to boil it down to one number.
+  Here: 6, 8 and 7.
+:::
 
-**A worked dendrogram.** Take five messages \(a, b, c, d, e\) on a single score, at positions 0, 6, 8, 11 and 13. Single linkage first merges the closest pair of single messages. \(b\) and \(c\) are 2 apart, and so are \(d\) and \(e\); nothing else is that close. So round one merges \(\{b, c\}\) and round two merges \(\{d, e\}\), both at distance 2. Now there are three clusters, \(\{a\}\), \(\{b, c\}\) and \(\{d, e\}\). The closest pair between \(\{b, c\}\) and \(\{d, e\}\) is \(c\) and \(d\), at 3, while \(\{a\}\) is 6 away from \(b\). So round three merges \(\{b, c, d, e\}\) at 3, and round four adds \(a\) at 6.
+Back to our five messages, with single linkage. From \(\{b, c\}\) to \(\{d, e\}\) the closest pair is \(c\) and \(d\), 3 apart, while \(a\) is 6 from its nearest. So round three glues the two pairs, and round four lets \(a\) in at 6.
 
-| round | merged | single | average | max |
+| round | glued | single | average | max |
 |---|---|---|---|---|
 | 1 | \(\{b\}, \{c\}\) | 2 | 2 | 2 |
 | 2 | \(\{d\}, \{e\}\) | 2 | 2 | 2 |
 | 3 | \(\{b, c\}, \{d, e\}\) | 3 | 5 | 7 |
 | 4 | \(\{a\}, \{b, c, d, e\}\) | 6 | 9.5 | 13 |
 
-The other two linkages happen to merge in the same order here, but at different heights: average linkage joins \(\{b, c\}\) and \(\{d, e\}\) at the mean of 3, 5, 5 and 7, which is 5. Drawn as a tree, with each merge as a node at the height where it happened, this is the dendrogram.
+Here all three linkages happen to glue in the same order, only at different heights. Draw each glue as a fork at the height where it happened, and you have a **dendrogram**, Greek for “tree drawing”.
 
 [[diagram:dendrogram]]
 
-**When to stop.** A dendrogram is not yet a partition. To get one, you cut it with a **stopping rule**. Three are common.
+A tree isn’t a partition yet. To get one you need a **stopping rule**, and there are three common ones.
 
-- **Fixed number of clusters:** fix \(k\) and stop as soon as there are \(k\) clusters. With \(k = 2\), the five messages become \(\{a\}\) and \(\{b, c, d, e\}\).
-- **Distance upper bound:** fix \(r > 0\) and stop as soon as every between-cluster distance is larger than \(r\). With single linkage and \(r = 2.5\), merging stops after round two: \(\{a\}, \{b, c\}, \{d, e\}\).
-- **Scaled distance upper bound:** the same, with \(r = \alpha \max\{ d(x, y) : x, y \in \mathcal X \}\) for a fixed \(\alpha < 1\), a fraction of the largest distance in the data. With \(\alpha = 0.4\), the largest distance is 13 (from \(a\) to \(e\)), so \(r = 5.2\), and merging stops before \(a\) joins at 6: \(\{a\}, \{b, c, d, e\}\).
+- **Fixed number of clusters:** stop when \(k\) are left. With \(k = 2\) you get \(\{a\}\) and \(\{b, c, d, e\}\).
+- **Distance upper bound:** fix \(r > 0\) and stop when every distance between clusters is larger than \(r\). With single linkage and \(r = 2.5\): \(\{a\}, \{b, c\}, \{d, e\}\).
+- **Scaled distance upper bound:** the same, with \(r = f \max\{ d(x, y) : x, y \in \mathcal X \}\), a fixed fraction \(f\), with \(0 < f < 1\), of the largest distance in the data. With \(f = 0.4\), the largest distance is 13, so \(r = 5.2\), and \(a\) is left out.
 
-Back to the opening. The first engineer was running single linkage with \(k = 2\). In the twelve messages every row neighbour is at 1 and the rows are at 2, so single linkage merges each row completely before it ever crosses the gap, and stops at the two rows. The third engineer ran max linkage, which on this input ends with eight messages against four.
-
-**Single linkage is a famous algorithm in disguise.** Picture the complete graph whose \(m\) vertices are the \(m\) messages, with an edge between every pair, each edge \(\{x, y\}\) weighted by \(d(x, y)\). A **spanning tree** is a set of \(m - 1\) edges that connects all \(m\) vertices without a cycle, and a **minimum spanning tree** is one whose total weight is as small as possible. **Kruskal’s algorithm** builds one: go through the edges from lightest to heaviest, and keep an edge whenever its two ends are not yet connected by the edges kept so far.
-
-**Proposition (single linkage is Kruskal’s algorithm).** Run single linkage to the end, and for each merge of \(A\) and \(B\) record a closest pair \(\{x, y\}\), \(x \in A\), \(y \in B\). The recorded edges are exactly the edges Kruskal’s algorithm keeps (with ties broken the same way), so they form a minimum spanning tree.
-
-*Proof.* We show, by induction on the round, that the clusters of single linkage are always the connected pieces of the edges recorded so far, and that each round records the edge Kruskal would keep next.
-
-At the start, no edge is recorded and every cluster is one message: the pieces are the single vertices.
-
-Suppose that before some round, the clusters are exactly the connected pieces of the recorded edges. An edge \(\{x, y\}\) joins two different pieces exactly when \(x\) and \(y\) are in different clusters, and those are exactly the edges Kruskal may still keep: an edge inside one piece would close a cycle, an edge across two pieces would not. Single linkage picks the two clusters with the smallest \(D_{\text{single}}(A, B)\), which is the smallest cross distance, so it records the lightest edge whose ends lie in different pieces. That is Kruskal’s next edge. Merging \(A\) and \(B\) joins their two pieces with that edge, so after the round the clusters are again the connected pieces.
-
-After \(m - 1\) rounds, the recorded edges are Kruskal’s, and Kruskal’s algorithm returns a minimum spanning tree, a standard fact from any algorithms course (its proof is the exchange argument: any lighter tree would have to cross some cut more cheaply than the edge Kruskal chose there). \(\blacksquare\)
-
-So a fixed-\(k\) cut of the single-linkage dendrogram is what you get by deleting the \(k - 1\) heaviest edges of a minimum spanning tree. That is also why single linkage follows chains so faithfully: a chain of close neighbours is a path of light edges, and a minimum spanning tree never refuses one.
-
-## Linkage as code
-
-Here are the linkage methods in pseudocode, with both stopping rules as options.
+Now we can catch the third engineer. He ran max linkage down to two groups on the twelve messages. That input is full of ties, and breaking them in list order, he got eight messages against four. Here is his split, with a letter for each group:
 
 ```
-Linkage(X, d, D, stop):
+payment 2:    A    A    A    A    B    B
+payment 0:    A    A    A    A    B    B
+link share:   0    1    2    3    4    5
+```
+
+The first engineer had run single linkage: each row is a chain of steps of 1, so it glues both rows completely before it ever jumps the gap of 2.
+
+::: pencil
+Five messages sit on one score at 0, 1, 3, 7 and 12. Run single linkage until two groups are left. Then start over with max linkage.
+
+:::: answer Check your answer
+Single linkage glues 0 and 1, then 3 (it is 2 from its nearest), then 7 (4 away, while 12 is 5 from 7). Result: \(\{0, 1, 3, 7\}\) and \(\{12\}\).
+
+Max linkage glues 0 and 1, then 3 (its farthest member is 3 away). Now 7 would be 7 away from \(\{0, 1, 3\}\), measured from 0, but only 5 from 12. Result: \(\{0, 1, 3\}\) and \(\{7, 12\}\).
+
+Same five messages, same \(k\). Single linkage follows the steps one after another. Max linkage looks at the whole width of a group before letting anyone in.
+::::
+:::
+
+And that’s single linkage’s character. It takes the short steps first, so one chain of small steps can hold two far ends together. If you cut its tree into \(k\) groups, you undo the \(k - 1\) longest steps it took.
+
+::: fold Single linkage is a famous algorithm wearing a hat
+Draw every message as a dot, connect every pair, and write the distance on each line. A **spanning tree** is a set of \(m - 1\) of those lines that connects all \(m\) dots without a loop, and a **minimum spanning tree** has the smallest total length. **Kruskal’s algorithm** builds one: go through the lines from shortest to longest, and keep a line whenever its ends aren’t connected yet.
+
+**Proposition (single linkage is Kruskal’s algorithm).** Run single linkage to the end, and for each merge of \(P\) and \(Q\) record a closest pair \(\{x, y\}\), \(x \in P\), \(y \in Q\). The recorded edges are exactly the edges Kruskal’s algorithm keeps (with ties broken the same way), so they form a minimum spanning tree.
+
+So cutting the single linkage tree into \(k\) groups is the same as deleting the \(k - 1\) longest edges of a minimum spanning tree. The proof is next.
+:::
+
+::: fold The proof, by induction on the rounds
+*Proof.* We show that after every round, the clusters are exactly the connected pieces of the edges recorded so far, and that each round records the edge Kruskal would keep next.
+
+::: steps
+At the start no edge is recorded, and every cluster is a single message: the pieces are the single dots.
+
+Why: nothing has happened yet.
+
+Suppose that before some round, the clusters are the connected pieces of the recorded edges. Then the edges Kruskal may still keep are exactly those whose ends are in different clusters.
+
+Why: an edge inside one piece would close a loop, and an edge between two pieces would not.
+
+Single linkage takes the two clusters with the smallest \(\Delta_{\text{single}}(P, Q)\), so it records the shortest edge whose ends lie in different pieces.
+
+Why: \(\Delta_{\text{single}}\) is the smallest cross distance. This is Kruskal’s next edge.
+
+Merging \(P\) and \(Q\) joins their two pieces with that edge, so after the round the clusters are again the connected pieces.
+
+Why: one new edge between two pieces makes them one piece and changes nothing else.
+:::
+
+After \(m - 1\) rounds, the recorded edges are Kruskal’s. That Kruskal’s algorithm returns a minimum spanning tree is a standard fact from any algorithms course, proved by an exchange argument. \(\blacksquare\)
+:::
+
+::: fold The pseudocode, what it costs, and building it yourself
+```
+Linkage(X, d, Δ, stop):
   clusters ← [{x} for x in X]
   dendrogram ← empty list
   while |clusters| > 1:
     if stop is "k clusters" and |clusters| = k: break
-    (A, B) ← the pair of clusters with smallest D(A, B)
-    if stop is "bound r" and D(A, B) > r: break
-    append (D(A, B), A, B) to dendrogram
-    replace A and B in clusters by A ∪ B
+    (P, Q) ← the pair of clusters with smallest Δ(P, Q)
+    if stop is "bound r" and Δ(P, Q) > r: break
+    append (Δ(P, Q), P, Q) to dendrogram
+    replace P and Q in clusters by P ∪ Q
   return clusters, dendrogram
 ```
 
-Done naively, each round compares every pair of clusters, and computing one \(D(A, B)\) from scratch costs \(|A||B|\) distance lookups. The standard trick is to keep an \(m \times m\) table of current cluster distances. Finding the smallest entry costs \(O(m^2)\). After merging \(A\) and \(B\), the new cluster’s distance to any other cluster \(E\) follows from the old ones in \(O(1)\): \(\min\) of the two for single linkage, \(\max\) for max linkage, and the size-weighted average \((|A| D(A, E) + |B| D(B, E))/(|A| + |B|)\) for average linkage. So each of the at most \(m - 1\) rounds costs \(O(m^2)\), and linkage clustering runs in \(O(m^3)\) time and \(O(m^2)\) space, after \(O(m^2 n)\) time to compute the distances of \(m\) messages with \(n\) scores each. Single linkage alone can do better: Prim’s algorithm (another classic minimum-spanning-tree method, which grows a single tree outward from one vertex, always adding the lightest edge that leaves it) finds a minimum spanning tree of a complete graph in \(O(m^2)\) time, and by the proposition that is the whole dendrogram.
+Computing every \(\Delta\) from scratch in every round is wasteful. Keep an \(m \times m\) table of current cluster distances instead. Finding its smallest entry costs \(O(m^2)\). After merging \(P\) and \(Q\), the distance from the new cluster to any other cluster \(E\) follows from the old ones in \(O(1)\): the smaller of the two for single linkage, the larger for max linkage, and \((|P| \Delta(P, E) + |Q| \Delta(Q, E))/(|P| + |Q|)\) for average linkage. There are at most \(m - 1\) rounds, so linkage takes \(O(m^3)\) time and \(O(m^2)\) space, after \(O(m^2 n)\) to compute the distances of \(m\) messages with \(n\) scores each. Single linkage alone does better: Prim’s algorithm, which grows one tree outward by always adding the shortest edge that goes out of it, finds a minimum spanning tree of a complete graph in \(O(m^2)\), and by the proposition that is the whole dendrogram.
 
-**Build it yourself.** Using only the standard library:
+Now build it. Write `linkage(points, how, k, r)`, with `how` one of `"single"`, `"average"`, `"max"`. Return the clusters (each a sorted list of indices, the list sorted) and the list of merges `(distance, P, Q)`. Break ties toward the pair that appears first in your list.
 
 ```python
 import math
@@ -185,66 +210,106 @@ if __name__ == "__main__":
     rows = [list(range(6)), list(range(6, 12))]
     assert linkage(P, "single", k=2)[0] == rows
     groups, merges = linkage(line, "single")
-    assert [round(v, 1) for v, A, B in merges] == [2, 2, 3, 6]
+    assert [v for v, A, B in merges] == [2, 2, 3, 6]
     groups, merges = linkage(line, "average")
     assert [v for v, A, B in merges] == [2, 2, 5, 9.5]
+    groups, merges = linkage(line, "max")
+    assert [v for v, A, B in merges] == [2, 2, 7, 13]
     three = [[0], [1, 2], [3, 4]]
     assert linkage(line, "single", r=2.5)[0] == three
 ```
 
-1. Implement `linkage(points, how, k, r)` returning the sorted list of clusters (each a sorted list of indices) and the list of merges `(D, A, B)`, with `how` one of `"single"`, `"average"`, `"max"`. Break ties toward the pair of clusters that appears first in your list.
-2. Make the asserts pass, then print the max-linkage merge heights of `line` and check them against the table: 2, 2, 7, 13.
-3. Check the proposition: for 200 random sets of 9 points in the unit square, the merge heights of single linkage sum to the weight of the minimum spanning tree that Prim’s algorithm finds.
+Then check the proposition: for many random sets of 9 points in a square, the merge distances of single linkage should add up to the length of the minimum spanning tree that Prim’s algorithm finds.
+:::
 
-## Clustering as optimization
-
-The second family turns clustering into an optimization problem. Fix a **cost function** \(G\) that takes the input \((\mathcal X, d)\) and a proposed clustering \(C = (C_1, \dots, C_k)\) and returns a non-negative number, and look for the clustering with the smallest cost. Now “which grouping is right?” has an answer, at the price of having chosen \(G\).
-
-**The k-means cost.** Suppose the messages live inside a larger space \(\mathcal X'\) where centres can sit (for messages described by \(n\) scores, \(\mathcal X' = \mathbb R^n\), every possible list of \(n\) numbers). Each cluster is represented by one point of \(\mathcal X'\), its **centroid** or centre, and the cost charges every message the squared distance to the centre of its cluster: a message 1.5 away from its centre pays \(1.5^2 = 2.25\), a message 2.5 away pays 6.25. Add the charges up, after placing every centre where the total is smallest:
-
-\[ G_{k\text{-means}}((\mathcal X, d), (C_1, \dots, C_k)) = \min_{\mu_1, \dots, \mu_k \in \mathcal X'} \sum_{i=1}^{k} \sum_{x \in C_i} d(x, \mu_i)^2. \]
-
-Read it from the inside out.
-
-- \(\mu_i\) (the Greek letter mu) is a candidate centre for cluster \(C_i\), a point of \(\mathcal X'\).
-- \(d(x, \mu_i)^2\) is the squared distance from message \(x\) to that centre.
-- \(\sum_{x \in C_i}\) adds this up over the messages of cluster \(C_i\): the cluster’s total squared spread around \(\mu_i\).
-- \(\sum_{i=1}^k\) adds the clusters together.
-- \(\min_{\mu_1, \dots, \mu_k \in \mathcal X'}\) chooses the \(k\) centres that make the total as small as possible. The cost of a clustering is the total you get with the best centres.
-
-In plain words: **the k-means cost of a grouping is the total squared distance from each message to the centre of its group, with each centre placed as well as possible.** For the bottom row of the opening, messages at \((0,0)\) to \((5,0)\), the best centre turns out to be \((2.5, 0)\), and the squared distances are \(6.25, 2.25, 0.25, 0.25, 2.25, 6.25\), which add to 17.5. The top row is the same, so the first engineer’s grouping costs 35. The second engineer’s halves cost 10 each, 20 in total. By this cost, she wins. Here is the same computation in code, placing each centre at the cluster’s mean (the next section proves that the mean is the best place):
-
+::: fold One solution, with the check against Prim
 ```python
-P = [(x, 0) for x in range(6)] + [(x, 2) for x in range(6)]
+import math
+import random
 
-def kmeans_cost(clusters):
-    total = 0
-    for C in clusters:
-        mu = [sum(v) / len(C) for v in zip(*C)]
-        total += sum((a - mu[0])**2 + (b - mu[1])**2
-                     for a, b in C)
+def linkage(points, how, k=None, r=None):
+    d = [[math.dist(p, q) for q in points] for p in points]
+    join = {"single": min, "max": max,
+            "average": lambda v: sum(v) / len(v)}[how]
+    groups = [[i] for i in range(len(points))]
+    merges = []
+    while len(groups) > 1 and len(groups) != k:
+        def apart(i, j):
+            return join([d[a][b] for a in groups[i]
+                         for b in groups[j]])
+        best, i, j = min((apart(i, j), i, j)
+                         for i in range(len(groups))
+                         for j in range(i + 1, len(groups)))
+        if r is not None and best > r:
+            break
+        merges.append((best, groups[i], groups[j]))
+        groups[i] = sorted(groups[i] + groups.pop(j))
+    return groups, merges
+
+def prim(points):
+    far = {i: math.dist(points[0], p)
+           for i, p in enumerate(points) if i}
+    total = 0.0
+    while far:
+        i = min(far, key=far.get)
+        total += far.pop(i)
+        for j in far:
+            far[j] = min(far[j], math.dist(points[i], points[j]))
     return total
 
-rows = [P[:6], P[6:]]
-halves = [[p for p in P if p[0] < 3], [p for p in P if p[0] >= 3]]
-print(kmeans_cost(rows), kmeans_cost(halves))
+rng = random.Random(0)
+ok = True
+for _ in range(200):
+    pts = [(rng.random(), rng.random()) for _ in range(9)]
+    merges = linkage(pts, "single")[1]
+    ok = ok and math.isclose(sum(v for v, A, B in merges),
+                             prim(pts))
+print(ok)
 ```
 
-It prints `35.0 20.0`: the rows cost 35, the halves 20.
+It prints
 
-The k-means cost has a natural reading in communication. If every message must be sent as one of \(k\) prototypes, the index of the nearest centre, then the k-means cost measures the total distortion of that compression.
+```
+True
+```
+:::
 
-**Relatives.** Change the centre set or the penalty and you get other costs:
+## Watch a chain at work
 
-- **k-medoids**: the same formula, but the centres must be messages: \(\min_{\mu_1, \dots, \mu_k \in \mathcal X}\).
-- **k-median**: centres among the messages, and the penalty is the distance itself, \(d(x, \mu_i)\), not its square. Placing \(k\) fire stations among the houses of a town to minimize the total distance from a house to its nearest station is a k-median problem.
-- More generally, any increasing function \(f : \mathbb R_+ \to \mathbb R_+\) gives a **center-based** cost \(G_f = \min_{\mu_1, \dots, \mu_k \in \mathcal X'} \sum_{i=1}^k \sum_{x \in C_i} f(d(x, \mu_i))\), with \(\mathcal X'\) either \(\mathcal X\) itself or a larger space. Here \(f\) turns a message’s distance to its centre into its charge: \(f(u) = u^2\) with centres anywhere gives the k-means cost (a message 1.5 away pays 2.25), and \(f(u) = u\) with centres among the messages gives k-median (it pays 1.5). A center-based cost is decided by \(k\) centres, and the clustering assigns each message to its closest centre.
+Here’s a fresh day of mail: about a hundred messages on the two scores. Behind the scenes they come from four kinds (newsletters, invoices, scams, personal mail), plus a few odd invoices that look half like scams. You don’t see the kinds unless you ask to peek. Make your prediction, then play: change the linkage, change \(k\), and try the twelve messages too.
 
-Not every cost is center-based. The **sum of in-cluster distances**,
+[[lab]]
 
-\[ G_{\text{SOD}}((\mathcal X, d), (C_1, \dots, C_k)) = \sum_{i=1}^k \sum_{x, y \in C_i} d(x, y), \]
+## Give every grouping a price
 
-adds, for each cluster, the distance of every ordered pair of its messages: \(x, y \in C_i\) runs over all pairs inside cluster \(C_i\), each pair in both orders (and \(x = y\) adds 0). In plain words: **the sum of in-cluster distances adds up how far apart the members of each group are, with no centre anywhere.** With \(C_1 = \{0, 6, 8\}\) on a single score, the ordered pairs give \(2 \times (6 + 8 + 2) = 32\).
+Linkage gives you groups, but no number that says whether one grouping is better than another. So let’s make one up, and be honest that we made it up.
+
+To name what we’re pricing: a **clustering** is what every engineer handed you.
+
+**Definition (clustering).** A **clustering** of \(\mathcal X\) is a partition \(C = (C_1, \dots, C_k)\): sets whose union is \(\mathcal X\), with \(C_i \cap C_j = \emptyset\) for all \(i \ne j\).
+
+In words, **every message lands in exactly one group**, and each \(C_i\) is called a **cluster**.
+
+Now give every group a **center**, a point that stands for it, and charge each message the *square* of its distance to its group’s center. A message 1.5 away pays 2.25, one that is 2.5 away pays 6.25. For the bottom row, put the center in the middle, at \((2.5, 0)\). The six messages pay 6.25, 2.25, 0.25, 0.25, 2.25 and 6.25, which makes 17.5.
+
+The top row is the same, so the first engineer’s rows cost 35. The second engineer’s halves cost 10 each, 20 in total. At this price, she wins.
+
+This price is the **k-means cost**. There’s a nice way to see it, as compression. Send, instead of each message’s two scores, just the number of its group, and let the receiver put the message at that group’s center. The k-means cost is the total squared error of that shortcut.
+
+So now “which grouping is better?” has an answer. Notice the price of getting it: **you** chose the charge. There’s a second price too. Finding the grouping with the smallest k-means cost is NP-hard (lesson 8), and even getting within some constant factor of it is NP-hard. In practice, “k-means” usually means a quick algorithm that *tries* to lower this cost.
+
+::: fold The cost’s relatives: k-medoids, k-median, and one with no center at all
+Change where the centers may sit, or what a message pays, and you get other costs.
+
+- **k-medoids:** the same formula, but every center has to be one of the messages: \(\mu_i \in \mathcal X\).
+- **k-median:** centers among the messages, and a message pays its distance, not the square. Choosing where to put three coffee machines among the desks, so that the total walk to the nearest one is smallest, is a k-median problem.
+- **Center-based** costs in general: pick any increasing function \(f : \mathbb R_+ \to \mathbb R_+\) and charge \(G_f = \min_{\mu_1, \dots, \mu_k \in \mathcal X'} \sum_{i=1}^k \sum_{x \in C_i} f(d(x, \mu_i))\), where \(\mathcal X'\) is either \(\mathcal X\) or a larger space. With \(f(u) = u^2\) and centers anywhere you get k-means. With \(f(u) = u\) and centers among the messages, k-median. Such a cost is decided by \(k\) centers, and every message goes to its closest one.
+
+Not every cost has centers. The **sum of in-cluster distances** adds up how far apart the members of each group are:
+
+\[ G_{\text{SOD}}(C_1, \dots, C_k) = \sum_{i=1}^k \sum_{x, y \in C_i} d(x, y). \]
+
+The pairs are ordered, so each pair of messages is counted twice (and \(x = y\) adds 0). A group at 0, 6 and 8 costs \(2 \times (6 + 8 + 2) = 32\):
 
 ```python
 from itertools import permutations
@@ -253,84 +318,172 @@ C1 = [0, 6, 8]
 print(sum(abs(x - y) for x, y in permutations(C1, 2)))
 ```
 
-It prints `32`.
+It prints
 
-Here is the bad news, stated without proof: finding a clustering that minimizes the k-means cost is NP-hard, and even NP-hard to approximate within some constant factor. Most of these costs are NP-hard to minimize, and some are NP-hard even to approximate. (Lesson 8 explained what NP-hard means for learning.) So in practice “k-means” usually names not the cost, but a fast algorithm that tries to lower it. Before we meet it, one small fact about centres.
+```
+32
+```
 
-## The best centre is the mean
+For most of these, don’t expect a fast method that always finds the minimum, and for some not even one that always gets close. (That is NP-hardness again, stated here without proof.)
+:::
 
-Here is the idea in numbers first. The bottom row’s total squared spread around its mean \((2.5, 0)\) is 17.5. Slide the centre 1.5 to the left, to \((1, 0)\), and the spread becomes 31, which is exactly \(17.5 + 6 \times 1.5^2\): six messages, each charged the squared distance the centre moved. That extra charge is always (number of messages) times (distance moved, squared), and it is zero only if the centre does not move.
+## The best center is the average
 
-**Proposition (the mean minimizes the squared spread).** Let \(C\) be a finite set of points in \(\mathbb R^n\) and let
+For a fixed group, where should the center go? Try the bottom row. At its average \((2.5, 0)\) the group pays 17.5. Slide the center 1.5 to the left, to \((1, 0)\), and the bill is 31. The extra is 13.5, which is \(6 \times 1.5^2\): six messages, each charged the square of how far the center moved. That is not a coincidence.
 
-\[ \bar x = \frac{1}{|C|} \sum_{x \in C} x \]
+**Proposition (the mean minimizes the squared spread).** Let \(C\) be a finite set of points in \(\mathbb R^n\), and let \(\bar x = \frac{1}{|C|} \sum_{x \in C} x\) be its mean. Then for every \(\mu \in \mathbb R^n\):
 
-be its mean. Then for every \(\mu \in \mathbb R^n\),
-
-\[ \sum_{x \in C} \|x - \mu\|^2 = \sum_{x \in C} \|x - \bar x\|^2 + |C|\, \|\bar x - \mu\|^2. \]
-
-Let’s name every piece first.
-
-- \(\bar x\) (“x bar”) adds the points of \(C\) coordinate by coordinate and divides by how many there are: the ordinary average point.
-- \(\|x - \mu\|^2\) is the squared straight-line distance from \(x\) to a candidate centre \(\mu\), the sum of the squared coordinate differences.
-- The left side is the total squared spread of \(C\) around \(\mu\). The first term on the right is the spread around the mean, and does not depend on \(\mu\). The last term is how far \(\mu\) is from the mean, squared, counted once for every point.
-
-In plain words: **moving the centre away from the mean adds exactly (number of points) times (squared distance moved) to the spread.** Since that added term is never negative and is zero only at \(\mu = \bar x\), the mean is the one and only best centre. For the bottom row, \(\bar x = (2.5, 0)\) and the spread around it is 17.5; move the centre to \(\mu = (1, 0)\), 1.5 away, and the spread becomes \(17.5 + 6 \times 2.25 = 31\).
-
-*Proof.* Write \(x - \mu = (x - \bar x) + (\bar x - \mu)\) and expand the square of a sum, \(\|u + v\|^2 = \|u\|^2 + 2\langle u, v \rangle + \|v\|^2\), where \(\langle u, v\rangle\) is the inner product (lesson 9a):
-
-\[ \|x - \mu\|^2 = \|x - \bar x\|^2 + 2 \langle x - \bar x,\ \bar x - \mu \rangle + \|\bar x - \mu\|^2. \]
-
-Now add this over all \(x \in C\). The first terms add to \(\sum_{x \in C} \|x - \bar x\|^2\). The last term does not depend on \(x\), so it is added \(|C|\) times. In the middle, \(\bar x - \mu\) does not depend on \(x\) either, so the inner product can be pulled out of the sum, since it is linear in its first argument: the middle terms add to \(2 \langle \sum_{x \in C}(x - \bar x),\ \bar x - \mu \rangle\). And \(\sum_{x \in C} (x - \bar x) = \sum_{x \in C} x - |C| \bar x = 0\), by the definition of \(\bar x\). So the middle vanishes, which is the claim. \(\blacksquare\)
+::: formula
+\[ \part{left}{\sum_{x \in C} \|x - \mu\|^2} = \part{mean}{\sum_{x \in C} \|x - \bar x\|^2} + \part{pen}{\part{size}{|C|} \, \part{moved}{\|\bar x - \mu\|^2}} \]
 
 ```python
 row = [(x, 0) for x in range(6)]
 
+def sq(p, q):
+    return (p[0] - q[0])**2 + (p[1] - q[1])**2
+
 def spread(C, mu):
-    return sum((a - mu[0])**2 + (b - mu[1])**2 for a, b in C)
+    return sum(sq(x, mu) for x in C)
 
-x_bar = (sum(a for a, b in row) / 6, sum(b for a, b in row) / 6)
+x_bar = [sum(v) / len(row) for v in zip(*row)]
 mu = (1, 0)
-gap = (x_bar[0] - mu[0])**2 + (x_bar[1] - mu[1])**2
-print(x_bar, spread(row, x_bar), spread(row, mu))
-print(spread(row, x_bar) + len(row) * gap)
+print(<<left|spread(row, mu)>>)
+print(<<mean|spread(row, x_bar)>>)
+print(<<pen|<<size|len(row)>> * <<moved|sq(x_bar, mu)>>>>)
 ```
 
-It prints `(2.5, 0.0) 17.5 31` and `31.0`: the spread around \((1, 0)\) is the spread around the mean plus six times \(1.5^2\).
-
-So the centres inside the k-means cost can be dropped: for a fixed clustering, the best centres are the means \(\mu(C_i) = \frac{1}{|C_i|}\sum_{x \in C_i} x\), and
-
-\[ G(C_1, \dots, C_k) = \sum_{i=1}^k \sum_{x \in C_i} \|x - \mu(C_i)\|^2. \]
-
-In words: **the k-means cost of a grouping is the total squared distance from each message to the mean of its group.** That is how we computed 35 and 20 above.
-
-## The k-means algorithm
-
-Here is the algorithm everyone means when they say “k-means”. It is also called **Lloyd’s algorithm**, after Stuart Lloyd, who proposed it in 1957. It alternates two easy steps: given centres, the best groups are “each message to its nearest centre”; given groups, the best centres are the means.
-
-```
-KMeans(X ⊂ R^n, k):
-  choose initial centres μ_1, ..., μ_k (say, k random messages)
-  repeat until the clusters stop changing:
-    assign:  for each i in [k],
-             C_i ← {x ∈ X : i = argmin_j ||x − μ_j||}
-    update:  for each i in [k],
-             μ_i ← (1 / |C_i|) · Σ_{x ∈ C_i} x
-  return C_1, ..., C_k
+```text
+31
+17.5
+13.5
 ```
 
-Two pieces of notation. \([k]\) is the list \(\{1, \dots, k\}\), and \(\operatorname{argmin}_j \|x - \mu_j\|\) is the index \(j\) whose centre is nearest to \(x\). If two centres are equally near, a tie rule decides, and the choice matters, as you are about to see; unless we say otherwise, ties go to the smaller index \(j\). If a cluster comes out empty, its mean is undefined, and we keep its old centre.
+- left: The bill with the center at \(\mu\), anywhere you like. \(\|x - \mu\|^2\) is a squared straight-line distance.
+  Here: \(\mu = (1, 0)\), and the bill is 31.
+- mean: The bill with the center at the mean \(\bar x\) (“x bar”), the ordinary average point. It doesn’t depend on \(\mu\) at all.
+  Here: \(\bar x = (2.5, 0)\), bill 17.5.
+- moved: How far \(\mu\) is from the mean, squared.
+  Here: \(1.5^2 = 2.25\).
+- size: The number of points in \(C\).
+  Here: 6.
+- pen: The penalty for leaving the mean: that squared distance, paid once by every point.
+  Here: \(6 \times 2.25 = 13.5\).
+- all: Bill anywhere = bill at the mean + penalty for moving.
+  Here: \(31 = 17.5 + 13.5\).
+:::
 
-**A worked run.** Take the twelve messages with \(k = 2\) and start the centres at messages 1 and 2, \(\mu_1 = (0, 0)\) and \(\mu_2 = (1, 0)\). Two numbers are tracked each iteration: the **assignment cost**, the total squared distance of every message to the centre it was just assigned to (old centres), and \(G\), the cost after the centres moved to the means.
+The penalty is never negative, and it is zero only when \(\mu = \bar x\). So the mean is the one best center.
 
-| iteration | cluster 1 after assign | assignment cost | new centres | \(G\) |
+Now the price can be written down properly. It lets each center sit anywhere in a space \(\mathcal X'\) (for us, any pair of numbers) and takes the best places:
+
+::: formula
+\[ \part{cost}{G_{k\text{-means}}(C_1, \dots, C_k)} = \part{min}{\min_{\mu_1, \dots, \mu_k \in \mathcal X'}} \part{clusters}{\sum_{i=1}^{k}} \part{members}{\sum_{x \in C_i}} \part{sq}{d(x, \mu_i)^2} \]
+
+```python
+P = [(x, 0) for x in range(6)] + [(x, 2) for x in range(6)]
+
+def middle(C):
+    return [sum(v) / len(C) for v in zip(*C)]
+
+def sq(p, q):
+    return (p[0] - q[0])**2 + (p[1] - q[1])**2
+
+def cost(clusters):
+    <<min|centers = [middle(C) for C in clusters]>>
+    pairs = zip(clusters, centers)
+    return <<clusters|sum(<<members|sum(<<sq|sq(x, mu)>> for x in C)>>
+               for C, mu in pairs)>>
+
+rows = [P[:6], P[6:]]
+halves = [[p for p in P if p[0] < 3], [p for p in P if p[0] >= 3]]
+<<cost|print(cost(rows), cost(halves))>>
+```
+
+```text
+35.0 20.0
+```
+
+- sq: One message \(x\) pays the squared distance to the center \(\mu_i\) (the Greek letter mu) of its group.
+  Here: message 1 pays \(2.5^2 = 6.25\) to a center at \((2.5, 0)\).
+- members: Add that up over the messages of one cluster \(C_i\).
+  Here: the bottom row pays 17.5.
+- clusters: Add up all \(k\) clusters.
+  Here: two rows, 35.
+- min: Among all places the \(k\) centers could go, take the cheapest. The code doesn’t search: it puts each center at the mean of its group, the winner we just proved.
+  Here: \((2.5, 0)\) and \((2.5, 2)\).
+- cost: The result is a property of the grouping alone.
+  Here: 35 for the rows, 20 for the halves.
+- all: The total squared distance from each message to its group’s center, with the centers placed as well as possible.
+:::
+
+And the best places are the means \(\mu(C_i)\) of the clusters, so the k-means cost of a grouping is \(\sum_{i=1}^k \sum_{x \in C_i} \|x - \mu(C_i)\|^2\).
+
+::: fold The proof, which is one expanded square
+*Proof.* The trick is to walk from \(x\) to \(\mu\) by way of the mean.
+
+::: steps
+Write \(x - \mu = (x - \bar x) + (\bar x - \mu)\) and expand the square: \(\|x - \mu\|^2 = \|x - \bar x\|^2 + 2 \langle x - \bar x,\ \bar x - \mu \rangle + \|\bar x - \mu\|^2\).
+
+Why: \(\|u + v\|^2 = \|u\|^2 + 2\langle u, v \rangle + \|v\|^2\), where \(\langle u, v \rangle\) is the inner product (lesson 9a).
+
+Add this over all \(x \in C\). The first terms give the spread around the mean, and the last one, which doesn’t depend on \(x\), is added \(|C|\) times.
+
+Why: that is everything on the right side of the claim. Only the middle terms are left.
+
+The middle terms add up to \(2 \langle \sum_{x \in C}(x - \bar x),\ \bar x - \mu \rangle\).
+
+Why: \(\bar x - \mu\) is the same for every \(x\), and the inner product is linear in its first argument.
+
+And \(\sum_{x \in C} (x - \bar x) = \sum_{x \in C} x - |C| \bar x = 0\), so the middle vanishes.
+
+Why: that is the definition of \(\bar x\).
+:::
+
+\(\blacksquare\)
+:::
+
+## Two steps, over and over
+
+Now you have two easy questions. Given the centers, which group is cheapest for each message? The nearest center’s. Given the groups, where is each center cheapest? At the mean. So do one, then the other, until nothing changes:
+
+1. **Assignment step:** every message joins its nearest center.
+2. **Update step:** every center moves to the mean of its messages.
+
+This is the **k-means algorithm**, also called **Lloyd’s algorithm** for Stuart Lloyd, who came up with it in 1957. If two centers are exactly as near, our rule sends the message to the one with the smaller number. A group can come out empty. It has no mean, so its center stays where it was, and you can finish with fewer than \(k\) groups. It’s rare, but it happens.
+
+Run it on the twelve messages with \(k = 2\), starting the two centers on messages 1 and 2. Watch two numbers: the **assignment cost**, right after the messages have chosen (old centers), and \(G\), right after the centers have moved.
+
+| iteration | group 1 | cost after assign | centers | \(G\) |
 |---|---|---|---|---|
-| 1 | link share 0 | 84 | \((0, 1)\), \((3, 1)\) | 32 |
-| 2 | link share 0, 1 | 26 | \((0.5, 1)\), \((3.5, 1)\) | 23 |
-| 3 | link share 0, 1, 2 | 23 | \((1, 1)\), \((4, 1)\) | 20 |
-| 4 | no change | 20 | | 20 |
+| 1 | 0 | 84 | 0 and 3 | 32 |
+| 2 | 0, 1 | 26 | 0.5, 3.5 | 23 |
+| 3 | 0, 1, 2 | 23 | 1 and 4 | 20 |
+| 4 | same | 20 | stay | stop |
 
-Notice the zigzag: 84, then 32, 26, 23, 23, 20, 20. Every number is at most the one before it. The run ends at the halves, cost 20, the best possible. Look closely at iteration 3, though. The two messages with link share 2 are exactly 1.5 from both centres, \((0.5, 1)\) and \((3.5, 1)\): a tie. The smaller-index rule sends them to cluster 1, and the run reaches 20. A rule that keeps a tied message where it already is would stop right there, at cost 23, which is also a place where neither step changes anything. Now start instead at messages 1 and 7, \((0, 0)\) and \((0, 2)\). The first assignment puts each row with the centre in its own row, the means move to \((2.5, 0)\) and \((2.5, 2)\), and nothing ever changes again. The run stops at the rows, cost 35, and has no idea that 20 exists.
+The group and center columns give link shares. After the first move, both centers sit at payment score 1.
+
+84, 32, 26, 23, 23, 20, 20. Down or level, never up, and it lands on the halves at 20, the best possible.
+
+Now start on messages 1 and 7 instead. Each row joins the center in its own row, the centers slide to the row means, and nothing ever changes again. The run stops at cost 35 and has no idea that 20 exists.
+
+[[diagram:zigzag]]
+
+::: pencil
+Look at iteration 3 again. The two messages with link share 2 are exactly as far from \((0.5, 1)\) as from \((3.5, 1)\). What happens if a tied message stays in the group it was already in?
+
+:::: answer Check your answer
+They stay in group 2, where iteration 2 left them. Nothing moves, so the run stops right there, at cost 23. That is also a place where neither step changes anything. A tie rule, of all things, decided whether you got 23 or 20.
+::::
+:::
+
+Why can’t the number ever go up? Because each step is a choice that could have been “change nothing”. Messages only move to a center that is no farther away, and centers only move to a spot that is no more expensive. In the table: 32, then 26, then 23.
+
+Here is the exact claim. Write \(C^{(t)}\) for the groups after the assignment step of iteration \(t\), with the little \((t)\) as a time stamp, and \(\mu_i^{(t-1)}\) for the centers that iteration starts with. From the second iteration on, those are the means of \(C^{(t-1)}\) (or, for an empty group, whatever center it kept).
+
+**Proposition (k-means never increases its cost).** With \(G\) the k-means cost of a grouping,
+
+::: formula
+\[ \part{new}{G(C^{(t)})} \le \part{mid}{\sum_{i=1}^k \sum_{x \in C_i^{(t)}} \|x - \mu_i^{(t-1)}\|^2} \le \part{old}{G(C^{(t-1)})} \]
 
 ```python
 P = [(x, 0) for x in range(6)] + [(x, 2) for x in range(6)]
@@ -338,251 +491,547 @@ P = [(x, 0) for x in range(6)] + [(x, 2) for x in range(6)]
 def sq(p, q):
     return (p[0] - q[0])**2 + (p[1] - q[1])**2
 
-def kmeans(P, mu):
-    lab, log = None, []
-    while True:
-        new = [min((0, 1), key=lambda j: sq(p, mu[j])) for p in P]
-        log.append(sum(sq(p, mu[j]) for p, j in zip(P, new)))
-        if new == lab:
-            return log
-        lab = new
-        C = [[p for p, j in zip(P, lab) if j == i]
-             for i in (0, 1)]
-        mu = [tuple(sum(v) / len(c) for v in zip(*c)) for c in C]
-        log.append(sum(sq(p, mu[j]) for p, j in zip(P, lab)))
+def mean(C):
+    return [sum(v) / len(C) for v in zip(*C)]
 
-print(kmeans(P, [(0, 0), (1, 0)]), kmeans(P, [(0, 0), (0, 2)]))
+def G(groups):
+    return sum(sq(x, mean(C)) for C in groups for x in C)
+
+def nearest(x, centers):
+    return min((0, 1), key=lambda j: sq(x, centers[j]))
+
+before = [[x for x in P if x[0] < 1], [x for x in P if x[0] >= 1]]
+centers = [mean(C) for C in before]
+after = [[x for x in P if nearest(x, centers) == i]
+         for i in (0, 1)]
+middle = <<mid|sum(sq(x, mu)
+             for C, mu in zip(after, centers) for x in C)>>
+print(<<new|G(after)>>, middle, <<old|G(before)>>)
 ```
 
-It prints `[84, 32.0, 26.0, 23.0, 23.0, 20.0, 20.0] [110, 35.0, 35.0]`: the whole zigzag of the table, and a second run that settles at 35. (Python’s `min` returns the first of equally near centres, which is the smaller-index rule, so iteration 3 breaks its tie as the table does.)
+```text
+23.0 26.0 32.0
+```
 
-[[diagram:zigzag]]
+- old: The cost where iteration \(t\) starts.
+  Here: the start of iteration 2 in the table, 32.
+- mid: The assignment cost: the new groups, still measured from the old centers.
+  Here: 26.
+- new: The cost of the new groups, each measured from its own new mean.
+  Here: 23.
+- all: Choosing can’t cost more than not choosing, and moving the centers can’t cost more than leaving them.
+  Here: \(23 \le 26 \le 32\).
+:::
 
-Why must the numbers only ever go down? That is the main fact about the algorithm.
+::: fold The proof, both inequalities in full
+*Proof.* One inequality for each step of the algorithm.
 
-**Proposition (k-means never increases its cost).** Let \(C^{(t-1)} = (C_1^{(t-1)}, \dots, C_k^{(t-1)})\) be the clusters after iteration \(t - 1\), with centres \(\mu_i^{(t-1)} = \mu(C_i^{(t-1)})\), and let \(C^{(t)}\) be the clusters after the assignment step of iteration \(t\). Then
+::: steps
+The left one is about the update. \(G(C^{(t)})\) is the smallest value, over all choices of \(k\) centers, of \(\sum_i \sum_{x \in C_i^{(t)}} \|x - \mu_i\|^2\), and the old centers are one possible choice.
 
-\[ G(C^{(t)}) \le \sum_{i=1}^k \sum_{x \in C_i^{(t)}} \|x - \mu_i^{(t-1)}\|^2 \le G(C^{(t-1)}). \]
+Why: a minimum is at most the value at any particular choice. By the previous proposition it is reached at the means, exactly where the update step puts the centers.
 
-The superscript \((t)\) is just a time stamp: \(C_i^{(t)}\) is cluster \(i\) after iteration \(t\). The middle quantity is the assignment cost of the table: new clusters, old centres. So the statement says: **the cost after iteration \(t\) is at most the assignment cost, which is at most the cost after iteration \(t - 1\).** In the table, iteration 2 gives \(23 \le 26 \le 32\).
+The right one is about the assignment. Each message \(x\) pays \(\|x - \mu_{j}^{(t-1)}\|^2\) for the group \(j\) it now joins, and that is at most \(\|x - \mu_i^{(t-1)}\|^2\) for the group \(i\) that held it before.
 
-*Proof.* Two inequalities, one per step of the algorithm.
+Why: it picked the nearest old center.
 
-The left inequality is about the update step. By definition, \(G(C^{(t)})\) is the minimum, over all choices of \(k\) centres, of \(\sum_i \sum_{x \in C_i^{(t)}} \|x - \mu_i\|^2\). The old centres \(\mu_1^{(t-1)}, \dots, \mu_k^{(t-1)}\) are one particular choice, and a minimum is at most the value at any particular choice. (By the previous proposition the minimum is attained at the means, which is exactly where the update step moves the centres.)
+Adding these over all messages, \(\sum_i \sum_{x \in C_i^{(t)}} \|x - \mu_i^{(t-1)}\|^2 \le \sum_i \sum_{x \in C_i^{(t-1)}} \|x - \mu_i^{(t-1)}\|^2\).
 
-The right inequality is about the assignment step. Fix the old centres. The assignment cost is a sum with one term per message, \(\|x - \mu_{j(x)}^{(t-1)}\|^2\), where \(j(x)\) is the cluster \(x\) is assigned to. The assignment step gives each message its nearest old centre, so each term is at most the term for any other choice of cluster, and in particular at most \(\|x - \mu_{i}^{(t-1)}\|^2\) for the cluster \(i\) that held \(x\) after iteration \(t - 1\). Adding these per-message inequalities over all messages,
+Why: both sides add one term per message, and each term on the left is no larger.
 
-\[ \sum_{i=1}^k \sum_{x \in C_i^{(t)}} \|x - \mu_i^{(t-1)}\|^2 \le \sum_{i=1}^k \sum_{x \in C_i^{(t-1)}} \|x - \mu_i^{(t-1)}\|^2. \]
+The right-hand side is \(G(C^{(t-1)})\).
 
-The right-hand side is the old clusters measured from their own means, which is \(G(C^{(t-1)})\) by the mean proposition. An empty old cluster contributes nothing to either side, so keeping its old centre changes nothing. \(\blacksquare\)
+Why: it measures the old groups from their own means. An empty old group adds nothing to either side, so whatever center it kept does no harm.
+:::
 
-Two consequences, and one honest limit.
+\(\blacksquare\)
+:::
 
-**It stops.** Suppose ties are broken in favour of the cluster a message is already in. Then a message changes cluster only when some other centre is strictly nearer, so whenever the clusters change, the right inequality is strict and \(G\) strictly drops. A strictly dropping cost can never revisit a clustering, and there are finitely many clusterings of \(m\) messages, so the algorithm stops after finitely many iterations. With the smaller-index rule, the same argument goes through if you also stop as soon as \(G\) fails to drop strictly, which is what the build-it challenge below does. Either way, the proof gives no useful bound on how many iterations: the number of clusterings is astronomically large.
+**Does it stop?** Yes, if tied messages stay put: then a message only moves for a strictly nearer center, so every change makes \(G\) strictly smaller, no grouping can come back, and there are only finitely many groupings. With our smaller-number rule, also stop when \(G\) fails to drop strictly, and the same argument works. It says nothing useful about *how many* iterations.
 
-**Where it stops is a fixed point.** At the end, every message is already with its nearest centre and every centre is already the mean of its cluster: neither step can lower the cost on its own. That is all the guarantee says.
+**Where does it stop?** At a **fixed point**: every message is with its nearest center, and every center is the mean of its group. Neither step can improve on its own. That’s the whole guarantee.
 
-**The limit.** A fixed point need not be good. The second run above stopped at cost 35 when 20 was available, and the ratio between where k-means stops and the best possible cost can be made as large as you like: put four messages at the corners of a rectangle \(w\) wide and \(h\) tall, with \(w\) much larger than \(h\), start the centres at the two left corners, and k-means stops at the top and bottom pairs, cost \(w^2\), while the left and right pairs cost \(h^2\). The first problem at the end of this lesson shows that a fixed point need not even be a local minimum of the cost as a function of the centres. The usual remedy is cheap: run k-means several times from different random starts and keep the lowest cost. On the twelve messages, starting from two random messages, 1,000 runs ended at cost 20 in 692 runs, at 23 in 208 and at the rows, 35, in 100.
+And a fixed point can be bad. Put four messages at the corners of a rectangle \(w\) wide and \(h\) tall, much wider than tall, and start the centers on the two left corners. k-means splits it into top and bottom, cost \(w^2\), while left and right would cost \(h^2\). Stretch the rectangle and the ratio grows as large as you like. (The first problem below shows something stranger still.)
 
-**Cost.** One iteration computes the distance from each of the \(m\) messages to each of the \(k\) centres, \(n\) scores each, so the assignment step costs \(O(mkn)\) time, and the update step \(O(mn)\). Space is \(O(mn)\) for the messages plus \(O(kn)\) for the centres. With \(T\) iterations and \(R\) restarts, \(O(RTmkn)\) in total.
+The usual cure is cheap: run it several times from different random messages and keep the cheapest result. On the twelve messages there are 132 ways to pick a first and a second starting message. From 92 of them the run ends at 20, from 28 at 23, and from 12 at 35.
 
-**Build it yourself.**
+::: fold The pseudocode, what it costs, and building it yourself
+```
+KMeans(X ⊂ R^n, k):
+  choose initial centers μ_1, ..., μ_k (say, k different random messages)
+  repeat until the clusters stop changing:
+    assign:  for each i in [k],
+             C_i ← {x ∈ X : i = argmin_j ||x − μ_j||}
+    update:  for each i in [k] with C_i not empty,
+             μ_i ← (1 / |C_i|) · Σ_{x ∈ C_i} x
+  return C_1, ..., C_k
+```
+
+\([k]\) is the list \(\{1, \dots, k\}\), and \(\operatorname{argmin}_j \|x - \mu_j\|\) is the number \(j\) of the nearest center (ties go to the smaller \(j\)).
+
+One assignment step computes the distance from each of \(m\) messages to each of \(k\) centers, \(n\) scores each: \(O(mkn)\) time. An update costs \(O(mn)\). Space is \(O(mn)\) for the messages and \(O(kn)\) for the centers. With \(T\) iterations and \(R\) restarts, \(O(RTmkn)\) in total.
+
+Now build it. `kmeans(points, centers)` returns the final labels, the final centers and the list of \(G\) after each update. Break ties toward the smaller number, keep the center of an empty group, and stop when an assignment changes nothing or \(G\) fails to drop strictly. `best_of` starts from `k` different random messages `restarts` times and returns the lowest final cost with its labels.
 
 ```python
 import random
 
 P = [(x, 0) for x in range(6)] + [(x, 2) for x in range(6)]
 
-def kmeans(points, centres): ...
+def kmeans(points, centers): ...
 def best_of(points, k, restarts, rng): ...
 
 if __name__ == "__main__":
     lab, mu, log = kmeans(P, [(0, 0), (1, 0)])
     assert log == [32, 23, 20]
-    assert all(b <= a for a, b in zip(log, log[1:]))
     lab, mu, log = kmeans(P, [(0, 0), (0, 2)])
     assert log == [35] and lab == [0] * 6 + [1] * 6
     cost, lab = best_of(P, 2, 20, random.Random(0))
     assert cost == 20
 ```
 
-1. Implement `kmeans(points, centres)` for any \(k\) and any number of scores, returning the final labels, the final centres and the list of \(G\) values after each update step. Break ties toward the smaller index, keep the old centre of an empty cluster, and stop when an assignment changes nothing or \(G\) fails to drop strictly.
-2. Implement `best_of`, which starts from `k` distinct random messages `restarts` times and returns the lowest final cost with its labels.
-3. Add an assertion inside `kmeans` that checks both inequalities of the proposition at every iteration, then run it on 1,000 random point sets. It should never fire.
+Then add an assertion inside `kmeans` that checks both inequalities of the proposition at every iteration, and run it on many random point sets. It should never fire.
+:::
 
-## Try it: three methods, one batch of mail
+::: fold One solution, with both inequalities asserted
+```python
+import random
 
-Before going further, play with the methods you have. The lab holds a fresh day of mail: about a hundred messages on two scores, link share and payment score. Behind the scenes they come from four kinds, newsletters, invoices, scams and personal mail, plus a handful of odd invoices that look half like scams. You never see the kinds unless you ask to peek. Choose a method and a number of groups, and compare what each method draws.
+def sq(p, q):
+    return sum((a - b)**2 for a, b in zip(p, q))
 
-[[lab]]
+def cost(points, lab, mu):
+    return sum(sq(p, mu[j]) for p, j in zip(points, lab))
 
-## Spectral clustering: cutting a graph
+def kmeans(points, centers):
+    mu, lab, log = list(centers), None, []
+    while True:
+        new = [min(range(len(mu)), key=lambda j: sq(p, mu[j]))
+               for p in points]
+        if new == lab:
+            return lab, mu, log
+        middle = cost(points, new, mu)
+        assert not log or middle <= log[-1] + 1e-9
+        lab = new
+        for i in range(len(mu)):
+            C = [p for p, j in zip(points, lab) if j == i]
+            if C:
+                mu[i] = tuple(sum(v) / len(C) for v in zip(*C))
+        g = cost(points, lab, mu)
+        assert g <= middle + 1e-9
+        log.append(g)
+        if len(log) > 1 and g >= log[-2]:
+            return lab, mu, log
 
-The costs so far concentrate on one half of the intuitive sentence: messages in a cluster should be close to their centre. The next family concentrates on the other half: messages in different clusters should be dissimilar.
+def best_of(points, k, restarts, rng):
+    runs = [kmeans(points, rng.sample(points, k))
+            for _ in range(restarts)]
+    lab, mu, log = min(runs, key=lambda run: run[2][-1])
+    return log[-1], lab
 
-**The similarity graph.** Put the \(m\) messages \(x_1, \dots, x_m\) at the vertices of a graph and give the edge between \(x_r\) and \(x_s\) a weight \(W_{r,s} = s(x_r, x_s)\), their similarity. The weights form a symmetric \(m \times m\) matrix \(W\), written \(W \in \mathbb R^{m, m}\). A common choice turns distances into similarities: identical messages get weight 1, row neighbours a bit more than a third, and messages across the gap almost nothing.
+rng = random.Random(0)
+for _ in range(1000):
+    pts = [(rng.random(), rng.random()) for _ in range(15)]
+    kmeans(pts, rng.sample(pts, 3))
+print("both inequalities held on 1,000 point sets")
 
-\[ W_{r,s} = \exp\!\left( -\frac{d(x_r, x_s)^2}{\sigma^2} \right). \]
+P = [(x, 0) for x in range(6)] + [(x, 2) for x in range(6)]
+print(best_of(P, 2, 20, random.Random(0))[0])
+line = [(x,) for x in (3, 26, 4, 25, 13, 15, 14)]
+used = set(kmeans(line, line[:4])[0])
+print(len(used), "groups from 4 centers")
+```
 
-- \(d(x_r, x_s)^2\) is the squared distance between messages \(r\) and \(s\).
-- \(\sigma\) (sigma) is a length scale you choose: it says what counts as “near”.
-- \(\exp(-u) = e^{-u}\) is 1 at \(u = 0\) and falls toward 0 as \(u\) grows.
+It prints
 
-In plain words: **the edge weight is 1 for identical messages and fades toward 0 as they move apart, at a pace set by \(\sigma\).** With \(\sigma = 1\), two row neighbours (distance 1) get \(e^{-1} \approx 0.368\), and messages 1 and 7 across the gap (distance 2) get \(e^{-4} \approx 0.018\).
+```
+both inequalities held on 1,000 point sets
+20.0
+3 groups from 4 centers
+```
+
+:::
+
+## Chains against price tags
+
+Two of your methods have now met, and they don’t get along.
+
+::: talk
+**Single Linkage:** I glue the closest pairs first, always. Give me a chain and I follow it to the end.
+
+**k-means:** So one thread of odd messages, and two of your piles become one.
+
+**Single Linkage:** If they really are one long strand, that’s the right pile. You’d chop it in the middle, between two messages that are nearly twins.
+
+**k-means:** I might. My piles sit tight around a center, and I can tell you the price.
+
+**Single Linkage:** A price that likes round piles. A long thin one is expensive, so you break it up.
+
+**k-means:** Guilty. And what do your piles cost?
+
+**Single Linkage:** I don’t deal in your costs. Ask for \(k\) piles, and nobody can keep the closest two piles further apart than I do.
+:::
+
+Both are telling the truth. Each one is good at exactly the thing it was built to care about.
+
+## Could one method be right for everyone?
+
+So stop comparing methods, and ask what *every* sensible method should do. Think of a method as a **clustering function** \(F\): you give it any finite set \(\mathcal X\) with a **dissimilarity** \(d\), and it hands back a partition \(F(\mathcal X, d)\). A dissimilarity is a distance function with one extra rule: \(d(x, y) > 0\) whenever \(x \ne y\). Now here are three requests that a manager would sign without blinking.
+
+**Scale invariance: the units don’t matter.** Tenths or hundredths, the twelve messages are the same twelve messages. Exactly: \(F(\mathcal X, \alpha d) = F(\mathcal X, d)\) for every \(\mathcal X\), every \(d\) and every \(\alpha > 0\), where \(\alpha d\) is every dissimilarity multiplied by \(\alpha\).
+
+**Richness: the data decides.** Any grouping at all can come out, if the distances call for it. Exactly: for every finite \(\mathcal X\) and every partition \(C\) of it into non-empty sets, some \(d\) has \(F(\mathcal X, d) = C\).
+
+**Consistency: more of the same evidence gives the same answer.** Take the groups that \(F\) found, then move members of a group closer together, or leave them, and move members of different groups further apart, or leave them. The groups must not change. (Found the two rows? Then moving them from 2 apart to 4 apart must not change them.) Exactly: let \(d'(x, y) \le d(x, y)\) for every pair in the same cluster of \(F(\mathcal X, d)\), and \(d'(x, y) \ge d(x, y)\) for every pair in different clusters. Then \(F(\mathcal X, d') = F(\mathcal X, d)\). Such a \(d'\) is called a **consistent change** of \(d\).
+
+::: guess
+Three requests, each of which sounds like something nobody would refuse. Is there a clustering function that grants all three?
+
+- Yes, linkage with a clever stopping rule: You can get any two that way, on three messages or more. The third keeps slipping out.
+- Yes, but it would be far too slow to compute: Speed isn’t the trouble. The answer is the same if you let it run forever.
++ No, none at all: Right. And the reason fits in one picture.
+
+---
+
+It has a name: Kleinberg’s impossibility theorem.
+:::
+
+**Theorem (no clustering function has all three).** There is no clustering function \(F\) that satisfies scale invariance, richness and consistency.
+
+Here is why, in one picture. Read \(F(d)\) as short for \(F(\mathcal X, d)\).
+
+[[diagram:impossibility]]
+
+Richness hands you a first set of distances, \(d_1\), where every message ends up alone, and a second, \(d_2\), where something else happens. Now blow up the second one, like zooming a map, until every pair is at least as far apart as in the first: that’s \(d_3 = \alpha d_2\). Look at it from both sides. It is the second set in other units, so scale invariance says the method still does the something else. It is also the first set with pairs pushed apart or left alone, and in the first set no two messages shared a group, so every one of those pushes is between different groups. Consistency says everyone stays alone. Same distances, two answers.
+
+::: fold The full proof, and a real method caught in the act
+*Proof.* Suppose \(F\) has all three. Pick a finite \(\mathcal X\) with at least two elements, so that it has at least two partitions: everything alone, and everything together.
+
+::: steps
+Richness gives a \(d_1\) with \(F(\mathcal X, d_1) = \{\{x\} : x \in \mathcal X\}\), every message alone, and a \(d_2\) with \(F(\mathcal X, d_2) \ne F(\mathcal X, d_1)\).
+
+Why: ask for the all-alone partition, then for any other one.
+
+Let \(\alpha = \max_{x \ne y} d_1(x, y) / d_2(x, y)\) and \(d_3 = \alpha d_2\). Then \(\alpha\) exists and is positive, and \(d_3(x, y) \ge d_1(x, y)\) for every pair.
+
+Why: \(\mathcal X\) is finite and dissimilarities between distinct elements are positive (this is where that rule is needed). For each pair, \(\alpha\) is at least that pair’s ratio. For \(x = y\) both sides are 0.
+
+\(F(\mathcal X, d_3) = F(\mathcal X, d_2)\).
+
+Why: scale invariance.
+
+\(d_3\) is a consistent change of \(d_1\), so \(F(\mathcal X, d_3) = F(\mathcal X, d_1)\).
+
+Why: under \(F(\mathcal X, d_1)\) no two distinct messages share a cluster, so the only demand is that no pair came closer, which step 2 gave us. Then consistency.
+
+So \(F(\mathcal X, d_2) = F(\mathcal X, d_3) = F(\mathcal X, d_1)\), although \(d_2\) was chosen to give something else.
+
+Why: the last two steps. No such \(F\) exists.
+:::
+
+\(\blacksquare\)
+
+The one formula in there, read slowly:
+
+::: formula
+\[ \part{alpha}{\alpha} = \part{max}{\max_{x \ne y}} \part{ratio}{\frac{\part{one}{d_1(x, y)}}{\part{two}{d_2(x, y)}}} \]
+
+```python
+d1 = {"ab": 2.0, "bc": 2.0, "ac": 2.0}
+d2 = {"ab": 1.0, "bc": 1.6, "ac": 2.6}
+alpha = <<max|max(<<ratio|<<one|d1[p]>> / <<two|d2[p]>>>> for p in d1)>>
+d3 = {p: <<alpha|alpha>> * d2[p] for p in d2}
+print(alpha, all(d3[p] >= d1[p] for p in d1))
+```
+
+```text
+2.0 True
+```
+
+- one: The distance between two messages under \(d_1\).
+  Here: 2 for every pair.
+- two: The distance of the same pair under \(d_2\).
+  Here: for \(a, b\) it is 1.
+- ratio: How many times \(d_2\) would have to be stretched for this pair to catch up with \(d_1\).
+  Here: \(2/1 = 2\), \(2/1.6 = 1.25\), \(2/2.6 \approx 0.77\).
+- max: Take the neediest pair. A pair of a message with itself is left out, since that would divide by zero.
+  Here: 2.
+- alpha: Stretch everything by this factor, and no pair is left closer than under \(d_1\).
+  Here: \(d_3\) puts the pairs at 2, 3.2 and 5.2.
+- all: The smallest zoom that pushes every pair at least as far apart as before.
+  Here: 2.
+:::
+
+Now run the proof against a real method. Take single linkage with a scaled bound, \(f = 0.5\): merge while the closest clusters are at most half the largest distance apart. Under \(d_1\) all three pairs are at 2, the bound is 1, nothing merges. Under \(d_2\) the bound is 1.3, so \(a\) and \(b\) merge.
+
+```python
+from itertools import combinations
+
+def F(d, frac=0.5):
+    r, C = frac * max(d.values()), [{x} for x in "abc"]
+    while True:
+        D = {(i, j): min(d["".join(sorted(x + y))]
+                         for x in C[i] for y in C[j])
+             for i, j in combinations(range(len(C)), 2)}
+        if not D or min(D.values()) > r:
+            return sorted("".join(sorted(c)) for c in C)
+        i, j = min(D, key=D.get)
+        C[i] |= C.pop(j)
+
+d1 = {"ab": 2.0, "bc": 2.0, "ac": 2.0}
+d2 = {"ab": 1.0, "bc": 1.6, "ac": 2.6}
+d3 = {"ab": 2.0, "bc": 3.2, "ac": 5.2}
+print(F(d1), F(d2), F(d3))
+```
+
+It prints
+
+```
+['a', 'b', 'c'] ['ab', 'c'] ['ab', 'c']
+```
+
+This method is scale invariant, and indeed \(d_3\) gives what \(d_2\) gave. But \(d_3\) is a consistent change of \(d_1\), and the answer changed. Consistency is what gave way: stretching the largest distance raised the bound, and that merged a pair that hadn’t moved at all.
+:::
+
+No single request is the villain. On sets of three messages or more, you can have any two of them, even with plain single linkage, by picking the right one of its three stopping rules. (On a set of two, scale invariance and richness already clash by themselves.) The third problem below asks you which rule gives which pair.
+
+::: fold Who keeps what, and two ways out
+One fact about costs, stated without proof. With two groups or more, and enough messages, a method that picks its centers among the messages and minimizes what they pay (the distance, as in k-median, or its square, as in k-medoids) fails consistency on some inputs. Minimizing the sum of in-cluster distances over a fixed number of groups keeps it.
+
+The theorem is about three exact properties, so loosening one opens a door.
+
+- A method that takes \(k\) as an input can never produce another number of groups, so plain richness is too much to ask. The natural replacement is **\(k\)-richness**: every partition into exactly \(k\) non-empty sets can come out. Scale invariance, \(k\)-richness and consistency can all hold at once.
+- Or relax consistency. Call two clusterings **compatible** if, for any cluster of one and any cluster of the other, one sits inside the other or they share nothing. Two cuts of one dendrogram are like that. **Refinement consistency** asks only that after a consistent change the new clustering be compatible with the old.
+
+On three messages or more, single linkage with the scaled bound has refinement consistency, scale invariance and richness. Why the first: its groups are the pieces connected by edges no longer than the bound. After a consistent change, edges inside old groups are no longer than before, and edges between them no shorter. If the bound didn’t go down, every old group is still connected, so old groups can only be glued together. If it went down, no edge between old groups is under it, so old groups can only split.
+:::
+
+So no clustering function is the right one for every job. Each gives up something that sounds desirable. It’s lesson 5’s No-Free-Lunch theorem in another coat: there, a learner had to bring prior knowledge as a hypothesis class. Here, whoever asks for groups has to say which properties, or which cost, they want.
+
+So before picking an algorithm, you’d better ask the manager what she wants.
+
+::: /guess
+
+## Fix the bug
+
+Instead of three plots, you bring her a question: what do the desks actually need? After some argument, the answer comes back in three lines.
+
+1. Exactly four groups, one per desk.
+2. No dependence on units: the scores are about to be rescaled, and nobody wants the desks reshuffled by that.
+3. Tight groups. The desks pay for spread, so what’s judged is the total k-means cost: at most 5% above the cheapest four groups that the audit team found on each batch in a very long search. (That search takes all night, and the mail can’t wait.) If your method keeps a log of the cost, show it.
+
+The lab runs your setting on five fresh batches and checks every line on every batch. Before anything is signed, it also has to hold on all thirty batches in the pool.
+
+[[lab-act2]]
+
+So what was kept, and what was only measured? Line 2 is a theorem when k-means starts on messages: multiply every score by 10, start on the *same messages*, and every distance is 10 times bigger, so every nearest center is the same, every mean is 10 times bigger too, and the run makes the same assignments, step by step. Line 1 has a catch: you asked for \(k = 4\), but a group can run empty on the way and leave you three. Line 3 is no theorem at all. Each run only goes down, and restarts keep the cheapest, which on this mail lands under the ceiling on all thirty batches with three runs or more. On other mail it might not, as the stretched rectangle shows. Average linkage never looks at the cost, so nothing holds it there, and it went over on 5 of the 30.
+
+And nobody asked whether the four groups are the four kinds. Without labels nothing could promise that. Low cost isn’t even the same as groups a person would draw: on your twelve messages the cheapest split cuts both rows in half.
+
+## Recap and the next bug
+
+::: recap
+- A clustering puts every message into exactly one group. With no labels, nothing scores it until you choose what to care about.
+- Linkage merges the closest clusters, and a stopping rule turns the tree into groups. Single linkage takes the short steps first, so it follows chains.
+- The k-means cost charges squared distance to the group’s mean. Minimizing it is NP-hard. The k-means algorithm never raises it, and stops at a fixed point that may be far from the best.
+- No clustering function is scale invariant, rich and consistent at once. Choose the method from what the task needs.
+:::
+
+The desks are happy for a week. Then the data team, eager to help, swaps your two scores for something richer: for every message, the count of every word in a 50,000-word dictionary. Every message is now a point in 50,000 dimensions. Every distance takes 25,000 times as many terms to compute, the piles come out muddy, and most of those counts are zero or say the same thing as others. Can each message be squeezed into a handful of numbers without losing what makes messages different from each other?
+
+## Still curious? Two other ways to group
+
+The recap is complete without these. They are two good ideas that look at the problem from somewhere else: one draws a graph and cuts it, the other borrows from information theory.
+
+::: fold Spectral clustering, part one: cutting a graph
+The k-means cost cares about one half of the engineers’ sentence: messages in a group should be close. This family cares about the other half: messages in *different* groups should be unlike.
+
+Put the \(m\) messages \(x_1, \dots, x_m\) at the corners (vertices) of a graph, and give the edge between \(x_r\) and \(x_s\) a weight \(W_{r,s} = s(x_r, x_s)\), their similarity (a number from 0 to 1, the same both ways, large when they are alike). The weights form a symmetric matrix \(W \in \mathbb R^{m, m}\), with zeros on the diagonal. A common choice turns distances into similarities:
+
+::: formula
+\[ \part{w}{W_{r,s}} = \part{exp}{\exp} \! \left( - \frac{\part{d}{d(x_r, x_s)^2}}{\part{sig}{\sigma^2}} \right) \]
 
 ```python
 import math
 
 def weight(p, q, sigma):
-    d2 = (p[0] - q[0])**2 + (p[1] - q[1])**2
-    return math.exp(-d2 / sigma**2)
+    d2 = <<d|(p[0] - q[0])**2 + (p[1] - q[1])**2>>
+    return <<exp|math.exp(-d2 / <<sig|sigma**2>>)>>
 
-print(round(weight((0, 0), (1, 0), 1), 3),
-      round(weight((0, 0), (0, 2), 1), 3))
+<<w|print(round(weight((0, 0), (1, 0), 1), 3))>>
+<<w|print(round(weight((0, 0), (0, 2), 1), 3))>>
 ```
 
-It prints `0.368 0.018`.
+```text
+0.368
+0.018
+```
 
-**Cuts.** Given a clustering \(C_1, \dots, C_k\) of the vertices, the **cut** adds up the weight of every edge that leaves a cluster:
+- d: The squared distance between messages \(r\) and \(s\).
+  Here: 1 for row neighbors, 4 straight across the gap.
+- sig: \(\sigma\) (sigma) is a length scale you choose. It says what counts as near.
+  Here: \(\sigma = 1\).
+- exp: \(\exp(-u) = e^{-u}\) is 1 when \(u = 0\) and falls toward 0 as \(u\) grows.
+  Here: \(e^{-1}\) and \(e^{-4}\).
+- w: The weight of the edge.
+  Here: 0.368 for row neighbors, 0.018 across the gap.
+- all: Near messages get weights near 1, far ones near 0, at a pace set by \(\sigma\).
+:::
 
-\[ \operatorname{cut}(C_1, \dots, C_k) = \sum_{i=1}^k \sum_{r \in C_i,\ s \notin C_i} W_{r,s}. \]
-
-- The inner sum runs over pairs \((r, s)\) with \(r\) inside cluster \(C_i\) and \(s\) outside it (\(\notin\) reads “is not a member of”): the edges leaving \(C_i\).
-- The outer sum adds this over the clusters. An edge between \(C_1\) and \(C_2\) leaves both, so it is counted twice, once from each side. That changes no comparison.
-
-In plain words: **the cut is the total similarity you throw away by separating the clusters.** Minimizing it is the **mincut** problem. For \(k = 2\) it can be solved efficiently, but it has a fatal habit. Here is a seven-vertex graph to see it: two triangles \(\{0, 1, 2\}\) and \(\{3, 4, 5\}\) with edges of weight 1, a bridge from 2 to 3 of weight 0.2, and one straggler, vertex 6, hanging off vertex 5 by an edge of weight 0.15.
+Now grouping is cutting. Here is a graph of seven messages: two triangles with edges of weight 1, a weak bridge of 0.2 between them, and a straggler, vertex 6, hanging by 0.15.
 
 [[diagram:graph-cut]]
 
-Cutting the bridge costs \(2 \times 0.2 = 0.4\). Cutting off the straggler alone costs \(2 \times 0.15 = 0.3\). Mincut picks the straggler: one message against six. That is not a grouping into kinds; it is an outlier report. Mincut will often do exactly this, slicing off a single weakly attached vertex.
+The **cut** of a grouping adds up the weight of every edge that goes out of a cluster. **RatioCut** divides that by the cluster’s size first:
 
-The fix is to charge small clusters for being small: divide the weight leaving each cluster by the cluster’s size, so a cluster of one pays its leaving weight in full and a cluster of six pays a sixth.
-
-\[ \operatorname{RatioCut}(C_1, \dots, C_k) = \sum_{i=1}^k \frac{1}{|C_i|} \sum_{r \in C_i,\ s \notin C_i} W_{r,s}. \]
-
-The only change is the factor \(\frac{1}{|C_i|}\): the weight leaving each cluster is divided by that cluster’s size. In plain words: **RatioCut is the weight leaving each cluster, per member, added over the clusters.** A cluster of one pays its full leaving weight; a cluster of six pays a sixth. Isolating the straggler now costs \(0.15/1 + 0.15/6 = 0.175\), while cutting the bridge costs \(0.2/3 + 0.2/4 \approx 0.117\), and the bridge wins.
-
-```python
-E = {(0, 1): 1, (0, 2): 1, (1, 2): 1, (3, 4): 1, (3, 5): 1,
-     (4, 5): 1, (2, 3): 0.2, (5, 6): 0.15}
-W = [[0] * 7 for _ in range(7)]
-for (r, s), w in E.items():
-    W[r][s] = W[s][r] = w
-
-def leaving(C):
-    return sum(W[r][s] for r in C for s in range(7) if s not in C)
-
-def costs(*clusters):
-    cut = sum(leaving(C) for C in clusters)
-    ratio = sum(leaving(C) / len(C) for C in clusters)
-    return round(cut, 3), round(ratio, 3)
-
-print(costs({6}, {0, 1, 2, 3, 4, 5}))
-print(costs({0, 1, 2}, {3, 4, 5, 6}))
-```
-
-It prints `(0.3, 0.175)` and `(0.4, 0.117)`: mincut prefers the straggler, RatioCut the bridge. A search over all 63 two-cluster splits confirms that these are the best split under each cost.
-
-Balancing has a price: minimizing RatioCut is computationally hard. Spectral clustering is a way around that, and it starts from a matrix.
-
-**The graph Laplacian.** The **degree** of a vertex is the total weight of its edges: vertex 2 touches 0, 1 and 3 with weights 1, 1 and 0.2, so its degree is 2.2. In symbols, the degree of vertex \(r\) is \(D_{r,r} = \sum_{s=1}^m W_{r,s}\). The **degree matrix** \(D\) is the diagonal matrix with these degrees on the diagonal and zeros elsewhere, and the **unnormalized graph Laplacian** is
-
-\[ L = D - W. \]
-
-So \(L_{r,r}\) is the degree of \(r\) minus \(W_{r,r}\) (which is 0 here, since no vertex has an edge to itself), and \(L_{r,s} = -W_{r,s}\) off the diagonal. In plain words: **the Laplacian has each vertex’s total edge weight on the diagonal and minus the edge weights everywhere else.** In the seven-vertex graph, vertex 6 has one edge, so \(L_{6,6} = 0.15\) and \(L_{6,5} = -0.15\); vertex 2 has edges to 0, 1 and 3, so \(L_{2,2} = 2.2\). Each row of \(L\) adds to 0, because the diagonal entry is exactly the sum of the weights subtracted in the rest of the row.
-
-(The letter \(D\) has now been used for the between-cluster distance of linkage and for the degree matrix; which is meant is always clear from whether a matrix is in sight. And \(L\) here is a matrix, not a risk \(L_{\mathcal D}\).)
-
-Why this matrix? Because of one identity. Give every vertex a number, say 1 on the first triangle and 0 everywhere else. Each edge whose two ends got different numbers is a disagreement, and we charge it the edge weight times the squared difference. Here only the bridge disagrees, so the total charge is \(0.2 \times 1^2 = 0.2\). The Laplacian computes exactly this total.
-
-**Proposition (the Laplacian measures disagreement along edges).** For every vector \(v \in \mathbb R^m\),
-
-\[ v^\top L v = \frac12 \sum_{r, s} W_{r,s} (v_r - v_s)^2. \]
-
-- \(v\) gives each vertex a number; \(v_r\) is the number at vertex \(r\).
-- \(v^\top L v = \sum_{r,s} v_r L_{r,s} v_s\) is the quadratic form of \(L\): one number built from \(v\) and \(L\). (\(v^\top\) is \(v\) written as a row.)
-- On the right, \((v_r - v_s)^2\) is how much the numbers at the two ends of edge \(\{r, s\}\) disagree, and \(W_{r,s}\) weights that by the edge’s similarity. The sum over all ordered pairs \((r, s)\) sees every edge twice, which the \(\frac12\) undoes.
-
-In plain words: **\(v^\top L v\) adds, over all edges, the edge weight times the squared difference of the numbers at its ends.** It is small exactly when strongly connected vertices get nearly equal numbers. Give the seven vertices \(v = (1, 1, 1, 0, 0, 0, 0)\): the only edge whose ends differ is the bridge, so \(v^\top L v = 0.2 \times 1^2 = 0.2\).
-
-*Proof.* Expand the right-hand side with \((v_r - v_s)^2 = v_r^2 - 2 v_r v_s + v_s^2\):
-
-\[ \frac12 \sum_{r,s} W_{r,s}(v_r - v_s)^2 = \frac12 \Big( \sum_{r,s} W_{r,s} v_r^2 - 2 \sum_{r,s} W_{r,s} v_r v_s + \sum_{r,s} W_{r,s} v_s^2 \Big). \]
-
-In the first sum, do the inner sum over \(s\) first: \(\sum_s W_{r,s} = D_{r,r}\), so the first sum is \(\sum_r D_{r,r} v_r^2\). The third sum is the same with the roles of \(r\) and \(s\) swapped, and \(W\) is symmetric, so it is \(\sum_s D_{s,s} v_s^2\), the same number. So the bracket is \(2 \sum_r D_{r,r} v_r^2 - 2 \sum_{r,s} W_{r,s} v_r v_s\), and half of it is
-
-\[ \sum_r D_{r,r} v_r^2 - \sum_{r,s} v_r W_{r,s} v_s = v^\top D v - v^\top W v = v^\top (D - W) v = v^\top L v, \]
-
-using that \(v^\top D v = \sum_r D_{r,r} v_r^2\) for a diagonal \(D\). \(\blacksquare\)
-
-Two facts fall out at once. Every \(v^\top L v\) is a sum of non-negative terms, so \(v^\top L v \ge 0\). And the all-ones vector \(\mathbf 1\) gives \(v_r - v_s = 0\) on every edge, so \(\mathbf 1^\top L \mathbf 1 = 0\); in fact \(L \mathbf 1 = 0\), since each row of \(L\) adds to 0. Recall from lesson 9b that a nonzero vector \(u\) which a matrix only stretches, \(L u = \lambda u\) for some number \(\lambda\), is an **eigenvector**, and \(\lambda\) its **eigenvalue**. So \(\mathbf 1\) is an eigenvector of \(L\) with eigenvalue 0. And no eigenvalue of \(L\) is negative: if \(L u = \lambda u\) then \(0 \le u^\top L u = \lambda \|u\|^2\).
-
-The same charge, summed over clusters, gives RatioCut. Turn each cluster into a column of numbers: \(1/\sqrt{|C_j|}\) on its members and 0 elsewhere, so the first triangle becomes \(1/\sqrt 3\) on vertices 0, 1, 2. The charge of that column is the bridge weight 0.2 divided by 3, which is exactly the first triangle’s share of RatioCut.
-
-**Proposition (RatioCut as a trace).** Let \(C_1, \dots, C_k\) be a clustering of the \(m\) vertices and let \(H \in \mathbb R^{m, k}\) be the matrix with entries
-
-\[ H_{i,j} = \frac{1}{\sqrt{|C_j|}} \, \mathbb 1[i \in C_j]. \]
-
-Then the columns of \(H\) are orthonormal, and \(\operatorname{RatioCut}(C_1, \dots, C_k) = \operatorname{trace}(H^\top L H)\).
-
-- \(H\) has one row per vertex and one column per cluster.
-- \(\mathbb 1[i \in C_j]\) is the indicator from lesson 1: 1 if vertex \(i\) is in cluster \(j\), 0 otherwise. So column \(j\) is zero outside \(C_j\) and equal to \(1/\sqrt{|C_j|}\) on it.
-- **Orthonormal columns** means each column has length 1 and any two different columns have inner product 0.
-- \(H^\top L H\) is a \(k \times k\) matrix, and the **trace** of a square matrix is the sum of its diagonal entries.
-
-In plain words: **write each cluster as a scaled 0/1 column, and the sum of the Laplacian’s quadratic forms on those columns is exactly RatioCut.** For the bridge split, column 1 is \((1, 1, 1, 0, 0, 0, 0)/\sqrt 3\) and column 2 is \((0, 0, 0, 1, 1, 1, 1)/2\), and the trace comes out at 0.117, the RatioCut we computed.
-
-*Proof.* Call the columns \(h_1, \dots, h_k\). Column \(h_j\) has \(|C_j|\) entries equal to \(1/\sqrt{|C_j|}\) and zeros elsewhere, so \(\|h_j\|^2 = |C_j| \cdot \frac{1}{|C_j|} = 1\). Two different columns are nonzero on disjoint sets of rows, because the clusters do not overlap, so every product \(h_{i,j} h_{i,j'}\) is 0 and their inner product is 0. The columns are orthonormal.
-
-The \((j, j)\) diagonal entry of \(H^\top L H\) is row \(j\) of \(H^\top\), times \(L\), times column \(j\) of \(H\), that is \(h_j^\top L h_j\). So \(\operatorname{trace}(H^\top L H) = \sum_{j=1}^k h_j^\top L h_j\).
-
-Now apply the identity to \(v = h_j\). For an edge with both ends in \(C_j\), or both ends outside, \(h_{r,j} - h_{s,j} = 0\). For an ordered pair with \(r \in C_j\) and \(s \notin C_j\), or the other way round, the difference is \(\pm 1/\sqrt{|C_j|}\) and its square is \(1/|C_j|\). Each edge leaving \(C_j\) appears as two ordered pairs, which cancels the \(\frac12\):
-
-\[ h_j^\top L h_j = \frac12 \cdot 2 \sum_{r \in C_j,\ s \notin C_j} W_{r,s} \cdot \frac{1}{|C_j|} = \frac{1}{|C_j|} \sum_{r \in C_j,\ s \notin C_j} W_{r,s}. \]
-
-Adding over \(j\) gives RatioCut. \(\blacksquare\)
+::: formula
+\[ \begin{aligned} \part{cut}{\operatorname{cut}(C_1, \dots, C_k)} &= \sum_{i=1}^k \part{out}{\sum_{r \in C_i,\ s \notin C_i} W_{r,s}} \\ \part{ratio}{\operatorname{RatioCut}(C_1, \dots, C_k)} &= \sum_{i=1}^k \part{per}{\frac{1}{|C_i|}} \sum_{r \in C_i,\ s \notin C_i} W_{r,s} \end{aligned} \]
 
 ```python
 W = [[0] * 7 for _ in range(7)]
 for r, s, w in [(0, 1, 1), (0, 2, 1), (1, 2, 1), (3, 4, 1),
                 (3, 5, 1), (4, 5, 1), (2, 3, .2), (5, 6, .15)]:
     W[r][s] = W[s][r] = w
-L = [[(sum(W[r]) if r == s else 0) - W[r][s] for s in range(7)]
-     for r in range(7)]
 
-def quad(v):
-    return sum(v[r] * L[r][s] * v[s]
-               for r in range(7) for s in range(7))
+def going_out(C):
+    return <<out|sum(W[r][s]
+               for r in C for s in range(7) if s not in C)>>
 
-h1 = [3**-.5] * 3 + [0] * 4
-h2 = [0] * 3 + [.5] * 4
-print(round(quad([1, 1, 1, 0, 0, 0, 0]), 3),
-      round(quad(h1) + quad(h2), 3))
+def costs(*groups):
+    cut = <<cut|sum(going_out(C) for C in groups)>>
+    ratio = <<ratio|sum(going_out(C) <<per|/ len(C)>>
+                for C in groups)>>
+    return round(cut, 3), round(ratio, 3)
+
+print(costs({6}, {0, 1, 2, 3, 4, 5}))
+print(costs({0, 1, 2}, {3, 4, 5, 6}))
 ```
 
-It prints `0.2 0.117`: the quadratic form of the triangle indicator is the bridge weight, and the trace of \(H^\top L H\) is the RatioCut of the bridge split.
+```text
+(0.3, 0.175)
+(0.4, 0.117)
+```
 
-**The relaxation.** So minimizing RatioCut means minimizing \(\operatorname{trace}(H^\top L H)\) over matrices \(H\) with orthonormal columns whose entries are either 0 or \(1/\sqrt{|C_j|}\). That last condition makes it a search over integer-like patterns, which we cannot do efficiently. So we drop it, and minimize \(\operatorname{trace}(H^\top L H)\) over all \(m \times k\) matrices with orthonormal columns. That relaxed problem has a clean answer, which lesson 23a proves (it is the same fact that makes principal component analysis work): take as columns the eigenvectors of \(L\) belonging to its \(k\) smallest eigenvalues.
+- out: The edges with one end \(r\) inside the cluster and the other end \(s\) outside (\(\notin\) reads “is not in”).
+  Here: from \(\{6\}\), one edge of 0.15.
+- cut: Add that over all clusters. Every edge between two clusters is counted from both sides, which changes no comparison.
+  Here: \(0.15 + 0.15 = 0.3\) to slice off the straggler, 0.4 to cut the bridge.
+- per: The new ingredient: divide by the size of the cluster.
+  Here: the lone straggler pays all of its 0.15, the six others pay a sixth.
+- ratio: Now small clusters are charged for being small.
+  Here: 0.175 for the straggler, \(0.2/3 + 0.2/4 \approx 0.117\) for the bridge.
+- all: The cut is the similarity you throw away. RatioCut is the similarity each cluster throws away per member.
+:::
 
-The relaxed solution is no longer a clustering, so one more step turns it back into one. Each vertex \(r\) gets the \(r\)-th row of that matrix, a point in \(\mathbb R^k\), and k-means clusters those points.
+Look at what minimizing the plain cut (**mincut**) does: it prefers 0.3 to 0.4, so it slices off the straggler, one message against six. That is an outlier report, not a sorting into kinds, and mincut does it often, although it has one virtue: for two clusters it can be computed efficiently. RatioCut picks the bridge. A search over all 63 ways to split seven vertices in two confirms that these are the best split under each cost. The catch: minimizing RatioCut is computationally hard.
+:::
+
+::: fold Spectral clustering, part two: the Laplacian, two proofs, and the algorithm
+The way around the hardness goes through a matrix. The **degree** of a vertex is the total weight of its edges: \(D_{r,r} = \sum_{s=1}^m W_{r,s}\). The **degree matrix** \(D\) carries these on its diagonal, zeros elsewhere, and the **unnormalized graph Laplacian** is \(L = D - W\). (This \(L\) is a matrix, not a risk.) Vertex 6 has one edge, so \(L_{6,6} = 0.15\) and \(L_{6,5} = -0.15\). Every row of \(L\) adds to 0.
+
+Why this matrix? Give every vertex a number. Each edge whose two ends got different numbers is a disagreement, and it is charged its weight times the squared difference. The Laplacian computes exactly that bill.
+
+**Proposition (the Laplacian measures disagreement along edges).** For every vector \(v \in \mathbb R^m\),
+
+::: formula
+\[ \part{quad}{v^\top L v} = \part{half}{\frac12} \sum_{r, s} \part{w}{W_{r,s}} \part{diff}{(v_r - v_s)^2} \]
+
+```python
+W = [[0] * 7 for _ in range(7)]
+for r, s, w in [(0, 1, 1), (0, 2, 1), (1, 2, 1), (3, 4, 1),
+                (3, 5, 1), (4, 5, 1), (2, 3, .2), (5, 6, .15)]:
+    W[r][s] = W[s][r] = w
+n = range(7)
+L = [[(sum(W[r]) if r == s else 0) - W[r][s] for s in n]
+     for r in n]
+
+v = [1, 1, 1, 0, 0, 0, 0]
+left = <<quad|sum(v[r] * L[r][s] * v[s] for r in n for s in n)>>
+right = sum(<<w|W[r][s]>> * <<diff|(v[r] - v[s])**2>>
+            for r in n for s in n) <<half|/ 2>>
+print(round(left, 3), round(right, 3))
+```
+
+```text
+0.2 0.2
+```
+
+- diff: How much the numbers at the two ends of one edge disagree. \(v_r\) is the number at vertex \(r\).
+  Here: 1 on the first triangle, 0 elsewhere, so only the bridge disagrees.
+- w: Weighted by how similar the two messages are.
+  Here: the bridge, 0.2.
+- half: The sum runs over all ordered pairs, so it meets every edge twice.
+  Here: \(\frac12 (0.2 + 0.2)\).
+- quad: The same bill as one matrix expression, the quadratic form of \(L\). \(v^\top\) is \(v\) written as a row.
+  Here: 0.2.
+- all: Small exactly when strongly joined vertices get nearly equal numbers.
+:::
+
+*Proof.* Expand the square and collect the degrees.
+
+::: steps
+\(\frac12 \sum_{r,s} W_{r,s}(v_r - v_s)^2 = \frac12 \sum_{r,s} W_{r,s} v_r^2 - \sum_{r,s} W_{r,s} v_r v_s + \frac12 \sum_{r,s} W_{r,s} v_s^2\).
+
+Why: \((v_r - v_s)^2 = v_r^2 - 2 v_r v_s + v_s^2\).
+
+The first sum is \(\sum_r D_{r,r} v_r^2\), and the third is the same number.
+
+Why: in the first, sum over \(s\) first: \(\sum_s W_{r,s} = D_{r,r}\). In the third, \(r\) and \(s\) swap roles, and \(W\) is symmetric.
+
+So the whole thing is \(\sum_r D_{r,r} v_r^2 - \sum_{r,s} v_r W_{r,s} v_s = v^\top D v - v^\top W v = v^\top L v\).
+
+Why: the two halves make one, \(D\) is diagonal, and \(L = D - W\).
+:::
+
+\(\blacksquare\)
+
+Two facts fall out. The right side is a sum of non-negative terms, so \(v^\top L v \ge 0\). And \(L \mathbf 1 = 0\) for the all-ones vector \(\mathbf 1\), since every row adds to 0. Recall from lesson 9b that a nonzero vector \(u\) with \(L u = \lambda u\), for some number λ, is an **eigenvector**, and that number is its **eigenvalue**: so \(\mathbf 1\) is an eigenvector with eigenvalue 0. No eigenvalue is negative, because \(0 \le u^\top L u = \lambda \|u\|^2\).
+
+Now turn a grouping into columns of numbers, one per cluster: \(1/\sqrt{|C_j|}\) on the members of cluster \(j\) and 0 elsewhere. The bill of the first triangle’s column is 0.2 divided by 3, which is that triangle’s share of RatioCut.
+
+**Proposition (RatioCut as a trace).** Let \(C_1, \dots, C_k\) be a clustering of the \(m\) vertices and let \(H \in \mathbb R^{m, k}\) have the entries \(H_{i,j} = \mathbb 1[i \in C_j] / \sqrt{|C_j|}\). Then the columns of \(H\) are orthonormal (each of length 1, any two with inner product 0), and \(\operatorname{RatioCut}(C_1, \dots, C_k) = \operatorname{trace}(H^\top L H)\), where the **trace** is the sum of the diagonal entries.
+
+*Proof.* Call the columns \(h_1, \dots, h_k\).
+
+::: steps
+Each column has length 1, and two different columns have inner product 0.
+
+Why: \(h_j\) has \(|C_j|\) entries equal to \(1/\sqrt{|C_j|}\), so \(\|h_j\|^2 = 1\). Clusters don’t overlap, so two columns are never nonzero in the same row.
+
+\(\operatorname{trace}(H^\top L H) = \sum_{j=1}^k h_j^\top L h_j\).
+
+Why: the diagonal entry \((j, j)\) of \(H^\top L H\) is column \(j\), times \(L\), times column \(j\).
+
+In the identity with \(v = h_j\), an edge with both ends inside \(C_j\), or both outside, costs nothing. An ordered pair with one end in and one out has \((v_r - v_s)^2 = 1/|C_j|\).
+
+Why: the two entries are equal in the first case, and differ by \(1/\sqrt{|C_j|}\) in the second.
+
+So \(h_j^\top L h_j = \frac{1}{|C_j|} \sum_{r \in C_j,\ s \notin C_j} W_{r,s}\), and adding over \(j\) gives RatioCut.
+
+Why: each edge going out of \(C_j\) appears as two ordered pairs, which cancels the \(\frac12\).
+:::
+
+\(\blacksquare\)
+
+So minimizing RatioCut means minimizing \(\operatorname{trace}(H^\top L H)\) over matrices with orthonormal columns whose entries are either 0 or \(1/\sqrt{|C_j|}\). That last condition is what makes the search hard. The **relaxation** drops it and allows any orthonormal columns. The easier problem has a clean answer, proved later on: take the eigenvectors of \(L\) for its \(k\) smallest eigenvalues. They are numbers, not a grouping, so one more step turns each vertex’s row into a point in \(\mathbb R^k\) and lets k-means group the points.
 
 ```
 UnnormalizedSpectralClustering(W ∈ R^{m,m}, k):
   L ← D − W, with D the diagonal matrix of row sums of W
-  U ← the m × k matrix whose columns are eigenvectors of L
+  U ← the m × k matrix of eigenvectors of L
       for its k smallest eigenvalues
   v_1, ..., v_m ← the rows of U
   run k-means on v_1, ..., v_m
-  return the k-means clusters, with vertex r in the cluster of v_r
+  return the clusters, with vertex r in the cluster of v_r
 ```
 
-Why should the rows of \(U\) be easy for k-means? Look at the ideal case. If \(U\) were the \(H\) of the trace proposition, the row of a vertex in \(C_j\) would be zero except for \(1/\sqrt{|C_j|}\) in position \(j\): every vertex of a cluster would sit on the same point, and different clusters on different axes. Here is one case where that is exactly what happens.
+Why should those rows be easy to group? In the ideal case, where the clusters don’t touch and each one hangs together (is connected), they sit on one point per cluster.
 
-**Proposition (separate pieces are free).** Suppose the clustering \(C_1, \dots, C_k\) has no edges between clusters: \(W_{r,s} = 0\) whenever \(r\) and \(s\) are in different clusters. Then its matrix \(H\) achieves \(\operatorname{trace}(H^\top L H) = 0\), the smallest value any matrix with orthonormal columns can achieve, and each column \(h_j\) is an eigenvector of \(L\) with eigenvalue 0.
+**Proposition (separate pieces are free).** Suppose no edge joins two different clusters: \(W_{r,s} = 0\) whenever \(r\) and \(s\) are in different ones. Then \(\operatorname{trace}(H^\top L H) = 0\), the smallest value any matrix with orthonormal columns can reach, and every column \(h_j\) is an eigenvector of \(L\) with eigenvalue 0.
 
-*Proof.* RatioCut adds only weights of edges between clusters, all 0 here, so by the trace proposition \(\operatorname{trace}(H^\top L H) = 0\). For any \(H'\) with orthonormal columns, the trace is a sum of quadratic forms \(h'^\top L h' \ge 0\), so it is at least 0. And for each column, \(h_j^\top L h_j = 0\) means every term \(W_{r,s}(h_{r,j} - h_{s,j})^2\) of the identity is 0. Then \((L h_j)_r = D_{r,r} h_{r,j} - \sum_s W_{r,s} h_{s,j} = \sum_s W_{r,s}(h_{r,j} - h_{s,j})\), since \(D_{r,r} = \sum_s W_{r,s}\), and this has every term equal to 0 too: wherever \(W_{r,s} > 0\), \(h_{r,j} = h_{s,j}\). So \(L h_j = 0 = 0 \cdot h_j\). \(\blacksquare\)
+*Proof.* RatioCut only adds weights between clusters, all 0, so the trace is 0 by the last proposition. For any orthonormal columns the trace is a sum of quadratic forms, each at least 0, so nothing goes lower. And \(h_j^\top L h_j = 0\) means that every term \(W_{r,s}(h_{r,j} - h_{s,j})^2\) of the identity is 0: wherever \(W_{r,s} > 0\), \(h_{r,j} = h_{s,j}\). Since \((L h_j)_r = D_{r,r} h_{r,j} - \sum_s W_{r,s} h_{s,j} = \sum_s W_{r,s}(h_{r,j} - h_{s,j})\), every entry of \(L h_j\) is 0. \(\blacksquare\)
 
-When the pieces are joined by weak edges, as the triangles are by the bridge, the second-smallest eigenvector is no longer exactly a scaled indicator, but it stays close to one, and its signs give the split. You can watch that happen with a few lines of power iteration: repeatedly multiply by \(cI - L\), where \(I\) is the identity matrix (1 on the diagonal, 0 elsewhere) and \(c = 5\) (for a large enough \(c\), this turns the smallest eigenvalues of \(L\) into the largest), subtract the part along \(\mathbf 1\) (its eigenvalue 0 becomes the largest, 5, so it would otherwise win), and normalize.
+With weak edges between the pieces, like our bridge, the second-smallest eigenvector is no longer a clean indicator, but here its signs still give the split. A few lines of power iteration show it: multiply again and again by \(cI - L\), where \(I\) is the identity matrix and \(c = 5\) is large enough to turn the smallest eigenvalues of \(L\) into the largest, each time removing the part along \(\mathbf 1\), which would otherwise win.
 
 ```python
 import math
@@ -602,13 +1051,19 @@ for _ in range(3000):
 print([round(x, 2) for x in v])
 ```
 
-It prints `[0.42, 0.42, 0.38, -0.18, -0.22, -0.24, -0.6]`. (An eigenvector with every sign flipped is still an eigenvector, so another start could print the same numbers with opposite signs, which describes the same split.) The first triangle is positive and everything else negative: spectral clustering with \(k = 2\) cuts the bridge, which is the RatioCut optimum, and leaves the straggler where it hangs.
+It prints
 
-**Cost.** Building \(W\) takes \(O(m^2 n)\) time and \(O(m^2)\) space, and so does \(L\). A full symmetric eigendecomposition takes \(O(m^3)\) time with standard methods; k-means on \(m\) rows of length \(k\) then costs \(O(mk^2)\) per iteration. The \(m^2\) memory is what limits spectral clustering in practice.
+```
+[0.42, 0.42, 0.38, -0.18, -0.22, -0.24, -0.6]
+```
 
-## The information bottleneck
+The first triangle is positive, everything else negative: the bridge is cut and the straggler stays where it hangs. (All signs flipped would describe the same split.)
 
-The last method on our list comes from information theory, and it fits mail unusually well. Treat each message as a **bag of words**: the set of dictionary words that appear in it. Here are four messages from the unlabelled pile:
+The bill: building \(W\) takes \(O(m^2 n)\) time and \(O(m^2)\) space, a full eigendecomposition \(O(m^3)\) time, and k-means on \(m\) rows of length \(k\) then \(O(mk^2)\) per iteration. The \(m^2\) memory is what limits it in practice.
+:::
+
+::: fold The information bottleneck: forget the message, keep the words
+Treat each message as a **bag of words**, the set of words in it. Four of them:
 
 | message | words |
 |---|---|
@@ -617,29 +1072,49 @@ The last method on our list comes from information theory, and it fits mail unus
 | \(i_1\) | invoice, pay |
 | \(i_2\) | invoice, pay, due |
 
-Turn this into probability. Let \(x\) be a message picked uniformly at random, so each has probability \(1/4\), and let \(y\) be a word picked uniformly from that message. A clustering is a third random variable \(C\), the cluster of \(x\), which may even be random: the method chooses the probabilities \(p(C \mid x)\) of each cluster given each message.
+Pick a message \(x\) uniformly at random, then a word \(y\) uniformly from it. A clustering is a third random variable \(C\), the cluster of \(x\). It may be random itself: the method chooses the probabilities \(p(C \mid x)\).
 
-To score it we need a measure of how much one random quantity tells you about another. If the cluster is the kind of the message, two kinds, equally likely, then learning which message it was settles the kind completely: one yes/no question’s worth of information, 1 bit. If the cluster were a coin flip unrelated to the message, learning the message would tell you nothing, 0 bits. That measure is the **mutual information** of two random variables \(a\) and \(b\):
+To score it, we need to say how much one random quantity tells you about another. If \(C\) is the kind of the message, with two equally likely kinds, then knowing the message settles \(C\): one yes-or-no question’s worth, 1 bit. If \(C\) were a coin flip, the message would tell you nothing, 0 bits. That measure is the **mutual information**:
 
-\[ I(a; b) = \sum_{\alpha} \sum_{\beta} p(\alpha, \beta) \log_2 \frac{p(\alpha, \beta)}{p(\alpha)\, p(\beta)}. \]
+::: formula
+\[ \part{info}{I(a; b)} = \part{sum}{\sum_{\alpha} \sum_{\beta}} \part{joint}{p(\alpha, \beta)} \part{log}{\log_2} \part{ratio}{\frac{p(\alpha, \beta)}{\part{alone}{p(\alpha) \, p(\beta)}}} \]
 
-- \(\alpha\) runs over the values \(a\) can take and \(\beta\) over the values of \(b\).
-- \(p(\alpha, \beta)\) is the probability that \(a = \alpha\) and \(b = \beta\) together; \(p(\alpha)\) and \(p(\beta)\) are the probabilities of each alone.
-- The ratio \(p(\alpha, \beta)/(p(\alpha) p(\beta))\) is 1 when the two values occur together exactly as often as independence would predict, and its logarithm is then 0. Terms with \(p(\alpha, \beta) = 0\) count as 0.
-- With base-2 logarithms, as for the entropy of lesson 18, the unit is the **bit**.
+```python
+from math import log2
 
-In plain words: **mutual information is how many bits knowing one variable tells you, on average, about the other.** It is 0 when they are independent. If \(C\) is the kind of a uniformly random message, with two equally likely kinds, then knowing \(x\) tells you \(C\) exactly, and \(I(x; C) = 1\) bit.
+kind = {"n1": "news", "n2": "news", "i1": "bill", "i2": "bill"}
+joint = {(x, c): 1 / 4 for x, c in kind.items()}
+p_x = {x: 1 / 4 for x in kind}
+p_c = {"news": 1 / 2, "bill": 1 / 2}
+<<info|I>> = <<sum|sum(
+    <<joint|p>> * <<log|log2>>(<<ratio|p / <<alone|(p_x[x] * p_c[c])>>>>)
+    for (x, c), p in joint.items())>>
+print(I)
+```
 
-Now the idea. A good grouping should forget as much as possible about which message it was (that is what grouping means), while remembering as much as possible about the words. One cluster for everything forgets all, and tells you nothing about the words; every message in its own cluster remembers all, and compresses nothing. The **information bottleneck** objective balances the two, choosing the soft assignment by
+```text
+1.0
+```
 
-\[ \min_{p(C \mid x)} \; I(x; C) - \beta\, I(C; y), \]
+- joint: The chance that \(a\) takes the value \(\alpha\) and \(b\) the value \(\beta\) together.
+  Here: \(a\) is the message and \(b\) its kind, so \(p(n_1, \text{news}) = 1/4\).
+- alone: What that chance would be if the two had nothing to do with each other.
+  Here: \(1/4 \times 1/2 = 1/8\).
+- ratio: How much more often they really come together. A ratio of 1 means “no connection”.
+  Here: 2.
+- log: In base 2, so the unit is the **bit**, as with entropy in lesson 18. \(\log_2 1 = 0\).
+  Here: \(\log_2 2 = 1\).
+- sum: Average over every pair of values. Pairs that never happen count as 0.
+  Here: four pairs, each \(1/4 \times 1\). (The code lists only those that happen.)
+- info: The mutual information.
+  Here: 1 bit.
+- all: How many bits knowing one variable tells you, on average, about the other.
+:::
 
-where \(\beta > 0\) is a trade-off you choose (a fresh use of the Greek letter beta, unrelated to the values \(\beta\) in the sum above). Read the two terms as two wishes that pull apart.
+A good grouping forgets which message it was (that’s what grouping is) while remembering what the words were. One cluster for everything forgets all and says nothing about the words. A cluster per message remembers all and compresses nothing. The **information bottleneck** balances the two with a number \(\beta > 0\) that you choose (not the \(\beta\) that ran over values above):
 
-- \(I(x; C)\) small: the clusters should forget as much as possible about which message it was. One cluster for everything forgets all, \(I(x; C) = 0\). This is compression.
-- \(I(C; y)\) large: the cluster should still tell you as much as possible about the words. This is relevance.
-
-In plain words: **squeeze the messages into as few distinguishable groups as you can, while keeping as much as you can of what the groups say about the words.** Here are four deterministic clusterings of the four messages, scored with \(\beta = 2\):
+::: formula
+\[ \part{min}{\min_{p(C \mid x)}} \; \part{forget}{I(x; C)} - \part{beta}{\beta} \, \part{keep}{I(C; y)} \]
 
 ```python
 from math import log2
@@ -656,158 +1131,129 @@ def mi(joint):
     return sum(p * log2(p / (pa[a] * pb[b]))
                for (a, b), p in joint.items())
 
-for C in ("0000", "0011", "0101", "0123"):
+beta = 2
+<<min|for C in ("0000", "0011", "0101", "0123"):>>
     xc, cy = Counter(), Counter()
     for x, words in enumerate(docs):
         xc[x, C[x]] += 1 / 4
         for w in words:
             cy[C[x], w] += 1 / 4 / len(words)
-    i_xc, i_cy = abs(round(mi(xc), 3)), abs(round(mi(cy), 3))
-    print(C, i_xc, i_cy, round(i_xc - 2 * i_cy, 3))
+    i_xc = <<forget|abs(round(mi(xc), 3))>>
+    i_cy = <<keep|abs(round(mi(cy), 3))>>
+    print(C, i_xc, i_cy, round(i_xc - <<beta|beta>> * i_cy, 3))
 ```
 
-Each line gives the clustering, \(I(x; C)\), \(I(C; y)\) and the objective. It prints
-
-```
+```text
 0000 0.0 0.0 0.0
 0011 1.0 1.0 -1.0
 0101 1.0 0.191 0.618
 0123 2.0 1.191 -0.382
 ```
 
+- forget: How much the cluster still says about *which* message it was. Small is good: compression.
+  Here: 0 bits for one big cluster, 2 bits when every message is alone.
+- keep: How much the cluster says about the words. Large is good: relevance.
+  Here: the two kinds keep 1 bit.
+- beta: How many bits of compression you’ll pay for one bit of relevance.
+  Here: 2.
+- min: Choose the assignment with the smallest total. The real method searches over all the probabilities \(p(C \mid x)\). The code only compares four hard assignments, where each message goes to one cluster for certain: the four digits say which.
+  Here: the two kinds, `0011`, win with \(-1\).
+- all: Forget as much about the message as you can, while keeping as much as you can about the words.
+:::
+
 [[diagram:bottleneck]]
 
-Read the four lines in order: one cluster for everything (`0000`), the two kinds (`0011`), a mixed pairing (`0101`), and every message alone (`0123`). The kinds cost 1 bit of compression and keep 1 bit about the words, the best value at \(\beta = 2\). The mixed pairing pays the same bit and keeps only 0.191 bits. Keeping every message apart keeps the most, 1.191 bits, but pays 2 bits for it. Turn \(\beta\) up and relevance wins: from \(\beta = 1/0.191 \approx 5.2\) on, the singletons beat the kinds. Turn it below 1 and one cluster for everything wins. So, once again, the answer depends on a number someone has to choose.
-
-The bottleneck generalizes the statistician’s **minimal sufficient statistic**: a summary of the data that keeps everything relevant to the question and nothing else. Solving the optimization is hard in general, and the methods proposed for it resemble the expectation-maximization procedure of lesson 24b. We will not build one.
-
-## What is clustering, really?
-
-Step back. We have linkage methods with three linkages and three stopping rules, costs and an algorithm for them, graph cuts, and an information-theoretic objective, and on the twelve messages they disagree. Is there anything that every clustering method *should* do, whatever the method? One way to answer is to write down properties and ask which methods have them.
-
-Throughout this section, a **clustering function** \(F\) takes any finite set \(\mathcal X\) with a dissimilarity \(d\) on it and returns a partition \(F(\mathcal X, d)\) of \(\mathcal X\). A **dissimilarity** here is a distance function as defined earlier, with one extra requirement: \(d(x, y) > 0\) whenever \(x \ne y\). Three properties sound like plain good sense.
-
-**Scale invariance.** Measuring the twelve messages in tenths or in hundredths multiplies every distance by 10; the groups should not care. Formally, for every \(\mathcal X\), every \(d\) and every \(\alpha > 0\),
-
-\[ F(\mathcal X, d) = F(\mathcal X, \alpha d), \qquad \text{where } (\alpha d)(x, y) = \alpha\, d(x, y). \]
-
-\(\alpha d\) is the same dissimilarity with every value multiplied by \(\alpha\). In plain words: **changing the units of distance must not change the clustering.** Scores in tenths or in hundredths, the twelve messages are the same twelve messages: multiplying every distance by 10 must give the same groups.
-
-**Richness.** For every finite \(\mathcal X\) and every partition \(C\) of \(\mathcal X\) into non-empty sets, there is some dissimilarity \(d\) with \(F(\mathcal X, d) = C\). In plain words: **every grouping is possible, if the distances call for it.** The method has no built-in preference for, say, two groups.
-
-**Consistency.** Let \(d\) and \(d'\) be dissimilarities on \(\mathcal X\) such that, for all \(x, y \in \mathcal X\):
-
-- if \(x, y\) are in the same cluster of \(F(\mathcal X, d)\), then \(d'(x, y) \le d(x, y)\);
-- if \(x, y\) are in different clusters of \(F(\mathcal X, d)\), then \(d'(x, y) \ge d(x, y)\).
-
-Then \(F(\mathcal X, d') = F(\mathcal X, d)\). The two conditions describe a **consistent change** of \(d\) with respect to the clustering \(F(\mathcal X, d)\): members of a cluster move closer together or stay put, members of different clusters move further apart or stay put. In plain words: **if the clusters you found get tighter and further apart, you must find the same clusters.** If the two rows of the opening were found as clusters, pushing the rows from 2 apart to 4 apart must not change them.
-
-Each property is the kind of thing a manager would write into a requirements document without blinking. Scale invariance says units don’t matter. Richness says the data, not the method, decides the grouping. Consistency is the only one that speaks to the intuitive sentence itself: it says that more evidence for a grouping should never overturn it.
-
-Before the theorem, the idea of the proof in one breath. Richness gives one dissimilarity that makes everything a singleton and another that makes something else. Blow the second one up by a scale factor until every pair is at least as far apart as in the first. Scale invariance says the blown-up version still gives the something-else; consistency says that pushing singletons apart keeps them singletons. Both cannot be true.
-
-**Theorem (no clustering function has all three).** There is no clustering function \(F\) that satisfies scale invariance, richness and consistency.
-
-*Proof.* Suppose, for contradiction, that \(F\) has all three. Pick any finite \(\mathcal X\) with at least two elements, so that it has at least two different partitions: all singletons, and everything in one cluster.
-
-Step 1, two dissimilarities from richness. Richness applied to the all-singletons partition gives a \(d_1\) with \(F(\mathcal X, d_1) = \{\{x\} : x \in \mathcal X\}\): every message alone. Richness applied to any other partition gives a \(d_2\) with \(F(\mathcal X, d_2) \ne F(\mathcal X, d_1)\).
-
-Step 2, scale \(d_2\) up past \(d_1\). Let
-
-\[ \alpha = \max_{x \ne y} \frac{d_1(x, y)}{d_2(x, y)}, \]
-
-the largest ratio over pairs of distinct elements. It exists, because \(\mathcal X\) is finite, and it is a positive number, because dissimilarities between distinct elements are positive (this is where that requirement is used). Set \(d_3 = \alpha d_2\). For every pair of distinct \(x, y\), \(\alpha \ge d_1(x, y)/d_2(x, y)\), so \(d_3(x, y) = \alpha d_2(x, y) \ge d_1(x, y)\). For \(x = y\) both are 0.
-
-Step 3, scale invariance. \(d_3\) is \(d_2\) in other units, so \(F(\mathcal X, d_3) = F(\mathcal X, d_2)\).
-
-Step 4, consistency. Compare \(d_3\) with \(d_1\). In \(F(\mathcal X, d_1)\) every message is alone, so there is no pair of distinct elements in the same cluster, and the first condition of a consistent change asks nothing (pairs \(x = x\) have \(d_3 = d_1 = 0\)). Every pair of distinct elements is in different clusters, and for those the condition asks \(d_3(x, y) \ge d_1(x, y)\), which step 2 guaranteed. So \(d_3\) is a consistent change of \(d_1\), and consistency gives \(F(\mathcal X, d_3) = F(\mathcal X, d_1)\).
-
-Step 5, the contradiction. Steps 3 and 4 give \(F(\mathcal X, d_2) = F(\mathcal X, d_3) = F(\mathcal X, d_1)\), but step 1 chose \(d_2\) with \(F(\mathcal X, d_2) \ne F(\mathcal X, d_1)\). So no such \(F\) exists. \(\blacksquare\)
-
-[[diagram:impossibility]]
-
-It is worth running the proof against a real clustering function to see exactly where it bites. Take single linkage with a scaled distance upper bound, \(\alpha = 0.5\): merge as long as the closest clusters are at most half the largest distance apart. Three messages \(a, b, c\). Under \(d_1\) all three pairs are at distance 2, the bound is 1, and nothing merges: singletons. Under \(d_2\), with \(d_2(a, b) = 1\), \(d_2(b, c) = 1.6\) and \(d_2(a, c) = 2.6\), the bound is 1.3, so \(a\) and \(b\) merge and \(c\) stays alone.
-
-```python
-from itertools import combinations as pairs
-
-def F(d, frac=0.5):
-    r, C = frac * max(d.values()), [{x} for x in "abc"]
-    while True:
-        D = {(i, j): min(d["".join(sorted(x + y))]
-                         for x in C[i] for y in C[j])
-             for i, j in pairs(range(len(C)), 2)}
-        if not D or min(D.values()) > r:
-            return sorted("".join(sorted(c)) for c in C)
-        i, j = min(D, key=D.get)
-        C[i] |= C.pop(j)
-
-d1 = {"ab": 2.0, "bc": 2.0, "ac": 2.0}
-d2 = {"ab": 1.0, "bc": 1.6, "ac": 2.6}
-alpha = max(d1[p] / d2[p] for p in d1)
-d3 = {p: alpha * d2[p] for p in d2}
-print(F(d1), F(d2), F(d3), alpha)
-print(all(d3[p] >= d1[p] for p in d1))
-```
-
-It prints `['a', 'b', 'c'] ['ab', 'c'] ['ab', 'c'] 2.0` and `True`: step 2 found \(\alpha = 2\), so \(d_3\) puts the pairs at 2, 3.2 and 5.2, each at least 2. This function is scale invariant (the bound scales with the data) and its output under \(d_3\) matches \(d_2\). But \(d_3\) is a consistent change of \(d_1\), every pair moved apart or stayed, and the output changed from singletons to \(\{a, b\}, \{c\}\). The property that gave way is consistency: raising the largest distance raised the bound, and that merged a pair that had not moved at all.
-
-**No single bad property.** The theorem does not say that one of the three is to blame. For every *pair* of the three properties, there are natural clustering functions with both; you can even get each pair from single linkage alone, just by changing the stopping rule among the three you met. Working out which rule gives which pair is the third problem at the end of this lesson. What is known about the costs: a method that minimizes a center-based cost, such as the k-means cost, fails consistency on some inputs (the counterexamples use general dissimilarities, not only straight-line distances), while minimizing the sum of in-cluster distances satisfies it. We state these two without proof.
-
-**Ways out.** The theorem is about three exact properties, and loosening any of them reopens the door.
-
-- If the method takes the number of clusters \(k\) as an input, richness is too much to ask: it can never produce a different number of groups. The natural replacement is **\(k\)-richness**: every partition into exactly \(k\) non-empty sets is possible. Scale invariance, \(k\)-richness and consistency can all hold at once.
-- Or relax consistency. Call two clusterings \(C\) and \(C'\) **compatible** if every cluster of one is either inside a cluster of the other, contains it, or is disjoint from it, the way any two cuts of one dendrogram are. **Refinement consistency** asks only that, after a consistent change, the new clustering be compatible with the old one. Many common clustering functions satisfy refinement consistency, scale invariance and richness together.
-
-So what does the theorem mean for the mail room? That there is no ideal clustering function, one that every task would want. Every clustering function gives up something that sounds desirable, and the choice of method has to be made from what the specific task needs. This is the clustering face of the No-Free-Lunch theorem of lesson 5: there, no learner wins on every learnable task, so a learner must bring prior knowledge in the form of a hypothesis class. Here, no clustering function has every reasonable property, so whoever asks for a clustering must bring prior knowledge in the form of the properties, or the cost, they actually want.
-
-## Fix the bug
-
-So you go back to the manager, and instead of three plots you bring a question: what, exactly, do the desks need? After some argument, the answer comes back in three lines.
-
-1. Exactly four groups, one per desk.
-2. The grouping must not depend on units: the scores are about to be re-scaled from tenths to hundredths, and nobody wants the desks reshuffled by a change of units.
-3. Each group should be as tight as possible around its centre, and you must hand in an audit log showing that your method never made the grouping worse on that measure, and stopped only where no single step could improve it.
-
-Each line is now a property you can prove, not a picture you hope looks right. In the lab you choose a method and its settings, and it runs on five fresh batches of mail in a row. For each batch, the lab checks every line: it counts the groups, it reruns your method on the same messages with every score multiplied by 10 and compares, and it checks your log step by step. A method passes only if it meets all three lines on all five batches. Average linkage often draws four groups that look exactly like the four kinds. Does it meet every line of the spec?
-
-[[lab-act2]]
-
-Here is why the right choice cannot fail. Line 3 asks for the k-means cost and a log that never increases: that is precisely the proposition that k-means never increases its cost, checked step by step, and the fixed-point guarantee at the end. Line 1 is \(k = 4\). Line 2 follows from how k-means computes: multiply every message by 10, and if the starting centres are the same messages, every distance is multiplied by 10, so every “nearest centre” is the same, every mean is multiplied by 10, and the run makes exactly the same assignments. Notice what the manager did *not* ask for, and what you therefore did not promise: that the four groups are the four kinds. No method could promise that without labels. With several restarts, k-means often finds them, and the lab lets you peek, but that is a pleasant observation about this mail, not a guarantee.
+And once again a number somebody has to choose decides. Among these four, the kinds win at \(\beta = 2\). From \(\beta = 1/0.191 \approx 5.2\) on, every message alone beats them, and below \(\beta = 1\) one big cluster wins. The idea extends an old one from statistics, the **minimal sufficient statistic**: a summary that keeps everything relevant to the question and nothing else. Nobody has a fast way to do this minimization exactly in general. The practical recipes take turns, a bit like the EM loop that comes later on, and we won’t build one.
+:::
 
 ## What people get wrong
 
-**“k-means finds the best clustering.”** It finds a fixed point of two alternating steps, and the cost never goes up on the way. On the twelve messages, the start at messages 1 and 7 stops at cost 35 while 20 is possible, and a stretched rectangle of four messages makes the gap as large as you like. Restarts help; they do not certify.
+**“k-means finds the best clustering.”** It finds a fixed point of two alternating steps. Restarts help, and certify nothing about the best.
 
-**“If a clustering looks right on the plot, the method is right.”** A method that looks right on this batch has made no promise about the next one. Average linkage drew the four kinds on 25 of 30 test batches of the lab’s mail, but it minimizes no stated cost and keeps no log, so nothing it does can be checked against what the desks asked for.
+**“If it looks right on the plot, the method is right.”** Looking right on this batch promises nothing about the next one. Average linkage got more than 95 of the 100 messages of the four kinds right on 25 of 30 practice batches, and still went over the desks’ cost ceiling on 5 of the 30 in the lab’s pool.
 
-**“Single linkage is the natural choice: close things belong together.”** Close things do belong together under single linkage, so a chain of close messages, like the odd invoices between invoices and scams, glues two kinds into one. On the lab’s mail, single linkage with four groups typically returns one giant group and a few leftovers.
+**“Single linkage is the natural choice: close things belong together.”** Close things do stay together, so one chain of close messages, like the odd invoices, can glue two kinds into one. On the lab’s mail, asked for four groups, single linkage put more than half of all messages into one group on 25 of 30 practice batches.
 
-**“There must be a correct clustering; we just haven’t found the right algorithm.”** Without labels, even a perfect knowledge of the mail distribution does not single out one grouping, and the impossibility theorem shows that not even a short list of reasonable properties can be met at once. Choosing the method is choosing what you want.
-
-## Recap and the next bug
-
-1. **Clustering** partitions a set \(\mathcal X\) with a distance function \(d\) into groups, without labels. It is ill-defined in two ways: similarity is not transitive while sharing a group is, and there is no ground truth to score against.
-2. **Linkage** methods merge the closest clusters, measured by their closest pair (single), average pair or farthest pair (max), and turn the resulting dendrogram into a partition with a stopping rule. Single linkage is Kruskal’s algorithm, so its merges form a minimum spanning tree. Cost \(O(m^3)\) time and \(O(m^2)\) space, \(O(m^2)\) for single linkage via Prim.
-3. **Cost minimization** picks the partition of smallest cost, for example the k-means cost, the total squared distance to the group means. Minimizing it is NP-hard. The **k-means algorithm** alternates assignment and update; its cost never increases, it stops at a fixed point, and that fixed point can be far from optimal.
-4. **Spectral clustering** relaxes RatioCut, which equals \(\operatorname{trace}(H^\top L H)\) for the unnormalized Laplacian \(L = D - W\), to an eigenvector problem, then runs k-means on the rows of the eigenvectors.
-5. The **information bottleneck** trades compression \(I(x; C)\) against relevance \(I(C; y)\).
-6. **No clustering function** is scale invariant, rich and consistent at once. Every pair is possible, and so is the triple with \(k\)-richness. Like a hypothesis class, a clustering method has to be chosen from prior knowledge of the task.
-
-The desks are happy for a week. Then the data team, eager to help, replaces the two scores with something richer: for every message, the count of every word in a 50,000-word dictionary. Every message is now a point in 50,000 dimensions. k-means slows to a crawl, the distance between any two messages starts to look like the distance between any other two, and the clusters turn noisy. Surely those 50,000 counts don’t carry 50,000 independent pieces of information. Can every message be squeezed into a handful of numbers without losing what makes messages different from each other? That’s the next lesson: dimensionality reduction.
+**“There must be a correct clustering, and we haven’t found the algorithm.”** Without labels, not even perfect knowledge of the mail singles out one grouping, and no method can have all of even three reasonable properties.
 
 ## Concept check
 
-Write your answers down before moving on to the next lesson, with your reasoning, not just the answer.
+Answer each one on paper, with your reasons, before you open the answer.
 
-1. Three messages sit on one score at 0, 2 and 10. You run k-means with \(k = 2\), but start the centres at 20 and 30. Trace the algorithm, using the rule that an empty cluster keeps its old centre. Where does it stop, and at what cost? What is the best possible k-means cost here? Does the proposition that k-means never increases its cost still hold when a cluster is empty, and which line of its proof needs the empty-cluster rule?
-2. In the proof of the impossibility theorem, \(d_1\) was chosen so that \(F(\mathcal X, d_1)\) puts every element alone. Suppose instead you picked a \(d_1\) whose clustering had a cluster \(\{x, y\}\) with two elements. Which condition of a consistent change would \(d_3 = \alpha d_2\) now have to satisfy for the pair \(x, y\), and why can step 2 no longer guarantee it? Separately: where exactly does the proof use that dissimilarities are positive between distinct elements?
-3. Four vertices in a path, 0 – 1 – 2 – 3, with edge weights \(W_{0,1} = 0.3\), \(W_{1,2} = 0.35\), \(W_{2,3} = 1\) and no other edges. List the cut and the RatioCut of the three two-cluster splits that cut a single edge. Which split does mincut choose, and which does RatioCut choose? For the RatioCut winner, write down its \(H\) and check that \(\operatorname{trace}(H^\top L H)\) gives the same number.
+1. Three messages sit on one score at 0, 2 and 10. You run k-means with \(k = 2\), but start the centers at 20 and 30. Trace it, keeping the center of an empty cluster where it was. Where does it stop, and at what cost? What is the best k-means cost here? Does the proposition that k-means never increases its cost survive the empty cluster, and which line of its proof has to treat the empty cluster with care?
+
+::: fold Check your answer to question 1
+Every message is nearer to 20, so cluster 2 is empty. The assignment cost is \(400 + 324 + 100 = 824\). The center of cluster 1 moves to the mean, 4, and the other stays at 30. Now all three are nearer to 4 than to 30, nothing changes, and it stops with cost \(16 + 4 + 36 = 56\). The best is \(\{0, 2\}, \{10\}\), cost 2.
+
+The proposition holds. The line to be careful with is the last one. The left inequality only uses “a minimum is at most any value”. In the right one, the proof reads the old center as the mean of the old cluster, and an empty cluster has no mean. It also has no messages, so it adds 0 to both sides, whatever center it keeps.
+:::
+
+2. In the impossibility proof, \(d_1\) was chosen so that every message is alone. Suppose instead \(F(\mathcal X, d_1)\) had a cluster \(\{x, y\}\). What would \(d_3 = \alpha d_2\) now have to satisfy for that pair, and why can step 2 no longer promise it? And where does the proof use that dissimilarities between distinct messages are positive?
+
+::: fold Check your answer to question 2
+A consistent change may not move members of a cluster apart, so it needs \(d_3(x, y) \le d_1(x, y)\). Step 2 chose \(\alpha\) to get \(d_3 \ge d_1\) on every pair, so this pair would need exact equality, which nothing guarantees. One factor \(\alpha\) has to serve all pairs: it must be small enough for the pair inside the cluster and large enough for the pairs between clusters, and there may be no such number. With everyone alone, there is no pair inside a cluster to worry about.
+
+Positivity is used in step 2: \(\alpha = \max d_1 / d_2\) divides by \(d_2(x, y)\). If some pair had \(d_2(x, y) = 0 < d_1(x, y)\), no factor would ever stretch it far enough.
+:::
+
+3. Four vertices in a path, 0 – 1 – 2 – 3, with weights \(W_{0,1} = 0.3\), \(W_{1,2} = 0.35\), \(W_{2,3} = 1\). (This one needs the two spectral folds.) Compute the cut and RatioCut of the three splits that cut one edge. Which does mincut choose, and which RatioCut? For the RatioCut winner, write \(H\) and check the trace.
+
+::: fold Check your answer to question 3
+| split | cut | RatioCut |
+|---|---|---|
+| \(\{0\}\), \(\{1, 2, 3\}\) | 0.6 | \(0.3 + 0.3/3 = 0.4\) |
+| \(\{0, 1\}\), \(\{2, 3\}\) | 0.7 | \(0.35/2 + 0.35/2 = 0.35\) |
+| \(\{0, 1, 2\}\), \(\{3\}\) | 2 | \(1/3 + 1 \approx 1.333\) |
+
+Mincut takes \(\{0\}\) alone. RatioCut takes the middle split. There \(H\) has the columns \((1, 1, 0, 0)/\sqrt 2\) and \((0, 0, 1, 1)/\sqrt 2\). Each column has one disagreeing edge, of weight 0.35 and squared difference \(1/2\), so each quadratic form is 0.175 and the trace is 0.35. (If you counted each cut edge only once, your cuts are 0.3, 0.35 and 1, with the same winner.)
+:::
 
 ## Problems
 
-Once the concept check is done, try these. Hints come one at a time in the chat, and no full solutions.
+Three to chew on. Open a hint before you open a solution.
 
-- **Problem 1 (k-means can stop where no local minimum is).** Take the messages at \(1, 2, 3, 4\) on one score, \(k = 2\), and start the centres at \(2\) and \(4\). Break ties in the assignment step toward the smaller index \(j\) among the nearest centres. Run k-means to its end, then show that the point where it stops is not a local minimum of the cost viewed as a function of the two centres: find centres arbitrarily close to the final ones with strictly lower cost.
-- **Problem 2 (a fast 2-approximation for the widest cluster).** Given a finite \(\mathcal X\) with a distance function \(d\) satisfying the triangle inequality, and \(k\), the **k-diameter** cost of a clustering is \(\max_j \operatorname{diam}(C_j)\), where \(\operatorname{diam}(C_j) = \max_{x, x' \in C_j} d(x, x')\) (0 for a cluster with fewer than two elements). Minimizing it is NP-hard. Consider the **farthest-first** algorithm: pick any \(x \in \mathcal X\) as \(\mu_1\); for \(j = 2, \dots, k\), let \(\mu_j\) be a message whose distance to its nearest already-chosen centre is largest; then put each message in the cluster of its nearest centre. Prove that its k-diameter cost is at most twice the smallest possible.
-- **Problem 3 (single linkage under three stopping rules).** For single linkage with (a) a fixed number of clusters \(k \ge 1\) and (b) a fixed distance upper bound \(r > 0\), find which of scale invariance, richness and consistency hold, with proofs or counterexamples. Then (c) show that for each pair of the three properties there is a stopping rule for single linkage under which both properties of the pair hold.
+**Problem 1 (k-means can stop where there is no local minimum).** Take messages at 1, 2, 3 and 4 on one score, \(k = 2\), starting centers 2 and 4, ties to the first center. Run k-means to the end. Then show that the point where it stops is not a local minimum of the cost seen as a function of the two centers: find centers arbitrarily close to the final ones with strictly lower cost.
+
+::: fold Hints for problem 1
+First: which center does message 3 pick, and what are the new centers?
+
+Second: look at \(f(\mu_1, \mu_2) = \sum_x \min_j (x - \mu_j)^2\). What happens to the term of message 3 if \(\mu_2\) moves a little toward it?
+:::
+
+::: fold Solution for problem 1
+Messages 1 and 2 pick the center 2. Message 3 is 1 from both, a tie, so it picks the first. Message 4 picks 4. The means are 2 and 4 again: a fixed point, with cost \(1 + 0 + 1 + 0 = 2\).
+
+Now take \(\mu_1 = 2\) and \(\mu_2 = 4 - \delta\) with \(0 < \delta < 1\). Message 3 now goes to \(\mu_2\), and \(f = 1 + 0 + (1 - \delta)^2 + \delta^2 = 2 - 2\delta + 2\delta^2 < 2\). So there are cheaper centers as close as you like. (The grouping \(\{1, 2\}, \{3, 4\}\) costs only 1.)
+:::
+
+**Problem 2 (a quick 2-approximation for the widest cluster).** Let \(d\) satisfy the triangle inequality, \(d(x, z) \le d(x, y) + d(y, z)\). The **k-diameter** cost of a clustering is \(\max_j \operatorname{diam}(C_j)\), where \(\operatorname{diam}(C_j) = \max_{x, x' \in C_j} d(x, x')\), and 0 for fewer than two messages. Minimizing it is NP-hard. **Farthest-first** picks any message as \(\mu_1\), then for \(j = 2, \dots, k\) picks as \(\mu_j\) a message farthest from its nearest chosen center, and puts each message with its nearest center. Prove that its cost is at most twice the smallest possible.
+
+::: fold Hints for problem 2
+First: imagine picking one more center, \(\mu_{k+1}\), and let \(r\) be its distance to the nearest of the others. How far can any message be from its center?
+
+Second: how far apart are the \(k + 1\) chosen points from each other? And there are only \(k\) clusters.
+:::
+
+::: fold Solution for problem 2
+If there are at most \(k\) messages, the best cost is 0 and farthest-first also gets 0. Otherwise let \(\mu_{k+1}\) be the next center it would pick, at distance \(r\) from the nearest chosen one. It was the farthest message, so every message is within \(r\) of its center. By the triangle inequality, two messages of one cluster are at most \(2r\) apart.
+
+On the other side, \(\mu_1, \dots, \mu_{k+1}\) are pairwise at least \(r\) apart: each was farthest when picked, and the distance to the nearest chosen center only shrinks as centers are added. Any clustering into \(k\) groups puts two of these \(k + 1\) points together (pigeonhole), so its cost is at least \(r\). Hence farthest-first costs at most \(2r\), which is at most twice the best.
+:::
+
+**Problem 3 (single linkage under three stopping rules).** For single linkage with (a) a fixed number of clusters \(k \ge 1\) and (b) a fixed distance bound \(r > 0\), find which of scale invariance, richness and consistency hold, with proofs or counterexamples. Then (c) show that for each pair of the three properties there is a stopping rule under which single linkage has both, on sets of at least three messages.
+
+::: fold Hints for problem 3
+First: scaling all distances changes no comparison between two of them. Which rule compares a distance with something that doesn’t scale?
+
+Second: for consistency under (a), use the proposition about Kruskal. Which edges come before every edge between two clusters?
+
+Third: for (c) you have two rules already. Try the third on richness, with one group of everything.
+:::
+
+::: fold Solution for problem 3
+**(a) Fixed \(k\).** Scale invariance holds: multiplying every distance by \(\alpha\) keeps their order, so the merges are the same. Richness fails: there are always \(\min(k, |\mathcal X|)\) clusters. Consistency holds. Break ties by a fixed order of the edges. The clusters are what the first \(m - k\) edges kept by Kruskal connect, and every edge between two clusters comes after all of them (an earlier one would have been kept, joining the clusters). A consistent change only shortens edges inside clusters and only lengthens edges between them, so those \(m - k\) edges still come before every edge between clusters. They are enough to connect each cluster, so the clusters are the same.
+
+**(b) Fixed \(r\).** The clusters are the connected pieces of the graph with an edge wherever \(d(x, y) \le r\). Consistency holds: paths inside a cluster stay at most \(r\), edges between clusters stay above \(r\). Richness holds: put \(r/2\) inside the wanted groups and \(2r\) between them. Scale invariance fails: two messages at distance \(r\) form one cluster, and after doubling, two.
+
+**(c)** Scale invariance and consistency: (a). Richness and consistency: (b). Scale invariance and richness: the scaled bound \(f \max d\) with \(0 < f < 1\). It is scale invariant because the bound stretches with the data. For richness with two or more wanted groups, put \(f/2\) inside groups and 1 between them. For one single group, set the distances from one message to all others to \(f/2\) and every other distance to 1, which needs at least three messages. (This rule is not consistent: with \(f = 0.5\), the three-message example under the theorem shows it.)
+:::

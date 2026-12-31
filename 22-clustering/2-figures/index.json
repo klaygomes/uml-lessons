@@ -1,7 +1,7 @@
 {
   "two-answers": {
     "title": "Two engineers, two splits",
-    "caption": "The same twelve messages split two ways. Solid dots form one group and hollow dots the other: the rows keep every 1-apart neighbour together, and the halves keep the 5-apart ends of each row apart.",
+    "caption": "The same twelve messages split two ways. Solid dots form one group and hollow dots the other: the rows keep every 1-apart neighbor together, and the halves keep the 5-apart ends of each row apart.",
     "animated": false,
     "phone": true
   },
@@ -31,7 +31,7 @@
   },
   "impossibility": {
     "title": "Three properties cannot all hold",
-    "caption": "Scale invariance ties d₃ to d₂ and consistency ties it to d₁, so a function with both and with richness would give two different partitions the same output. In the example the function keeps the first tie and breaks the second.",
+    "caption": "Scale invariance ties d₃ to d₂ and consistency ties it to d₁, so a function with both would have to give d₁ and d₂ the same groups, though richness let us pick d₂ to give different ones. In the example the function keeps the first tie and breaks the second.",
     "animated": false,
     "phone": true
   }

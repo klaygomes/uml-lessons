@@ -1,0 +1,202 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+link share:
+  kind: mail
+  tip: "How much of the message is links, from 0 to 1. In tenths, 3 means 0.3."
+payment score:
+  kind: mail
+  tip: "How much the message talks about paying, from 0 to 1. In tenths, 2 means 0.2."
+unsupervised:
+  kind: idea
+  tip: "Learning from messages that carry no labels."
+distance function:
+  kind: idea
+  tip: "A rule that says how far apart two messages are."
+  formal: \(d : \mathcal X \times \mathcal X \to \mathbb R_+\), symmetric, with \(d(x, x) = 0\).
+similarity function:
+  kind: idea
+  tip: "A rule that says how alike two messages are. Large means alike."
+  formal: \(s : \mathcal X \times \mathcal X \to [0, 1]\), symmetric, with \(s(x, x) = 1\).
+cluster:
+  also: [clusters]
+  kind: idea
+  tip: "One group in a grouping."
+partition:
+  also: [partitions]
+  kind: idea
+  tip: "A split into groups where everything lands in exactly one group."
+dendrogram:
+  kind: idea
+  tip: "A tree that records which groups were glued together, and at what distance."
+linkage:
+  kind: idea
+  tip: "Clustering that starts with every message alone and keeps gluing the two closest groups."
+single linkage:
+  kind: idea
+  tip: "Linkage where the distance between two groups is that of their closest pair of messages."
+max linkage:
+  kind: idea
+  tip: "Linkage where the distance between two groups is that of their farthest pair of messages."
+average linkage:
+  kind: idea
+  tip: "Linkage where the distance between two groups is the average over all cross pairs."
+stopping rule:
+  also: [stopping rules]
+  kind: idea
+  tip: "What tells linkage to stop gluing, so that the tree becomes a list of groups."
+spanning tree:
+  also: [spanning trees]
+  kind: idea
+  tip: "Just enough edges to connect all the points, with no loop."
+center:
+  also: [centers, centroid]
+  kind: idea
+  only: ["22"]
+  tip: "The point that stands for a group. In k-means, the average of its messages."
+k-means cost:
+  kind: idea
+  tip: "The total squared distance from each message to the average of its group."
+  formal: \(\sum_{i=1}^k \sum_{x \in C_i} \|x - \mu(C_i)\|^2\), where \(\mu(C_i)\) is the mean of \(C_i\).
+k-means algorithm:
+  also: [Lloyd’s algorithm]
+  kind: idea
+  tip: "Send each message to its nearest center, move each center to its group’s average, and repeat."
+fixed point:
+  kind: idea
+  tip: "A state where running the steps again changes nothing."
+assignment cost:
+  kind: idea
+  tip: "The k-means bill right after the messages have picked centers, before the centers move."
+restart:
+  also: [restarts]
+  kind: idea
+  only: ["22"]
+  tip: "Another run of k-means from different random starting messages. You keep the cheapest."
+clustering function:
+  also: [clustering functions]
+  kind: idea
+  tip: "A clustering method seen as a function: points and their dissimilarities in, groups out."
+  formal: \(F(\mathcal X, d)\) is a partition of \(\mathcal X\).
+dissimilarity:
+  also: [dissimilarities]
+  kind: idea
+  tip: "A distance function that is never zero between two different points."
+  formal: \(d(x, y) = d(y, x)\), \(d(x, x) = 0\), and \(d(x, y) > 0\) for \(x \ne y\).
+scale invariance:
+  also: [scale invariant]
+  kind: idea
+  tip: "Changing the units of distance does not change the groups."
+richness:
+  kind: idea
+  only: ["22"]
+  tip: "Every possible grouping comes out for some choice of distances."
+consistency:
+  kind: idea
+  only: ["22"]
+  tip: "Tighten the groups you found and push them apart, and you find the same groups."
+consistent change:
+  kind: idea
+  tip: "New distances: no larger inside a group, no smaller between groups."
+cut:
+  kind: idea
+  only: ["22"]
+  tip: "The total weight of the edges that go out of the clusters."
+mincut:
+  kind: idea
+  tip: "The grouping with the smallest cut."
+RatioCut:
+  kind: idea
+  tip: "The weight going out of each cluster, divided by its size, added up."
+degree:
+  kind: idea
+  only: ["22"]
+  tip: "The total weight of the edges at one vertex."
+Laplacian:
+  also: [graph Laplacian]
+  kind: idea
+  tip: "A matrix built from a graph: degrees on the diagonal, minus the edge weights elsewhere."
+  formal: \(L = D - W\).
+mutual information:
+  kind: idea
+  tip: "How many bits knowing one thing tells you, on average, about another."
+information bottleneck:
+  kind: idea
+  tip: "Group things so that the group forgets which one it was but keeps what matters about it."
+random variable:
+  also: [random variables]
+  kind: idea
+  tip: "Something whose value depends on chance, such as this week’s mistake count, or which group a message lands in."
+"formula d":
+  tex: d(x, y)
+  kind: symbol
+  only: ["22"]
+  tip: "The distance between message x and message y."
+"formula ci":
+  tex: C_i
+  kind: symbol
+  only: ["22"]
+  tip: "Cluster number i: a set of messages."
+"formula cluster list":
+  tex: C = (C_1, \dots, C_k)
+  kind: symbol
+  only: ["22"]
+  tip: "A clustering: the list of its k groups."
+"formula mean":
+  tex: \mu(C_i)
+  kind: symbol
+  only: ["22"]
+  tip: "The mean of cluster i: the average point of its messages."
+"formula ct":
+  tex: C^{(t)}
+  kind: symbol
+  only: ["22"]
+  tip: "The groups as they stand after the assignment step of iteration t."
+"formula ct-1":
+  tex: C^{(t-1)}
+  kind: symbol
+  only: ["22"]
+  tip: "The groups one iteration earlier."
+"formula mut":
+  tex: \mu_i^{(t-1)}
+  kind: symbol
+  only: ["22"]
+  tip: "Center number i as iteration t finds it: the mean of the old group i, unless that group was empty."
+"formula f":
+  tex: F(\mathcal X, d)
+  kind: symbol
+  only: ["22"]
+  tip: "The groups that the method F makes from the points and their dissimilarities."
+"formula alphad":
+  tex: \alpha d
+  kind: symbol
+  only: ["22"]
+  tip: "The same dissimilarities, all multiplied by α: a change of units."
+"formula dprime":
+  tex: d'
+  kind: symbol
+  only: ["22"]
+  tip: "A second dissimilarity, read “d prime”."
+"formula wrs":
+  tex: W_{r,s}
+  kind: symbol
+  only: ["22"]
+  tip: "The weight of the edge between messages r and s: how similar they are."
+"formula vlv":
+  tex: v^\top L v
+  kind: symbol
+  only: ["22"]
+  tip: "One number: the weighted disagreement of the values v along all edges."
+"symbol h matrix":
+  symbol: "H"
+  kind: symbol
+  only: ["22"]
+  tip: "A table with one row per message and one column per cluster, marking who is where."
+labelling team:
+  kind: mail
+  tip: "The people who marked messages by hand, so that there was something to learn from."
+update step:
+  kind: idea
+  tip: "Move each center to the average of its group."
+"symbol domain":
+  symbol: "cal X"
+  kind: symbol
+  tip: "The set the messages come from."

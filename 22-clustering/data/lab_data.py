@@ -139,6 +139,9 @@ if __name__ == "__main__":
     data = {"kindNames": KIND_NAMES, "kindCentres": KINDS, "rows": ROWS,
             "act1": list(ACT1_SEEDS), "act2": list(ACT2_SEEDS),
             "batches": {str(s): {"pts": p, "kinds": k} for s, (p, k) in batches.items()}}
+    for s in ACT2_SEEDS:
+        lab, log = best_kmeans(batches[s][0], 4, 200, s + 1000)
+        data["batches"][str(s)]["best"] = round(log[-1], 6)
     out = Path(__file__).resolve().parents[1] / "3-page" / "lab-data.js"
     out.write_text("window.LAB_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")
     check = {}

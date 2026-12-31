@@ -1,5 +1,6 @@
 <style>
 .lab [data-k="controls"]:not([hidden]) { display: grid; gap: var(--space-3); }
+.lab [data-after][hidden], .lab .k-group[hidden] { display: none; }
 .lab .k-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .lab .k-group > span { font-weight: var(--weight-bold); margin-right: var(--space-1); }
 .lab .k-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: var(--space-3) var(--space-6); }
@@ -41,9 +42,8 @@
 .k-ask button .k-not { font-weight: var(--weight-regular); }
 .key i { display: inline-block; vertical-align: middle; margin-right: var(--space-2); }
 .key .k-sq { width: var(--space-2); height: var(--space-2); background: var(--ink); }
-.key .k-pin { width: var(--space-5); height: 0; border-top: var(--line-strong) dashed var(--input); }
 .key .k-ring { width: var(--space-3); height: var(--space-3); border: var(--line-strong) solid var(--accent); border-radius: 50%; }
-.key .k-centre { width: var(--space-3); height: var(--space-3); border: var(--line-strong) solid var(--ink); transform: rotate(45deg); }
+.key .k-center { width: var(--space-3); height: var(--space-3); border: var(--line-strong) solid var(--ink); transform: rotate(45deg); }
 @media (max-width: 520px) {
   .lab .k-group { display: grid; grid-template-columns: 1fr 1fr; }
   .lab .k-group > span { grid-column: 1 / -1; }
@@ -59,30 +59,28 @@
     <ol class="k-spec" data-k="spec">
       <li data-line="1">Exactly four groups, one per desk.<span class="k-mark" data-mark="1"></span></li>
       <li data-line="2">The same groups when every score is multiplied by 10.<span class="k-mark" data-mark="2"></span></li>
-      <li data-line="3">A log of the k-means cost that never goes up and ends at a fixed point.<span class="k-mark" data-mark="3"></span></li>
+      <li data-line="3">Tight groups: k-means cost at most 5% above the cheapest grouping found.<span class="k-mark" data-mark="3"></span></li>
     </ol>
   </div>
   <div data-k="ask"></div>
-  <p class="note" data-k="world-note">Each dot is one message: link share across, payment score up, both in tenths. A method draws its groups as shapes, one shape per group, biggest group first. The bars on the side count the messages in each group, one tick per message.</p>
-  <div data-k="controls">
+  <p class="note" data-k="world-note" data-after="go">Each dot is one message: link share across, payment score up, both in tenths. A method draws its groups as shapes, one shape per group, biggest group first. The bars on the side count the messages in each group, one tick per message.</p>
+  <div data-k="controls" data-after="go">
     <div class="k-group" role="group" aria-label="Method" data-k="methods"><span>Method</span></div>
     <div class="k-sliders">
       <div class="control" data-k="c-k"><label data-for="in-k">Groups, k <output data-k="out-k"></output></label><input type="range" data-k="in-k" min="2" max="6" step="1" value="4"></div>
       <div class="control" data-k="c-r"><label data-for="in-r">Distance bound, r <output data-k="out-r"></output></label><input type="range" data-k="in-r" min="0.2" max="3" step="0.1" value="1"></div>
       <div class="control" data-k="c-frac"><label data-for="in-frac">Fraction of the largest distance <output data-k="out-frac"></output></label><input type="range" data-k="in-frac" min="0.05" max="0.5" step="0.05" value="0.1"></div>
-      <div class="control" data-k="c-sigma"><label data-for="in-sigma">Length scale, σ <output data-k="out-sigma"></output></label><input type="range" data-k="in-sigma" min="0.5" max="3" step="0.1" value="1.5"></div>
       <div class="control" data-k="c-restarts"><label data-for="in-restarts">Restarts <output data-k="out-restarts"></output></label><input type="range" data-k="in-restarts" min="1" max="20" step="1" value="1"></div>
     </div>
-    <div class="k-group" role="group" aria-label="Start centres" data-k="inits"><span>Start centres</span></div>
+    <div class="k-group" role="group" aria-label="Start centers" data-k="inits"><span>Start centers</span></div>
   </div>
-  <canvas data-k="stage" class="stage" role="img"></canvas>
-  <div class="key" data-k="key">
+  <canvas data-k="stage" class="stage" role="img" data-after="go"></canvas>
+  <div class="key" data-k="key" data-after="go">
     <span><i class="k-sq"></i>a message; its shape is its group</span>
-    <span data-k="key-centre" hidden><i class="k-centre"></i>a k-means centre</span>
-    <span data-k="key-pin" hidden><i class="k-pin"></i>the pinned grouping</span>
-    <span data-k="key-ring" hidden><i class="k-ring"></i><span data-k="key-ring-text">not in a group with its own kind</span></span>
+    <span data-k="key-center" hidden><i class="k-center"></i>a k-means center</span>
+        <span data-k="key-ring" hidden><i class="k-ring"></i><span data-k="key-ring-text">not in a group with its own kind</span></span>
   </div>
-  <div class="readout" aria-live="polite">
+  <div class="readout" aria-live="polite" data-after="go">
     <div class="result" data-k="result"></div>
     <div class="k-why" data-k="why"></div>
   </div>
@@ -95,20 +93,18 @@
   </div>
   <div data-k="cert" hidden></div>
   <div class="k-win" data-k="win" hidden>
-    <p class="k-win-head">Certified on five batches</p>
+    <p class="k-win-head">Signed</p>
     <p data-k="win-text"></p>
     <p>Messages routed to a desk this week: <b data-k="win-now">0</b></p>
     <p class="k-story" data-k="win-story"></p>
   </div>
-  <div class="row" data-k="actions">
+  <div class="row" data-k="actions" data-after="go">
     <button type="button" class="k-primary" data-k="run" hidden>Run on five batches</button>
     <button type="button" data-k="batch">New batch</button>
     <button type="button" class="k-toggle" data-k="rows" aria-pressed="false">The twelve messages</button>
     <button type="button" class="k-toggle" data-k="peek" aria-pressed="false">Peek at the kinds</button>
-    <button type="button" data-k="pin">Pin this</button>
     <button type="button" class="quiet k-toggle" data-k="pause" aria-pressed="false">Pause the motion</button>
     <button type="button" class="quiet" data-k="another" hidden>Try another five batches</button>
   </div>
-  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
 </template>
 <div class="lab" id="lab"></div>
