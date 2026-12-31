@@ -1,4 +1,5 @@
 <style>
+.lab .k-veil { display: none !important; }
 .lab [data-k="explore-controls"]:not([hidden]), .lab [data-k="fix-controls"]:not([hidden]) { display: grid; gap: var(--space-3); }
 .lab .k-steprow { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3) var(--space-5); align-items: end; }
 .lab .k-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -48,15 +49,16 @@
     <p class="k-streak" data-k="streak"></p>
   </div>
   <div data-k="ask"></div>
+  <div data-k="ask2" hidden></div>
   <div data-k="explore-controls">
-    <p class="note">The campaign world of this lesson, seeded as in the table above: night 1 is the table’s night 1, and each “Next night” replaces the same three messages the table did. The five lines leave one stem, which sits at the total weight shared out evenly (s/5), and fan out to each word’s weight. The fan’s width is the split the data cannot decide.</p>
+    <p class="note">Night 1 is the table’s night 1, and each “Next night” replaces the same three messages the table did. The five lines leave one stem, which sits at the total weight shared out evenly (s/5), and fan out to each word’s weight. The fan’s width is the split the data cannot decide.</p>
     <div class="k-steprow">
       <div class="k-acts">
         <button type="button" class="k-primary" data-k="night">Next night</button>
-        <button type="button" data-k="one">Replace one label</button>
+        <button type="button" data-k="one">Replace one message</button>
       </div>
-      <div class="control">
-        <label data-for="lam">Regularization weight λ: <output data-k="lam-out">0</output></label>
+      <div class="control" data-k="lam-box" hidden>
+        <label data-for="lam">New: a price on size, λ: <output data-k="lam-out">0</output></label>
         <input data-k="lam" type="range" min="0" max="16" step="1" value="0">
         <div class="ends" aria-hidden="true"><span>0</span><span>0.3</span></div>
       </div>
@@ -80,11 +82,10 @@
     <span><i class="k-track"></i>one line per word, ending at its weight</span>
     <span><i class="k-notch"></i>where each weight was one step ago</span>
     <span><i class="k-best"></i>best weight 0.30</span>
-    <span data-k="key-pin" hidden><i class="k-pin"></i>pinned filter</span>
   </div>
   <div class="key" data-k="key-fix" hidden>
-    <span><i class="k-fit"></i>measured fit</span>
-    <span><i class="k-sum"></i>fit plus replace-one change</span>
+    <span><i class="k-fit"></i>measured training loss</span>
+    <span><i class="k-sum"></i>training loss plus replace-one change</span>
     <span><i class="k-target"></i>a promise’s limit</span>
     <span><i class="k-now"></i>the λ on the slider</span>
     <span data-k="key-formula" hidden><i class="k-formula"></i>the formula’s production error, after signing</span>
@@ -99,10 +100,8 @@
   <div class="readout" aria-live="polite">
     <div class="result" data-k="result"></div>
     <p data-k="why"></p>
-    <p class="compare" data-k="compare" hidden></p>
   </div>
   <div class="row">
-    <button type="button" data-k="pin">Pin this</button>
     <button type="button" class="k-primary" data-k="advance" hidden>Next campaign</button>
     <button type="button" class="quiet" data-k="another" hidden>Try another</button>
     <button type="button" data-k="reset">Reset</button>

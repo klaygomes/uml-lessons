@@ -1,72 +1,103 @@
 # Regularization and Stability
 
-## The filter that would not sit still
+## Sit still
 
-Lesson 12b ended with an uneasy feeling. A user corrected one label, someone retrained the hinge filter out of habit, and the new weights looked nothing like the old ones. The bound was fine, because it never promised that the output would sit still. But the feeling turned into a bug report within the week.
+Lesson 12b left you with a bad feeling. A user corrected one label out of 3,000, somebody retrained a toy filter of two weights (“free” and “gift”, no bias term) with lesson 9b’s least squares, and each weight moved by 2. That wasn’t the filter you certified, but within the week the feeling has a ticket number.
 
-The team now retrains every convex filter every night. The newest one scores messages from a marketing campaign, and it is the junk score of lesson 9b: a weight vector \(\mathbf w\), a score \(\langle \mathbf w, \mathbf x \rangle\), and the square loss, which lesson 12a showed is convex and smooth. Each night it is trained on the twenty most recent labelled campaign messages, so from one night to the next only a handful of labels change: three old ones drop out, three new ones come in.
+Every convex filter is now retrained every night. The newest one gives each message of a marketing campaign a score \(\langle \mathbf w, \mathbf x \rangle\), one weight per word, and pays the square loss of lesson 9b for missing. Each night it trains on the twenty latest labelled campaign messages: three old ones drop out, three new ones come in.
 
-Here is what the dashboard showed for one week. The weight on the word “free” went from 2.2 to −8.2, back to −2.2, then to −5.9. The weight on “offer” jumped from −0.3 to 11.8. And the production error, the filter’s average loss on fresh campaign messages, swung from 0.384 to 0.632 and back to 0.387 in three nights. Three labels out of twenty changed each night. Nobody would call that a big change in the data. Yet the learner’s output jumped around like a nervous bird, and its true quality jumped with it.
+Here’s one week. The weight on “free” went 2.2, then −8.2, then −2.2, then −5.9. The weight on “offer” jumped from −0.3 to 11.8. The **production error**, the filter’s average loss on fresh campaign mail, swung from 0.384 to 0.632 and back to 0.387.
 
-What is going on? The learner did exactly what it was told: it minimized the empirical risk, perfectly, every night. Nothing is broken in the optimization, and lesson 12a promised us the problem is convex. So why does a tiny change in the input make such a big change in the output, and why does that hurt the true risk? And the deeper question, the one lesson 12b left hanging: could a learner that *refuses* to jump around generalize for that very reason?
+Nothing is broken. The problem is convex, and the solver finds a true minimum of the training loss every night. Still, three messages out of twenty throw the weights across the room, and the quality goes with them.
 
-This lesson answers both. The fix is one extra term in the objective. The theory behind it is a new way to see that a learner does not overfit, one that never mentions uniform convergence, and lesson 13b turns it into a proof.
+So: **can a learner sit still?** And if it could, would it generalize for that very reason?
 
-## A week of retrains
+## Five words that travel together
 
-Let’s build a world small enough to compute everything in it, and big enough to show the bug. Call it the **campaign world**.
+Let’s shrink the mail room until everything in it can be computed. Call it the **campaign world**. The campaign has five words that always travel together: “free”, “gift”, “prize”, “bonus” and “offer”. A message is a list \(\mathbf x\) of five numbers, one per word, and its label is \(y = +1\) for junk or \(-1\) for keep. A message is drawn like this:
 
-The campaign uses five words that always travel together: “free”, “gift”, “prize”, “bonus” and “offer”. A message is a vector \(\mathbf x \in \mathbb R^5\), one coordinate per word, scaled so that each coordinate is about \(\pm 0.4\). Labels are \(y = +1\) for junk and \(y = -1\) for keep, as in lesson 9a. Here is how a message is drawn:
+1. Flip a fair coin for the label \(y\).
+2. Draw the campaign signal \(f\): \(0.4\,y\) with probability 0.8, and \(-0.4\,y\) with probability 0.2. So the words point the right way 80% of the time.
+3. Give each word the signal plus its own tiny jitter, \(x_j = f + e_j\), where \(e_j\) is \(+0.04\) or \(-0.04\), by five more fair coins.
 
-1. Flip a fair coin for the label \(y \in \{+1, -1\}\).
-2. Draw the campaign signal \(f = 0.4\,y\) with probability 0.8 and \(f = -0.4\,y\) with probability 0.2. So 80% of the time the campaign words point the right way.
-3. Each word’s coordinate is the signal plus its own tiny jitter: \(x_j = f + e_j\), where each \(e_j\) is \(+0.04\) or \(-0.04\) with equal probability, independently of everything else.
+The five words are near-twins: they all carry \(f\), plus a little noise that says nothing about the label. (No message is longer than \(0.985\), so every one fits in the unit ball.)
 
-The five words are near-twins. They carry the same information, \(f\), plus a little noise that has nothing to do with the label. Every message has \(\|\mathbf x\| \le \sqrt{5 \cdot 0.44^2} \approx 0.98\), so it lies in the unit ball.
+The loss is the **half square loss**: lesson 9b’s square loss with a \(\tfrac12\) in front, which changes no winner when nothing else is charged, and cancels a 2 later.
 
-The loss we use in this lesson is the **half square loss**,
-
-\[ \ell(\mathbf w, (\mathbf x, y)) = \tfrac12 \left( \langle \mathbf w, \mathbf x \rangle - y \right)^2, \]
-
-the square loss of lesson 9b with a factor \(\tfrac12\) in front. The half changes nothing about which \(\mathbf w\) is best, and it makes the constants below come out cleaner.
-
-Read it from the inside out.
-
-- \(\mathbf w = (w_1, \dots, w_5)\) is the weight vector, one weight per word, and \(\mathbf x\) is the message’s vector of word coordinates. The pair \((\mathbf x, y)\) is one example \(z\), as in every lesson since lesson 1.
-- \(\langle \mathbf w, \mathbf x \rangle = \sum_j w_j x_j\) is the inner product from lesson 9a: multiply each weight by its word’s coordinate and add. It is the filter’s **score** for the message.
-- \(\langle \mathbf w, \mathbf x \rangle - y\) is the miss: how far the score lands from the label \(+1\) or \(-1\).
-- Squaring makes every miss count positively, and bigger misses count much more; the \(\tfrac12\) halves the result.
-- \(\ell(\mathbf w, z)\) is lesson 3’s notation for “the loss of hypothesis \(\mathbf w\) on example \(z\)”, one example at a time.
-
-In plain words: **the loss is half the squared distance between the filter’s score and the message’s label.** A junk message (\(y = 1\)) whose five coordinates are 0.44, 0.36, 0.44, 0.44, 0.36, scored by \(\mathbf w = (0.3, \dots, 0.3)\), gets score \(0.3 \times 2.04 = 0.612\), misses by \(-0.388\), and pays \(\tfrac12 \cdot 0.388^2 \approx 0.0753\).
-
-In this world the true risk has a formula. Expand the square and take expectations term by term, where \(\mathbb E[\cdot]\) means “the average value of” over random messages. For two different words, \(\mathbb E[x_j x_k] = \mathbb E[f^2] = 0.16\), since the jitters are independent of each other and of \(f\) and have mean 0. For the same word, \(\mathbb E[x_j^2] = 0.16 + 0.04^2 = 0.1616\). And \(\mathbb E[y x_j] = \mathbb E[y f] = 0.4 \cdot (0.8 - 0.2) = 0.24\). Writing \(s = \sum_j w_j\) for the total weight and \(q = \|\mathbf w\|^2\),
-
-\[ L_{\mathcal D}(\mathbf w) = \tfrac12 \left( 0.16\, s^2 + 0.0016\, q - 0.48\, s + 1 \right). \]
-
-Read it from the inside out.
-
-- \(s = \sum_j w_j\) is the total weight, the sum of the five weights; \(q = \|\mathbf w\|^2 = \sum_j w_j^2\) is the squared length of the weight vector (lesson 9a’s Euclidean norm, squared).
-- \(L_{\mathcal D}(\mathbf w)\) is the true risk from lesson 1: the loss averaged over every message that could arrive, each weighted by how often \(\mathcal D\) sends it. Here it is \(\mathbb E_{z \sim \mathcal D}[\ell(\mathbf w, z)]\), where \(z \sim \mathcal D\) reads “\(z\) drawn from \(\mathcal D\)”.
-- \(0.16\,s^2\) is the average squared score coming from the shared signal \(f\); \(0.0016\,q\) is the extra squared score coming from the five private jitters; \(-0.48\,s\) is twice the average agreement between score and label, subtracted; and the 1 is the average of \(y^2\).
-- The outer \(\tfrac12\) is the half of the half square loss.
-
-In plain words: **the production error is a parabola in the total weight, plus a small charge for the length of the weight vector.** For \(\mathbf w = (0.3, \dots, 0.3)\): \(s = 1.5\) and \(q = 0.45\), so the four terms are 0.36, 0.00072, \(-0.72\) and 1, which add to 0.64072, and half of that is 0.32036. The snippet computes the loss of the one message above, then the four terms, one by one:
+::: formula
+\[ \part{loss}{\ell(\mathbf w, (\mathbf x, y))} = \part{half}{\tfrac12}\, \part{square}{\big(} \part{miss}{\part{score}{\langle \mathbf w, \mathbf x \rangle} - y} \part{square}{\big)^2} \]
 
 ```python
-w, x, y = [0.3] * 5, [0.44, 0.36, 0.44, 0.44, 0.36], 1
-score = sum(a * b for a, b in zip(w, x))
-print(round(score, 3), round((score - y) ** 2 / 2, 4))
-s, q = sum(w), sum(v * v for v in w)
-terms = [.16 * s * s, .0016 * q, -.48 * s, 1]
-print([round(t, 5) for t in terms], round(sum(terms) / 2, 5))
+w, y = [0.3] * 5, 1
+x = [0.44, 0.36, 0.44, 0.44, 0.36]
+<<score|score = sum(a * b for a, b in zip(w, x))>>
+<<miss|miss = score - y>>
+<<loss|loss>> = <<square|miss ** 2>> <<half|/ 2>>
+print(round(score, 3), round(loss, 4))
 ```
 
-It prints `0.612 0.0753`, then `[0.36, 0.00072, -0.72, 1] 0.32036`.
+```text
+0.612 0.0753
+```
 
-Look at what this says. The true risk depends almost entirely on the *total* weight \(s\). How you split that total among the five words matters only through the tiny term \(0.0016\,q\). Keep that in mind.
+- score: Multiply each word’s number by its weight and add. That’s the inner product from lesson 9a.
+  Here: a junk message, scored with 0.3 on every word, gets 0.612.
+- miss: How far the score lands from the label.
+  Here: \(0.612 - 1 = -0.388\).
+- square: Squaring makes every miss count as a cost, and big misses cost much more.
+  Here: \(0.388^2 \approx 0.151\).
+- half: And half of that.
+  Here: 0.0753.
+- loss: What the weights \(\mathbf w\) pay on this one example, the pair \((\mathbf x, y)\).
+  Here: 0.0753.
+- all: **Half the squared distance between the score and the label.**
+  Here: \(\tfrac12 (0.612 - 1)^2\).
+:::
 
-Here is the world as code, with a check of the formula against brute force: draw 200,000 messages and average the loss of \(\mathbf w = (0.3, \dots, 0.3)\).
+In a world this small the true risk, the production error, has a formula. It needs only two summaries of the weights: the **total** \(s = \sum_j w_j\), the five weights added up, and the squared length \(q = \|\mathbf w\|^2 = \sum_j w_j^2\).
+
+::: formula
+\[ \part{risk}{L_{\mathcal D}(\mathbf w)} = \part{half}{\tfrac12} \big( \part{signal}{0.16\, s^2} + \part{noise}{0.0016\, q} - \part{agree}{0.48\, s} + \part{one}{1} \big) \]
+
+```python
+w = [0.3] * 5
+s, q = sum(w), sum(v * v for v in w)
+<<signal|signal = 0.16 * s * s>>
+<<noise|noise = 0.0016 * q>>
+<<agree|agree = 0.48 * s>>
+<<one|one = 1>>
+<<risk|L_D>> = (signal + noise - agree + one) <<half|/ 2>>
+print(round(L_D, 5))
+```
+
+```text
+0.32036
+```
+
+- signal: The average squared score that comes from the shared signal.
+  Here: \(s = 1.5\), so 0.36.
+- noise: The extra squared score that comes from the five private jitters. It grows with the length of the weights.
+  Here: \(q = 0.45\), so 0.00072.
+- agree: Twice the average of score times label. Agreeing with the labels lowers the cost.
+  Here: 0.72.
+- one: The average of \(y^2\), which is always 1.
+  Here: 1.
+- half: The half of the half square loss.
+  Here: half of 0.64072.
+- risk: The loss averaged over every message that could arrive.
+  Here: 0.32036.
+- all: **The production error is a parabola in the total, plus a small charge for length.**
+  Here: \(\tfrac12(0.36 + 0.00072 - 0.72 + 1)\).
+:::
+
+The best you can do is about 0.2994 on every word, with production error 0.320. All zeros, a filter that always scores 0, costs 0.5.
+
+::: fold Where the formula comes from, and a check by brute force
+Expand the square and average term by term, writing \(\mathbb E\) for “the average over random messages”. For two different words, \(\mathbb E[x_j x_k] = \mathbb E[f^2] = 0.16\), since the jitters have mean 0 and are independent of each other and of \(f\). For one word with itself, \(\mathbb E[x_j^2] = 0.16 + 0.04^2 = 0.1616\). With the label, \(\mathbb E[y x_j] = \mathbb E[y f] = 0.4 \cdot (0.8 - 0.2) = 0.24\). So the average squared score is \(0.16 s^2 + 0.0016 q\), the average of score times label is \(0.24 s\), and \(L_{\mathcal D}(\mathbf w) = \tfrac12 (0.16 s^2 + 0.0016 q - 0.48 s + 1)\).
+
+The best weights put the same \(c\) on every word. Then \(s = 5c\), \(q = 5c^2\), and the bracket is \(4.008c^2 - 2.4c + 1\), lowest at \(c = 2.4/8.016 \approx 0.2994\).
+
+Now don’t trust the algebra. Draw 200,000 messages and average the loss:
 
 ```python
 import random
@@ -88,33 +119,40 @@ print(round(total / N, 3), round(L_D(w), 3))
 print(round(L_D([0.2994] * 5), 3), round(L_D([0] * 5), 3))
 ```
 
-It prints `0.321 0.32`, then `0.32 0.5`. The simulation agrees with the formula to within its noise. The best weight vector puts 0.2994 on every word (with \(c\) on each word, \(s = 5c\) and \(q = 5c^2\), so the bracket is \(4.008c^2 - 2.4c + 1\), lowest at \(c = 2.4/8.016 \approx 0.2994\)), with true risk 0.320, and the all-zero vector, which always scores 0, has true risk 0.5.
+It prints `0.321 0.32`, then `0.32 0.5`.
+:::
 
-Now the nightly retrain. Start with twenty labelled messages, fit by ERM (which is exactly least squares from lesson 9b), and each night replace three of the twenty with fresh ones. Before you look at the table, a prediction: how much do you expect the weights to move when 3 of 20 examples change? (The code that produced this table is in the ridge regression section, where it runs two learners side by side on the same messages.)
+### What the week agrees on
 
-| night | ERM weights (free, gift, prize, bonus, offer) | production error |
+The nightly job runs ERM, which here is plain least squares from lesson 9b. Here is the whole week.
+
+| night | error | weights (free, gift, prize, bonus, offer) |
 |---|---|---|
-| 1 | 2.2, 5.7, −6.4, 0.4, −0.3 | 0.384 |
-| 2 | −8.2, −3.3, −8.6, 9.9, 11.8 | 0.632 |
-| 3 | −2.2, 2.7, −6.1, 1.5, 5.7 | 0.387 |
-| 4 | −5.9, −5.4, −2.6, 5.5, 10.1 | 0.485 |
-| 5 | −5.0, −4.8, −2.5, 5.7, 8.3 | 0.448 |
-| 6 | −6.1, −4.7, −2.9, 4.9, 10.3 | 0.478 |
+| 1 | 0.384 | 2.2, 5.7, −6.4, 0.4, −0.3 |
+| 2 | 0.632 | −8.2, −3.3, −8.6, 9.9, 11.8 |
+| 3 | 0.387 | −2.2, 2.7, −6.1, 1.5, 5.7 |
+| 4 | 0.485 | −5.9, −5.4, −2.6, 5.5, 10.1 |
+| 5 | 0.448 | −5.0, −4.8, −2.5, 5.7, 8.3 |
+| 6 | 0.478 | −6.1, −4.7, −2.9, 4.9, 10.3 |
 
-That is the dashboard from the opening. Notice two things. First, the individual weights are wild: many are ten to forty times the best value of 0.3, and their signs flip from night to night. Second, look at the totals. Night 1 sums to 1.62, night 2 to 1.61, night 3 to 1.58, and all six nights stay between 1.52 and 1.70. The total \(s\) barely moves. The learner is not confused about how junky the campaign is. It is confused about how to *split* the blame among five words that always appear together.
+::: guess
+These weights look like noise, many of them ten to forty times the best value of 0.3. Yet one thing about them hardly moves all week. What is it?
 
-Why would the data leave the split undecided? Think of the empirical risk as a landscape over the weights. Along some directions it rises steeply; along others it is nearly flat. For the half square loss, the curvature of \(L_S\) along a unit direction \(\mathbf u\) (the second derivative of \(t \mapsto L_S(\mathbf w + t\mathbf u)\)) is
+- The sign of “free”: Check night 1 against night 2.
++ The total of the five: Yes. Add up any row.
+- Their squared length: Night 1’s is about 78 and night 2’s about 389. Not that.
 
-\[ \frac{1}{m} \sum_{i=1}^m \langle \mathbf u, \mathbf x_i \rangle^2, \]
+---
 
-because each term \(\tfrac12(\langle \mathbf w + t\mathbf u, \mathbf x_i \rangle - y_i)^2\) is a parabola in \(t\) with second derivative \(\langle \mathbf u, \mathbf x_i \rangle^2\). Read it from the inside out.
+Look back at the formula for the production error: it cares mostly about that total \(s\), and the split shows up only in the tiny term \(0.0016\,q\). Night 1 adds up to 1.62, night 2 to 1.61, night 3 to 1.58, and all six nights stay between 1.52 and 1.70. **The learner knows how junky the campaign is. What it can’t decide is how to split the blame** among five words that always show up together.
+:::
 
-- \(\mathbf u\) is a direction in weight space, with length 1; \(\langle \mathbf u, \mathbf x_i \rangle\) is how much message \(i\)’s score changes when you move the weights one unit along \(\mathbf u\).
-- Squaring and averaging over the \(m\) training messages, \(\frac1m \sum_{i=1}^m\), gives the average squared change: the sum runs over \(i = 1\) to \(m\), one term per example.
+Why would twenty messages leave the split open? Picture the training loss \(L_S(\mathbf w)\) as a landscape over the weights. Walk in a direction \(\mathbf u\) of length 1, and ask how sharply the ground curves upward under your feet. That **curvature** is the second derivative of the loss along the walk. Here’s what night 1’s ground looks like from above, with contour lines as on a hiking map:
 
-In plain words: **the curvature along a direction is the average squared effect that direction has on the training scores.** A direction that barely changes any score, such as moving weight from “free” to “gift” when both words always appear together, has curvature near 0. For the five-word direction \((1, 1, 1, 1, 1)/\sqrt5\), each message’s score moves by about \(5 \times 0.4/\sqrt5 \approx 0.89\), whose square is about 0.8: close to the 0.814 the code finds below.
+[[diagram:valley]]
 
-Let’s measure it on night 1’s twenty messages, along the direction “raise every word together” and along two directions that only shuffle weight between words.
+::: formula
+\[ \part{curv}{\text{curvature along } \mathbf u} = \part{avg}{\frac{1}{m} \sum_{i=1}^m} \part{square}{\big(} \part{dot}{\langle \mathbf u, \mathbf x_i \rangle} \part{square}{\big)^2} \]
 
 ```python
 import random
@@ -126,139 +164,257 @@ def draw(rng):
 
 rng = random.Random(16)
 S = [draw(rng) for _ in range(20)]
+
 def curvature(u):
-    n2 = sum(a * a for a in u)
-    dots = [sum(a * b for a, b in zip(u, x)) for x, _ in S]
-    return sum(t * t for t in dots) / (len(S) * n2)
-print(round(curvature([1, 1, 1, 1, 1]), 3))
+    length = sum(a * a for a in u) ** 0.5
+    u = [a / length for a in u]
+    <<dot|dots = [sum(a * b for a, b in zip(u, x)) for x, _ in S]>>
+    return <<avg|sum(<<square|t * t>> for t in dots) / len(S)>>
+
+<<curv|print(round(curvature([1, 1, 1, 1, 1]), 3))
 print(round(curvature([1, -1, 0, 0, 0]), 4))
-print(round(curvature([0, 0, 1, 1, -2]), 4))
+print(round(curvature([0, 0, 1, 1, -2]), 4))>>
 ```
 
-It prints `0.814`, then `0.0019`, then `0.0019`. Along the total, the landscape curves 400 times more steeply than along the shuffles. In the shuffle directions the empirical risk is a long, almost flat **valley**: moving from “all on free” to “all on bonus” barely changes the training fit. The bottom of a nearly flat valley is decided by whatever tiny tilt the jitter happens to give it, and three new examples change that tilt completely. So the minimizer slides from one end of the valley to the other.
+```text
+0.814
+0.0019
+0.0019
+```
 
-Then why does production suffer? Because the valley is only *nearly* flat, and fresh messages have their own jitter. A weight vector with huge entries of opposite signs turns each fresh message’s jitter into a large, random swing of the score. That is the \(0.0016\,q\) term in the formula: on night 2, \(q\) is about 400, which alone adds about 0.3 to the true risk. The learner fitted the noise in the training jitter, and it paid in production. That is overfitting, seen from the inside.
+- dot: How much message \(i\)’s score changes when you move the weights one step along \(\mathbf u\).
+  Here: raising all five words together moves every score by about 0.9. Moving weight from “gift” to “free” barely moves any score.
+- square: Square that change.
+  Here: about 0.8 for “all together”.
+- avg: Average over the \(m\) training messages.
+  Here: night 1’s twenty.
+- curv: How steeply the training loss bends along \(\mathbf u\). (Each message’s loss is a parabola along the walk, with second derivative \(\langle \mathbf u, \mathbf x_i \rangle^2\).)
+  Here: 0.814 for the total, 0.0019 for two ways of shuffling weight around.
+- all: **The average squared effect that a direction has on the training scores.**
+  Here: 400 times more for the total than for a shuffle.
+:::
 
-[[diagram:valley]]
+Along the total, the ground climbs steeply. Along the shuffles it’s a long, almost flat **valley**. Sliding the weight from “free” over to “bonus” hardly changes the training loss, so whatever tiny tilt the jitter happens to give the valley floor decides where the bottom is. Three new messages give it a new tilt, and the minimum slides from one end to the other.
 
-Over many independent training sequences of twenty, ERM’s production error averages 0.427, far above the best possible 0.320. Play with the retrain yourself before we fix anything. The lab runs the campaign world with twenty labels a night. You can step through nights, replace a single label, and watch the five weights and the production error. The slider \(\lambda\) belongs to the next section; leave it at 0 for now.
+::: /guess
+
+Production pays for it because fresh messages have their own jitter. Huge weights of opposite signs turn that jitter into big random swings of the score: on night 2, \(q\) is about 389, and \(\tfrac12 \cdot 0.0016\,q\) alone adds about 0.3 to the error. Over 3,000 separate training sequences of twenty, ERM’s production error averages about 0.43, against a best possible of 0.320.
+
+Now go and shake it yourself.
 
 [[lab]]
 
-## Pay for the size: regularized loss minimization
+## Put a price on size
 
-How do you tell the learner to stop sliding along the valley? You could restrict the hypothesis class, as lesson 1 taught, and allow only weight vectors with small norm. Lesson 12b did exactly that with its bounded classes \(\|\mathbf w\| \le B\). Here is a softer version of the same idea: let the learner go anywhere, but charge it for the size of the weights.
+How do you stop a learner from sliding along the valley? Lesson 12b kept the weights inside a ball, \(\|\mathbf w\| \le B\). Here’s a softer fence: let the learner go anywhere, and send it the bill.
 
-Put a number on it. On night 2 the ERM weights had squared length \(\sum_j w_j^2 \approx 389\), while the best weights, 0.3 on every word, have squared length \(5 \times 0.09 = 0.45\). Suppose every unit of squared length cost the learner 0.1 on top of its training loss. Night 2’s weights would then pay about 38.9, a hundred times more than any training loss in this world, so the learner would never choose them; the best weights would pay only 0.045. The learner keeps minimizing a training score, but the score now includes a price for size.
+Night 2’s weights have squared length about 389. The best weights have about 0.45. Charge 0.02 for every unit, on top of the training loss: night 2’s answer now owes about 7.8, more than any sensible training loss here, and the best weights owe 0.009. The learner still minimizes. It just can’t hand you night 2’s monster any more.
 
-**Definition (regularized loss minimization).** A **regularization function** is a map \(R : \mathbb R^d \to \mathbb R\). The **regularized loss minimization** rule, RLM for short, returns a hypothesis in
+**Definition (regularized loss minimization).** Pick a function \(R : \mathbb R^d \to \mathbb R\) that puts a price on each weight vector: a **regularization function**. **Regularized loss minimization**, **RLM** for short, answers with a \(\mathbf w\) that makes \(L_S(\mathbf w) + R(\mathbf w)\) as small as it can be, written \(A(S) \in \operatorname*{argmin}_{\mathbf w} \big( L_S(\mathbf w) + R(\mathbf w) \big)\).
 
-\[ \operatorname*{argmin}_{\mathbf w} \left( L_S(\mathbf w) + R(\mathbf w) \right). \]
+So \(R\) is a price list. It says which answers you find suspicious before seeing any data: you might charge for length, or for the number of weights that aren’t zero, much as lesson 7b charged for long descriptions. We’ll use the simplest price, \(R(\mathbf w) = \lambda \|\mathbf w\|^2\) with \(\lambda > 0\), called **Tikhonov regularization**. The number \(\lambda\) (“lambda”) is the **regularization weight**, or regularization parameter. And \(\|\mathbf w\| = \sqrt{\sum_{i=1}^d w_i^2}\) is the length from lesson 9a.
 
-The regularization function measures, intuitively, how “complex” a hypothesis is, and RLM balances a low empirical risk against a “simpler” hypothesis. Many choices of \(R\) are possible, each reflecting some prior belief about the problem, much as the description language did for minimum description length in lesson 7b. This lesson uses one of the simplest:
+The smallest case that shows the trade has one word and three messages: \((0.4, +1)\), \((-0.4, -1)\), and \((0.4, -1)\), a junk-looking one that a user kept. Take \(\lambda = 0.05\).
 
-\[ R(\mathbf w) = \lambda \|\mathbf w\|^2, \qquad \lambda > 0, \qquad \|\mathbf w\| = \sqrt{\textstyle\sum_{i=1}^d w_i^2}, \]
-
-which gives the learning rule
-
-\[ A(S) = \operatorname*{argmin}_{\mathbf w} \left( L_S(\mathbf w) + \lambda \|\mathbf w\|^2 \right). \]
-
-Read it from the inside out.
-
-- \(\|\mathbf w\|^2 = \sum_{j=1}^d w_j^2\) is the squared length of the weight vector, and \(\lambda \|\mathbf w\|^2\) is its price: \(\lambda\) units of objective per unit of squared length.
-- \(L_S(\mathbf w)\) is the empirical risk from lesson 1, now with a general loss: \(\frac1m \sum_{i=1}^m \ell(\mathbf w, z_i)\), the average loss on the training sequence \(S\).
-- The sum \(L_S(\mathbf w) + \lambda\|\mathbf w\|^2\) is the regularized objective: fit plus price.
-- \(\operatorname{argmin}_{\mathbf w}\) means “the \(\mathbf w\) at which the expression is smallest”, not the smallest value itself. The subscript says what we are allowed to vary.
-- \(A(S)\) is the learner’s output on \(S\), as in lesson 1.
-
-In plain words: **RLM returns the weight vector with the best trade between training fit and squared length.** Take the one-word world (a single “free” coordinate) with three examples, \((0.4, +1)\), \((-0.4, -1)\) and \((0.4, -1)\), the last a junk-looking message that was labelled keep, and \(\lambda = 0.05\). At \(w = 1\) the three losses are 0.18, 0.18 and 0.98, so \(L_S(1) = 1.34/3 \approx 0.4467\), the price is \(0.05 \cdot 1^2 = 0.05\), and the objective is 0.4967. A grid search finds the minimizer:
+::: formula
+\[ \part{out}{A(S)} = \part{argmin}{\operatorname*{argmin}_{w}} \big( \part{fit}{L_S(w)} + \part{price}{\lambda w^2} \big) \]
 
 ```python
 S, lam = [(0.4, 1), (-0.4, -1), (0.4, -1)], 0.05
 loss = lambda w, z: (w * z[0] - z[1]) ** 2 / 2
-L_S = lambda w: sum(loss(w, z) for z in S) / len(S)
-f_S = lambda w: L_S(w) + lam * w * w
+<<fit|L_S = lambda w: sum(loss(w, z) for z in S) / len(S)>>
+<<price|price = lambda w: lam * w * w>>
 grid = [i / 1000 for i in range(-3000, 3001)]
-for w in (0.0, 1.0, min(grid, key=f_S)):
-    print(w, round(L_S(w), 4), round(lam * w * w, 4),
-          round(f_S(w), 4))
+<<out|best>> = <<argmin|min(grid, key=lambda w: L_S(w) + price(w))>>
+for w in (0.0, 1.0, best):
+    print(w, round(L_S(w), 4), round(price(w), 4),
+          round(L_S(w) + price(w), 4))
 ```
 
-It prints `0.0 0.5 0.0 0.5`, `1.0 0.4467 0.05 0.4967` and `0.513 0.4527 0.0132 0.4658`. At \(w = 0\) the price is nothing but the fit is poor; at \(w = 1\) the fit is better but the price is 0.05; the argmin, 0.513, pays a little of each and has the smallest total.
+```text
+0.0 0.5 0.0 0.5
+1.0 0.4467 0.05 0.4967
+0.513 0.4527 0.0132 0.4658
+```
 
-This choice is called **Tikhonov regularization**, and the number \(\lambda\) is the **regularization weight** (you will also see it called the regularization parameter). We write \(f_S(\mathbf w) = L_S(\mathbf w) + \lambda \|\mathbf w\|^2\) for the **regularized objective**.
+- fit: The average loss on the training sequence \(S\). With any loss, \(L_S(\mathbf w) = \frac1m \sum_{i=1}^m \ell(\mathbf w, z_i)\).
+  Here: at \(w = 1\) the three losses are 0.18, 0.18 and 0.98, so 0.4467.
+- price: What the size of the weight costs.
+  Here: at \(w = 1\), 0.05.
+- argmin: Not the smallest value: the \(w\) where the smallest value happens. The code tries a fine grid.
+  Here: the totals are 0.5 at \(w = 0\), 0.4967 at \(w = 1\), and 0.4658 at \(w = 0.513\).
+- out: What the learner hands back.
+  Here: 0.513.
+- all: **The weight with the best trade between fitting and staying small.**
+  Here: it pays a little of each, 0.4527 of loss and 0.0132 of price.
+:::
 
-Look at what the penalty does to the valley. Along any unit direction \(\mathbf u\), the function \(t \mapsto \lambda \|\mathbf w + t\mathbf u\|^2\) is a parabola with second derivative \(2\lambda\). So the penalty adds \(2\lambda\) to the curvature in *every* direction, steep or flat. With \(\lambda = 0.1\), the shuffle directions go from 0.0019 to 0.2019, and the total direction from 0.814 to 1.014. The steep direction hardly notices. The flat valley gets a floor with a clear lowest point, and that point no longer depends on the jitter’s whims.
+The sum \(f_S(\mathbf w) = L_S(\mathbf w) + \lambda \|\mathbf w\|^2\) is the **regularized objective**.
+
+Now the valley. Along any direction of length 1, the price \(\lambda \|\mathbf w\|^2\) is a parabola with second derivative \(2\lambda\). So it adds \(2\lambda\) of curvature in **every** direction. On night 1’s messages with \(\lambda = 0.02\), the flat shuffles go from 0.0019 to 0.0419, and the steep total from 0.814 to 0.854. The steep direction hardly notices. The flat one gets a real bottom, one that the jitter can’t push around so easily.
 
 [[diagram:penalty]]
 
-There are two ways to read this rule, and both will pay off.
+The price also makes the minimizer **stable**: it moves less when the data move a little. That’s the reading we’ll follow, and for the right kind of loss it will prove that the learner can’t overfit by much, on average.
 
-**As structural risk minimization.** Lesson 7a chose among nested classes by trading empirical risk against a complexity charge. Define \(\mathcal H_1 \subset \mathcal H_2 \subset \mathcal H_3 \subset \dots\) with \(\mathcal H_i = \{\mathbf w : \|\mathbf w\|^2 \le i\}\). If the number of examples each \(\mathcal H_i\) needs grows with \(i\), then charging \(\lambda \|\mathbf w\|^2\) is a smooth version of “pay more for a bigger class”, and RLM behaves like SRM over this sequence.
-
-**As a stabilizer.** The penalty makes the minimizer sit still when the data move a little. That is the reading this lesson and lesson 13b develop, and it leads to a proof that the learner does not overfit. But first, let’s see the rule work on the campaign.
+::: fold Isn’t this just structural risk minimization again?
+Close. Take the nested classes \(\mathcal H_1 \subset \mathcal H_2 \subset \dots\) with \(\mathcal H_i = \{\mathbf w : \|\mathbf w\|^2 \le i\}\). If the number of examples each class needs grows with \(i\), then charging \(\lambda\|\mathbf w\|^2\) is a sliding-scale version of lesson 7a’s “pay more for a bigger class”, and RLM behaves like SRM over that sequence.
+:::
 
 ## Ridge regression
 
-Apply RLM with Tikhonov regularization to linear regression with the half square loss:
+Tikhonov regularization plus linear regression with the half square loss is called **ridge regression**:
 
-\[ A(S) = \operatorname*{argmin}_{\mathbf w \in \mathbb R^d} \left( \lambda \|\mathbf w\|^2 + \frac1m \sum_{i=1}^m \tfrac12 \left( \langle \mathbf w, \mathbf x_i \rangle - y_i \right)^2 \right). \]
+\[ A(S) = \operatorname*{argmin}_{\mathbf w \in \mathbb R^d} \big( \lambda \|\mathbf w\|^2 + L_S(\mathbf w) \big). \]
 
-Linear regression solved this way is called **ridge regression**.
+Before any algebra, here’s what it does. Same week, same messages, same replacements, \(\lambda = 0.02\):
 
-To solve it, do what lesson 9b did for least squares: set the gradient to zero. The gradient of \(\lambda \|\mathbf w\|^2\) is \(2\lambda \mathbf w\). The gradient of one loss term is \((\langle \mathbf w, \mathbf x_i \rangle - y_i)\,\mathbf x_i\), by the chain rule; the half cancels the 2 from the square. So
+| night | ERM error | ridge error | ridge weights (free, gift, prize, bonus, offer) |
+|---|---|---|---|
+| 1 | 0.384 | 0.322 | 0.37, 0.48, 0.07, 0.42, 0.30 |
+| 2 | 0.632 | 0.321 | 0.18, 0.47, −0.05, 0.44, 0.38 |
+| 3 | 0.387 | 0.322 | 0.23, 0.48, 0.04, 0.42, 0.48 |
+| 4 | 0.485 | 0.323 | 0.16, 0.26, 0.20, 0.42, 0.62 |
+| 5 | 0.448 | 0.323 | 0.16, 0.25, 0.23, 0.42, 0.61 |
+| 6 | 0.478 | 0.323 | 0.15, 0.24, 0.22, 0.38, 0.67 |
 
-\[ \nabla f_S(\mathbf w) = 2\lambda \mathbf w + \frac1m \sum_{i=1}^m (\langle \mathbf w, \mathbf x_i \rangle - y_i)\,\mathbf x_i. \]
+The wild swings are gone. The weights still drift, but by a few tenths instead of by ten or so, and the production error stays next to the best 0.320. It worked this week, with a \(\lambda\) that came out of nowhere. A promise about an ordinary night needs something that averages over nights, and that’s coming.
 
-Multiply by \(m\) and use the same matrices as lesson 9b, \(A = \sum_{i=1}^m \mathbf x_i \mathbf x_i^\top\) and \(\mathbf b = \sum_{i=1}^m y_i \mathbf x_i\). Since \(\sum_i \mathbf x_i \langle \mathbf x_i, \mathbf w \rangle = A\mathbf w\), the condition \(\nabla f_S(\mathbf w) = \mathbf 0\) becomes the linear system
+### Where those numbers come from
 
-\[ (2\lambda m I + A)\,\mathbf w = \mathbf b, \]
+You solve it like lesson 9b’s least squares, by setting the gradient to zero, and you get a linear system with the same \(A = \sum_i \mathbf x_i \mathbf x_i^\top\) and \(\mathbf b = \sum_i y_i \mathbf x_i\). (The matrix \(A\) and the learner \(A(S)\) share a letter. The learner always carries its argument.)
 
-where \(I\) is the \(d \times d\) identity matrix. (The matrix \(A\) and the learner \(A(S)\) share a letter; the learner always carries its argument.)
-
-Read the system from the inside out.
-
-- \(\mathbf x_i \mathbf x_i^\top\) is the \(d \times d\) matrix whose entry \((j, k)\) is \(x_{i,j} x_{i,k}\) (lesson 9b); \(A\) adds them up over all \(m\) examples, so entry \((j, k)\) of \(A\) is \(\sum_i x_{i,j}x_{i,k}\), how often words \(j\) and \(k\) light up together.
-- \(\mathbf b = \sum_i y_i \mathbf x_i\) adds up the messages, each signed by its label: entry \(j\) is how much word \(j\) leans toward junk.
-- \(I\) is the identity matrix, 1 on the diagonal and 0 elsewhere, so \(2\lambda m I\) adds \(2\lambda m\) to every diagonal entry of \(A\) and nothing else.
-- \(\nabla f_S(\mathbf w)\) is the gradient: the vector of partial derivatives, one per weight, pointing uphill.
-
-In plain words: **the ridge weights solve least squares’ linear system with \(2\lambda m\) added to the diagonal.** In the three-example world, \(A = 0.16 + 0.16 + 0.16 = 0.48\), \(\mathbf b = 0.4 + 0.4 - 0.4 = 0.4\), and \(2\lambda m = 2 \cdot 0.05 \cdot 3 = 0.3\), so \(w = 0.4/0.78 \approx 0.5128\), the same point the grid search found, and the gradient there is zero:
+::: formula
+\[ \big( \part{price}{2 \lambda m I} + \part{a}{A} \big)\, \part{w}{\mathbf w} = \part{b}{\mathbf b} \]
 
 ```python
 S, lam = [(0.4, 1), (-0.4, -1), (0.4, -1)], 0.05
 m = len(S)
-A = sum(x * x for x, _ in S)
-b = sum(y * x for x, y in S)
-w = b / (2 * lam * m + A)
-grad = 2 * lam * w + sum((w * x - y) * x for x, y in S) / m
-print(round(A, 2), round(b, 2), round(2 * lam * m, 2))
-print(round(w, 4), round(grad, 12) + 0)
+<<a|A = sum(x * x for x, _ in S)>>
+<<b|b = sum(y * x for x, y in S)>>
+<<price|price = 2 * lam * m>>
+<<w|w = b / (price + A)>>
+print(round(A, 2), round(b, 2), round(price, 2))
+print(round(w, 4))
 ```
 
-It prints `0.48 0.4 0.3`, then `0.5128 0.0`.
+```text
+0.48 0.4 0.3
+0.5128
+```
 
-**Claim (ridge always has a unique solution).** For every \(\lambda > 0\), the matrix \(2\lambda m I + A\) is invertible, all its eigenvalues are at least \(2\lambda m\), and
+- a: A table of how often words \(j\) and \(k\) light up together, \(\sum_i x_{i,j} x_{i,k}\). With one word it’s a single number.
+  Here: \(0.16 \cdot 3 = 0.48\).
+- b: How much each word leans toward junk: the messages added up, each signed by its label.
+  Here: \(0.4 + 0.4 - 0.4 = 0.4\).
+- price: \(I\) is the identity matrix, 1 on the diagonal and 0 elsewhere. So this adds \(2\lambda m\) to each diagonal entry of \(A\).
+  Here: \(2 \cdot 0.05 \cdot 3 = 0.3\).
+- w: Solve the system. With one word that’s a division.
+  Here: \(0.4 / 0.78 \approx 0.5128\), the point the grid search found.
+- all: **Least squares’ system, with \(2\lambda m\) added to the diagonal.**
+  Here: \(0.78\,w = 0.4\).
+:::
 
-\[ \mathbf w = (2\lambda m I + A)^{-1} \mathbf b \]
+That \(2\lambda m\) on the diagonal also means there is **always exactly one answer**, even for twin words: \(\mathbf w = (2\lambda m I + A)^{-1} \mathbf b\), for every \(\lambda > 0\). Lesson 9b needed the pseudoinverse there. Ridge never does.
 
-is the unique minimizer of the ridge objective.
+::: romanesco
+Step away from ridge’s answer by any \(\boldsymbol\Delta\), and the objective rises by at least \(\lambda \|\boldsymbol\Delta\|^2\). The bowl has a minimum steepness that you chose. Later on, that one line becomes the whole stability argument.
+:::
 
-*Proof.* First, \(A\) is **positive semidefinite**: for every vector \(\mathbf v\), \(\mathbf v^\top A \mathbf v = \sum_i \mathbf v^\top \mathbf x_i \mathbf x_i^\top \mathbf v = \sum_i \langle \mathbf v, \mathbf x_i \rangle^2 \ge 0\). So for every \(\mathbf v\),
+::: fold The full statement, derivation and proof
+**Claim (ridge always has one solution).** For every \(\lambda > 0\), the matrix \(2\lambda m I + A\) is invertible, all its eigenvalues are at least \(2\lambda m\), and \(\mathbf w = (2\lambda m I + A)^{-1} \mathbf b\) is the unique minimizer of the ridge objective.
 
-\[ \mathbf v^\top (2\lambda m I + A)\,\mathbf v = 2\lambda m \|\mathbf v\|^2 + \mathbf v^\top A \mathbf v \ge 2\lambda m \|\mathbf v\|^2. \]
+The trick: \(A\) can’t push any eigenvalue below zero, so the \(2\lambda m\) lifts every one of them off zero.
 
-If \((2\lambda m I + A)\mathbf v = \mathbf 0\), the left side is 0, so \(2\lambda m\|\mathbf v\|^2 \le 0\) and \(\mathbf v = \mathbf 0\). A square matrix whose only null vector is \(\mathbf 0\) is invertible. If \(\mu\) is an eigenvalue with unit eigenvector \(\mathbf v\), then \(\mu = \mathbf v^\top (2\lambda m I + A)\mathbf v \ge 2\lambda m\).
+**The gradient.** The gradient of \(\lambda\|\mathbf w\|^2\) is \(2\lambda \mathbf w\). By the chain rule, the gradient of one loss term is \((\langle \mathbf w, \mathbf x_i \rangle - y_i)\, \mathbf x_i\), where the half has cancelled the 2.
 
-It remains to see that the solution is a minimizer, not just a flat point. Expand the objective around any \(\mathbf w\) with a step \(\boldsymbol\Delta\), exactly as lesson 9b did:
+::: formula
+\[ \part{grad}{\nabla f_S(\mathbf w)} = \part{price}{2 \lambda \mathbf w} + \part{avg}{\frac1m \sum_{i=1}^m} \part{term}{(\part{miss}{\langle \mathbf w, \mathbf x_i \rangle - y_i})\, \mathbf x_i} \]
 
-\[ f_S(\mathbf w + \boldsymbol\Delta) = f_S(\mathbf w) + \langle \nabla f_S(\mathbf w), \boldsymbol\Delta \rangle + \frac{1}{2m}\sum_{i=1}^m \langle \boldsymbol\Delta, \mathbf x_i \rangle^2 + \lambda \|\boldsymbol\Delta\|^2. \]
+```python
+S, lam, w = [(0.4, 1), (-0.4, -1), (0.4, -1)], 0.05, 1.0
+<<miss|misses = [w * x - y for x, y in S]>>
+<<term|terms = [e * x for e, (x, _) in zip(misses, S)]>>
+<<price|price = 2 * lam * w>>
+<<grad|grad>> = price + <<avg|sum(terms) / len(S)>>
+print(round(grad, 4))
+```
 
-This is exact: \(\lambda\|\mathbf w + \boldsymbol\Delta\|^2 = \lambda\|\mathbf w\|^2 + 2\lambda\langle \mathbf w, \boldsymbol\Delta \rangle + \lambda\|\boldsymbol\Delta\|^2\), and each loss term is a parabola whose expansion has no higher terms. At the solution the gradient vanishes, so \(f_S(\mathbf w + \boldsymbol\Delta) - f_S(\mathbf w) \ge \lambda\|\boldsymbol\Delta\|^2\), which is strictly positive for every \(\boldsymbol\Delta \ne \mathbf 0\). So the solution is the unique minimizer. \(\blacksquare\)
+```text
+0.1267
+```
 
-Two remarks. Lesson 9b had to reach for the pseudoinverse when \(A\) was singular, for instance when two words always appeared together. Ridge never needs it: \(2\lambda m\) lifts every eigenvalue off zero. And the last line of the proof, “the objective rises at least \(\lambda\|\boldsymbol\Delta\|^2\) as you leave the minimizer”, is the property the whole stability argument will rest on. Hold on to it.
+- miss: How far message \(i\)’s score is from its label.
+  Here: at \(w = 1\): \(-0.6\), \(0.6\) and \(1.4\).
+- term: The miss times the message itself.
+  Here: \(-0.24\), \(-0.24\) and \(0.56\).
+- avg: Average them.
+  Here: \(0.08 / 3 \approx 0.0267\).
+- price: The price’s own slope, pointing away from zero.
+  Here: \(2 \cdot 0.05 \cdot 1 = 0.1\).
+- grad: One partial derivative per weight, pointing uphill.
+  Here: 0.1267, so \(w = 1\) is too high.
+- all: **The slope of the price plus the average slope of the losses.**
+  Here: \(0.1 + 0.0267\).
+:::
 
-Now rerun the same week, same messages, same replacements, with \(\lambda = 0.1\). The function `fit` below builds the augmented matrix \([\,2\lambda m I + A \mid \mathbf b\,]\) by appending each label to its message, then solves the system by Gauss–Jordan elimination (divide a row by its diagonal entry, subtract multiples of it from every other row to clear that column, repeat for each column); with `lam = 0` it is plain least squares. Each night prints two lines, ERM first and ridge second.
+Multiply \(\nabla f_S(\mathbf w) = \mathbf 0\) by \(m\). Since \(\sum_i \mathbf x_i \langle \mathbf x_i, \mathbf w \rangle = A\mathbf w\), what’s left is \((2\lambda m I + A)\,\mathbf w = \mathbf b\).
+
+*Proof of the claim.* First invertibility, then that the solution really is the minimum.
+::: steps
+**\(A\) is positive semidefinite**, which means \(\mathbf v^\top A \mathbf v \ge 0\) for every \(\mathbf v\).
+Why: \(\mathbf v^\top A \mathbf v = \sum_i \mathbf v^\top \mathbf x_i \mathbf x_i^\top \mathbf v = \sum_i \langle \mathbf v, \mathbf x_i \rangle^2\), a sum of squares.
+**So \(\mathbf v^\top (2\lambda m I + A)\, \mathbf v \ge 2\lambda m \|\mathbf v\|^2\).**
+Why: the left side is \(2\lambda m \|\mathbf v\|^2 + \mathbf v^\top A \mathbf v\).
+**The matrix is invertible.**
+Why: if \((2\lambda m I + A)\mathbf v = \mathbf 0\), the left side above is 0, so \(2\lambda m \|\mathbf v\|^2 \le 0\) and \(\mathbf v = \mathbf 0\). A square matrix that sends only \(\mathbf 0\) to \(\mathbf 0\) is invertible.
+**Every eigenvalue \(\mu\) is at least \(2\lambda m\).**
+Why: for a unit eigenvector \(\mathbf v\), \(\mu = \mathbf v^\top (2\lambda m I + A) \mathbf v \ge 2\lambda m\).
+:::
+
+Now step away from any point \(\mathbf w\) by \(\boldsymbol\Delta\), as lesson 9b did:
+
+::: formula
+\[ \part{new}{f_S(\mathbf w + \boldsymbol\Delta)} = \part{old}{f_S(\mathbf w)} + \part{slope}{\langle \nabla f_S(\mathbf w), \boldsymbol\Delta \rangle} + \part{bend}{\frac{1}{2m} \sum_{i=1}^m \langle \boldsymbol\Delta, \mathbf x_i \rangle^2} + \part{price}{\lambda \|\boldsymbol\Delta\|^2} \]
+
+```python
+S, lam = [(0.4, 1), (-0.4, -1), (0.4, -1)], 0.05
+m = len(S)
+f = lambda w: (sum((w * x - y) ** 2 for x, y in S) / 2 / m
+               + lam * w * w)
+w, d = 1.0, -0.5
+<<old|old = f(w)>>
+grad = 2 * lam * w + sum((w * x - y) * x for x, y in S) / m
+<<slope|slope = grad * d>>
+<<bend|bend = sum((d * x) ** 2 for x, _ in S) / (2 * m)>>
+<<price|price = lam * d * d>>
+<<new|new = f(w + d)>>
+print(round(new, 4), round(old + slope + bend + price, 4))
+```
+
+```text
+0.4658 0.4658
+```
+
+- old: Where you stand.
+  Here: \(f_S(1) = 0.4967\).
+- slope: The first-order change: slope times step.
+  Here: \(0.1267 \cdot (-0.5) \approx -0.063\).
+- bend: The losses curving upward. It’s never negative.
+  Here: \(0.25 \cdot 0.08 = 0.02\).
+- price: The price curving upward.
+  Here: \(0.05 \cdot 0.25 = 0.0125\).
+- new: Where you land.
+  Here: \(f_S(0.5) = 0.4658\).
+- all: **New value = old value + slope term + two terms that only go up.**
+  Here: both sides give 0.4658.
+:::
+
+This is an equality, not an approximation: \(\lambda\|\mathbf w + \boldsymbol\Delta\|^2 = \lambda\|\mathbf w\|^2 + 2\lambda \langle \mathbf w, \boldsymbol\Delta \rangle + \lambda\|\boldsymbol\Delta\|^2\), and each loss is a parabola with nothing beyond the square term. At the solution of the system the gradient is zero, so \(f_S(\mathbf w + \boldsymbol\Delta) - f_S(\mathbf w) \ge \lambda \|\boldsymbol\Delta\|^2\), which is strictly positive for every \(\boldsymbol\Delta \ne \mathbf 0\). So it is the one and only minimizer. \(\blacksquare\)
+:::
+
+::: fold The program behind both tables
+`fit` appends each label to its message, builds the system \([\,2\lambda m I + A \mid \mathbf b\,]\), and solves it by Gauss–Jordan elimination: divide a row by its diagonal entry, subtract multiples of it from the others to clear that column, and repeat for every column. With `lam = 0` it is plain least squares.
 
 ```python
 import random
@@ -283,107 +439,130 @@ L_D = lambda w: (.16 * sum(w) ** 2 + .0016 * sum(v * v for v in w)
 rng = random.Random(16)
 S = [draw(rng) for _ in range(20)]
 for night in range(1, 7):
-    for lam, n in ((0, 1), (0.1, 2)):
+    for lam in (0, 0.02):
         w = fit(S, lam)
-        print(night, [round(v, n) for v in w], round(L_D(w), 3))
+        print(night, [round(v, 2) for v in w], round(L_D(w), 3))
     for i in rng.sample(range(20), 3):
         S[i] = draw(rng)
 ```
+:::
 
-| night | ERM production error | ridge weights, \(\lambda = 0.1\) | ridge production error |
-|---|---|---|---|
-| 1 | 0.384 | 0.29, 0.31, 0.22, 0.29, 0.27 | 0.321 |
-| 2 | 0.632 | 0.22, 0.28, 0.17, 0.27, 0.26 | 0.328 |
-| 3 | 0.387 | 0.26, 0.31, 0.22, 0.29, 0.31 | 0.321 |
-| 4 | 0.485 | 0.24, 0.27, 0.25, 0.30, 0.34 | 0.321 |
-| 5 | 0.448 | 0.24, 0.27, 0.26, 0.30, 0.34 | 0.321 |
-| 6 | 0.478 | 0.24, 0.26, 0.26, 0.29, 0.35 | 0.321 |
+## Swap one message yourself
 
-The ridge weights sit near the best value of 0.3 and move by a few hundredths per night. The production error hugs the optimum of 0.320. Over many independent training sequences of twenty, ridge with \(\lambda = 0.1\) averages 0.338 against ERM’s 0.427.
+Time to say what went wrong on night 2, precisely. ERM’s weights cost 0.202 on their own twenty messages and 0.632 on fresh ones. A learner **overfits** when its true risk \(L_{\mathcal D}(A(S))\) is much larger than its empirical risk \(L_S(A(S))\). From here on we look at that difference averaged over all the training sequences the mail could have sent: the **overfitting gap**, \(\mathbb E_{S \sim \mathcal D^m}[L_{\mathcal D}(A(S)) - L_S(A(S))]\). (\(S \sim \mathcal D^m\) is lesson 2’s “\(m\) independent examples from \(\mathcal D\)”.)
 
-That is the fix, demonstrated. Now we need to understand it, because “it worked this week” is not a guarantee, and because \(\lambda = 0.1\) came out of nowhere. Why should a penalty that pins the weights also protect the true risk? The answer goes through a single idea: stability.
+It’s about averages, not about tonight. And it takes the whole distribution to compute, which you don’t have. So here’s a different-looking question, one you can count by hand: **how much does the learner change its mind about one message when it trains without it?**
 
-## Stable rules do not overfit
+Take a training sequence \(S = (z_1, \dots, z_m)\) and one more fresh example \(z'\). The **replace-one sequence** is \(S\) with its \(i\)th example swapped for the fresh one:
 
-Let’s name what went wrong precisely. On night 2, ERM’s weights had an average loss of 0.202 on their own twenty training messages, and 0.632 on fresh messages: they looked three times better on the data they were fitted to than they really were. That difference is what overfitting means. A learner \(A\) **overfits** when the true risk of its output, \(L_{\mathcal D}(A(S))\), is much larger than its empirical risk, \(L_S(A(S))\). Throughout this lesson we look at the average over training sequences, the **overfitting gap**
+\[ S^{(i)} = (z_1, \dots, z_{i-1}, z', z_{i+1}, \dots, z_m). \]
 
-\[ \mathbb E_{S \sim \mathcal D^m} \left[ L_{\mathcal D}(A(S)) - L_S(A(S)) \right], \]
+Train on both, and look at the message that was thrown out, \(z_i\). The **replace-one change** is \(\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)\): what the learner that never saw \(z_i\) pays on it, minus what the learner that trained on it pays. (In the first lab you watched weights travel. What counts here is different: how much more you pay on the message you took away.)
 
-where \(S \sim \mathcal D^m\) reads “\(S\) is \(m\) examples drawn i.i.d. from \(\mathcal D\)” (lesson 2), and \(\mathbb E_{S \sim \mathcal D^m}\) averages over those draws. Our guarantees will be about expected risks, not “with probability at least \(1 - \delta\)”. A problem at the end of lesson 13b shows how to turn one into the other.
+You’d expect that to be zero or more, since seeing a message should help on that message. And a big one means the answer about \(z_i\) hangs on having seen it, which smells like overfitting.
 
-Now, what does “a small change of the input” mean? Here is the change the nightly retrain makes, shrunk to its smallest: replace one example. Given a training sequence \(S = (z_1, \dots, z_m)\) and one more example \(z'\), let
+Now do it by hand, in the smallest world there is. One newsletter goes to everybody, the same words every time. Half the readers call it junk (\(+1\)) and half call it keep (\(-1\)): a fair coin. The message is just \(x = 1\), so the filter is a single weight, and least squares makes it the average of the training labels. Train on \(m = 2\) of them.
 
-\[ S^{(i)} = (z_1, \dots, z_{i-1}, z', z_{i+1}, \dots, z_m) \]
+[[lab-swap]]
 
-be \(S\) with its \(i\)th example replaced by \(z'\). We call \(S^{(i)}\) the **replace-one sequence**.
+## What a swap measures
 
-And how do we measure the change in the output? Compare the loss of the two hypotheses on the example that was swapped out, \(z_i\):
+You counted one side of an equation by swapping. The other side, the gap, needed the true risk. They came out equal, and here’s why, in three moves.
 
-\[ \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i). \]
+[[diagram:exchange]]
 
-The first hypothesis never saw \(z_i\); the second was trained on it. For a sensible learner this difference is at least 0, since knowing an example should help on that example. But if it is *large*, the learner changes its mind drastically about \(z_i\) depending on whether it has seen it, and that smells like overfitting: a learner that fits each example individually instead of learning the pattern.
+**One: a fresh message and the swapped-out message are strangers in the same way.** \(S\) and \(z'\) are \(m + 1\) independent draws from one source, so it can’t matter which of them we call the spare. The top row, “train on \(S\), test on a fresh message”, has the same average as the bottom row, “train on \(S^{(i)}\), test on \(z_i\)”. The top row averages to the true risk.
 
-Read the pieces from the inside out.
+**Two: the training loss is the loss on message \(i\), left in, averaged over \(i\).** That’s all an average over the training sequence is.
 
-- \(S^{(i)}\): the superscript \((i)\) names which position was replaced; everything else in the sequence is untouched. \(z'\) is one more example drawn from the same \(\mathcal D\).
-- \(A(S^{(i)})\) and \(A(S)\) are the two weight vectors the learner returns on the two sequences.
-- \(\ell(A(S^{(i)}), z_i)\) is the loss of the first on the swapped-out example, and \(\ell(A(S), z_i)\) the loss of the second on the same example; we subtract them.
+**Three: subtract.** On average, true risk minus training loss is the loss on \(z_i\) taken out minus the loss on \(z_i\) left in. So **the average change under a swap is exactly the average overfitting.**
 
-In plain words: **the replace-one change is how much worse the learner does on an example once it no longer gets to train on it.** In the three-example world with \(\lambda = 0.05\), replace the keep-labelled \(z_3 = (0.4, -1)\) by \(z' = (0.4, +1)\). Ridge moves from \(w = 0.5128\) to \(w = 1.5385\); on \(z_3\) the loss goes from 0.7262 to 1.3047, a change of 0.5786:
+Nothing in those moves asked the learner to be stable. It holds for every learner, a jumpy one included. Stability is what makes the number small. Here it is exactly:
+
+**Theorem (the swap identity: stable rules do not overfit).** Let \(\mathcal D\) be a distribution, let \(S = (z_1, \dots, z_m) \sim \mathcal D^m\), let \(z' \sim \mathcal D\) be independent of \(S\), and let \(i\) be drawn uniformly from \([m] = \{1, \dots, m\}\), independently of both. Then for every deterministic learner \(A\), whenever the expectations exist,
+
+::: formula
+\[ \begin{aligned} &\part{gap}{\mathbb E_{S}} \big[ \part{true}{L_{\mathcal D}(A(S))} - \part{train}{L_S(A(S))} \big] \\ &= \part{avg}{\mathbb E_{S, z', i}} \big[ \part{without}{\ell(A(S^{(i)}), z_i)} - \part{with}{\ell(A(S), z_i)} \big] \end{aligned} \]
+
+```python
+from itertools import product
+
+A = lambda S: sum(S) / len(S)
+loss = lambda w, y: (w - y) ** 2 / 2
+<<true|L_D = lambda w: (loss(w, 1) + loss(w, -1)) / 2>>
+<<train|L_S = lambda w, S: sum(loss(w, y) for y in S) / len(S)>>
+m, gap, changes = 2, [], []
+for S in product((1, -1), repeat=m):
+    <<gap|gap.append(L_D(A(S)) - L_S(A(S), S))>>
+    for z_new, i in product((1, -1), range(m)):
+        S_i = S[:i] + (z_new,) + S[i + 1:]
+        <<without|without = loss(A(S_i), S[i])>>
+        <<with|with_it = loss(A(S), S[i])>>
+        <<avg|changes.append(without - with_it)>>
+print(sum(gap) / len(gap), sum(changes) / len(changes))
+```
+
+```text
+0.5 0.5
+```
+
+- true: The true risk of the trained weight: its loss on a fresh message.
+  Here: a fresh label is \(+1\) or \(-1\), half each.
+- train: The training loss of the same weight.
+  Here: for \(S\) = (junk, junk), \(w = 1\) and \(L_S = 0\).
+- gap: True minus training, averaged over every training sequence.
+  Here: the four gaps are 1, 0, 0 and 1.
+- without: What the learner that trained on \(S^{(i)}\), without \(z_i\), pays on \(z_i\).
+  Here: the “after” number in your grid.
+- with: What the learner that trained on \(z_i\) pays on it.
+  Here: the “before” number.
+- avg: The difference, averaged over the training sequence, the fresh example and the position.
+  Here: your sixteen cells.
+- all: **On average, true risk exceeds training loss by exactly what an example’s loss grows when you swap it out.**
+  Here: 0.5 on both sides.
+:::
+
+Notice what never showed up: no class size, no VC dimension, no uniform convergence. That answers the question lesson 12b left open. Yes, a learner can generalize because it sits still: if swapping one message barely changes what it pays on that message, its gap is small, on average.
+
+::: fold The full proof, in four steps
+*Proof.* Rewrite each of the two terms on the left, then subtract.
+For a randomized learner, condition on its random bits. The expectations exist when the loss is bounded, or when there are only finitely many possible examples (and the learner picks one answer for each training sequence).
+
+::: steps
+**The true risk is a loss on the fresh example.** \(\mathbb E_S[L_{\mathcal D}(A(S))] = \mathbb E_{S, z'}[\ell(A(S), z')]\).
+Why: fix \(S\), so \(A(S)\) is one fixed hypothesis. \(z'\) is independent of \(S\), so it is still a draw from \(\mathcal D\), and \(\mathbb E_{z'}[\ell(A(S), z')] = L_{\mathcal D}(A(S))\) by the definition of the true risk. Then average over \(S\).
+**Trade places.** For every fixed \(i\), \(\mathbb E_{S, z'}[\ell(A(S), z')] = \mathbb E_{S, z'}[\ell(A(S^{(i)}), z_i)]\).
+Why: the joint distribution of \((z_1, \dots, z_m, z')\) is a product of \(m + 1\) identical factors, so it doesn’t change when positions \(i\) and \(m + 1\) are exchanged. The exchange turns \(S\) into \(S^{(i)}\) and \(z'\) into \(z_i\). So \((S^{(i)}, z_i)\) is distributed exactly like \((S, z')\). It holds for each \(i\), so it holds on average over \(i \sim U(m)\), where \(U(m)\) is the uniform distribution on \([m]\).
+**The empirical risk is a loss on example \(i\).** \(\mathbb E_S[L_S(A(S))] = \mathbb E_{S, i}[\ell(A(S), z_i)]\).
+Why: \(L_S(A(S)) = \frac1m \sum_{i=1}^m \ell(A(S), z_i)\), and an average over \(i\) with weights \(1/m\) is an expectation over \(i \sim U(m)\). Adding \(z'\) to the average changes nothing, since it isn’t used.
+**Subtract.** The gap equals \(\mathbb E_{S, z', i}[\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)]\). \(\blacksquare\)
+Why: the difference of two expectations is the expectation of the difference.
+:::
+:::
+
+::: fold The same swap with a ridge learner, and a bigger check
+In the three-message world with \(\lambda = 0.05\), swap the kept message \(z_3 = (0.4, -1)\) for \(z' = (0.4, +1)\). Ridge moves from \(w = 0.5128\) to \(w = 1.5385\), and on \(z_3\) the loss goes from 0.7262 to 1.3047, a change of 0.5786.
+
+[[diagram:replace-one]]
 
 ```python
 S, lam, z_new, i = [(.4, 1), (-.4, -1), (.4, -1)], .05, (.4, 1), 2
 loss = lambda w, z: (w * z[0] - z[1]) ** 2 / 2
+
 def A(S):
-    A_, b = sum(x * x for x, _ in S), sum(x * y for x, y in S)
-    return b / (A_ + 2 * lam * len(S))
+    a, b = sum(x * x for x, _ in S), sum(x * y for x, y in S)
+    return b / (a + 2 * lam * len(S))
+
 S_i = S[:i] + [z_new] + S[i + 1:]
 w, w_i, z_i = A(S), A(S_i), S[i]
 print(round(w, 4), round(w_i, 4))
-change = loss(w_i, z_i) - loss(w, z_i)
 print(round(loss(w_i, z_i), 4), round(loss(w, z_i), 4),
-      round(change, 4))
+      round(loss(w_i, z_i) - loss(w, z_i), 4))
 ```
 
 It prints `0.5128 1.5385`, then `1.3047 0.7262 0.5786`.
 
-[[diagram:replace-one]]
-
-The surprise is that this smell is not just a hint. It is an exact identity.
-
-**Theorem (stable rules do not overfit).** Let \(\mathcal D\) be a distribution, let \(S = (z_1, \dots, z_m) \sim \mathcal D^m\), let \(z' \sim \mathcal D\) be independent of \(S\), and let \(i\) be drawn uniformly from \([m] = \{1, \dots, m\}\), independently of both. Then for every learner \(A\),
-
-\[ \mathbb E_{S} \left[ L_{\mathcal D}(A(S)) - L_S(A(S)) \right] = \mathbb E_{(S, z') \sim \mathcal D^{m+1},\; i \sim U(m)} \left[ \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \right]. \]
-
-We assume the learner is deterministic (a randomized learner can be handled by conditioning on its random bits) and that the expectations exist, which holds whenever the loss is bounded.
-
-Read it from the inside out.
-
-- \((S, z') \sim \mathcal D^{m+1}\): the \(m\) training examples and the extra one are \(m + 1\) independent draws from \(\mathcal D\).
-- \(i \sim U(m)\): \(U(m)\) is the uniform distribution on \([m]\), so each position is replaced with probability \(1/m\).
-- The expectation on the right averages the replace-one change over all three sources of randomness; the one on the left averages the true risk minus the empirical risk over \(S\) only.
-
-In plain words: **on average, a learner’s true risk exceeds its training fit by exactly as much as its loss on an example grows when that example is swapped out.**
-
-*Proof.* We compute the two expectations on the left separately, then subtract.
-
-*The true risk.* Fix a training sequence \(S\). Then \(A(S)\) is a fixed hypothesis, and because \(z'\) is independent of \(S\), conditioning on \(S\) leaves \(z' \sim \mathcal D\). By the definition of the true risk, \(\mathbb E_{z'}[\ell(A(S), z')] = L_{\mathcal D}(A(S))\). Averaging over \(S\),
-
-\[ \mathbb E_S[L_{\mathcal D}(A(S))] = \mathbb E_{S, z'}[\ell(A(S), z')]. \]
-
-*The swap.* The \(m + 1\) examples \((z_1, \dots, z_m, z')\) are i.i.d. draws from \(\mathcal D\). The joint distribution of an i.i.d. sequence does not change when you exchange two of its positions, because it is a product of identical factors. Exchange position \(i\) with the last position. The training sequence \(S\) becomes \(S^{(i)}\), and the extra example \(z'\) becomes \(z_i\). So the pair \((S^{(i)}, z_i)\) has exactly the same distribution as the pair \((S, z')\), and therefore, for every fixed \(i\),
-
-\[ \mathbb E_{S, z'}[\ell(A(S), z')] = \mathbb E_{S, z'}[\ell(A(S^{(i)}), z_i)]. \]
-
-Since this holds for every \(i\), it also holds on average over \(i \sim U(m)\): \(\mathbb E_S[L_{\mathcal D}(A(S))] = \mathbb E_{S, z', i}[\ell(A(S^{(i)}), z_i)]\).
-
-*The empirical risk.* By definition \(L_S(A(S)) = \frac1m \sum_{i=1}^m \ell(A(S), z_i)\), and an average over \(i \in [m]\) with weights \(1/m\) is an expectation over \(i \sim U(m)\). So \(\mathbb E_S[L_S(A(S))] = \mathbb E_{S, i}[\ell(A(S), z_i)]\), and adding \(z'\) to the expectation changes nothing since the expression does not involve it.
-
-*Subtract.* By linearity of expectation, the difference of the two left-hand expectations is the expectation of the difference, which is the right-hand side. \(\blacksquare\)
-
-Read it again: the expected overfitting gap *is* the expected replace-one change. Not bounded by it. Equal to it. A learner overfits, on average, exactly as much as it changes its mind about an example it has seen.
-
-Here it is on the smallest learner we can think of. Take the **one-word world**: the campaign world with only the word “free”, so \(x = 0.4\,y\) with probability 0.8 and \(x = -0.4\,y\) otherwise, and the half square loss. Its true risk is \(L_{\mathcal D}(w) = \tfrac12(0.16 w^2 - 0.48 w + 1)\), by the same expansion as before. Every message has \(x^2 = 0.16\), so ERM is \(w = \sum_i x_i y_i / (0.16\,m)\). With only \(m = 5\) examples, it overfits. Measure both sides of the theorem:
+Now the theorem itself on a learner that overfits. The **one-word world** is the campaign world with only “free” and no jitter: \(x = 0.4\,y\) with probability 0.8 and \(-0.4\,y\) otherwise. There \(L_{\mathcal D}(w) = \tfrac12 (0.16 w^2 - 0.48 w + 1)\), and since \(x^2 = 0.16\) always, ERM is \(w = \sum_i x_i y_i / (0.16\, m)\). Take \(m = 5\) and measure both sides:
 
 ```python
 import random
@@ -405,39 +584,96 @@ for _ in range(N):
 print(round(gap / N, 3), round(swap / N, 3))
 ```
 
-It prints `0.128 0.128`. An exact computation over the number of agreeing examples gives \(\mathbb E[L_{\mathcal D}] = 0.384\) and \(\mathbb E[L_S] = 0.256\), a gap of exactly 0.128. The two estimates, computed from completely different quantities, land on the same number, as the theorem says they must.
+It prints `0.128 0.128`. An exact count over the number of messages that point the right way gives \(\mathbb E[L_{\mathcal D}] = 0.384\) and \(\mathbb E[L_S] = 0.256\), a gap of exactly 0.128.
+:::
 
-This identity deserves a name for the case where the right side is small.
+## Steady isn’t the same as good
 
-**Definition (on-average-replace-one stability).** Let \(\varepsilon : \mathbb N \to \mathbb R\) be a monotonically decreasing function. A learner \(A\) is **on-average-replace-one-stable with rate \(\varepsilon(m)\)** if for every distribution \(\mathcal D\),
+When the right side is small, the learner deserves a name. **Stable** means: swapping one message costs, on average, at most a small number, and that number doesn’t grow as you get more mail. In the campaign world with twenty messages, ERM’s number is about 0.18.
 
-\[ \mathbb E_{(S, z') \sim \mathcal D^{m+1},\; i \sim U(m)} \left[ \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \right] \le \varepsilon(m). \]
+**Definition (on-average-replace-one stability).** A learner \(A\) is **on-average-replace-one-stable with rate \(\varepsilon(m)\)** when, whatever the distribution \(\mathcal D\), the expected replace-one change stays within \(\varepsilon(m)\):
 
-The rate plays the role of an accuracy, which is why it borrows the letter \(\varepsilon\). We will often just say **stable**. By the theorem, a learner stable with rate \(\varepsilon(m)\) has expected overfitting gap at most \(\varepsilon(m)\): stability and not overfitting are the same thing, on average.
+\[ \begin{aligned} &\mathbb E_{(S, z') \sim \mathcal D^{m+1},\; i \sim U(m)} \big[ \ell(A(S^{(i)}), z_i) \\ &\qquad\qquad - \ell(A(S), z_i) \big] \le \varepsilon(m). \end{aligned} \]
 
-In plain words: **a learner is stable with rate \(\varepsilon(m)\) when, for every distribution, swapping out one of \(m\) examples costs it at most \(\varepsilon(m)\) of loss on that example, on average.** “Monotonically decreasing” means the allowance never grows as \(m\) grows. For example, lesson 13b proves rates like \(2\rho^2/(\lambda m)\); with \(\rho = 0.4\), \(\lambda = 0.05\) and \(m = 20\) that is \(2 \cdot 0.16/1 = 0.32\), and doubling \(m\) halves it.
+Here \(i \sim U(m)\) says that the position \(i\) is picked uniformly from 1 to \(m\), and the rate \(\varepsilon : \mathbb N \to \mathbb R\) has to be monotonically decreasing: more messages never raise the allowance.
 
-But not overfitting is not the same as learning. Take the learner that ignores its input and always returns \(\mathbf w = \mathbf 0\). It is perfectly stable: \(A(S^{(i)}) = A(S)\), so the replace-one change is exactly 0, and so is the overfitting gap. In the campaign world it has true risk 0.5 every night, with no swings at all. A useful learner must do two things at once: **fit** the training sequence, meaning low empirical risk, and be **stable**. The regularization weight \(\lambda\) is the dial between the two, and the fix at the end of this lesson is about setting that dial.
+We’ll just say **stable**. By the theorem, a stable learner’s overfitting gap is at most \(\varepsilon(m)\): on average, being stable and not overfitting are the same thing.
+
+::: talk
+**Stable:** I always answer \(\mathbf w = \mathbf 0\). Swap any message you like: my replace-one change is exactly zero.
+
+**Accurate:** You score every message 0. In the campaign world that’s a production error of 0.5.
+
+**Stable:** Every single night. No swings, no surprises, and no overfitting gap at all.
+
+**Accurate:** No learning either. My last ERM filter at least fitted its twenty messages.
+
+**Stable:** And then told your manager 0.202 and delivered 0.632.
+
+**Accurate:** Fine. Neither of us is much use alone.
+:::
+
+A good learner has to **fit**, meaning low training loss, and be **stable**. The price \(\lambda\) is the dial between the two. Now set it.
+
+::: fold What a rate can look like
+Later on you’ll see rates like \(2\rho^2/(\lambda m)\), where \(\rho\) is the speed limit on the loss from lesson 12b. With \(\rho = 0.4\), \(\lambda = 0.05\) and \(m = 20\) that is \(2 \cdot 0.16 / 1 = 0.32\), and doubling \(m\) halves it.
+:::
 
 ## Fix the bug
 
-Back to the campaign filter. Ridge with \(\lambda = 0.1\) had a good week, but, as the ridge regression section admitted, “it worked this week” is not a guarantee. Before the filter goes into the nightly job for good, the manager wants two promises, and she wants them about the average night, not about any one night:
+The manager wants two promises before a \(\lambda\) goes into the nightly job, both about the average night:
 
-1. The morning dashboard shows the training fit \(L_S(A(S))\). It should flatter the filter by at most 0.03 on average: an expected overfitting gap of at most 0.03.
+1. On an average morning, the training loss you show her may flatter the filter by at most 0.03: an expected overfitting gap of at most 0.03.
 2. The expected production error should be at most 0.34.
 
-Neither number can be read off the dashboard, because the production error needs the whole distribution. But the theorem hands you both. The gap *is* the expected replace-one change, and so the expected production error splits into two pieces you can measure on training data and swapped-in examples alone:
+Neither can be read off one night. But the theorem gives you both, by turning the expected production error into two things you can measure from training messages and swapped-in ones. Your newsletter world is small enough to check it whole:
 
-\[ \mathbb E_S[L_{\mathcal D}(A(S))] = \mathbb E_S[L_S(A(S))] + \mathbb E_{S, z', i}\left[ \ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \right]. \]
+::: formula
+\[ \begin{aligned} &\part{prod}{\mathbb E_S[L_{\mathcal D}(A(S))]} \\ &= \part{fit}{\mathbb E_S[L_S(A(S))]} \\ &\quad + \mathbb E_{S, z', i}\big[ \part{change}{\ell(A(S^{(i)}), z_i)} \\ &\qquad\qquad\qquad \part{change}{-\, \ell(A(S), z_i)} \big] \end{aligned} \]
 
-Read it from the inside out.
+```python
+from itertools import product
 
-- On the left, \(L_{\mathcal D}(A(S))\) is the production error of the filter trained on \(S\), and \(\mathbb E_S\) averages it over training sequences: the expected production error.
-- The first term on the right, \(\mathbb E_S[L_S(A(S))]\), is the **expected fit**: the training loss of the learner’s own output, averaged over training sequences.
-- The second term is the expected replace-one change, averaged over \(S\), the fresh example \(z'\) and the position \(i\), exactly as in the theorem.
-- Why it holds: write \(L_{\mathcal D}(A(S)) = L_S(A(S)) + (L_{\mathcal D}(A(S)) - L_S(A(S)))\), take expectations, and let the theorem replace the expected gap by the expected replace-one change.
+A = lambda S: sum(S) / len(S)
+loss = lambda w, y: (w - y) ** 2 / 2
+fit, change, prod = [], [], []
+for S in product((1, -1), repeat=2):
+    w = A(S)
+    <<prod|prod.append((loss(w, 1) + loss(w, -1)) / 2)>>
+    <<fit|fit.append(sum(loss(w, y) for y in S) / 2)>>
+    for z, i in product((1, -1), (0, 1)):
+        S_i = S[:i] + (z,) + S[i + 1:]
+        <<change|change.append(loss(A(S_i), S[i]) - loss(w, S[i]))>>
+mean = lambda v: sum(v) / len(v)
+print(mean(fit), mean(change), mean(fit) + mean(change))
+print(mean(prod))
+```
 
-In plain words: **the expected production error is the expected fit plus the expected replace-one change.** For ERM in the campaign world, the fit averages about 0.240 and the replace-one change about 0.184; together 0.424, while the formula for the true risk, averaged over the same training sequences, gives 0.425. The snippet measures all three over 20,000 independent training sequences of twenty, with `train` the same solver as `fit` in the ridge regression section:
+```text
+0.25 0.5 0.75
+0.75
+```
+
+- fit: The **expected training loss**: the loss of the learner’s own answer on its own messages, averaged over training sequences.
+  Here: 0, 0.5, 0.5 and 0, so 0.25.
+- change: The expected replace-one change, which by the theorem is the expected gap.
+  Here: your sixteen cells, 0.5.
+- prod: The expected production error: the true risk of the trained filter, averaged over training sequences. The code can compute it only because it built the world.
+  Here: 1, 0.5, 0.5 and 1, so 0.75.
+- all: **Expected production error = expected training loss + expected replace-one change.** It’s the theorem with the training loss moved to the other side.
+  Here: \(0.25 + 0.5 = 0.75\).
+:::
+
+The same measurement on the campaign, for ERM, over 20,000 simulated training sequences of twenty:
+
+| training loss | replace-one change | the two added | production error, by the formula |
+|---|---|---|---|
+| 0.240 | 0.184 | 0.424 | 0.425 |
+
+So ERM breaks both promises: its gap is six times the allowance, and its production error is far above 0.34. (The last two columns differ by simulation noise.)
+
+::: fold The program behind the campaign numbers
+Very rarely, about once in 100,000 draws, twenty messages leave a tie: many weight vectors fit them equally well. ERM needs a rule for that, and the theorem holds with any fixed one. This program adds a vanishingly small price, which picks just about the shortest of the tied answers.
 
 ```python
 import random
@@ -452,6 +688,8 @@ def train(S, lam):
     M = [[sum(r[i] * r[j] for r in X) + k * (i == j)
           for j in range(6)] for i in range(5)]
     for c in range(5):
+        if abs(M[c][c]) < 1e-9:
+            return train(S, 1e-8)
         M[c] = [v / M[c][c] for v in M[c]]
         for r in set(range(5)) - {c}:
             M[r] = [v - M[r][c] * p for v, p in zip(M[r], M[c])]
@@ -462,54 +700,99 @@ loss = lambda w, z: (sum(a * b for a, b in zip(w, z[0]))
 L_D = lambda w: (.16 * sum(w) ** 2 + .0016 * sum(v * v for v in w)
                  - .48 * sum(w) + 1) / 2
 rng, m, N, lam = random.Random(1), 20, 20_000, 0
-fit = swap = prod = 0
+fit = change = prod = 0
 for _ in range(N):
     S, z = [draw(rng) for _ in range(m)], draw(rng)
     i = rng.randrange(m)
     w, w_i = train(S, lam), train(S[:i] + [z] + S[i + 1:], lam)
-    fit += sum(loss(w, s) for s in S) / m
-    swap += loss(w_i, S[i]) - loss(w, S[i])
-    prod += L_D(w)
-print(round(fit / N, 3), round(swap / N, 3))
-print(round((fit + swap) / N, 3), round(prod / N, 3))
+    fit += sum(loss(w, s) for s in S) / m / N
+    change += (loss(w_i, S[i]) - loss(w, S[i])) / N
+    prod += L_D(w) / N
+print(round(fit, 3), round(change, 3))
+print(round(fit + change, 3), round(prod, 3))
 ```
 
-It prints `0.24 0.184`, then `0.424 0.425`. ERM fails both promises: its gap is six times the allowance, and its production error is far above 0.34.
+It prints `0.24 0.184`, then `0.424 0.425`.
+:::
 
-The lab runs the same measurement for a \(\lambda\) you choose: each “Measure” averages the fit and the replace-one change over 20,000 simulated nights of the campaign, with one fresh message swapped in each night. The simulator is shared, so you get four measurements per campaign. Sign one \(\lambda\) you measured; the manager then checks it against the formula’s production error. A campaign counts only if your first signature keeps both promises, and the filter ships after three campaigns in a row, each with its own promises. Tonight’s production error is shown too, but it never counts: one lucky night proves nothing.
-
-Before you touch the slider, a prediction. Push \(\lambda\) all the way to 1 on night 1’s twenty messages, so that the ridge system adds \(2\lambda m = 40\) to every diagonal entry. Where do the five weights land, and what does that do to the two promises? Then find a \(\lambda\) that keeps both.
+Now it’s yours. The lab runs this measurement for any \(\lambda\) you pick, on 20,000 simulated nights. Simulator time is shared, so each campaign gets four measurements, and then you sign one. A campaign counts only if your first signature keeps both of its promises. Three campaigns in a row, and the filter ships.
 
 [[lab-act2]]
 
-Look at what your fix was built from: an average fit, an average replace-one change, and one identity. Nothing about the size of the hypothesis class, nothing about uniform convergence. The same identity holds for the hinge filter of lesson 12b, or for any learner at all: measure how much it changes its mind about an example it has seen, and you have measured how much it overfits.
+## Signed
 
-## What people get wrong
+::: recap
+1. ERM can be **unstable**: where the training loss has a nearly flat valley, a few new messages move the minimum far, and production pays for the huge weights.
+2. **RLM** minimizes \(L_S(\mathbf w) + R(\mathbf w)\). With \(R = \lambda\|\mathbf w\|^2\) and the half square loss it’s **ridge regression**, \((2\lambda m I + A)\mathbf w = \mathbf b\), always solvable, and the objective rises at least \(\lambda\|\boldsymbol\Delta\|^2\) away from its answer.
+3. For every learner, the expected gap *equals* the expected replace-one change. **Stable with rate \(\varepsilon(m)\)** means that change is at most \(\varepsilon(m)\), whatever the distribution.
+4. So expected production error is expected training loss plus expected change, and \(\lambda\) is the dial between them: too small and the learner jumps, too large and it stops fitting.
+:::
 
-**“Regularization is about keeping weights small because small weights are good.”** Small is not the goal. The penalty adds curvature \(2\lambda\) in every direction, which matters in the flat directions the data cannot pin down and barely matters elsewhere. What you buy is stability, and stability is exactly a bound on overfitting.
+The filter ships and the weights calm down. Then the auditor reads your certificate. “Certified on which mail?” she asks. “Where did those 20,000 nights come from?”
 
-**“A stable learner is a good learner.”** The constant learner that always returns \(\mathbf 0\) is perfectly stable and has production error 0.5 in the campaign world. Stability bounds the gap between true and empirical risk; you still need a small empirical risk. A good learner fits *and* is stable.
+From the simulator, a program that flips the campaign’s own coins. **Your promises are facts about the simulator.** The mail room gets one real night at a time, the real campaign doesn’t hand over its coins, and next month’s campaign will be different anyway. Is there a way to know that the price makes a learner stable *before* seeing the distribution, for every distribution at once, from numbers you actually know? That’s the next lesson.
 
-**“Stability is only a hint that a learner generalizes.”** On average it is not a hint at all; it is an identity. In the one-word world the expected overfitting gap and the expected replace-one change both came out at 0.128, and in the campaign world the fit plus the replace-one change matched the production error to within the simulation’s noise. A learner overfits, on average, exactly as much as it is unstable.
+## Still not tired?
 
-## Recap and the next bug
+### Three things people say
 
-1. ERM can be **unstable**: when the empirical risk has a nearly flat valley, as with near-twin words, a few changed labels move the minimizer far, and the true risk pays for the large weights.
-2. **Regularized loss minimization** minimizes \(L_S(\mathbf w) + R(\mathbf w)\). With **Tikhonov regularization** \(R(\mathbf w) = \lambda\|\mathbf w\|^2\) and the half square loss it is **ridge regression**, solved by \((2\lambda m I + A)\mathbf w = \mathbf b\); the system is always invertible, and the objective rises at least \(\lambda\|\boldsymbol\Delta\|^2\) as you leave its minimizer.
-3. **Stable rules do not overfit**: the expected overfitting gap equals the expected change in loss on \(z_i\) when \(z_i\) is replaced by a fresh example. A learner is **on-average-replace-one-stable** with rate \(\varepsilon(m)\) when that change is at most \(\varepsilon(m)\).
-4. So the expected production error is the expected fit plus the expected replace-one change. A useful learner needs both small, and \(\lambda\) is the dial between them: too small and the learner is unstable, too large and it stops fitting.
+::: questions
+**Does regularization work because small weights are good?** No, small isn’t the goal. The price adds curvature \(2\lambda\) in every direction, which matters in the flat directions the data can’t settle and hardly matters elsewhere. What you buy is stability.
 
-The ridge filter ships with its two promises kept, and the dashboard finally sits still. Then the auditor reads your certificate and asks where the 20,000 nights came from. From the simulator: a program that draws campaign messages by flipping the campaign’s own coins. Your promises are facts about the simulator. The real mail room gets one night at a time, the real campaign does not come with its coins, and next month’s campaign will be different again. Is there a way to know that the penalty makes the learner stable *before* seeing the distribution, a proof that holds for every distribution at once, with \(\lambda\) chosen from numbers you actually know? That is lesson 13b: strong convexity.
+**Is a stable learner a good learner?** Not by itself. You’ve met the filter that always answers zero. Stability limits the gap. The training loss still has to be small.
 
-## Concept check
+**Is stability only a hint that a learner generalizes?** On average it’s no hint. It’s an identity, for any learner and any distribution: the hinge filter of lesson 12b included.
+:::
 
-Write your answers down before moving on to the next lesson, with your reasoning, not just the answer.
+### Check yourself
 
-1. The constant learner always returns \(\mathbf w = \mathbf 0\). What is its on-average-replace-one stability rate, and what is its expected overfitting gap? In the campaign world, what is its expected true risk? Now take ridge regression on a fixed training sequence and let \(\lambda \to \infty\): what does \(A(S)\) tend to, what happens to the fit and to the replace-one change, and which of the manager’s two promises fails?
-2. The proof that stable rules do not overfit rests on the step \(\mathbb E[\ell(A(S), z')] = \mathbb E[\ell(A(S^{(i)}), z_i)]\). Explain exactly which property of the \(m + 1\) examples makes it true. Then suppose the replacement \(z'\) were drawn from a different distribution \(\mathcal D'\), say junk messages only, while \(S \sim \mathcal D^m\). Which step of the proof breaks, and what does the right-hand side of the identity measure instead?
+::: pencil
+The constant learner always returns \(\mathbf w = \mathbf 0\). What is its stability rate, its expected overfitting gap, and its true risk in the campaign world? Now run ridge on one fixed training sequence and let \(\lambda \to \infty\). Where does \(A(S)\) go, what happens to the training loss and to the replace-one change, and which of the two promises fails?
 
-## Problems
+:::: answer Check your answer
+Its replace-one change is exactly 0, so its rate is 0 and its gap is 0, and its true risk in the campaign world is 0.5. As \(\lambda \to \infty\), \((2\lambda m I + A)^{-1}\mathbf b \to \mathbf 0\). The training loss goes to \(L_S(\mathbf 0) = \tfrac12\) (since \(y^2 = 1\)), and the replace-one change goes to 0, because both outputs go to \(\mathbf 0\). Promise 1 holds and promise 2 fails: 0.5 is above 0.34. Perfectly stable, and it fits nothing.
+::::
+:::
 
-Once the concept check is done, try this one. Hints come one at a time in the chat, and no full solutions.
+::: pencil
+Which property of the \(m + 1\) examples makes \(\mathbb E[\ell(A(S), z')] = \mathbb E[\ell(A(S^{(i)}), z_i)]\) true? Now suppose \(z'\) came from another distribution \(\mathcal D'\), say junk only, while \(S \sim \mathcal D^m\). Which step of the proof breaks, and what does the right-hand side measure then?
 
-- **Problem 1 (stability plus nearly minimizing the empirical risk is enough).** Call a learner an **asymptotic empirical risk minimizer** with rate \(\varepsilon_2(m)\) if for every \(\mathcal D\), \(\mathbb E_{S \sim \mathcal D^m}[L_S(A(S)) - \min_{h \in \mathcal H} L_S(h)] \le \varepsilon_2(m)\), and say it **learns** \(\mathcal H\) with rate \(\varepsilon(m)\) if \(\mathbb E_{S \sim \mathcal D^m}[L_{\mathcal D}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D}(h)] \le \varepsilon(m)\) for every \(\mathcal D\). Prove: if \(A\) is on-average-replace-one-stable with rate \(\varepsilon_1(m)\) and an asymptotic empirical risk minimizer with rate \(\varepsilon_2(m)\), then it learns \(\mathcal H\) with rate \(\varepsilon_1(m) + \varepsilon_2(m)\).
+:::: answer Check your answer
+They are independent and identically distributed, so their joint distribution is a product of identical factors and doesn’t change when positions \(i\) and \(m + 1\) are exchanged. With \(z' \sim \mathcal D'\), the first step gives \(\mathbb E[L_{\mathcal D'}(A(S))]\), not the true risk under \(\mathcal D\), and the trade fails, because \(S^{(i)}\) is no longer distributed like \(\mathcal D^m\). The right-hand side then measures how much inserting one example from \(\mathcal D'\) moves the learner, not its overfitting gap.
+::::
+:::
+
+### A problem
+
+::: pencil
+**Stability plus nearly minimizing the empirical risk is enough.** A learner is an **asymptotic empirical risk minimizer** with rate \(\varepsilon_2(m)\) if for every \(\mathcal D\), \(\mathbb E_{S \sim \mathcal D^m}[L_S(A(S)) - \min_{h \in \mathcal H} L_S(h)] \le \varepsilon_2(m)\). It **learns** \(\mathcal H\) with rate \(\varepsilon(m)\) if \(\mathbb E_{S \sim \mathcal D^m}[L_{\mathcal D}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D}(h)] \le \varepsilon(m)\) for every \(\mathcal D\). Prove: if \(A\) is stable with rate \(\varepsilon_1(m)\) and an asymptotic empirical risk minimizer with rate \(\varepsilon_2(m)\), then it learns \(\mathcal H\) with rate \(\varepsilon_1(m) + \varepsilon_2(m)\).
+:::
+
+::: fold Three hints, one at a time
+1. Write \(L_{\mathcal D}(A(S)) - \min_h L_{\mathcal D}(h)\) as a sum of three differences, passing through \(L_S(A(S))\) and \(\min_h L_S(h)\).
+2. The theorem handles the first one and the new definition handles the second.
+3. For the third, \(\min_h L_S(h) \le L_S(h')\) for any fixed \(h'\).
+:::
+
+::: fold Check your proof
+Split:
+
+\[ \begin{aligned} L_{\mathcal D}(A(S)) - \min_h L_{\mathcal D}(h) &= \big[ L_{\mathcal D}(A(S)) - L_S(A(S)) \big] + \big[ L_S(A(S)) - \min_h L_S(h) \big] \\ &\quad + \big[ \min_h L_S(h) - \min_h L_{\mathcal D}(h) \big]. \end{aligned} \]
+
+Take expectations over \(S\). The first bracket is the overfitting gap, at most \(\varepsilon_1(m)\) because stable rules do not overfit. The second is at most \(\varepsilon_2(m)\) by definition. For the third, fix any \(h'\). Then \(\min_h L_S(h) \le L_S(h')\), and \(\mathbb E_S[L_S(h')] = L_{\mathcal D}(h')\) because \(h'\) doesn’t depend on \(S\). So \(\mathbb E_S[\min_h L_S(h)] \le L_{\mathcal D}(h')\) for every \(h'\), hence at most \(\min_h L_{\mathcal D}(h)\), and the third bracket has expectation at most 0. \(\blacksquare\)
+:::
+
+### The same week at a heavier price
+
+::: fold Ridge with λ = 0.1
+| night | error | weights (free, gift, prize, bonus, offer) |
+|---|---|---|
+| 1 | 0.321 | 0.29, 0.31, 0.22, 0.29, 0.27 |
+| 2 | 0.328 | 0.22, 0.28, 0.17, 0.27, 0.26 |
+| 3 | 0.321 | 0.26, 0.31, 0.22, 0.29, 0.31 |
+| 4 | 0.321 | 0.24, 0.27, 0.25, 0.30, 0.34 |
+| 5 | 0.321 | 0.24, 0.27, 0.26, 0.30, 0.34 |
+| 6 | 0.321 | 0.24, 0.26, 0.26, 0.29, 0.35 |
+
+The weights sit near 0.3 and move by a few hundredths a night. The flat directions went from curvature 0.0019 to 0.2019, the total from 0.814 to 1.014. Over 3,000 separate training sequences of twenty, the production error averages about 0.34, against ERM’s 0.43.
+:::

@@ -5,9 +5,15 @@
     "animated": true,
     "phone": true
   },
+  "exchange": {
+    "title": "Trading two names",
+    "caption": "Trade the fresh example for z₃. The odds are the same, so both experiments give the same expected loss.",
+    "animated": true,
+    "phone": true
+  },
   "penalty": {
     "title": "The penalty puts a floor under the valley",
-    "caption": "Along the shuffle direction the empirical risk barely bends, so its lowest point sits wherever the jitter tilts it. Adding the penalty gives the sum a clear bottom near 0.",
+    "caption": "Along the shuffle direction the empirical risk barely bends, so its lowest point sits wherever the jitter tilts it. Adding the penalty gives the sum a real bottom near 0.",
     "animated": true,
     "phone": true
   },

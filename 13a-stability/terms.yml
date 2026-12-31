@@ -1,0 +1,102 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+production error:
+  also: [production errors]
+  kind: mail
+  tip: "How badly tonight’s filter does on fresh mail, on average: its true risk."
+half square loss:
+  kind: idea
+  tip: "Half the squared gap between the score and the label."
+  formal: \(\ell(\mathbf w, (\mathbf x, y)) = \tfrac12 (\langle \mathbf w, \mathbf x \rangle - y)^2\).
+campaign world:
+  kind: mail
+  only: ["13a", "13b"]
+  tip: "The made-up mail where five words always travel together, so that everything can be computed."
+curvature:
+  kind: idea
+  tip: "How sharply a function bends as you walk in one direction: how fast its slope changes."
+  formal: For a unit direction \(\mathbf u\), the second derivative of \(t \mapsto f(\mathbf w + t \mathbf u)\).
+valley:
+  kind: idea
+  only: ["13a"]
+  tip: "A direction along which the training loss barely changes, so its lowest point is easy to push around."
+regularization function:
+  kind: idea
+  tip: "A price the learner pays for the answer itself, before looking at how it fits."
+  formal: A map \(R : \mathbb R^d \to \mathbb R\).
+regularized loss minimization:
+  also: [RLM]
+  kind: idea
+  tip: "Pick the answer with the smallest training loss plus price."
+  formal: \(A(S) \in \operatorname{argmin}_{\mathbf w} (L_S(\mathbf w) + R(\mathbf w))\).
+Tikhonov regularization:
+  also: [Tikhonov]
+  kind: idea
+  tip: "Charging for the squared length of the weights."
+  formal: \(R(\mathbf w) = \lambda \|\mathbf w\|^2\) with \(\lambda > 0\).
+regularization weight:
+  also: [regularization parameter]
+  kind: idea
+  tip: "How much one unit of squared length costs. A bigger one holds the weights tighter."
+  formal: The \(\lambda > 0\) in \(L_S(\mathbf w) + \lambda \|\mathbf w\|^2\).
+regularized objective:
+  kind: idea
+  tip: "What the learner minimizes: training loss plus the price of the weights."
+  formal: \(f_S(\mathbf w) = L_S(\mathbf w) + \lambda \|\mathbf w\|^2\).
+ridge regression:
+  also: [ridge]
+  kind: idea
+  tip: "Least squares with a charge for long weight vectors."
+  formal: RLM with \(R = \lambda \|\mathbf w\|^2\) and the half square loss.
+positive semidefinite:
+  kind: idea
+  tip: "A symmetric matrix that never gives a negative number when a vector is put on both sides of it."
+  formal: \(\mathbf v^\top A \mathbf v \ge 0\) for every \(\mathbf v\).
+overfitting gap:
+  kind: idea
+  tip: "How much worse the learner does on fresh examples than on its own training sequence, on average."
+  formal: \(\mathbb E_{S \sim \mathcal D^m}[L_{\mathcal D}(A(S)) - L_S(A(S))]\).
+replace-one sequence:
+  kind: idea
+  tip: "The training sequence with one example swapped for a fresh one."
+  formal: \(S^{(i)} = (z_1, \dots, z_{i-1}, z', z_{i+1}, \dots, z_m)\).
+replace-one change:
+  kind: idea
+  tip: "How much more the learner pays on an example when it was swapped out of training than when it was in."
+  formal: \(\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)\).
+on-average-replace-one-stable:
+  also: [on-average-replace-one stability, stable, stability]
+  kind: idea
+  tip: "Swapping one training example for a fresh one changes little, on average, in what the learner pays on the old one."
+  formal: With rate \(\varepsilon(m)\): the expected replace-one change is at most \(\varepsilon(m)\) for every \(\mathcal D\).
+expected training loss:
+  kind: idea
+  tip: "The training loss of the learner’s own answer, averaged over training sequences."
+  formal: \(\mathbb E_S[L_S(A(S))]\).
+joint distribution:
+  kind: idea
+  tip: "How likely each combination of values is, all of them taken together."
+linear regression:
+  kind: idea
+  tip: "Predicting a number with a weighted sum of the features, fitted to labelled examples."
+"symbol lambda":
+  symbol: "λ"
+  kind: symbol
+  only: ["13a", "13b", "14b", "15b", "16", "17a", "20"]
+  tip: "“Lambda”: the price on long weight vectors. A bigger one holds the weights tighter."
+"symbol z prime":
+  tex: z'
+  kind: symbol
+  only: ["13a"]
+  tip: "One more example, drawn fresh from the same distribution."
+"symbol replace":
+  tex: S^{(i)}
+  kind: symbol
+  tip: "The training sequence with example i swapped for a fresh one."
+"symbol a of s":
+  tex: A(S)
+  kind: symbol
+  tip: "What the learner returns when it trains on S."
+"symbol a of replace":
+  tex: A(S^{(i)})
+  kind: symbol
+  tip: "What the learner returns when it trains with example i swapped out."

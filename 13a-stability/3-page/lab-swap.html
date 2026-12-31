@@ -1,0 +1,33 @@
+<style>
+.swap .swap-body:not([hidden]) { display: grid; gap: var(--space-3); }
+.swap-grid { display: grid; gap: var(--space-2); font-family: var(--font-mono); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.swap-row { display: grid; grid-template-columns: 7.5em repeat(4, minmax(0, 1fr)) 5em 3em; gap: var(--space-2); align-items: center; text-align: center; }
+.swap-row .swap-s { text-align: left; }
+.swap-head { color: var(--ink-soft); font-size: var(--text-fig); }
+.lab .swap-row button { padding: var(--space-2) 0; min-width: 0; justify-content: center; text-align: center; }
+.lab .swap-row button[aria-pressed="true"] { border-color: var(--input); box-shadow: 0 0 0 var(--line-strong) var(--input); }
+.swap-gap { color: var(--accent-ink); font-weight: var(--weight-bold); }
+@media (max-width: 560px) {
+  .swap-row { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: var(--space-3); }
+  .swap-row .swap-s, .swap-head span:first-child { grid-column: 1 / -1; }
+  .swap-head span:first-child, .swap-head span:nth-last-child(-n+2) { display: none; }
+  .swap-avg, .swap-gap { grid-column: span 2; text-align: left; }
+  .swap-avg::before, .swap-gap::before { content: attr(data-label); }
+}
+</style>
+<div class="lab swap" id="lab-swap">
+  <div data-k="ask" class="k-predict"></div>
+  <div data-after="grid" class="swap-body">
+    <p class="note">Each cell is one swap. The row is the training sequence \(S\), the column says which message you replace and by what. Tap a cell to retrain.</p>
+    <div class="swap-grid" data-k="grid" role="group" aria-label="The sixteen swaps"></div>
+    <div class="readout" aria-live="polite">
+      <p data-k="detail"></p>
+      <p data-k="status"></p>
+    </div>
+    <div class="row">
+      <button type="button" data-k="rest" hidden>Do the other swaps for me</button>
+      <button type="button" class="k-primary" data-k="gap" hidden>Now compute the overfitting gap</button>
+      <button type="button" data-k="reset">Reset</button>
+    </div>
+  </div>
+</div>

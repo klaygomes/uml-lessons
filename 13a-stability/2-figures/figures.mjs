@@ -95,26 +95,26 @@ export default k => {
         [keyLine('l13a-contour'), ['night 1: L', { sub: 'S' }, ' + 0.002, 0.008, 0.03']],
       ], ph ? 12 : x0 - 40, ky, ph ? 0 : 300, 22, ph ? 1 : 2),
       ph ? [
-        text(12, ky + 74, 'Both axes in the same units.', { anchor: 'start', cls: 'k-tick' }),
-        text(12, ky + 92, 'Each ERM vector has length 8.9', { anchor: 'start', cls: 'k-tick' }),
-        text(12, ky + 110, 'to 19.7, mostly off this slice.', { anchor: 'start', cls: 'k-tick' }),
+        text(12, ky + 74, 'Each ERM weight vector is 8.9', { anchor: 'start', cls: 'k-tick' }),
+        text(12, ky + 92, 'to 19.7 long, mostly in', { anchor: 'start', cls: 'k-tick' }),
+        text(12, ky + 110, 'directions not drawn here.', { anchor: 'start', cls: 'k-tick' }),
       ] : [
-        text(x0 - 40, ky + 52, 'Both axes in the same units. Each ERM vector has length 8.9 to 19.7,', { anchor: 'start', cls: 'k-tick' }),
-        text(x0 - 40, ky + 70, 'and most of it lies off this slice.', { anchor: 'start', cls: 'k-tick' }),
+        text(x0 - 40, ky + 52, 'Each ERM weight vector is 8.9 to 19.7 long, and most of that points', { anchor: 'start', cls: 'k-tick' }),
+        text(x0 - 40, ky + 70, 'in directions this flat picture cannot show.', { anchor: 'start', cls: 'k-tick' }),
       ],
     ];
   };
 
   const penalty = L => {
     const ph = L.phone;
-    const P = ph ? plot({ x: 44, y: 48, w: 256, h: 220, xs: [-2.5, 2.5], ys: [0, 1] })
-      : plot({ x: 60, y: 44, w: 300, h: 220, xs: [-2.5, 2.5], ys: [0, 1] });
-    const lam = 0.1, t = 0.783, Lmin = 0.2542, uL = -1.98, cU = 0.00192;
+    const P = ph ? plot({ x: 44, y: 48, w: 256, h: 220, xs: [-2.5, 2.5], ys: [0, 0.5] })
+      : plot({ x: 60, y: 44, w: 300, h: 220, xs: [-2.5, 2.5], ys: [0, 0.5] });
+    const lam = 0.02, t = 0.783, Lmin = 0.2542, uL = -1.98, cU = 0.00192;
     const LS = u => Lmin + 0.5 * cU * (u - uL) ** 2;
     const pen = u => lam * (t * t + u * u);
     const fS = u => LS(u) + pen(u);
-    const uF = -0.0188, vF = fS(uF);
-    const yt = [0, 0.25, 0.5, 0.75, 1].map(v => [v, v.toFixed(2)]);
+    const uF = -0.0906, vF = fS(uF);
+    const yt = [0, 0.1, 0.2, 0.3, 0.4, 0.5].map(v => [v, v.toFixed(1)]);
     const xt = [-2, -1, 0, 1, 2].map(v => [v, k.fmt(v, 0)]);
     const lx = ph ? 12 : P.x1 + 18;
     const lines = ph ? [] : [
@@ -131,24 +131,24 @@ export default k => {
         g(fade(0),
           path(poly(P, samp(LS, -2.5, 2.5)), { cls: 'k-curve' }),
           hollow(P.X(uL), P.Y(LS(uL))),
-          plate(P.X(uL), P.Y(LS(uL)) + 22, ['lowest at −1.98'], 'k-num', 'middle'),
+          plate(P.X(uL) - 8, P.Y(LS(uL)) + 24, ['lowest at −1.98'], 'k-num', 'start'),
           ph ? '' : lines.map(([y, parts, cls]) => rich(lx, y, parts, cls)))),
-      step(2, 'the penalty is a parabola with curvature 0.2',
+      step(2, 'the penalty is a parabola with curvature 0.04',
         g(fade(1),
           path(poly(P, samp(pen, -2.5, 2.5)), { cls: 'k-curve-soft' }),
-          ph ? '' : rich(lx, P.Y(pen(2.5)) + 4, ['λ‖w‖²: curvature 0.2'], 'k-num'))),
+          ph ? '' : rich(lx, P.Y(pen(2.5)) + 4, ['λ‖w‖²: curvature 0.04'], 'k-num'))),
       step(3, 'their sum has a clear lowest point near 0',
         g(fade(2),
           path(poly(P, samp(fS, -2.5, 2.5)), { cls: 'l13a-sum' }),
           circle(P.X(uF), P.Y(vF), 5, { cls: 'l13a-dot-accent' }),
-          plate(P.X(uF), P.Y(vF) - 14, ['lowest at −0.02'], 'k-num-accent', 'middle'),
-          ph ? '' : rich(lx, P.Y(fS(2.5)) + 4, ['f', { sub: 'S' }, ': curvature 0.2019'], 'k-num-accent'))),
+          plate(P.X(uF), P.Y(vF) - 14, ['lowest at −0.09'], 'k-num-accent', 'middle'),
+          ph ? '' : rich(lx, P.Y(fS(2.5)) + 4, ['f', { sub: 'S' }, ': curvature 0.0419'], 'k-num-accent'))),
       ph ? keyRow([
         [keyLine('k-curve'), ['L', { sub: 'S' }, ': curvature 0.0019']],
-        [keyLine('k-curve-soft'), ['λ‖w‖², λ = 0.1: curvature 0.2']],
-        [keyLine('l13a-sum'), ['sum f', { sub: 'S' }, ': curvature 0.2019']],
+        [keyLine('k-curve-soft'), ['λ‖w‖², λ = 0.02: curvature 0.04']],
+        [keyLine('l13a-sum'), ['sum f', { sub: 'S' }, ': curvature 0.0419']],
       ], 12, P.y1 + 66, 0, 22, 1) : [
-        text(lx, P.y1 + 18, 'λ = 0.1', { anchor: 'start', cls: 'k-tick' }),
+        text(lx, P.y1 + 18, 'λ = 0.02', { anchor: 'start', cls: 'k-tick' }),
         keyRow([
           [keyLine('k-curve'), ['empirical risk']],
           [keyLine('k-curve-soft'), ['penalty']],
@@ -211,8 +211,8 @@ export default k => {
             path(`M${bx} ${rows[0] + bh / 2}H${bx + 8}V${rows[1] + bh / 2}H${bx}`, { cls: 'l13a-brace' }),
             text(bx + 12, (rows[0] + rows[1]) / 2 + bh / 2 - 4, '0.5786', { anchor: 'start', cls: 'k-num-accent' }),
             text(bx + 12, (rows[0] + rows[1]) / 2 + bh / 2 + 14, 'change', { anchor: 'start', cls: 'k-tick' }))),
-        rich(16, 262, ['replace-one change: ℓ(A(', ...Si, '), ', ...z(3), ') − ℓ(A(S), ', ...z(3), ') = 1.3047 − 0.7262'], 'k-label', 'start'),
-        text(16, 284, 'The first weight never saw z₃; the second was trained on it.', { anchor: 'start', cls: 'k-tick' }),
+        rich(16, 262, ['replace-one change: ℓ(A(', ...Si, '), ', ...z(3), ') − ℓ(A(S), ', ...z(3), ') ≈ 1.3047 − 0.7262'], 'k-label', 'start'),
+        text(16, 284, 'The first weight was trained on z₃; the second never saw it.', { anchor: 'start', cls: 'k-tick' }),
       ];
     }
     const bw = 88, gap = 4, bh = 36, ex0 = 34;
@@ -246,9 +246,43 @@ export default k => {
       step(4, 'the replace-one change is the difference of the two losses',
         g(fade(3),
           text(12, 384, 'replace-one change:', { anchor: 'start', cls: 'k-label' }),
-          text(12, 404, '1.3047 − 0.7262 = +0.5786', { anchor: 'start', cls: 'k-num-accent' }))),
-      text(12, 432, 'The first weight never saw z₃;', { anchor: 'start', cls: 'k-tick' }),
-      text(12, 450, 'the second was trained on it.', { anchor: 'start', cls: 'k-tick' }),
+          text(12, 404, '1.3047 − 0.7262 ≈ 0.5786', { anchor: 'start', cls: 'k-num-accent' }))),
+      text(12, 432, 'The first weight was trained on z₃;', { anchor: 'start', cls: 'k-tick' }),
+      text(12, 450, 'the second never saw it.', { anchor: 'start', cls: 'k-tick' }),
+    ];
+  };
+
+  const card = (x, y, w, h, s, hot) => ex(x, y, w, h, s, hot);
+  const exchange = L => {
+    const ph = L.phone, sl = L.slug;
+    const bw = ph ? 62 : 92, gap = ph ? 6 : 10, bh = 40, x0 = ph ? 14 : 70, sep = ph ? 14 : 40;
+    const X = j => x0 + j * (bw + gap) + (j === 3 ? sep : 0);
+    const rows = [66, ph ? 196 : 186];
+    const top = [['z', '1'], ['z', '2'], ['z', '3'], ['z′']];
+    const bottom = [['z', '1'], ['z', '2'], ['z′'], ['z', '3']];
+    const label = c => (c.length > 1 ? z(c[1]) : [c[0]]);
+    const row = (cards, y, hot) => cards.map((c, j) => [
+      rect(X(j), y, bw, bh, { cls: 'k-mask-box', rx: 6 }),
+      rect(X(j), y, bw, bh, { cls: hot.includes(j) ? 'k-box-accent' : 'k-box', rx: 6 }),
+      rich(X(j) + bw / 2, y + bh / 2 + 5, label(c), hot.includes(j) ? 'k-num-accent' : 'k-num', 'middle'),
+    ]);
+    const heads = y => [
+      text(X(1) + bw / 2, y - 12, 'train on these three', { cls: 'k-tick' }),
+      text(X(3) + bw / 2, y - 12, 'test on this', { cls: 'k-tick' }),
+      line(X(3) - sep / 2 - gap / 2, y - 4, X(3) - sep / 2 - gap / 2, y + bh + 4, { cls: 'k-axis' }),
+    ];
+    const mid = rows[0] + bh;
+    return [
+      step(1, 'train on S, test on the fresh example z prime',
+        g(fade(0), heads(rows[0]), row(top, rows[0], [2, 3]))),
+      step(2, 'z3 and z prime trade places',
+        g(fade(1),
+          arrow(sl, [[X(2) + bw / 2, mid + 4], [X(2) + bw / 2, mid + 22], [X(3) + bw / 2 - 8, mid + 22], [X(3) + bw / 2 - 8, rows[1] - 30]]),
+          arrow(sl, [[X(3) + bw / 2 + 8, mid + 4], [X(3) + bw / 2 + 8, mid + 40], [X(2) + bw / 2, mid + 40], [X(2) + bw / 2, rows[1] - 30]]))),
+      step(3, 'train on S with z3 replaced, test on z3',
+        g(fade(2), heads(rows[1]), row(bottom, rows[1], [2, 3]))),
+      text(ph ? 14 : x0, rows[1] + bh + 28, 'Four independent draws from one source:', { anchor: 'start', cls: 'k-label' }),
+      text(ph ? 14 : x0, rows[1] + bh + 48, 'both rows are equally likely.', { anchor: 'start', cls: 'k-label' }),
     ];
   };
 
@@ -275,9 +309,13 @@ export default k => {
       'Contour lines of night 1 empirical risk over a two-dimensional slice of weight space, both axes in the same units. The horizontal axis is the shuffle direction, weight moved from gift to free, from minus 4.5 to 1; the vertical axis is the total direction, all five words raised together, from 0.4 to 1.15. The contours are ellipses about 20 times longer than wide. The ERM weights of nights 1 to 6 appear one by one at shuffle coordinates minus 2.44, minus 3.51, minus 3.46, minus 0.35, minus 0.08 and minus 0.99, all with total coordinate between 0.68 and 0.76. The best weights, 0.3 on every word, sit at shuffle 0, total 0.67.',
       'The valley of the empirical risk is about 20 times longer than it is wide. Night after night the ERM weights land at nearly the same total but slide along the valley.',
       valley, 7),
+    fig('exchange', [300, 320], 'Trading two names',
+      'Two rows of four cards. Top row: z1, z2, z3 are the training sequence and the fresh example z prime is the test. Bottom row: z3 and z prime have traded places, so the training sequence holds z prime in position 3 and the test is z3. All four are independent draws from one distribution, so both rows are equally likely.',
+      'Trade the fresh example for z₃. The odds are the same, so both experiments give the same expected loss.',
+      exchange, 3),
     fig('penalty', [400, 440], 'The penalty puts a floor under the valley',
-      'Three curves along the shuffle direction, with the total held at 0.78, for shuffle coordinates from minus 2.5 to 2.5. The empirical risk L_S is nearly flat near 0.25, with curvature 0.0019 and its lowest point at minus 1.98. The penalty lambda times the squared norm, with lambda 0.1, is a parabola with curvature 0.2. Their sum f_S has curvature 0.2019 and a clear lowest point at minus 0.02.',
-      'Along the shuffle direction the empirical risk barely bends, so its lowest point sits wherever the jitter tilts it. Adding the penalty gives the sum a clear bottom near 0.',
+      'Three curves along the shuffle direction, with the total held at 0.78, for shuffle coordinates from minus 2.5 to 2.5. The empirical risk L_S is nearly flat near 0.25, with curvature 0.0019 and its lowest point at minus 1.98. The penalty lambda times the squared norm, with lambda 0.02, is a parabola with curvature 0.04. Their sum f_S has curvature 0.0419 and a lowest point at minus 0.09.',
+      'Along the shuffle direction the empirical risk barely bends, so its lowest point sits wherever the jitter tilts it. Adding the penalty gives the sum a real bottom near 0.',
       penalty, 3),
     fig('replace-one', [300, 470], 'The replace-one change',
       'Three-example world, ridge with lambda 0.05. Top row: S equals (0.4, +1), (minus 0.4, minus 1), (0.4, minus 1). Bottom row: S super i is the same except that the third example is replaced by z prime equal (0.4, +1). Ridge returns w equal 0.5128 on S and 1.5385 on S super i. Both are scored on z3 equal (0.4, minus 1): losses 0.7262 and 1.3047. Their difference, 0.5786, is the replace-one change.',
