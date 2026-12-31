@@ -12,7 +12,7 @@ Read `docs/style.md`, your lesson's row and its neighbors in `docs/story.md`, th
 2. **Lose nothing.** `1-coverage.md` also lists every idea, definition, statement, proof step, number, exercise, and slot of the old text, each **kept** (where), **moved**, or **dropped** (why). Definitions, statements, proof steps, and conditions are never dropped. They may move into a fold.
 3. **Tell it again** in `1-prose.md`:
    - Opening scene, question, smallest case, aha, lab, cliffhanger as in `docs/story.md`.
-   - Main path 4,000 to 5,000 words, folds not counted. Full proofs, long derivations, simulations, pseudocode with cost, and build-it go into folds.
+   - Main path at most 4,000 to 5,000 words, folds not counted. Shorter is welcome: readers called the 2,800 words of 7b a relief. Full proofs, long derivations, simulations, pseudocode with cost, and build-it go into folds.
    - The lab that fixes the bug comes as early as it can. The reader may lose first. After the win: short recap, the next bug, and only then the extras under a friendly heading. No theorem, proof, or definition between the win and the next bug: they go into folds before the lab, or below the ending.
    - Every question has its answer on the page, folded or behind a `guess`, never readable on the same screen. That includes the concept check.
    - Every formula with more than about three pieces gets a formula reader, beside the Python that does the same, and then no symbol-by-symbol text.
