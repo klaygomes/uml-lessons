@@ -235,7 +235,8 @@
         if (math.closest(`[data-defines*="${entry.term || '\u0000'}"]`)) continue;
         if (entry.new && entry.defined && (entry.defined.compareDocumentPosition(math) & Node.DOCUMENT_POSITION_PRECEDING)) continue;
         seen.get(scope).add(entry.name);
-        const parts = sequence && !(entry.tex && tall) ? wrap(nodes) : nodes;
+        const alone = entry.tex && math.closest('.display-math');
+        const parts = alone ? [math] : sequence && !(entry.tex && tall) ? wrap(nodes) : nodes;
         parts.forEach((part, i) => {
           part.classList.add('term', i ? 'term-part' : 'term-symbol');
           Object.assign(part.dataset, { label: entry.label, tip: entry.tip, term: entry.name });

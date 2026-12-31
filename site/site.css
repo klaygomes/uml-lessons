@@ -110,6 +110,7 @@ section ol.course { padding: 0; max-width: none; }
 .term { cursor: help; text-decoration: underline dotted var(--magenta-2) 2px; text-underline-offset: 4px; }
 .term-mail { text-decoration-color: var(--ok); }
 .katex .term { text-decoration: none; border-bottom: var(--line-strong) dotted var(--magenta-2); }
+.katex .katex-html.term { width: fit-content; max-width: 100%; margin-inline: auto; padding-bottom: var(--space-1); }
 .katex .katex-base.term { position: relative; border-bottom: 0; }
 .katex .katex-base.term::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; border-bottom: var(--line-strong) dotted var(--magenta-2); }
 .tip-pop { position: fixed; z-index: 40; box-sizing: border-box; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: var(--space-3) var(--space-4); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); background: var(--panel); color: var(--ink); box-shadow: var(--shadow-lift); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-ui); text-align: left; --paper: var(--panel); }
