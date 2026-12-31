@@ -179,7 +179,6 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | growth function | função de crescimento (*growth function*) | Consagrado |
 | Sauer’s lemma | lema de Sauer | Consagrado |
 | ghost sample | amostra fantasma | O que se diz em aula; o nome é a piada |
-| decision list | lista de decisão | Consagrado |
 | careless click | clique distraído | Personagem da lição 6b |
 | tail (of a labelling), partner | cauda, par (a regra gêmea) | Da prova de Sauer |
 

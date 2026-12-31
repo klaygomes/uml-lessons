@@ -628,7 +628,7 @@ Aqui \(x_{i,j}\) é a feature \(j\) da \(i\)-ésima mensagem.
 
 :::
 
-::: fold Construa você
+::: fold Mão na massa
 Só a biblioteca padrão do Python:
 
 ```python

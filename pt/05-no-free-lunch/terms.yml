@@ -1,0 +1,103 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+aprendiz universal:
+  kind: idea
+  tip: "Um só aprendiz, com uma quantidade fixa de exemplos, muito menor que a de mensagens, que se sai bem em toda tarefa."
+  formal: Um aprendiz \(A\) e um tamanho \(m\) menor que metade do número de mensagens tais que, para toda \(\mathcal D\), \(A(S)\) com \(S \sim \mathcal D^m\) tem risco verdadeiro pequeno com alta probabilidade.
+filtro universal:
+  kind: mail
+  tip: "O filtro do Theo: permite todo jeito possível de rotular mensagens, se ajusta aos exemplos e diz ok para as que não viu."
+  formal: ERM sobre todas as funções \(\mathcal X \to \{0,1\}\), com o empate decidido por ok.
+tarefa de aprendizado:
+  also: [tarefas de aprendizado]
+  kind: idea
+  tip: "O jeito como o e-mail rotulado chega: que mensagens vêm, com que frequência e com que rótulos."
+  formal: Uma distribuição \(\mathcal D\) sobre \(\mathcal X \times \{0,1\}\).
+alvo:
+  also: [alvos]
+  kind: idea
+  only: ["5"]
+  tip: "A regra que diz quais mensagens são spam de verdade numa tarefa. Quem escolhe é o adversário."
+  formal: Uma função \(f: C \to \{0,1\}\) que rotula as mensagens da tarefa.
+risco verdadeiro esperado:
+  kind: idea
+  tip: "O quanto o aprendiz erra em e-mail novo, na média de todas as sequências de treino que poderiam ter dado a ele."
+  formal: \(\mathbb E_{S \sim \mathcal D^m}[L_{\mathcal D}(A(S))]\).
+gêmeo:
+  also: [gêmeos]
+  kind: idea
+  only: ["5"]
+  tip: "O alvo com os mesmos rótulos em toda parte, menos numa mensagem que não foi mostrada ao aprendiz."
+taxa de flagra:
+  kind: idea
+  tip: "A fração dos alvos para os quais o chute do aprendiz numa mensagem inédita está errado."
+erro de aproximação:
+  kind: idea
+  tip: "O que até a melhor regra da sua classe erra."
+  formal: \(\varepsilon_{\mathrm{app}} = \min_{h \in \mathcal H} L_{\mathcal D}(h)\).
+erro de estimação:
+  kind: idea
+  tip: "O quanto a regra que o ERM escolheu é pior que a melhor regra da classe."
+  formal: \(\varepsilon_{\mathrm{est}} = L_{\mathcal D}(h_S) - \varepsilon_{\mathrm{app}}\), em que \(h_S\) é a escolha do ERM em \(S\).
+tradeoff viés-complexidade:
+  kind: idea
+  tip: "Uma classe mais rica consegue chegar mais perto da verdade, mas precisa de mais exemplos para achar a regra boa lá dentro."
+overfitting:
+  kind: idea
+  tip: "A classe é tão rica para a quantidade de exemplos que alguma regra se ajusta a eles por coincidência."
+underfitting:
+  kind: idea
+  tip: "A classe é tão pobre que até a melhor regra dela erra demais."
+degrau:
+  also: [degraus]
+  kind: mail
+  only: ["5"]
+  tip: "Uma classe da escada: o degrau k tem as regras que olham só para as primeiras k features."
+célula:
+  also: [células]
+  kind: mail
+  only: ["5"]
+  tip: "Uma combinação das features que a tabela olha, por exemplo com FREE e sem link."
+aprendiz de tabela:
+  kind: mail
+  tip: "Faz uma votação por maioria dos exemplos de cada célula; célula com empate ou vazia diz ok."
+  formal: ERM sobre \(\mathcal H_k\), as regras que dependem só das primeiras \(k\) features.
+orçamento de rótulos:
+  also: [orçamentos de rótulos]
+  kind: mail
+  tip: "Quantas mensagens dá para pagar para alguém rotular."
+"symbol c":
+  symbol: "C"
+  kind: symbol
+  only: ["5"]
+  tip: "Um conjunto de 2m mensagens do domínio, onde a tarefa difícil fica."
+"symbol di":
+  symbol: "cal D_i"
+  kind: symbol
+  only: ["5"]
+  tip: "A tarefa número i: mensagens de C sorteadas por igual e rotuladas pelo alvo número i."
+"symbol fi":
+  symbol: "f_i"
+  kind: symbol
+  only: ["5"]
+  tip: "O alvo número i, um de todos os jeitos de rotular as mensagens de C."
+"symbol eapp":
+  symbol: "ε_app"
+  kind: symbol
+  tip: "O erro de aproximação: o que a melhor regra da classe erra."
+"symbol eest":
+  symbol: "ε_est"
+  kind: symbol
+  tip: "O erro de estimação: a distância entre a escolha do ERM e a melhor regra da classe."
+"symbol hk":
+  symbol: "cal H_k"
+  kind: symbol
+  only: ["5"]
+  tip: "O degrau k da escada: todas as regras que olham só para as primeiras k features."
+PAC aprendível:
+  kind: idea
+  tip: "Exemplos suficientes deixam um aprendiz quase certo, quase sempre, em toda tarefa que a classe resolve, e quantos bastam não depende da tarefa."
+teorema No-Free-Lunch:
+  also: [No-Free-Lunch]
+  kind: idea
+  tip: "Se um aprendiz recebe menos exemplos que a metade do número de mensagens possíveis, existe um mundo em que ele tem uma chance real de ir mal, mesmo que outro aprendiz fosse bem ali."
+  formal: Rótulos 0 e 1, qualquer aprendiz determinístico \(A\), qualquer \(m < |\mathcal X|/2\): existem uma distribuição \(\mathcal D\) e uma rotulagem perfeita tais que, com probabilidade de pelo menos \(1/7\) sobre \(m\) sorteios independentes, o risco verdadeiro de \(A(S)\) é de pelo menos \(1/8\).

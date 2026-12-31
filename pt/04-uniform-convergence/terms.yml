@@ -1,0 +1,107 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+painel:
+  also: [painéis]
+  kind: mail
+  tip: "A tabela da equipe: uma linha por hipótese, cada uma com o risco empírico num lote novo de rótulos."
+sorte:
+  not: ["por sorte", "com sorte", "uma sorte de", "da sorte"]
+  kind: idea
+  only: ["4"]
+  tip: "O risco empírico de uma hipótese menos o risco verdadeiro dela. Abaixo de zero, ela parece melhor do que é."
+  formal: \(L_S(h) - L_{\mathcal D}(h)\).
+não viesada:
+  also: [não viesado, não viesadas]
+  kind: idea
+  tip: "Pode errar numa amostra qualquer, mas acerta na média."
+  formal: Uma estimativa cuja esperança é igual à quantidade que ela estima.
+maldição do vencedor:
+  kind: idea
+  tip: "Escolha a melhor entre muitas notas com ruído, e a nota vencedora costuma elogiar demais quem a tirou."
+  formal: \(\mathbb E[L_S(h_S)] \le \min_{h \in \mathcal H} L_{\mathcal D}(h) \le \mathbb E[L_{\mathcal D}(h_S)]\).
+ε-representativa:
+  also: [ε-representativas, representativa, representativas, ε-representativos, representativos]
+  kind: idea
+  tip: "Uma sequência de treino em que nenhuma hipótese da classe fica a mais de ε do risco verdadeiro dela."
+  formal: \(|L_S(h) - L_{\mathcal D}(h)| \le \varepsilon\) para cada \(h \in \mathcal H\).
+convergência uniforme:
+  also: [propriedade de convergência uniforme]
+  kind: idea
+  tip: "Rótulos suficientes deixam o risco empírico de todas as hipóteses certo ao mesmo tempo, com a chance que você pedir, e quantos bastam não depende de como é o mundo."
+linearidade da esperança:
+  kind: idea
+  tip: "A média de uma soma é a soma das médias, mesmo quando as parcelas dependem umas das outras."
+lei dos grandes números:
+  kind: idea
+  tip: "A média de cada vez mais sorteios independentes do mesmo número aleatório se aproxima da esperança dele."
+variável aleatória:
+  also: [variáveis aleatórias]
+  kind: idea
+  tip: "Um número que depende da sorte, como a contagem de erros da semana."
+variância:
+  kind: idea
+  tip: "O quanto um número se espalha: a média do quadrado da distância até a média dele."
+  formal: \(\operatorname{Var}[Z] = \mathbb E[(Z - \mathbb E[Z])^2]\).
+desigualdade de Markov:
+  also: [Markov]
+  kind: idea
+  tip: "Um número que nunca é negativo não tem como ficar muito acima da média dele com frequência."
+  formal: Para \(Z \ge 0\) e \(a > 0\): \(\mathbb P[Z \ge a] \le \mathbb E[Z]/a\).
+desigualdade de Chebyshev:
+  also: [Chebyshev]
+  kind: idea
+  tip: "Um número que se espalha pouco raramente fica longe da média dele."
+  formal: \(\mathbb P[|Z - \mathbb E Z| \ge a] \le \operatorname{Var}[Z]/a^2\).
+desigualdade de Hoeffding:
+  also: [Hoeffding]
+  kind: idea
+  not: ["lema de Hoeffding"]
+  tip: "Um teto para a frequência com que uma média de números independentes e limitados vai parar longe da esperança. Ele cai exponencialmente conforme você junta números."
+lema de Hoeffding:
+  kind: idea
+  tip: "Um teto para a média de e elevado a um múltiplo de um número limitado cuja média é 0."
+truque da discretização:
+  kind: idea
+  tip: "O computador só guarda uma quantidade finita de valores, então uma classe definida por alguns números acaba sendo finita."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  tip: "A tolerância: o quanto de erro na conta você aceita."
+  formal: Um número estritamente entre 0 e 1.
+"symbol h s":
+  symbol: "h_S"
+  kind: symbol
+  tip: "A hipótese que o aprendiz devolve depois de ver a sequência de treino S."
+"symbol min over h":
+  tex: \min_{h \in \mathcal H} L_{\mathcal D}(h)
+  kind: symbol
+  tip: "O menor risco verdadeiro da classe."
+"symbol argmin":
+  symbol: "argmin"
+  kind: symbol
+  tip: "O conjunto das escolhas que chegam ao menor valor."
+"symbol m uc":
+  tex: m^{\mathrm{UC}}_{\mathcal H}
+  kind: symbol
+  tip: "Quantos rótulos bastam para todas as hipóteses de H ficarem precisas, com a chance que você pedir. UC vem de uniform convergence."
+"symbol m uc of":
+  tex: m^{\mathrm{UC}}_{\mathcal H}(\varepsilon, \delta)
+  kind: symbol
+  tip: "Uma quantidade de rótulos que deixa todas as hipóteses a menos de ε do risco verdadeiro, com probabilidade de pelo menos 1 − δ."
+"symbol expectation s":
+  tex: \mathbb E_S[L_S(h)] = L_{\mathcal D}(h)
+  kind: symbol
+  tip: "Na média de todas as sequências de treino possíveis, o que h mostra é o risco verdadeiro dela. Isso pede que h seja escolhida antes dos rótulos."
+"symbol unit pair":
+  tex: (0,1)^2
+  kind: symbol
+  tip: "Um par de números, cada um estritamente entre 0 e 1."
+"symbol lambda":
+  symbol: "λ"
+  kind: symbol
+  only: ["4"]
+  tip: "Um número positivo que a gente escolhe à vontade e ajusta depois para o teto ficar o mais baixo possível."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  only: ["4"]
+  tip: "No limiar, é o corte. Na prova da classe finita, θ com índice é a perda de um exemplo."
