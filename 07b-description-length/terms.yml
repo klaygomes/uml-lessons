@@ -1,0 +1,81 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+description language:
+  also: [description languages]
+  kind: idea
+  tip: "A fixed way of writing each hypothesis down as a string of 0s and 1s."
+  formal: A function \(d: \mathcal H \to \{0,1\}^*\), chosen before the training sequence is seen.
+description length:
+  also: [description lengths]
+  kind: idea
+  tip: "How many bits it takes to write a hypothesis down in the chosen language."
+  formal: \(|h|\), the length of the string \(d(h)\).
+prefix-free:
+  also: [prefix-freeness]
+  kind: idea
+  tip: "No description is the beginning of another one, so a reader always knows where each one ends."
+codeword:
+  kind: idea
+  tip: "The string of bits that one item is written as."
+Kraft inequality:
+  also: [Kraft]
+  kind: idea
+  tip: "In a prefix-free code, a weight of one half per bit, added over all codewords, never passes 1."
+  formal: \(\sum_{\sigma \in S} 2^{-|\sigma|} \le 1\) for a prefix-free set \(S\) of binary strings.
+MDL:
+  also: [minimum description length]
+  kind: idea
+  tip: "Minimum description length: pick the hypothesis whose share of mistakes on the labels, plus a gap that grows with its bits, is smallest."
+Occam’s razor:
+  kind: idea
+  tip: "Between two explanations that fit equally well, prefer the shorter one."
+universally consistent:
+  kind: idea
+  tip: "Consistent whatever distribution the examples come from."
+consistency:
+  kind: idea
+  tip: "With enough labels, the learner very probably does nearly as well as any hypothesis in the class you care to name. How many is enough may depend on that hypothesis and on the distribution."
+  formal: If \(m \ge m(\varepsilon, \delta, h, \mathcal D)\), then \(L_{\mathcal D}(A(S)) \le L_{\mathcal D}(h) + \varepsilon\) with probability at least \(1 - \delta\).
+consistent learner:
+  also: [consistent learning rule, consistent rule]
+  kind: idea
+  tip: "A learner that, with enough labels, very probably does nearly as well as any hypothesis in the class you name, however many labels that takes on this distribution."
+missing mass:
+  kind: idea
+  tip: "The total probability of the messages the learner has never seen."
+help desk list:
+  kind: mail
+  only: ["7b"]
+  tip: "Password request: junk. Otherwise unknown sender: junk. Otherwise keep."
+"symbol len h":
+  tex: "|h|"
+  kind: symbol
+  only: ["7b"]
+  tip: "The description length of h: how many bits it takes to write it down."
+"formula half per bit":
+  tex: 2^{-|h|}
+  kind: symbol
+  only: ["7b"]
+  tip: "The weight of a hypothesis: one half for every bit of its description."
+"symbol strings":
+  tex: \{0,1\}^*
+  kind: symbol
+  tip: "All finite strings of 0s and 1s, of any length."
+gap:
+  also: [gaps]
+  kind: idea
+  only: ["7b"]
+  tip: "What you add to a score on the labels to get a ceiling on the true risk, one that holds except on an unlucky draw of labels."
+bound:
+  kind: idea
+  only: ["7b"]
+  tip: "Empirical risk plus gap: a ceiling on the true risk that you can compute from the labels. It holds except on an unlucky draw of labels."
+"symbol h n":
+  symbol: "cal H_n"
+  kind: symbol
+  only: ["7b"]
+  tip: "Class number n. For decision lists by size, it is the lists of size at most n."
+"symbol w of n":
+  symbol: "w ( n )"
+  kind: symbol
+  only: ["7b"]
+  tip: "The share of the budget δ that class number n gets, as a fraction."

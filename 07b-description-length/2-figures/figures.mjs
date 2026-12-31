@@ -102,80 +102,28 @@ export default k => {
     ];
   };
 
-  const CODE = '100001010011011100';
-  const KIND = 'f' + 'x'.repeat(9) + 'l' + 'f' + 'xxx' + 'l' + 'f' + 'l';
-  const SRM = [['class', 58.085, 'l7b-seg-class'], ['weight', 6.489, 'l7b-seg-weight'], ['budget', 2.996, 'l7b-seg-budget']];
-  const MDL = [['bits', 18, 'l7b-seg-bits'], ['budget', 3.689, 'l7b-seg-budget']];
-  const F_SRM = [['class', 10.14, 'l7b-seg-class'], ['weight', 3.717, 'l7b-seg-weight'], ['budget', 2.996, 'l7b-seg-budget']];
-  const F_MDL = [['bits', 29, 'l7b-seg-bits'], ['budget', 3.689, 'l7b-seg-budget']];
+  const SRM = [['the crowd', 58.085, 'l7b-seg-class'], ['its share', 6.489, 'l7b-seg-weight'], ['budget', 2.996, 'l7b-seg-budget']];
+  const MDL = [['its 18 bits', 18, 'l7b-seg-bits'], ['log(2/δ)', 3.689, 'l7b-seg-budget']];
 
   const twoPrices = L => {
     const ph = L.phone;
-    const x0 = 16;
-    const colW = ph ? 288 : 276;
-    const lx = x0, rx = ph ? x0 : 308;
-    const ry = ph ? 164 : 0;
-    const cell = 15, cy = 116 + ry;
-    const bitCls = { f: 'l7b-bit-flag', x: 'l7b-bit-feature', l: 'l7b-bit-label' };
-    const bitTxt = { f: 'k-num', x: 'k-num', l: 'l7b-on-ink' };
-    const groups = [[0, 11, 'test 1'], [11, 16, 'test 2'], [16, 18, 'end']];
-    const boxY = ph ? 104 : 92, boxH = 92;
-    const cols = ph ? 23 : 22;
-    const dots = [];
-    for (let r = 0; r < 3; r++) for (let c = 0; c < cols; c++) {
-      const yours = r === 1 && c === cols - 5;
-      dots.push(circle(lx + 14 + c * 12, boxY + 52 + r * 12, yours ? 3.5 : 1.6, { cls: yours ? 'l7b-yours' : 'l7b-crowd' }));
-    }
-    const chartTop = ph ? 392 : 236;
-    const bx = ph ? 80 : 96, scale = ph ? 2 : 5.43;
-    const gx = ph ? 228 : 488;
-    const bar = (segs, y, h) => {
-      let x = bx;
-      return segs.map(([, v, cls]) => { const r = rect(x, y, v * scale, h, { cls }); x += v * scale; return r; });
+    const x0 = 16, scale = ph ? 3.6 : 7.6;
+    const zero = (y, h) => line(x0, y - 4, x0, y + h + 4, { cls: 'k-axis' });
+    const bar = (segs, y) => {
+      let x = x0;
+      return segs.map(([, v, cls]) => { const r = rect(x, y, v * scale, 28, { cls }); x += v * scale; return r; });
     };
-    const zero = (y, h) => line(bx, y - 4, bx, y + h + 4, { cls: 'k-axis' });
-    const total = segs => segs.reduce((s, [, v]) => s + v, 0);
-    const b1 = chartTop + 14;
-    const t1 = ph ? [['class 58.085 + weight 6.489'], ['+ budget 2.996 = 67.57']] : [['class 58.085 + weight 6.489 + budget 2.996 = 67.57']];
-    const b2 = b1 + 28 + t1.length * 16 + 10;
-    const t2 = [['bits 18 + budget 3.689 = 21.69']];
-    const fTop = b2 + 28 + 16 + 28;
-    const fHead = ph ? ['f on the main inbox,', 'the other way round'] : ['the five-test list f on the main inbox, the other way round'];
-    const f1 = fTop + fHead.length * 16 + 6, f2 = f1 + 22;
-    const lab = (y, s, h) => text(bx - 8, y + h / 2 + 4, s, { anchor: 'end', cls: 'k-label' });
-    const legend = [['l7b-bit-flag', 'flag'], ['l7b-bit-feature', 'feature'], ['l7b-bit-label', 'label']];
+    const row = (y, name, segs, parts, total, gap, cls) => g({},
+      text(x0, y - 12, name, { anchor: 'start', cls: 'k-name' }),
+      text(ph ? 304 : 584, y - 12, gap, { anchor: 'end', cls }),
+      zero(y, 28), bar(segs, y),
+      parts.map((p, i) => text(x0, y + 48 + i * 18, p, { anchor: 'start', cls: 'k-label' })),
+      text(x0 + segs.reduce((a, [, v]) => a + v, 0) * scale + 8, y + 19, total, { anchor: 'start', cls: 'k-num' }));
     return [
-      text(x0, 26, '((20, 1), (3, 1); 0)', { anchor: 'start', cls: 'k-num' }),
-      ph ? [text(x0, 44, 'password: junk; unknown sender: junk;', { anchor: 'start', cls: 'k-label' }), text(x0, 60, 'otherwise keep', { anchor: 'start', cls: 'k-label' })]
-        : text(196, 26, 'password: junk; unknown sender: junk; otherwise keep', { anchor: 'start', cls: 'k-label' }),
-      text(lx, boxY - 10, 'priced by size', { anchor: 'start', cls: 'k-name' }),
-      rect(lx, boxY, colW, boxH, { cls: 'l7b-class', rx: 6 }),
-      rich(lx + 12, boxY + 24, [H, { sub: '20' }, ': 8.4 × 10', { sup: '24' }, ' lists'], 'k-num'),
-      dots,
-      g({}, circle(lx + 4, boxY + boxH + 18, 3.5, { cls: 'l7b-yours' }), text(lx + 14, boxY + boxH + 22, 'one of them: the help desk list', { anchor: 'start', cls: 'k-label' })),
-      text(rx, cy - 34, 'priced by bits', { anchor: 'start', cls: 'k-name' }),
-      groups.map(([a, b, s]) => g({},
-        path(`M${rx + a * cell + 1} ${cy - 4}L${rx + a * cell + 1} ${cy - 8}L${rx + b * cell - 1} ${cy - 8}L${rx + b * cell - 1} ${cy - 4}`, { cls: 'l7b-brace' }),
-        text(rx + (a + b) * cell / 2, cy - 13, s, { cls: 'k-tick' }))),
-      [...CODE].map((bit, i) => g({}, rect(rx + i * cell, cy, cell, 24, { cls: bitCls[KIND[i]] }), text(rx + i * cell + cell / 2, cy + 17, bit, { cls: bitTxt[KIND[i]] }))),
-      legend.map(([cls, s], i) => {
-        const x = rx + i * (ph ? 92 : 88);
-        return g({}, rect(x, cy + 40, 12, 12, { cls }), text(x + 18, cy + 51, s, { anchor: 'start', cls: 'k-label' }));
-      }),
-      text(rx, cy + 76, '18 bits', { anchor: 'start', cls: 'k-num' }),
-      ph ? [text(x0, chartTop - 16, 'under the square root of the gap,', { anchor: 'start', cls: 'k-tick' }), text(x0, chartTop, 'at m = 1,500 (then ÷ 3,000)', { anchor: 'start', cls: 'k-tick' })]
-        : text(x0, chartTop, 'under the square root of the gap, at m = 1,500, before dividing by 3,000', { anchor: 'start', cls: 'k-tick' }),
-      lab(b1, 'by size', 22), zero(b1, 22), bar(SRM, b1, 22),
-      t1.map((p, i) => rich(ph ? x0 : bx + 4, b1 + 40 + i * 16, p, 'k-tick')),
-      text(gx, b1 + 15, 'gap 0.1501', { anchor: 'start', cls: 'k-num' }),
-      lab(b2, 'by bits', 22), zero(b2, 22), bar(MDL, b2, 22),
-      t2.map((p, i) => rich(ph ? x0 : bx + 4, b2 + 40 + i * 16, p, 'k-tick')),
-      text(gx, b2 + 15, 'gap 0.085', { anchor: 'start', cls: 'k-num-accent' }),
-      fHead.map((s, i) => text(x0, fTop + i * 16, s, { anchor: 'start', cls: 'k-label' })),
-      lab(f1, 'size 5', 12), zero(f1, 12), bar(F_SRM, f1, 12), text(bx + total(F_SRM) * scale + 6, f1 + 10, '16.85', { anchor: 'start', cls: 'k-tick' }),
-      text(gx, f1 + 10, 'gap 0.0749', { anchor: 'start', cls: 'k-num' }),
-      lab(f2, '29 bits', 12), zero(f2, 12), bar(F_MDL, f2, 12), text(bx + total(F_MDL) * scale + 6, f2 + 10, '32.69', { anchor: 'start', cls: 'k-tick' }),
-      text(gx, f2 + 10, 'gap 0.1044', { anchor: 'start', cls: 'k-num' }),
+      text(x0, 26, 'password → junk, unknown → junk,', { anchor: 'start', cls: 'k-label' }),
+      text(x0, 44, 'otherwise keep', { anchor: 'start', cls: 'k-label' }),
+      row(92, 'priced by size', SRM, ph ? ['crowd 58.09 + share 6.49', '+ budget 3.00'] : ['the crowd 58.09 + its share 6.49 + budget 3.00'], '67.57', 'gap 0.1501', 'k-num'),
+      row(ph ? 196 : 184, 'priced by bits', MDL, ['its 18 bits + log(2/δ) 3.69'], '21.69', 'gap 0.085', 'k-num-accent'),
     ];
   };
 
@@ -190,8 +138,8 @@ export default k => {
     const lines = (x, y, parts, cls = 'k-label') => parts.map((s, i) => text(x, y + 24 + i * 16, s, { cls }));
     const dot = (x, y) => circle(x, y, 5.5, { cls: 'l7b-code' });
     const words = ph
-      ? { lang: ['language', 'written'], ship: ['MDL', 'ships'], hold: ['guarantee', 'holds'], lang2: ['language', 'chosen:', 'fit in 3 bits'], broke: ['guarantee', 'broken'] }
-      : { lang: ['language or weights', 'written down'], ship: ['MDL ships the list', 'with the smallest bound'], hold: ['guarantee', 'holds'], lang2: ['language chosen so', 'the best fit is 3 bits'], broke: ['guarantee', 'broken'] };
+      ? { lang: ['language', 'written'], ship: ['MDL', 'ships'], hold: ['guarantee', 'holds'], lang2: ['language', 'chosen:', 'fit in 5 bits'], broke: ['guarantee', 'broken'] }
+      : { lang: ['language or weights', 'written down'], ship: ['MDL ships the list', 'with the smallest bound'], hold: ['guarantee', 'holds'], lang2: ['language chosen so', 'the best fit is 5 bits'], broke: ['guarantee', 'broken'] };
     return [
       text(gx, 30, ph ? 'labels drawn' : 'the labels are drawn: S', { cls: 'k-num' }),
       text(x0, t1 - 30, 'language first', { anchor: 'start', cls: 'k-name' }),
@@ -206,7 +154,7 @@ export default k => {
       step(3, 'MDL ships the list with the smallest bound, and the guarantee holds',
         g({ anim: fade(1.9) }, dot(ev.ship, t1), lines(ev.ship, t1, words.ship)),
         g({ anim: fade(2.6) }, check(ev.end, t1 - 2, { cls: 'k-check l7b-ok' }), lines(ev.end, t1, words.hold, 'k-num-ok'))),
-      step(4, 'second track: the language is chosen after the labels, so that the best-fitting list is 3 bits',
+      step(4, 'second track: the language is chosen after the labels, so that the best-fitting list is 5 bits',
         g({ anim: fade(3.5) }, dot(ev.lang2, t2), lines(ev.lang2, t2, words.lang2))),
       step(5, 'the weights now depend on the labels, so the guarantee is broken',
         g({ anim: fade(4.4) }, cross(ev.end, t2), lines(ev.end, t2, words.broke, 'k-num-accent'))),
@@ -307,12 +255,12 @@ export default k => {
       'Left, the binary tree of three coin tosses, 0 to the left and 1 to the right, with the prefix-free codewords 0, 10, 110 and 111 as filled nodes; the toss sequences under each codeword form one column, and under the tree each codeword owns a stretch of the line from 0 to 1: 0 owns the first half, 10 the stretch from 0.5 to 0.75, 110 and 111 one eighth each, so the widths add to 1/2 + 1/4 + 1/8 + 1/8 = 1. Right, the set 0, 01, 1, which is not prefix-free: the stretch of 01 lies inside the stretch of 0, and the widths add to 1/2 + 1/4 + 1/2 = 1.25.',
       'Each codeword owns the toss sequences that start with it, a stretch of the line from 0 to 1 that halves with every bit. Prefix-free codewords own stretches that never overlap, so their widths add to at most 1. When 0 is a prefix of 01, the stretch of 01 sits inside the stretch of 0 and the sum passes 1.',
       kraftTree, 6),
-    fig('two-prices', [460, 654], 'One list, two prices',
-      'The help desk list ((20, 1), (3, 1); 0). Priced by size, it is one of the 8.4 times 10 to the 24 lists in H 20. Priced by bits, it is the 18-bit codeword 1 000010100 1 1 011 1 0 0, with flag, feature and label bits marked. Under the square root of the gap at 1,500 labels, by size: class 58.085 plus weight 6.489 plus budget 2.996, 67.57, gap 0.1501; by bits: 18 bits plus budget 3.689, 21.69, gap 0.085. For the five-test list f on the main inbox it is the other way round: size 5 gives 16.85 and gap 0.0749, 29 bits give 32.69 and gap 0.1044.',
-      'SRM prices the help desk list as one of the 8.4 × 10²⁴ lists of size at most 20; MDL prices it by its own 18 bits. At 1,500 labels that is a gap of 0.1501 against 0.085. The five-test list f is cheaper by size than by bits, so neither price wins everywhere.',
+    fig('two-prices', [260, 272], 'One list, two prices',
+      'The help desk list of two tests, priced two ways at 1,500 labels. By size, what sits under the square root is the crowd of 8.4 septillion lists, 58.09, plus the share given to size 20, 6.49, plus the budget, 3.00: 67.57, gap 0.1501. By bits it is its own 18 bits plus log of 2 over delta, 3.69: 21.69, gap 0.085.',
+      'What sits under the square root of each gap, before dividing by 3,000. Priced by size, almost the whole bar is the crowd. Priced by bits, there is no crowd.',
       twoPrices),
     fig('commit-order', [328, 356], 'Fix the language before the labels',
-      'Two timelines with the moment the labels are drawn marked across both. Top: the language or weights are written down first, then the labels are drawn, then MDL ships the list with the smallest bound, and the guarantee holds. Bottom: the labels are drawn first, then a language is chosen so that the best-fitting list is 3 bits, and the guarantee is broken.',
+      'Two timelines with the moment the labels are drawn marked across both. Top: the language or weights are written down first, then the labels are drawn, then MDL ships the list with the smallest bound, and the guarantee holds. Bottom: the labels are drawn first, then a language is chosen so that the best-fitting list is 5 bits, and the guarantee is broken.',
       'The guarantee covers any language, as long as it is fixed before the labels are drawn. A language chosen after looking at the labels makes the weights depend on the training sequence, and the union bound no longer covers the events it was budgeted for.',
       commitOrder, 5),
     fig('quantifiers', [352, 466], 'Where the sample size sits',
