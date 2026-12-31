@@ -34,9 +34,6 @@ export default k => {
     };
     const [mx, my] = cell(1, 0);
     const vy = ph ? gy + 2 * chh + gap + 26 : gy + 2 * chh + gap + 28;
-    const oy = ph ? 470 : 262, ow = ph ? 140 : 98, oh = 44;
-    const ox = ph ? [16, 164] : [216, 322];
-    const one = [[0.1, '(1)'], [0.9, '(0)']];
     return [
       text(x0, 40, 'C = {0.3, 0.7}', { anchor: 'start', cls: 'k-name' }),
       line(x0, ly, x1, ly, { cls: 'k-axis' }),
@@ -54,11 +51,6 @@ export default k => {
       step(4, 'no threshold labels the pair (1, 0): 3 of 4 labellings, not shattered',
         g({ anim: fade(4.2) }, rect(mx, my, cw, chh, { cls: 'l6-miss', rx: 4 }), text(mx + cw / 2, my + 24, '(1, 0)', { cls: 'k-num-accent' }), text(mx + cw / 2, my + 44, 'no threshold', { cls: 'k-num-accent' })),
         g({ anim: fade(4.6) }, text(gx, vy, '3 of 4: not shattered', { anchor: 'start', cls: 'k-num-accent' }))),
-      step(5, 'one score, C = {0.3}: both labellings, 2 of 2, shattered',
-        g({ anim: fade(5.6) },
-          text(ph ? 16 : x0, ph ? oy - 12 : oy + 26, 'C = {0.3}', { anchor: 'start', cls: 'k-name' }),
-          one.map(([t, s], i) => g({}, rect(ox[i], oy, ow, oh, { cls: 'l6-hit', rx: 4 }), text(ox[i] + ow / 2, oy + 19, s, { cls: 'k-num' }), text(ox[i] + ow / 2, oy + 36, `t = ${t}`, { cls: 'k-tick' }))),
-          text(ph ? 16 : 432, ph ? oy + oh + 26 : oy + 26, '2 of 2: shattered', { anchor: 'start', cls: 'k-num' }))),
     ];
   };
 
@@ -100,6 +92,36 @@ export default k => {
           text(sl - 8, by + 34, 'inside a strip', { anchor: 'end', cls: 'k-num-accent' }))),
       g({}, keep(x0 + 6, ky - 4, dot), text(x0 + 18, ky, 'keep example', { anchor: 'start', cls: 'k-label' }),
         junk(x0 + (ph ? 150 : 170), ky - 4, dot - 0.5), text(x0 + (ph ? 162 : 182), ky, 'junk example', { anchor: 'start', cls: 'k-label' })),
+    ];
+  };
+
+  const ENDS_XS = [0.04, 0.17, 0.31, 0.48, 0.566, 0.64, 0.71, 0.79, 0.884, 0.93, 0.97];
+
+  const ends = L => {
+    const ph = L.phone;
+    const x0 = ph ? 16 : 40, x1 = ph ? 304 : 560, ly = 132;
+    const X = v => x0 + (x1 - x0) * v;
+    const A = 0.55, B = 0.9, H = 0.025, inside = ENDS_XS.filter(x => x >= A && x <= B);
+    const lo = Math.min(...inside), hi = Math.max(...inside);
+    const dot = ph ? 3.5 : 4.5;
+    return [
+      line(x0, ly, x1, ly, { cls: 'k-axis' }),
+      [[0, '0'], [1, '1']].map(([v, s]) => text(X(v), ly + 22, s, { cls: 'k-tick' })),
+      step(1, 'the true junk band from 0.55 to 0.9, with a strip holding half of epsilon at each end',
+        g({ anim: fade(0.2) },
+          rect(X(A), ly - 56, X(A + H) - X(A), 56, { cls: 'l6-strip' }), rect(X(B - H), ly - 56, X(B) - X(B - H), 56, { cls: 'l6-strip' }),
+          line(X(A), ly - 56, X(B), ly - 56, { cls: 'l6-truth' }),
+          text(X((A + B) / 2), ly - 66, 'true junk', { cls: 'k-num-ok' }),
+          text(X(A) - 8, ly - 34, 'strip ε/2', { anchor: 'end', cls: 'k-label' }),
+          text(X(B) + (ph ? -2 : 8), ph ? ly - 82 : ly - 34, 'strip ε/2', { anchor: ph ? 'end' : 'start', cls: 'k-label' }))),
+      step(2, 'training scores: keep outside the band, junk inside; each end strip gets one',
+        g({ anim: fade(1.4) }, ENDS_XS.map(x => (x < A || x > B ? keep(X(x), ly, dot) : junk(X(x), ly, dot - 0.5))))),
+      step(3, 'the tightest interval runs from the lowest junk score to the highest, so only two small ends are missed',
+        g({ anim: fade(2.6) },
+          path(`M${r2(X(lo))} ${ly + 10}L${r2(X(lo))} ${ly + 36}L${r2(X(hi))} ${ly + 36}L${r2(X(hi))} ${ly + 10}`, { cls: 'l6-trap' }),
+          text(ph ? 304 : X((lo + hi) / 2), ly + 56, 'learned: lowest to highest junk', { anchor: ph ? 'end' : 'middle', cls: 'k-label' }))),
+      g({}, keep(x0 + 6, ly + 88, dot), text(x0 + 18, ly + 92, 'keep', { anchor: 'start', cls: 'k-label' }),
+        junk(x0 + 76, ly + 88, dot - 0.5), text(x0 + 88, ly + 92, 'junk', { anchor: 'start', cls: 'k-label' })),
     ];
   };
 
@@ -230,7 +252,7 @@ export default k => {
       labelAt = [p(6).cx - 8, low + 22, 'end'];
     }
     const lyy = ph ? 400 : 380;
-    const label = 'next lesson';
+    const label = 'later on';
     const lw = label.length * 7.44 + 8;
     const lx = labelAt[2] === 'start' ? labelAt[0] - 4 : labelAt[0] - lw + 4;
     return [
@@ -240,7 +262,7 @@ export default k => {
       text(labelAt[0], labelAt[1], label, { anchor: labelAt[2], cls: 'k-num-accent' }),
       STATEMENTS.map(node),
       g({}, path(`M${ph ? 16 : 24} ${lyy - 4}L${ph ? 48 : 56} ${lyy - 4}`, { cls: 'k-arrow', 'marker-end': head('') }),
-        text(ph ? 56 : 64, lyy, 'implies: a short step, shown next', { anchor: 'start', cls: 'k-label' })),
+        text(ph ? 56 : 64, lyy, 'implies: a short step', { anchor: 'start', cls: 'k-label' })),
       g({}, path(`M${ph ? 16 : 24} ${lyy + 20}L${ph ? 48 : 56} ${lyy + 20}`, { cls: 'k-arrow k-accent l6-hard', 'marker-end': head('accent') }),
         text(ph ? 56 : 64, lyy + 24, 'implies: the hard step', { anchor: 'start', cls: 'k-label' })),
     ];
@@ -269,21 +291,25 @@ export default k => {
   });
 
   return [
-    fig('restriction', [320, 572], 'Three labellings out of four',
-      'Thresholds tried in the three gaps around the scores 0.3 and 0.7: a cut-off at 0.1 labels the pair (1, 1), at 0.5 it labels (0, 1), at 0.9 it labels (0, 0); of the four labellings of the pair, (1, 0) is never made, so thresholds make 3 of 4 and do not shatter the pair; on the single score 0.3 they make both labellings, 2 of 2, and shatter it.',
-      'One threshold per gap is enough to find every labelling the class can make. On the pair {0.3, 0.7} thresholds make three of the four labellings and miss (1, 0), junk at 0.3 and keep at 0.7. On the single score 0.3 they make both, so that one-point set is shattered.',
-      restriction, 5),
+    fig('restriction', [262, 440], 'Three labellings out of four',
+      'Thresholds tried in the three gaps around the scores 0.3 and 0.7: a cut-off at 0.1 labels the pair (1, 1), at 0.5 it labels (0, 1), at 0.9 it labels (0, 0); of the four labellings of the pair, (1, 0) is never made, so thresholds make 3 of 4.',
+      'One threshold per gap finds every labelling the class can make. Three gaps, three of the four pairs, and nobody makes (1, 0): junk at 0.3, keep at 0.7.',
+      restriction, 4),
     fig('strips', [282, 276], 'One example in each strip',
       'The score line from 0 to 1 with the true cut-off t star at 0.6 and two strips beside it, from 0.5 to 0.6 and from 0.6 to 0.7, each holding probability epsilon = 0.1 for uniform scores; twelve training scores, keep below 0.6 and junk above, put at least one example in each strip; the learner\'s threshold is trapped between the largest keep score 0.561 and the smallest junk score 0.626, and even the worst trapped threshold, at 0.561, is wrong only on scores from 0.561 to 0.6, inside the left strip.',
       'Twelve training scores with the true cut-off at 0.6 and uniform scores, so each strip of width 0.1 holds probability ε = 0.1. Both strips received an example, so any threshold with no training mistakes sits between the largest keep score and the smallest junk score. Even the worst of them is wrong only inside one strip.',
       strips, 4),
+    fig('ends', [240, 240], 'One strip at each end',
+      'The score line with the true junk band from 0.55 to 0.9 and a narrow strip holding half of epsilon at each end; training scores keep outside and junk inside, one in each strip; the learned interval runs from the lowest junk score to the highest and misses only two small pieces at the ends.',
+      'The learned interval runs from the lowest junk example to the highest. With a junk example in each end strip, what it misses is at most ε/2 on each side.',
+      ends, 3),
     fig('rectangles', [364, 628], 'Four points yes, five points no',
       'Left, four points in a diamond and three of their sixteen labellings, each made by a rectangle around exactly the junk points, including top and bottom without left and right; all sixteen are made, so the diamond is shattered. Right, five points: the leftmost, rightmost, lowest and highest are picked, and the tightest rectangle around them also holds the fifth point, c 5, so the labelling with c 5 keep and the rest junk is impossible.',
       'A diamond of four points is shattered: for each choice of junk points a rectangle can pull in one edge to leave out any other point. With five points, take the leftmost, rightmost, lowest and highest. Any rectangle that holds those four spans both ranges, so it also holds the point left over, c₅, which therefore cannot be keep.',
       rectangles, 6),
     fig('theorem-map', [420, 440], 'Six statements, one property',
-      'The six statements of the fundamental theorem as boxes: 1 uniform convergence, 2 any ERM rule is an agnostic PAC learner, 3 agnostic PAC learnable, 4 PAC learnable, 5 any ERM rule is a PAC learner, 6 finite VC dimension; solid arrows for the short steps 1 to 2, 2 to 3, 3 to 4, 2 to 5, 4 to 6 and 5 to 6, and a dashed arrow for the hard step 6 to 1, proved in the next lesson; following the arrows from any statement reaches every other.',
-      'Each arrow says one statement implies another. Six of them are short steps, shown in the next section. The dashed arrow from a finite VC dimension back to uniform convergence is the hard one, proved in the next lesson. Follow the arrows from any box and you reach every other box, so the six statements say the same thing.',
+      'The six statements of the fundamental theorem as boxes: 1 uniform convergence, 2 any ERM rule is an agnostic PAC learner, 3 agnostic PAC learnable, 4 PAC learnable, 5 any ERM rule is a PAC learner, 6 finite VC dimension; solid arrows for the short steps 1 to 2, 2 to 3, 3 to 4, 2 to 5, 4 to 6 and 5 to 6, and a dashed arrow for the hard step 6 to 1, proved later on; following the arrows from any statement reaches every other.',
+      'Each arrow says one statement implies another. Six of them are short steps. The dashed arrow from a finite VC dimension back to uniform convergence is the hard one, proved later on. Follow the arrows from any box and you reach every other box, so the six statements say the same thing.',
       theoremMap),
   ];
 };

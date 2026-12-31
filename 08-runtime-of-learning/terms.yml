@@ -2,10 +2,6 @@
 computational complexity:
   kind: idea
   tip: "How much work the learner does to turn examples into a rule, and to use the rule."
-operations:
-  also: [operation]
-  kind: idea
-  tip: "The basic steps of a machine. Counting them measures running time without depending on how fast the machine is."
 feasible:
   also: [efficiently computable]
   kind: idea

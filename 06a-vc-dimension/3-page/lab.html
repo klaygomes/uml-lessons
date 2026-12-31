@@ -2,12 +2,11 @@
   <div class="task" data-k="task" hidden><p class="story" data-k="task-text"></p></div>
   <div data-k="ask"></div>
   <div data-k="explore-controls">
-    <p class="note">Each dot is a message’s spam score. Click a dot, or its button below, to switch it between keep (hollow) and junk (filled); drag it to move it. That asks the class for one labelling. The grid under the line is every labelling of your dots, one column each, read top to bottom as dot 1, dot 2, and so on: a filled cell is junk. The lab tries one hypothesis per gap between the dots, as in the snippets above, and lights each column some hypothesis produces.</p>
+    <p class="note">Each dot is a message. Click it to switch between keep (hollow) and junk (filled), and drag to move it: that asks the class for one labelling. Below, each column is one possible labelling, dot 1 on top. A lit column is one the class can make.</p>
     <div class="k-classes" role="group" aria-label="Hypothesis class">
       <button type="button" data-cls="thr" aria-pressed="false">Thresholds</button>
       <button type="button" data-cls="itv" aria-pressed="true">Intervals</button>
       <button type="button" data-cls="uni" aria-pressed="false">Unions of intervals</button>
-      <button type="button" data-cls="rec" aria-pressed="false">Rectangles (score and reputation)</button>
     </div>
     <div class="control">
       <label data-for="n">Points in the set C, |C|: <output data-k="n-out">4</output></label>
@@ -39,8 +38,7 @@
     <span><i class="k-lit"></i>a labelling the class makes</span>
     <span><i class="k-dim"></i>one it cannot make</span>
     <span><i class="k-ask-box"></i>the labelling you ask for</span>
-    <span><i class="k-hyp"></i>a hypothesis that makes it</span>
-    <span data-k="key-pin" hidden><i class="k-pin"></i>pinned labellings</span>
+    <span data-k="key-hyp"><i class="k-hyp"></i>a hypothesis that makes it</span>
   </div>
   <div class="key" data-k="key2" hidden>
     <span><i class="k-keep-bar"></i>keep example</span>
@@ -59,26 +57,16 @@
     <p class="k-win-head">Fixed: the filter ships with a certificate</p>
     <p data-k="win-cert"></p>
     <p>Messages filed wrong, per 1,000 fresh ones: <b data-k="win-now"></b><span data-k="win-first-wrap">; your first try filed <span data-k="win-first"></span> wrong</span>.</p>
-    <p class="k-story">The newsletters stay in the inbox, the junk goes to its folder, and the reviewer signs the launch: the promise holds whatever interval the newsletters carve out next week.</p>
+    <p class="k-story">The reviewer signs the launch. Retrain on 148 fresh labels next week and the same promise holds, wherever the band has moved.</p>
   </div>
   <div class="readout" aria-live="polite">
     <div class="result" data-k="result"></div>
     <p data-k="why"></p>
-    <p class="compare" data-k="compare" hidden></p>
   </div>
   <div class="row">
-    <button type="button" data-k="pin">Pin this</button>
     <button type="button" class="quiet" data-k="another" hidden>Try another</button>
     <button type="button" data-k="reset">Reset</button>
+    <button type="button" class="quiet" data-k="skip">Just tell me how it ends</button>
   </div>
-  <div data-k="tally-wrap">
-    <table class="k-tally">
-      <caption class="note">Your measurements: the largest set you have seen each class shatter, and the hunts to try.</caption>
-      <thead><tr><th scope="col">Class</th><th scope="col">Largest set shattered so far</th></tr></thead>
-      <tbody data-k="tally"></tbody>
-    </table>
-    <ol class="k-goals" data-k="goals"></ol>
-  </div>
-  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
 </template>
 <div class="lab" id="lab"></div>

@@ -1,13 +1,19 @@
 {
   "restriction": {
     "title": "Three labellings out of four",
-    "caption": "One threshold per gap is enough to find every labelling the class can make. On the pair {0.3, 0.7} thresholds make three of the four labellings and miss (1, 0), junk at 0.3 and keep at 0.7. On the single score 0.3 they make both, so that one-point set is shattered.",
+    "caption": "One threshold per gap finds every labelling the class can make. Three gaps, three of the four pairs, and nobody makes (1, 0): junk at 0.3, keep at 0.7.",
     "animated": true,
     "phone": true
   },
   "strips": {
     "title": "One example in each strip",
     "caption": "Twelve training scores with the true cut-off at 0.6 and uniform scores, so each strip of width 0.1 holds probability ε = 0.1. Both strips received an example, so any threshold with no training mistakes sits between the largest keep score and the smallest junk score. Even the worst of them is wrong only inside one strip.",
+    "animated": true,
+    "phone": true
+  },
+  "ends": {
+    "title": "One strip at each end",
+    "caption": "The learned interval runs from the lowest junk example to the highest. With a junk example in each end strip, what it misses is at most ε/2 on each side.",
     "animated": true,
     "phone": true
   },
@@ -19,7 +25,7 @@
   },
   "theorem-map": {
     "title": "Six statements, one property",
-    "caption": "Each arrow says one statement implies another. Six of them are short steps, shown in the next section. The dashed arrow from a finite VC dimension back to uniform convergence is the hard one, proved in the next lesson. Follow the arrows from any box and you reach every other box, so the six statements say the same thing.",
+    "caption": "Each arrow says one statement implies another. Six of them are short steps. The dashed arrow from a finite VC dimension back to uniform convergence is the hard one, proved later on. Follow the arrows from any box and you reach every other box, so the six statements say the same thing.",
     "animated": false,
     "phone": true
   }

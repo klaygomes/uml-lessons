@@ -4,12 +4,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_kit"))
 import page
 
+WAIT = "This opens once you’ve shipped a certified filter in the lab."
+LOCK = {"unlock": "act2", "auto": True, "note": WAIT}
 ok = page.build(
     Path(__file__).resolve().parents[1],
-    working=[{"section": "fix-the-bug", "from": "Three classes are on the table",
-              "through": "far too generous for a budget", "unlock": "act2",
-              "note": "The working below decides the challenge: which class to pick and why its budget is enough. It opens once you have shipped a certified filter in the lab.",
-              "button": "Show the working (opens after the challenge)",
-              "opened": "You have shipped a certified filter, so the working is open to read."}],
+    working=[
+        {"section": "the-newsletters-take-the-top", "from": "Why 148?", "through": "far too generous for a budget of 160", **LOCK},
+        {"section": "recap", "from": 'class="moment recap"', "through": 'class="moment recap"', **LOCK},
+        {"section": "the-next-bug", "from": "The newsletters stay in the inbox", "through": "careless clicks does it take", **LOCK},
+    ],
 )
 sys.exit(0 if ok else 1)

@@ -1,290 +1,283 @@
 # The VC Dimension
 
-## A threshold with no guarantee
+## Infinitely many rules, and it still learns
 
-The data team has shipped something you have wanted for a while. Their new scoring service reads a message, every word of it, and returns one number between 0 and 1: the message’s **spam score**. A high score means the message looks like junk. Your learner no longer has to choose among features. It has a single decision to make, and it is about where to draw a line. The new filter says:
+“I’ve got a pull request.” Your teammate is already turning her screen toward you.
+
+The data team now boils every message down to one number between 0 and 1, its **spam score**. The higher the score, the more the message smells like junk. Her new filter is one line long:
 
 > junk if the spam score is above \(t\).
 
-Your users label messages as before, and the learner picks \(t\). In testing it behaves beautifully. With a few dozen labels, the line lands within a whisker of where your users would have drawn it themselves.
+No feature list, no table of rules. The learner looks at the labelled mail and picks the cut-off \(t\). She has already tried it: a few dozen labels, and the line lands almost exactly where your users would have put it. It holds up on fresh mail too.
 
-Then comes the launch review. Since lesson 2, every launch has needed a guarantee: how many labels, and how sure can you be? Lesson 2 answered it for a finite list of rules. Lesson 1’s four one-feature rules, for instance, needed 44 labels to promise a true risk (the chance of mislabelling the next message) of at most 10%, on all but 5% of unlucky training sequences. So you open that finite-class guarantee,
+The reviewer reads the diff, reads it again, and types two words: “Certified how?”
 
-\[ m \ge \frac{\log(|\mathcal H|/\delta)}{\varepsilon}, \]
+Easy, you think. Since lesson 2 you’ve had a promise for exactly this kind of job. Take a finite list of rules \(\mathcal H\) with one perfect rule on it, and let ERM learn: it returns a rule with the fewest mistakes on the training mail. With probability at least \(1 - \delta\), that rule’s true risk is at most \(\varepsilon\), provided you have this many labels:
 
-and you stop. First, a reminder of what it says, read from the inside out.
-
-- \(\mathcal H\) is the hypothesis class, the list of rules the learner may choose from, and the bars \(|\mathcal H|\) mean “how many rules it has”.
-- \(\delta\) (delta) is the failure chance you tolerate, 0.05 above, so \(|\mathcal H|/\delta\) grows when the class gets bigger or when you ask to be surer.
-- \(\log\) is the natural logarithm, which turns a huge number into a modest one: \(\log(4/0.05) = \log 80 \approx 4.38\).
-- \(\varepsilon\) (epsilon) is the true risk you tolerate, 0.1 above, and dividing by it says that halving the tolerated risk doubles the labels.
-- \(m\) is the number of labelled examples, and \(\ge\) says any number at least this big will do.
-
-In plain words: **if a class has \(|\mathcal H|\) rules and the truth is one of them, about \(\log(|\mathcal H|/\delta)/\varepsilon\) labels make the rule with the fewest training mistakes have true risk at most \(\varepsilon\), with probability at least \(1 - \delta\).** With four rules, \(4.38/0.1 = 43.8\), so 44 labels.
-
-Now the question it asks: how many hypotheses are in your class? There is one threshold rule for every real number \(t\), so \(|\mathcal H|\) is infinite, and so is \(\log |\mathcal H|\). The agnostic version from lesson 4, for labels that no rule fits perfectly, needs \(\log(2|\mathcal H|/\delta)/(2\varepsilon^2)\) examples: the same pieces, with an extra factor 2 inside the log and the tolerance squared below, so halving \(\varepsilon\) now quadruples the labels. With four rules it asks for 254. With infinitely many rules it is infinite again. Here are both, as the class grows:
+::: formula
+\[ \part{m}{m} \ge \frac{\part{log}{\log\left(\part{ratio}{\part{size}{|\mathcal H|}/\part{delta}{\delta}}\right)}}{\part{eps}{\varepsilon}} \]
 
 ```python
 from math import ceil, log
 
-eps, delta = 0.1, 0.05
-for size in (4, 2 ** 64, 2 ** 128):
-    realizable = ceil(log(size / delta) / eps)
-    agnostic = ceil(log(2 * size / delta) / (2 * eps ** 2))
-    print(realizable, agnostic)
+for size in (4, 2 ** 64, 10 ** 100):
+    <<m|m>> = ceil(<<log|log(<<ratio|<<size|size>> / <<delta|0.05>>>>)>> / <<eps|0.1>>)
+    print(m)
 ```
 
-It prints `44 254`, then `474 2403`, then `918 4621`. Each line is one formula: `size` is \(|\mathcal H|\), and `ceil` rounds up to a whole number of labels. Push the size to infinity and both columns follow it. Every guarantee you own says “you need infinitely many labels”, which is a polite way of saying nothing.
+```text
+44
+474
+2333
+```
 
-You try the trick from lesson 4. A computer stores \(t\) as a 64-bit number, so in practice the class has at most \(2^{64}\) members, and the finite-class guarantee applies after all:
+- size: How many rules are on the list. The bars mean “how many elements”.
+  Here: lesson 1’s four one-feature rules, then \(2^{64}\), then a 1 with a hundred zeros.
+- delta: \(\delta\) (delta) is the failure chance you put up with. You’re betting on random labels, so you can’t ask for zero.
+  Here: 0.05, one unlucky batch of labels in twenty.
+- ratio: A longer list, or a smaller failure chance, makes this bigger.
+  Here: \(4/0.05 = 80\).
+- log: The natural logarithm, which turns a huge number into a modest one.
+  Here: \(\log 80 \approx 4.38\).
+- eps: \(\varepsilon\) (epsilon) is the true risk you put up with, the chance of mislabelling the next message. Halve it and you need twice the labels.
+  Here: 0.1.
+- m: The number of labelled examples. Any number at least this big will do, so the code rounds up with `ceil`.
+  Here: \(4.38 / 0.1 = 43.8\), so 44.
+- all: The labels you need grow with the logarithm of the size of your list, divided by the risk you tolerate.
+  Here: 44 for four rules, and it keeps climbing as the list grows.
+:::
+
+**With a finite list that contains the truth, about \(\log(|\mathcal H|/\delta)/\varepsilon\) labels are enough for ERM to get true risk at most \(\varepsilon\), with probability at least \(1 - \delta\).** Now count your teammate’s list. There is one threshold rule for every real number \(t\). The list is infinite, its logarithm is infinite, and your formula solemnly asks for infinitely many labels. The version for mail that no rule fits perfectly, from lesson 4, has the same logarithm inside, so it asks for the same.
+
+You try to wriggle out. A computer stores \(t\) in 64 bits, so you could count \(2^{64}\) thresholds and get away with 948 labels, at \(\varepsilon = \delta = 0.05\). The reviewer isn’t having it: buy a 128-bit machine and the bill nearly doubles, for the same rule and the same mail.
+
+::: fold The 948, computed
+That’s lesson 4’s discretization trick: with at most \(2^{64}\) different thresholds, the finite-list formula works again. For \(\varepsilon = \delta = 0.05\):
 
 ```python
 from math import ceil, log
 
-eps, delta = 0.05, 0.05
-by_bits = ceil((64 * log(2) + log(1 / delta)) / eps)
-by_threshold_argument = ceil(log(2 / delta) / eps)
-print(by_bits, by_threshold_argument)
+eps = delta = 0.05
+for bits in (64, 128):
+    top = bits * log(2) + log(1 / delta)
+    print(bits, ceil(top / eps))
 ```
 
-It prints `948 74`. The line for `by_bits` is the finite-class formula with \(|\mathcal H| = 2^{64}\), written using \(\log 2^{64} = 64 \log 2\) and \(\log(a/\delta) = \log a + \log(1/\delta)\). Ignore the second number for now; it is where this lesson is heading. The first says 948 labels buy a true risk of at most 5% with probability at least 95%.
+It prints `64 948`, then `128 1835`. (The formula is the one above, with \(\log 2^{64} = 64 \log 2\).)
 
-The reviewer is not impressed, for two reasons. The first: if the machine moved to 128-bit numbers, your guarantee would double, while the rule, the users and the messages stayed exactly the same. A number that changes with the hardware is measuring the hardware, not the problem. The second reason is sharper. Lesson 5 proved that the class of all functions on an infinite domain cannot be learned at all, by any learner, from any number of examples. That class is infinite too. So infinitely many hypotheses *can* make learning impossible, and you have no tool that tells your infinite class apart from that one. Launch blocked, until you can say why your class is different.
+“So your users label twice as much mail because of the hardware?” says the reviewer. A number that changes with the machine is measuring the machine.
 
-Yet you have watched thresholds learn. So something about a class matters other than the number of hypotheses in it. What is it? This lesson finds it, gives it a name, and proves that it decides, completely, which classes can be learned.
+For mail that no rule fits perfectly, getting within \(\varepsilon\) of the best rule, with probability \(1 - \delta\), is guaranteed by \(2 \log(2|\mathcal H|/\delta)/\varepsilon^2\) labels (lesson 4). At \(\varepsilon = 0.1\) and \(\delta = 0.05\) that’s 1,016 labels for four rules, 9,611 for \(2^{64}\) and 18,483 for \(2^{128}\). Same logarithm, same trouble.
+:::
 
-## Thresholds learn anyway
+And you can’t wave infinity away. In lesson 5 you proved that the class of **all** yes/no rules on an infinite set of messages can’t be learned, by anyone, from any number of labels. That class is infinite too. So infinite *can* be fatal, and right now you have nothing that tells your teammate’s class apart from Theo’s.
 
-First let’s show that the reviewer is wrong about thresholds in particular, by proving a guarantee directly.
+Yet hers learns. You watched it. What does a threshold have that a count of rules can’t see?
 
-Here is the setting, in the language of lessons 2 and 3. A message is now represented by its spam score, so the domain set, the set of all possible inputs, is \(\mathcal X = [0, 1]\): every number from 0 to 1, both ends included. Pick a cut-off, say 0.6. A message scoring 0.75 is above it, so it is junk; one scoring 0.3 is below, so it is kept; one scoring exactly 0.6 is not above, so it is kept too. Written as a formula, for each real number \(t\), the **threshold** hypothesis is
+## Two messages, infinitely many rules
+
+First, your teammate’s rules, written down properly. There is one for each real number \(t\):
 
 \[ h_t(x) = \mathbb 1[x > t]. \]
 
-- \(x\) is a message’s score and \(t\) is the cut-off; the subscript in \(h_t\) says which cut-off this rule uses.
-- \(x > t\) is a yes/no question: is the score above the cut-off?
-- \(\mathbb 1[\cdot]\) is the **indicator**: it turns “yes” into 1 and “no” into 0.
+Here \(x\) is a score, and the **indicator** \(\mathbb 1[\cdot]\) turns “yes” into 1 and “no” into 0. With \(t = 0.6\), a score of 0.75 gets 1, junk, while 0.3 and 0.6 get 0, keep. All of them together are the class of **thresholds**, \(\mathcal H_{\mathrm{thr}} = \{h_t : t \in \mathbb R\}\).
 
-In plain words: **\(h_t\) says junk (1) when the score is above \(t\) and keep (0) otherwise.** With \(t = 0.6\):
+Now forget the infinite for a minute and take two messages. One has a spam score of 0.3, the other 0.7. A threshold rule gives each of them a label: 1 for junk, 0 for keep. So one rule, on these two messages, comes down to a pair such as \((0, 1)\): keep the first, junk the second.
 
-```python
-t = 0.6
-h_t = lambda x: int(x > t)
-print([h_t(x) for x in (0.3, 0.6, 0.75)])
-```
+::: guess
+There are infinitely many thresholds. How many **different pairs** can they produce on the scores 0.3 and 0.7?
 
-It prints `[0, 0, 1]`, the three messages above; `int(...)` plays the indicator.
+- Infinitely many, one per threshold: Each threshold does give a pair. But a pair is two yes/no answers. How many different pairs even exist?
+- All 4: That’s every pair there is, so it’s a fair ceiling. Now try to build each one. Is there one that fights back?
++ Only 3: Yes. Three, out of four.
+- Only 2: “Keep both” and “junk both” are easy. Look for a cut-off between the two scores.
 
-The class of thresholds is \(\mathcal H_{\mathrm{thr}} = \{ h_t : t \in \mathbb R \}\). Read the braces and colon as “the set of all \(h_t\) such that”, and \(t \in \mathbb R\) as “\(t\) is any real number”: one rule per cut-off, infinitely many rules. We assume realizability: the true labelling is \(f = h_{t^\star}\) for some unknown cut-off \(t^\star\) (read “t star”), the one your users carry in their heads.
+---
 
-A reminder of the notation. The true risk \(L_{\mathcal D}(h)\) is measured against \(\mathcal D\), the distribution of arriving mail, and the training sequence \(S\) is the list of \(m\) labelled examples, drawn i.i.d. (independently, each from the same \(\mathcal D\)). ERM, empirical risk minimization, returns a rule with the fewest mistakes on \(S\); we write \(h_S\) for the rule it returns. Recall from lesson 3 that a class is **PAC learnable** when some learner, given at least \(m_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples from any distribution, labelled by any \(f\) the class realizes, returns a hypothesis with true risk at most \(\varepsilon\) with probability at least \(1 - \delta\). Here \(m_{\mathcal H}(\varepsilon, \delta)\), the **sample complexity**, is a number of labels that depends only on the two tolerances, never on \(\mathcal D\) or \(f\). For lesson 1’s four rules at \(\varepsilon = 0.1\), \(\delta = 0.05\), it was 44.
+Slide the cut-off along the line and watch the pair. Below 0.3, both messages are above it: \((1, 1)\). From 0.3 up to just below 0.7: \((0, 1)\). From 0.7 up: \((0, 0)\). Nothing changes while the cut-off moves inside a gap, so that’s the whole list.
 
-We need one mild assumption about the scores: no single score value carries positive probability. A score computed from a whole message is a continuous quantity, so this is a fair assumption, and it lets us cut the score line into pieces of exactly the probability we want.
+The missing pair is \((1, 0)\), junk at 0.3 and keep at 0.7. A threshold that calls 0.3 junk calls everything above 0.3 junk too.
+:::
 
-What should we expect? With tolerances \(\varepsilon = \delta = 0.1\), we will see that 30 labels are enough for thresholds, whatever the mail looks like, and with \(\varepsilon = \delta = 0.05\), 74. Here is the general statement.
+[[diagram:restriction]]
 
-**Claim (thresholds are PAC learnable).** Let \(\varepsilon, \delta \in (0, 1)\), that is, both strictly between 0 and 1. Every ERM learner for \(\mathcal H_{\mathrm{thr}}\), given
+**Infinitely many rules, but seen from two messages they do only three different things.** Your training mail is all the learner ever sees, and on that mail, thousands of rules are the same rule wearing different numbers.
 
-\[ m \ge \frac{\log(2/\delta)}{\varepsilon} \]
+So let’s count what a class can *do*, not what it contains. The set of messages we test it on is \(C = \{c_1, \dots, c_m\}\), with \(m\) points taken from the **domain** \(\mathcal X\), the set of everything that could arrive. (\(m\) again, but these are any messages we pick to test the class on, not your training mail.) Here the domain is every score from 0 to 1.
 
-examples, returns a hypothesis with \(L_{\mathcal D}(h_S) \le \varepsilon\) with probability at least \(1 - \delta\). So \(m_{\mathcal H_{\mathrm{thr}}}(\varepsilon, \delta) \le \lceil \log(2/\delta)/\varepsilon \rceil\).
+**Definition (restriction).** Let \(\mathcal H\) be a class of functions from \(\mathcal X\) to \(\{0, 1\}\), and let \(C = \{c_1, \dots, c_m\} \subset \mathcal X\). The **restriction** of \(\mathcal H\) to \(C\) is the set of label vectors that the rules of \(\mathcal H\) produce on \(C\):
 
-Compare it with the finite-class formula: \(|\mathcal H|\) has been replaced by 2, as if the infinite class of thresholds were a class of two rules. The ceiling brackets \(\lceil \cdot \rceil\) round up to the next whole number. In plain words: **about \(\log(2/\delta)/\varepsilon\) labels give any ERM threshold a true risk of at most \(\varepsilon\), with probability at least \(1 - \delta\).** At \(\varepsilon = \delta = 0.1\): \(\log 20 \approx 3.00\), divided by 0.1 is 29.96, rounded up to 30. The line computing `m` in the simulation after the proof is this formula, and so is `by_threshold_argument` in the 64-bit snippet, which gave 74 at 0.05 against 948 from counting floating-point numbers.
-
-Before the proof, a picture of where the mistakes can live. Draw the score line with \(t^\star\) marked. Just to the left of \(t^\star\) lies a strip of scores that carries probability exactly \(\varepsilon\); just to the right lies another. If the training sequence puts at least one example in each strip, the learner’s threshold is trapped between them, and every mistake it can make lies inside one strip.
-
-[[diagram:strips]]
-
-Two pieces of notation for the proof. A strip of scores is written with brackets: \((a, b]\) means every score above \(a\) and up to \(b\), the round bracket saying the end is left out and the square one that it is kept in, so with \(t^\star = 0.6\) the strip \((0.5, 0.6]\) holds 0.55 and 0.6 but not 0.5. And \(\mathbb P_{x \sim \mathcal D}[x \in (a, b]]\), read “the probability that a score \(x\) drawn from \(\mathcal D\) lands in the strip”, is the share of arriving mail whose score falls there; for uniform scores it is just the strip’s width, 0.1 here.
-
-*Proof.* Choose \(a_0 < t^\star\) so that \(\mathbb P_{x \sim \mathcal D}[x \in (a_0, t^\star]] = \varepsilon\), and \(a_1 > t^\star\) so that \(\mathbb P[x \in (t^\star, a_1]] = \varepsilon\). Such points exist because no single score carries probability, so the probability of \((a, t^\star]\) moves continuously as \(a\) slides. If all the scores below \(t^\star\) together carry probability at most \(\varepsilon\), set \(a_0 = -\infty\) instead, and similarly \(a_1 = +\infty\).
-
-Now look at what ERM returns. Let \(b_0\) be the largest score among the keep examples in \(S\), and \(b_1\) the smallest score among the junk examples (\(b_0 = -\infty\) if there is no keep example, \(b_1 = +\infty\) if there is no junk example). Under realizability, \(h_{t^\star}\) has empirical risk 0 (no mistakes on \(S\)), so ERM returns some **consistent** \(h_t\), one that also makes no mistakes on \(S\), and \(h_t\) is consistent exactly when every keep score is at most \(t\) and every junk score is above \(t\): that is, \(b_0 \le t < b_1\).
-
-Where can \(h_t\) be wrong? It disagrees with the truth exactly on the scores between \(t\) and \(t^\star\): on \((t, t^\star]\) if \(t < t^\star\), and on \((t^\star, t]\) if \(t \ge t^\star\). Suppose \(S\) has an example in each strip. An example in \((a_0, t^\star]\) is a keep example, so \(b_0 > a_0\), so \(t > a_0\), and when \(t < t^\star\) the mistakes lie in \((a_0, t^\star]\), probability at most \(\varepsilon\). An example in \((t^\star, a_1]\) is a junk example, so \(b_1 \le a_1\), so \(t < a_1\), and when \(t \ge t^\star\) the mistakes lie in \((t^\star, a_1]\), probability at most \(\varepsilon\). (If a strip was set to infinity, the same conclusion holds for free, since all the scores on that side carry at most \(\varepsilon\).) So \(L_{\mathcal D}(h_S) > \varepsilon\) can only happen if some strip is empty.
-
-What is the chance that the left strip receives no example? Each of the \(m\) scores misses it with probability \(1 - \varepsilon\), and they are drawn independently, so all of them miss it with probability \((1 - \varepsilon)^m \le e^{-\varepsilon m}\), using \(1 - \varepsilon \le e^{-\varepsilon}\) from lesson 2, with \(e \approx 2.718\) Euler’s number. The power multiplies \(m\) copies of the miss chance, one per independent example; with \(\varepsilon = 0.1\) and \(m = 30\) it is \(0.9^{30} \approx 0.042\), under \(e^{-3} \approx 0.050\). The same holds for the right strip. The **union bound** from lesson 2 says that the chance that at least one of several bad events happens is at most the sum of their chances. Here the bad events are “left strip empty” and “right strip empty”, so
-
-\[ \mathbb P_{S \sim \mathcal D^m}\left[ L_{\mathcal D}(h_S) > \varepsilon \right] \le 2 e^{-\varepsilon m}, \]
-
-and \(2e^{-\varepsilon m} \le \delta\) exactly when \(m \ge \log(2/\delta)/\varepsilon\), by taking logs of both sides. \(\blacksquare\)
-
-Read the last display from the inside out. \(L_{\mathcal D}(h_S) > \varepsilon\) is the bad event: the rule ERM returned is worse than tolerated. The subscript \(S \sim \mathcal D^m\) on \(\mathbb P\) says where the randomness lives: the whole training sequence, \(m\) examples drawn i.i.d. from \(\mathcal D\), which is what \(\mathcal D^m\) means. On the right, the 2 counts the strips and \(e^{-\varepsilon m}\) is the bound for one strip. In plain words: **the chance of training on an unlucky sequence is at most twice the chance that one given strip stays empty.** With \(\varepsilon = 0.1\) and \(m = 30\):
-
-```python
-from math import exp
-
-eps, m = 0.1, 30
-one_strip = (1 - eps) ** m
-print(round(one_strip, 4), round(exp(-eps * m), 4),
-      round(2 * exp(-eps * m), 4))
-```
-
-It prints `0.0424 0.0498 0.0996`: one strip stays empty with chance about 4.2%, the exponential bound rounds that up to 5%, and the union bound doubles it to just under \(\delta = 10\%\).
-
-Let’s watch it happen, and take the worst learner the claim allows: among all the consistent thresholds, it always returns the one with the largest true risk. With \(t^\star = 0.6\), uniform scores and \(\varepsilon = \delta = 0.1\):
-
-```python
-import math
-import random
-
-eps, delta, t_star = 0.1, 0.1, 0.6
-m = math.ceil(math.log(2 / delta) / eps)
-
-def worst_risk(S):
-    b0 = max([x for x, y in S if y == 0], default=0.0)
-    b1 = min([x for x, y in S if y == 1], default=1.0)
-    return max(t_star - b0, b1 - t_star)
-
-rng, trials, fails = random.Random(0), 100_000, 0
-for _ in range(trials):
-    xs = [rng.random() for _ in range(m)]
-    fails += worst_risk([(x, int(x > t_star)) for x in xs]) > eps
-print(m, fails / trials, round(2 * math.exp(-eps * m), 4))
-```
-
-It prints `30 0.08507 0.0996`. Thirty labels; even the most unlucky ERM learner fails about 8.5% of the time (the exact figure is \(2(0.9)^{30} - (0.8)^{30} \approx 8.35\%\)); and the bound \(2e^{-3} \approx 9.96\%\) sits just above, under \(\delta = 10\%\).
-
-Notice what the proof never did. It never counted hypotheses. It used one fact about thresholds: two well-placed examples, one on each side of \(t^\star\), pin the threshold down. That is a fact about how thresholds can *label* points, and it is the thread we pull next.
-
-## What a class can do to a few messages
-
-Take a small set of scores, say \(C = \{0.3, 0.7\}\), and ask: in how many different ways can thresholds label these two messages? Each hypothesis gives a pair of labels, one per score. Different thresholds may give the same pair, and we only care about the distinct pairs. A cut-off of 0.5 gives (keep, junk), or \((0, 1)\); a cut-off of 0.1 gives \((1, 1)\); a cut-off of 0.9 gives \((0, 0)\); and 0.55 or 0.4 give \((0, 1)\) again, nothing new. The collection of distinct pairs is what we want to name.
-
-**Definition (restriction).** Let \(\mathcal H\) be a class of functions from \(\mathcal X\) to \(\{0, 1\}\), and let \(C = \{c_1, \dots, c_m\} \subset \mathcal X\), a set of \(m\) points of the domain (\(\subset\) reads “is a subset of”). The **restriction** of \(\mathcal H\) to \(C\) is the set of label vectors that hypotheses in \(\mathcal H\) produce on \(C\):
-
-\[ \mathcal H_C = \{ (h(c_1), \dots, h(c_m)) : h \in \mathcal H \} \subseteq \{0, 1\}^m. \]
-
-From the inside out:
-
-- \((h(c_1), \dots, h(c_m))\) is one hypothesis’s answers on the \(m\) points, written in order as a vector of 0s and 1s.
-- The braces with the colon, \(\{ \dots : h \in \mathcal H \}\), collect that vector for every hypothesis \(h\) in the class. A set keeps each distinct vector once, so repeats vanish.
-- \(\{0, 1\}^m\) is the set of all vectors of \(m\) zeros and ones, and \(\subseteq\) says the restriction sits inside it.
-
-In plain words: **\(\mathcal H_C\) is the list of different ways the class can label the points of \(C\).** For \(C = \{0.3, 0.7\}\) and thresholds it is \(\{(0, 0), (0, 1), (1, 1)\}\), three vectors out of the four in \(\{0, 1\}^2\).
-
-Each vector in \(\mathcal H_C\) is a **labelling** of \(C\). There are \(2^m\) possible labellings of \(m\) points, so \(|\mathcal H_C| \le 2^m\), however many hypotheses \(\mathcal H\) has. Here it is in Python for thresholds; the set comprehension in `restriction` is the braces of the formula, one tuple per hypothesis, duplicates dropped:
+::: formula
+\[ \part{set}{\mathcal H_C} = \{ \part{vector}{(h(c_1), \dots, h(c_m))} : \part{every}{h \in \mathcal H} \} \part{inside}{\subseteq \{0, 1\}^m}. \]
 
 ```python
 def threshold(t):
     return lambda x: int(x > t)
 
-def restriction(H, C):
-    return sorted({tuple(h(c) for c in C) for h in H})
-
-def cuts(C):
-    p = sorted(C)
-    mids = [(a + b) / 2 for a, b in zip(p, p[1:])]
-    return [p[0] - 1] + mids + [p[-1]]
-
-for C in ([0.3], [0.3, 0.7]):
-    print(C, restriction([threshold(t) for t in cuts(C)], C))
+H = [threshold(t) for t in (0.1, 0.5, 0.9)]
+C = [0.3, 0.7]
+<<set|H_C>> = {<<vector|tuple(h(c) for c in C)>> <<every|for h in H>>}
+print(sorted(H_C), <<inside|len(H_C) <= 2 ** len(C)>>)
 ```
 
-It prints
-
-```
-[0.3] [(0,), (1,)]
-[0.3, 0.7] [(0, 0), (0, 1), (1, 1)]
+```text
+[(0, 0), (0, 1), (1, 1)] True
 ```
 
-Why is it enough to try a handful of thresholds when there are infinitely many? Because the labelling \(h_t\) gives to \(C\) depends only on which points of \(C\) lie above \(t\). Two thresholds in the same gap between consecutive points give the same labelling, so one threshold per gap (below everything, between each neighbouring pair, at or above the top) produces every labelling there is. An infinite class, seen through two points, is just three labellings.
+- vector: One rule’s answers on the points, written in order.
+  Here: cut-off 0.5 answers 0 at 0.3 and 1 at 0.7, so \((0, 1)\).
+- every: Do that for every rule in the class. The code can’t try them all, so it takes one threshold per gap, which is enough.
+  Here: three rules stand in for infinitely many.
+- set: The braces collect the vectors, and the colon reads “such that”. A set keeps each vector once, so the repeats vanish.
+  Here: three vectors.
+- inside: \(\{0, 1\}^m\) is every vector of \(m\) zeros and ones, and \(\subseteq\) says ours are among them. So there are never more than \(2^m\).
+  Here: at most \(2^2 = 4\).
+- all: The list of different ways the class can label these points.
+  Here: \(\{(0, 0), (0, 1), (1, 1)\}\).
+:::
 
-And look at which one is missing: \((1, 0)\), junk at 0.3 and keep at 0.7. No threshold can do that, because a threshold that calls 0.3 junk calls everything above 0.3 junk too.
+Each vector in \(\mathcal H_C\) is called a **labelling** of \(C\). **\(|\mathcal H_C|\), the number of labellings, is finite even when \(\mathcal H\) isn’t.** That’s the quantity to watch.
 
-**Definition (shattering).** A class \(\mathcal H\) **shatters** a finite set \(C \subset \mathcal X\) when its restriction to \(C\) contains every labelling: \(|\mathcal H_C| = 2^{|C|}\).
+### Shattered, or not
 
-Read the equation as a count. \(|C|\) is how many points \(C\) has, \(2^{|C|}\) is how many labellings those points have in all (two choices per point), and \(|\mathcal H_C|\) is how many of them the class actually produces. In plain words: **the class shatters \(C\) when it can label the points of \(C\) in every possible way.** The snippet above already did the count: on \(\{0.3\}\) thresholds produce 2 of \(2^1 = 2\) labellings, so they shatter it; on \(\{0.3, 0.7\}\) they produce 3 of \(2^2 = 4\), so they do not.
+Some classes manage every labelling there is.
 
-Thresholds shatter every single point \(\{c\}\): take \(t = c - 1\) for junk and \(t = c + 1\) for keep. They shatter no set of two points \(c_1 < c_2\), because \((1, 0)\) is always missing.
+**Definition (shattering).** A class \(\mathcal H\) **shatters** a finite set \(C \subset \mathcal X\) when \(\mathcal H_C\) contains every labelling of \(C\), that is, \(|\mathcal H_C| = 2^{|C|}\).
 
-[[diagram:restriction]]
+Here \(|C|\) is the number of points, and each point doubles the number of labellings. Thresholds shatter the single point \(\{0.3\}\): a cut-off below it says junk, one above it says keep. They don’t shatter the pair you just tried: one labelling of it never shows up.
 
-Why should shattering matter? Think back to the No-Free-Lunch theorem of lesson 5. Its adversary took a set \(C\) of \(2m\) messages and looked at all \(2^{2m}\) ways to label them. For each labelling it built a distribution, uniform on \(C\) and labelled that way. A learner that has seen at most \(m\) of the \(2m\) messages knows nothing about the labels of the others, and the adversary chose the labelling that made the learner pay. The conclusion: some distribution makes the learner’s true risk at least \(1/8\) with probability at least \(1/7\).
+::: talk
+**Count:** I have infinitely many thresholds. Surely that makes me powerful.
 
-In the PAC model, though, the adversary is restricted: it may only use labellings that some \(h \in \mathcal H\) achieves with risk 0. On \(C\), that means labellings in \(\mathcal H_C\). Now suppose \(\mathcal H\) shatters \(C\). Then every labelling of \(C\) is in \(\mathcal H_C\), the restriction costs the adversary nothing, and the whole argument goes through inside the PAC model. In the statement, \(\mathcal X \times \{0, 1\}\) is the set of pairs (score, label), so \(\mathcal D\) chooses both the message and its label, and \(A(S)\) is the rule learner \(A\) returns after training on \(S\).
+**Shattering:** Show me what you do with two messages.
 
-**Corollary (shattering defeats every learner).** Let \(\mathcal H\) be a class of functions from \(\mathcal X\) to \(\{0, 1\}\), and \(m\) a training sequence size. If some set \(C \subset \mathcal X\) of size \(2m\) is shattered by \(\mathcal H\), then for every learner \(A\) there exist a distribution \(\mathcal D\) over \(\mathcal X \times \{0, 1\}\) and a hypothesis \(h \in \mathcal H\) with \(L_{\mathcal D}(h) = 0\), such that with probability at least \(1/7\) over \(S \sim \mathcal D^m\), \(L_{\mathcal D}(A(S)) \ge 1/8\).
+**Count:** Three different things.
 
-In plain words: **if the class can label some \(2m\) messages in every way, then for any learner there is a world the class fits perfectly in which, at least one time in seven, \(m\) labels leave the learner wrong on at least one message in eight.** The class of all rules on lesson 1’s sixteen tiny-world messages labels those sixteen in every way, so with \(m = 8\) labels every learner can be pushed into that trap.
+**Shattering:** A list of four rules can manage four.
 
-*Proof idea.* Run the No-Free-Lunch construction on the shattered set \(C\). Each of its labellings \(f_i: C \to \{0,1\}\) equals the restriction of some \(h_i \in \mathcal H\), because \(\mathcal H\) shatters \(C\), and \(h_i\) has true risk 0 under the distribution built from \(f_i\). So every distribution the adversary uses is realizable by \(\mathcal H\), and the theorem’s conclusion applies to it unchanged. \(\blacksquare\)
+**Count:** But I’m *infinite*!
 
-There is an old saying behind this: an explanation that can explain anything explains nothing. If the class can label half the set any way at all and the other half any way at all, then the labels you have seen say nothing about the labels you have not.
+**Shattering:** Infinitely many of you, three different answers. I count the answers.
+:::
 
-## The VC dimension
+So the question to ask a class is: how big a set can it still shatter?
 
-So the question to ask of a class is not “how many hypotheses?” but “how large a set can it shatter?”
+**Definition (VC dimension).** The **VC dimension** of \(\mathcal H\), written \(\mathrm{VCdim}(\mathcal H)\), is the largest size of a set \(C \subset \mathcal X\) that \(\mathcal H\) shatters. If \(\mathcal H\) shatters sets of every finite size, its VC dimension is infinite, written \(\infty\).
 
-**Definition (VC dimension).** The **VC dimension** of a class \(\mathcal H\), written \(\mathrm{VCdim}(\mathcal H)\), is the largest size of a set \(C \subset \mathcal X\) that \(\mathcal H\) shatters. If \(\mathcal H\) shatters sets of every finite size, its VC dimension is infinite, written \(\infty\).
+In other words, **the VC dimension is the most points the class can label in every possible way.** The V and the C are Vladimir Vapnik and Alexey Chervonenkis, who studied this measure in the Soviet Union in the late 1960s.
 
-In plain words: **the VC dimension is the most points the class can label in every possible way.** Thresholds shatter one point and no pair, so their VC dimension is 1.
+To show that a VC dimension is exactly \(d\), you owe two things, and they aren’t alike:
 
-The name honours Vladimir Vapnik and Alexey Chervonenkis, who discovered this characterization in 1970. An immediate consequence of the corollary:
+1. **Some** set of \(d\) points is shattered. Pick a friendly one. One example settles it.
+2. **Every** set of \(d + 1\) points fails. One example proves nothing here, you need an argument that works for any set. (Bigger sets then fail too: a shattered set of \(d + 2\) points would have shattered subsets of \(d + 1\).)
 
-**Theorem (infinite VC dimension means not PAC learnable).** If \(\mathrm{VCdim}(\mathcal H) = \infty\), then \(\mathcal H\) is not PAC learnable.
+For thresholds, step 1 is any single point. Step 2: take any two points \(c_1 < c_2\), and junk at \(c_1\) with keep at \(c_2\) is impossible. So thresholds have VC dimension 1. An infinite class of dimension one.
 
-*Proof.* Suppose some learner \(A\) PAC learns \(\mathcal H\), and pick \(\varepsilon < 1/8\) and \(\delta < 1/7\). Let \(m = m_{\mathcal H}(\varepsilon, \delta)\). Since the VC dimension is infinite, \(\mathcal H\) shatters some set of size \(2m\). By the corollary there is a realizable distribution on which, with probability at least \(1/7 > \delta\), \(A\) returns a hypothesis with true risk at least \(1/8 > \varepsilon\). That contradicts the PAC guarantee. \(\blacksquare\)
+Now you try a second class. Junk isn’t always “above a line”. It can be a band of scores, say from 0.4 to 0.8. The class of **intervals**, \(\mathcal H_{\mathrm{int}}\), has one rule \(h_{a,b}(x) = \mathbb 1[a \le x \le b]\) for every pair of ends \(a \le b\): junk exactly when the score is inside the band.
 
-The converse also holds: a finite VC dimension guarantees learnability. This lesson states it and puts it to work, and the next lesson proves it. But first let’s measure some classes. To prove \(\mathrm{VCdim}(\mathcal H) = d\), you need two things, and they are not symmetric:
+::: pencil
+Intervals shatter two points: cover neither, one, or both. Now take three scores \(c_1 < c_2 < c_3\). How many of the \(2^3 = 8\) labellings can intervals produce, and what is the VC dimension of intervals?
 
-1. **Some** set of size \(d\) is shattered by \(\mathcal H\). One example is enough.
-2. **Every** set of size \(d + 1\) fails to be shattered. One example is not enough; you need an argument that works for any set.
+:::: answer Check your answer
+Seven. The missing one is \((1, 0, 1)\): an interval that holds \(c_1\) and \(c_3\) holds everything between them, \(c_2\) included. That works for **any** three points, so no three are shattered. Two are, so \(\mathrm{VCdim} = 2\). (Whether a band includes its own ends changes none of this.)
 
-For thresholds, step 1 is any single point, and step 2 is the labelling \((1, 0)\), missing for every pair \(c_1 < c_2\). An infinite class with VC dimension 1: that is what you will tell the reviewer.
-
-## Four classes, measured
-
-**Intervals.** Suppose junk is not “above a line” but “inside a band of scores”: say junk between 0.4 and 0.8, so 0.5 is junk while 0.3 and 0.9 are kept. The class of **intervals** is \(\mathcal H_{\mathrm{int}} = \{ h_{a,b} : a \le b \}\), one rule for every pair of ends \(a\) (the bottom of the band) and \(b\) (the top), with
-
-\[ h_{a,b}(x) = \mathbb 1[a \le x \le b]. \]
-
-The chain \(a \le x \le b\) is one yes/no question, “is the score at least \(a\) and at most \(b\)?”, and the indicator turns the answer into 1 or 0. In plain words: **\(h_{a,b}\) says junk exactly when the score lies inside the band from \(a\) to \(b\).** With \(a = 0.4\), \(b = 0.8\), the scores 0.3, 0.5 and 0.9 get 0, 1 and 0. The `interval` function in the snippet below is this formula, the chained comparison included. (Whether the endpoints belong to the interval changes nothing below.) Two points \(\{1, 2\}\) are shattered: an interval can cover neither, either one, or both. Three points \(c_1 < c_2 < c_3\) are never shattered, because the labelling \((1, 0, 1)\) would need an interval containing \(c_1\) and \(c_3\) but not \(c_2\), which sits between them. So \(\mathrm{VCdim}(\mathcal H_{\mathrm{int}}) = 2\). Python agrees, trying intervals whose ends sit at the points themselves (and one past the end for the empty labelling), which again covers every labelling:
+Python agrees. Ends at the points themselves, plus one end past the last point for “junk nowhere”, cover every case:
 
 ```python
 def interval(a, b):
     return lambda x: int(a <= x <= b)
 
-def restriction(H, C):
-    return {tuple(h(c) for c in C) for h in H}
-
-def all_intervals(C):
-    ends = sorted(C) + [max(C) + 1]
-    return [interval(a, b) for a in ends for b in ends if a <= b]
-
-for C in ([1, 2], [1, 2, 3]):
-    HC = restriction(all_intervals(C), C)
-    print(C, len(HC), "of", 2 ** len(C))
-print("missing:", {(1, 0, 1)} - HC)
+C = [1, 2, 3]
+ends = C + [4]
+H = [interval(a, b) for a in ends for b in ends if a <= b]
+H_C = {tuple(h(c) for c in C) for h in H}
+print(len(H_C), (1, 0, 1) in H_C)
 ```
 
-It prints `[1, 2] 4 of 4`, then `[1, 2, 3] 7 of 8`, then `missing: {(1, 0, 1)}`.
+It prints `7 False`.
+::::
+:::
 
-**Axis-aligned rectangles.** Now give each message two scores: its spam score \(x_1\) and a second score \(x_2\) for its sender’s reputation. A rectangle rule says junk when both scores fall in a range, for instance a spam score of at least 0.5 together with a reputation of at most 0.3:
+::: /guess
 
-\[ h_{(a_1, a_2, b_1, b_2)}(x_1, x_2) = \mathbb 1[a_1 \le x_1 \le a_2 \text{ and } b_1 \le x_2 \le b_2], \]
+## Hunt for the missing labelling
 
-for \(a_1 \le a_2\) and \(b_1 \le b_2\). Call this class \(\mathcal H_{\mathrm{rec}}\).
+Your turn to poke at it. Each dot is a message on the score line, and you say which label you want each one to get. The class then tries to deliver. Make a prediction first, then hunt for something it can’t do.
 
-It is the interval rule twice, one band per score, joined by “and”; the four numbers in the subscript are the two bands’ ends. Drawn with \(x_1\) across and \(x_2\) up, the junk region is a rectangle with sides parallel to the axes, hence the name. In plain words: **junk exactly when the spam score is in one range and the reputation score is in another.** The rule from the opening sentence is \(a_1 = 0.5\), \(a_2 = 1\), \(b_1 = 0\), \(b_2 = 0.3\):
+[[lab]]
+
+Try all three buttons, and add dots. Two of these classes hit a wall, wherever you drag things. The third never does, and it deserves a section of its own.
+
+::: fold Finite lists: at most log2 of the size
+If \(\mathcal H\) is finite, then \(|\mathcal H_C| \le |\mathcal H|\), since every labelling needs at least one rule to produce it. Shattering \(C\) takes \(2^{|C|}\) labellings, so it’s impossible once \(2^{|C|} > |\mathcal H|\). Hence
+
+\[ \mathrm{VCdim}(\mathcal H) \le \log_2 |\mathcal H|, \]
+
+where \(\log_2 16 = 4\) because \(2^4 = 16\). Lesson 1’s four one-feature rules get \(\log_2 4 = 2\): four rules make at most four labellings, enough for two points, short of the eight that three need. **A list can’t shatter more points than the number of times its size can be halved.** The bound can be very loose. Take the scores \(1, 2, \dots, 16\) and the thresholds on them:
+
+```python
+from itertools import combinations
+from math import log2
+
+def vc_dim(H, X):
+    d = 0
+    for size in range(1, len(X) + 1):
+        for C in combinations(X, size):
+            if len({tuple(h(c) for c in C) for h in H}) == 2 ** size:
+                d = size
+    return d
+
+X = list(range(1, 17))
+H = [lambda x, t=t: int(x > t) for t in range(17)]
+print(len(H), vc_dim(H, X), round(log2(len(H)), 2))
+```
+
+It prints `17 1 4.09`. Seventeen rules, VC dimension 1. With \(k\) scores there are \(k + 1\) rules and the dimension stays 1, so the gap grows without limit.
+:::
+
+::: fold Rectangles: four points yes, five points no
+Give each message a second score, \(x_2\), for its sender’s reputation. A **rectangle** rule says junk when both scores fall in a range, with \(a_1 \le a_2\) and \(b_1 \le b_2\). The class of all such rules is \(\mathcal H_{\mathrm{rec}}\):
+
+::: formula
+\[ \part{rule}{h(x_1, x_2)} = \mathbb 1[\part{first}{a_1 \le x_1 \le a_2} \part{and}{\text{ and }} \part{second}{b_1 \le x_2 \le b_2}] \]
 
 ```python
 def rect(a1, a2, b1, b2):
-    return lambda x1, x2: int(a1 <= x1 <= a2 and b1 <= x2 <= b2)
+    return lambda x1, x2: int(<<first|a1 <= x1 <= a2>> <<and|and>> <<second|b1 <= x2 <= b2>>)
 
-h = rect(0.5, 1.0, 0.0, 0.3)
+<<rule|h = rect(0.5, 1.0, 0.0, 0.3)>>
 print(h(0.8, 0.2), h(0.8, 0.6), h(0.3, 0.2))
 ```
 
-It prints `1 0 0`: a spammy message from a bad sender is junk, the same message from a well-known sender is kept, and a clean message from a bad sender is kept. Its VC dimension is 4.
+```text
+1 0 0
+```
 
-For step 1, place four points in a diamond: top, right, bottom, left. Whatever subset you want labelled junk, a rectangle can wrap exactly those points, because each point of a diamond sticks out in its own direction and can be left out by pulling in one edge.
+- first: The spam score is in its range.
+  Here: \(0.5 \le 0.8 \le 1\), yes.
+- second: The reputation score is in its range.
+  Here: \(0 \le 0.2 \le 0.3\), yes, a sender with a poor record.
+- and: Both have to hold.
+  Here: the same spammy text from a well-known sender, reputation 0.6, is kept.
+- rule: \(\mathbb 1[\dots]\) is the **indicator**: 1 when the statement inside is true, 0 when it isn’t.
+  Here: junk, keep, keep.
+- all: It’s the interval rule twice, once per score, joined by “and”.
+  Here: drawn on a plane, the junk region is a rectangle with sides parallel to the axes.
+:::
 
-For step 2, take any five points. Pick a leftmost one (smallest first coordinate), a rightmost one, a lowest one and a highest one; that is at most four points, so at least one point, call it \(c_5\), was not picked. Now ask for the labelling “junk on the picked points, keep on \(c_5\)”. Any rectangle containing the picked points spans from the leftmost to the rightmost first coordinate and from the lowest to the highest second coordinate. The coordinates of \(c_5\) lie inside both ranges, so the rectangle contains \(c_5\) too. That labelling is impossible, so no five points are shattered.
+**The VC dimension of this class is 4.**
+
+*Four points are shattered.* Put them in a diamond: top, right, bottom, left. Choose any of them to be junk. A rectangle can wrap exactly those, because each point sticks out in its own direction and can be left out by pulling in one edge. (With nothing to wrap, park a tiny rectangle far away.)
+
+*No five points are.* Take any five. Pick a leftmost one, a rightmost one, a lowest one and a highest one. That’s at most four, so at least one point, \(c_5\), wasn’t picked. Ask for junk on the picked ones and keep on \(c_5\). A rectangle holding the picked points spans from the leftmost to the rightmost and from the lowest to the highest, so both coordinates of \(c_5\) are inside, and \(c_5\) gets junk. That labelling is impossible. \(\blacksquare\)
 
 [[diagram:rectangles]]
 
-To check this by brute force, use one fact: if any rectangle achieves a labelling, so does the *tightest* rectangle around the junk points, since it sits inside the other one and so contains no extra points. So a labelling is achievable exactly when the tightest rectangle around its junk points contains none of its keep points.
+Drag the dots around and see whether you can find five that survive.
+
+[[lab-rect]]
+
+A brute-force check uses one fact: if any rectangle makes a labelling, so does the *tightest* rectangle around the junk points, because it sits inside the other one. (In the code, \((9, 9)\) is the far-away point for “no junk at all”.)
 
 ```python
 from itertools import product
@@ -307,33 +300,41 @@ fives = [[(r(), r()) for _ in range(5)] for _ in range(10**4)]
 print(shatters(diamond), sum(map(shatters, fives)))
 ```
 
-It prints `True 0`: the diamond is shattered, and not one of ten thousand random five-point sets is. (The point \((9, 9)\) stands in for “no junk points”: a tiny rectangle far away contains nothing.) The random sets are evidence, not proof; the proof is the leftmost, rightmost, lowest, highest argument.
+It prints `True 0`: the diamond is shattered, and none of ten thousand random five-point sets is. The random sets are only evidence. The proof is the argument above.
+:::
 
-**Finite classes.** If \(\mathcal H\) is finite, then \(|\mathcal H_C| \le |\mathcal H|\) for every \(C\), since each labelling comes from at least one hypothesis. Shattering \(C\) needs \(2^{|C|}\) labellings, so it is impossible once \(2^{|C|} > |\mathcal H|\). Hence \(\mathrm{VCdim}(\mathcal H) \le \log_2 |\mathcal H|\). Here \(\log_2\) is the logarithm base 2, the power you must raise 2 to: \(\log_2 16 = 4\), because \(2^4 = 16\). In plain words: **a class of \(|\mathcal H|\) rules can shatter at most as many points as there are doublings in \(|\mathcal H|\).** Lesson 1’s four one-feature rules give \(\log_2 4 = 2\): four rules can make at most four labellings, exactly enough for two points and short of the eight that three points need. The last column of the snippet below computes \(\log_2 |\mathcal H|\) with `log2`. This bound can be very loose. Take the scores \(\{1, 2, \dots, 16\}\) and thresholds on them:
+::: fold Is it just the number of knobs? No
+So far the VC dimension has matched the number of numbers in a rule: one for a threshold, two for an interval, four for a rectangle. It’s a handy first guess, and it isn’t a law.
+
+Take one knob, \(\theta\) (theta), and the rule \(\mathbb 1[\sin(\theta x) > 0]\), for a message described by any real number \(x\): junk when the sine is positive.
+
+**This class has infinite VC dimension.** For any \(n\), take the points \(1, 2, 4, \dots, 2^{n-1}\) and any labelling \(y_1, \dots, y_n\). Write a number \(c\) in binary, right after the point: its \(i\)-th digit is 0 if you want point \(i\) junk and 1 if you want it kept, and add one more 1 at the end. Set \(\theta = 2\pi c\). At point \(2^{i-1}\) the angle is \(2\pi \cdot 2^{i-1} c\). Multiplying by \(2^{i-1}\) shifts the digits, and whole turns don’t change a sine, so only the digits from the \(i\)-th on matter. If they start with 0, you’re in the first half of the turn, where the sine is positive. If they start with 1, you’re past the half, where it’s negative. (The extra 1 at the end keeps you off the exact 0 and half.) So every labelling comes out. \(\blacksquare\)
 
 ```python
-from itertools import combinations
-from math import log2
+from itertools import product
+from math import pi, sin
 
-def vc_dim(H, X):
-    d = 0
-    for size in range(1, len(X) + 1):
-        for C in combinations(X, size):
-            HC = {tuple(h(c) for c in C) for h in H}
-            if len(HC) == 2 ** size:
-                d = size
-    return d
+def theta(ys):
+    digits = [1 - y for y in ys] + [1]
+    return 2 * pi * sum(d / 2 ** i for i, d in enumerate(digits, 1))
 
-k = 16
-X = list(range(1, k + 1))
-H = [lambda x, t=t: int(x > t) for t in range(k + 1)]
-print(len(H), vc_dim(H, X), round(log2(len(H)), 2))
+points = [2 ** i for i in range(8)]
+made = sum(all((sin(theta(ys) * x) > 0) == y
+               for x, y in zip(points, ys))
+           for ys in product([0, 1], repeat=8))
+print(made, 2 ** 8)
 ```
 
-It prints `17 1 4.09`: seventeen distinct thresholds, VC dimension 1, while \(\log_2 |\mathcal H| \approx 4.09\). With \(k\) scores the class has \(k + 1\) members and VC dimension 1, so the gap between \(\log_2 |\mathcal H|\) and the VC dimension grows without limit. The finite-class guarantee pays for \(\log |\mathcal H|\); we are about to see that the right price is the VC dimension.
+It prints `256 256`.
+:::
 
-**Unions of intervals.** Here is a class that is too rich. Let \(\mathcal H_{\cup}\) be every finite union of intervals: junk if the score falls in any one of finitely many bands, as many as you like. Given any finite set \(C\) and any labelling of it, put a tiny interval around each junk point and nothing around the keep points. That realizes the labelling, so \(\mathcal H_{\cup}\) shatters every finite set:
+## When a class can say anything
 
+Meet the third button. The class of **unions of intervals**, \(\mathcal H_{\cup}\), says junk when the score falls in any one of finitely many bands, as many as you like. Ask it for any labelling of any set, and it wraps a tiny band around each junk point. Done. It shatters every finite set, so its VC dimension is infinite.
+
+It sounds like a strength. It’s lesson 1’s memorizer, dressed up for the score line.
+
+::: fold Watch it shatter twelve points
 ```python
 from itertools import product
 import random
@@ -343,36 +344,94 @@ def bands_around(points, w=1e-9):
 
 rng = random.Random(0)
 C = sorted(rng.random() for _ in range(12))
-realized = set()
+made = set()
 for ys in product([0, 1], repeat=len(C)):
     h = bands_around([c for c, y in zip(C, ys) if y])
-    realized.add(tuple(h(c) for c in C))
-print(len(realized), 2 ** len(C))
+    made.add(tuple(h(c) for c in C))
+print(len(made), 2 ** len(C))
 ```
 
-It prints `4096 4096`: all \(2^{12}\) labellings of twelve random scores. So \(\mathrm{VCdim}(\mathcal H_{\cup}) = \infty\), and by the theorem above, \(\mathcal H_{\cup}\) is not PAC learnable. It is the memorizer of lesson 1, dressed up for the score line: it can wrap every junk example in its own little band and say nothing useful about the rest.
+It prints `4096 4096`, all \(2^{12}\) labellings.
+:::
 
-**VC dimension and the number of parameters.** In these examples the VC dimension equals the number of numbers that define a hypothesis: one for a threshold, two for an interval, four for a rectangle. That is often the case, and a handy first guess. It is not a law. Here is a rule with a single knob \(\theta\) (theta): multiply the input, any real number, by \(\theta\), take the sine, and call it junk when the sine is positive. With \(\theta = 1\), the inputs 1 and 2 have positive sines (0.84, 0.91) and are junk, while 4 and 5 have negative sines and are kept. As a class, that is \(\{ x \mapsto \lceil 0.5 \sin(\theta x) \rceil : \theta \in \mathbb R \}\). The arrow \(x \mapsto \dots\) reads “the rule that sends \(x\) to”; \(\sin(\theta x)\) lies between \(-1\) and 1, so half of it lies between \(-0.5\) and 0.5; and the ceiling \(\lceil \cdot \rceil\), rounding up to a whole number, turns anything in \((0, 0.5]\) into 1 and anything in \([-0.5, 0]\) into 0. In plain words: **junk exactly when \(\sin(\theta x) > 0\).**
+Why should that hurt? Remember the trap from lesson 5. You took \(2m\) messages, let the learner see at most \(m\) labels, and chose the labels of the others to punish it. The only thing that could stop you was a class: the truth had to be one of its rules. But if the class shatters those \(2m\) messages, **every** labelling is one of its rules. The restriction restricts nothing.
 
-```python
-from math import ceil, sin
+Here’s the damage in one sentence. **If a class can label some \(2m\) messages in every way, then whatever learner you bring, there’s a world the class fits perfectly where \(m\) labels leave it wrong on at least one message in eight, at least one time in seven.**
 
-h = lambda theta, x: ceil(0.5 * sin(theta * x))
-print([round(sin(x), 2) for x in (1, 2, 4, 5)])
-print([h(1.0, x) for x in (1, 2, 4, 5)])
-```
+**Corollary (shattering defeats every learner).** Suppose some set of \(2m\) messages is shattered by \(\mathcal H\), a class of rules from \(\mathcal X\) to \(\{0, 1\}\). Then for any learner \(A\) there is a world, a distribution \(\mathcal D\) over \(\mathcal X \times \{0, 1\}\), in which some \(h \in \mathcal H\) is never wrong, \(L_{\mathcal D}(h) = 0\), and yet after \(m\) labels \(L_{\mathcal D}(A(S)) \ge 1/8\) with probability at least \(1/7\) over \(S \sim \mathcal D^m\).
 
-It prints `[0.84, 0.91, -0.76, -0.96]` and `[1, 1, 0, 0]`. This class on the real line has one parameter and infinite VC dimension: for every \(d\) there are \(d\) points it shatters, because turning the single knob \(\theta\) makes the sine wave swing faster or slower, enough to place the junk and keep regions wherever you need. (Proving it is a good exercise in binary expansions.)
+Here \(A(S)\) is whatever rule the learner returns after seeing the training sequence \(S\).
 
-Now it’s your turn to hunt for labellings no class can make.
+::: fold Why, in three lines
+*Proof.* The No-Free-Lunch proof used only \(2m\) messages, so run it on \(C\). Each labelling of \(C\) that the adversary might pick is, because \(\mathcal H\) shatters \(C\), the behavior on \(C\) of some \(h \in \mathcal H\), and that \(h\) has true risk 0 in the world built from that labelling. So every world the adversary uses is one that \(\mathcal H\) fits perfectly, and the conclusion holds unchanged. \(\blacksquare\)
 
-[[lab]]
+For example, the class of all rules on lesson 1’s sixteen messages labels those sixteen in every way, so with \(m = 8\) labels every learner can be caught.
+:::
 
-## The fundamental theorem
+A class that can explain any labels has learned nothing from the ones it saw. And if it can do that with sets of every size, no number of labels is enough for every world. In lesson 3’s words, it isn’t **PAC learnable**: no learner can promise, from enough labels, true risk at most \(\varepsilon\) with probability at least \(1 - \delta\) on all mail that the class fits perfectly.
 
-We have shown one direction: infinite VC dimension rules out PAC learning. The converse is also true, and together they form the central result of this part of the course. It ties together every idea from lessons 2 to 5: learnability, ERM, uniform convergence and now the VC dimension.
+**Theorem (infinite VC dimension means not PAC learnable).** If \(\mathrm{VCdim}(\mathcal H) = \infty\), then \(\mathcal H\) is not PAC learnable.
 
-First, uniform convergence from lesson 4, idea before symbols. In lesson 1, the rule “unknown sender means junk” got 25% of its labelled examples wrong but 50% of all mail: a gap of 0.25 between how good it looked and how good it was. A training sequence is **\(\varepsilon\)-representative** when no rule in the class has a gap above \(\varepsilon\): every \(h \in \mathcal H\) has \(|L_S(h) - L_{\mathcal D}(h)| \le \varepsilon\). Here \(L_S(h)\) is the empirical risk, the share of the training sequence \(h\) gets wrong, \(L_{\mathcal D}(h)\) is the true risk, and the bars mean absolute value, the size of the gap whichever way it points. A class has the **uniform convergence property** when there is a sample size \(m^{\mathrm{UC}}_{\mathcal H}(\varepsilon, \delta)\) such that, for every distribution \(\mathcal D\), at least that many i.i.d. examples are \(\varepsilon\)-representative with probability at least \(1 - \delta\). The superscript UC only marks it as the uniform-convergence sample size, as opposed to the learning one. In plain words: **a class has uniform convergence when enough labels make every rule’s training score close to its true score, for every rule at once and whatever the mail looks like.** Thresholds on 200 uniform scores with \(t^\star = 0.6\), checked over cut-offs \(0, 0.01, \dots, 1\), where the true risk of \(h_t\) is just the distance \(|t - 0.6|\):
+*Proof.* Suppose a learner \(A\) PAC learns \(\mathcal H\). Pick \(\varepsilon < 1/8\) and \(\delta < 1/7\), and let \(m\) be the number of labels it asks for. The VC dimension is infinite, so \(\mathcal H\) shatters a set of size \(2m\). By the corollary there’s a world, fit perfectly by \(\mathcal H\), where with probability at least \(1/7 > \delta\) the learner’s true risk is at least \(1/8 > \varepsilon\). So the promise is broken. \(\blacksquare\)
+
+So \(\mathcal H_{\cup}\) is finished. No budget will save it.
+
+## The theorem that sorts them all
+
+That was the bad news. Here’s the good news, and it’s the center of this whole part of the course. **For yes/no rules, “learnable” and “finite VC dimension” are the same thing, and plain ERM does the learning.**
+
+So you never need a cleverer learner to make a class learnable. If anything can learn it, then “return the rule with the fewest mistakes on the training mail” can too. And with a finite VC dimension you even get lesson 4’s **uniform convergence**: with enough labels, every rule’s training score is close to its true score, all rules at once, except on rare unlucky batches.
+
+The name of all this is the **fundamental theorem of statistical learning**. It takes six properties that look nothing alike and says that a class with one of them has all six.
+
+::: fold The full statement, all six faces
+Two words first. **ERM** (empirical risk minimization) returns a rule with the fewest mistakes on the training mail. **Agnostic** PAC learning (lesson 3) is the no-excuses version: no rule need be perfect, and with enough labels the learner gets within \(\varepsilon\) of the best one, with probability at least \(1 - \delta\).
+
+**The fundamental theorem of statistical learning.** Take a class \(\mathcal H\) of rules from \(\mathcal X\) to \(\{0, 1\}\), scored with the 0-1 loss (a wrong label costs 1). These six are all true or all false together:
+
+1. \(\mathcal H\) has uniform convergence.
+2. Every ERM rule learns \(\mathcal H\) agnostically.
+3. Something learns \(\mathcal H\) agnostically.
+4. Something learns \(\mathcal H\) when a perfect rule exists (that’s PAC).
+5. Every ERM rule does that.
+6. \(\mathrm{VCdim}(\mathcal H)\) is finite.
+
+A statement about averages, four about learners, and a puzzle about labelling dots: **one property**.
+
+[[diagram:theorem-map]]
+
+Six of those arrows are short steps, proved in the next fold. The dashed one, from a finite VC dimension back to uniform convergence, is hard. We’ll take it on trust for now and put it to work, and later on you get the proof.
+:::
+
+::: fold The short arrows between the six faces
+**1 gives 2.** This is lesson 4. Suppose the training sequence \(S\) is \(\varepsilon/2\)-representative: every rule’s training score \(L_S(h)\) is within \(\varepsilon/2\) of its true score. Let \(h_S\) be what ERM returns and \(h\) any rule in the class.
+
+::: steps
+\(L_{\mathcal D}(h_S) \le L_S(h_S) + \varepsilon/2\)
+Why: \(S\) is representative, so \(h_S\) looks at most \(\varepsilon/2\) better than it is.
+
+\(L_S(h_S) + \varepsilon/2 \le L_S(h) + \varepsilon/2\)
+Why: ERM has the fewest training mistakes.
+
+\(L_S(h) + \varepsilon/2 \le L_{\mathcal D}(h) + \varepsilon\)
+Why: representative again, this time for \(h\).
+:::
+
+So \(h_S\) is within \(\varepsilon\) of the best rule, and uniform convergence gives such an \(S\) with probability at least \(1 - \delta\) once there are enough labels.
+
+**2 gives 3.** An ERM rule is a learner. If it succeeds, the class is agnostic PAC learnable.
+
+**3 gives 4, and 2 gives 5.** PAC is the special case where some rule has true risk 0. Then “within \(\varepsilon\) of the best rule” means “true risk at most \(\varepsilon\)”. Same learner, same number of labels.
+
+**4 gives 6, and 5 gives 6.** Read them backwards. With infinite VC dimension no learner PAC learns \(\mathcal H\), so 4 fails. A successful ERM rule would be a PAC learner, so 5 fails too.
+
+**The hard arrow, 6 gives 1,** takes two ideas. First, a class of VC dimension \(d\) produces only polynomially many labellings of \(m\) points, roughly \(m^d\) instead of \(2^m\) (**Sauer’s lemma**). Second, a sharpened lesson 4: few labellings are enough for uniform convergence. We’ll call that a small **effective size**.
+:::
+
+::: fold Uniform convergence, seen on 200 scores
+In lesson 1, “unknown sender means junk” got 25% of its examples wrong and 50% of all mail: a gap of 0.25 between how good it looked and how good it was. A training sequence \(S\) is **\(\varepsilon\)-representative** when no rule in the class has a gap above \(\varepsilon\): every \(h \in \mathcal H\) has \(|L_S(h) - L_{\mathcal D}(h)| \le \varepsilon\), where \(L_S\) is the share of \(S\) that \(h\) gets wrong. A class has uniform convergence when there is a number \(m^{\mathrm{UC}}_{\mathcal H}(\varepsilon, \delta)\), depending only on \(\varepsilon\) and \(\delta\), such that that many examples or more are \(\varepsilon\)-representative with probability at least \(1 - \delta\), for every \(\mathcal D\).
+
+Here are thresholds on 200 uniform scores with \(t^\star = 0.6\), checked at the cut-offs \(0, 0.01, \dots, 1\). With uniform scores, the true risk of \(h_t\) is the distance \(|t - 0.6|\):
 
 ```python
 import random
@@ -388,76 +447,363 @@ gap = max(abs(L_S(t) - abs(t - t_star)) for t in ts)
 print(round(gap, 4), gap <= eps)
 ```
 
-It prints `0.035 True`: the worst gap over 101 thresholds is 3.5 points, so this training sequence is 0.1-representative. The `max` over `ts` is the “every \(h\)” of the definition.
+It prints `0.035 True`: the worst gap over these 101 thresholds is 3.5 points. Checking every cut-off finds 4.4 at worst, so this sequence is 0.1-representative.
+:::
 
-Two more reminders from lesson 3. The **0-1 loss** charges 1 for a wrong label and 0 for a right one, so average loss is the share of mistakes. A class is **agnostic PAC learnable** when, with no assumption that any rule is perfect, some learner gets within \(\varepsilon\) of the best rule in the class, with probability at least \(1 - \delta\).
+The VC dimension doesn’t only say yes or no. Roughly, **\(d\), the VC dimension, takes over the job that \(\log |\mathcal H|\) had**: the labels you need grow with \(d\), up to constants nobody has told us (and, when some rule is perfect, maybe up to an extra \(\log(1/\varepsilon)\)).
 
-**The fundamental theorem of statistical learning.** Let \(\mathcal H\) be a class of functions from a domain \(\mathcal X\) to \(\{0, 1\}\), with the 0-1 loss. The following are equivalent:
+::: fold The exact price, with its unknown constants
+**The fundamental theorem, quantitative version.** Let \(\mathcal H\) be as above with \(\mathrm{VCdim}(\mathcal H) = d < \infty\). Then there are two fixed positive numbers \(C_1\) and \(C_2\), good for every such class, that fence in the labels needed for uniform convergence, agnostic PAC learning and PAC learning. For a class with at least two rules, and small \(\varepsilon\) and \(\delta\), those numbers \(m^{\mathrm{UC}}_{\mathcal H}\), \(m^{\mathrm{ag}}_{\mathcal H}\) and \(m_{\mathcal H}\) (each at \(\varepsilon, \delta\)) obey the bounds below.
 
-1. \(\mathcal H\) has the uniform convergence property.
-2. Any ERM rule is a successful agnostic PAC learner for \(\mathcal H\).
-3. \(\mathcal H\) is agnostic PAC learnable.
-4. \(\mathcal H\) is PAC learnable.
-5. Any ERM rule is a successful PAC learner for \(\mathcal H\).
-6. \(\mathcal H\) has a finite VC dimension.
+Three shapes do all the work. Call them \(A\), \(B\) and \(D\):
 
-Pause on how much this says. Six properties that look quite different, one statistical (uniform convergence), three about learners, one combinatorial, are the same property. In particular, if a binary classification problem can be learned at all, by any clever learner, then plain ERM learns it, and uniform convergence is the reason.
-
-The VC dimension does more than decide learnability. It also sets the price.
-
-**The fundamental theorem, quantitative version.** Let \(\mathcal H\) be as above with \(\mathrm{VCdim}(\mathcal H) = d < \infty\). There are absolute constants \(C_1, C_2\) such that:
-
-1. \(\mathcal H\) has the uniform convergence property with
-\[ C_1 \frac{d + \log(1/\delta)}{\varepsilon^2} \le m^{\mathrm{UC}}_{\mathcal H}(\varepsilon, \delta) \le C_2 \frac{d + \log(1/\delta)}{\varepsilon^2}. \]
-2. \(\mathcal H\) is agnostic PAC learnable with
-\[ C_1 \frac{d + \log(1/\delta)}{\varepsilon^2} \le m_{\mathcal H}(\varepsilon, \delta) \le C_2 \frac{d + \log(1/\delta)}{\varepsilon^2}. \]
-3. \(\mathcal H\) is PAC learnable with
-\[ C_1 \frac{d + \log(1/\delta)}{\varepsilon} \le m_{\mathcal H}(\varepsilon, \delta) \le C_2 \frac{d \log(1/\varepsilon) + \log(1/\delta)}{\varepsilon}. \]
-
-All three read the same way, so take the first from the inside out.
-
-- \(d\) is the VC dimension and \(\log(1/\delta)\) is the price of confidence: \(d + \log(1/\delta)\) adds the two.
-- Dividing by \(\varepsilon^2\) means halving the tolerance quadruples the labels; in the third line, where some rule is perfect, the division is by \(\varepsilon\) alone, so halving the tolerance only doubles them.
-- \(C_1\) and \(C_2\) are **absolute constants**: fixed numbers, the same for every class, distribution and tolerance. The theorem says they exist but not what they are.
-- The two \(\le\) signs trap the true sample size between a floor and a ceiling of the same shape.
-
-In plain words: **the labels a class needs grow in step with its VC dimension plus the log of one over the failure chance, divided by the tolerance squared (or, when some rule is perfect, roughly by the tolerance).** For thresholds, \(d = 1\), at \(\varepsilon = \delta = 0.05\):
+::: formula
+\[ \begin{gathered} \part{a}{A = \dfrac{d + \log(1/\delta)}{\varepsilon^2}} \\ \part{b}{B = \dfrac{d + \log(1/\delta)}{\varepsilon}} \\ \part{dd}{D = \dfrac{d \log(1/\varepsilon) + \log(1/\delta)}{\varepsilon}} \\ \part{uc}{C_1 A \le m^{\mathrm{UC}}_{\mathcal H} \le C_2 A} \\ \part{ag}{C_1 A \le m^{\mathrm{ag}}_{\mathcal H} \le C_2 A} \\ \part{pac}{C_1 B \le m_{\mathcal H} \le C_2 D} \end{gathered} \]
 
 ```python
 from math import log
 
 d, eps, delta = 1, 0.05, 0.05
-agnostic = (d + log(1 / delta)) / eps ** 2
-pac_low = (d + log(1 / delta)) / eps
-pac_high = (d * log(1 / eps) + log(1 / delta)) / eps
-print(round(agnostic), round(pac_low), round(pac_high))
+<<a|A = (d + log(1 / delta)) / eps ** 2>>
+<<b|B = (d + log(1 / delta)) / eps>>
+<<dd|D = (d * log(1 / eps) + log(1 / delta)) / eps>>
+<<uc|uc = A>>
+<<ag|ag = A>>
+<<pac|low, high = B, D>>
+print(round(uc), round(ag), round(low), round(high))
 ```
 
-It prints `1598 80 120`. These are the shapes without the unknown constants: the agnostic answer is some constant times 1,598, and the realizable one lies between a constant times 80 and a constant times 120. The direct argument’s 74 fits that picture.
+```text
+1598 1598 80 120
+```
 
-Compare with lessons 2 and 4: wherever \(\log |\mathcal H|\) stood, \(d\) now stands. That is the answer to the reviewer in one line. This quantitative version is proved in a later lesson. Its proof needs tools we don’t have yet; the proof in the next lesson gives a weaker bound with the same message.
+- a: \(d\) is the VC dimension and \(\log(1/\delta)\) is the price of confidence. Dividing by \(\varepsilon^2\) means that half the tolerance costs four times the labels.
+  Here: for thresholds, \(d = 1\), so \(A\) is about 1,598.
+- b: The same top, divided by \(\varepsilon\) only.
+  Here: about 80.
+- dd: Like \(B\), with an extra \(\log(1/\varepsilon)\) on \(d\).
+  Here: about 120.
+- uc: Uniform convergence has a floor and a ceiling of the same shape. \(C_1\) and \(C_2\) are **absolute constants**: fixed numbers, the same for every class and every world. The theorem says they exist, not what they are.
+  Here: a constant times 1,598.
+- ag: Agnostic learning costs the same, up to the constants.
+  Here: a constant times 1,598 again.
+- pac: When some rule is perfect, half the tolerance costs about twice the labels.
+  Here: between a constant times 80 and a constant times 120.
+- all: The labels a class needs grow with its VC dimension plus the log of one over the failure chance, divided by the tolerance squared, or roughly by the tolerance when some rule is perfect.
+  Here: shapes, not label counts, because the constants are unknown.
+:::
 
-One caution about scope. Both versions are about binary classification with the 0-1 loss. Similar results hold for some other problems, such as regression with the absolute or squared loss, but not for every learning problem: there are problems that can be learned even though uniform convergence fails, and problems where ERM fails while some other learner succeeds. Later lessons meet both.
+The proof of these bounds needs tools we don’t have yet. Later on.
 
-[[diagram:theorem-map]]
+One caution about scope: this is about yes/no labels and the 0-1 loss. Some other problems have similar theorems, such as regression with the absolute or squared loss. But not all: there are problems that can be learned without uniform convergence, and problems where ERM fails while another learner succeeds.
+:::
 
-## The easy arrows
+## How many labels, then?
 
-Most of the proof is a chain of short steps. Let’s walk around the circle.
+So thresholds are learnable. “Lovely,” says the reviewer. “How many labels?” And the theorem goes a bit quiet, because its constants are unknown. For your teammate’s filter you can get a real number, by hand.
 
-**1 implies 2.** This is lesson 4. If \(S\) is \(\varepsilon/2\)-representative, then for the ERM hypothesis \(h_S\) and any \(h \in \mathcal H\), \(L_{\mathcal D}(h_S) \le L_S(h_S) + \varepsilon/2 \le L_S(h) + \varepsilon/2 \le L_{\mathcal D}(h) + \varepsilon\): each outer step moves at most \(\varepsilon/2\) between training and true risk, and the middle step holds because ERM has the fewest training mistakes. So \(h_S\) is within \(\varepsilon\) of the best in the class, and uniform convergence makes \(S\) \(\varepsilon/2\)-representative with probability at least \(1 - \delta\) once \(m \ge m^{\mathrm{UC}}_{\mathcal H}(\varepsilon/2, \delta)\).
+::: guess
+Target: true risk at most 5%, with probability at least 95%. The 64-bit trick asked for 948 labels. How many can an argument that never counts rules get by with?
 
-**2 implies 3.** An ERM rule is a learner. If it succeeds, the class is agnostic PAC learnable.
+- About 948: It would be a sad coincidence. The 948 was mostly the 64 bits talking.
++ Fewer than 100: Yes. 74.
+- No finite number: That’s the fate of the unions, not of thresholds.
 
-**3 implies 4, and 2 implies 5.** PAC learning is the special case of agnostic PAC learning in which some \(h \in \mathcal H\) has true risk 0. In that case \(\min_{h \in \mathcal H} L_{\mathcal D}(h) = 0\), where \(\min_{h \in \mathcal H}\) means “the smallest value over all rules in the class”, the true risk of the best rule, and the agnostic promise “true risk at most \(\min_h L_{\mathcal D}(h) + \varepsilon\)” becomes the PAC promise “true risk at most \(\varepsilon\)”. The same learner, with the same sample complexity, keeps it.
+---
 
-**4 implies 6, and 5 implies 6.** Read them backwards. If the VC dimension were infinite, the theorem in “The VC dimension” says no learner PAC learns \(\mathcal H\), so 4 fails. And 5 implies 4, since a successful ERM rule is a PAC learner, so 5 fails too.
+74 labels. Here’s why so few.
+:::
 
-**6 implies 1.** This is the hard one, and its proof gets a lesson of its own, the next one. For now we take it on trust, and this lesson puts the theorem to work. Here is the plan, so you know what is coming. It has two parts. First, **Sauer’s lemma**: a class of VC dimension \(d\), however large, produces only polynomially many labellings of \(m\) points, roughly \(m^d\) instead of \(2^m\). Second, a generalization of lesson 4: uniform convergence holds whenever a class has few labellings in this sense, which we will call a small **effective size**.
+Put the true cut-off, the one your users carry in their heads, at \(t^\star\) (“t star”). We assume there is one (that’s lesson 3’s **realizability**: some rule in the class is perfect), and that the mail is scored smoothly enough that no single score has a probability of its own.
 
-## ERM on the score line, as code
+The rest is as before. \(\mathcal D\) is how mail really arrives, the training sequence \(S\) is your \(m\) labelled messages, each drawn from \(\mathcal D\) independently of the others, and ERM hands back a rule \(h_S\) with the fewest mistakes on \(S\).
 
-The fundamental theorem says ERM is the learner to run. On the score line it is fast, and it handles the agnostic case, where labels may be noisy and no hypothesis is consistent. Here is ERM for thresholds and for intervals. Each takes a training sequence \(S\) of \(m\) examples \((x_i, y_i)\).
+Now mark a strip of scores just left of \(t^\star\), wide enough that a share \(\varepsilon\) of all mail lands in it. Mark another just right of it.
+
+[[diagram:strips]]
+
+The whole trick is in the picture. **If your labelled mail has at least one message in each strip, the learned cut-off is trapped between them.** It can still be a bit off, but every message it gets wrong lies inside one strip, and a strip holds only \(\varepsilon\) of the mail. So the only way to fail is for a strip to get no label at all, and that becomes very unlikely very fast.
+
+**Claim (thresholds are PAC learnable).** Assume that the true labelling is \(h_{t^\star}(x) = \mathbb 1[x > t^\star]\) and that no single score has positive probability, and let \(\varepsilon, \delta \in (0, 1)\). Then every ERM learner for thresholds, given \(m \ge \log(2/\delta)/\varepsilon\) examples, returns a rule \(h_S\) with \(L_{\mathcal D}(h_S) \le \varepsilon\) with probability at least \(1 - \delta\).
+
+Here’s that number of labels, piece by piece.
+
+::: formula
+\[ \part{m}{m} \ge \frac{\part{log}{\log(\part{two}{2}/\part{delta}{\delta})}}{\part{eps}{\varepsilon}} \]
+
+```python
+from math import ceil, log
+
+for eps, delta in ((0.1, 0.1), (0.05, 0.05)):
+    <<m|m>> = ceil(<<log|log(<<two|2>> / <<delta|delta>>)>> / <<eps|eps>>)
+    print(m)
+```
+
+```text
+30
+74
+```
+
+- two: One for each strip that could stay empty. It sits where the size of the list used to sit.
+  Here: 2, although there are infinitely many thresholds.
+- delta: The failure chance you put up with.
+  Here: 0.1, then 0.05.
+- log: The natural logarithm again.
+  Here: \(\log 20 \approx 3.00\), then \(\log 40 \approx 3.69\).
+- eps: The true risk you put up with. It’s also the share of mail in each strip.
+  Here: 0.1, then 0.05.
+- m: Round up to a whole label.
+  Here: 30, then 74.
+- all: When the truth is a threshold, about \(\log(2/\delta)/\varepsilon\) labels are enough, whichever threshold agreeing with them all you pick.
+  Here: an infinite class, priced like a list of two rules.
+:::
+
+So the **sample complexity** \(m_{\mathcal H_{\mathrm{thr}}}(\varepsilon, \delta)\), the number of labels the class needs, is at most \(\lceil \log(2/\delta)/\varepsilon \rceil\), where \(\lceil \cdot \rceil\) rounds up.
+
+Your teammate’s pull request gets a certificate: 74 labels for 5% and 95%. The reviewer signs.
+
+::: fold The full proof, in five steps
+*Proof.* The notation \((a, b]\) means every score above \(a\) and up to \(b\), with \(b\) included and \(a\) not.
+
+::: steps
+**The strips.** Choose \(a_0 < t^\star\) so that a share \(\varepsilon\) of the mail has its score in \((a_0, t^\star]\), and \(a_1 > t^\star\) so that a share \(\varepsilon\) lands in \((t^\star, a_1]\). If all the mail on one side amounts to \(\varepsilon\) or less, set \(a_0 = -\infty\), or \(a_1 = +\infty\).
+Why: no single score has positive probability, so the share of \((a, t^\star]\) grows without jumps as \(a\) slides left.
+
+**What ERM can return.** Let \(b_0\) be the largest score among the keep examples (\(-\infty\) if there are none) and \(b_1\) the smallest among the junk ones (\(+\infty\) if none). ERM returns an \(h_t\) with \(b_0 \le t < b_1\).
+Why: \(h_{t^\star}\) makes no mistakes on \(S\), so the fewest mistakes is zero, and \(h_t\) makes none exactly when every keep score is at most \(t\) and every junk score is above it.
+
+**Where it can be wrong.** \(h_t\) disagrees with the truth only between \(t\) and \(t^\star\).
+Why: elsewhere both cut-offs are on the same side of the score.
+
+**Two examples are enough.** If \(S\) has an example in each strip, then \(a_0 < b_0 \le t\) and \(t < b_1 \le a_1\), so the disagreement stays inside one strip and \(L_{\mathcal D}(h_S) \le \varepsilon\). A side set to infinity needs no example.
+Why: an example in the left strip is a keep, one in the right strip is junk.
+
+**An empty strip is rare.** One message misses a given strip with probability \(1 - \varepsilon\), so all \(m\) independent ones miss it with probability \((1 - \varepsilon)^m \le e^{-\varepsilon m}\). Two strips, so at most twice that, and \(2 e^{-\varepsilon m} \le \delta\) exactly when \(m \ge \log(2/\delta)/\varepsilon\). \(\blacksquare\)
+Why: \(1 - \varepsilon \le e^{-\varepsilon}\) from lesson 2, and the union bound: the chance of either of two bad events is at most the sum of their chances.
+:::
+
+The last step in one line:
+
+::: formula
+\[ \part{chance}{\mathbb P_{\part{draw}{S \sim \mathcal D^m}}\left[ \part{bad}{L_{\mathcal D}(h_S) > \varepsilon} \right]} \le \part{two}{2}\, \part{one}{e^{-\varepsilon m}} \]
+
+```python
+from math import exp
+
+eps, m = 0.1, 30
+<<one|one_strip = exp(-eps * m)>>
+<<chance|ceiling>> = <<two|2 *>> one_strip
+print(round(one_strip, 4), round(ceiling, 4))
+```
+
+```text
+0.0498 0.0996
+```
+
+- bad (no code): The bad event: the rule you got is worse than you tolerate.
+  Here: wrong on more than 10% of the mail.
+- draw (no code): The luck is in the training sequence, \(m\) messages drawn independently from \(\mathcal D\).
+  Here: your 30 labels.
+- one: A ceiling on the chance that one given strip stays empty. \(e \approx 2.718\).
+  Here: about 5% (the exact value is \(0.9^{30} \approx 0.042\)).
+- two: Either strip could be the empty one.
+  Here: twice the 5%.
+- chance: The chance of an unlucky training sequence is at most this.
+  Here: just under \(\delta = 10\%\).
+- all: You fail at most as often as twice the chance that one strip stays empty.
+  Here: 9.96% at most.
+:::
+:::
+
+::: fold Watch the worst learner try to break it
+Among all the thresholds that agree with the labels, this learner always takes the one with the largest true risk. Here \(t^\star = 0.6\), scores are uniform and \(\varepsilon = \delta = 0.1\).
+
+```python
+import math
+import random
+
+eps, delta, t_star = 0.1, 0.1, 0.6
+m = math.ceil(math.log(2 / delta) / eps)
+
+def worst_risk(S):
+    b0 = max([x for x, y in S if y == 0], default=0.0)
+    b1 = min([x for x, y in S if y == 1], default=1.0)
+    return max(t_star - b0, b1 - t_star)
+
+rng, trials, fails = random.Random(0), 100_000, 0
+for _ in range(trials):
+    xs = [rng.random() for _ in range(m)]
+    fails += worst_risk([(x, int(x > t_star)) for x in xs]) > eps
+print(m, fails / trials)
+```
+
+It prints `30 0.08507`. Even the most unlucky choice fails about 8.5% of the time (the exact figure is \(2(0.9)^{30} - 0.8^{30} \approx 8.35\%\)), under the promised 10%.
+:::
+
+::: /guess
+
+## The newsletters take the top
+
+A week before launch, marketing starts sending the company’s own newsletters. They’re stuffed with links and the word “FREE”, the scoring service gives them the highest scores of all, and your users **keep** them.
+
+Junk is no longer everything above a line. It’s a band, \([a^\star, b^\star]\), with harmless newsletters sitting above it. Your manager stops by. “160 labels,” she says. “By Friday.”
+
+The reviewer’s terms haven’t moved: true risk at most 5%, **certified** with 95% confidence. Certified means proved before you look, not observed in one lucky run. You have three classes to choose from:
+
+- **Thresholds**, VC dimension 1, the ones you just certified.
+- **Intervals**, VC dimension 2.
+- **Unions of intervals**, which can express any pattern of bands marketing could invent. VC dimension infinite.
+
+Pick one, pick how many labels, and ship. The lab shows you, before you train, whether your choice carries a certificate. You may lose a round first. That’s allowed.
+
+[[lab-act2]]
+
+Why 148? The **unions** had no certificate at any budget: they can label any messages any way. **Thresholds** have one, but it starts with “if the truth is a threshold”, and this week it isn’t. **Intervals** can say the truth, and their VC dimension is finite, so some number of labels had to work.
+
+Your learner takes the **tightest interval**, from the lowest junk score it saw to the highest, so it never calls a keep message junk. It can only miss junk at the two ends. Put a strip at each end. If both get a junk example, everything missed fits inside the strips. The two have to share your 5%, so each gets \(\varepsilon/2\), and a strip half as wide needs twice as many labels to be hit. Twice 74: 148.
+
+[[diagram:ends]]
+
+Two tools did two jobs here. **When the class can say the truth, the VC dimension says whether some budget works, and a direct argument then found the number.** The general theorem couldn’t: it keeps its constants to itself, and the ones its proof can deliver are far too generous for a budget of 160.
+
+## Recap
+
+::: recap
+- What a class can **do** on \(m\) messages matters, not how many rules it has. \(\mathcal H_C\) lists its labellings, and it **shatters** \(C\) when it makes all \(2^{|C|}\).
+- The **VC dimension** is the largest size it can shatter: thresholds 1, intervals 2, unions of intervals infinite.
+- **Fundamental theorem** (yes/no labels, 0-1 loss): finite VC dimension, PAC learnability, agnostic PAC learnability, learning by ERM and uniform convergence are one property. One arrow is still owed.
+- On the score line: 74 labels certify a threshold and 148 an interval, at 5% and 95%.
+:::
+
+## The next bug
+
+The newsletters stay in the inbox (a tightest interval never calls a keep message junk), nearly all the junk goes to its folder, and the reviewer has signed twice. Look at what that signature leans on, though. The 148 came from two strips, and the strips need every label to be **right**: one honest junk example near each end pins the interval down.
+
+Then the product team puts a junk button in every inbox. Labels used to cost somebody’s afternoon. Now five million clicks pour in every week, for free. Clicks are careless, though, and about one in twenty is wrong. One sleepy junk click on a newsletter at 0.97 stretches your tightest interval all the way up to 0.97. With five million clicks, no interval agrees with all of them, and the strips have nothing to say.
+
+The fundamental theorem says a finite VC dimension is enough even now, for ERM on noisy labels. But only through the one arrow you took on trust. Is it true? And how many careless clicks does it take?
+
+## Still not tired?
+
+The clicks can wait. Below are extra helpings, in any order.
+
+::: fold The interval certificate, stated and proved
+**Claim (intervals, tightest-interval learner).** Assume the truth is an interval \([a^\star, b^\star]\) and no single score has positive probability. Then the tightest-interval learner, given \(m \ge 2\log(2/\delta)/\varepsilon\) examples, has \(L_{\mathcal D}(h_S) \le \varepsilon\) with probability at least \(1 - \delta\).
+
+::: formula
+\[ \part{m}{m} \ge \frac{\part{double}{2} \part{log}{\log(2/\delta)}}{\part{eps}{\varepsilon}} \]
+
+```python
+from math import ceil, log
+
+eps = delta = 0.05
+<<m|m>> = ceil(<<double|2 *>> <<log|log(2 / delta)>> / <<eps|eps>>)
+print(m)
+```
+
+```text
+148
+```
+
+- log: The same logarithm as for thresholds, with the same “2” for two strips that could stay empty.
+  Here: \(\log 40 \approx 3.69\).
+- eps: The true risk you put up with, for both ends together.
+  Here: 0.05.
+- double: Each strip holds only \(\varepsilon/2\), and dividing by half of \(\varepsilon\) is the same as doubling.
+  Here: twice the threshold’s bill.
+- m: Round up.
+  Here: \(2 \times 3.69 / 0.05 \approx 147.6\), so 148.
+- all: The interval certificate costs twice the threshold’s.
+  Here: 148, with 12 to spare.
+:::
+
+*Proof.* The learner returns \([x_{\min}, x_{\max}]\), the smallest and largest junk scores in \(S\), or, if there are none, an interval \([a, a]\) that holds no example (and so, no single score having probability, no mail). The junk scores lie inside \([a^\star, b^\star]\), so it errs only on true junk that it leaves out. Write \(\mathcal D(I)\) for the share of mail whose score lands in \(I\), and \([a, x)\) for “from \(a\) up to but not including \(x\)”. When there is junk in \(S\):
+
+::: formula
+\[ \part{risk}{L_{\mathcal D}(h_S)} = \part{left}{\mathcal D([a^\star, x_{\min}))} + \part{right}{\mathcal D((x_{\max}, b^\star])} \]
+
+```python
+a, b = 0.55, 0.9
+junk = [0.57, 0.66, 0.81, 0.88]
+<<left|below = min(junk) - a>>
+<<right|above = b - max(junk)>>
+<<risk|risk = below + above>>
+print(round(below, 2), round(above, 2), round(risk, 2))
+```
+
+```text
+0.02 0.02 0.04
+```
+
+- left: The junk below the lowest junk you saw. With uniform scores, a strip’s share is its width.
+  Here: from 0.55 to 0.57.
+- right: The junk above the highest.
+  Here: from 0.88 to 0.9.
+- risk: Everything the learner gets wrong.
+  Here: 4% of the mail.
+- all: The tightest interval errs only at its two ends.
+  Here: 0.02 plus 0.02.
+:::
+
+If \(\mathcal D([a^\star, b^\star]) \le \varepsilon\), even the empty answer has risk at most \(\varepsilon\). Otherwise take strips \([a^\star, a']\) and \([b', b^\star]\) at the two ends, each with share exactly \(\varepsilon/2\). They don’t overlap, since the whole band holds more than \(\varepsilon\). An example in the left strip is junk, so \(x_{\min} \le a'\) and the left error is at most \(\varepsilon/2\). The same holds on the right. So failing needs an empty strip. Each is empty with probability \((1 - \varepsilon/2)^m \le e^{-\varepsilon m/2}\), and the union bound gives \(\mathbb P[L_{\mathcal D}(h_S) > \varepsilon] \le 2e^{-\varepsilon m/2}\), which is at most \(\delta\) once \(m \ge 2\log(2/\delta)/\varepsilon\). \(\blacksquare\)
+
+Python can try it on a hundred thousand batches.
+
+```python
+from math import ceil, log
+import random
+
+eps = delta = 0.05
+m = ceil(2 * log(2 / delta) / eps)
+a, b = 0.55, 0.9
+
+def tightest_risk(xs):
+    junk = [x for x in xs if a <= x <= b]
+    if not junk:
+        return b - a
+    return (min(junk) - a) + (b - max(junk))
+
+rng = random.Random(0)
+runs = [tightest_risk([rng.random() for _ in range(m)])
+        for _ in range(100_000)]
+print(m, sum(r > eps for r in runs) / len(runs))
+```
+
+It prints `148 0.00433`. The certificate promises to fail at most 5% of the time, and here it fails 0.4% of the time. A ceiling, and a roomy one.
+:::
+
+### Concept check
+
+Write down an answer with a reason before you open one.
+
+**1. Two shy rules, and a short leash.** (a) A class has just two rules: always keep, and always junk. What is its VC dimension? (b) Now take thresholds \(\mathbb 1[x > t]\) on scores in \([0, 1]\), with \(t\) allowed only in \([0, 1]\). Which single points does this class shatter, and what is its VC dimension?
+
+::: fold Check your answer to question 1
+(a) On one point both labels occur, so it’s shattered. On two points only \((0,0)\) and \((1,1)\) occur, so no pair is. VC dimension 1, which equals \(\log_2 2\).
+
+(b) The point 0 is **not** shattered: \(0 > t\) is false for every \(t \ge 0\). Every point \(c\) with \(0 < c \le 1\) is: \(t = 0\) says junk and \(t = c\) says keep. No pair is shattered, as before. So the dimension is still 1. One shattered set is enough for the lower half.
+:::
+
+**2. Two bands.** Let a rule say junk when the score lies in one of **at most two** intervals. Find the VC dimension, with both halves of the proof.
+
+::: fold Check your answer to question 2
+It’s 4. Any 4 points: along the line, the junk ones form at most two runs, and one interval per run does it. Any 5 points \(c_1 < \dots < c_5\): ask for \((1,0,1,0,1)\). Those are three runs. An interval that covers two junk points covers the keep point between them, so two intervals can’t cover three separate runs.
+:::
+
+### What people get wrong
+
+**“An infinite class can’t be learned.”** Thresholds are infinite, and when the truth is a threshold 74 labels certify them at \(\varepsilon = \delta = 0.05\).
+
+**“For VC dimension at least \(d\), every set of \(d\) points must be shattered.”** One is enough. “Every” belongs to the other half, where all sets of \(d + 1\) points must fail.
+
+**“A bigger class is safer.”** The unions can express any pattern of bands marketing could invent, and certify none of them.
+
+### ERM on the score line
+
+Real labels are sometimes wrong, so no rule may fit them all. ERM still means “fewest training mistakes”, and on the score line it’s fast.
+
+::: fold Pseudocode and what it costs
+Each takes a training sequence \(S\) of \(m\) examples \((x_i, y_i)\).
 
 ```
 ERM-Threshold(S):
@@ -483,13 +829,15 @@ ERM-Interval(S):
   return best, (number of junk examples) - best_gain
 ```
 
-**ERM-Threshold** starts with the threshold below every score, where every keep example is a mistake, and slides it up one distinct score at a time. Passing a group of scores turns its junk examples into mistakes and its keep examples into correct answers, so the mistake count changes by \(j - k\). Grouping equal scores matters: a threshold cannot separate two examples with the same score.
+**ERM-Threshold** starts below every score, where every keep example is a mistake, and slides up one score at a time. Passing a group turns its junk into mistakes and its keeps into right answers, so the count changes by \(j - k\). Equal scores go together, because no threshold can separate them.
 
-**ERM-Interval** uses a different trick. An interval \([a, b]\) makes a mistake on every junk example outside it and every keep example inside it. So its mistake count is (all junk) minus (junk inside minus keep inside). Give each group the weight \(w = j - k\); minimizing mistakes means finding the run of consecutive groups with the largest total weight, or the empty interval if every run is negative. That is the classic maximum-subarray scan: keep extending the current run while its total is positive, and restart when it is not.
+**ERM-Interval** counts differently. An interval errs on the junk outside it and the keeps inside it, so its mistakes are (all junk) minus (junk inside minus keep inside). Give each group the weight \(j - k\) and find the run of neighbouring groups with the largest total, or nothing if every run is negative. That’s the classic maximum-subarray scan.
 
-Both cost \(O(m \log m)\) time for the sort and \(O(m)\) for the scan, with \(O(m)\) space. In the realizable case there is an even simpler ERM for intervals: return the **tightest interval**, from the smallest junk score to the largest, in \(O(m)\) time without sorting. Compare that with lesson 2’s brute-force ERM over a finite class, \(O(m |\mathcal H|)\): here \(|\mathcal H|\) is infinite, and the algorithm works anyway, for the same reason the theory does. Only the \(O(m)\) and \(O(m^2)\) labellings of the training scores matter, and the scan visits the right ones in order.
+Recall \(O(\cdot)\) from lesson 2: growth at most a constant times what’s inside. Both take \(O(m \log m)\) time to sort and \(O(m)\) to scan, in \(O(m)\) space. When some interval is perfect, the tightest interval does the job in \(O(m)\) without sorting. Lesson 2’s brute force costs \(O(m |\mathcal H|)\). Here the class is infinite and the scan still finishes, for the same reason the theory works: only \(O(m^2)\) different labellings exist on your scores.
+:::
 
-**Build it yourself.** Using only the Python standard library:
+::: fold Build it yourself
+Only the standard library.
 
 ```python
 import random
@@ -527,87 +875,70 @@ if __name__ == "__main__":
         assert erm_interval(R)[1] == brute_interval(R)
 ```
 
-1. Implement `erm_threshold`, returning `(t, mistakes)`, and `erm_interval`, returning `((a, b), mistakes)`, or `(None, mistakes)` for the empty interval. Make both run in \(O(m \log m)\). The random training sequences round scores to one decimal on purpose, so equal scores are common: handle them.
-2. Explain why `brute_threshold` and `brute_interval` only need to try the training scores as endpoints, using the argument from “What a class can do to a few messages”.
-3. Add the realizable tightest-interval learner and measure, over 10,000 random training sequences with uniform scores and true interval \([0.55, 0.9]\), how often its true risk exceeds \(\varepsilon = 0.05\) at \(m = 148\). The next section predicts at most 5%.
+1. Implement `erm_threshold`, returning `(t, mistakes)`, and `erm_interval`, returning `((a, b), mistakes)`, or `(None, mistakes)` for the empty interval. Make both run in \(O(m \log m)\). The random tests round scores to one decimal on purpose, so ties are common.
+2. Why is it enough for the brute-force versions to try only the training scores as ends?
+3. Measure, over 10,000 random training sequences of 148 uniform scores with true interval \([0.55, 0.9]\), how often the tightest interval’s true risk exceeds 0.05.
+:::
 
-## Fix the bug
-
-You take the threshold guarantee to the reviewer: thresholds have VC dimension 1, so by the fundamental theorem they are learnable, and the direct argument says 74 labels buy \(\varepsilon = \delta = 0.05\). The reviewer signs. Then, the week before launch, the inbox changes. Marketing starts sending the company’s own newsletters, which are crammed with links and the word “FREE”, and the scoring service gives them the highest scores of all. Your users keep them. So junk is no longer “above a line”: it is an interval of scores, \([a^\star, b^\star]\), with the top scores marked keep.
-
-Three classes are on the table, and the budget is 160 labels. The target: true risk at most \(\varepsilon = 5\%\), certified with confidence \(1 - \delta = 95\%\), and certified means proved, not observed in one lucky run.
-
-- **Thresholds**, VC dimension 1, certified at 74 labels. But this week the truth is not a threshold.
-- **Intervals**, VC dimension 2. Does a certificate fit the budget?
-- **Unions of intervals**, which contain every truth you could meet. VC dimension infinite.
-
-The VC dimension sorts these before any arithmetic. Unions of intervals have infinite VC dimension, so by the fundamental theorem no number of labels certifies them; the learner can wrap every junk example in its own band. Thresholds have finite VC dimension, but their certificate assumes the truth is a threshold, and it is not: that is the rat’s failure from lesson 1, a class that misses the truth. Intervals have VC dimension 2, so some finite budget works. How many labels, exactly?
-
-**Claim (intervals, tightest-interval learner).** Assume realizability by an interval \([a^\star, b^\star]\) and no single score carrying probability. The tightest-interval learner, given \(m \ge 2\log(2/\delta)/\varepsilon\) examples, has \(L_{\mathcal D}(h_S) \le \varepsilon\) with probability at least \(1 - \delta\).
-
-*Proof.* The learner returns \([x_{\min}, x_{\max}]\), the smallest and largest junk scores in \(S\), or the empty interval if there are none. Every junk score lies in \([a^\star, b^\star]\), so the learned interval sits inside the true one, and the learner errs only on true junk it leaves out. Writing \(\mathcal D(I)\) for the share of mail whose score lands in a strip \(I\), that is \(L_{\mathcal D}(h_S) = \mathcal D([a^\star, x_{\min})) + \mathcal D((x_{\max}, b^\star])\), or \(\mathcal D([a^\star, b^\star])\) if there are no junk examples. If \(\mathcal D([a^\star, b^\star]) \le \varepsilon\), every outcome has risk at most \(\varepsilon\). Otherwise, choose a strip \([a^\star, a']\) at the left end of the true interval and a strip \([b', b^\star]\) at its right end, each with probability exactly \(\varepsilon/2\); they do not overlap, since together they hold \(\varepsilon\) and the interval holds more. If some example lands in the left strip, it is junk, so \(x_{\min} \le a'\) and the left error is at most \(\varepsilon/2\); the same holds on the right. So failure needs an empty strip. Each strip is empty with probability \((1 - \varepsilon/2)^m \le e^{-\varepsilon m/2}\), and the union bound gives \(\mathbb P[L_{\mathcal D}(h_S) > \varepsilon] \le 2e^{-\varepsilon m/2} \le \delta\) once \(m \ge 2\log(2/\delta)/\varepsilon\). \(\blacksquare\)
-
-In the risk formula, \([a^\star, x_{\min})\) is the true junk below the lowest junk example and \((x_{\max}, b^\star]\) the true junk above the highest, so their sum is the junk the learner keeps. The sample size \(2\log(2/\delta)/\varepsilon\) is the threshold formula with \(\varepsilon\) halved, because each strip now gets only half the tolerance. In plain words: **the tightest interval errs only at its two ends, and twice the threshold budget makes both ends small.** At \(\varepsilon = \delta = 0.05\): \(2 \times 3.69/0.05 \approx 147.6\), so 148. In the snippet below, `m_itv` is this formula and `tightest_risk` is the risk formula, with uniform scores so that each \(\mathcal D\) of a strip is its width:
-
+::: fold Build it yourself: one solution and the answers
 ```python
-from math import ceil, log
 import random
+from itertools import groupby
 
-eps = delta = 0.05
-m_thr = ceil(log(2 / delta) / eps)
-m_itv = ceil(2 * log(2 / delta) / eps)
-a, b = 0.55, 0.9
+def groups(S):
+    for x, g in groupby(sorted(S), key=lambda e: e[0]):
+        ys = [y for _, y in g]
+        yield x, sum(ys), len(ys) - sum(ys)
 
-def tightest_risk(xs):
+def erm_threshold(S):
+    errors = sum(1 - y for _, y in S)
+    best, t = errors, -1.0
+    for x, j, k in groups(S):
+        errors += j - k
+        if errors < best:
+            best, t = errors, x
+    return t, best
+
+def erm_interval(S):
+    gain, best, run, start = 0, None, 0, None
+    for x, j, k in groups(S):
+        if start is None or run <= 0:
+            run, start = j - k, x
+        else:
+            run += j - k
+        if run > gain:
+            gain, best = run, (start, x)
+    return best, sum(y for _, y in S) - gain
+
+def risk(xs, a=0.55, b=0.9):
     junk = [x for x in xs if a <= x <= b]
-    if not junk:
-        return b - a
-    return (min(junk) - a) + (b - max(junk))
+    return (min(junk) - a) + (b - max(junk)) if junk else b - a
 
-rng = random.Random(0)
-runs = [tightest_risk([rng.random() for _ in range(m_itv)])
-        for _ in range(100_000)]
-print(m_thr, m_itv, sum(r > eps for r in runs) / len(runs))
+rng = random.Random(1)
+bad = sum(risk([rng.random() for _ in range(148)]) > 0.05
+          for _ in range(10_000))
+print(bad / 10_000)
 ```
 
-It prints `74 148 0.00433`: thresholds would need 74, intervals need 148, and at 148 labels the tightest-interval learner missed the target in 0.4% of 100,000 runs, well inside the certified 5%. A hundred and forty-eight fits a budget of 160.
+It prints `0.0056`. For task 2: moving an end between two neighbouring scores changes no label on \(S\), so every labelling an interval can make is already made with its ends on training scores. The empty interval is added by hand.
+:::
 
-Notice the division of labour. The VC dimension decides whether any budget can work: finite for thresholds and intervals, infinite for unions of intervals. For these two classes on the line, a direct argument then pins the number, because the general theorem leaves its constants unknown, and the constants its proof can deliver, as the next lesson shows, are far too generous for a budget.
+### Problems
 
-In the lab below you face this choice: three classes, a budget of 160 labels, and a true risk of at most 5% certified at 95% confidence. Each round the hidden truth changes. You choose the class and the number of labels, and the lab tells you whether your choice is certified before it trains. Watch what happens when you pick a class that is too rich, or one too poor.
+::: pencil
+**Boxes in more dimensions.** A message now carries \(n\) scores, and a box rule says junk when every score lies in its own range. Show that the VC dimension of these boxes is \(2n\).
 
-[[lab-act2]]
+:::: answer Check your answer
+**Lower half.** Take the \(2n\) points with one coordinate \(+1\) or \(-1\) and the others 0. Each sticks out in its own direction, so for any choice of junk points, shrink the box \([-1, 1]^n\) on the faces of the others: an excluded \(+1\) on axis \(i\) gets upper limit 0 there, an excluded \(-1\) gets lower limit 0. With no junk, use a box far away.
 
-## What people get wrong
+**Upper half.** Take any \(2n + 1\) points. For each axis pick a point with the smallest and one with the largest coordinate. That’s at most \(2n\) picked, so one point is left. A box holding all the picked ones spans the whole range of every axis, so it holds the leftover too.
+::::
+:::
 
-**“An infinite class can’t be learned.”** Thresholds are infinite and learnable from 74 labels at \(\varepsilon = \delta = 0.05\). What decides learnability is the VC dimension, a property of how the class labels points, not how many hypotheses it lists.
+::: pencil
+**Signed intervals.** A signed interval has ends \(a \le b\) and a sign \(s \in \{0, 1\}\): label \(s\) inside \([a, b]\) and \(1 - s\) outside. Find the VC dimension of this class, with both halves of the proof.
 
-**“To show the VC dimension is at least \(d\), I need every set of \(d\) points to be shattered.”** One shattered set of size \(d\) is enough. Thresholds on \([0, 1]\) with \(t \in [0, 1]\) cannot shatter \(\{0\}\), and their VC dimension is still 1. The asymmetry runs the other way for the upper bound: to show it is less than \(d + 1\), *every* set of \(d + 1\) points must fail, and one failing set proves nothing.
-
-**“The VC dimension is the number of parameters.”** Often, not always. One parameter, \(\theta\), gives the class \(\lceil 0.5 \sin(\theta x) \rceil\) an infinite VC dimension.
-
-## Recap and the next bug
-
-1. The finite-class guarantees pay \(\log |\mathcal H|\), which is useless for an infinite class. Yet thresholds on the score line are PAC learnable with \(m \le \lceil \log(2/\delta)/\varepsilon \rceil\), by a two-strip argument that never counts hypotheses.
-2. The **restriction** \(\mathcal H_C\) is the set of labellings a class produces on \(C\). A class **shatters** \(C\) when it produces all \(2^{|C|}\) of them, and its **VC dimension** is the size of the largest set it shatters. If a class shatters \(2m\) points, the No-Free-Lunch argument defeats every learner with \(m\) examples, so infinite VC dimension means not PAC learnable.
-3. Thresholds have VC dimension 1, intervals 2, axis-aligned rectangles 4, a finite class at most \(\log_2 |\mathcal H|\), unions of intervals infinity.
-4. **The fundamental theorem of statistical learning**: for binary classification with the 0-1 loss, uniform convergence, agnostic PAC learnability by ERM, agnostic PAC learnability, PAC learnability, PAC learnability by ERM and a finite VC dimension are all equivalent, and the sample complexity scales with \(d\) where \(\log |\mathcal H|\) used to stand. Every arrow but one is a short step; the hard one, “finite VC dimension gives uniform convergence”, is still owed.
-5. On the score line, ERM for thresholds and intervals is a sort and a scan, \(O(m \log m)\). When the junk is an interval, the tightest interval is certified at \(\varepsilon = \delta = 0.05\) by 148 labels, twice the threshold budget because each end of the interval gets half the tolerance.
-
-Your filter ships with a certificate. Look at what it leans on, though. The 148 came from a strip argument, and that argument needs every label to be right: one junk example in each strip pins the tightest interval. And the theorem that told you intervals were learnable at all rests on the one arrow you took on trust.
-
-Then the product team puts a junk button in every inbox. Labels used to cost a reviewer’s afternoon; now five million clicks arrive each week, for free. But clicks are careless, and about one in twenty is wrong. One careless junk click on a newsletter at 0.97 stretches the tightest interval all the way up to 0.97, and with five million clicks, no interval at all agrees with every label. The strip argument has nothing to say. The fundamental theorem says a finite VC dimension is enough even here, for ERM on noisy labels, but only through the arrow you skipped. Does every class of finite VC dimension really have uniform convergence, and how many clicks does that take? That is the next lesson.
-
-## Concept check
-
-Write your answers down before moving on to the next lesson, with your reasoning, not just the answer.
-
-1. Consider the class with just two hypotheses on the score line: always keep and always junk. What is its VC dimension? Now consider thresholds \(h_t(x) = \mathbb 1[x > t]\) on \(\mathcal X = [0, 1]\), but with \(t\) allowed only in \([0, 1]\). Which single points does this class shatter, and what is its VC dimension?
-2. Let \(\mathcal H_2\) be “junk if the score lies in one of at most two intervals”. Find \(\mathrm{VCdim}(\mathcal H_2)\), with both halves of the proof: a set of that size it shatters, and an argument that works for every larger set.
-
-## Problems
-
-Once the concept check is done, try these. Hints come one at a time in the chat, and no full solutions.
-
-- **Problem 1 (boxes in more dimensions).** A message now carries \(n\) scores instead of two, and a box rule says junk when every score lies in its own range: the rectangle rule with one interval per score, joined by “and”. Show that the VC dimension of boxes with \(n\) scores is \(2n\).
-- **Problem 2 (signed intervals).** A signed interval has ends \(a \le b\) and a sign \(s \in \{0, 1\}\): it gives the label \(s\) to every score in \([a, b]\) and the other label, \(1 - s\), to every score outside. So it can say junk inside a band, or keep inside a band and junk everywhere else. Find the VC dimension of the class of signed intervals, with both halves of the proof.
+:::: answer Check your answer
+It’s 3. Along sorted points, a signed interval gives one run of \(s\) surrounded by \(1 - s\), so the label changes at most twice. On 3 points every one of the 8 labellings changes at most twice, and each is such a shape, so they are all made: shattered. On any 4 sorted points, \((1,0,1,0)\) changes three times, so no 4 points are shattered.
+::::
+:::

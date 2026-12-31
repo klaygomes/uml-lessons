@@ -80,7 +80,7 @@
     return { kind: 'bands', bands: pts.filter((_, i) => ys[i]).map(x => [Math.max(0, x - 0.012), Math.min(1, x + 0.012)]) };
   }
   function hypText(cls, h) {
-    if (h.kind === 'none') return cls === 'thr' ? 'a cut-off above every dot' : cls === 'rec' ? 'a tiny rectangle away from every dot' : 'an empty interval';
+    if (h.kind === 'none') return cls === 'thr' ? 'a cut-off above every dot' : cls === 'rec' ? 'a tiny rectangle away from every dot' : 'an interval away from every dot';
     if (h.kind === 'thr') return `the threshold t = ${f2(h.t)}`;
     if (h.kind === 'box') return `the rectangle [${f2(h.box[0])}, ${f2(h.box[1])}] × [${f2(h.box[2])}, ${f2(h.box[3])}]`;
     if (cls === 'itv') return `the interval [${f2(h.bands[0][0])}, ${f2(h.bands[0][1])}]`;
@@ -140,20 +140,17 @@
 
   function register(s, top, n, made, opts) {
     const { pen, ctx, c, w } = s, phone = w < 560, cols = 2 ** n, per = Math.min(cols, phone ? 16 : 32);
-    const pad = 12, pitch = (w - 2 * pad) / per, cell = Math.max(3, Math.min(28, pitch - 4)), bh = 6, rowH = n * (bh + 3) + 18;
+    const pad = 12, left = 22, pitch = (w - pad - left) / per, cell = Math.max(3, Math.min(28, pitch - 4)), bh = 6, rowH = n * (bh + 3) + 18;
     const geo = [];
     for (let v = 0; v < cols; v++) {
-      const col = v % per, row = Math.floor(v / per), x = pad + col * pitch + (pitch - cell) / 2, y = top + row * rowH;
+      const col = v % per, row = Math.floor(v / per), x = left + col * pitch + (pitch - cell) / 2, y = top + row * rowH;
+      if (col === 0) for (let i = 0; i < n; i++) pen.text(String(i + 1), left - 6, y + i * (bh + 3) + bh, { align: 'right', color: c.soft, size: opts.label });
       geo.push([x, y, cell, n * (bh + 3) + 6]);
       const known = v < opts.sweep, ok = known && made.has(v), bits = bitsOf(v, n);
       bits.forEach((on, i) => pen.rect(x, y + i * (bh + 3), cell, bh, c.ink, !known ? (on ? 0.14 : 0.05) : ok ? (on ? 0.9 : 0.12) : (on ? 0.22 : 0.05)));
       const under = y + n * (bh + 3) + 1;
       if (known && !ok) pen.rect(x, under, cell, 2, c.accent, 1);
       else pen.rect(x, under, cell, 1, c.soft, Math.floor(opts.sweep) === v ? 1 : 0.25);
-      if (opts.pinned && opts.pinned.has(v)) {
-        ctx.setLineDash([3, 2]); ctx.strokeStyle = c.input; ctx.lineWidth = 1.5;
-        ctx.strokeRect(x - 3.5, y - 3.5, cell + 7, n * (bh + 3) + 8); ctx.setLineDash([]);
-      }
       if (opts.ask === v) { ctx.strokeStyle = c.input; ctx.lineWidth = 2; ctx.strokeRect(x - 1.5, y - 1.5, cell + 3, n * (bh + 3) + 4); }
     }
     return { geo, height: Math.ceil(cols / per) * rowH };
@@ -165,10 +162,10 @@
     const uid = `${host.id}-`, $ = k => host.querySelector(`[data-k="${k}"]`);
     host.querySelectorAll('[data-k]').forEach(el => { el.id = uid + el.dataset.k; });
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
-    const explore = mode === 'explore', canvas = $('stage');
+    const explore = mode !== 'fix', rectOnly = mode === 'rect', canvas = $('stage');
 
     const st = explore
-      ? { predicted: false, cls: 'itv', n: 4, line: linePts(4), plane: planePts(4), ys: [0, 0, 0, 0], sel: 0, sweep: 16, pinned: null, best: { thr: 0, itv: 0, uni: 0, rec: 0 }, goals: [false, false, false, false], drag: null }
+      ? { predicted: rectOnly, cls: rectOnly ? 'rec' : 'itv', n: 4, line: linePts(4), plane: planePts(4), ys: [0, 0, 0, 0], sel: 0, sweep: 16, drag: null }
       : { predicted: false, cls: 'uni', labels: 30, caseN: 0, truth: { ...FIRST_TRUTH }, run: null, solved: false, first: null, runs: 0, shown: 0 };
 
     const plane = () => st.cls === 'rec';
@@ -241,7 +238,13 @@
         pen.line([[A.L, A.T], [A.L + A.S, A.T], [A.L + A.S, A.T + A.S], [A.L, A.T + A.S], [A.L, A.T]], c.rule, 1);
         if (h && h.kind === 'box') {
           const [x0, x1, y0, y1] = h.box;
-          band(s, A.X(x0) - 9, A.X(x1) + 9, A.Y(y1) - 9, A.Y(y0) + 9, c);
+          let pad = 9;
+          P.forEach(([px, py], i) => {
+            if (st.ys[i]) return;
+            const d = Math.max(A.X(x0) - A.X(px), A.X(px) - A.X(x1), A.Y(y1) - A.Y(py), A.Y(py) - A.Y(y0));
+            if (d > 0) pad = Math.min(pad, Math.max(0, d - 1));
+          });
+          band(s, A.X(x0) - pad, A.X(x1) + pad, A.Y(y1) - pad, A.Y(y0) + pad, c);
         }
         pen.text('0', A.L - 6, A.T + A.S + 4, { align: 'right', color: c.soft, size: fig });
         pen.text('1', A.L + A.S, A.T + A.S + 18, { align: 'right', color: c.soft, size: fig });
@@ -262,8 +265,7 @@
       const known = Math.floor(st.sweep), set = restriction();
       pen.text(`all ${num(2 ** n)} labellings of ${n === 1 ? 'one dot' : `${n} dots`}`, 12, gridTop - 12, { align: 'left', color: c.ink, size: fig, font: 'ui', weight: 600 });
       pen.text(busy() ? `searching… ${num(known)} of ${num(2 ** n)}` : `${num(set.size)} of ${num(2 ** n)} made`, w - 12, gridTop - 12, { align: 'right', color: busy() ? c.soft : c.ink, size: fig });
-      const pin = st.pinned && st.pinned.n === n && st.pinned.plane === plane() ? st.pinned.set : null;
-      geo = register(s, gridTop, n, set, { sweep: st.sweep, ask: codeOf(st.ys), pinned: pin }).geo;
+      geo = register(s, gridTop, n, set, { sweep: st.sweep, ask: codeOf(st.ys), label: size('--text-micro') }).geo;
     }
 
     function exploreHeight(w) {
@@ -322,23 +324,24 @@
 
     function regionText() {
       const n = st.n, set = restriction(), all = 2 ** n, count = `${num(set.size)} of ${num(all)}`, shattered = set.size === all;
-      if (st.cls === 'uni') return `Unions of intervals never fail: a tiny band around each junk dot makes any labelling, so every set of every size is shattered, here ${count}. Their VC dimension is infinite.`;
+      if (st.cls === 'uni') return `${count}, shattered. Unions of intervals put a tiny band around each junk dot, so they make any labelling of any set. Their VC dimension is infinite.`;
       if (st.cls === 'thr') {
         if (n === 1) return 'One dot: a cut-off below it says junk, one above it says keep. Both labellings, so thresholds shatter every single point.';
-        if (n === 2) return `Two dots: ${count}. Ask for junk on dot 1 and keep on dot 2: a threshold that calls a score junk calls every higher score junk too. Drag the dots anywhere; that labelling stays missing, so the VC dimension of thresholds is 1.`;
+        if (n === 2) return `Two dots: ${count}. The missing one is junk on dot 1, keep on dot 2: a threshold that calls a score junk calls every higher score junk too. Drag the dots anywhere and it stays missing. So the VC dimension of thresholds is 1.`;
         if (n < 5) return `Above the VC dimension: ${count}, one labelling per gap between the dots. Moving the dots changes nothing.`;
         return `The far end: ${count}. Thresholds gain one labelling per dot, while the labellings of the set double with every dot.`;
       }
       if (st.cls === 'itv') {
         if (n === 1) return 'One dot: an interval around it says junk, one away from it says keep. Shattered.';
         if (n === 2) return `Two dots: ${count}, shattered. An interval can cover neither dot, either one, or both.`;
-        if (n === 3) return `Three dots: ${count}. Hunt for the missing labelling: an interval that holds two dots holds everything between them. The VC dimension of intervals is 2.`;
+        if (n === 3) return `Three dots: ${count}. The missing one is junk, keep, junk: an interval that holds two dots holds everything between them. So the VC dimension of intervals is 2.`;
         if (n === 4) return `Above the VC dimension: ${count}. The made labellings are the ones whose junk dots sit next to each other, plus all keep.`;
         return `The far end: ${count}. Each new dot adds as many labellings as there are places for the interval to end at it, while the total doubles.`;
       }
-      if (n <= 3) return shattered ? `${count}: shattered. Fewer dots than the VC dimension, so a spread-out placement works; three dots in one straight row would not.` : `${count}: this placement is not shattered. Spread the dots out: a dot inside the box of the others cannot be left out when they are all junk.`;
+      if (n === 1) return `${count}: shattered. A rectangle around the dot says junk, one far from it says keep.`;
+      if (n <= 3) return shattered ? `${count}: shattered. Fewer dots than the VC dimension, so a spread-out placement works; three dots in one straight row would not.` : `${count}: this placement is not shattered. Move one dot out of the box of the others: a dot inside the box of the others cannot be left out when they are all junk.`;
       if (n === 4) return shattered ? `${count}: shattered. Each dot sticks out in its own direction, so pulling in one edge of the rectangle leaves just that dot out. The VC dimension of rectangles is at least 4.` : `${count}: this placement of four is not shattered. One shattered set of four is enough to prove the VC dimension is at least 4: try top, right, bottom, left.`;
-      if (n === 5) return `Above the VC dimension: ${count}, wherever you drag the dots. Find the labelling that proves it: which dot can no rectangle leave out?`;
+      if (n === 5) return `Above the VC dimension: ${count} here. Drag the dots anywhere: you never get all 32. Find the labelling that proves it: which dot can no rectangle leave out?`;
       return `The far end: ${count}. Six dots, and no placement lets rectangles make all 64 labellings: their VC dimension is 4.`;
     }
 
@@ -363,14 +366,12 @@
         b.textContent = `${i + 1}: ${st.ys[i] ? 'junk' : 'keep'}`; b.dataset.y = st.ys[i]; b.disabled = !st.predicted;
         b.setAttribute('aria-label', `Dot ${i + 1}, now ${st.ys[i] ? 'junk' : 'keep'}; press to switch`);
       });
-      ['pin', 'reset'].forEach(k => { $(k).disabled = !st.predicted; });
-      $('key-pin').hidden = !st.pinned;
+      $('reset').disabled = !st.predicted;
+      ['explore-controls', 'stage', 'key1'].forEach(k => { $(k).hidden = !st.predicted; });
+      host.querySelector('.readout').hidden = !st.predicted;
+      $('reset').parentElement.hidden = !st.predicted;
       const set = restriction(), done = st.predicted && !busy(), ok = makes(st.cls, P, st.ys), h = hypothesis(st.cls, P, st.ys);
-      if (done) {
-        if (set.size === all) st.best[st.cls] = Math.max(st.best[st.cls], n);
-        const goal = [st.cls === 'thr' && n === 2 && !ok, st.cls === 'itv' && n === 3 && !ok, st.cls === 'rec' && n === 4 && set.size === all, st.cls === 'rec' && n === 5 && !ok];
-        goal.forEach((g, i) => { if (g) st.goals[i] = true; });
-      }
+      $('key-hyp').hidden = !(st.predicted && h && h.kind !== 'none');
       const head = div([`${TITLE[st.cls]} on ${n === 1 ? 'one dot' : `${n} dots`}: ${done ? `${num(set.size)} of ${num(all)} labellings` : `? of ${num(all)} labellings`}`]);
       if (done) { const b = document.createElement('span'); b.className = 'k-badge'; b.textContent = set.size === all ? 'shattered ✓' : 'not shattered'; head.append(b); }
       const ask = done
@@ -379,39 +380,18 @@
       $('result').replaceChildren(head, ask);
       $('why').textContent = !st.predicted ? 'Answer the question above to open the lab. The dots are set up for it: intervals on four scores.'
         : busy() ? 'Searching the class: one hypothesis per gap between the dots…' : regionText();
-      $('compare').hidden = !st.pinned || !done;
-      if (st.pinned && done) {
-        const p = st.pinned, same = p.cls === st.cls && p.n === n && p.key === JSON.stringify(P);
-        const now = `${NAME[st.cls]} on ${n} dots, ${num(set.size)} of ${num(all)}`;
-        if (same) $('compare').textContent = `Pinned this set: ${now}. Change the class, the number of dots or their places to compare.`;
-        else {
-          let extra = '';
-          if (p.n === n && p.plane === plane()) {
-            const lost = [...p.set].filter(v => !set.has(v)).length, gained = [...set].filter(v => !p.set.has(v)).length;
-            extra = ` Dashed boxes mark the pinned labellings: ${lost} of them are not made now, and ${gained} new ones are.`;
-          }
-          $('compare').textContent = `Pinned: ${NAME[p.cls]} on ${p.n} dots, ${num(p.set.size)} of ${num(2 ** p.n)}. Now: ${now}.${extra}`;
-        }
-      }
-      $('tally').replaceChildren(...['thr', 'itv', 'uni', 'rec'].map(k => {
-        const tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
-        a.textContent = TITLE[k]; b.className = 'num';
-        b.textContent = st.best[k] ? `${st.best[k]} ${st.best[k] === 1 ? 'point' : 'points'}${k === 'uni' ? ', and it never fails' : ''}` : 'none yet';
-        tr.append(a, b); return tr;
-      }));
-      const goals = ['Thresholds on 2 dots: ask for a labelling no threshold makes.', 'Intervals on 3 dots: ask for a labelling no interval makes.', 'Rectangles on 4 dots: place a set that rectangles shatter.', 'Rectangles on 5 dots: ask for a labelling no rectangle makes.'];
-      $('goals').replaceChildren(...goals.map((g, i) => { const li = document.createElement('li'); li.textContent = g; if (st.goals[i]) li.className = 'done'; return li; }));
       canvas.setAttribute('aria-label', !st.predicted ? 'Four dots on the score line; the labellings are hidden until you predict.'
         : `${TITLE[st.cls]} on ${n} dots at ${plane() ? P.map(([x, y]) => `(${f2(x)}, ${f2(y)})`).join(', ') : P.map(f2).join(', ')}. ${done ? `${set.size} of ${all} labellings made. You ask for ${vec(st.ys)}, which ${ok ? 'is' : 'is not'} made.` : 'Searching.'} Arrow keys move the selected dot, space switches its label.`);
     }
 
     function certNodes(m) {
       const para = (parts, cls) => { const e = rich(document.createElement('p'), parts); if (cls) e.className = cls; return e; };
-      if (st.cls === 'uni') return [para(['Unions of intervals · VC dimension ∞'], 'k-cert-head'), para(['Certificate: none. Infinite VC dimension: no number of labels suffices, because the class shatters every set.'])];
-      const k = st.cls, bound = k === 'thr' ? 2 * Math.exp(-EPS * m) : 2 * Math.exp(-EPS * m / 2);
+      if (st.cls === 'uni') return [para(['Unions of intervals · VC dimension ∞'], 'k-cert-head'), para(['Certificate: none. This class shatters every set, so no number of labels comes with a guarantee.'])];
+      const k = st.cls, thr = k === 'thr', bound = 2 * Math.exp(-EPS * m / (thr ? 1 : 2)), ok = bound <= DELTA;
       return [para([`${TITLE[k]} · VC dimension ${VC[k]}`], 'k-cert-head'),
-        para([`Certificate: ${CERT[k]} labels for ε = δ = 0.05, ${k === 'thr' ? 'if this week’s truth is a threshold (any consistent threshold).' : 'if this week’s truth is an interval (tightest-interval learner).'}`]),
-        para([`At your ${num(m)} labels the bound 2e`, ['sup', k === 'thr' ? '−εm' : '−εm/2'], ' is ', ['b', pc(bound)], bound <= DELTA ? ', within δ = 5%: certified.' : ', above δ = 5%: not certified.'])];
+        para([thr ? 'Holds only if this week’s truth is a threshold.' : 'Holds if this week’s truth is an interval, for the learner that takes everything from the lowest junk score to the highest. (A threshold counts: it’s a band that runs up to 1.)']),
+        para([`With ${num(m)} labels, the chance of ending above 5% true risk is at most 2e`, ['sup', thr ? '−εm' : '−εm/2'], ' = ', ['b', bound > 1 ? 'more than 100%' : pc(bound)],
+          ok ? `. That’s within δ = 5%: certified${thr ? ', for a threshold truth and nothing else' : ''}.` : '. That’s above δ = 5%: not certified.'])];
     }
 
     function fixWhy() {
@@ -419,14 +399,16 @@
       if (!st.predicted) return 'Answer the question above to unlock the controls.';
       if (!run) return 'Choose a class and a number of labels, then press “Label and train”. Each press labels a fresh batch of mail.';
       if (busy()) return `Your users label ${num(run.m)} messages, one at a time…`;
-      const r = pc(run.h.risk), m = num(run.m), bound = 2 * Math.exp(-EPS * run.m / 2);
-      if (run.cls === 'uni') return `Consistent with all ${m} labels, and wrong on ${r} of fresh messages: a tiny band around each junk example, keep everywhere else. And no certificate exists: this class shatters every set, so no number of labels pins it down.`;
+      const r = pc(run.h.risk), m = num(run.m), bound = 2 * Math.exp(-EPS * run.m / 2), over = run.h.risk > EPS;
+      if (run.cls === 'uni') return `Consistent with all ${m} labels, and wrong on ${r} of fresh messages: a tiny band around each junk example, keep everywhere else. No certificate exists for this class, at any number of labels.`;
       if (run.cls === 'thr') {
-        if (run.truth.b < 1) return `No threshold agrees with all your labels: the junk is an interval this class cannot express. The best threshold makes ${run.h.mistakes} ${run.h.mistakes === 1 ? 'mistake' : 'mistakes'} on your ${m} labels and is wrong on ${r} of fresh messages.`;
-        return `Consistent with all ${m} labels, wrong on ${r} of fresh messages: this week the truth happened to be a threshold. But the thresholds’ certificate holds only if the truth is a threshold, and you could not know that before training. Next week the newsletters can come back.`;
+        const k = run.h.mistakes;
+        if (run.truth.b < 1 && k === 0) return `This batch has no label above the junk band, so a threshold happens to agree with all ${m} labels. It is wrong on ${r} of fresh messages: the truth is a band, and no threshold can say that.`;
+        if (run.truth.b < 1) return `No threshold agrees with all your labels: the junk is a band, and a threshold can’t say that. The threshold with the fewest mistakes makes ${k} on your ${m} labels and is wrong on ${r} of fresh messages.`;
+        return `Consistent with all ${m} labels, wrong on ${r} of fresh messages: this week the truth happened to be a threshold. But you had to promise before you knew that, and the thresholds’ certificate says nothing about a band.`;
       }
-      if (run.m < CERT.itv) return `Consistent with all ${m} labels, wrong on ${r} of fresh messages this run${run.h.risk > EPS ? ', more than ε = 5%' : ''}. ${run.h.risk > EPS ? 'And it is' : 'Possibly fine, but'} not certified: at ${m} labels the certificate’s bound is ${pc(bound)}, above δ = 5%, so one good run proves nothing.`;
-      if (run.h.risk > EPS) return `Certified, and yet this run is wrong on ${r}: one of the rare unlucky training sequences the certificate allows, at most 5% of them. Press “Label and train” again.`;
+      if (run.m < CERT.itv) return `Consistent with all ${m} labels, wrong on ${r} of fresh messages this run${over ? ', more than ε = 5%' : ''}. Not certified: at ${m} labels the ceiling on a bad batch is ${bound > 1 ? 'more than 100%' : pc(bound)}, above δ = 5%.${over ? '' : ' One good run proves nothing.'}`;
+      if (over) return `Certified, and yet this run is wrong on ${r}: one of the unlucky batches that the certificate allows, at most 5% of them. You paid for those labels and drew a bad batch: 95% confidence isn’t every time. Another try means paying for a fresh one.`;
       return `Certified with ${m} labels, and this run is wrong on only ${r} of fresh messages: the tightest interval errs only at its two ends.`;
     }
 
@@ -449,15 +431,19 @@
     function fixRender() {
       const run = st.run, done = run && !busy();
       host.querySelectorAll('[data-cls]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.cls === st.cls)); b.disabled = !st.predicted; });
+      ['task', 'fix-controls', 'stage', 'meter', 'key2'].forEach(k => { $(k).hidden = !st.predicted; });
+      host.querySelector('.readout').hidden = !st.predicted;
+      $('reset').parentElement.hidden = !st.predicted;
+      $('ask').hidden = st.caseN > 0;
       $('labels').value = st.labels; $('labels').disabled = !st.predicted; $('train').disabled = !st.predicted;
       $('labels-out').textContent = num(st.labels);
       $('task-text').textContent = st.caseN === 0
-        ? 'This week the newsletters take the top scores and your users keep them. Ship a filter whose true risk is at most ε = 5%, certified with confidence 1 − δ = 95%, using at most 160 labels. The truth is hidden until you train.'
-        : `A new week: the newsletters moved, and so did the junk. Same promise: true risk at most 5%, certified at 95%, at most 160 labels. The truth is hidden until you train.`;
+        ? 'This week the newsletters take the top scores and your users keep them. Ship a filter with true risk at most ε = 5%, using at most 160 labels, and a certificate (95% confidence) that applies whatever the junk turns out to be: a band, or everything above a line. The truth is hidden until you train.'
+        : `A new week: the newsletters moved, and so did the junk. Same promise: true risk at most 5%, at most 160 labels, certified at 95% whether the junk is a band or everything above a line.`;
       $('cert').replaceChildren(...certNodes(st.labels));
       const parts = [div([`${TITLE[st.cls]} · ${num(done ? run.m : st.labels)} labels`])];
       if (done) {
-        parts.push(div([`training mistakes ${run.h.mistakes} · true risk `, ['span', pc(run.h.risk), st.solved ? 'ok' : run.h.risk > EPS ? 'changed' : ''], ` (target: at most 5%, certified)`]));
+        parts.push(div([`training mistakes ${run.h.mistakes} · true risk `, ['span', pc(run.h.risk), st.solved ? 'ok' : run.h.risk > EPS ? 'changed' : ''], ` · your goal: at most 5%, with a certificate`]));
       } else parts.push(div([st.predicted && run ? 'labelling…' : 'not trained yet']));
       $('result').replaceChildren(...parts);
       $('why').textContent = fixWhy();
@@ -465,16 +451,17 @@
       $('meter').classList.toggle('k-ok', Boolean(done && st.solved));
       $('key-truth').hidden = !done; $('key-err').hidden = !done;
       $('win').hidden = !(done && st.solved);
+      if (done && st.solved) { st.skipped = true; document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' })); }
+      $('skip').hidden = Boolean(st.skipped);
       $('another').hidden = !(done && st.solved);
       if (done && st.solved) {
-        rich($('win-cert'), ['Certified: intervals with ', ['b', `${num(run.m)} labels`], '. With probability at least 95%, the tightest interval’s true risk is at most 5%. This run: ', ['b', pc(run.h.risk)], '.']);
+        rich($('win-cert'), ['Certified: intervals with ', ['b', `${num(run.m)} labels`], '. With probability at least 95%, the tightest interval’s true risk is at most 5%. This run: ', ['b', pc(run.h.risk)], '. Batches of labels you paid for this week: ', ['b', num(st.tries)], '.']);
         $('win-first-wrap').hidden = st.first.id === run.id;
         $('win-first').textContent = `${num(Math.round(st.first.risk * 1000))} (${NAME[st.first.cls]}, ${num(st.first.m)} labels)`;
         countDown($('win-now'), st.first.risk, run.h.risk, run.id);
-        document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
       }
       canvas.setAttribute('aria-label', done
-        ? `${num(run.m)} labelled scores. ${TITLE[run.cls]} learned ${run.h.kind === 'thr' ? `the threshold ${f2(run.h.t)}` : run.cls === 'itv' ? (run.h.bands.length ? `the interval [${f2(run.h.bands[0][0])}, ${f2(run.h.bands[0][1])}]` : 'the empty interval') : `${run.h.bands.length} tiny bands`}. The truth is junk on [${f2(run.truth.a)}, ${f2(run.truth.b)}]; true risk ${pc(run.h.risk)}.`
+        ? `${num(run.m)} labelled scores. ${TITLE[run.cls]} learned ${run.h.kind === 'thr' ? `the threshold ${f2(run.h.t)}` : run.cls === 'itv' ? (run.h.bands.length ? `the interval [${f2(run.h.bands[0][0])}, ${f2(run.h.bands[0][1])}]` : 'an interval that holds nothing') : `${run.h.bands.length} tiny bands`}. The truth is junk on [${f2(run.truth.a)}, ${f2(run.truth.b)}]; true risk ${pc(run.h.risk)}.`
         : 'The score line; no labels yet.');
     }
 
@@ -517,7 +504,11 @@
     }
 
     if (explore) {
-      ['task', 'fix-controls', 'meter', 'another', 'win', 'key2'].forEach(k => { $(k).hidden = true; });
+      ['task', 'fix-controls', 'meter', 'another', 'win', 'key2', 'skip'].forEach(k => { $(k).hidden = true; });
+      if (rectOnly) {
+        $('ask').hidden = true;
+        host.querySelector('[data-k="explore-controls"] .k-classes').hidden = true;
+      } else {
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
@@ -532,6 +523,7 @@
         onSolved: () => { st.predicted = true; animate(); render(); },
         focusAfter: () => host.querySelector('[data-cls="itv"]'),
       });
+      }
       host.querySelectorAll('[data-cls]').forEach(b => b.addEventListener('click', () => {
         const was = plane();
         st.cls = b.dataset.cls;
@@ -539,13 +531,8 @@
         render();
       }));
       $('n').addEventListener('input', () => { setN(Number($('n').value)); render(); });
-      $('pin').addEventListener('click', () => {
-        st.pinned = { cls: st.cls, n: st.n, plane: plane(), set: new Set(restriction()), key: JSON.stringify(pts()) };
-        render();
-      });
       $('reset').addEventListener('click', () => {
-        Object.assign(st, { cls: 'itv', sel: 0, pinned: null });
-        st.ys = [0, 0, 0, 0]; st.n = 4; st.line = linePts(4); st.plane = planePts(4);
+        Object.assign(st, { cls: rectOnly ? 'rec' : 'itv', sel: 0, ys: [0, 0, 0, 0], n: 4, line: linePts(4), plane: planePts(4) });
         animate(); render(); $('reset').focus();
       });
       canvas.addEventListener('pointerdown', e => {
@@ -583,7 +570,7 @@
         else if (/^[1-6]$/.test(e.key) && Number(e.key) <= st.n) { st.sel = Number(e.key) - 1; render(); }
       });
     } else {
-      ['explore-controls', 'pin', 'jump', 'key1', 'tally-wrap'].forEach(k => { $(k).hidden = true; });
+      ['explore-controls', 'key1'].forEach(k => { $(k).hidden = true; });
       ['task', 'fix-controls', 'meter', 'key2'].forEach(k => { $(k).hidden = false; });
       canvas.removeAttribute('tabindex');
       $('reset').classList.add('quiet');
@@ -598,14 +585,14 @@
           cons: 'Consistent means no mistakes on the 100 labels, so no label may land above 0.9, where the newsletters are kept. With 100 uniform scores the chance of that is 0.9¹⁰⁰, about 3 in 100,000.',
           none: 'ERM never returns nothing: it returns the threshold with the fewest training mistakes, even when that number is not zero.',
         },
-        explain: `About 10 of the 100 labels land among the kept newsletters above 0.9. The best threshold sits near 0.55 and calls them junk, so it is wrong on (0.9, 1], which carries probability 0.1. In 1,000 simulated training sequences, ERM’s threshold had true risk between ${pc(lo)} and ${pc(hi)} in 90% of them. Now choose a class and a number of labels.`,
+        explain: `On average 10 of the 100 labels land among the kept newsletters above 0.9. The threshold with the fewest mistakes usually sits near 0.55 and calls them junk, so it is wrong on (0.9, 1], which carries probability 0.1. In 1,000 simulated training sequences, ERM’s threshold had true risk between ${pc(lo)} and ${pc(hi)} in 90% of them. Now choose a class and a number of labels.`,
         onSolved: () => { st.predicted = true; render(); },
         focusAfter: () => host.querySelector('[data-cls="uni"]'),
       });
       host.querySelectorAll('[data-cls]').forEach(b => b.addEventListener('click', () => { st.cls = b.dataset.cls; st.run = null; st.solved = false; render(); }));
       $('labels').addEventListener('input', () => { st.labels = Number($('labels').value); st.run = null; st.solved = false; render(); });
       $('train').addEventListener('click', () => {
-        st.runs++;
+        st.runs++; st.tries = (st.tries || 0) + 1;
         const r = rng(SEED + 7919 * st.runs + 104729 * st.caseN), S = draw(r, st.truth, st.labels), h = train(st.cls, S, st.truth);
         st.run = { cls: st.cls, m: st.labels, S, h, truth: { ...st.truth }, id: st.runs };
         st.solved = st.cls === 'itv' && st.labels >= CERT.itv && st.labels <= BUDGET && h.risk <= EPS;
@@ -616,16 +603,24 @@
         st.caseN++;
         const r = rng(SEED + 31 * st.caseN), a = Math.round((0.3 + 0.4 * r()) * 20) / 20;
         const b = r() < 1 / 3 ? 1 : Math.min(0.95, Math.round((a + 0.2 + 0.2 * r()) * 20) / 20);
-        Object.assign(st, { truth: { a, b }, cls: 'uni', labels: 30, run: null, solved: false, first: null });
+        Object.assign(st, { truth: { a, b }, cls: 'uni', labels: 30, run: null, solved: false, first: null, tries: 0 });
       };
+      $('skip').addEventListener('click', () => {
+        document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
+        st.skipped = true; render();
+      });
       $('another').addEventListener('click', () => { newWeek(); render(); $('train').focus(); });
-      $('reset').addEventListener('click', () => { newWeek(); render(); $('reset').focus(); });
+      $('reset').addEventListener('click', () => {
+        Object.assign(st, { caseN: 0, truth: { ...FIRST_TRUTH }, cls: 'uni', labels: 30, run: null, solved: false, first: null, runs: 0, tries: 0 });
+        render(); $('reset').focus();
+      });
     }
     render();
     return { host };
   }
 
   mount(document.getElementById('lab'), 'explore');
+  mount(document.getElementById('lab-rect'), 'rect');
   document.getElementById('start-act2').addEventListener('click', () => {
     const m = document.getElementById('act2-mount'), host = document.createElement('div');
     host.className = 'lab'; host.id = 'lab2';

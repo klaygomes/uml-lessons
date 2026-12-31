@@ -1,0 +1,92 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+spam score:
+  also: [spam scores]
+  kind: mail
+  tip: "One number for a whole message. The higher it is, the more the message looks like junk."
+  formal: Here a number in \([0, 1]\), so the domain is \(\mathcal X = [0, 1]\).
+threshold:
+  also: [thresholds]
+  kind: idea
+  tip: "A rule with one cut-off: one answer for numbers above it, the other for the rest."
+  formal: \(h_t(x) = \mathbb 1[x > t]\) for a real number \(t\).
+indicator:
+  kind: idea
+  tip: "Turns a yes or no into a number: 1 for yes, 0 for no."
+  formal: \(\mathbb 1[\text{statement}]\).
+restriction:
+  kind: idea
+  only: ["6a", "6b", "7a", "28", "29"]
+  tip: "The list of different answers a class can give on a chosen set of messages."
+  formal: \(\mathcal H_C = \{(h(c_1), \dots, h(c_m)) : h \in \mathcal H\}\) for \(C = \{c_1, \dots, c_m\}\).
+labelling:
+  also: [labellings]
+  kind: idea
+  tip: "One way of labelling a set of messages: a label for each of them."
+  formal: For \(m\) points and labels 0 and 1, a vector in \(\{0, 1\}^m\).
+shatter:
+  also: [shatters, shattered, shattering]
+  kind: idea
+  tip: "With yes-or-no labels, a class shatters a set of messages when it can label them in every possible way."
+  formal: \(|\mathcal H_C| = 2^{|C|}\), for labels 0 and 1.
+VC dimension:
+  kind: idea
+  tip: "The size of the largest set of messages the class can label in every possible way."
+  formal: The largest \(|C|\) over shattered sets \(C\), or \(\infty\) if there is no largest. Short for Vapnik and Chervonenkis.
+interval:
+  also: [intervals]
+  kind: idea
+  only: ["6a", "6b"]
+  tip: "A rule that says junk when the score lies inside a band."
+  formal: \(h_{a,b}(x) = \mathbb 1[a \le x \le b]\) with \(a \le b\).
+tightest interval:
+  kind: idea
+  tip: "The shortest band that holds every junk example: from the lowest junk score to the highest."
+  formal: \([x_{\min}, x_{\max}]\) over the junk examples.
+unions of intervals:
+  also: [union of intervals]
+  kind: idea
+  tip: "Rules that say junk inside any of several bands, with no limit on how many."
+certificate:
+  also: [certified, certify]
+  kind: idea
+  only: ["6a", "6b"]
+  tip: "A promise proved before you look at the result: with this many labels the filter is good enough, except on rare unlucky batches."
+  formal: A bound of the form \(\mathbb P[L_{\mathcal D}(h_S) > \varepsilon] \le \delta\), with its assumptions.
+fundamental theorem:
+  kind: idea
+  tip: "For yes-or-no labels, several ways of saying “this class can be learned” all mean the same, and they mean a finite VC dimension."
+  formal: The fundamental theorem of statistical learning, for binary classification with the 0-1 loss.
+absolute constants:
+  also: [absolute constant]
+  kind: idea
+  tip: "Fixed numbers that don’t depend on the class, the mail or your tolerances. The theorem doesn’t say what they are."
+"symbol restriction":
+  symbol: "cal H_C"
+  kind: symbol
+  tip: "The different labellings the class can make on the set C."
+"formula restriction size":
+  tex: |\mathcal H_C|
+  kind: symbol
+  tip: "How many different labellings the class makes on C."
+"formula all labellings":
+  tex: 2^{|C|}
+  kind: symbol
+  tip: "How many labellings the points of C have in all: two choices for each point."
+"formula vcdim":
+  tex: \mathrm{VCdim}(\mathcal H)
+  kind: symbol
+  tip: "The VC dimension of the class H."
+"symbol h t":
+  symbol: "h_t"
+  kind: symbol
+  only: ["6a", "6b"]
+  tip: "The threshold rule with cut-off t."
+"symbol t star":
+  symbol: "t^⋆"
+  kind: symbol
+  only: ["6a"]
+  tip: "“t star”: the true cut-off, the one your users have in mind."
+"symbol unions":
+  symbol: "cal H_∪"
+  kind: symbol
+  tip: "The class of all unions of finitely many intervals."
