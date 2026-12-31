@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit demo</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="../../../../site/site.css">
+<link rel="stylesheet" href="../../../../katex/katex.min.css">
+<style>
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.k-figure .diagram { --paper: var(--panel); background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-4); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+.k-fig .k-unseen { opacity: 0 !important; }
+.k-fig [data-motion-item] { transition: opacity 0.25s; }
+.k-notes { margin: 0; padding-left: 1.4em; font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.k-stepper { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.k-stepper button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.k-stepper .k-count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--ink-soft); }
+.k-stepper .k-note-line { grid-column: 1 / -1; max-width: none; min-height: 3em; }
+@media (prefers-reduced-motion: reduce) { .k-fig [data-motion-item] { transition: none; } }
+
+[hidden] { display: none !important; }
+pre.code, pre.output { margin: 0; max-width: 100%; border-radius: var(--radius); padding: var(--space-4) var(--space-panel-x); overflow-x: auto; font-family: var(--font-mono); font-size: var(--text-code); line-height: var(--leading-code); font-variant-ligatures: none; }
+pre.code { color: var(--code-text); background: var(--code-bg); box-shadow: var(--shadow-lift); }
+pre.output { color: var(--ink); background: var(--panel); border: var(--line-hair) solid var(--rule); }
+pre.code code, pre.output code { font-size: 1em; }
+.lab pre.code { box-shadow: none; }
+.display-math { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: var(--space-1) 0; }
+.katex { font-size: var(--text-math); color: var(--ink); }
+.display-math .katex-display { margin: 0; }
+.display-math .katex-display > .katex { font-size: var(--text-math-display); }
+:not(.katex-mathml) > math { font-family: var(--font-math); font-size: var(--text-math); }
+.rule-box { max-width: 100%; }
+table.worked { font-family: var(--font-mono); font-size: var(--text-table); font-variant-numeric: tabular-nums; }
+table.worked td { white-space: nowrap; }
+table.worked th { white-space: normal; vertical-align: bottom; line-height: var(--leading-heading); }
+table.worked td:first-child, table.worked th:first-child { font-family: var(--font-ui); white-space: normal; color: var(--ink-soft); width: 1%; }
+
+.lab h3 { font-size: var(--text-h3); }
+.lab .readout { min-height: 5em; align-content: start; }
+.lab .note { font-size: var(--text-caption); color: var(--ink-soft); }
+.k-ask { display: grid; gap: var(--space-2); }
+.k-ask + .k-ask { margin-top: var(--space-3); }
+.k-ask .k-q { font-weight: var(--weight-bold); }
+.k-ask button.k-wrong { text-decoration: line-through; border-color: var(--rule); color: var(--ink-soft); }
+.k-ask button.k-right { background: var(--input-soft); border-color: var(--input); opacity: 1; }
+.k-ask .k-feedback { min-height: 1.6em; }
+.k-ask .k-feedback.k-bad { color: var(--accent-ink); }
+.k-ask .k-feedback:focus { outline: none; }
+.k-meter { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-1) var(--space-3); align-items: center; font-size: var(--text-caption); }
+.k-meter .bar { height: var(--space-3); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-sm); overflow: hidden; background: var(--paper-2); }
+.k-meter .fill { height: 100%; width: 0; background: var(--accent); }
+.k-meter output { font-family: var(--font-mono); text-align: right; min-width: 5.5em; padding-right: var(--space-1); }
+.k-meter .scale { grid-column: 2; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: var(--text-fig); color: var(--ink-soft); }
+.k-now { font-size: var(--text-caption); color: var(--ink-soft); }
+button.k-toggle[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.k-working, .k-more { border-left: var(--line-strong) solid var(--rule); padding-left: var(--space-panel-x); }
+.k-working { display: grid; gap: var(--space-2); }
+.k-working-note { color: var(--ink-soft); font-size: var(--text-ui); }
+.k-working-open { justify-self: start; }
+.k-working-body, .k-more-body { display: grid; gap: var(--space-block); }
+.k-more-body { margin-top: var(--space-block); }
+.k-working-body:focus { outline: none; }
+.k-more > summary { cursor: pointer; font-family: var(--font-ui); font-size: var(--text-ui); font-weight: var(--weight-medium); color: var(--brand); width: fit-content; }
+.k-still-text { display: none; }
+@media (prefers-reduced-motion: reduce) { .k-motion-text { display: none; } .k-still-text { display: inline; } }
+@media (max-width: 520px) { .k-meter { grid-template-columns: 1fr auto; } .k-meter > span:first-child { grid-column: 1 / -1; } .k-meter .bar { grid-column: 1; grid-row: 2; } .k-meter output { grid-column: 2; grid-row: 2; } .k-meter .scale { grid-column: 1; grid-row: 3; } }
+p .katex, li .katex, td .katex { white-space: normal; }
+p .katex-display, li .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+pre.code .c-keyword { color: var(--code-keyword); font-weight: var(--weight-medium); }
+pre.code .c-string { color: var(--code-string); }
+pre.code .c-number { color: var(--code-number); }
+pre.code .c-function { color: var(--code-function); font-weight: var(--weight-medium); }
+pre.code .c-call { color: var(--code-call); }
+pre.code .c-builtin { color: var(--code-builtin); }
+pre.code .c-comment { color: var(--code-comment); font-style: italic; }
+
+.k-live b { color: var(--code-builtin); font-weight: var(--weight-bold); }
+pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
+.k-steps > ol { list-style: none; margin: 0; padding: 0; max-width: none; counter-reset: k-step; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.k-steps > ol > li { counter-increment: k-step; display: grid; grid-template-columns: var(--space-8) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
+.k-steps > ol > li::before { content: counter(k-step); grid-column: 1; grid-row: 1; font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-ui); color: var(--brand); }
+.k-steps li > div { grid-column: 2; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.k-steps .why { grid-column: 2; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
+.k-steps .why::before { content: "Why: "; font-weight: var(--weight-bold); }
+@media (max-width: 520px) { .k-steps > ol > li { grid-template-columns: var(--space-5) minmax(0, 1fr); } }
+@media screen { .k-concealed { display: none !important; } }
+
+</style>
+<a class="skip" href="#story">Skip to the lesson</a>
+<nav class="site-bar" aria-label="Site">
+<button type="button" class="bar-button menu-button" aria-controls="site-side" aria-expanded="false" aria-label="All lessons"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<a class="brand" href="../../../../index.html"><img src="../../../../site/art/romanesco.webp" alt="" width="40" height="40"><span>The Mail Room</span></a>
+<div class="bar-links"><a href="https://www.estacouveflor.com/stm32-lessons/">STM32, step by step</a><a href="https://www.estacouveflor.com/">Esta couve flor</a></div>
+<button type="button" class="bar-button search-button" data-root="../../../.." aria-label="Search the course"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+</nav>
+<div class="banner"><div class="banner-text"><nav class="crumbs" aria-label="Where you are"><span>Can this even be learned?</span> <span aria-hidden="true">›</span> <span>Lesson 2</span></nav>  <header>
+    <h1><span class="n">2</span> A lesson for trying the kit</h1>
+    <p class="question">Every block the kit knows, on one page.</p>
+  </header>
+</div></div>
+<div class="site">
+<nav class="site-side" id="site-side" aria-label="Lessons"><a class="side-home" href="../../../../index.html">Start here</a><details open><summary>Can this even be learned?</summary><ol><li><a href="../../../../01-learning-needs-a-bias/3-page/3-page.html"><span class="n">1</span><span>Learning needs a bias</span></a></li><li><a href="../../../../02-a-gentle-start/3-page/3-page.html" class="current" aria-current="page"><span class="n">2</span><span>A gentle start</span></a></li><li><a href="../../../../03-a-formal-learning-model/3-page/3-page.html"><span class="n">3</span><span>A formal learning model</span></a></li><li><a href="../../../../04-uniform-convergence/3-page/3-page.html"><span class="n">4</span><span>Uniform convergence</span></a></li><li><a href="../../../../05-no-free-lunch/3-page/3-page.html"><span class="n">5</span><span>No free lunch</span></a></li></ol></details><details><summary>How rich is your class?</summary><ol><li><a href="../../../../06a-vc-dimension/3-page/3-page.html"><span class="n">6a</span><span>The VC dimension</span></a></li><li><a href="../../../../06b-growth-function/3-page/3-page.html"><span class="n">6b</span><span>The growth function</span></a></li><li><a href="../../../../07a-nonuniform-learnability/3-page/3-page.html"><span class="n">7a</span><span>Nonuniform learnability</span></a></li><li><a href="../../../../07b-description-length/3-page/3-page.html"><span class="n">7b</span><span>Description length and Occam&#x27;s razor</span></a></li><li><a href="../../../../08-runtime-of-learning/3-page/3-page.html"><span class="n">8</span><span>The runtime of learning</span></a></li></ol></details><details><summary>Filters you can actually build</summary><ol><li><a href="../../../../09a-halfspaces-perceptron/3-page/3-page.html"><span class="n">9a</span><span>Halfspaces and the Perceptron</span></a></li><li><a href="../../../../09b-linear-regression/3-page/3-page.html"><span class="n">9b</span><span>Linear and logistic regression</span></a></li><li><a href="../../../../10a-adaboost/3-page/3-page.html"><span class="n">10a</span><span>AdaBoost</span></a></li><li><a href="../../../../10b-boosting-generalization/3-page/3-page.html"><span class="n">10b</span><span>Boosting and fresh mail</span></a></li><li><a href="../../../../11-model-selection/3-page/3-page.html"><span class="n">11</span><span>Model selection</span></a></li></ol></details><details><summary>Walking downhill</summary><ol><li><a href="../../../../12a-convexity/3-page/3-page.html"><span class="n">12a</span><span>Convexity</span></a></li><li><a href="../../../../12b-convex-learnability/3-page/3-page.html"><span class="n">12b</span><span>Convex learnability and surrogates</span></a></li><li><a href="../../../../13a-stability/3-page/3-page.html"><span class="n">13a</span><span>Regularization and stability</span></a></li><li><a href="../../../../13b-strong-convexity/3-page/3-page.html"><span class="n">13b</span><span>Strong convexity and the fitting-stability tradeoff</span></a></li><li><a href="../../../../14a-gradient-descent/3-page/3-page.html"><span class="n">14a</span><span>From gradient descent to SGD</span></a></li><li><a href="../../../../14b-sgd-variants/3-page/3-page.html"><span class="n">14b</span><span>SGD variants and faster rates</span></a></li></ol></details><details><summary>Margins, trees, and neurons</summary><ol><li><a href="../../../../15a-hard-svm/3-page/3-page.html"><span class="n">15a</span><span>Hard-SVM and the margin</span></a></li><li><a href="../../../../15b-soft-svm/3-page/3-page.html"><span class="n">15b</span><span>Soft-SVM and support vectors</span></a></li><li><a href="../../../../16-kernel-methods/3-page/3-page.html"><span class="n">16</span><span>Kernel methods</span></a></li><li><a href="../../../../17a-multiclass/3-page/3-page.html"><span class="n">17a</span><span>Multiclass and structured prediction</span></a></li><li><a href="../../../../17b-ranking/3-page/3-page.html"><span class="n">17b</span><span>Ranking</span></a></li><li><a href="../../../../18-decision-trees/3-page/3-page.html"><span class="n">18</span><span>Decision trees</span></a></li><li><a href="../../../../19-nearest-neighbor/3-page/3-page.html"><span class="n">19</span><span>Nearest neighbour</span></a></li><li><a href="../../../../20-neural-networks/3-page/3-page.html"><span class="n">20</span><span>Neural networks</span></a></li></ol></details><details><summary>Live mail, no labels, fewer numbers</summary><ol><li><a href="../../../../21a-online-mistake-bounds/3-page/3-page.html"><span class="n">21a</span><span>Online mistake bounds</span></a></li><li><a href="../../../../21b-online-regret/3-page/3-page.html"><span class="n">21b</span><span>Online regret</span></a></li><li><a href="../../../../22-clustering/3-page/3-page.html"><span class="n">22</span><span>Clustering</span></a></li><li><a href="../../../../23a-pca-random-projections/3-page/3-page.html"><span class="n">23a</span><span>PCA and random projections</span></a></li><li><a href="../../../../23b-compressed-sensing/3-page/3-page.html"><span class="n">23b</span><span>Compressed sensing</span></a></li><li><a href="../../../../24a-maximum-likelihood/3-page/3-page.html"><span class="n">24a</span><span>Generative models and maximum likelihood</span></a></li><li><a href="../../../../24b-discriminant-em/3-page/3-page.html"><span class="n">24b</span><span>Discriminant analysis and EM</span></a></li><li><a href="../../../../25-feature-selection/3-page/3-page.html"><span class="n">25</span><span>Feature selection and generation</span></a></li></ol></details><details><summary>The deep end</summary><ol><li><a href="../../../../26-rademacher-complexity/3-page/3-page.html"><span class="n">26</span><span>Rademacher complexity</span></a></li><li><a href="../../../../27-covering-numbers/3-page/3-page.html"><span class="n">27</span><span>Covering numbers</span></a></li><li><a href="../../../../28-fundamental-theorem-proof/3-page/3-page.html"><span class="n">28</span><span>Proving the fundamental theorem</span></a></li><li><a href="../../../../29-multiclass-learnability/3-page/3-page.html"><span class="n">29</span><span>Multiclass learnability</span></a></li><li><a href="../../../../30-compression-bounds/3-page/3-page.html"><span class="n">30</span><span>Compression bounds</span></a></li><li><a href="../../../../31-pac-bayes/3-page/3-page.html"><span class="n">31</span><span>PAC-Bayes</span></a></li></ol></details></nav>
+<main class="wrap" id="story">
+<nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol><li><a href="#every-moment-in-one-place">Every moment in one place</a></li><li><a href="#statements-proofs-and-output">Statements, proofs, and output</a></li><li><a href="#a-lab-that-waits">A lab that waits</a></li><li><a href="#a-fold-and-a-side-road">A fold and a side road</a></li></ol></details></nav>
+<section id="every-moment-in-one-place">
+<h2>Every moment in one place</h2>
+<p>The filter met a new message, and it had no idea what to do. That’s the whole problem, and this page is only here to try the look of things. Ask the <span class="term term-idea" tabindex="0" data-term="learner" data-label="Good to know" data-tip="The algorithm that takes the labelled examples and hands back a hypothesis.">learner</span> to keep its <span class="term term-idea" tabindex="0" data-term="empirical risk" data-label="Good to know" data-tip="The share of the training examples that a hypothesis gets wrong. The score you can actually compute.">empirical risk</span> small, and it will. Ask about the <span class="term term-idea" tabindex="0" data-term="true risk" data-label="Good to know" data-tip="The chance that a hypothesis is wrong on a fresh message. The score you care about, and can’t see.">true risk</span>, and it goes quiet. For example, the <span class="term term-mail" tabindex="0" data-term="memorizer" data-label="In the mail room" data-tip="Version one of the filter: it repeats the label of any message it has seen, and says “keep” to the rest.">memorizer</span> is <span class="term term-idea" tabindex="0" data-term="consistent" data-label="Good to know" data-tip="Wrong on none of the training examples. It sounds better than it is.">consistent</span>, which you can check against every <span class="term term-idea" tabindex="0" data-term="example" data-label="Good to know" data-tip="A message together with its label. It’s what a user hands you with one click.">example</span> in the <span class="term term-idea" tabindex="0" data-term="training sequence" data-label="Good to know" data-tip="The labelled examples the learner gets to see, in order, repeats allowed.">training sequence</span>, as in <a class="lesson-link" href="../../../../01-learning-needs-a-bias/3-page/3-page.html" data-title="Learning needs a bias" data-lead="Why does a filter that is perfect on every labelled message still guess like a coin on new ones?">lesson 1</a>.</p>
+<div class="moment talk" role="note"><p class="moment-label">Overheard in the mail room</p>
+<div class="bubble speaker-1"><p><strong>Empirical risk:</strong> I’m zero. Perfect score.</p></div>
+<div class="bubble speaker-2"><p><strong>True risk:</strong> On the eight messages you saw, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L_S(h) = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>. Now try a ninth.</p></div>
+<div class="bubble speaker-1"><p><strong>Empirical risk:</strong> Why would I look at a ninth?</p></div>
+<div class="bubble speaker-2"><p><strong>True risk:</strong> Because your users will.</p></div>
+</div>
+<div class="moment questions" role="note"><p class="moment-label">You’re not the only one asking</p>
+<dl><dt>Isn’t a perfect score a good thing?</dt><dd><p>It’s a good start. A <span class="term term-idea" tabindex="0" data-term="hypothesis" data-label="Good to know" data-tip="A rule that puts a label on every possible message, including the ones it has never seen.">hypothesis</span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L_S(h) = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> is consistent, and nothing more.</p></dd><dt>Can I just collect more examples?</dt><dd><p>Sometimes. It depends on the <span class="term term-idea" tabindex="0" data-term="hypothesis class" data-label="Good to know" data-tip="The set of hypotheses the learner is allowed to return, picked before it sees any example.">hypothesis class</span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">H</mi></mrow><annotation encoding="application/x-tex">\mathcal H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.0097em;">H</span></span></span></span> you picked, and on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>.</p></dd></dl>
+</div>
+<div class="moment pencil" role="note"><p class="moment-label">Your move</p>
+<p>Four yes/no <span class="term term-mail" tabindex="0" data-term="feature" data-label="In the mail room" data-tip="One yes/no property of a message. Does the subject say “FREE”? Does it have a link?">features</span>. How many different messages are there, and how many ways to <span class="term term-mail" tabindex="0" data-term="label" data-label="In the mail room" data-tip="The answer attached to a message: junk or keep.">label</span> them all? Count on paper first.</p>
+<ul><li>The messages.</li><li>The labellings.</li></ul>
+<details class="k-answer"><summary>Check your answer</summary><div class="k-answer-body"><p>There are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>4</mn></msup><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2^4 = 16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">16</span></span></span></span> messages, and</p>
+<div class="display-math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mn>2</mn><mn>16</mn></msup><mo>=</mo><mn>65,536</mn></mrow><annotation encoding="application/x-tex">2^{16} = 65{,}536</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8641em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">65</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">536</span></span></span></span></span></div>
+<p>ways to label them.</p>
+<pre class="code" data-lang="python"><code><span class="c-builtin">print</span>(<span class="c-number">2</span> ** <span class="c-number">4</span>, <span class="c-number">2</span> ** <span class="c-number">16</span>)</code></pre></div></details>
+</div>
+<div class="moment guess" role="note" data-guess="guess-4"><p class="moment-label">Take a guess</p>
+<div class="k-guess-q" id="guess-4-question"><p>The memorizer has seen 8 of the 16 messages and says “keep” to the rest. On the 8 it hasn’t seen, about how many does it get wrong, if <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span> is a coin?</p></div>
+<ul class="k-guess-options"><li><span class="k-guess-label">None, it’s consistent</span>: <span class="k-guess-reaction">Consistent with what it <strong>saw</strong>. These it never saw.</span></li><li data-right><span class="k-guess-label">About 4</span>: <span class="k-guess-reaction">Yes. On a fresh message it knows nothing, so it’s a coin.</span></li><li><span class="k-guess-label">All <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn></mrow><annotation encoding="application/x-tex">8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span></span>: <span class="k-guess-reaction">Then it would be a great filter, turned upside down.</span></li></ul>
+<div class="k-guess-reveal"><p>It gets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>⋅</mo><mn>8</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\tfrac12 \cdot 8 = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> wrong on average, and its true risk is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi mathvariant="script">D</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">L_{\mathcal D}(h) = 0.25</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathcal mtight" style="margin-right:0.0278em;">D</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.25</span></span></span></span>.</p></div>
+</div>
+<div class="k-guess-held" data-held="guess-4">
+<p>This paragraph waits for your guess too, because it says the number: a quarter of all mail.</p>
+</div>
+<div class="moment think" role="note"><p class="moment-label">Stop for a second</p>
+<p>If the memorizer is wrong on half of the new messages, what would a learner that is wrong on <strong>all</strong> of them know?</p>
+</div>
+<div class="mascot romanesco" role="note"><p class="mascot-label">Keep in mind</p>
+<p>Fix the class <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">H</mi></mrow><annotation encoding="application/x-tex">\mathcal H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.0097em;">H</span></span></span></span> before you look at the examples, not after.</p>
+</div>
+<div class="mascot broccoli" role="note"><p class="mascot-label">Not working?</p>
+<p>Your number doesn’t come out? Check that you divided by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>, with <code>len(S)</code>, and not by 16.</p>
+</div>
+<div class="mascot cauliflower" role="note"><p class="mascot-label">This can wait</p>
+<p>The measure-theory footnote can wait. Nothing below needs it.</p>
+</div>
+<figure class="k-figure" id="figure-steps" data-kind="stepped"><style id="fig-steps-style"></style><div class="diagram"><svg class="k-fig k-wide" id="fig-steps" viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="steps-title steps-desc" data-motion-root data-motion-mode="reveal" data-step-count="3"><title id="steps-title">Three messages, two rules</title><desc id="steps-desc">Three boxes that appear one after another: the messages, the rule that fits, the rule that fails.</desc><defs><marker id="steps-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="steps-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="steps-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="steps-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="720" height="200"/><g data-motion-item="" data-step="1" aria-label="the messages"><rect class="k-box" x="30" y="50" width="200" height="80"/><text class="k-name" x="46" y="96" text-anchor="start">the messages</text></g><g data-motion-item="" data-step="2" aria-label="one mistake"><rect class="k-box-accent" x="260" y="50" width="200" height="80"/><text class="k-name" x="276" y="96" text-anchor="start">one mistake</text></g><g data-motion-item="" data-step="3" aria-label="fits them all"><rect class="k-box-ok" x="490" y="50" width="200" height="80"/><text class="k-name" x="506" y="96" text-anchor="start">fits them all</text></g></svg><svg class="k-fig k-narrow" id="fig-steps-phone" viewBox="0 0 360 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="steps-phone-title steps-phone-desc" data-motion-root data-motion-mode="reveal" data-step-count="3"><title id="steps-phone-title">Three messages, two rules</title><desc id="steps-phone-desc">Three boxes that appear one after another: the messages, the rule that fits, the rule that fails.</desc><defs><marker id="steps-phone-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="steps-phone-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="steps-phone-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="steps-phone-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="360" height="320"/><g data-motion-item="" data-step="1" aria-label="the messages"><rect class="k-box" x="30" y="20" width="300" height="80"/><text class="k-name" x="46" y="66" text-anchor="start">the messages</text></g><g data-motion-item="" data-step="2" aria-label="one mistake"><rect class="k-box-accent" x="30" y="120" width="300" height="80"/><text class="k-name" x="46" y="166" text-anchor="start">one mistake</text></g><g data-motion-item="" data-step="3" aria-label="fits them all"><rect class="k-box-ok" x="30" y="220" width="300" height="80"/><text class="k-name" x="46" y="266" text-anchor="start">fits them all</text></g></svg></div><ol class="k-notes"><li>Start with the messages your users labelled.</li><li>One rule gets one of them wrong.</li><li>The other rule fits them all.</li></ol><figcaption>Amber is the result to notice, blue is what you control, green is solved.</figcaption></figure>
+<p>The figure above goes one step at a time. <a href="#figure-steps">Point here to peek at it</a>, from anywhere on the page.</p>
+</section>
+<section id="statements-proofs-and-output">
+<h2>Statements, proofs, and output</h2>
+<div class="k-statement">
+<p><strong>Definition (consistency).</strong> A <span class="term term-idea" tabindex="0" data-term="hypothesis" data-label="Good to know" data-tip="A rule that puts a label on every possible message, including the ones it has never seen.">hypothesis</span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span> is <strong>consistent</strong> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span> when</p>
+<div class="display-math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>L</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0.</mn></mrow><annotation encoding="application/x-tex">L_S(h) = 0.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.</span></span></span></span></span></div>
+</div>
+<div class="k-statement">
+<p><strong>Theorem (counting the survivors).</strong> Let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">X</mi></mrow><annotation encoding="application/x-tex">\mathcal X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.1464em;">X</span></span></span></span> be finite, and let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span> <span class="term term-mail" tabindex="0" data-term="label" data-label="In the mail room" data-tip="The answer attached to a message: junk or keep.">label</span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> different messages. Then the number of <span class="term term-idea" tabindex="0" data-term="consistent" data-label="Good to know" data-tip="Wrong on none of the training examples. It sounds better than it is.">consistent</span> hypotheses is</p>
+<div class="display-math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mn>2</mn><mrow><mi mathvariant="normal">∣</mi><mi mathvariant="script">X</mi><mi mathvariant="normal">∣</mi><mo>−</mo><mi>k</mi></mrow></msup><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">2^{|\mathcal X| - k}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.938em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∣</span><span class="mord mathcal mtight" style="margin-right:0.1464em;">X</span><span class="mord mtight">∣</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span></div>
+</div>
+<div class="k-proof">
+<p><em>Proof.</em> The trick is to count the free choices, one step at a time.</p>
+<div class="k-steps">
+<ol><li><div><p>A hypothesis picks one label for each of the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi mathvariant="script">X</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">|\mathcal X|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathcal" style="margin-right:0.1464em;">X</span><span class="mord">∣</span></span></span></span> messages.</p></div><p class="why">that is what a function on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">X</mi></mrow><annotation encoding="application/x-tex">\mathcal X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.1464em;">X</span></span></span></span> is.</p></li><li><div><p>On the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> seen messages, the label is forced.</p>
+<div class="display-math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">h(x_i) = y_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></div></div><p class="why">otherwise <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L_S(h) &gt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>.</p></li><li><div><p>That leaves <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi mathvariant="script">X</mi><mi mathvariant="normal">∣</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">|\mathcal X| - k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathcal" style="margin-right:0.1464em;">X</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> free choices of two.</p></div><p class="why">nothing constrains an unseen message.</p></li></ol>
+</div>
+<p>Multiply the choices. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">■</mi></mrow><annotation encoding="application/x-tex">\blacksquare</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.675em;"></span><span class="mord amsrm">■</span></span></span></span></p>
+</div>
+<pre class="code" data-lang="python"><code><span class="c-builtin">print</span>([<span class="c-number">2</span> ** (<span class="c-number">16</span> - k) <span class="c-keyword">for</span> k <span class="c-keyword">in</span> (<span class="c-number">0</span>, <span class="c-number">4</span>, <span class="c-number">8</span>)])</code></pre>
+<p>It prints</p>
+<pre class="output"><code>[65536, 4096, 256]</code></pre>
+<p>The <span class="term term-idea" tabindex="0" data-term="learner" data-label="Good to know" data-tip="The algorithm that takes the labelled examples and hands back a hypothesis.">learner</span> itself, in pseudocode, stays dark.</p>
+<pre class="code"><code><span class="c-function">Memorize</span>(S):
+  table <span class="c-keyword">←</span> <span class="c-keyword">empty</span> hash map
+  <span class="c-keyword">return</span> h(x) = table[x] <span class="c-keyword">if</span> x <span class="c-keyword">in</span> table, <span class="c-keyword">else</span> <span class="c-number">0</span></code></pre>
+</section>
+<section id="a-lab-that-waits">
+<h2>A lab that waits</h2>
+<p>The lab keeps its second readout back until you’ve touched it once. Symbols get tips too: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">X</mi></mrow><annotation encoding="application/x-tex">\mathcal X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.1464em;">X</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">H</mi></mrow><annotation encoding="application/x-tex">\mathcal H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.0097em;">H</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi mathvariant="script">D</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">L_{\mathcal D}(h)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathcal mtight" style="margin-right:0.0278em;">D</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span></span></span></span>.</p>
+<div class="lab" data-demo>
+  <div class="control"><label for="demo-m">Labelled examples: <output>4</output></label><input id="demo-m" type="range" min="1" max="12" value="4"></div>
+  <p>Survivors: <b data-survivors></b></p>
+  <pre data-code></pre>
+  <p data-after="touched">This readout appears after your first move: <code>2 ** (16 - m)</code>.</p>
+  <canvas class="stage"></canvas>
+</div>
+<details class="k-fold" id="fold-why-the-count-halves-with-each-example"><summary>Why the count halves with each example</summary>
+<div class="k-fold-body">
+<p>Each new message fixes one more <span class="term term-mail" tabindex="0" data-term="label" data-label="In the mail room" data-tip="The answer attached to a message: junk or keep.">label</span>, so half of the survivors disagree with it.</p>
+<div class="k-statement">
+<p><strong>Proposition (halving).</strong> One new message keeps exactly half of the survivors.</p>
+</div>
+<div class="k-proof">
+<p><em>Proof.</em> Flip the label at that message. It pairs the survivors off. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">■</mi></mrow><annotation encoding="application/x-tex">\blacksquare</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.675em;"></span><span class="mord amsrm">■</span></span></span></span></p>
+</div>
+<div class="k-steps">
+<ol><li><div><p>Take a survivor.</p></div><p class="why">there is at least one.</p></li></ol>
+</div>
+<p>A quokka is only here so the search has something to find inside a fold.</p>
+</div></details>
+</section>
+<section id="a-fold-and-a-side-road">
+<h2>A fold and a side road</h2>
+<details class="k-more"><summary>Show the side road</summary>
+<div class="k-more-body">
+<p>This paragraph starts a side road that the story can do without.</p>
+<p>And this is where the side road ends.</p>
+</div></details>
+</section>
+
+<script type="application/json" id="symbol-tips">[{"symbol": "cal X", "name": "symbol x", "tip": "Calligraphic X: the domain set, every message that could arrive.", "label": "How to read it", "term": "domain set", "new": false}, {"symbol": "cal Y", "name": "symbol y", "tip": "Calligraphic Y: the set of labels. Here 1 is junk and 0 is keep.", "label": "How to read it", "term": "", "new": false}, {"symbol": "cal H", "name": "symbol h class", "tip": "Calligraphic H: the hypothesis class, the rules the learner may choose from.", "label": "How to read it", "term": "hypothesis class", "new": false}, {"symbol": "cal D", "name": "symbol d", "tip": "Calligraphic D: the distribution of the mail, how often each message arrives.", "label": "How to read it", "term": "true risk", "new": false}, {"symbol": "m", "name": "symbol m", "tip": "The sample size: how many labelled examples the learner gets.", "label": "How to read it", "term": "training sequence", "new": false}, {"symbol": "L_S", "name": "symbol ls", "tip": "“L sub S”: the empirical risk, the share of the examples in S that the hypothesis gets wrong.", "label": "How to read it", "term": "empirical risk", "new": false}, {"symbol": "L_D", "name": "symbol ld", "tip": "“L sub D”: the true risk, the chance of being wrong on a fresh message.", "label": "How to read it", "term": "true risk", "new": false}, {"symbol": "ε", "name": "symbol epsilon", "tip": "Epsilon: the accuracy, how much true risk you’re willing to live with.", "label": "How to read it", "term": "", "new": false}, {"symbol": "δ", "name": "symbol delta", "tip": "Delta: the confidence parameter, how often you’re willing to be unlucky with your examples.", "label": "How to read it", "term": "", "new": false}, {"symbol": "S ∼ cal D^m", "name": "symbol sample", "tip": "S is made of m independent draws from D: each one is picked at random according to D, and none affects another.", "label": "How to read it", "term": "", "new": false}, {"symbol": "x ∼ cal D", "name": "symbol one draw", "tip": "x is drawn at random according to D: the likelier something is under D, the more often you get it.", "label": "How to read it", "term": "", "new": false}, {"symbol": "[ m ]", "name": "symbol positions", "tip": "The positions 1, 2, and so on up to m.", "label": "How to read it", "term": "", "new": false}, {"symbol": "i ∈ [ m ]", "name": "symbol each position", "tip": "i runs through the positions 1 to m, one after the other.", "label": "How to read it", "term": "", "new": false}]</script>
+  <nav class="pager" aria-label="Previous and next lesson"><a class="previous" href="../../../../01-learning-needs-a-bias/3-page/3-page.html"><span>Previous: lesson 1</span><b>Learning needs a bias</b></a><a class="next" href="../../../../03-a-formal-learning-model/3-page/3-page.html"><span>Next: lesson 3</span><b>A formal learning model</b></a></nav>
+<footer><span>Kit demo.</span><span>Text, figures, labs, and code: <a href="https://github.com/klaygomes/uml-lessons/blob/main/LICENSE">MIT + No Capture License (MITNC-1.1)</a></span></footer>
+<p class="k-credit">This lesson follows chapter 2 of <a href="https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/">Understanding Machine Learning</a> by Shai Shalev-Shwartz and Shai Ben-David (Cambridge University Press, 2014), told our own way.</p>
+</main>
+<aside class="site-onpage"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#every-moment-in-one-place">Every moment in one place</a></li><li><a href="#statements-proofs-and-output">Statements, proofs, and output</a></li><li><a href="#a-lab-that-waits">A lab that waits</a></li><li><a href="#a-fold-and-a-side-road">A fold and a side road</a></li></ul></nav></aside>
+</div>
+<script src="../../../../site/site.js" defer></script>
+
+<script>
+/* Canvas drawing adapted from the iwrzwr visual archive, Sample Hold Ladder. MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
+window.Kit = (() => {
+  const MINUS = '−';
+  const fmt = (v, digits = 2) => {
+    const s = Math.abs(v).toFixed(digits);
+    return (v < 0 && Number(s) !== 0 ? MINUS : '') + s;
+  };
+  const hz = f => Math.round(f).toLocaleString('en-US');
+  const pct = v => `${Math.round(v * 100)}%`;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function colors() {
+    const s = getComputedStyle(document.documentElement), v = k => s.getPropertyValue(k).trim();
+    return { ink: v('--ink'), soft: v('--ink-soft'), accent: v('--accent'), accentInk: v('--accent-ink'), accentSoft: v('--accent-soft'),
+      input: v('--input'), inputSoft: v('--input-soft'), ok: v('--ok'), okSoft: v('--ok-soft'), rule: v('--rule'), paper: v('--panel'), paper2: v('--paper-2') };
+  }
+
+  function pen(ctx) {
+    const snap = v => Math.round(v * 2) / 2;
+    return {
+      line(pts, color, width = 1, dash = [], alpha = 1) {
+        if (!pts.length) return;
+        ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.lineCap = 'butt';
+        ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(snap(x), snap(y)) : ctx.moveTo(snap(x), snap(y)));
+        ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      },
+      rect(x, y, w, h, color, alpha = 1) { ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; },
+      dot(x, y, r, color, alpha = 1) { ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; },
+      ring(x, y, r, color, width = 1.5) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); },
+      text(s, x, y, { align = 'center', color, size = 11, font = 'mono', weight = 400 } = {}) {
+        const family = getComputedStyle(document.documentElement).getPropertyValue(font === 'mono' ? '--font-mono' : '--font-ui').trim();
+        ctx.font = `${weight} ${size}px ${family}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y);
+      },
+      tick(x, y, color) { this.line([[x - 5, y], [x - 1.5, y + 4], [x + 6, y - 5]], color, 2); },
+      cross(x, y, color) { this.line([[x - 4.5, y - 4.5], [x + 4.5, y + 4.5]], color, 2); this.line([[x + 4.5, y - 4.5], [x - 4.5, y + 4.5]], color, 2); },
+    };
+  }
+
+  function stage(canvas, draw, { height = w => (w < 560 ? 320 : 260) } = {}) {
+    const ctx = canvas.getContext('2d');
+    const s = { ctx, pen: pen(ctx), w: 1, h: 1, c: colors() };
+    s.redraw = () => { ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0); ctx.clearRect(0, 0, s.w, s.h); draw(s); };
+    s.resize = () => {
+      s.w = Math.max(1, Math.round(canvas.getBoundingClientRect().width)); s.h = height(s.w);
+      if (canvas.style.height !== `${s.h}px`) canvas.style.height = `${s.h}px`;
+      s.dpr = Math.min(devicePixelRatio || 1, 2);
+      const cw = Math.round(s.w * s.dpr), ch = Math.round(s.h * s.dpr);
+      if (canvas.width !== cw) canvas.width = cw;
+      if (canvas.height !== ch) canvas.height = ch;
+      s.redraw();
+    };
+    const recolor = () => { s.c = colors(); s.redraw(); };
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+    new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    let queued = 0;
+    new ResizeObserver(() => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; s.resize(); }); }).observe(canvas);
+    s.resize();
+    return s;
+  }
+
+  function loop(root, tick, fps = 30) {
+    let raf = 0, last = 0, visible = false, on = false;
+    const go = () => { if (!raf && on && visible && !document.hidden && !reduced.matches) { last = 0; raf = requestAnimationFrame(frame); } };
+    function frame(now) {
+      raf = 0;
+      if (!on || !visible || document.hidden || reduced.matches) return;
+      if (!last || now - last >= 1000 / fps) { tick(last ? Math.min((now - last) / 1000, 0.1) : 0); last = now; }
+      raf = requestAnimationFrame(frame);
+    }
+    new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; go(); }).observe(root);
+    document.addEventListener('visibilitychange', go);
+    return { start() { on = true; go(); }, stop() { on = false; }, get running() { return on && !reduced.matches; } };
+  }
+
+  function wav(base64) {
+    const bin = atob(base64), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const v = new DataView(u.buffer);
+    for (let o = 12; o + 8 <= v.byteLength;) {
+      const id = String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]), size = v.getUint32(o + 4, true);
+      if (id === 'data') { const n = size / 2, out = new Float32Array(n); for (let i = 0; i < n; i++) out[i] = v.getInt16(o + 8 + i * 2, true) / 32768; return out; }
+      o += 8 + size + (size % 2);
+    }
+    return new Float32Array(0);
+  }
+
+  const players = new Set();
+  function player({ rate = 8000, gain = 0.3, onChange = () => {} } = {}) {
+    const p = { ctx: null, source: null, out: null, startedAt: 0, duration: 0, render: null };
+    players.add(p);
+    p.play = (render, offset = 0) => {
+      players.forEach(q => { if (q !== p && q.playing) q.stop(); });
+      p.render = render;
+      p.ctx = p.ctx || new AudioContext();
+      const data = render(), buffer = p.ctx.createBuffer(1, data.length, rate);
+      buffer.copyToChannel(data, 0);
+      if (!p.out) { p.out = p.ctx.createGain(); p.out.gain.value = Math.min(gain, 0.3); p.out.connect(p.ctx.destination); }
+      const src = p.ctx.createBufferSource(); src.buffer = buffer; src.loop = true; src.connect(p.out);
+      p.duration = buffer.duration; const at = offset % p.duration;
+      src.start(0, at); p.startedAt = p.ctx.currentTime - at;
+      if (p.source) p.source.stop();
+      p.source = src; onChange(true);
+    };
+    p.refresh = () => { if (p.source) p.play(p.render, p.ctx.currentTime - p.startedAt); };
+    p.stop = () => { if (p.source) { p.source.stop(); p.source = null; } onChange(false); };
+    Object.defineProperty(p, 'playing', { get: () => Boolean(p.source) });
+    return p;
+  }
+
+  function tones(x, rate = 8000) {
+    const N = x.length, out = [];
+    for (let k = 0; k <= N / 2; k++) {
+      let re = 0, im = 0;
+      for (let n = 0; n < N; n++) { re += x[n] * Math.cos(2 * Math.PI * k * n / N); im -= x[n] * Math.sin(2 * Math.PI * k * n / N); }
+      out.push({ f: k * rate / N, size: Math.hypot(re, im) / N * (k === 0 || k === N / 2 ? 1 : 2) });
+    }
+    return out;
+  }
+
+
+  function ask(root, { question, options, right, explain, hints = {}, reveal = 'Show me the answer', solved = null, onSolved = () => {}, focusAfter = null, plain = false, labelledBy = null }) {
+    const copy = x => (x instanceof Node ? x.cloneNode(true) : x);
+    root.classList.add('k-ask');
+    root.replaceChildren();
+    const q = document.createElement('p'); q.className = 'k-q'; q.textContent = question;
+    const row = document.createElement('div'); row.className = 'row'; row.setAttribute('role', 'group'); row.setAttribute(labelledBy ? 'aria-labelledby' : 'aria-label', labelledBy || question);
+    const fb = document.createElement('p'); fb.className = 'k-feedback'; fb.tabIndex = -1; fb.setAttribute('aria-live', 'polite');
+    const buttons = options.map(([value, label]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.append(label); b.dataset.value = value;
+      b.addEventListener('click', () => choose(value, b));
+      return b;
+    });
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'quiet'; more.textContent = reveal;
+    more.addEventListener('click', () => finish(true));
+    row.append(...buttons, more);
+    root.append(...(question ? [q] : []), row, fb);
+    const labelOf = v => options.find(([o]) => o === v)[1];
+    function finish(shown, silent = false) {
+      buttons.forEach(b => { b.disabled = true; if (b.dataset.value === right) { b.classList.add('k-right'); b.setAttribute('aria-pressed', 'true'); } });
+      more.hidden = true;
+      fb.classList.remove('k-bad');
+      fb.replaceChildren(...(shown ? ['The right choice: “', copy(labelOf(right)), '”. '] : plain ? [] : ['Right. ']), copy(explain));
+      if (silent) return;
+      onSolved(shown);
+      const next = focusAfter && focusAfter();
+      (next && !next.disabled ? next : fb).focus();
+    }
+    function choose(value, b) {
+      if (value === right) return finish(false);
+      b.disabled = true; b.classList.add('k-wrong');
+      const not = document.createElement('span'); not.className = 'k-not'; not.textContent = ' · not this'; b.append(not);
+      fb.classList.add('k-bad');
+      fb.replaceChildren(...(plain ? [copy(hints[value] || '')] : ['Not quite. ', copy(hints[value] || ''), ' Try again.']));
+      (buttons.find(x => !x.disabled) || more).focus();
+    }
+    if (solved) finish(solved === 'shown', true);
+    return { get solved() { return more.hidden; } };
+  }
+
+  function meter(el, value, { max = 0.4, known = true, text } = {}) {
+    el.querySelector('.fill').style.width = known ? `${Math.min(value / max, 1) * 100}%` : '0%';
+    el.querySelector('output').textContent = !known ? '?' : text || `${value > 0 && value < 0.005 ? 'under 1%' : `${Math.round(value * 100)}%`}${value > max ? ', past the bar' : ''}`;
+  }
+
+  function code(el, lines) {
+    el.classList.add('code', 'k-live');
+    return values => {
+      el.replaceChildren(...[].concat(lines).join('\n').split(/\{(\w+)\}/).map((part, i) => {
+        if (i % 2 === 0) return document.createTextNode(part);
+        const b = document.createElement('b'); b.textContent = String(values[part]); return b;
+      }));
+    };
+  }
+
+  function hold(root) {
+    const held = [...root.querySelectorAll('[data-after]')];
+    held.forEach(node => { node.hidden = true; });
+    return name => held.filter(node => node.dataset.after === name).forEach(node => { node.hidden = false; });
+  }
+
+  return { fmt, hz, pct, MINUS, reduced, colors, pen, stage, loop, wav, player, tones, ask, meter, code, hold };
+})();
+
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const shown = fig => getComputedStyle(fig).display !== 'none';
+  const endOf = fig => Math.max(0, ...fig.getAnimations({ subtree: true }).map(a => Number(a.effect.getComputedTiming().endTime) || 0));
+  function play(holder) {
+    const figs = [...holder.querySelectorAll('svg.k-fig[data-motion-root]')];
+    clearTimeout(holder.kDone);
+    figs.forEach(fig => {
+      fig.classList.remove('k-done', 'k-wait');
+      if (!shown(fig)) { fig.classList.add('k-done'); return; }
+      fig.classList.add('k-reset'); fig.getBoundingClientRect(); fig.classList.remove('k-reset');
+    });
+    const end = Math.max(0, ...figs.filter(shown).map(endOf));
+    holder.kDone = setTimeout(() => figs.forEach(fig => fig.classList.add('k-done')), end + 100);
+  }
+  const holders = [...document.querySelectorAll('figure.k-figure')].filter(h => h.querySelector('svg.k-fig[data-motion-root]'));
+  const seen = 'IntersectionObserver' in window && new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting && e.intersectionRatio >= 0.4) { seen.unobserve(e.target); play(e.target); }
+  }), { threshold: [0, 0.4] });
+  const stepped = holder => {
+    const figs = [...holder.querySelectorAll('svg.k-fig[data-motion-root]')];
+    const list = holder.querySelector('.k-notes');
+    const notes = [...list.children].map(li => li.innerHTML);
+    const make = (tag, props) => Object.assign(document.createElement(tag), props);
+    const back = make('button', { type: 'button', textContent: 'Back' });
+    const next = make('button', { type: 'button', textContent: 'Next' });
+    const count = make('span', { className: 'k-count' });
+    const note = make('p', { className: 'k-note-line' });
+    note.setAttribute('aria-live', 'polite');
+    const controls = make('div', { className: 'k-stepper' });
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Step through the figure');
+    controls.append(back, count, next, note);
+    let at = 0;
+    const show = () => {
+      figs.forEach(fig => fig.querySelectorAll('[data-motion-item]').forEach(item => item.classList.toggle('k-unseen', Number(item.dataset.step) > at + 1)));
+      note.innerHTML = notes[at];
+      count.textContent = `${at + 1} of ${notes.length}`;
+      back.setAttribute('aria-disabled', String(at === 0));
+      next.setAttribute('aria-disabled', String(at === notes.length - 1));
+    };
+    const move = by => { at = Math.min(Math.max(at + by, 0), notes.length - 1); show(); };
+    back.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    controls.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+    });
+    figs.forEach(fig => fig.classList.add('k-done'));
+    list.hidden = true;
+    list.before(controls);
+    show();
+  };
+  holders.filter(h => h.dataset.kind === 'stepped').forEach(stepped);
+  holders.filter(h => h.dataset.kind !== 'stepped').forEach(holder => {
+    const figs = [...holder.querySelectorAll('svg.k-fig[data-motion-root]')];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'k-replay quiet'; b.textContent = 'Replay the animation';
+    b.setAttribute('aria-label', `Replay the animation: ${figs[0].querySelector('title')?.textContent || 'figure'}`);
+    b.addEventListener('click', () => play(holder));
+    holder.append(b);
+    if (reduced.matches || !seen) { figs.forEach(fig => fig.classList.add('k-done')); return; }
+    figs.forEach(fig => fig.classList.add('k-wait'));
+    seen.observe(holder);
+  });
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'), target = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!target) return;
+    const focusable = target.matches('a, button, input, [tabindex]') ? target : target.querySelector('h2') || target;
+    if (!focusable.hasAttribute('tabindex') && !focusable.matches('a, button, input')) focusable.tabIndex = -1;
+    requestAnimationFrame(() => focusable.focus({ preventScroll: true }));
+  });
+
+  if (window.Kit) document.querySelectorAll('[data-guess]').forEach(box => {
+    const list = box.querySelector('.k-guess-options');
+    const items = [...list.children];
+    const held = [...box.querySelectorAll(':scope > .k-guess-reveal'), ...document.querySelectorAll(`[data-held="${box.dataset.guess}"]`)];
+    const part = name => Object.fromEntries(items.map((li, i) => [String(i), li.querySelector(name)]));
+    const labels = part('.k-guess-label'), reactions = part('.k-guess-reaction');
+    const right = String(items.findIndex(li => li.hasAttribute('data-right')));
+    const root = document.createElement('div');
+    list.replaceWith(root);
+    held.forEach(node => node.classList.add('k-concealed'));
+    Kit.ask(root, {
+      labelledBy: box.querySelector('.k-guess-q').id, options: Object.entries(labels), right,
+      hints: reactions, explain: reactions[right], plain: true, reveal: 'Just tell me',
+      onSolved: () => held.forEach(node => node.classList.remove('k-concealed')),
+    });
+  });
+  const uncover = () => {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    let node = target?.closest('.k-concealed');
+    if (!node) return;
+    while (node) { node.classList.remove('k-concealed'); node = node.parentElement.closest('.k-concealed'); }
+    target.scrollIntoView();
+  };
+  addEventListener('hashchange', uncover);
+  uncover();
+
+  document.querySelectorAll('.k-working').forEach(box => {
+    const button = box.querySelector('.k-working-open'), body = box.querySelector('.k-working-body');
+    const reveal = () => { body.hidden = false; if (button) button.hidden = true; box.querySelector('.k-working-note').hidden = true; };
+    if (button) button.addEventListener('click', () => { reveal(); body.focus(); });
+    document.addEventListener('k:solved', e => {
+      if (e.detail !== box.dataset.unlock) return;
+      if (!button) { reveal(); return; }
+      if (!button.disabled) return;
+      button.disabled = false;
+      button.textContent = 'Show the working';
+      box.querySelector('.k-working-note').textContent = box.dataset.opened || 'You have fixed it, so this part is open to read.';
+    });
+  });
+})();
+
+</script>
+<script>
+(() => {
+  const root = document.querySelector('[data-demo]');
+  if (!root) return;
+  const slider = root.querySelector('input');
+  const show = Kit.hold(root);
+  const code = Kit.code(root.querySelector('[data-code]'), 'survivors = 2 ** (16 - {m})');
+  const stage = Kit.stage(root.querySelector('canvas'), s => {
+    const m = Number(slider.value);
+    for (let i = 0; i < 16; i++) s.pen.rect(10 + i * (s.w - 20) / 16, 40, (s.w - 20) / 16 - 4, 40, i < m ? s.c.input : s.c.rule);
+    s.pen.text('blue: the messages you labelled', 10, 110, { align: 'left', color: s.c.ink, size: 13 });
+  }, { height: () => 130 });
+  const update = () => {
+    const m = Number(slider.value);
+    root.querySelector('output').textContent = m;
+    root.querySelector('[data-survivors]').textContent = (2 ** (16 - m)).toLocaleString('en-US');
+    code({ m });
+    stage.redraw();
+  };
+  slider.addEventListener('input', () => { show('touched'); update(); });
+  update();
+})();
+
+</script>
+
+</html>

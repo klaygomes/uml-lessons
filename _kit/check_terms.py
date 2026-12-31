@@ -1,5 +1,7 @@
 """Check the terms: new terms have tips, mentions never look ahead, and built links resolve."""
+import json
 import re
+import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -90,10 +92,20 @@ def link_problems(rows):
     return problems
 
 
+def half_marked(rows):
+    pages = [str(p) for row in rows if row["folder"] for p in [row["folder"] / "3-page/3-page.html"] if p.exists()]
+    run = subprocess.run(["node", str(course.ROOT / "_kit/check_look.mjs"), "--formulas", *pages], capture_output=True, text=True)
+    if run.returncode:
+        return [f"note: formulas NOT checked: {(run.stdout + run.stderr).strip()[:200]}"]
+    found = {(f["page"].split("/")[0], f["tex"]): f["tips"] for f in json.loads(run.stdout) if f["tips"] and not f["whole"]}
+    return [f"note: {page} marks only part of \\({tex}\\): {', '.join(tips)}" for (page, tex), tips in sorted(found.items())]
+
+
 def main():
     rows = course.plan()
     problems, notes = term_problems(rows)
     problems += link_problems(rows)
+    notes += half_marked(rows)
     print("\n".join(notes + problems) or "Terms and links are fine.")
     sys.exit(bool(problems))
 

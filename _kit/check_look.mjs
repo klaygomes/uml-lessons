@@ -10,7 +10,8 @@ const SCREENS = { desktop: 1280, phone: 390 };
 const THEMES = ['light', 'dark'];
 const TABS = Number(process.env.TABS || 8);
 
-const asked = process.argv.slice(2).map(given => {
+const listing = process.argv.includes('--formulas');
+const asked = process.argv.slice(2).filter(a => a !== '--formulas').map(given => {
   const path = resolve(given);
   const page = !existsSync(path) || !statSync(path).isDirectory() ? path
     : [join(path, '3-page', '3-page.html'), join(path, '3-page.html')].find(existsSync);
@@ -85,7 +86,7 @@ async function measure(phone) {
     target.scrollIntoView({ block: 'center', behavior: 'instant' });
     if (target.matches('a')) target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
     else target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    if (target.matches('a')) await new Promise(done => setTimeout(done, 160));
+    for (let i = 0; i < 100 && target.matches('a') && !document.querySelector('.tip-pop'); i++) await new Promise(done => setTimeout(done, 20));
     const pop = document.querySelector('.tip-pop');
     if (!pop) { problems.push(`no tip opens for ${term}`); continue; }
     const r = pop.getBoundingClientRect();
@@ -93,6 +94,19 @@ async function measure(phone) {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   }
   return problems;
+}
+
+async function formulas() {
+  await document.fonts.ready;
+  const clean = node => node.textContent.replace(/[\u200b\s,.;]/g, '');
+  return [...document.querySelectorAll('main .katex')].filter(k => !k.closest('.lab, figure, .k-reader')).map(k => {
+    const html = k.querySelector('.katex-html');
+    const terms = [...html.querySelectorAll('.term')];
+    const rest = clean(html).length - terms.reduce((n, t) => n + clean(t).length, 0);
+    const fold = k.closest('details');
+    return { tex: k.querySelector('annotation').textContent.replace(/\s+/g, ' ').trim(), tips: [...new Set(terms.map(t => t.dataset.term))], whole: terms.length > 0 && rest <= 0,
+      where: [k.closest('section')?.querySelector('h2')?.textContent, fold?.querySelector('summary')?.textContent].filter(Boolean).join(' / ') };
+  });
 }
 
 async function connect(port) {
@@ -118,6 +132,9 @@ const profile = mkdtempSync(join(tmpdir(), 'look-'));
 const port = 9400 + (process.pid % 500);
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--allow-file-access-from-files', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
 const problems = [];
+const found = [];
+const offered = new Set();
+const marked = new Set();
 try {
   const socket = await connect(port);
   const waiting = new Map();
@@ -152,22 +169,37 @@ try {
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, { name: 'prefers-reduced-motion', value: 'reduce' }] }, sessionId);
     await send('Page.navigate', { url: pathToFileURL(page).href }, sessionId);
     await loaded;
+    if (listing) {
+      const { result: list } = await send('Runtime.evaluate', { expression: `(${formulas})()`, awaitPromise: true, returnByValue: true }, sessionId);
+      found.push(...list.value.map(f => ({ page: page.replace(`${ROOT}/`, ''), ...f })));
+      listeners.delete(sessionId);
+      return send('Target.closeTarget', { targetId });
+    }
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: `(${measure})(${screen === 'phone'})`, awaitPromise: true, returnByValue: true }, sessionId);
     if (exceptionDetails) problems.push(`${where}: the check itself failed: ${exceptionDetails.exception?.description?.split('\n')[0]}`);
     else problems.push(...[...new Set(result.value)].slice(0, 8).map(p => `${where}: ${p}`));
+    const symbols = await send('Runtime.evaluate', { returnByValue: true, expression: `[JSON.parse(document.getElementById('symbol-tips')?.textContent || '[]').map(s => s.name), [...document.querySelectorAll('.term-symbol')].map(e => e.dataset.term)]` }, sessionId);
+    symbols.result?.value[0].forEach(name => offered.add(name));
+    symbols.result?.value[1].forEach(name => marked.add(name));
     listeners.delete(sessionId);
     await send('Target.closeTarget', { targetId });
   }
 
-  const queue = pages.flatMap(page => Object.keys(SCREENS).flatMap(screen => THEMES.map(theme => ({ page, screen, theme }))));
+  const queue = listing ? pages.map(page => ({ page, screen: 'desktop', theme: 'light' }))
+    : pages.flatMap(page => Object.keys(SCREENS).flatMap(screen => THEMES.map(theme => ({ page, screen, theme }))));
   await Promise.all(Array.from({ length: TABS }, async () => {
     while (queue.length) await check(queue.shift());
   }));
   socket.close();
+  if (!asked.length && !listing) problems.push(...[...offered].filter(name => !marked.has(name)).map(name => `terms.yml: ${name} matches nothing on any page`));
 } finally {
   chrome.kill();
   await new Promise(done => { chrome.once('exit', done); setTimeout(done, 1500); });
   rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+}
+if (listing) {
+  await new Promise(done => process.stdout.write(JSON.stringify(found), done));
+  process.exit(0);
 }
 console.log(problems.sort().join('\n') || `The look holds on ${pages.length} pages, at ${Object.values(SCREENS).join(' and ')} px, light and dark.`);
 process.exit(problems.length ? 1 : 0);

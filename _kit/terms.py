@@ -47,7 +47,7 @@ def definitions(body, names):
 
 def mark(body, number):
     entries = available(number)
-    words = {name: entry for name, entry in entries.items() if "symbol" not in entry}
+    words = {name: entry for name, entry in entries.items() if "symbol" not in entry and "tex" not in entry}
     names = {name: re.compile(rf"(?<![\w-])(?:{pattern(name, entry)})(?![\w-])", re.I) for name, entry in words.items()}
     stashed, maths = markup.stash(body)
     defined = definitions(stashed, names)
@@ -105,8 +105,8 @@ def flag_definitions(body, number, entries, defined):
 
 
 def symbols(number):
-    found = [{"symbol": e["symbol"], "name": name, "tip": e["tip"], "label": LABELS[e["kind"]],
-              "term": e.get("term", ""), "new": str(e["lesson"]) == number}
-             for name, e in available(number).items() if "symbol" in e]
+    found = [{key: e[key] for key in ("symbol", "tex") if key in e}
+             | {"name": name, "tip": e["tip"], "label": LABELS[e["kind"]], "term": e.get("term", ""), "new": str(e["lesson"]) == number}
+             for name, e in available(number).items() if "symbol" in e or "tex" in e]
     data = json.dumps(found, ensure_ascii=False).replace("<", "\\u003c")
     return f'<script type="application/json" id="symbol-tips">{data}</script>' if found else ""

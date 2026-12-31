@@ -95,7 +95,7 @@ Found without any mark in the text:
 
 ## Terms
 
-See `docs/terms.instructions.md`.
+See `docs/terms.instructions.md`. Words are marked at build time (`terms.py`); symbols and sequences of symbols in the browser (`site/site.js`), on the rendered formula.
 
 ## Figures
 

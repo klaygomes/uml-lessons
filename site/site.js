@@ -109,33 +109,143 @@
     });
   }
 
+  const headOf = new Map();
+  const partsOf = new Map();
   const symbolData = document.getElementById('symbol-tips');
   if (symbolData) {
-    const clean = node => (node?.textContent || '').replace(/\u200b/g, '');
-    const symbols = JSON.parse(symbolData.textContent).map(s => {
-      const [, font, base, mark, script] = s.symbol.match(/^(cal |bb )?([^_^]+)(?:([_^])(.+))?$/);
-      return { ...s, font: font ? `math${font.trim()}` : '', base, mark, script, defined: s.term && document.querySelector(`[data-defines*="${s.term}"]`) };
-    });
-    const seen = new Map();
+    const clean = node => (node?.textContent || '').replace(/\u200b/g, '').trim();
     const fontOf = node => ['mathcal', 'mathbb'].find(f => node.classList.contains(f)) || '';
-    for (const node of document.querySelectorAll('main .katex-html .mord, main .katex-html .mbin')) {
-      if (node.childElementCount || node.closest('h1, h2, h3, h4, .lab, .k-guess-options, button, figure, nav, .msupsub')) continue;
-      const scripts = node.nextElementSibling?.classList.contains('msupsub') ? node.nextElementSibling : null;
-      const mark = !scripts ? undefined : scripts.querySelector('.vlist-t2') ? '_' : '^';
-      const found = symbols.find(s => clean(node) === s.base && fontOf(node) === s.font && s.mark === mark && (!mark || clean(scripts) === s.script));
-      if (!found) continue;
-      const section = node.closest('section') || document.body;
-      if (!seen.has(section)) seen.set(section, new Set());
-      if (seen.get(section).has(found.symbol)) continue;
-      if (node.closest(`[data-defines*="${found.term || '\u0000'}"]`)) continue;
-      if (found.new && found.defined && (found.defined.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING)) continue;
-      seen.get(section).add(found.symbol);
-      const target = found.mark ? node.parentElement : node;
-      target.classList.add('term', 'term-symbol');
-      Object.assign(target.dataset, { label: found.label, tip: found.tip, term: found.name });
-      const math = node.closest('.katex');
-      math.tabIndex = 0;
-      math.dataset.symbols = '';
+    const itemOf = (word, font) => {
+      if (word === '…') return { any: true };
+      const [, base, mark, script] = word.match(/^(.+?)(?:([_^])(.+))?$/);
+      return { font, base, mark, script };
+    };
+    const texKey = tex => tex.replace(/\s+/g, '').replace(/[,.;]+$/, '');
+    const data = JSON.parse(symbolData.textContent);
+    const whole = new Map(data.filter(s => s.tex).map(s => [texKey(s.tex), s]));
+    const entries = data.filter(s => s.symbol).map(s => {
+      const words = s.symbol.split(/\s+/);
+      const items = [];
+      for (let i = 0; i < words.length; i++) {
+        const font = words[i] === 'cal' || words[i] === 'bb' ? `math${words[i++]}` : '';
+        items.push(itemOf(words[i], font));
+      }
+      return { ...s, items, defined: s.term && document.querySelector(`[data-defines*="${s.term}"]`) };
+    });
+    const sequences = entries.filter(e => e.items.length > 1).sort((a, b) => b.items.filter(i => !i.any).length - a.items.filter(i => !i.any).length);
+    const singles = entries.filter(e => e.items.length === 1);
+
+    const flatten = (node, atoms, scripts) => {
+      for (const child of node.children) {
+        if (child.matches('.katex-strut, .mspace, .pstrut, .vlist-s')) continue;
+        const [base, script] = child.children;
+        if (child.childElementCount === 2 && script.classList.contains('msupsub')) {
+          atoms.push({ node: child, text: clean(base), font: fontOf(base), mark: script.querySelector('.vlist-t2') ? '_' : '^', script: clean(script) });
+          const inner = [];
+          scripts.push(inner);
+          flatten(script, inner, scripts);
+        } else if (!child.childElementCount || child.matches('.mopen, .mclose, .mrel, .mbin')) {
+          if (clean(child)) atoms.push({ node: child, text: clean(child), font: fontOf(child) });
+        } else flatten(child, atoms, scripts);
+      }
+    };
+    const fits = (atom, item) => atom.text === item.base && atom.font === item.font && atom.mark === item.mark && (!item.mark || atom.script === item.script);
+    const matchAt = (atoms, at, items, used) => {
+      let i = at;
+      for (let k = 0; k < items.length; k++) {
+        if (items[k].any) {
+          for (let depth = 0, taken = 0; i < atoms.length && !(depth === 0 && fits(atoms[i], items[k + 1])); i++) {
+            if ('([{'.includes(atoms[i].text)) depth++;
+            if (')]}'.includes(atoms[i].text)) depth--;
+            if (depth < 0 || used.has(atoms[i]) || ++taken > 8) return -1;
+          }
+        } else if (i >= atoms.length || used.has(atoms[i]) || !fits(atoms[i++], items[k])) return -1;
+      }
+      return i;
+    };
+    const find = math => {
+      const main = [], scripts = [], used = new Set(), hits = [];
+      math.querySelectorAll(':scope > .katex-base').forEach(base => flatten(base, main, scripts));
+      for (const entry of sequences) {
+        for (const atoms of [main, ...scripts]) {
+          for (let at = 0; at < atoms.length; at++) {
+            const end = used.has(atoms[at]) ? -1 : matchAt(atoms, at, entry.items, used);
+            if (end < 0) continue;
+            const run = atoms.slice(at, end);
+            run.forEach(atom => used.add(atom));
+            hits.push({ entry, nodes: run.map(atom => atom.node) });
+          }
+        }
+      }
+      const [alone, ...more] = main.filter(atom => !',.;'.includes(atom.text));
+      const single = alone && !more.length && !used.has(alone) && singles.find(e => fits(alone, e.items[0]));
+      if (single) hits.push({ entry: single, nodes: [alone.node] });
+      return hits.sort((a, b) => (a.nodes[0].compareDocumentPosition(b.nodes[0]) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1));
+    };
+
+    const wrap = nodes => {
+      const chosen = new Set(nodes);
+      const skip = node => node.matches('.katex-strut, .mspace, .pstrut, .vlist-s');
+      for (let grew = true; grew;) {
+        grew = false;
+        for (const node of chosen) {
+          const parent = node.parentElement;
+          if (!parent.matches('.mord, .minner') || ![...parent.children].every(c => chosen.has(c) || skip(c))) continue;
+          [...parent.children].forEach(c => chosen.delete(c));
+          chosen.add(parent);
+          grew = true;
+          break;
+        }
+      }
+      const inOrder = [...chosen].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1));
+      const wrappers = [];
+      for (const node of inOrder) {
+        if (wrappers.some(w => w.contains(node))) continue;
+        const run = [node];
+        for (let next = node.nextElementSibling; next; next = next.nextElementSibling) {
+          if (chosen.has(next)) run.push(next);
+          else if (!(next.matches('.mspace') && chosen.has(next.nextElementSibling))) break;
+          else run.push(next);
+        }
+        const wrapper = document.createElement('span');
+        node.before(wrapper);
+        wrapper.append(...run);
+        wrappers.push(wrapper);
+      }
+      for (const wrapper of wrappers.slice(0, -1)) {
+        const after = [];
+        for (let next = wrapper.nextElementSibling; next; next = next.nextElementSibling) after.push(next);
+        if (after.every(node => node.matches('.mspace'))) wrapper.append(...after);
+      }
+      return wrappers;
+    };
+
+    const seen = new Map();
+    for (const math of document.querySelectorAll('main .katex-html')) {
+      if (math.closest('h1, h2, h3, h4, .lab, .k-guess-options, button, figure, nav')) continue;
+      const named = whole.get(texKey(math.parentElement.querySelector('annotation').textContent));
+      const bases = [...math.querySelectorAll(':scope > .katex-base')];
+      const tall = Boolean(math.querySelector('.mfrac'));
+      const all = named && (tall ? bases : bases.flatMap(base => [...base.children].filter(c => !c.matches('.katex-strut, .mspace'))));
+      for (const { entry, nodes } of named ? [{ entry: named, nodes: all }] : find(math)) {
+        const sequence = Boolean(entry.tex) || entry.items.length > 1;
+        const scope = math.closest(sequence ? '.k-statement, .k-fold, section' : 'section') || document.body;
+        if (!seen.has(scope)) seen.set(scope, new Set());
+        if (seen.get(scope).has(entry.name)) continue;
+        if (math.closest(`[data-defines*="${entry.term || '\u0000'}"]`)) continue;
+        if (entry.new && entry.defined && (entry.defined.compareDocumentPosition(math) & Node.DOCUMENT_POSITION_PRECEDING)) continue;
+        seen.get(scope).add(entry.name);
+        const parts = sequence && !(entry.tex && tall) ? wrap(nodes) : nodes;
+        parts.forEach((part, i) => {
+          part.classList.add('term', i ? 'term-part' : 'term-symbol');
+          Object.assign(part.dataset, { label: entry.label, tip: entry.tip, term: entry.name });
+          headOf.set(part, parts[0]);
+        });
+        partsOf.set(parts[0], parts);
+        const formula = math.closest('.katex');
+        formula.tabIndex = 0;
+        formula.dataset.symbols = '';
+      }
     }
   }
 
@@ -147,7 +257,9 @@
     pop = owner = null;
   };
   const place = (target) => {
-    const at = target.getBoundingClientRect(), gap = 8;
+    const boxes = (partsOf.get(target) || [target]).map(part => part.getBoundingClientRect());
+    const left = Math.min(...boxes.map(b => b.left)), right = Math.max(...boxes.map(b => b.right));
+    const at = { left, width: right - left, top: Math.min(...boxes.map(b => b.top)), bottom: Math.max(...boxes.map(b => b.bottom)) }, gap = 8;
     const width = pop.offsetWidth, height = pop.offsetHeight, view = html.clientWidth;
     pop.style.left = `${Math.max(gap, Math.min(at.left + at.width / 2 - width / 2, view - width - gap))}px`;
     const below = at.bottom + gap, above = at.top - height - gap;
@@ -199,12 +311,13 @@
   };
   const later = () => { clearTimeout(timer); timer = setTimeout(hide, 150); };
   const TIPPED = '.term, a.lesson-link, a[href^="#figure-"], .katex[data-symbols]';
-  const targetOf = e => (e.target instanceof Element ? e.target.closest(TIPPED) : null);
+  const rawTargetOf = e => (e.target instanceof Element ? e.target.closest(TIPPED) : null);
+  const targetOf = e => headOf.get(rawTargetOf(e)) || rawTargetOf(e);
   document.addEventListener('pointerover', e => {
     const target = targetOf(e);
     if (target && e.pointerType === 'mouse' && !target.matches('.katex')) { clearTimeout(timer); timer = setTimeout(() => open(target), 120); }
   });
-  document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && targetOf(e) && !targetOf(e).contains(e.relatedTarget)) later(); });
+  document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && rawTargetOf(e) && !rawTargetOf(e).contains(e.relatedTarget)) later(); });
   document.addEventListener('focusin', e => { const target = targetOf(e); if (target && target.matches(':focus-visible')) open(target); });
   document.addEventListener('focusout', e => { if (targetOf(e) === owner) later(); });
   document.addEventListener('click', e => {

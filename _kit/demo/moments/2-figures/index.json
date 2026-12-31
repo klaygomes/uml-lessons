@@ -1,0 +1,13 @@
+{
+  "steps": {
+    "title": "Three messages, two rules",
+    "caption": "Amber is the result to notice, blue is what you control, green is solved.",
+    "animated": true,
+    "phone": true,
+    "notes": [
+      "Start with the messages your users labelled.",
+      "One rule gets one of them wrong.",
+      "The other rule fits them all."
+    ]
+  }
+}
