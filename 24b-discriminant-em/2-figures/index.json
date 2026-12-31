@@ -1,4 +1,16 @@
 {
+  "five": {
+    "title": "Five messages under two bells",
+    "caption": "The five messages and the starting guess. Message c sits where the bells cross.",
+    "animated": false,
+    "phone": true
+  },
+  "moved": {
+    "title": "Where each rule put the centres",
+    "caption": "The same five messages after one round each way. The soft refit pulls kind 2 in to 2.88. Hers pushes it out to 3.275.",
+    "animated": false,
+    "phone": true
+  },
   "lda": {
     "title": "The boundary ignores the link score",
     "caption": "The junk centre sits up and to the right of the keep centre, yet w points straight across and the boundary is the vertical line x₁ = 2. The tilt of the shared cloud shape already accounts for the extra links.",
@@ -7,13 +19,13 @@
   },
   "em": {
     "title": "Touch, then climb",
-    "caption": "Each E step builds a lower curve G that touches the log-likelihood at the current θ. Each M step climbs to the top of that curve, and the next E step lifts G back up to touch L at the new θ, so L can only rise.",
+    "caption": "The solid curve is the log-likelihood L. Each E step lays a floor G under it that touches at the current θ. Each M step walks to the top of that floor, and L, which is never below it, comes along.",
     "animated": true,
     "phone": true
   },
   "soft-kmeans": {
-    "title": "Soft beliefs, not a cut",
-    "caption": "Soft k-means gives every message a belief in each kind, rising smoothly between the two centres. k-means gives each message wholly to its nearest centre, a cut at the midpoint.",
+    "title": "Soft votes, not a cut",
+    "caption": "Soft k-means shares out every message’s vote, and the vote for kind 2 rises smoothly between the two centres. k-means gives each message wholly to its nearest centre, a cut at the midpoint. The soft votes cross one half a little right of the cut, because kind 1 is more common.",
     "animated": false,
     "phone": true
   },

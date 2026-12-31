@@ -17,11 +17,11 @@ Decided by the owner on 2026-12-31: lesson 1 is approved, do all the others the 
 - [x] `docs/story.md`
 - [x] Lessons 2 to 5 (2026-12-31)
 - [x] Lessons 6a to 10b (2026-12-31)
-- [ ] Lessons 11 to 15b
+- [x] Lessons 11 to 15b (2026-12-31)
 - [ ] Lessons 16 to 20
 - [ ] Lessons 21a to 25
 - [ ] Lessons 26 to 31
-- [ ] Portuguese edition (rules for the language: `/Users/cleiton/translation-project/book-pt/STYLE.md`)
+- [ ] Portuguese edition (rules for the language: `docs/translation.md`, and the STM32 course’s `book-pt/STYLE.md`)
 
 ## To do next (in order)
 

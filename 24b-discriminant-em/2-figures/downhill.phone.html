@@ -116,12 +116,14 @@
   --space-20: 80px;
 
   --space-gutter: 25px;
-  --space-block: var(--space-6);
-  --space-section: var(--space-14);
-  --space-heading-after: var(--space-4);
+  --space-block: 17px;
+  --space-section: 76.5px;
+  --space-heading-after: 17px;
   --space-header-gap: var(--space-3);
   --space-header-top: 42px;
-  --space-header-after: var(--space-20);
+  --space-header-after: 93px;
+  --space-box: 43px;
+  --space-code: 30px;
   --space-page-bottom: var(--space-20);
   --space-list: var(--space-2);
   --space-lab: var(--space-5);
@@ -157,9 +159,9 @@
   :root {
     --text-table: 12.5px;
     --text-math-display: 0.77em;
-    --space-cell-x: var(--space-3);
-    --space-header-top: var(--space-6);
-    --space-header-after: var(--space-6);
+    --space-cell-x: var(--space-2);
+    --space-header-top: 34px;
+    --space-header-after: 19px;
     --space-lab: var(--space-4);
     --space-panel-x: var(--space-4);
   }
@@ -361,7 +363,7 @@ body { padding: 40px 16px; }
 .frame { max-width: 360px; margin: 0 auto; display: grid; gap: 16px; }
 .frame .k-fig { display: block; max-width: none; }
 .frame h1 { font-size: 30px; }</style>
-<style id="fig-downhill-style">.k-fig .l24b-sub, .k-fig .l24b-sup { font-size: var(--text-fig); } .k-fig .l24b-keep { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l24b-junk { fill: var(--ink); } .k-fig .l24b-keep-ring { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 5 4; } .k-fig .l24b-junk-ring { fill: none; stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l24b-boundary { stroke: var(--ink); stroke-width: var(--line-mark); } .k-fig .l24b-diff { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 3; fill: none; } .k-fig .l24b-w { stroke-width: var(--line-mark); } .k-fig .l24b-w-key { stroke: var(--accent); stroke-width: var(--line-mark); } .k-fig .l24b-g1 { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; } .k-fig .l24b-g2 { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 3; fill: none; } .k-fig .l24b-climb { stroke-width: var(--line-mark); } .k-fig .l24b-touch { fill: var(--ink); } .k-fig .l24b-top { fill: var(--paper); stroke: var(--accent); stroke-width: var(--line-strong); } .k-fig .l24b-hist { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l24b-bell1 { stroke: var(--ink); stroke-width: var(--line-strong); fill: none; } .k-fig .l24b-bell2 { stroke: var(--ink); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; } .k-fig .l24b-qdot { fill: var(--ink); opacity: 0.7; } .k-fig .l24b-step { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 5 4; fill: none; } .k-fig .l24b-hard { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; } .k-fig .l24b-sdot { fill: var(--ink); } .k-fig .l24b-hdot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l24b-fall { stroke: var(--accent); stroke-width: var(--line-mark); stroke-linecap: round; fill: none; } .k-fig .l24b-gap { stroke: var(--ink); stroke-width: var(--line-strong); }</style>
+<style id="fig-downhill-style">.k-fig .l24b-sub, .k-fig .l24b-sup { font-size: var(--text-fig); } .k-fig .l24b-keep { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l24b-junk { fill: var(--ink); } .k-fig .l24b-moved { fill: var(--accent); stroke: var(--accent); } .k-fig .l24b-keep-ring { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 5 4; } .k-fig .l24b-junk-ring { fill: none; stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l24b-boundary { stroke: var(--ink); stroke-width: var(--line-mark); } .k-fig .l24b-diff { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 3; fill: none; } .k-fig .l24b-w { stroke-width: var(--line-strong); } .k-fig .l24b-w-key { stroke: var(--accent); stroke-width: var(--line-strong); } .k-fig .l24b-g1 { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; } .k-fig .l24b-g2 { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 3; fill: none; } .k-fig .l24b-climb { stroke-width: var(--line-strong); } .k-fig .l24b-touch { fill: var(--ink); } .k-fig .l24b-top { fill: var(--paper); stroke: var(--accent); stroke-width: var(--line-strong); } .k-fig .l24b-hist { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l24b-bell1 { stroke: var(--ink); stroke-width: var(--line-strong); fill: none; } .k-fig .l24b-bell2 { stroke: var(--ink); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; } .k-fig .l24b-qdot { fill: var(--ink); opacity: 0.7; } .k-fig .l24b-step { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 5 4; fill: none; } .k-fig .l24b-hard { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; } .k-fig .l24b-sdot { fill: var(--ink); } .k-fig .l24b-hdot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l24b-fall { stroke: var(--accent); stroke-width: var(--line-mark); stroke-linecap: round; fill: none; } .k-fig .l24b-gap { stroke: var(--ink); stroke-width: var(--line-strong); }</style>
 </head>
 <body>
 <div class="frame">

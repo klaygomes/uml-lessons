@@ -50,10 +50,10 @@
   </div>
   <div data-k="ask"></div>
   <div data-k="explore-controls">
-    <p class="note">An archive of 200 length scores, its kinds hidden. Each round is one E step and one refit. The top line is the archive’s log-likelihood after each round, in nats; a round where it fell hangs below the line in amber. Below, the scores as bars and the two fitted kinds as bells, each labelled with its centre μ and its share.</p>
+    <p class="note">Flip the E step. Top: the log-likelihood after each round, and a round that falls hangs in amber. Bottom: the 200 scores and the two fitted bells, each with its centre μ and share. The badge compares them with the truth that drew the scores, centres 1 and 4, shares 0.7 and 0.3: near means within 0.5 on each centre and 0.1 on each share.</p>
     <div class="k-group" role="group" aria-label="E step" data-k="e-steps"><span>E step</span></div>
     <div class="k-group" role="group" aria-label="Starting guess" data-k="starts"><span>Start</span></div>
-    <div class="control">
+    <div class="control" data-k="rounds-control">
       <label data-for="rounds">Rounds: <output data-k="rounds-out">40</output></label>
       <input data-k="rounds" type="range" min="1" max="40" step="1" value="40">
       <div class="ends" aria-hidden="true"><span>1</span><span>40</span></div>
@@ -71,6 +71,7 @@
       <button type="button" class="k-primary" data-k="check">Check the certificate on the 40 test archives</button>
     </div>
   </div>
+  <pre class="code" data-k="code"></pre>
   <canvas data-k="stage" class="stage" role="img" tabindex="-1"></canvas>
   <div class="key" data-k="key-explore">
     <span><i class="k-line"></i>log-likelihood after each round</span>
@@ -80,7 +81,7 @@
     <span data-k="key-pin" hidden><i class="k-pin"></i>pinned run</span>
   </div>
   <div class="key" data-k="key-fix" hidden>
-    <span><i class="k-line"></i>this case’s archive, and the worst last-round gain</span>
+    <span><i class="k-line"></i>the extra archive, and the worst last-round gain</span>
     <span><i class="k-fell"></i>a round that fell</span>
     <span><i class="k-bar-line"></i>the 0.01 bar for settled</span>
     <span><i class="k-needle"></i>your T</span>
@@ -88,15 +89,15 @@
   <div class="k-win" data-k="win" hidden>
     <p class="k-win-head">Fixed: the archive sorts itself, and it comes with a certificate</p>
     <ol data-k="win-list"></ol>
-    <p>The bug-report archive’s log-likelihood: <b data-k="win-now">−433.7</b></p>
+    <p>Her first archive’s log-likelihood: <b data-k="win-now">−433.7</b></p>
     <p class="k-story" data-k="win-story"></p>
   </div>
-  <div class="readout" aria-live="polite">
+  <div class="readout" aria-live="polite" data-k="readout">
     <div class="result" data-k="result"></div>
     <p data-k="why"></p>
     <p class="compare" data-k="compare" hidden></p>
   </div>
-  <div class="row">
+  <div class="row" data-k="buttons">
     <button type="button" data-k="pin">Pin this</button>
     <button type="button" data-k="resample">Resample</button>
     <button type="button" data-k="retry" hidden>Try a new case</button>

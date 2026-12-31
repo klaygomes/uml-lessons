@@ -10,7 +10,11 @@
   const TRIES = 4, CASES = 12, READ_SEED = 10000;
   const E_NAMES = { exact: 'exact posterior', hard: 'Ines’s hard assignment', equal: 'posterior as if the shares were one half' };
   const M_NAMES = { exact: 'exact maximizer', half: 'half-way step', centres: 'centres only', jitter: 'exact plus jitter' };
-  const START_NAMES = { story: 'the story’s guess', random: 'two random messages', same: 'both centres at 2.0' };
+  const START_NAMES = { story: 'her guess', random: 'two random messages', same: 'both centres at 2.0' };
+
+  const nameOf = seed => (seed === 4 ? 'her first archive' : `archive ${seed}`);
+  const nearTruth = p => [0, 1].some(a => [0, 1].every(y => Math.abs(p.mu[y] - M.TRUTH.mu[(y + a) % 2]) <= 0.5 && Math.abs(p.c[y] - M.TRUTH.c[(y + a) % 2]) <= 0.1));
+  const fitWords = v => `${f2(Math.abs(v))} ${v < 0 ? 'below' : 'above'} the truth’s`;
 
   function rich(el, parts) {
     el.replaceChildren();
@@ -72,7 +76,7 @@
       detour(s, X(t), clamp(Y(live[t]), P.y, P.y + P.h - 12));
     });
     const below = live[0] < lo;
-    if (below) label(s, `round 0: ${f1(live[0])}, below the scale`, P.x + 8, P.y + P.h - 6, { color: s.c.soft, plate: true });
+    if (below) label(s, `round 0: ${f1(live[0])}, below the scale`, P.x + P.w - 4, P.y + P.h * 0.6, { color: s.c.soft, align: 'right', plate: true });
     const xe = X(shown), ye = clamp(Y(live[shown]), P.y, P.y + P.h);
     s.pen.dot(xe, ye, 4, s.c.ink);
     label(s, f1(live[shown]), xe + (shown > 30 ? -8 : 8), ye - 8, { color: s.c.ink, align: shown > 30 ? 'right' : 'left', plate: true });
@@ -117,7 +121,7 @@
 
   function drawGains(s, box, v) {
     const P = { x: box.x + 62, y: box.y + 30, w: box.w - 74, h: box.h - 58 }, top = 3, bottom = -4;
-    label(s, 'worst last-round gain on the 40 test archives, in nats', box.x + 8, box.y + 12, { color: s.c.soft, font: 'ui' });
+    label(s, box.w < 500 ? 'worst last-round gain (nats)' : 'worst last-round gain on the 40 test archives, in nats', box.x + 8, box.y + 12, { color: s.c.soft, font: 'ui' });
     const X = t => P.x + ((t - 1) / (M.BUDGET - 1)) * P.w, Y = g => P.y + ((top - Math.log10(Math.max(g, 1e-4))) / (top - bottom)) * P.h;
     s.pen.line([[P.x, P.y + P.h], [P.x + P.w, P.y + P.h]], s.c.soft, 1);
     [[1000, '1000'], [1, '1'], [0.01, '0.01'], [0.0001, '≤0.0001']].forEach(([g, t]) => {
@@ -148,7 +152,7 @@
     const explore = mode === 'explore', canvas = $('stage');
     const fresh1 = () => ({ seed: 4, e: 'hard', start: 'story', T: 40 });
     const st = explore
-      ? { predicted: false, pin: null, ...fresh1() }
+      ? { predicted: false, flipped: false, pin: null, ...fresh1() }
       : { predicted: false, k: 0, e: 'hard', m: 'exact', T: 10, tries: [], last: null, done: false, out: false, solved: false, ledger: [] };
     let grow = 1, anim = null;
     const runs = new Map();
@@ -160,18 +164,21 @@
     const firstOf = k => k * M.BATTERY;
     const fewest = k => M.passing(M.battery(firstOf(k), 'exact', 'exact'))[0];
 
+    const showCode = K.code($('code'), explore
+      ? 'e_step = "{e}"\nstart = "{start}"\nrounds = {t}'
+      : 'e_step = "{e}"\nm_step = "{m}"\nT = {t}');
     const stage = K.stage(canvas, s => {
       const wide = s.w >= 560, half = Math.round(s.h / 2);
       const top = { x: 0, y: 4, w: s.w, h: half - 4 }, bottom = { x: 0, y: half + 6, w: s.w, h: s.h - half - 6 };
       if (explore) {
         const r = runOf(st.seed, st.e, st.start), T = st.T, g = anim ? grow : 1;
         const shown = Math.max(1, Math.ceil(T * g));
-        drawTrace(s, top, { title: wide ? `archive ${st.seed}: log-likelihood after each round, in nats` : `archive ${st.seed}: log-likelihood`, lls: r.lls.slice(0, T + 1), T, grow: g, falls: M.falls(r.lls), pin: st.pin ? { lls: st.pin.lls } : null });
+        drawTrace(s, top, { title: wide ? `${nameOf(st.seed)}: log-likelihood after each round, in nats` : `${nameOf(st.seed)}: log-likelihood`, lls: r.lls.slice(0, T + 1), T, grow: g, falls: M.falls(r.lls), pin: st.pin ? { lls: st.pin.lls } : null });
         drawScores(s, bottom, { xs: M.archive(st.seed), p: r.params[shown], pin: st.pin ? { p: st.pin.p } : null });
         return;
       }
       const seed = READ_SEED + st.k, r = runOf(seed, st.e, 'story', st.m);
-      drawTrace(s, top, { title: wide ? `this case’s archive: log-likelihood, measured, not a certificate` : 'this case’s archive, measured', lls: r.lls.slice(0, st.T + 1), T: st.T, grow: 1, falls: M.falls(r.lls), pin: null });
+      drawTrace(s, top, { title: wide ? 'one extra archive, just to look at: log-likelihood' : 'one extra archive, to look at', lls: r.lls.slice(0, st.T + 1), T: st.T, grow: 1, falls: M.falls(r.lls), pin: null });
       const p = st.last && st.last.T === st.T && st.last.e === st.e && st.last.m === st.m ? st.last.v : null;
       drawGains(s, bottom, { r: p, T: st.T, grow: anim ? grow : 1 });
     }, { height: w => (w < 560 ? 460 : 420) });
@@ -192,16 +199,18 @@
     function region(r, T) {
       const l = r.lls, all = M.falls(l), upto = all.filter(t => t <= T), parts = [];
       if (r.stopped !== null && T >= r.stopped) {
+        if (st.start !== 'same') return `In round ${r.stopped} the all-or-nothing split left one kind with no messages. It has no average to move to, so the loop stops there, with the centres at ${f2(r.mu[0])} and ${f2(r.mu[1])}.`;
         return `In round ${r.stopped} the all-or-nothing split gave every message to the kind with the larger share: two equal bells leave only the shares to decide. The other kind has no messages left, so it has no average to move to, and the loop stops there. Both centres stay at ${f1(r.mu[0])}; the kinds never separate.`;
       }
       if (st.start === 'same') {
-        return `Both centres start on the same score, so the two bells are equal and each message’s belief is just the shares, 0.6 and 0.4. Round 1 moved both centres to the plain average of all 200 scores, ${f2(r.params[1].mu[0])}, and raised the log-likelihood by ${f2(l[1] - l[0])}. After that nothing moves: the kinds never separate.`;
+        return `Both centres start on the same score, so the two bells are equal and each message’s vote is just the shares, 0.6 and 0.4. Round 1 moved both centres to the plain average of all 200 scores, ${f2(r.params[1].mu[0])}, and raised the log-likelihood by ${f2(l[1] - l[0])}. After that nothing moves: the kinds never separate.`;
       }
       let settle = null;
       for (let t = 1; t <= M.BUDGET; t++) if (l.slice(t).every((v, i) => i === 0 || Math.abs(v - l[t + i - 1]) < M.SETTLE)) { settle = t; break; }
-      if (T === 1) parts.push(`After one round: from ${f1(l[0])} to ${f1(l[1])}. The first refit from a poor guess gains a lot, whichever loop runs it.`);
+      if (T === 1) parts.push(`After one round: from ${f1(l[0])} to ${f1(l[1])}. One round proves little about a loop: add more.`);
       else if (all.includes(T)) parts.push(`Round ${T} fell by ${f2(l[T - 1] - l[T])}: the refit moved the parameters, and the archive’s log-likelihood went down.`);
       else if (settle !== null && T > settle) parts.push(`Settled: after round ${settle}, each round changes the log-likelihood by less than 0.01.`);
+      else if (l[T] - l[T - 1] < M.SETTLE) parts.push(`Round ${T} changed the log-likelihood by less than 0.01.`);
       else parts.push(`Round ${T} raised the log-likelihood by ${f2(l[T] - l[T - 1])}; the loop is still moving.`);
       if (upto.length) {
         const big = upto.reduce((a, t) => (l[t - 1] - l[t] > l[a - 1] - l[a] ? t : a), upto[0]);
@@ -211,37 +220,40 @@
       return parts.join(' ');
     }
 
-    function describe(e, start, seed) { return `${e === 'exact' ? 'soft loop' : 'Ines’s loop'}, ${START_NAMES[start]}, archive ${seed}`; }
+    function describe(e, start, seed) { return `${e === 'exact' ? 'soft loop' : 'Ines’s loop'}, ${START_NAMES[start]}, ${nameOf(seed)}`; }
 
     function exploreRender() {
       const on = st.predicted;
-      host.querySelectorAll('[data-e]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.e === st.e)); b.disabled = !on; });
-      host.querySelectorAll('[data-start]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.start === st.start)); b.disabled = !on; });
-      ['rounds', 'pin', 'reset', 'resample'].forEach(k => { $(k).disabled = !on; });
+      host.querySelectorAll('[data-e]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.e === st.e)); });
+      host.querySelectorAll('[data-start]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.start === st.start)); });
+      ['explore-controls', 'stage', 'key-explore', 'code', 'readout', 'buttons', 'jump'].forEach(k => { $(k).hidden = !on; });
+      ['starts', 'rounds-control', 'pin', 'reset', 'resample'].forEach(k => { $(k).hidden = !(on && st.flipped); });
+      showCode({ e: st.e, start: st.start, t: st.T });
       $('rounds').value = String(st.T); $('rounds-out').textContent = String(st.T);
       $('key-pin').hidden = !st.pin;
       const r = runOf(st.seed, st.e, st.start), T = st.T, l = r.lls.slice(0, T + 1), fell = M.falls(l), p = r.params[T], lines = [];
-      if (!on) lines.push(div(['locked until you predict']));
-      else {
-        const sep = Math.abs(p.mu[0] - p.mu[1]) > 1;
+      if (on) {
+        const near = nearTruth(p);
         lines.push(div([`${describe(st.e, st.start, st.seed)} · round ${T}`]));
         lines.push(div(['log-likelihood ', ['span', f1(l[T]), fell.length ? 'changed' : ''], fell.length ? ` · fell on ${plural(fell.length, 'round', 'rounds')}, largest ${f2(Math.max(...fell.map(t => l[t - 1] - l[t])))}` : ' · never fell']));
-        lines.push(div([`centres ${f2(p.mu[0])} and ${f2(p.mu[1])} · shares ${f2(p.c[0])} and ${f2(p.c[1])} `, ['span', sep ? 'kinds separated' : 'kinds not separated', 'k-badge']]));
+        lines.push(div([`centres ${f2(p.mu[0])} and ${f2(p.mu[1])} · shares ${f2(p.c[0])} and ${f2(p.c[1])} `, ['span', near ? 'near the truth' : 'far from the truth', 'k-badge']]));
       }
       $('result').replaceChildren(...lines);
-      $('why').textContent = on ? region(r, T) : 'Answer the question above to open the lab. Until then nothing moves.';
+      $('why').textContent = on ? region(r, T) : '';
       $('compare').hidden = !st.pin;
       if (st.pin) {
         const d = l[T] - st.pin.final;
-        $('compare').textContent = `Pinned: ${st.pin.name}, ${st.pin.T} rounds, ending at ${f1(st.pin.final)}. Now: ${f1(l[T])}${Math.abs(d) < 0.05 ? ', the same as the pin.' : `, ${f1(Math.abs(d))} ${d > 0 ? 'above' : 'below'} the pin.`}`;
+        $('compare').textContent = `Pinned: ${st.pin.name}, ${plural(st.pin.T, 'round', 'rounds')}, ending at ${f1(st.pin.final)}. Now: ${f1(l[T])}${Math.abs(d) < 0.05 ? ', the same as the pin.' : `, ${f1(Math.abs(d))} ${d > 0 ? 'above' : 'below'} the pin.`}`;
       }
       canvas.setAttribute('aria-label', on ? `Archive ${st.seed}: log-likelihood over ${T} rounds of ${st.e === 'exact' ? 'the soft loop' : 'Ines’s loop'}, ending at ${f1(l[T])}, fell on ${fell.length} rounds; fitted centres ${f2(p.mu[0])} and ${f2(p.mu[1])}.` : 'The archive lab, waiting for your prediction.');
     }
 
+    const exactE = (e, m, T) => e === 'exact' || (e === 'equal' && (m === 'centres' || T === 1));
+
     function verdict(v, T) {
       const k = st.k, few = fewest(k);
       if (st.e === 'hard') return 'e-hard';
-      if (st.e === 'equal') return 'e-equal';
+      if (!exactE(st.e, st.m, T)) return 'e-equal';
       if (st.m === 'jitter') return 'm-jitter';
       if (st.m === 'centres') return 'centres';
       if (v.gain >= M.SETTLE) return 'unsettled';
@@ -257,19 +269,19 @@
     }
 
     function fixWhy(p) {
-      if (!st.predicted) return 'Answer the question above to open the controls.';
+      if (!st.predicted) return '';
       if (!p) return `Choose an E step, an M step and T, then press Check. Each check spends one of four certificates, so work out from the theorem what part one needs before you spend one.`;
       const v = p.v;
       const text = {
-        'e-hard': `${v.falls} of the 40 test archives had a round where the log-likelihood fell. The E step must give each message its exact posterior: an all-or-nothing assignment leaves a rounding tax that no refit is promised to repay.`,
+        'e-hard': `${v.falls ? `${v.falls} of the 40 test archives had a round where the log-likelihood fell` : `No fall yet in ${plural(p.T, 'round', 'rounds')}, which proves nothing`}. The E step must give each message its exact posterior: an all-or-nothing assignment leaves a rounding tax that no refit is promised to repay.`,
         'e-equal': `Your E step is not the posterior for the current shares. ${v.falls ? `It fell on ${v.falls} of these archives` : 'It did not fall on these 40 archives, which proves nothing'}: the guarantee needs the exact posterior.`,
-        'm-jitter': `Your M step left the expected log-likelihood F lower than the old parameters gave it on ${v.fDrop} of the 40 archives. An M step must leave F at least as high as it found it.`,
-        centres: `Safe and settled, but the shares can never move from one half: the worst fit is ${f2(-v.fit)} nats below the truth’s. Never getting worse is not the same as being right.`,
+        'm-jitter': `${v.fDrop ? `Your M step left the expected log-likelihood F lower than the old parameters gave it on ${v.fDrop} of the 40 archives` : `A random jitter can leave F lower than before, even if it hasn’t in ${plural(p.T, 'round', 'rounds')}`}. An M step must leave F at least as high as it found it.`,
+        centres: `${v.gain < M.SETTLE ? 'Safe and settled' : 'Safe'}, but the shares can never move from one half: the worst fit is ${fitWords(v.fit)}. Never getting worse is not the same as being right.`,
         unsettled: `Never worse, but not settled: the last round still gains ${f4(v.gain)} nats on at least one archive, and part two asks for less than 0.01.`,
-        fit: `Settled, but on one archive the fit is ${f2(-v.fit)} nats below the truth’s, more than the 1 nat part three allows.`,
-        slow: `Certified on all three parts, but slow: the half-way step needs ${p.T} rounds here, and every round is a pass over the million-message live archive. Another M step that never lowers F settles the same archives in fewer.`,
-        wasteful: `Certified on all three parts. But every round is a pass over the live archive, and the curve shows the 40 test archives had settled well before round ${p.T}: ship the fewest rounds that carry the certificate.`,
-        ok: `Certified at T = ${p.T}: exact posterior, exact refit, the worst last-round gain ${f4(v.gain)}, below 0.01, and the worst fit ${f2(v.fit)} nats against the truth.`,
+        fit: `Settled, but on at least one archive the fit is ${fitWords(v.fit)}, more than the 1 nat part three allows.`,
+        slow: `Certified on all three parts, but slow: you shipped ${p.T} rounds, and every round is a pass over the million-message archive. Another M step that never lowers F settles the same archives in fewer.`,
+        wasteful: `Certified on all three parts. But every round is a pass over the live archive, and the curve shows the 40 test archives had already settled before round ${p.T}: ship the fewest rounds that carry the certificate.`,
+        ok: `Certified at T = ${p.T}: exact posterior, exact refit, the worst last-round gain ${f4(v.gain)}, below 0.01, and the worst fit ${fitWords(v.fit)}.`,
       }[p.kind];
       if (p.kind === 'ok') return text;
       return text + (st.out ? ` That was certificate ${TRIES} of ${TRIES}: press Try a new case.` : ` Certificate ${st.tries.length} of ${TRIES}.`);
@@ -277,6 +289,8 @@
 
     function fixRender() {
       const on = st.predicted, closed = st.done || st.out;
+      ['task', 'fix-controls', 'stage', 'key-fix', 'code', 'readout'].forEach(k => { $(k).hidden = !on; });
+      showCode({ e: st.e, m: st.m, t: st.T });
       $('task-text').textContent = caseText();
       $('streak').textContent = `${st.k ? `extra case ${st.k}` : 'first case'} · certificate ${Math.min(st.tries.length + (closed ? 0 : 1), TRIES)} of ${TRIES} · settled below 0.01 · fit within 1 nat · at most 40 rounds`;
       host.querySelectorAll('[data-fe]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.fe === st.e)); b.disabled = !on || closed; });
@@ -288,29 +302,28 @@
       const p = st.last && st.last.T === st.T && st.last.e === st.e && st.last.m === st.m ? st.last : null, lines = [];
       const read = runOf(READ_SEED + st.k, st.e, 'story', st.m), rl = read.lls.slice(0, st.T + 1), rf = M.falls(rl);
       const truth = M.loglik(M.archive(READ_SEED + st.k), M.TRUTH.c, M.TRUTH.mu);
-      if (!on) lines.push(div(['locked until you predict']));
-      else if (!p) lines.push(div([`${E_NAMES[st.e]} · ${M_NAMES[st.m]} · T = ${st.T} · not checked yet`]));
-      else {
-        const v = p.v, safe = st.e === 'exact' && ['exact', 'half', 'centres'].includes(st.m);
-        lines.push(div(['1 never worse: ', ['span', safe ? 'holds' : 'fails', safe ? 'k-pass' : 'changed'], safe ? ` (exact posterior, and the M step, ${M_NAMES[st.m]}, never lowers F)` : ` (${st.e !== 'exact' ? 'the E step is not the exact posterior' : 'the M step can lower F'})`, ['span', ` · measured: ${v.falls} of 40 archives fell`, 'k-measured']]));
+      if (on && !p) lines.push(div([`${E_NAMES[st.e]} · ${M_NAMES[st.m]} · T = ${st.T} · not checked yet`]));
+      else if (on) {
+        const v = p.v, exact = exactE(st.e, st.m, st.T), safe = exact && ['exact', 'half', 'centres'].includes(st.m);
+        lines.push(div(['1 never worse: ', ['span', safe ? 'holds' : 'fails', safe ? 'k-pass' : 'changed'], safe ? ` (${st.e === 'equal' ? 'the shares are still one half, so this E step is the exact posterior' : 'exact posterior'}, and the M step, ${M_NAMES[st.m]}, never lowers F)` : ` (${exact ? 'the M step can lower F' : 'the E step is not the exact posterior'})`, ['span', ` · measured: ${v.falls} of 40 archives fell`, 'k-measured']]));
         lines.push(div(['2 settled: worst last-round gain ', ['span', f4(v.gain), v.gain < M.SETTLE ? 'k-pass' : 'changed'], v.gain < M.SETTLE ? ', below 0.01' : ', not below 0.01']));
-        lines.push(div(['3 a real fit: worst fit ', ['span', `${f2(v.fit)} nats`, v.fit >= M.FIT ? 'k-pass' : 'changed'], v.fit >= M.FIT ? ' against the truth, within 1' : ' against the truth, more than 1 below']));
+        lines.push(div(['3 a real fit: worst fit ', ['span', fitWords(v.fit), v.fit >= M.FIT ? 'k-pass' : 'changed'], v.fit >= M.FIT ? ' (up to 1 below passes)' : ' (more than 1 below fails)']));
       }
-      if (on) lines.push(div([['span', `measured on this case’s archive, not a certificate: ${rf.length ? `fell on ${plural(rf.length, 'round', 'rounds')}` : 'never fell'}, fit ${f2(rl[st.T] - truth)} nats`, 'k-measured']]));
+      if (on) lines.push(div([['span', `one extra archive, just to look at, not part of the certificate: ${rf.length ? `fell on ${plural(rf.length, 'round', 'rounds')}` : 'never fell'}, fit ${fitWords(rl[st.T] - truth)}`, 'k-measured']]));
       $('result').replaceChildren(...lines);
       $('why').textContent = fixWhy(p);
-      $('win').hidden = !st.solved;
-      if (st.solved && !$('win').dataset.done) {
-        $('win').dataset.done = '1';
-        const e = st.ledger[0], ol = $('win-list');
+      $('win').hidden = !st.done;
+      if (st.done && $('win').dataset.done !== String(st.ledger.length)) {
+        $('win').dataset.done = String(st.ledger.length);
+        const e = st.ledger[st.ledger.length - 1], ol = $('win-list');
         ol.replaceChildren();
         [['Never worse: ', 'exact posterior', ' and the ', 'exact maximizer', ', so the log-likelihood cannot fall on any archive'],
           ['Settled: worst last-round gain ', f4(e.gain), ` at T = `, String(e.T), ', below 0.01'],
-          ['A real fit: worst fit ', `${f2(e.fit)} nats`, ' against the truth', '', ''],
+          ['A real fit: worst fit ', fitWords(e.fit), '', '', ''],
         ].forEach(([a, b, c, d, z]) => { const li = document.createElement('li'); rich(li, [a, ['b', b], c, ...(d ? [['b', d]] : []), z]); ol.append(li); });
         const bug = runOf(4, 'exact', 'story'), end = bug.lls[e.T], p4 = bug.params[e.T];
         countUp($('win-now'), runOf(4, 'hard', 'story').lls[M.BUDGET], end);
-        $('win-story').textContent = `Ines reruns the bug-report archive with the certified loop: ${e.T} rounds, never a step downhill, ending at ${f1(end)} with the two kinds at ${f2(p4.mu[0])} and ${f2(p4.mu[1])}, shares ${f2(p4.c[0])} and ${f2(p4.c[1])}, found without a single label. Part one holds on any archive; parts two and three were measured on the 40 test archives.`;
+        $('win-story').textContent = `Ines reruns her first archive with the certified loop: ${e.T} rounds, never a step downhill, ending at ${f1(end)} with the two kinds at ${f2(p4.mu[0])} and ${f2(p4.mu[1])}, shares ${f2(p4.c[0])} and ${f2(p4.c[1])}, found without a single label. Part one holds on any archive; parts two and three were measured on the 40 test archives.`;
       }
       canvas.setAttribute('aria-label', `This case’s archive under ${E_NAMES[st.e]} and ${M_NAMES[st.m]}, ${st.T} rounds: ${rf.length ? `fell on ${rf.length} rounds` : 'never fell'}.${p ? ` Worst last-round gain on the 40 test archives: ${f4(p.v.gain)}.` : ''}`);
     }
@@ -361,23 +374,23 @@
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       const hard = M.sweep('story', 'hard'), soft = M.sweep('story', 'exact');
       K.ask(q, {
-        question: 'Predict first. Ines’s loop gives every message wholly to its more probable kind. On 200 fresh archives drawn like the test archive, each started from the story’s guess, on about how many does the log-likelihood fall at least once in 40 rounds?',
+        question: 'Predict first. Ines’s loop gives every message wholly to its more probable kind. On 200 fresh archives drawn like her first one, each started from her guess (centres 0 and 0.5, half the mail each), on about how many does the log-likelihood fall at least once in 40 rounds?',
         options: [['none', 'None of them'], ['tenth', 'About 1 in 10'], ['two-thirds', 'About 2 in 3'], ['all', 'All of them']],
         right: 'two-thirds',
         hints: {
-          none: 'Your “none” says her loop never dips. But on the bug-report archive it fell on every round from the second to the ninth: what would make that archive the only one?',
-          tenth: 'Your 1 in 10 makes the bug-report archive a rare bad draw. Every archive here is drawn the same way and starts from the same guess, both centres below the newsletters: is there anything special about the one in the bug report?',
+          none: 'Your “none” says her loop never dips. But on her first archive it fell on every round from the second to the ninth: what would make that archive the only one?',
+          tenth: 'Your 1 in 10 makes her first archive a rare bad draw. Every archive here is drawn the same way and starts from the same guess, both centres below the newsletters: is there anything special about hers?',
           all: 'Your “all of them” says no archive escapes. Picture an archive where the first all-or-nothing split already matches the two humps and then stops changing: would that loop still find something to lose?',
         },
-        explain: `Counted just now on archives 0 to 199: Ines’s loop fell at least once on ${hard.falls} of the ${hard.count}, and the soft loop on ${soft.falls}. Her loop gains a lot in round one and then often slides; the soft loop never does. See it on the bug-report archive below, then switch the E step, and try the start with both centres at 2.0.`,
+        explain: `Counted just now on archives 0 to 199: Ines’s loop fell at least once on ${hard.falls} of the ${hard.count}, and the soft loop on ${soft.falls}. Her loop gains a lot in round one and then often slides; the soft loop never does. Below is her first archive. Switch the E step, and more controls appear.`,
         onSolved: () => {
           st.predicted = true; render(); animate(1.4);
           document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' }));
         },
         focusAfter: () => host.querySelector('[data-e]'),
       });
-      buttons('e-steps', [['exact', 'Soft: the posterior'], ['hard', 'Ines’s: all or nothing']], 'e', v => { if (v === st.e) return; st.e = v; render(); animate(1.0); });
-      buttons('starts', [['story', 'The story’s guess: 0 and 0.5'], ['random', 'Two random messages'], ['same', 'Both at 2.0, shares 0.6 and 0.4']], 'start', v => { if (v === st.start) return; st.start = v; render(); animate(1.0); });
+      buttons('e-steps', [['exact', 'Soft: the posterior'], ['hard', 'Ines’s: all or nothing']], 'e', v => { if (v === st.e) return; st.e = v; st.flipped = true; render(); animate(1.0); });
+      buttons('starts', [['story', 'Her guess: 0 and 0.5'], ['random', 'Two random messages'], ['same', 'Both at 2.0, shares 0.6 and 0.4']], 'start', v => { if (v === st.start) return; st.start = v; render(); animate(1.0); });
       $('rounds').addEventListener('input', () => { anim = null; grow = 1; st.T = Number($('rounds').value); render(); });
       $('pin').addEventListener('click', () => {
         const r = runOf(st.seed, st.e, st.start);
@@ -389,7 +402,7 @@
         while (seed === st.seed) seed = Math.floor(Math.random() * 1000);
         st.seed = seed; render(); animate(1.2);
       });
-      $('reset').addEventListener('click', () => { Object.assign(st, fresh1(), { pin: null }); render(); animate(1.2); $('reset').focus(); });
+      $('reset').addEventListener('click', () => { Object.assign(st, fresh1(), { pin: null, flipped: false }); render(); animate(1.2); host.querySelector('[data-e]').focus(); });
     } else {
       ['explore-controls', 'pin', 'resample', 'jump', 'reset', 'key-explore'].forEach(k => { $(k).hidden = true; });
       ['task', 'fix-controls', 'key-fix'].forEach(k => { $(k).hidden = false; });
@@ -397,7 +410,7 @@
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       const eq = M.atT(M.battery(0, 'equal', 'exact'), M.BUDGET), tl = M.tilted();
       K.ask(q, {
-        question: 'One prediction before the first certificate. Take the third E step, the posterior computed as if both shares were one half, with the exact refit and all 40 rounds. On how many of the 40 test archives does the log-likelihood fall at least once?',
+        question: 'One prediction before the first certificate. Try a half-soft E step: soft votes, but computed as if both shares were one half. With the exact refit and all 40 rounds, on how many of the 40 test archives does the log-likelihood fall at least once?',
         options: [['0', 'None of them'], ['5', 'About 5'], ['20', 'About 20'], ['40', 'All 40']],
         right: '0',
         hints: {

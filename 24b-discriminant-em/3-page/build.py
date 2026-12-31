@@ -14,8 +14,8 @@ ACT2 = {"unlock": "act2",
 ok = page.build(
     Path(__file__).resolve().parents[1],
     working=[
-        {"section": "poking-at-both-loops", "from": "On 200 archives drawn like this one", "through": "The next section explains both facts.", **ACT1},
-        {"section": "fix-the-bug", "from": "import math, random", "through": "fails the first part on 22 of the 40 archives.", **ACT2},
+        {"section": "run-both-loops", "from": "On 200 archives drawn like her first one", "through": "as long as the arithmetic is exact.", **ACT1},
+        {"section": "still-hungry", "from": "import math, random", "through": "it had settled on a bad answer.", **ACT2},
     ],
 )
 sys.exit(0 if ok else 1)

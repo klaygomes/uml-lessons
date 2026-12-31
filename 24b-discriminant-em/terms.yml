@@ -1,0 +1,97 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+soft assignment:
+  also: [soft assignments, soft votes]
+  kind: idea
+  tip: "Each message’s vote, split between the kinds by how probable each one is for it."
+  formal: A matrix \(Q\) with entries in \([0, 1]\), one row per message, one column per kind, rows adding to 1.
+hard assignment:
+  also: [hard assignments]
+  kind: idea
+  tip: "All or nothing: each message’s whole vote goes to one kind."
+latent variable:
+  also: [latent variables]
+  kind: idea
+  tip: "Something that shaped the data but that you never get to see, such as which kind wrote a message."
+mixture of Gaussians:
+  also: [mixtures of Gaussians]
+  kind: idea
+  tip: "Several bells added up, one for each hidden kind, each weighted by how common that kind is."
+EM:
+  also: [Expectation-Maximization]
+  kind: idea
+  tip: "Guess the hidden kinds from the current numbers, refit the numbers to the guesses, and repeat."
+E step:
+  kind: idea
+  tip: "The half of an EM round that guesses: it gives each message its vote for each kind."
+  formal: \(Q_{i,y}\) becomes the probability of kind \(y\) given message \(i\), under the current parameters.
+M step:
+  kind: idea
+  tip: "The half of an EM round that refits: it picks new parameters to suit the current votes."
+  formal: \(\theta\) becomes a maximizer of \(F(Q, \theta)\).
+soft k-means:
+  kind: idea
+  tip: "k-means where each message counts partly for every centre, and the centres are weighted averages."
+normalization factor:
+  kind: idea
+  tip: "The total you divide by, so that the probabilities add up to 1."
+rounding tax:
+  kind: idea
+  tip: "How far below the likelihood an all-or-nothing assignment leaves the floor."
+  formal: \(\tau(\theta) = \sum_i \log(1 / \max_y \mathbb P_\theta[Y = y \mid X = x_i])\).
+covariance matrix:
+  kind: idea
+  tip: "A table of how much each score spreads, and how much each pair of scores moves together."
+linear discriminant analysis:
+  also: [LDA]
+  kind: idea
+  tip: "Model each label as a cloud of the same shape, then pick the likelier one. The boundary comes out straight."
+log-likelihood ratio:
+  kind: idea
+  tip: "The evidence for one label over the other: the log of how much more probable it makes the message."
+capitals score:
+  kind: mail
+  tip: "A number for how shouty a message’s subject is."
+link score:
+  kind: mail
+  tip: "A number for how many links a message has, rescaled."
+"symbol votes":
+  symbol: "Q_i,y"
+  kind: symbol
+  tip: "Message i’s vote for kind y, between 0 and 1."
+"symbol mu y":
+  symbol: "μ_y"
+  kind: symbol
+  only: ["24b"]
+  tip: "“mu sub y”: the centre of kind y’s bell."
+"symbol share":
+  symbol: "c_y"
+  kind: symbol
+  only: ["24b"]
+  tip: "The share of kind y: the fraction of all messages it writes."
+"symbol floor":
+  tex: G(Q, \theta)
+  kind: symbol
+  only: ["24b"]
+  tip: "The floor under the log-likelihood, for these votes and these parameters."
+"symbol tau":
+  symbol: "τ"
+  kind: symbol
+  only: ["24b"]
+  tip: "“tau”: the rounding tax, the gap between the floor and the likelihood."
+"symbol gamma":
+  symbol: "γ"
+  kind: symbol
+  only: ["24b"]
+  tip: "“gamma”: how much the M step raised the floor."
+length score:
+  also: [length scores]
+  kind: mail
+  tip: "A number for how long a message is: the logarithm of its number of characters, sometimes shifted."
+certificate:
+  also: [certified, certify, certifies]
+  kind: idea
+  tip: "What you show before anyone relies on a result. What is proved holds whenever its conditions do, perhaps except on a rare unlucky draw. What is only measured says how the tries went, no more."
+posterior:
+  also: [posterior distribution]
+  kind: idea
+  tip: "How probable each possibility is once you have seen the data."

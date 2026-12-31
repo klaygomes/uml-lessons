@@ -25,6 +25,58 @@ export default k => {
   const appear = (d, len = 0.8) => ({ k: 'in', d, len });
   const th = n => ['θ', [n ? `(t+${n})` : '(t)', 'sup']];
 
+  const five = L => {
+    const ph = L.phone;
+    const P = ph ? k.plot({ x: 20, y: 62, w: 280, h: 150, xs: [-1, 5], ys: [0, 0.46] })
+      : k.plot({ x: 30, y: 48, w: 540, h: 170, xs: [-1, 5], ys: [0, 0.46] });
+    const h = m => t => Math.exp(-((t - m) ** 2) / 2) / Math.sqrt(2 * Math.PI);
+    const pts = [[0, 'a'], [1.45, 'b'], [2, 'c'], [2.55, 'd'], [4, 'e']];
+    const xt = [[0, '0'], [1, '1'], [2, '2'], [3, '3'], [4, '4']];
+    const bx = P.X(1.45);
+    const out = [
+      axes(P, { zero: false, xTicks: xt, yTicks: [] }),
+      k.curve(P, h(1), { cls: 'l24b-bell1' }),
+      k.curve(P, h(3), { cls: 'l24b-bell2' }),
+      line(bx, P.Y(0), bx, P.Y(h(1)(1.45)), { cls: 'k-guide' }),
+      dotAt(bx, P.Y(h(1)(1.45)), 'l24b-junk'),
+      sq(bx, P.Y(h(3)(1.45)), 'l24b-keep'),
+      ...pts.map(([x]) => dotAt(P.X(x), P.Y(0), 'l24b-junk', 5)),
+      ...pts.map(([x, n]) => T(P.X(x), P.y1 + 36, n, 'k-name', 'middle')),
+      T(P.X(1), P.Y(0.43), 'kind 1', 'k-label', 'middle'),
+      T(P.X(3), P.Y(0.43), 'kind 2', 'k-label', 'middle'),
+      T(P.x1, P.y1 + 56, 'length score', 'k-tick', 'end'),
+    ];
+    const ky = 24;
+    return [
+      ...out,
+      T(16, ky, 'at b, the solid bell is 3 times', 'k-note'),
+      T(16, ky + 18, 'as high as the dashed one', 'k-note'),
+    ];
+  };
+
+  const moved = L => {
+    const ph = L.phone;
+    const x0 = ph ? 62 : 90, x1 = ph ? 308 : 580;
+    const X = v => x0 + (v + 0.2) / 4.4 * (x1 - x0);
+    const rows = [[62, 'start', 1, 3], [120, 'soft', 1.119, 2.881], [178, 'hers', 1.15, 3.275]];
+    const pts = [[0, 'a'], [1.45, 'b'], [2, 'c'], [2.55, 'd'], [4, 'e']];
+    const out = [];
+    for (const [y, name, m1, m2] of rows) {
+      out.push(T(12, y + 4, name, 'k-name'), line(x0, y, x1, y, { cls: 'k-axis' }),
+        ...pts.map(([v]) => dotAt(X(v), y, 'l24b-junk', 3.5)),
+        sq(X(m1), y - 14, 'l24b-keep', 5), line(X(m1), y - 9, X(m1), y, { cls: 'k-guide' }),
+        sq(X(m2), y - 14, name === 'hers' ? 'l24b-moved' : 'l24b-keep', 5), line(X(m2), y - 9, X(m2), y, { cls: 'k-guide' }),
+        T(X(m1) - 9, y - 10, fmt(m1, name === 'start' ? 0 : 2), 'k-num', 'end'),
+        T(X(m2) + 9, y - 10, fmt(m2, name === 'start' ? 0 : name === 'hers' ? 3 : 2), name === 'hers' ? 'k-num-accent' : 'k-num'));
+    }
+    return [
+      T(12, 22, 'squares: the two kinds’ centres', 'k-tick'),
+      ...out,
+      ...pts.map(([v, n]) => T(X(v), 200, n, 'k-name', 'middle')),
+      T(12, 226, 'her kind 2 slid away from d', 'k-note'),
+    ];
+  };
+
   const lda = L => {
     const ph = L.phone, D = DATA.lda, sl = L.slug;
     const P = ph ? k.plot({ x: 44, y: 40, w: 258, h: 215, xs: [-1.2, 5.2], ys: [-1.2, 4.2] })
@@ -48,7 +100,7 @@ export default k => {
       dotAt(P.X(a1), P.Y(b1), 'l24b-junk'),
       k.masked(P.X(a0 + D.w[0]) + 6, P.Y(b0) + 16, 'w = (2, 0)', { anchor: 'start', cls: 'k-num-accent' }),
     ];
-    const kx = ph ? 16 : 360, ky = ph ? 302 : 50, gap = 26;
+    const kx = ph ? 16 : 360, ky = ph ? 322 : 50, gap = 26;
     const key = [
       sq(kx + 6, ky - 4, 'l24b-keep'), line(kx + 16, ky - 4, kx + 34, ky - 4, { cls: 'l24b-keep-ring' }),
       T(kx + 42, ky, 'keep, centre (1, 1)'),
@@ -61,10 +113,10 @@ export default k => {
       T(kx + 42, ky + 3 * gap + 18, '  = (2, 0)', 'k-num-accent'),
     ];
     const notes = ph
-      ? [T(kx, ky + 4 * gap + 20, 'rings: stretched distance 1 and 2', 'k-tick'),
+      ? [T(kx, ky + 4 * gap + 20, 'rings: squared distance 1 and 4', 'k-tick'),
         T(kx, ky + 5 * gap + 22, 'w points straight across:', 'k-note'),
         T(kx, ky + 6 * gap + 22, 'the link score gets weight 0', 'k-note')]
-      : [T(kx, ky + 4 * gap + 20, 'rings: stretched', 'k-tick'), T(kx, ky + 4 * gap + 36, 'distance 1 and 2', 'k-tick'),
+      : [T(kx, ky + 4 * gap + 20, 'rings: stretched squared', 'k-tick'), T(kx, ky + 4 * gap + 36, 'distance 1 and 4', 'k-tick'),
         T(kx, ky + 5 * gap + 50, 'w points straight across:', 'k-note'),
         T(kx, ky + 6 * gap + 50, 'the link score gets weight 0', 'k-note')];
     return [...out, ...key, ...notes];
@@ -92,17 +144,17 @@ export default k => {
     const curveL = step(1, 'the log-likelihood L over θ', g({ anim: appear(0.2) },
       poly(P, E.L, { cls: 'k-curve' }),
       ph ? T(P.x1 - 4, P.Y(-358) - 6, 'L(θ)', 'k-name', 'end') : T(lx, P.Y(E.L[E.L.length - 1][1]) + 6, 'L(θ)', 'k-name'),
-      ph ? '' : T(lx, P.Y(-420), 'each G', 'k-note'), ph ? '' : T(lx, P.Y(-420) + 20, 'stays', 'k-note'), ph ? '' : T(lx, P.Y(-420) + 40, 'below L', 'k-note')));
-    const e1 = step(2, 'E step: a lower curve touches L at the current θ', g({ anim: appear(1.2) },
+      ph ? '' : T(lx, P.Y(-420), 'each floor', 'k-note'), ph ? '' : T(lx, P.Y(-420) + 20, 'G stays', 'k-note'), ph ? '' : T(lx, P.Y(-420) + 40, 'below L', 'k-note')));
+    const e1 = step(2, 'E step: a floor touches L at the current θ', g({ anim: appear(1.2) },
       poly(P, G1, { cls: 'l24b-g1' }),
       line(P.X(t0), P.Y(l0), P.X(t0), P.y1, { cls: 'k-guide' }),
       dotAt(P.X(t0), P.Y(l0), 'l24b-touch'),
       k.masked(P.X(t0) - 8, P.Y(l0) - 10, 'E: touch', { anchor: 'end', cls: 'k-num' })));
-    const m1 = step(3, 'M step: climb the lower curve to its top', g({ anim: appear(2.2) },
+    const m1 = step(3, 'M step: climb the floor to its top', g({ anim: appear(2.2) },
       climb(E.G[0], t0, t1),
       dotAt(P.X(t1), P.Y(g1(t1)), 'l24b-top'),
       k.masked((P.X(t0) + P.X(t1)) / 2 + (ph ? 14 : 30), (P.Y(l0) + P.Y(g1(t1))) / 2 + (ph ? 36 : 34), 'M: climb', { anchor: 'middle', cls: 'k-num-accent' })));
-    const e2 = step(4, 'E step again: a new lower curve touches L at the new θ', g({ anim: appear(3.2) },
+    const e2 = step(4, 'E step again: a new floor touches L at the new θ', g({ anim: appear(3.2) },
       poly(P, G2, { cls: 'l24b-g2' }),
       line(P.X(t1), P.Y(l1), P.X(t1), P.y1, { cls: 'k-guide' }),
       dotAt(P.X(t1), P.Y(l1), 'l24b-touch'),
@@ -117,7 +169,7 @@ export default k => {
       line(kx, ky - 4, kx + 24, ky - 4, { cls: 'k-curve k-legend-line' }), T(kx + 32, ky, 'log-likelihood L(θ)'),
       line(kx, ky + 18, kx + 24, ky + 18, { cls: 'l24b-g1 k-legend-line' }), M(kx + 32, ky + 22, gk('(t+1)'), 'k-label'),
       line(kx + 150, ky + 18, kx + 174, ky + 18, { cls: 'l24b-g2 k-legend-line' }), M(kx + 182, ky + 22, gk('(t+2)'), 'k-label'),
-      T(kx, ky + 46, 'each G stays below L', 'k-note'),
+      T(kx, ky + 46, 'each floor G stays below L', 'k-note'),
     ] : [
       line(kx, ky - 4, kx + 24, ky - 4, { cls: 'k-curve k-legend-line' }), T(kx + 32, ky, 'log-likelihood L(θ)'),
       line(kx + 190, ky - 4, kx + 214, ky - 4, { cls: 'l24b-g1 k-legend-line' }), M(kx + 222, ky, gk('(t+1)'), 'k-label'),
@@ -145,7 +197,7 @@ export default k => {
     ];
     const bot = [
       axes(B, { zero: false, xTicks: xt, yTicks: [[0, '0'], [0.5, '0.5'], [1, '1']] }),
-      M(B.x0 - 30, B.y0 - 12, ['belief in kind 2, Q', ['i,2', 'sub']], 'k-tick', 'start'),
+      M(B.x0 - 30, B.y0 - 12, ['vote for kind 2, Q', ['i,2', 'sub']], 'k-tick', 'start'),
       T(B.x1, B.y1 + 36, 'length score', 'k-tick', 'end'),
       path(`M${r2(B.X(xs[0]))} ${r2(B.Y(0))}L${r2(B.X(S.cut))} ${r2(B.Y(0))}L${r2(B.X(S.cut))} ${r2(B.Y(1))}L${r2(B.X(xs[1]))} ${r2(B.Y(1))}`, { cls: 'l24b-step' }),
       ...S.xs.map((x, i) => dotAt(B.X(x), B.Y(S.q2[i]), 'l24b-qdot', 2.6)),
@@ -224,15 +276,16 @@ export default k => {
     '.k-fig .l24b-sub, .k-fig .l24b-sup { font-size: var(--text-fig); }',
     '.k-fig .l24b-keep { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); }',
     '.k-fig .l24b-junk { fill: var(--ink); }',
+    '.k-fig .l24b-moved { fill: var(--accent); stroke: var(--accent); }',
     '.k-fig .l24b-keep-ring { fill: none; stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 5 4; }',
     '.k-fig .l24b-junk-ring { fill: none; stroke: var(--ink); stroke-width: var(--line-strong); }',
     '.k-fig .l24b-boundary { stroke: var(--ink); stroke-width: var(--line-mark); }',
     '.k-fig .l24b-diff { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 3; fill: none; }',
-    '.k-fig .l24b-w { stroke-width: var(--line-mark); }',
-    '.k-fig .l24b-w-key { stroke: var(--accent); stroke-width: var(--line-mark); }',
+    '.k-fig .l24b-w { stroke-width: var(--line-strong); }',
+    '.k-fig .l24b-w-key { stroke: var(--accent); stroke-width: var(--line-strong); }',
     '.k-fig .l24b-g1 { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 6 4; fill: none; }',
     '.k-fig .l24b-g2 { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 2 3; fill: none; }',
-    '.k-fig .l24b-climb { stroke-width: var(--line-mark); }',
+    '.k-fig .l24b-climb { stroke-width: var(--line-strong); }',
     '.k-fig .l24b-touch { fill: var(--ink); }',
     '.k-fig .l24b-top { fill: var(--paper); stroke: var(--accent); stroke-width: var(--line-strong); }',
     '.k-fig .l24b-hist { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); }',
@@ -254,17 +307,25 @@ export default k => {
 
   const E = DATA.em, S = DATA.soft_kmeans, D = DATA.downhill;
   return [
-    fig('lda', [318, 500], 'The boundary ignores the link score',
-      'Capitals score x1 across, link score x2 up. Two tilted elliptical clouds of the same shape, each drawn as two rings at stretched distance 1 and 2: the keep cloud, dashed, around (1, 1), and the junk cloud, solid, around (3, 2); both lean up and to the right because the two scores rise together. A thick vertical line at x1 = 2 is the boundary. From the keep centre, a faint dotted arrow points to the junk centre, the difference of means (2, 1), and a thick arrow points straight across, w = Σ inverse times the difference = (2, 0). A note says w points straight across, so the link score gets weight 0.',
+    fig('five', [284, 276], 'Five messages under two bells',
+      'A length-score axis from minus 1 to 5 with two bells of equal height and width 1: kind 1, solid, centred at 1, and kind 2, dashed, centred at 3. Five messages sit on the axis: a at 0, b at 1.45, c at 2, d at 2.55, e at 4. Above b, a guide shows that the solid bell is three times as high as the dashed one. c sits exactly where the two bells cross.',
+      'The five messages and the starting guess. Message c sits where the bells cross.',
+      five),
+    fig('moved', [240, 240], 'Where each rule put the centres',
+      'Three number lines with the five messages a to e as dots at 0, 1.45, 2, 2.55 and 4. On the first, the start: squares mark the centres at 1 and 3. On the second, after the soft refit, they are at 1.12 and 2.88, both moved towards the middle. On the third, after the all-or-nothing refit, they are at 1.15 and 3.275: the second centre moved outwards, away from message d.',
+      'The same five messages after one round each way. The soft refit pulls kind 2 in to 2.88. Hers pushes it out to 3.275.',
+      moved),
+    fig('lda', [318, 520], 'The boundary ignores the link score',
+      'Capitals score x1 across, link score x2 up. Two tilted elliptical clouds of the same shape, each drawn as two rings at stretched squared distance 1 and 4: the keep cloud, dashed, around (1, 1), and the junk cloud, solid, around (3, 2); both lean up and to the right because the two scores rise together. A thick vertical line at x1 = 2 is the boundary. From the keep centre, a faint dotted arrow points to the junk centre, the difference of means (2, 1), and a thick arrow points straight across, w = Σ inverse times the difference = (2, 0). A note says w points straight across, so the link score gets weight 0.',
       'The junk centre sits up and to the right of the keep centre, yet w points straight across and the boundary is the vertical line x₁ = 2. The tilt of the shared cloud shape already accounts for the extra links.',
       lda),
     fig('em', [328, 440], 'Touch, then climb',
-      `A log-likelihood curve L over one parameter θ, the newsletter centre of the archive, with the shares 0.7 and 0.3 and the other centre 1 held fixed. A dashed lower curve, G after the E step at θ(t) = ${fmt(E.theta[0])}, lies below L and touches it at θ(t); an arrow climbs along it to its top at θ(t+1) = ${fmt(E.theta[1])}, labelled M: climb. A second lower curve, dotted, touches L at θ(t+1) and climbs to its top at θ(t+2) = ${fmt(E.theta[2])}. L rises from ${fmt(E.L_at[0], 1)} to ${fmt(E.L_at[1], 1)} to ${fmt(E.L_at[2], 1)} nats. In motion: L appears, then each touch and each climb in turn.`,
-      'Each E step builds a lower curve G that touches the log-likelihood at the current θ. Each M step climbs to the top of that curve, and the next E step lifts G back up to touch L at the new θ, so L can only rise.',
+      `A log-likelihood curve L over one parameter θ, the newsletter centre of the archive, with the shares 0.7 and 0.3 and the other centre 1 held fixed. A dashed floor curve, G after the E step at θ(t) = ${fmt(E.theta[0])}, lies below L and touches it at θ(t); an arrow climbs along it to its top at θ(t+1) = ${fmt(E.theta[1])}, labelled M: climb. A second floor curve, dotted, touches L at θ(t+1) and climbs to its top at θ(t+2) = ${fmt(E.theta[2])}. L rises from ${fmt(E.L_at[0], 1)} to ${fmt(E.L_at[1], 1)} to ${fmt(E.L_at[2], 1)} nats. In motion: L appears, then each touch and each climb in turn.`,
+      'The solid curve is the log-likelihood L. Each E step lays a floor G under it that touches at the current θ. Each M step walks to the top of that floor, and L, which is never below it, comes along.',
       em, 5),
-    fig('soft-kmeans', [388, 490], 'Soft beliefs, not a cut',
-      `Top: a histogram of the 200 length scores of the archive in bins of 0.5, with two fitted bells drawn over it: kind 1, solid, centre ${fmt(S.mu[0])} and share ${fmt(S.c[0])}; kind 2, dashed, centre ${fmt(S.mu[1])} and share ${fmt(S.c[1])}. Bottom, on the same length-score axis: one dot per message at height Q i,2, its belief in kind 2, rising smoothly from 0 on the left to 1 on the right, with in-between values near the middle; and a dashed step for k-means, 0 left of ${fmt(S.cut)} and 1 right of it.`,
-      'Soft k-means gives every message a belief in each kind, rising smoothly between the two centres. k-means gives each message wholly to its nearest centre, a cut at the midpoint.',
+    fig('soft-kmeans', [388, 490], 'Soft votes, not a cut',
+      `Top: a histogram of the 200 length scores of the archive in bins of 0.5, with two fitted bells drawn over it: kind 1, solid, centre ${fmt(S.mu[0])} and share ${fmt(S.c[0])}; kind 2, dashed, centre ${fmt(S.mu[1])} and share ${fmt(S.c[1])}. Bottom, on the same length-score axis: one dot per message at height Q i,2, its vote for kind 2, rising smoothly from 0 on the left to 1 on the right, with in-between values near the middle; and a dashed step for k-means, 0 left of ${fmt(S.cut)} and 1 right of it.`,
+      'Soft k-means shares out every message’s vote, and the vote for kind 2 rises smoothly between the two centres. k-means gives each message wholly to its nearest centre, a cut at the midpoint. The soft votes cross one half a little right of the cut, because kind 1 is more common.',
       softKmeans),
     fig('downhill', [318, 400], 'One climbs, one slides',
       `Log-likelihood against round, 1 to 39, on the archive with seed 4; both loops start at −711.7 at round 0, off the scale. The soft loop, solid with round dots, climbs to ${fmt(D.soft[1], 1)} at round 1 and on to ${fmt(D.soft[39], 1)}. The all-or-nothing loop, dashed with square markers, jumps to ${fmt(D.hard[1], 1)} at round 1, then falls every round from 2 to 9, drawn thick, and stays flat at ${fmt(D.hard[39], 1)}. A bracket at round 39 marks the gap of ${fmt(D.gap, 1)} nats. In motion: the soft line, the all-or-nothing line, the falling rounds, then the gap.`,
