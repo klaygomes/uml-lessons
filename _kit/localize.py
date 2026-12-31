@@ -251,11 +251,19 @@ def dictionary(target):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+def settled(key, text):
+    """Mark the numbers a translator wrote in the Brazilian way, so that numbers.js leaves them alone."""
+    if text is None or key.startswith("build.py"):
+        return text
+    brazilian = lambda m: re.sub(r"([.,])", "\u2060\\1", m[0]) if "," in m[0] or re.fullmatch(r"[1-9]\d{0,2}(\.\d{3})+", m[0]) else m[0]
+    return re.sub(r"\d+(?:[.,]\d+)+", brazilian, text)
+
+
 def localize(source, target, write):
     spoken, carried = sources(source)
     code = "\n".join(p.read_text(encoding="utf-8") for p in spoken if p.suffix in (".html", ".js"))
     names = {name for found in ATTRIBUTE.findall(code) for name in found.split()}
-    words = Words(dictionary(target), names)
+    words = Words({key: settled(key, text) for key, text in dictionary(target).items()}, names)
     words.values = {name for name in names if "-" not in name}
     ids = set(words.values)
     for path in spoken:

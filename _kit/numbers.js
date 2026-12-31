@@ -8,8 +8,7 @@
   const brazilian = text => converted(spaced(String(text)));
   const converted = text => text.replace(/\d+(?:[.,]\d+)*/g, (number, at, all) => {
     if (NAMED.test(all.slice(0, at))) return number;
-    if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(number)) return number.replace(/[.,]/g, mark => (mark === ',' ? '.' : ','));
-    if (/^\d+\.\d+$/.test(number) && !/^[1-9]\d{0,2}\.\d{3}$/.test(number)) return number.replace('.', ',');
+    if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(number) || /^\d+\.\d+$/.test(number)) return number.replace(/[.,]/g, mark => `\u2060${mark === ',' ? '.' : ','}`);
     return number;
   });
   const local = Number.prototype.toLocaleString;

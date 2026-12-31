@@ -53,7 +53,7 @@ When the tool cannot tell which it is (the word is also an id, a button value or
 
 Write numbers in the Brazilian way in prose, terms and strings. Leave the numbers inside formulas as in English: the build turns `0.25` into `0{,}25` and `65{,}536` into `65{.}536`. Words inside `\text{...}` are translated in place in `pt/NN-slug/1-prose.md`; if a `tex:` key in `terms.yml` holds that formula, change it the same way.
 
-Labs and figures keep English number code. `_kit/numbers.js`, only on Portuguese pages, rewrites what is displayed inside them, canvas included; it leaves code panels, program output, the runner, input values and drawing coordinates alone. One case it cannot know: `1.234` may be a thousand already in Brazilian form or a three-decimal value, and is left as it is, so show such values with another number of decimals in the English lab.
+Labs and figures keep English number code. `_kit/numbers.js`, only on Portuguese pages, rewrites what is displayed inside them, canvas included; it leaves code panels, program output, the runner, input values and drawing coordinates alone. The build marks the numbers you write in `strings.json` with an invisible joiner (U+2060), so `5,667` and `1.234` stay as you wrote them, and everything without the mark is a number computed by the lab, in English form. Write numbers in `strings.json` in the Brazilian way, always.
 
 A titled answer keeps its title as written: `::: answer Check your answer` needs the Portuguese title there, or no title (`:::: answer`) to get the kit's own "Confira".
 
@@ -214,6 +214,16 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | separable, margin, radius | separável, margem, raio | Consagrados |
 | update (of weights), mistake bound | atualização, cota de erros | Consagrado / “cota” do curso |
 | linear program, solver | programa linear, solver | “Solver” é o que se diz |
+| decision stump, boosting | decision stump (explicado na primeira vez), boosting | O que se diz no trabalho |
+| model selection, validation set, test set, hold-out | seleção de modelos, conjunto de validação, conjunto de teste, conjunto separado (*hold-out*) | Consagrados |
+| margin (distance from the measured number to the truth) | folga | A mesma da linha “gap”; “margem” fica para o SVM |
+| cross validation, fold, leave-one-out, learning curves | validação cruzada, fold, leave-one-out, curvas de aprendizado | Consagrados; fold e leave-one-out como se fala |
+| convex, chord, epigraph, local/global minimum | convexo, corda, epígrafo, mínimo local/global | Consagrados |
+| hinge, logistic, sigmoid loss, softplus | perda hinge, logística, sigmoide, softplus | Como se fala |
+| smooth, smoothness, Lipschitz | suave (β-suave), suavidade, Lipschitz | Literatura de otimização |
+| tangent inequality, certificate, quadratic upper bound, self-bounded | desigualdade da tangente, certificado, cota superior quadrática, autolimitada | Consagrados / nome do curso |
+| signed score | score com sinal | “Score” como na linha do spam score |
+| walker, operations | caminhante, pessoal de operações | Personagens da lição 12a |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 
