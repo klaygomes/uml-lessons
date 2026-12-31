@@ -1,79 +1,143 @@
 # No Free Lunch
 
-## The universal filter
+## Theo’s filter that believes everything
 
-Theo from the platform team has been reading your design notes, and he is not impressed. “All this care about hypothesis classes,” he says, scrolling past lesson 1’s one-feature hypotheses and lesson 3’s agnostic guarantees. “You keep choosing what the learner is allowed to believe. Why decide in advance? I’ve built a filter with no bias at all. It considers every hypothesis there is, every possible way of labelling every possible message. It never rules anything out, so it can never be wrong about what junk looks like. Give it enough labelled mail and it will learn any junk rule the spammers come up with, including ones none of us has imagined.”
+You had no answer for Theo, and he didn’t wait for one. On Monday he shipped his own filter, and by noon a user had written in: “Why is FREE CRUISE, CLICK HERE in my inbox?”
 
-He wants to replace the course’s careful classes with his **universal filter**, and the pitch is attractive. Every class you have chosen so far was a bet, and lesson 1 showed you what happens when the bet is wrong: the rat, whose bias blinds it to a world where a sound causes sickness. Theo’s filter makes no bet, so it can never lose one.
+Theo isn’t worried. “All your careful hypothesis classes,” he says, “you keep deciding in advance what the learner is allowed to believe. Mine rules nothing out. Every possible way of labelling every possible message is on the table. No bias at all! And don’t tell me it has to see every message there is. It’ll get by on far less mail than that.”
 
-You have a nagging feeling that lesson 1 already answered him. It proved that when a learner considers every hypothesis, the examples leave every unseen message perfectly balanced: exactly half of the consistent hypotheses, those that agree with every example, call it junk. But read lesson 1 again and you will find that it stopped short. It said that a learner with no bias has nothing to go on, and it also admitted that a learner whose tie-breaker happens to match the truth would get lucky. Theo is not claiming his filter is lucky. He is claiming that some clever tie-breaker, some rule for labelling unseen messages, works well on every task. Maybe there is one, and we just haven’t found it.
+He calls it the **universal filter**, and you have to admit the pitch is good. Every class you’ve picked so far was a bet, and lesson 1 showed what a bad bet costs. A filter that makes no bet can’t lose one.
 
-So here is the question this lesson settles. Is there a **universal learner**: one learner, and one number of examples \(m\), such that on every learning task, given \(m\) examples, it probably returns a hypothesis with small true risk? If there is, Theo wins and the course can stop worrying about bias. If there isn’t, we owe him a proof, and we owe ourselves an account of what a bias costs and what it buys.
+The cruise got through for a boring reason. Theo’s filter repeats the label of any message it has seen, and says keep to everything new. “Fine,” says Theo, “that guess was lazy. A cleverer learner would get it right.”
 
-## Where we stand
+Would some learner get *every* task right? Call it a **universal learner**: one learner, and one number of labelled examples \(m\), far fewer than there are messages, that does well whatever the truth turns out to be. If there is one, Theo wins and you can stop fussing over classes. If there isn’t, you owe him a proof.
 
-The proof leans on every tool we already own, so here they are again, each formula read once more.
+## A duel on four messages
 
-Since lesson 3 a **learning task** is the way labelled mail arrives: some messages come often, some rarely, and each comes with its label. Formally it is a distribution \(\mathcal D\) over pairs \((x, y)\) in \(\mathcal X \times \{0, 1\}\). Here \(\mathcal X\) is the **domain**, the set of every message that could ever arrive, and \(\mathcal X \times \{0, 1\}\) is the set of all pairs of a message and a label, with 1 for junk and 0 for keep. The **true risk** of a hypothesis \(h\) is the chance that it mislabels the next pair to arrive:
+Shrink the mail room until you can check everything by hand. Two features: F (the subject says “FREE”) and L (there’s a link). That makes four messages, 00, 01, 10 and 11, all equally likely to arrive. Your users label \(m = 2\) of them, picked at random, and the same one can come up twice.
 
-\[ L_{\mathcal D}(h) = \mathbb P_{(x,y) \sim \mathcal D}[h(x) \neq y]. \]
+Now a duel. Theo shows you his learner. Then **you** pick the **target** \(f\): the secret rule that says which of the four messages are junk. The target, together with how often each message arrives, is the learning **task**. You’re allowed to study his learner first. That’s the point: you’re hunting for a task where it fails.
 
-Read it from the inside out.
+His first learner is lesson 1’s memorizer: seen messages get their label back, unseen ones get keep.
 
-- \(h(x) \neq y\) is the event that \(h\)’s label for the message \(x\) differs from its true label \(y\): a mistake.
-- \((x,y) \sim \mathcal D\) reads “the pair \((x, y)\) is drawn from \(\mathcal D\)”: a fresh labelled message arrives at random.
-- \(\mathbb P[\dots]\) is the probability of the event inside the brackets, and its subscript says what is random.
-- \(L\) stands for loss, and the subscript \(\mathcal D\) in \(L_{\mathcal D}\) says the score is taken over everything \(\mathcal D\) can send, not over the examples we happen to hold.
+::: guess
+Which target hurts the memorizer most?
 
-In plain words: **the true risk of \(h\) is the probability that \(h\) gets a fresh, randomly drawn example wrong.** Take the four-message world of the next section: the messages 00, 01, 10 and 11, each equally likely, labelled junk exactly when the first bit (FREE) is on. Let \(h\) say junk exactly when the second bit (a link) is on. The two disagree on 01 and 10, two of the four, so \(L_{\mathcal D}(h) = 2/4 = 0.5\).
+- Everything is keep: That’s a present. It says keep to everything, so it’s never wrong.
+- Junk exactly when the subject says FREE: Good instinct, it now misses the FREE messages it hasn’t seen. But the other unseen ones it gets right for free. Can you take that away too?
++ Everything is junk: Yes. Every message it hasn’t seen is now a mistake.
+- It makes no difference, it just hasn’t seen enough: How much it has seen is the same for every target. What its guess of keep costs isn’t.
 
-Counting a mistake as 1 and a correct label as 0 is the **0-1 loss**, the only loss in this lesson. The training sequence \(S = ((x_1, y_1), \dots, (x_m, y_m))\) is \(m\) labelled examples drawn **i.i.d.**, independently and identically distributed: each from the same \(\mathcal D\), and no draw influencing another. We write that as \(S \sim \mathcal D^m\), where the power \(m\) on \(\mathcal D\) names the whole \(m\)-fold draw.
+---
 
-Lesson 2 studied **ERM**, the learner that returns a hypothesis with the fewest mistakes on \(S\). Run over a finite class \(\mathcal H\) that contains the truth, ERM reaches true risk at most \(\varepsilon\) with probability at least \(1 - \delta\) once
+With everything junk, the true risk is simply the share of the four messages it hasn’t seen. There are \(4 \times 4 = 16\) equally likely draws of two messages:
 
-\[ m \ge \frac{\log(|\mathcal H|/\delta)}{\varepsilon}. \]
+| the two draws | how many of the 16 | unseen messages | true risk |
+|---|---|---|---|
+| the same twice, like 01, 01 | 4 | 3 | 3/4 |
+| two different, like 01, 10 | 12 | 2 | 2/4 |
 
-Here \(|\mathcal H|\) is how many hypotheses the class holds, \(\varepsilon\) is the error we are willing to tolerate, \(\delta\) is the chance of failure we are willing to tolerate, and \(\log\) is the natural logarithm, base \(e \approx 2.718\). Read from the inside: divide the class size by \(\delta\), take the log, and divide by \(\varepsilon\). In plain words: **enough examples means the log of the class size over the failure chance, divided by the tolerated error.** Lesson 3 called a class with a guarantee of this kind **PAC learnable**. Lesson 4 dropped the assumption that the class contains the truth: with
+Average over all 16 draws: \((4 \cdot \tfrac34 + 12 \cdot \tfrac24)/16 = 9/16 = 0.5625\). Worse than a coin.
+:::
 
-\[ m \ge \frac{2\log(2|\mathcal H|/\delta)}{\varepsilon^2} \]
+Average the true risk over every draw the learner might get, as you’d do here over all 16, and you have one number for the whole task: how wrong this learner is on new mail, lucky draws and unlucky ones together. It has a name you’ll use all lesson, the **expected true risk**.
 
-examples, ERM comes within \(\varepsilon\) of the **best in the class**, \(\min_{h \in \mathcal H} L_{\mathcal D}(h)\). The \(\min\) with a subscript reads “the smallest value as \(h\) ranges over \(\mathcal H\)”, so this is the smallest true risk any member of the class achieves. The new formula has the same log, a 2 inside it and a 2 in front, and a square on \(\varepsilon\). In plain words: **without the truth in the class, getting within \(\varepsilon\) of the best member costs about \(1/\varepsilon^2\) examples instead of \(1/\varepsilon\).** For the class of all 16 labellings of the four messages, with \(\varepsilon = \delta = 0.1\), the first formula asks for 51 examples and the second for 1,154. Here are the true risk and both formulas in Python:
+Theo patches it. His second learner, **majority**, lets the labels vote: if most of the labels it saw say junk, unseen messages are junk, and otherwise keep. Against “everything is junk” it’s now perfect. So you change targets, to “junk exactly when the subject says FREE”, and count again:
+
+| the two draws | how many of the 16 | majority says, for unseen | true risk |
+|---|---|---|---|
+| both junk | 4 | junk, wrong on both keep messages | 2/4 |
+| both keep | 4 | keep, wrong on both junk messages | 2/4 |
+| one of each | 8 | a tie, so keep, wrong on one junk message | 1/4 |
+
+That’s an expected true risk of \((4 \cdot \tfrac24 + 4 \cdot \tfrac24 + 8 \cdot \tfrac14)/16 = 0.375\), and it’s the worst you can do to it. Better than the memorizer’s 0.5625, but you still found a task where it’s wrong more than a third of the time.
+
+“Tougher to break,” says Theo, very pleased. “So on the whole it’s the better learner. Obviously.”
+
+Obviously?
+
+::: /guess
+
+::: fold Rusty on “task”, “true risk” or “ERM”? The reminders, with their formulas
+**The task.** A **learning task** is the way labelled mail arrives: a distribution \(\mathcal D\) over pairs \((x, y)\). Here \(x\) comes from the **domain** \(\mathcal X\), the set of every message that could ever arrive, and \(y\) is 1 for junk or 0 for keep.
+
+**True risk.** The **true risk** of a hypothesis \(h\) is the chance that it mislabels the next pair to arrive. Counting a mistake as 1 and a right label as 0 is the **0-1 loss**, the only loss in this lesson.
+
+::: formula
+\[ \part{risk}{L_{\mathcal D}(h)} = \part{prob}{\mathbb P_{\part{draw}{(x,y) \sim \mathcal D}}\left[\part{wrong}{h(x) \neq y}\right]}. \]
+
+```python
+C = ["00", "01", "10", "11"]
+f = dict(zip(C, (0, 0, 1, 1)))
+h = dict(zip(C, (0, 1, 0, 1)))
+<<risk|L_D>> = <<prob|sum(<<wrong|h[x] != f[x]>> <<draw|for x in C>>) / len(C)>>
+print(L_D)
+```
+
+```text
+0.5
+```
+
+- wrong: The mistake: the label \(h\) gives to message \(x\) differs from its true label \(y\).
+  Here: \(h\) says junk when there’s a link, and 01 is keep. A mistake.
+- draw: A fresh labelled message is drawn from \(\mathcal D\). The code draws nothing, it walks through all four.
+  Here: each of 00, 01, 10, 11 with chance \(1/4\).
+- prob: The probability of the mistake. Because the four are equally likely, it’s a count divided by 4.
+  Here: \(h\) is wrong on 01 and 10, so \(2/4\).
+- risk: The score over everything \(\mathcal D\) can send, not only over the examples you hold.
+  Here: \(L_{\mathcal D}(h) = 0.5\).
+- all: The chance that \(h\) gets a fresh, randomly drawn message wrong.
+  Here: half the mail.
+:::
+
+**The training sequence** \(S = ((x_1, y_1), \dots, (x_m, y_m))\) holds \(m\) examples drawn **i.i.d.**, independently and identically distributed: each from the same \(\mathcal D\), none influencing another. We write \(S \sim \mathcal D^m\).
+
+**ERM** (lesson 2) returns a hypothesis with the fewest mistakes on \(S\). Over a finite class that contains the truth, \(m \ge \log(|\mathcal H|/\delta)/\varepsilon\) examples bring its true risk to at most \(\varepsilon\) with probability at least \(1 - \delta\). Without the truth in the class, \(m \ge 2\log(2|\mathcal H|/\delta)/\varepsilon^2\) examples bring it within \(\varepsilon\) of the best in the class (lesson 4). Here \(|\mathcal H|\) counts the hypotheses and \(\log\) is the natural logarithm. For all 16 labellings of the four messages with \(\varepsilon = \delta = 0.1\):
 
 ```python
 import math
 
-C = ["00", "01", "10", "11"]
-f = dict(zip(C, (0, 0, 1, 1)))
-h = dict(zip(C, (0, 1, 0, 1)))
-L_D = sum(h[x] != f[x] for x in C) / len(C)
 size, eps, delta = 2 ** 4, 0.1, 0.1
-m_realizable = math.log(size / delta) / eps
-m_agnostic = 2 * math.log(2 * size / delta) / eps ** 2
-print(L_D, math.ceil(m_realizable), math.ceil(m_agnostic))
+print(math.ceil(math.log(size / delta) / eps),
+      math.ceil(2 * math.log(2 * size / delta) / eps ** 2))
 ```
 
-It prints `0.5 51 1154`. Every one of those guarantees starts with “fix a class”. Theo’s question is whether we needed to.
+It prints `51 1154`. Both guarantees start with “fix a class”. Theo’s question is whether you have to. A class with a guarantee of this kind is what lesson 3 called **PAC learnable**.
+:::
 
-## A duel on four messages
+## Lab: beat the adversary
 
-Let’s shrink the mail room until we can check everything by hand. Keep only two features, F (the subject says “FREE”) and L (the message has a link), so there are four possible messages: 00, 01, 10 and 11. Each training message is drawn uniformly from these four, and we draw \(m = 2\) of them.
+Find out, in a slightly bigger world: three features, so eight messages, and \(m = 4\) labels drawn at random. You pick how Theo’s filter labels the messages it hasn’t seen: always keep (that’s the memorizer), always junk, majority, or **nearest**, which copies the most similar message it has seen. There are \(2^8 = 256\) targets now. For each rule the lab scores every one of them exactly, over all \(8^4 = 4{,}096\) possible training sequences, and then averages the 256 scores. That average is what “on the whole” means.
 
-Now set up a duel. Theo picks a learner. You pick the **target**, the labelling function \(f\) that decides which of the four messages are junk. Then the training sequence is drawn, his learner returns a hypothesis, and we score its true risk. You are allowed to know his learner before you pick, which is the whole point: you are looking for a task on which it fails.
+Predict first: which rule has the lowest average?
 
-Theo’s first learner is lesson 1’s memorizer: it returns the label of every message it has seen, and says keep for every message it hasn’t. Which target would you pick against it? Think about it before you read on.
+[[lab]]
 
-The memorizer’s weakness is its default. It says keep for every unseen message, so pick the target that labels every message junk. Then the memorizer is right on what it has seen and wrong on everything else, and its true risk is simply the fraction of the four messages it hasn’t seen. There are \(4 \times 4 = 16\) equally likely training sequences, and they come in two kinds.
+## The twins
 
-| training sequence | how many | unseen messages | true risk |
-|---|---|---|---|
-| the same message twice, like (01, 01) | 4 | 3 | 3/4 |
-| two different messages, like (01, 10) | 12 | 2 | 2/4 |
+They tie. Every rule averages 0.2931 over the 256 targets, and every rule has some target that pushes it well above a quarter. It was already happening in your duel. Score the two learners there on all 16 targets:
 
-Averaging over the 16, the expected true risk is \((4 \cdot \tfrac34 + 12 \cdot \tfrac24)/16 = 9/16 = 0.5625\). Worse than a coin.
+| learner | worst target | average over all 16 targets |
+|---|---|---|
+| memorizer | 0.5625 | 0.28125 |
+| majority | 0.375 | 0.28125 |
 
-Each fraction is a true risk from the table, weighted by how many sequences produce it, so the numerator is the total risk over all 16 sequences, 3 plus 6. Since the sequences are equally likely, dividing by 16 gives the expected value. In plain words: **the memorizer’s expected true risk on this target is its true risk averaged over the 16 equally likely training sequences.** The function `expected_risk` in the snippet a little further down computes exactly this average.
+Different weak spots, and the same average down to the last digit. Here’s why, and you’ve seen the trick before.
 
-Theo shrugs and patches it. His second learner fills in unseen messages by majority: if most of the labels it has seen are junk, it says junk for the unseen ones, and otherwise keep. Against “everything is junk” it is now perfect, since it sees two junk labels and copies them everywhere. So you change targets. Try “junk exactly when the subject says FREE”: 00 and 01 are keep, 10 and 11 are junk. Now whenever both training messages share a label, majority copies that label onto the unseen messages of the other kind, and gets them wrong. The bookkeeping is a little longer, so let Python do it. The snippet scores both learners on all 16 possible targets, writing a target as the tuple \((f(00), f(01), f(10), f(11))\), and prints each learner’s average over the targets, its worst score, and the target that achieves it.
+Go back to four messages. Say the two draws were 01 and 10, so 00 and 11 are unseen. Look at 11. Take any target and make its **twin**: the same labels everywhere, except that 11 is flipped. Now hand both of them to the learner.
+
+[[diagram:pairing]]
+
+The learner can’t tell the twins apart. They agree on every message it was shown, so it gets exactly the same examples and returns exactly the same hypothesis. That hypothesis says one thing about 11. One twin says junk there, the other says keep. **So on exactly one of the two, the learner is wrong at 11.**
+
+Lesson 1 flipped an unseen label to pair up hypotheses. Here the same flip pairs up targets. The 16 targets split into 8 pairs, each pair catches the learner once, so **at an unseen message, exactly half of all targets catch it out**. And notice what the argument never asked: how the learner works. Majority, nearest neighbor, a neural network, a crystal ball. If its answer depends only on the examples it saw, the twins get it.
+
+Now count. Two draws can show at most two different messages, so at least half of the four stay unseen. On those, half the targets catch the learner. Half of at least half is at least a quarter.
+
+**Averaged over all targets, every learner’s expected true risk is at least \(1/4\).** A learner that also gets seen messages wrong only does worse. So the exact tie belongs to learners that repeat the labels they saw, as all of these do. And the lab’s 0.2931 sits a bit above the quarter for one reason: draws can repeat, which leaves more than half unseen.
+
+::: fold Let Python score both learners on all 16 targets
+A target is written as the tuple \((f(00), f(01), f(10), f(11))\), with 1 for junk. The program prints, for each learner, its average over the targets, its worst score, and the target that gets it.
 
 ```python
 import itertools
@@ -106,44 +170,39 @@ It prints
 0.28125 0.5625 (1, 1, 1, 1)
 0.28125 0.375 (0, 0, 1, 1)
 ```
+:::
 
-The memorizer’s worst target is “everything is junk”, at 0.5625, the number we computed by hand. Majority’s worst is “junk exactly when FREE”, at 0.375. Majority is the better learner in the worst case, but you still found a task where it is wrong more than a third of the time.
+::: fold Why the lab came out above 1/4
+When a learner gets its seen messages right, its average over targets is half the expected share of messages it hasn’t seen. That share depends only on the draws, never on the learner, which is why every rule in the lab got the same number. With \(m\) draws from \(2m\) equally likely messages:
 
-Now look at the first column. Both learners score exactly 0.28125 when you average over all 16 targets. Two different learners, with different weaknesses and different worst cases, and the same average to five decimal places. Is that a coincidence?
+::: formula
+\[ \part{all2}{\part{half}{\tfrac12} \part{never}{\left(\part{miss}{1 - \part{hit}{\tfrac{1}{2m}}}\right)^{m}}} \]
 
-## Lab: beat the adversary
+```python
+m = 2
+hit = <<hit|1 / (2 * m)>>
+miss = <<miss|1 - hit>>
+never = <<never|miss ** m>>
+print(never, <<all2|<<half|0.5 *>> never>>)
+```
 
-Try to break the pattern yourself. The lab below has a slightly larger world: three features, F, L and U, so eight messages, and \(m = 4\) training messages drawn uniformly. You choose how Theo’s learner labels the messages it hasn’t seen: always keep, always junk, the majority of the labels it has seen, or the label of the nearest seen message (the one that differs in the fewest features). The lab then plays the adversary for you. It computes the expected true risk on every one of the \(2^8 = 256\) targets, exactly, by going through all \(8^4 = 4{,}096\) training sequences, and it draws the 256 results as a strip, with the average marked and the worst target highlighted.
+```text
+0.5625 0.28125
+```
 
-Before you press anything, predict: which of the four rules has the lowest average over all 256 targets?
+- hit: The chance that one draw lands on a given message.
+  Here: \(1/4\).
+- miss: The chance that this draw misses it.
+  Here: \(3/4\).
+- never: All \(m\) draws miss it. The draws are independent, so the chances multiply.
+  Here: \((3/4)^2 = 9/16\).
+- half: An unseen message is wrong for half of the targets.
+  Here: half of \(9/16\).
+- all2: The average, over all targets, of the learner’s expected true risk.
+  Here: \(9/32 = 0.28125\), the duel’s number.
+:::
 
-[[lab]]
-
-## The twins
-
-They tie. Every rule averages 0.2931 over the 256 targets, and every rule has a target that pushes it well above a quarter. Here is why, and you have seen the trick before.
-
-Fix one training sequence, say it contains the messages 000, 011 and 101 (one of them twice), and fix one message it doesn’t contain, say 110. Now take any target \(f\) and its **twin**: the target that agrees with \(f\) everywhere except at 110, where its label is flipped. On the training sequence, the twins are indistinguishable. They give the same labels to 000, 011 and 101, so the learner receives exactly the same examples under both, and so it returns exactly the same hypothesis. That hypothesis says one thing about 110, either junk or keep. One twin says junk there and the other says keep, so exactly one of the twins catches the learner out.
-
-[[diagram:pairing]]
-
-That is lesson 1’s flip map, the one that paired consistent hypotheses by flipping one unseen label, now applied to targets instead of hypotheses. Every target has exactly one twin at 110, so the 256 targets split into 128 twin pairs, and in every pair the learner is wrong at 110 exactly once. Averaged over all targets, the learner is wrong at 110 exactly half the time. And nothing in that argument cared what the learner does. Keep, junk, majority, nearest, a neural network, a crystal ball: as long as it is a function of the examples it sees, the twins defeat it at every unseen message half the time.
-
-So, averaged over all targets, the expected true risk of any learner that gets its seen messages right is half the expected fraction of messages it hasn’t seen. (A learner that also errs on seen messages only does worse.) That fraction depends on how many distinct messages turn up in the training sequence, and not on the learner at all, which is why every rule in the lab got the same number.
-
-Two more facts finish the argument, and they are the heart of this lesson.
-
-First, if the training sequence has \(m\) messages and the domain has \(2m\), then at most \(m\) distinct messages can appear, so at least half are unseen. Half of “at least half” is at least a quarter. Averaged over all targets, every learner’s expected true risk is at least \(1/4\).
-
-Second, **the maximum is at least the average**. If the average over targets is at least \(1/4\), then some single target has expected risk at least \(1/4\), since not every number in a list can be below the list’s average. That target is a task on which the learner fails.
-
-[[diagram:averaging]]
-
-The quarter is a floor, not the exact value. The exact average is half the expected fraction of unseen messages, so let’s work that fraction out. In the duel, one draw lands on the message 01 with chance \(1/4\) and misses it with chance \(3/4\). The two draws are independent, so the chance that both miss it is \(3/4 \cdot 3/4 = 9/16\). Every message has that same chance of going unseen, so on average a fraction \(9/16\) of the four messages is unseen, and half of that is \(9/32 = 0.28125\), the duel’s average. In general, when each of the \(m\) draws is uniform over \(2m\) messages, a given message is missed by all of them with probability
-
-\[ \left(1 - \frac{1}{2m}\right)^m. \]
-
-Read it from the inside out. \(\frac{1}{2m}\) is the chance that one uniform draw lands on the given message, so \(1 - \frac{1}{2m}\) is the chance that it misses. The power \(m\) multiplies that chance by itself once per draw, which is how independent chances combine. In plain words: **the chance that a given message is never drawn is the chance that one draw misses it, multiplied together over all \(m\) draws.** With \(m = 2\) it is \((3/4)^2 = 0.5625\), as above. In the snippet below, `formula` is this expression divided by 2, and `average_over_targets` is the brute force it should match. Let’s check them against each other, using the memorizer as the learner, for domains of 2, 4, 6 and 8 messages.
+The brute force agrees, here with the memorizer on domains of 2, 4, 6 and 8 messages:
 
 ```python
 import itertools
@@ -158,8 +217,7 @@ def average_over_targets(m):
 
 for m in (1, 2, 3, 4):
     formula = (1 - 1 / (2 * m)) ** m / 2
-    brute = average_over_targets(m)
-    print(m, round(brute, 4), round(formula, 4))
+    print(m, round(average_over_targets(m), 4), round(formula, 4))
 print(round(0.5 * 2.718281828 ** -0.5, 4))
 ```
 
@@ -173,109 +231,212 @@ It prints
 0.3033
 ```
 
-The brute force matches the formula: 0.28125 is the four-message duel and 0.2931 is the lab. As \(m\) grows the average climbs toward \(e^{-1/2}/2 \approx 0.3033\), never below a quarter. Here \(e^{-1/2} = 1/\sqrt e \approx 0.6065\) is where \((1 - \frac{1}{2m})^m\) settles as \(m\) grows: a miss chance that creeps toward 1, raised to a power that grows just as fast, tends to this fixed number. In plain words: **when the sample and the domain grow together, the average over targets settles at half of \(e^{-1/2}\).** The last line of the snippet computes exactly that, \(0.5 \cdot 2.718281828^{-0.5}\), and prints 0.3033. A learner that has seen half the domain is, averaged over all the ways the world could be, wrong on more than a quarter of it.
+As \(m\) grows, the average climbs toward \(e^{-1/2}/2 \approx 0.3033\) and never drops below a quarter. The miss chance creeps toward 1 while its power grows just as fast, and \((1 - \frac{1}{2m})^m\) settles at \(e^{-1/2} = 1/\sqrt e \approx 0.6065\).
+:::
 
-This is the **No-Free-Lunch theorem**, which lesson 1 promised. Let’s state it properly and prove it properly.
+## No learner wins everywhere
 
-## The formal statements
+You have an average. Theo wants a task: one actual world where his filter fails. Getting from one to the other is the step people find slippery, because there are two averages stacked up, one over targets and one over training sequences. So make it small enough to see both at once.
 
-**Setting.** Binary classification with the 0-1 loss over a domain \(\mathcal X\), with tasks \(\mathcal D\) and true risk \(L_{\mathcal D}\) as in the recap. A learner \(A\) is a deterministic algorithm: it maps each training sequence \(S\) to a hypothesis \(A(S): \mathcal X \to \{0, 1\}\), so the same \(S\) always gives the same hypothesis. The notation \(A(S): \mathcal X \to \{0, 1\}\) reads “\(A(S)\) is a function that takes a message in \(\mathcal X\) and returns 0 or 1”: the arrow points from what goes in to what comes out. A **universal learner** would be a learner \(A\) and a training sequence size \(m\) such that for every task \(\mathcal D\), given \(S \sim \mathcal D^m\), \(A(S)\) has small true risk with high probability.
+Two messages, A and B. **One** label. There are four targets (keep or junk for each message), and two possible draws, A or B. Every pair of target and draw gives one true risk, so the whole story is a grid with eight cells.
 
-Before the statement, here is what it says in words. The averaging argument found, for every learner, a target that pushes its expected true risk to at least a quarter. An expectation is a statement about all training sequences at once, and you only ever get one. So the theorem trades the quarter for a pair of numbers about the one sequence you get: with a chance of at least one in seven, the learner is wrong on at least an eighth of the mail. Step 7 of the proof shows where the \(1/8\) and the \(1/7\) come from.
+::: pencil
+Invent a learner: whatever it’s shown, say what it answers on the other message. (One choice: it repeats the label it saw.) Fill in the eight cells with its true risk. Then try to find a learner where all four rows average below \(1/4\).
 
-**No-Free-Lunch theorem.** Let \(A\) be any learner for binary classification with the 0-1 loss over a domain \(\mathcal X\), and let \(m\) be any training sequence size smaller than \(|\mathcal X|/2\). Then there is a distribution \(\mathcal D\) over \(\mathcal X \times \{0, 1\}\) such that:
+:::: answer Check your answer
+Here’s the learner that copies the label it saw onto the other message:
 
-1. there is a function \(f: \mathcal X \to \{0, 1\}\) with \(L_{\mathcal D}(f) = 0\), and
-2. with probability at least \(1/7\) over the choice of \(S \sim \mathcal D^m\), \(L_{\mathcal D}(A(S)) \ge 1/8\).
+| target (A, B) | shown A | shown B | row average |
+|---|---|---|---|
+| keep, keep | 0 | 0 | 0 |
+| keep, junk | 1/2 | 1/2 | 1/2 |
+| junk, keep | 1/2 | 1/2 | 1/2 |
+| junk, junk | 0 | 0 | 0 |
+| **column average** | **1/4** | **1/4** | |
 
-Read the order of the quantifiers carefully, because it carries the whole meaning. The learner comes first; the task is then chosen to defeat it. The task is perfectly realizable, since \(f\) labels it with zero error, so a different learner (ERM over the one-hypothesis class \(\{f\}\), which simply returns \(f\)) would solve it with no examples at all. What fails is not the task. It is the attempt to solve every task with one learner.
+Two rows sit at 1/2. You can stop looking for a learner with every row under 1/4. In each column, the four targets are two pairs of twins at the unshown message, and each pair catches you once. So half the targets are wrong on half the mail, and every column averages at least 1/4, whatever you invented.
+::::
+:::
 
-Now read the statement symbol by symbol.
+Read the grid two ways. **Down the columns:** fix what the learner was shown, average over targets, and the twins give at least 1/4. Every column. So the whole grid averages at least 1/4. **Across the rows:** fix a target and average over the draws, which is that task’s expected true risk. The four rows average the same grid, so they also average at least 1/4.
 
-- \(|\mathcal X|\) is how many messages the domain holds, so \(m < |\mathcal X|/2\) says the training sequence is shorter than half the domain. With the lab’s eight messages, \(m\) can be 1, 2 or 3.
-- \(f\) is a labelling of every message, and \(L_{\mathcal D}(f) = 0\) says it never makes a mistake under \(\mathcal D\): the task is **realizable**, perfectly solved by one function.
-- \(A(S)\) is the hypothesis the learner returns on the training sequence \(S\), and \(L_{\mathcal D}(A(S)) \ge 1/8\) is the event that it is wrong on at least an eighth of the mail.
-- “With probability at least \(1/7\) over the choice of \(S \sim \mathcal D^m\)” says that, weighting each training sequence by its chance of being drawn, at least a seventh of the weight sits on sequences where that event happens.
+And four numbers that average at least 1/4 can’t all be below it. **Some row, some task, gives your learner an expected true risk of at least 1/4.** That’s the whole proof. The general one has a bigger grid and more bookkeeping.
 
-In plain words: **for every learner and every sample shorter than half the domain, there is a task that one labelling solves perfectly, on which the learner is wrong on at least an eighth of the mail at least one time in seven.** The duel shows it in miniature. Its \(m = 2\) is exactly half of its four messages, the boundary case that the proof itself works with, since all the proof needs is \(2m\) messages to spread the tasks over. Against the memorizer, the target “everything is junk” leaves at least two of the four messages unseen on every training sequence, so the true risk is at least \(1/2\), far above \(1/8\), every time:
+The order matters. You hand over your learner first. Only then does somebody read it and pick the row.
+
+One thing is left. An *expected* risk is an average over training sequences, and Theo will only ever get one. Could a quarter on average come from rare disasters, with nearly every run fine? Say a “bad run” is one where the true risk is at least \(1/8\).
+
+::: guess
+The average risk is at least 1/4 and no risk is above 1. How rare can bad runs be?
+
+- As rare as you like, if they’re bad enough: They can only be so bad. A risk stops at 1.
++ At least 1 run in 7: Yes. Here are the seven.
+- At least 1 run in 4: That would be so if a good run had risk exactly 0. A good run is allowed almost 1/8, which helps the average along.
+- At least half of them: One disaster counts for a lot. You can get away with fewer.
+
+---
+
+Picture seven lottery tickets, one for each of seven equally likely runs: one total disaster with risk 1, and six with risk just under \(1/8\). Round those six up to \(1/8\) and the average is \((1 + 6 \cdot \tfrac18)/7 = \tfrac14\) exactly. Without the rounding it’s a hair short, so the disaster needs a hair more than its one ticket. Make it noticeably rarer and no average of a quarter is possible. So **bad runs happen at least one time in seven**.
+:::
+
+Put the two steps together and you have the **No-Free-Lunch theorem**, the one lesson 1 promised:
+
+**Take any learner (any function from examples to rules), and give it fewer examples than half the number of messages there are. There is a task that one rule solves perfectly, and yet, with chance at least 1 in 7, your learner comes back wrong on at least 1/8 of the mail.**
+
+::: /guess
+
+::: talk
+**Theo:** My filter has no bias. It rules nothing out!
+
+**You:** Then what makes it say junk about a message it has never seen?
+
+**Theo:** A tie-breaker. A clever one. I’ll pick a good one.
+
+**You:** A tie-breaker is a guess about the world. That’s your bias.
+
+**Theo:** Then I’ll guess well.
+
+**You:** In which world? Majority is perfect when everything is junk, and poor when junk means FREE. Every guess has a world like that.
+
+**Theo:** So you’re betting too.
+
+**You:** Yes. I just write my bet down and call it a class.
+:::
+
+Notice what the theorem doesn’t say. It doesn’t say every learner is bad at every task: the memorizer is flawless when the answer is always keep. It doesn’t say the bad task is hard: a learner that expected it solves it with no examples at all. And it doesn’t say anything about *your* mail. It says that for each learner, separately, a bad task exists.
+
+::: cauliflower
+The next fold is the longest stretch of the lesson: the same proof for any domain and any \(m\), with every index. On a first reading you can skip it. You already have the three ideas: twins, two ways of averaging, seven tickets.
+:::
+
+::: fold The full proof, in seven steps
+**The exact statement.**
+
+**Theorem (No-Free-Lunch).** Take labels junk or keep, the 0-1 loss, a domain \(\mathcal X\), any learner \(A\), and any number of examples \(m\) below \(|\mathcal X|/2\). Some distribution \(\mathcal D\) over labelled messages does both of these: some labelling \(f: \mathcal X \to \{0,1\}\) has \(L_{\mathcal D}(f) = 0\), and yet, trained on \(S \sim \mathcal D^m\), the learner returns a hypothesis with \(L_{\mathcal D}(A(S)) \ge 1/8\) with probability at least \(1/7\).
+
+Here a learner is a deterministic algorithm: it maps each training sequence \(S\) to a hypothesis \(A(S): \mathcal X \to \{0, 1\}\), a function from messages to labels, and the same \(S\) always gives the same one. \(|\mathcal X|\) counts the messages. \(L_{\mathcal D}(f) = 0\) says the task is **realizable**: one function solves it. A **universal learner** would be an \(A\) and an \(m\) below half the number of messages that give small true risk with high probability on every task.
+
+The duel is this theorem in miniature, though its \(m = 2\) is exactly half of four, the edge case the proof itself works with. Against “everything is junk” the memorizer has true risk at least \(1/2\) on every draw, so the bad event has probability 1:
 
 ```python
 import itertools
 
 C, m = ["00", "01", "10", "11"], 2
 f = dict(zip(C, (1, 1, 1, 1)))
-
-def memorizer(S):
-    return lambda x: dict(S).get(x, 0)
-
 hits = 0
 for xs in itertools.product(C, repeat=m):
-    h = memorizer([(x, f[x]) for x in xs])
-    risk = sum(h(c) != f[c] for c in C) / len(C)
+    seen = {x: f[x] for x in xs}
+    risk = sum(seen.get(c, 0) != f[c] for c in C) / len(C)
     hits += risk >= 1 / 8
 print(hits / len(C) ** m, hits / len(C) ** m >= 1 / 7)
 ```
 
-It prints `1.0 True`: the bad event has probability 1, comfortably at least \(1/7\).
+It prints `1.0 True`.
 
-*Proof.* We go in seven steps. Steps 1 and 2 set up a family of tasks; steps 3 to 6 show that, on average over that family, the learner’s expected true risk is at least \(1/4\); step 7 turns that average into the probability statement.
+*Proof.* Steps 1 and 2 build a family of tasks. Steps 3 to 6 show that some task in it gives an expected true risk of at least \(1/4\). Step 7 turns that into the probability.
 
-**Step 1: a family of tasks on a finite piece of the domain.** Since \(m < |\mathcal X|/2\), the domain has at least \(2m\) elements, so we can pick a subset \(C \subseteq \mathcal X\) with \(|C| = 2m\) (the symbol \(\subseteq\) reads “is a subset of”). The intuition is the one from the lab: a learner that observes at most half of \(C\) has no information about the labels of the rest. There are \(T = 2^{2m}\) functions from \(C\) to \(\{0, 1\}\), since each of the \(2m\) messages gets one of two labels; call them \(f_1, \dots, f_T\). In the duel, \(C\) is the four messages and \(T = 2^4 = 16\), the 16 targets of the first snippet.
+**Step 1: a family of tasks on \(2m\) messages.** Because \(m < |\mathcal X|/2\), there’s room to set aside \(2m\) messages; call that set \(C\) (\(C \subseteq \mathcal X\), “\(C\) is a subset of \(\mathcal X\)”). Every way of labelling them is a target, and each of the \(2m\) messages has two choices, so there are \(T = 2^{2m}\) targets \(f_1, \dots, f_T\) (16 in the duel). Target \(f_i\) gives the task \(\mathcal D_i\), in which the messages of \(C\) arrive equally often and carry the labels \(f_i\) says.
 
-Each target becomes a task in the simplest possible way: pick a message uniformly from \(C\), and label it by the target. For the duel’s target “junk exactly when FREE”, that task sends the pair (10, junk) a quarter of the time and never sends (10, keep). Written out, for each \(i\), let \(\mathcal D_i\) be the distribution over \(C \times \{0, 1\}\) given by
+::: formula
+\[ \part{prob}{\mathcal D_i(\{(x, y)\})} = \begin{cases} \part{share}{1/|C|} & \text{if } \part{match}{y = f_i(x)}, \\ \part{other}{0} & \text{otherwise.} \end{cases} \]
 
-\[ \mathcal D_i(\{(x, y)\}) = \begin{cases} 1/|C| & \text{if } y = f_i(x), \\ 0 & \text{otherwise.} \end{cases} \]
+```python
+C = ["00", "01", "10", "11"]
+f_i = dict(zip(C, (0, 0, 1, 1)))
+<<prob|D_i>> = {(x, y): <<share|1 / len(C)>> if <<match|y == f_i[x]>> else <<other|0>>
+       for x in C for y in (0, 1)}
+print(D_i[("10", 1)], D_i[("10", 0)], sum(D_i.values()))
+```
 
-- \(\mathcal D_i(\{(x, y)\})\) is the probability that task \(i\) sends exactly the pair \((x, y)\).
-- The large brace lists **cases**: use the top line when its condition holds, and the bottom line otherwise.
-- \(1/|C|\) is one message’s share when all \(|C|\) messages are equally likely, and \(y = f_i(x)\) says the pair carries the label the target gives it.
+```text
+0.25 0 1.0
+```
 
-In plain words: **task \(i\) sends every message of \(C\) equally often, always with the label \(f_i\) gives it.** Clearly \(L_{\mathcal D_i}(f_i) = 0\). Under \(\mathcal D_i\), a hypothesis \(h\) makes a mistake exactly when the message drawn is one where \(h\) and \(f_i\) disagree, so its true risk is the fraction of \(C\) on which they disagree:
+- match: Does the pair carry the label that target \(i\) gives this message?
+  Here: the target is “junk exactly when FREE”, so (10, junk) matches and (10, keep) doesn’t.
+- share: A matching pair gets one message’s share.
+  Here: \(1/4\).
+- other: A pair with the wrong label never arrives.
+  Here: (10, keep) has probability 0.
+- prob: The probability that task \(i\) sends exactly the pair \((x, y)\). The big brace lists the two cases.
+  Here: \(1/4\) for (10, junk).
+- all: Task \(i\) sends every message of \(C\) equally often, always with the label \(f_i\) gives it.
+  Here: four pairs of \(1/4\), which add up to 1.
+:::
 
-\[ L_{\mathcal D_i}(h) = \frac{1}{2m} \sum_{x \in C} \mathbb 1[h(x) \neq f_i(x)]. \]
+So \(L_{\mathcal D_i}(f_i) = 0\), and a hypothesis \(h\) is wrong exactly where it disagrees with \(f_i\):
 
-- \(\mathbb 1[\cdot]\), the indicator from lesson 2, is 1 when the statement inside is true and 0 when it is false, so \(\mathbb 1[h(x) \neq f_i(x)]\) is 1 exactly when \(h\) gets \(x\) wrong.
-- \(\sum_{x \in C}\) adds that up over every message \(x\) in \(C\), which counts the disagreements.
-- \(\frac{1}{2m}\) divides the count by the number of messages, \(|C| = 2m\).
-
-In plain words: **under task \(i\), the true risk of \(h\) is the fraction of the \(2m\) messages on which \(h\) and \(f_i\) disagree.** With \(f_i\) “junk exactly when FREE” and \(h\) “junk exactly when there is a link”, they disagree on 01 and 10, so the risk is \(2/4 = 0.5\), the number from the recap. The snippet builds \(\mathcal D_i\) as a table of probabilities, then computes the risk twice: by adding the probabilities of the pairs \(h\) gets wrong, and by the counting formula.
+::: formula
+\[ \part{risk}{L_{\mathcal D_i}(h)} = \part{share}{\frac{1}{2m}} \part{sum}{\sum_{x \in C}} \part{ind}{\mathbb 1[\part{wrong}{h(x) \neq f_i(x)}]}. \]
 
 ```python
 C, m = ["00", "01", "10", "11"], 2
 f_i = dict(zip(C, (0, 0, 1, 1)))
 h = dict(zip(C, (0, 1, 0, 1)))
-D_i = {(x, y): (1 / len(C) if y == f_i[x] else 0)
-       for x in C for y in (0, 1)}
-print(sum(D_i.values()), D_i[("10", 1)], D_i[("10", 0)])
-by_pairs = sum(p for (x, y), p in D_i.items() if h[x] != y)
-by_count = sum(h[x] != f_i[x] for x in C) / (2 * m)
-print(by_pairs, by_count)
+<<risk|L>> = <<share|1 / (2 * m)>> * <<sum|sum(<<ind|int(<<wrong|h[x] != f_i[x]>>)>> for x in C)>>
+print(L)
 ```
 
-It prints `1.0 0.25 0` and `0.5 0.5`: the probabilities add up to 1, (10, junk) gets a quarter and (10, keep) nothing, and the two ways of computing the risk agree.
+```text
+0.5
+```
 
-**Step 2: the expectation is an average over sequences.** There are \(k = (2m)^m\) sequences of \(m\) messages from \(C\), since each of the \(m\) positions holds one of \(2m\) messages; in the duel that is \(4^2 = 16\). Call them \(S_1, \dots, S_k\). If \(S_j = (x_1, \dots, x_m)\), write \(S_j^i = ((x_1, f_i(x_1)), \dots, (x_m, f_i(x_m)))\) for the same messages labelled by \(f_i\). The superscript \(i\) here is a tag, not a power: it says which target did the labelling. When the task is \(\mathcal D_i\), the training sequence is always one of \(S_1^i, \dots, S_k^i\). Each \(x_t\) is uniform on \(C\) and the draws are independent, so the probability of any particular sequence of messages is the product \((1/2m)^m = 1/k\): all \(k\) are equally likely. An expectation over finitely many equally likely outcomes is their plain average, so
+- wrong: \(h\) and target \(i\) disagree on message \(x\).
+  Here: \(h\) says junk when there’s a link, the target when FREE. They differ on 01 and 10.
+- ind: The indicator \(\mathbb 1[\cdot]\) is 1 when the statement inside is true, else 0.
+  Here: 1 on 01 and on 10.
+- sum: Add it up over every message of \(C\): that counts the disagreements.
+  Here: 2.
+- share: Divide by how many messages there are, \(|C| = 2m\).
+  Here: \(1/4\).
+- risk: The true risk of \(h\) under task \(i\).
+  Here: \(2/4 = 0.5\).
+- all: Under task \(i\), the true risk is the share of \(C\) on which \(h\) and \(f_i\) disagree.
+  Here: half.
+:::
 
-\[ \mathbb E_{S \sim \mathcal D_i^m}\left[L_{\mathcal D_i}(A(S))\right] = \frac1k \sum_{j=1}^{k} L_{\mathcal D_i}(A(S_j^i)). \]
+**Step 2: the expectation is an average over sequences.** Under any of these tasks, only the messages drawn differ from run to run. So list every possible run of \(m\) messages from \(C\): there are \(k = (2m)^m\) of them, \(S_1, \dots, S_k\), and under a uniform, independent draw each has probability \((1/2m)^m = 1/k\). Write \(S_j^i\) for the run \(S_j\) with target \(f_i\)’s label attached to each message (the \(i\) is a tag, not a power). That is the training sequence the learner gets. With equally likely runs, an expectation is a plain average:
 
-- \(\mathbb E_{S \sim \mathcal D_i^m}[\cdot]\) is the expectation: the average value of the bracket over random training sequences drawn from task \(i\), each weighted by its probability.
-- \(A(S_j^i)\) is the hypothesis the learner returns on the \(j\)-th sequence of messages labelled by the \(i\)-th target, and \(L_{\mathcal D_i}\) scores it on task \(i\).
-- \(\sum_{j=1}^{k}\) adds over \(j = 1, 2, \dots, k\), every sequence once, and \(\frac1k\) divides by how many there are.
+::: formula
+\[ \part{exp}{\mathbb E_{S \sim \mathcal D_i^m}\left[L_{\mathcal D_i}(A(S))\right]} = \part{avg}{\frac1k} \part{sum}{\sum_{j=1}^{k}} \part{risk}{L_{\mathcal D_i}(\part{learn}{A(S_j^i)})}. \]
 
-In plain words: **the expected true risk on task \(i\) is the plain average of the true risk over all \(k\) equally likely training sequences.** For the memorizer on “everything is junk” that is the average of four risks of \(3/4\) and twelve of \(2/4\), the 0.5625 we computed by hand. The function `expected_risk` in the duel’s snippet is this formula line for line: it runs the learner on each \(S_j^i\), scores the result, and divides by \(k = 16\) (and by 4 for the messages inside the true risk).
+```python
+import itertools
 
-**Step 3: maximum, average, minimum.** Write \([T]\) for the list of target numbers \(\{1, \dots, T\}\), as lesson 1 wrote \([m]\) for positions. Then \(\max_{i \in [T]}\) reads “the largest value as \(i\) runs over the targets”, and \(\min_{j \in [k]}\) “the smallest value as \(j\) runs over the sequences”. In the duel the memorizer’s worst target scored 0.5625 against an average of 0.28125. We want to show that \(\max_{i \in [T]}\) of that expectation is at least \(1/4\), for every learner. Two elementary facts carry the step: the maximum of a list of numbers is at least their average (each number is at most the maximum, so their sum is at most \(T\) times it), and the average is at least the minimum (by the same argument turned upside down). Between them we swap the order of two finite sums, which changes nothing:
+C, m = ["00", "01", "10", "11"], 2
+f_i = dict(zip(C, (1, 1, 1, 1)))
+S = list(itertools.product(C, repeat=m))
 
-\[ \max_{i \in [T]} \frac1k \sum_{j=1}^{k} L_{\mathcal D_i}(A(S_j^i)) \;\ge\; \frac1T \sum_{i=1}^{T} \frac1k \sum_{j=1}^{k} L_{\mathcal D_i}(A(S_j^i)) \;=\; \frac1k \sum_{j=1}^{k} \frac1T \sum_{i=1}^{T} L_{\mathcal D_i}(A(S_j^i)) \;\ge\; \min_{j \in [k]} \frac1T \sum_{i=1}^{T} L_{\mathcal D_i}(A(S_j^i)). \]
+def risk(xs):
+    h = <<learn|{c: f_i[c] if c in xs else 0 for c in C}>>
+    return sum(h[c] != f_i[c] for c in C) / len(C)
 
-Read it left to right, as four numbers.
+<<exp|E>> = <<avg|1 / len(S)>> * <<sum|sum(<<risk|risk(xs)>> for xs in S)>>
+print(E)
+```
 
-- The first is the worst target’s expected true risk: for each \(i\), the average over sequences, and then the largest.
-- The second averages that same expected risk over all targets instead, with \(\frac1T \sum_{i=1}^{T}\), so it can only be smaller or equal.
-- The third adds exactly the same \(T \cdot k\) risks in the other order: for each sequence, average over targets, then average over sequences. Same numbers, same total.
-- The fourth keeps only the kindest sequence: the one whose average over targets is smallest, which no average over sequences can fall below.
+```text
+0.5625
+```
 
-In plain words: **the worst target is at least as bad as the average target, the average can be taken in either order, and an average over sequences is at least its kindest sequence.** The snippet fills a grid of true risks for the memorizer in the duel, one row per target and one column per sequence, and reads the four numbers off it:
+- learn: The hypothesis the learner returns on the \(j\)-th sequence, labelled by target \(i\).
+  Here: the memorizer on “everything is junk”: junk on what it saw, keep on the rest.
+- risk: Its true risk under the same task.
+  Here: \(3/4\) after a repeated draw, \(2/4\) after two different ones.
+- sum: Add over every sequence once.
+  Here: four risks of \(3/4\) and twelve of \(2/4\).
+- avg: Divide by the number of sequences.
+  Here: \(k = 4^2 = 16\).
+- exp: The expected true risk on task \(i\): the bracket averaged over random training sequences.
+  Here: \(9/16\), as in the duel.
+- all: The expected true risk on task \(i\) is the plain average of the true risk over the \(k\) sequences.
+  Here: 0.5625.
+:::
+
+**Step 3: maximum, average, minimum.** Write \([T]\) for \(\{1, \dots, T\}\), the target numbers, and \([k]\) likewise. \(\max_{i \in [T]}\) is the largest value as \(i\) runs over the targets, \(\min_{j \in [k]}\) the smallest as \(j\) runs over the sequences. A maximum is at least the average, an average is at least the minimum, and two finite sums can be swapped:
+
+::: formula
+\[ \begin{aligned} &\part{worst}{\max_{i \in [T]} \frac1k \sum_{j=1}^{k} \part{cell}{L_{\mathcal D_i}(A(S_j^i))}} \\ &\quad \ge \part{rows}{\frac1T \sum_{i=1}^{T} \frac1k \sum_{j=1}^{k} L_{\mathcal D_i}(A(S_j^i))} \\ &\quad = \part{cols}{\frac1k \sum_{j=1}^{k} \frac1T \sum_{i=1}^{T} L_{\mathcal D_i}(A(S_j^i))} \\ &\quad \ge \part{kind}{\min_{j \in [k]} \frac1T \sum_{i=1}^{T} L_{\mathcal D_i}(A(S_j^i))}. \end{aligned} \]
 
 ```python
 import itertools
@@ -285,25 +446,42 @@ F = list(itertools.product([0, 1], repeat=4))
 Ss = list(itertools.product(C, repeat=m))
 
 def L(f, xs):
-    seen = dict((x, f[C.index(x)]) for x in xs)
+    seen = {x: f[C.index(x)] for x in xs}
     return sum(seen.get(c, 0) != f[C.index(c)] for c in C) / 4
 
-grid = [[L(f, xs) for xs in Ss] for f in F]
+grid = <<cell|[[L(f, xs) for xs in Ss] for f in F]>>
 by_target = [sum(row) / len(Ss) for row in grid]
 by_seq = [sum(col) / len(F) for col in zip(*grid)]
-print(max(by_target), sum(by_target) / len(F),
-      sum(by_seq) / len(Ss), min(by_seq))
+print(<<worst|max(by_target)>>, <<rows|sum(by_target) / len(F)>>,
+      <<cols|sum(by_seq) / len(Ss)>>, <<kind|min(by_seq)>>)
 ```
 
-It prints `0.5625 0.28125 0.28125 0.25`. The kindest sequences are those with two different messages, where two of the four are unseen and each is wrong for half the targets, a quarter in all.
+```text
+0.5625 0.28125 0.28125 0.25
+```
 
-The right-hand end fixes one sequence of messages \(S_j\) and averages over all targets. That is exactly what the twins argument handles. It remains to show that, for every \(j\), this average over targets is at least \(1/4\).
+- cell: One cell of the grid: the true risk for one target and one sequence.
+  Here: 16 rows by 16 columns for the memorizer.
+- worst: Average each row, then take the largest: the worst task’s expected true risk.
+  Here: “everything is junk”, 0.5625.
+- rows: Average the row averages instead. It can’t be larger than the largest of them.
+  Here: 0.28125.
+- cols: The same \(T \cdot k\) numbers added in the other order, columns first.
+  Here: 0.28125 again.
+- kind: Keep only the kindest column. No average of columns can fall below it.
+  Here: a sequence with two different messages, 0.25.
+- all: The worst target is at least as bad as the average target, and the average is at least what you get at the kindest sequence.
+  Here: \(0.5625 \ge 0.28125 \ge 0.25\).
+:::
 
-**Step 4: keep only the unseen messages.** Fix \(j\), and let \(v_1, \dots, v_p\) be the messages of \(C\) that do not appear in \(S_j\). Since \(S_j\) has \(m\) entries, it contains at most \(m\) distinct messages, so \(p \ge 2m - m = m\). In the duel, the sequence (01, 01) leaves \(v_1, v_2, v_3 = 00, 10, 11\) unseen, so \(p = 3\). For every \(h: C \to \{0, 1\}\) and every \(i\), dropping the seen messages from the sum in step 1 can only lower it, since every term is 0 or 1, and \(\frac{1}{2m} \ge \frac{1}{2p}\) because \(p \ge m\):
+[[diagram:averaging]]
 
-\[ L_{\mathcal D_i}(h) = \frac{1}{2m} \sum_{x \in C} \mathbb 1[h(x) \neq f_i(x)] \;\ge\; \frac{1}{2m} \sum_{r=1}^{p} \mathbb 1[h(v_r) \neq f_i(v_r)] \;\ge\; \frac{1}{2p} \sum_{r=1}^{p} \mathbb 1[h(v_r) \neq f_i(v_r)]. \]
+It remains to show that every column, the right-hand end for a fixed \(S_j\), averages at least \(1/4\).
 
-The first expression is the true risk from step 1. The second keeps the same \(\frac{1}{2m}\) but sums only over the unseen messages, \(r = 1\) to \(p\), so it counts only the mistakes \(h\) makes on \(v_1, \dots, v_p\). The third divides that count by the larger \(2p\), so it is smaller again. In plain words: **the true risk is at least half the fraction of unseen messages that \(h\) gets wrong.** Take the memorizer on (01, 01) with the target “everything is junk”: it says keep on all three unseen messages, so the three expressions are \(3/4\), \(3/4\) and \(3/6\).
+**Step 4: keep only the unseen messages.** Fix \(j\), and let \(v_1, \dots, v_p\) be the messages of \(C\) that aren’t in \(S_j\). The sequence has \(m\) entries, so at most \(m\) distinct messages, and \(p \ge 2m - m = m\). Then for every \(h: C \to \{0,1\}\) and every \(i\):
+
+::: formula
+\[ \begin{aligned} \part{full}{L_{\mathcal D_i}(h)} &= \part{all2}{\frac{1}{2m} \sum_{x \in C} \mathbb 1[h(x) \neq f_i(x)]} \\ &\ge \part{unseen}{\frac{1}{2m} \sum_{r=1}^{p} \mathbb 1[h(v_r) \neq f_i(v_r)]} \\ &\ge \part{smaller}{\frac{1}{2p} \sum_{r=1}^{p} \mathbb 1[h(v_r) \neq f_i(v_r)]}. \end{aligned} \]
 
 ```python
 C, m = ["00", "01", "10", "11"], 2
@@ -312,18 +490,31 @@ xs = ("01", "01")
 h = {c: (f_i[c] if c in xs else 0) for c in C}
 v = [c for c in C if c not in xs]
 p = len(v)
-full = sum(h[x] != f_i[x] for x in C) / (2 * m)
-unseen = sum(h[x] != f_i[x] for x in v)
-print(v, p, full, unseen / (2 * m), unseen / (2 * p))
+full = <<all2|sum(h[x] != f_i[x] for x in C) / (2 * m)>>
+wrong = sum(h[x] != f_i[x] for x in v)
+print(p, <<full|full>>, <<unseen|wrong / (2 * m)>>, <<smaller|wrong / (2 * p)>>)
 ```
 
-It prints `['00', '10', '11'] 3 0.75 0.75 0.5`.
+```text
+3 0.75 0.75 0.5
+```
 
-**Step 5: from the average over unseen messages to the worst one.** Apply step 4 with \(h = A(S_j^i)\), average over \(i\), and swap the two finite sums again. Then use “an average is at least the minimum” once more, this time over \(r\). One new piece of notation appears: \(A(S_j^i)(v_r)\) is the learner’s hypothesis on \(S_j^i\), applied to the unseen message \(v_r\), so it is the label the learner guesses there. The fraction of targets that catch the learner out at \(v_r\) we call its **catch rate** at \(v_r\).
+- full: The true risk from step 1.
+  Here: the memorizer after the draws 01, 01, on “everything is junk”.
+- all2: Written out: disagreements over all of \(C\), divided by \(2m\).
+  Here: \(3/4\).
+- unseen: Count only the mistakes on unseen messages. Dropping terms that are 0 or 1 can only lower a sum.
+  Here: all three mistakes were unseen, so still \(3/4\).
+- smaller: Divide by \(2p\) instead. Since \(p \ge m\), this divides by at least as much.
+  Here: \(p = 3\), so \(3/6\).
+- all: The true risk is at least half the share of unseen messages that \(h\) gets wrong.
+  Here: \(0.75 \ge 0.5\).
+:::
 
-\[ \frac1T \sum_{i=1}^{T} L_{\mathcal D_i}(A(S_j^i)) \;\ge\; \frac{1}{2p} \sum_{r=1}^{p} \frac1T \sum_{i=1}^{T} \mathbb 1[A(S_j^i)(v_r) \neq f_i(v_r)] \;\ge\; \frac12 \cdot \min_{r \in [p]} \frac1T \sum_{i=1}^{T} \mathbb 1[A(S_j^i)(v_r) \neq f_i(v_r)]. \]
+**Step 5: from all unseen messages to one.** Put \(h = A(S_j^i)\) into step 4, average over \(i\), swap the two sums, and use “an average is at least the minimum” over \(r\). Here \(A(S_j^i)(v_r)\) is the label the learner guesses at \(v_r\). Call the share of targets that catch it wrong there its **catch rate** at \(v_r\).
 
-The \(\frac12\) comes from writing \(\frac{1}{2p} \sum_{r=1}^{p}\) as \(\frac12\) times the average over \(r\). The inner \(\frac1T \sum_{i=1}^{T} \mathbb 1[\dots]\) is the catch rate at \(v_r\): add 1 for every target the guess disagrees with, divide by \(T\). Then \(\min_{r \in [p]}\) picks the unseen message with the lowest catch rate. In plain words: **for a fixed sequence, the true risk averaged over targets is at least half the catch rate at the hardest-to-catch unseen message.** For the memorizer on (01, 01), the left end is \(3/8\), the middle drops the seen message’s share and gives \(\frac16 (\frac12 + \frac12 + \frac12) = \frac14\), and every catch rate is \(\frac12\), so the right end is \(\frac12 \cdot \frac12 = \frac14\):
+::: formula
+\[ \begin{aligned} &\part{avg}{\frac1T \sum_{i=1}^{T} L_{\mathcal D_i}(A(S_j^i))} \\ &\quad \ge \part{mid}{\frac{1}{2p} \sum_{r=1}^{p} \part{catch}{\frac1T \sum_{i=1}^{T} \mathbb 1[A(S_j^i)(v_r) \neq f_i(v_r)]}} \\ &\quad \ge \part{low}{\frac12 \cdot \min_{r \in [p]} \frac1T \sum_{i=1}^{T} \mathbb 1[A(S_j^i)(v_r) \neq f_i(v_r)]}. \end{aligned} \]
 
 ```python
 import itertools
@@ -338,115 +529,158 @@ def wrong(f, c):
     return h[c] != g[c]
 
 left = sum(sum(wrong(f, c) for c in C) / 4 for f in F) / 16
-per_r = [sum(wrong(f, r) for f in F) / 16 for r in v]
-print(left, sum(per_r) / (2 * len(v)), 0.5 * min(per_r))
+catch = <<catch|[sum(wrong(f, r) for f in F) / 16 for r in v]>>
+print(<<avg|left>>, <<mid|sum(catch) / (2 * len(v))>>, <<low|0.5 * min(catch)>>)
 ```
 
-It prints `0.375 0.25 0.25`.
+```text
+0.375 0.25 0.25
+```
 
-**Step 6: the twins.** Fix \(r\). Pair each target \(f_i\) with the target \(f_{i'}\) that agrees with it everywhere on \(C\) except at \(v_r\). Flipping the same label twice gives back the original, so this pairing splits \(f_1, \dots, f_T\) into \(T/2\) disjoint pairs. Since \(v_r\) does not appear in \(S_j\), the twins label every message of \(S_j\) identically, so \(S_j^i = S_j^{i'}\), and because \(A\) is a function of its input, \(A(S_j^i) = A(S_j^{i'})\). Call that hypothesis \(h\). The bit \(h(v_r)\) equals exactly one of \(f_i(v_r)\) and \(f_{i'}(v_r)\), since those two differ, so
+- avg: One column of the grid, averaged over the targets.
+  Here: after the draws 01, 01 it’s \(3/8\).
+- catch: The catch rate at one unseen message.
+  Here: \(1/2\) at each of 00, 10 and 11.
+- mid: \(\frac{1}{2p}\sum_r\) is half the average over the unseen messages, so this is half the average catch rate.
+  Here: \(\frac12 \cdot \frac12\).
+- low: Replace the average by the unseen message with the lowest catch rate.
+  Here: \(\frac12 \cdot \frac12\) again.
+- all: For a fixed sequence, the risk averaged over targets is at least half the lowest catch rate.
+  Here: \(3/8 \ge 1/4 \ge 1/4\).
+:::
 
-\[ \mathbb 1[A(S_j^i)(v_r) \neq f_i(v_r)] + \mathbb 1[A(S_j^{i'})(v_r) \neq f_{i'}(v_r)] = 1. \]
+**Step 6: the twins.** Fix \(r\). Pair each target \(f_i\) with the target \(f_{i'}\) that agrees with it everywhere on \(C\) except at \(v_r\). Flipping twice gives back the original, so the \(T\) targets split into \(T/2\) separate pairs. Since \(v_r\) isn’t in \(S_j\), the twins label all of \(S_j\) alike, so \(S_j^i = S_j^{i'}\), and since \(A\) is a function of its input, \(A(S_j^i) = A(S_j^{i'})\). Its guess at \(v_r\) equals exactly one of \(f_i(v_r)\) and \(f_{i'}(v_r)\), because those differ. So:
 
-The first indicator asks whether the learner’s guess at \(v_r\) is wrong for target \(f_i\), the second whether the same guess is wrong for its twin \(f_{i'}\) (the prime on \(i'\) just marks the twin’s number). In plain words: **of each pair of twins, exactly one catches the learner at \(v_r\).** In the duel, take (01, 01), \(v_r = 00\), the target “everything is junk” and its twin “junk everywhere except 00”. The memorizer sees (01, junk) twice under both and guesses keep at 00, so it is wrong for the first and right for the twin: \(1 + 0 = 1\).
+::: formula
+\[ \part{pair}{\part{one}{\mathbb 1[A(S_j^i)(v_r) \neq f_i(v_r)]} + \part{twin}{\mathbb 1[A(S_j^{i'})(v_r) \neq f_{i'}(v_r)]}} = \part{total}{1}. \]
 
-Summing over the \(T/2\) pairs gives \(T/2\), so for every \(r\),
+```python
+C, xs, v = ["00", "01", "10", "11"], ("01", "01"), "00"
+f = dict(zip(C, (1, 1, 1, 1)))
+g = dict(zip(C, (0, 1, 1, 1)))
 
-\[ \frac1T \sum_{i=1}^{T} \mathbb 1[A(S_j^i)(v_r) \neq f_i(v_r)] = \frac12. \]
+def A(S):
+    return lambda x: dict(S).get(x, 0)
 
-In plain words: **at every unseen message, exactly half the targets catch the learner, whatever the learner is.** That is the catch rate of \(\frac12\) the last snippet found at all three unseen messages. Here is a machine check for a learner as arbitrary as I could make it: for each training sequence, it labels every message by a coin flip seeded with that sequence, so it is deterministic but follows no pattern at all. For every sequence and every message the sequence misses, the snippet collects the fraction of the 16 targets that catch the learner there.
+h = A([(x, f[x]) for x in xs])
+h2 = A([(x, g[x]) for x in xs])
+one = <<one|int(h(v) != f[v])>>
+twin = <<twin|int(h2(v) != g[v])>>
+print(one, twin, <<total|<<pair|one + twin>>>>)
+```
+
+```text
+1 0 1
+```
+
+- one: Is the guess at \(v_r\) wrong for target \(f_i\)?
+  Here: “everything is junk”, and the memorizer says keep at 00. Wrong: 1.
+- twin: Is the same guess wrong for the twin? The prime on \(i'\) only marks its number.
+  Here: the twin says 00 is keep. Right: 0.
+- pair: The two together.
+  Here: \(1 + 0\).
+- total: Always one, never zero, never two.
+  Here: 1.
+- all: Of each pair of twins, exactly one catches the learner at \(v_r\).
+  Here: the first one does.
+:::
+
+Summing over the \(T/2\) pairs gives \(T/2\), so \(\frac1T \sum_{i=1}^{T} \mathbb 1[A(S_j^i)(v_r) \neq f_i(v_r)] = \frac12\): every catch rate is one half. A check with a learner that follows no pattern at all, a coin seeded by the training sequence:
 
 ```python
 import itertools, random
 
-C, m = ["00", "01", "10", "11"], 2
+C = ["00", "01", "10", "11"]
 targets = list(itertools.product([0, 1], repeat=4))
 
 def A(S):
     rng = random.Random(str(S))
     return {c: rng.randint(0, 1) for c in C}
 
-averages = set()
-for xs in itertools.product(C, repeat=m):
+rates = set()
+for xs in itertools.product(C, repeat=2):
     for v in set(C) - set(xs):
         wrong = [A([(x, f[C.index(x)]) for x in xs])[v]
                  != f[C.index(v)] for f in targets]
-        averages.add(sum(wrong) / len(targets))
-print(averages)
+        rates.add(sum(wrong) / len(targets))
+print(rates)
 ```
 
-It prints `{0.5}`. Every sequence, every unseen message, the same answer.
+It prints `{0.5}`.
 
-Chaining steps 2, 3, 5 and 6: for every \(j\) the average over targets is at least \(\frac12 \cdot \frac12 = \frac14\), so the minimum over \(j\) is at least \(1/4\), and therefore
+Chaining steps 2, 3, 5 and 6: for every \(j\) the column average is at least \(\frac12 \cdot \frac12 = \frac14\), so the minimum over \(j\) is too, and therefore \(\max_{i \in [T]} \mathbb E_{S \sim \mathcal D_i^m}[L_{\mathcal D_i}(A(S))] \ge \frac14\).
 
-\[ \max_{i \in [T]} \mathbb E_{S \sim \mathcal D_i^m}\left[L_{\mathcal D_i}(A(S))\right] \ge \frac14. \]
+**From \(C\) back to all of \(\mathcal X\).** So far the learner returned functions on \(C\). Take any learner \(A'\) over \(\mathcal X\). Under \(\mathcal D_i\) every training sequence lies in \(C\), and the true risk of \(A'(S)\) depends only on its values on \(C\), because \(\mathcal D_i\) puts no probability elsewhere. So let \(A(S)\) be \(A'(S)\) restricted to \(C\): the bound applies to it, and the risks agree. Let \(i^\star\) achieve the maximum, set \(\mathcal D = \mathcal D_{i^\star}\), and extend \(f_{i^\star}\) to all of \(\mathcal X\) any way you like, say keep outside \(C\). Call it \(f\). Then \(L_{\mathcal D}(f) = 0\), which is the theorem’s perfect labelling, and \(\mathbb E_{S \sim \mathcal D^m}[L_{\mathcal D}(A'(S))] \ge \frac14\).
 
-Every symbol here has been read already: **some target’s task gives the learner an expected true risk of at least a quarter**, as the memorizer’s 0.5625 on “everything is junk” illustrates.
+**Step 7: from the average to a probability.** Let \(\theta = L_{\mathcal D}(A'(S))\). It’s random because \(S\) is, it lies in \([0,1]\), and \(\mathbb E[\theta] \ge 1/4\). Let \(q = \mathbb P[\theta \ge 1/8]\). Bad runs contribute at most 1 each, good runs less than \(1/8\):
 
-So far \(A\) was a learner that receives examples from \(C\) and returns a function on \(C\). Now take any learner \(A'\) over the whole domain \(\mathcal X\). Under any \(\mathcal D_i\), every training sequence lies in \(C\), and the true risk of \(A'(S)\) depends only on its values on \(C\), because \(\mathcal D_i\) puts no probability outside \(C\). So define \(A(S)\) as \(A'(S)\) restricted to \(C\); the bound applies to it, and the risks agree. Let \(i^\star\) be an index achieving the maximum (the star only marks it as the chosen one), set \(\mathcal D = \mathcal D_{i^\star}\), and extend \(f_{i^\star}\) to all of \(\mathcal X\) in any way, say with keep outside \(C\); call the result \(f\). Then \(L_{\mathcal D}(f) = 0\), which is part 1, and
-
-\[ \mathbb E_{S \sim \mathcal D^m}\left[L_{\mathcal D}(A'(S))\right] \ge \frac14. \]
-
-This is the previous display with the worst task named \(\mathcal D\) and the learner allowed to live on all of \(\mathcal X\).
-
-**Step 7: from an average to a probability.** Let \(\theta = L_{\mathcal D}(A'(S))\). It is a random variable, because \(S\) is random, and it takes values in \([0, 1]\), with \(\mathbb E[\theta] \ge 1/4\). Let \(q = \mathbb P[\theta \ge 1/8]\). Split the expectation according to whether \(\theta\) is at least \(1/8\). On the event \(\theta \ge 1/8\), which has probability \(q\), the value is at most 1. On its complement, which has probability \(1 - q\), the value is below \(1/8\). So
-
-\[ \frac14 \le \mathbb E[\theta] \le 1 \cdot q + \frac18 (1 - q). \]
-
-- \(q\) is the probability of the bad event \(\theta \ge 1/8\), so \(1 \cdot q\) is the most the bad sequences can add to the average: their weight times the largest risk possible.
-- \(\frac18 (1 - q)\) is the most the good sequences can add: their weight times a risk below an eighth.
-
-In plain words: **the average risk can be no more than the bad sequences’ most plus the good sequences’ most, and that ceiling must still reach a quarter.** For the memorizer on “everything is junk”, every sequence is bad, so \(q = 1\) and the ceiling is \(1\), far above \(\frac14\). The ceiling is tightest when \(q\) is as small as the quarter allows, which is the case the snippet after the proof builds.
-
-Multiply by 8 to get \(2 \le 8q + 1 - q\), so \(7q \ge 1\) and \(q \ge 1/7\). That is part 2. (The same bound follows from **Markov’s inequality**, which says that a nonnegative random variable \(Z\) has \(\mathbb P[Z \ge a] \le \mathbb E[Z]/a\) for every \(a > 0\). Apply it to \(Z = 1 - \theta\) with \(a = 7/8\): \(\mathbb P[\theta \le 1/8] \le (3/4)/(7/8) = 6/7\). In plain words, **a nonnegative quantity can rarely be much bigger than its average**; here \(1 - \theta\) averages at most \(3/4\), so it reaches \(7/8\) at most six times in seven.) \(\blacksquare\)
-
-The \(1/7\) is not slack in the argument: it can be approached as closely as you like. A risk that equals 1 with probability \(1/7\) and sits a hair under \(1/8\) otherwise has mean a hair under a quarter, and raising the \(1/7\) by a hair restores the quarter. The snippet solves the step’s inequality for \(q\) at equality, builds that two-valued risk, and also computes Markov’s \((3/4)/(7/8)\):
+::: formula
+\[ \part{floor}{\frac14} \le \part{mean}{\mathbb E[\theta]} \le \part{bad}{1 \cdot q} + \part{good}{\tfrac18 (1 - q)}. \]
 
 ```python
-mean_at_least, cutoff = 1 / 4, 1 / 8
-q = (mean_at_least - cutoff) / (1 - cutoff)
-print(round(q, 6), round(1 / 7, 6))
-theta = [(1.0, q), (cutoff - 1e-9, 1 - q)]
-print(round(sum(v * p for v, p in theta), 6))
-markov = (1 - mean_at_least) / (1 - cutoff)
-print(round(markov, 6), round(6 / 7, 6))
+q = 1 / 7
+bad = <<bad|1 * q>>
+good = <<good|1 / 8 * (1 - q)>>
+print(<<floor|1 / 4>>, round(<<mean|bad + good>>, 6))
 ```
 
-It prints `0.142857 0.142857`, `0.25` and `0.857143 0.857143`. Knowing only the mean, you cannot promise more than \(1/7\).
+```text
+0.25 0.25
+```
 
-Notice what the theorem does and doesn’t say. It does not say every learner is bad on every task: the memorizer is perfect on any task whose target says keep everywhere. It does not say learning is impossible: the task it builds is solved by a learner that knows to look for \(f\). It says that for each learner, separately, a bad task exists, and that the bad task needs nothing exotic, just a uniform distribution on \(2m\) messages and a labelling the learner didn’t expect.
+- bad: The most the bad runs can add: how often they happen, times the largest risk there is.
+  Here: with \(q = 1/7\), that’s \(1/7\).
+- good: The most the other runs can add: how often they happen, times an eighth.
+  Here: \(\frac18 \cdot \frac67\).
+- mean: The expected risk can’t exceed the two ceilings together.
+  Here: the seven tickets with six rounded up, \(0.25\).
+- floor: And it has to reach a quarter.
+  Here: \(0.25\).
+- all: The ceiling on the average must still reach a quarter, which forces \(q\) to be large enough.
+  Here: \(q = 1/7\) only just does.
+:::
 
-## Theo’s filter, on an infinite domain
+Multiply by 8: \(2 \le 8q + 1 - q\), so \(7q \ge 1\) and \(q \ge 1/7\). That’s the \(1/7\) the theorem promised. \(\blacksquare\)
 
-Theo’s filter does not work on four messages, or eight, or 256. It works on real messages, and a real message is text of any length. There are infinitely many possible messages, so \(\mathcal X\) is infinite. And “consider every hypothesis” means his hypothesis class is the set of all functions from \(\mathcal X\) to \(\{0, 1\}\). What does the theorem say about that?
+**The same step with Markov’s inequality.** It says that a random variable \(Z\) that is never negative has \(\mathbb P[Z \ge a] \le \mathbb E[Z]/a\) for every \(a > 0\): it can’t often be much bigger than its average. Take \(Z = 1 - \theta\) and \(a = 7/8\). Then \(\mathbb P[\theta \le 1/8] \le (3/4)/(7/8) = 6/7\). So \(\mathbb P[\theta \ge 1/8] \ge \mathbb P[\theta > 1/8] \ge 1/7\), the same answer.
 
-Recall lesson 3’s definition. A class \(\mathcal H\) is **PAC learnable** if there are a function \(m_{\mathcal H}: (0,1)^2 \to \mathbb N\) and a learner such that for every \(\varepsilon, \delta \in (0, 1)\), every distribution over \(\mathcal X\) and every labelling \(f\) for which some hypothesis in \(\mathcal H\) has zero true risk, the learner, run on \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples, returns a hypothesis with true risk at most \(\varepsilon\), with probability at least \(1 - \delta\).
+And \(1/7\) can’t be raised from the average alone. A risk that is 1 with probability \(1/7\) and a hair under \(1/8\) otherwise has a mean a hair under a quarter, and a hair more probability on the 1 restores it.
+:::
 
-The dense part is \(m_{\mathcal H}: (0,1)^2 \to \mathbb N\). The interval \((0, 1)\) is every number strictly between 0 and 1, the square \((0,1)^2\) is every pair of such numbers, and \(\mathbb N\) is the whole numbers. So \(m_{\mathcal H}\) is a function that takes a pair \((\varepsilon, \delta)\) and returns a number of examples. In plain words: **a class is PAC learnable when one learner, given a number of examples that depends only on the accuracy and confidence you ask for, meets that request on every task the class can solve.** For the class of all 16 labellings of the four messages, lesson 2’s formula shows that \(m_{\mathcal H}(0.1, 0.1) = 51\) examples are enough, the first count the recap snippet printed. What matters below is what \(m_{\mathcal H}\) is not allowed to depend on: the task.
+## Theo’s filter on real mail
 
-**Corollary (the class of all functions is not learnable).** Let \(\mathcal X\) be an infinite domain and let \(\mathcal H\) be the set of all functions from \(\mathcal X\) to \(\{0, 1\}\). Then \(\mathcal H\) is not PAC learnable.
+“Cute,” says Theo, “but my filter doesn’t live on four messages. Real mail is text of any length. There are infinitely many messages.” And “consider everything” means his class is *every* function from messages to labels.
 
-*Proof.* Suppose, for contradiction, that it is. Choose \(\varepsilon < 1/8\) and \(\delta < 1/7\), say \(\varepsilon = \delta = 0.1\). By the definition there is a learner \(A\) and an integer \(m = m_{\mathcal H}(\varepsilon, \delta)\) such that on every realizable task, with probability at least \(1 - \delta\), \(L_{\mathcal D}(A(S)) \le \varepsilon\) when \(S\) has \(m\) examples. Equivalently, the probability that \(L_{\mathcal D}(A(S)) > \varepsilon\) is at most \(\delta\).
+Infinitely many messages is the worst news he could have picked, for him. Name any number of labels. The domain has more than twice that many messages, so the theorem applies, and hands you a task, solved perfectly by one of Theo’s own hypotheses, on which his filter is wrong on at least an eighth of the mail at least one time in seven. **The class of all functions over an infinite domain is not PAC learnable.** There is no “enough labelled mail”.
 
-Since \(\mathcal X\) is infinite, \(|\mathcal X| > 2m\), so the No-Free-Lunch theorem applies to \(A\) and \(m\). It gives a task \(\mathcal D\) with a labelling \(f\) of zero true risk. Every function is in \(\mathcal H\), so \(f \in \mathcal H\) and the task is realizable with respect to \(\mathcal H\): the definition’s promise covers it. But the theorem says that with probability at least \(1/7\), \(L_{\mathcal D}(A(S)) \ge 1/8\), and \(1/8 > \varepsilon\), so with probability at least \(1/7 > \delta\), \(L_{\mathcal D}(A(S)) > \varepsilon\). The promise says that probability is at most \(\delta\). Contradiction. \(\blacksquare\)
+::: fold The exact statement, and the proof by contradiction
+Lesson 3’s definition: a class \(\mathcal H\) is **PAC learnable** if there are a function \(m_{\mathcal H}: (0,1)^2 \to \mathbb N\) and a learner such that for every \(\varepsilon, \delta \in (0,1)\), every distribution over \(\mathcal X\) and every labelling \(f\) for which some hypothesis in \(\mathcal H\) has zero true risk, the learner, run on \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) i.i.d. examples, returns a hypothesis with true risk at most \(\varepsilon\), with probability at least \(1 - \delta\). In words: the number of examples may depend on the accuracy and the confidence you ask for, **never on the task**.
 
-That is the answer to Theo. There is no “enough labelled mail”. Whatever number of labels he names, the domain has more than twice that many messages, and there is a junk rule, one that some hypothesis labels perfectly, on which his filter has a one-in-seven chance or more of being wrong on at least an eighth of all messages.
+**Corollary.** When there are infinitely many messages, the class \(\mathcal H\) of every function from \(\mathcal X\) to \(\{0,1\}\) is not PAC learnable.
 
-How do we escape? By doing exactly what the course has been doing: using prior knowledge about the task to rule out the distributions that would defeat us, and writing that knowledge down as a restricted hypothesis class. Which raises the real question. If the class of all functions is too rich, how rich should a class be? On one side, we want the class to contain the truth, or at least something with small true risk. On the other, we have just seen that we cannot take the richest class there is. Lesson 1 named the two ways to get this wrong: the rat’s, a bias that rules out the truth, and the pigeon’s, a bias so weak that a coincidence passes for a rule. Now we can measure them.
+*Proof.* Assume it is, and ask the definition’s learner \(A\) for more than the theorem can give: \(\varepsilon = \delta = 0.1\), below \(1/8\) and \(1/7\). It names a number \(m = m_{\mathcal H}(\varepsilon, \delta)\). An infinite domain has more than \(2m\) messages, so the No-Free-Lunch theorem applies to this very \(A\) and \(m\) and produces a task \(\mathcal D\), solved with zero true risk by some \(f\). That \(f\) is in \(\mathcal H\), like every function, so the task is realizable and the definition’s promise covers it: \(L_{\mathcal D}(A(S)) > \varepsilon\) happens with probability at most \(\delta = 0.1\). But the theorem says that with probability at least \(1/7\), \(L_{\mathcal D}(A(S)) \ge 1/8 > \varepsilon\). One of the two is false, and it isn’t the theorem. \(\blacksquare\)
+:::
+
+The way out is what you’ve been doing all along. Use what you know about mail to rule some worlds out, and write that knowledge down as a smaller class. Which raises the real question. Everything is too rich. **How rich should a class be?**
 
 ## Two ways to be wrong
 
-Start with a small case. Back in the four-message world, let the truth be “junk when FREE or a link”, so only 00 is keep. Let the class hold three hypotheses: always keep, “junk exactly when FREE”, and “junk exactly when a link without FREE”, which calls only 01 junk. The best of the three is “junk exactly when FREE”, wrong only on 01, a quarter of the mail. Now two examples arrive, (01, junk) and (00, keep). The third hypothesis gets both right and the other two get one wrong each, so ERM picks the third, and it is wrong on 10 and 11, half the mail. That half splits into a quarter that no member of the class could have avoided, and a quarter that came from trusting two examples.
+Start small. In the four-message world, let the truth be “junk when FREE or a link”, so only 00 is keep. Give your learner a class of three hypotheses:
 
-Now the general version. Take any class \(\mathcal H\). The **empirical risk** \(L_S(h)\), from lesson 1, is the fraction of the training examples that \(h\) gets wrong. ERM returns a hypothesis \(h_S\) with the smallest empirical risk, written \(h_S \in \operatorname{argmin}_{h \in \mathcal H} L_S(h)\). Here \(\operatorname{argmin}\) is the set of hypotheses at which the minimum is reached, the arguments that minimize rather than the minimum value itself, and \(\in\) says \(h_S\) is one of them, since there may be ties. Split its true risk into two parts:
+- always keep,
+- junk exactly when FREE,
+- junk exactly when there’s a link *without* FREE (only 01).
 
-\[ L_{\mathcal D}(h_S) = \varepsilon_{\mathrm{app}} + \varepsilon_{\mathrm{est}}, \qquad \varepsilon_{\mathrm{app}} = \min_{h \in \mathcal H} L_{\mathcal D}(h), \qquad \varepsilon_{\mathrm{est}} = L_{\mathcal D}(h_S) - \varepsilon_{\mathrm{app}}. \]
+The best of the three is “junk when FREE”: it’s wrong only on 01, a quarter of the mail. Now two examples arrive: (01, junk) and (00, keep). The third hypothesis gets both right, the other two get one wrong. So ERM picks the third, which is wrong on 10 and 11. Half the mail.
 
-- \(\varepsilon_{\mathrm{app}}\), with “app” for approximation, is the smallest true risk in the class: how well the class’s best member does.
-- \(\varepsilon_{\mathrm{est}}\), with “est” for estimation, is ERM’s true risk minus that: how far ERM’s pick falls short of the best.
-- The first equation adds the two back together.
+So half the mail is wrong. A quarter of that is the class’s fault, and a quarter is the two examples’.
 
-In plain words: **ERM’s true risk is the best true risk in the class, plus however far ERM’s pick falls short of it.** In the small case, \(0.5 = 0.25 + 0.25\):
+[[diagram:decomposition]]
+
+The first is the **approximation error** \(\varepsilon_{\mathrm{app}}\): what even the best hypothesis in the class gets wrong. It’s the price of the bet. The second is the **estimation error** \(\varepsilon_{\mathrm{est}}\): how far ERM’s pick falls short of that best one, because it judged from a few examples.
+
+::: formula
+\[ \begin{aligned} \part{risk}{L_{\mathcal D}(h_S)} &= \part{app}{\varepsilon_{\mathrm{app}}} + \part{est}{\varepsilon_{\mathrm{est}}}, \\ &\part{adef}{\varepsilon_{\mathrm{app}} = \min_{h \in \mathcal H} L_{\mathcal D}(h)}, \\ &\part{edef}{\varepsilon_{\mathrm{est}} = L_{\mathcal D}(h_S) - \varepsilon_{\mathrm{app}}}. \end{aligned} \]
 
 ```python
 C = ["00", "01", "10", "11"]
@@ -462,51 +696,105 @@ def L_S(h):
     return sum(h[C.index(x)] != y for x, y in S) / len(S)
 
 h_S = min(H, key=lambda n: L_S(H[n]))
-app = min(L_D(h) for h in H.values())
-print(h_S, L_D(H[h_S]), app, L_D(H[h_S]) - app)
+app = <<adef|min(L_D(h) for h in H.values())>>
+est = <<edef|L_D(H[h_S]) - app>>
+print(h_S, <<risk|L_D(H[h_S])>>, <<app|app>>, <<est|est>>)
 ```
 
-It prints `L only 0.5 0.25 0.25`.
+```text
+L only 0.5 0.25 0.25
+```
 
-The decomposition is trivially true, since the second part is defined as whatever is left over. What makes it worth writing down is that each part has its own cause and its own cure.
+- risk: \(h_S\) is a hypothesis ERM picks on \(S\), one with the fewest mistakes there. This is its true risk.
+  Here: ERM picks “L without FREE”, wrong on half the mail.
+- adef: The smallest true risk any hypothesis in the class has.
+  Here: “junk when FREE”, \(0.25\).
+- app: That’s the approximation error.
+  Here: \(0.25\).
+- edef: Whatever ERM loses beyond that.
+  Here: \(0.5 - 0.25\).
+- est: That’s the estimation error.
+  Here: \(0.25\).
+- all: ERM’s true risk is the best true risk in the class, plus however far ERM’s pick falls short of it.
+  Here: \(0.5 = 0.25 + 0.25\).
+:::
 
-[[diagram:decomposition]]
+The sum is just bookkeeping. It’s useful because the two parts have different cures.
 
-The **approximation error** \(\varepsilon_{\mathrm{app}}\) measures how much we lose by restricting ourselves to \(\mathcal H\) at all, which is to say how much inductive bias we have, and it is the rat’s failure: a class that misses the truth. It is a property of the class and the task alone. It does not depend on \(m\) or on which examples arrived, and no number of examples changes it. When the task is realizable by \(\mathcal H\) it is zero. When it isn’t, it can be large, and it is never below the Bayes risk, lesson 3’s floor that no hypothesis at all can beat. (Some authors call only the excess over the Bayes risk the approximation error; we keep the full minimum.) Enlarging the class can only help it: if \(\mathcal H \subseteq \mathcal H'\), then \(\min_{h \in \mathcal H'} L_{\mathcal D}(h) \le \min_{h \in \mathcal H} L_{\mathcal D}(h)\), because the minimum over a bigger set is taken over more candidates, including all the old ones.
+**Approximation error** depends on the class and the task, and on nothing else. No number of examples changes it. It’s zero when the class holds a perfect rule. A bigger class that contains the old one can’t raise it, since every old candidate is still in the minimum. **Estimation error** is never negative: ERM’s pick is one of the class, so it can’t beat the class’s best. It depends on the luck of the draw, and you fight it with more examples, or with a smaller class (which lowers the worst it can be, though not always what it is). Lesson 4 already gave you a ceiling: with probability at least \(1 - \delta\), it’s at most \(\sqrt{2\log(2|\mathcal H|/\delta)/m}\). So the promise grows with the log of the class size and shrinks like \(1/\sqrt m\). The error itself often does much better than the promise.
 
-The **estimation error** \(\varepsilon_{\mathrm{est}}\) is never negative, since \(h_S\) is itself in \(\mathcal H\) and so its true risk is at least the class minimum. It exists because ERM ranks hypotheses by empirical risk, which is only an estimate of true risk, so the hypothesis that wins on the examples is only an estimate of the hypothesis that wins on \(\mathcal D\). This is the pigeon’s failure: a class so large for the examples that a coincidence can beat the truth. It depends on \(m\) and on the size of the class, and lesson 4 already measured it. In words, the measurement says: with high probability, the shortfall is at most a number that grows with the log of the class size and shrinks with the square root of the number of examples.
+::: fold The estimation error bound: statement, numbers and proof
+**Proposition (estimation error of a finite class).** Let \(\mathcal H\) be finite, let \(\delta \in (0,1)\), and let \(S \sim \mathcal D^m\). Then with probability at least \(1 - \delta\), \(\varepsilon_{\mathrm{est}} \le \sqrt{2\log(2|\mathcal H|/\delta)/m}\).
 
-**Proposition (estimation error of a finite class).** Let \(\mathcal H\) be finite, let \(\delta \in (0, 1)\), and let \(S \sim \mathcal D^m\). Then with probability at least \(1 - \delta\),
+Here it is for all 16 labellings of the four messages, \(\delta = 0.1\) and \(m = 50\):
 
-\[ \varepsilon_{\mathrm{est}} \le \sqrt{\frac{2 \log(2|\mathcal H|/\delta)}{m}}. \]
-
-Read it from the inside out: double the class size and divide by \(\delta\), take the natural log, double it, divide by the number of examples \(m\), and take the square root \(\sqrt{\cdot}\). It is lesson 4’s sample size formula solved for \(\varepsilon\). In plain words: **with probability at least \(1 - \delta\), ERM falls short of the best in its class by at most the square root of \(2\log(2|\mathcal H|/\delta)\) over \(m\).** For the class of all 16 labellings of the four messages, \(\delta = 0.1\) and \(m = 50\): \(2 \log 320 \approx 11.54\), divided by 50 is about 0.231, and its square root is about 0.48.
-
-*Proof.* Set \(\varepsilon = \sqrt{2\log(2|\mathcal H|/\delta)/m}\), so that \(m = 2\log(2|\mathcal H|/\delta)/\varepsilon^2\). Lesson 4 used **Hoeffding’s inequality**, which bounds the chance that one fixed hypothesis’s empirical risk strays far from its true risk, and the **union bound**, which says the chance that at least one of several events happens is at most the sum of their chances. Together they showed that the probability of some \(h \in \mathcal H\) having \(|L_S(h) - L_{\mathcal D}(h)| > \varepsilon/2\) is at most \(2|\mathcal H| \exp(-2m(\varepsilon/2)^2) = 2|\mathcal H| \exp(-m\varepsilon^2/2)\). Here \(|L_S(h) - L_{\mathcal D}(h)|\), with bars around a number rather than a set, is the distance between the two risks, and \(\exp(t)\) is \(e^t\). In plain words: **the chance that some hypothesis’s score on the examples is more than \(\varepsilon/2\) off its true risk is at most \(2|\mathcal H|\) times \(e^{-m\varepsilon^2/2}\).** With our \(m\), the exponent \(-m\varepsilon^2/2\) is \(-\log(2|\mathcal H|/\delta)\), so the bound is \(2|\mathcal H| \cdot \delta/(2|\mathcal H|) = \delta\). The snippet checks that with the numbers above, and also computes \(256 \log 2\), which we will need in a moment:
+::: formula
+\[ \part{est}{\varepsilon_{\mathrm{est}}} \le \part{root}{\sqrt{\frac{\part{log}{2 \log(\part{inside}{2|\mathcal H|/\delta})}}{\part{m}{m}}}}. \]
 
 ```python
 import math
 
-size, delta, m = 2 ** 4, 0.1, 50
-eps = math.sqrt(2 * math.log(2 * size / delta) / m)
-union = 2 * size * math.exp(-m * eps ** 2 / 2)
-print(round(eps, 3), round(union, 6))
-print(round(256 * math.log(2), 1))
+size, delta, m = 2 ** 4, 0.1, <<m|50>>
+inside = <<inside|2 * size / delta>>
+log = <<log|2 * math.log(inside)>>
+bound = <<root|math.sqrt(log / m)>>
+print(round(inside), round(log, 2), round(<<est|bound>>, 2))
 ```
 
-It prints `0.48 0.1` and `177.4`. So with probability at least \(1 - \delta\), the training sequence is \(\varepsilon/2\)-representative: every hypothesis in the class has empirical risk within \(\varepsilon/2\) of its true risk.
+```text
+320 11.54 0.48
+```
 
-On that event, let \(h^\star\) be a best hypothesis in the class, so \(L_{\mathcal D}(h^\star) = \varepsilon_{\mathrm{app}}\). Then
+- inside: Double the class size and divide by the failure chance.
+  Here: \(2 \cdot 16 / 0.1 = 320\).
+- log: Take the natural log and double it.
+  Here: about 11.54.
+- m: The number of examples.
+  Here: 50.
+- root: Divide by \(m\), take the square root.
+  Here: about 0.48.
+- est: ERM’s shortfall stays below this, except with probability \(\delta\).
+  Here: at most 0.48.
+- all: With probability at least \(1 - \delta\), ERM falls short of the best in its class by at most this.
+  Here: 0.48.
+:::
 
-\[ L_{\mathcal D}(h_S) \le L_S(h_S) + \tfrac{\varepsilon}{2} \le L_S(h^\star) + \tfrac{\varepsilon}{2} \le L_{\mathcal D}(h^\star) + \varepsilon. \]
+*Proof.* Set \(\varepsilon = \sqrt{2\log(2|\mathcal H|/\delta)/m}\), so \(m = 2\log(2|\mathcal H|/\delta)/\varepsilon^2\). Lesson 4 used **Hoeffding’s inequality**, which bounds the chance that one fixed hypothesis’s empirical risk \(L_S(h)\) (its share of mistakes on \(S\)) strays far from its true risk, and the **union bound**: the chance that at least one of several events happens is at most the sum of their chances. Together they give that the chance of some \(h \in \mathcal H\) having \(|L_S(h) - L_{\mathcal D}(h)| > \varepsilon/2\) is at most \(2|\mathcal H|\exp(-2m(\varepsilon/2)^2) = 2|\mathcal H|\exp(-m\varepsilon^2/2)\), where \(\exp(t)\) is \(e^t\). With our \(m\), \(m\varepsilon^2/2 = \log(2|\mathcal H|/\delta)\), so the bound equals \(\delta\). So with probability at least \(1 - \delta\) the sequence is \(\varepsilon/2\)-representative: every hypothesis scores within \(\varepsilon/2\) of its true risk. On that event, let \(h^\star\) be a best hypothesis in the class, so \(L_{\mathcal D}(h^\star) = \varepsilon_{\mathrm{app}}\):
 
-The first and third steps use representativeness, and the middle step uses that \(h_S\) minimizes empirical risk. In plain words: **ERM’s pick is at most \(\varepsilon/2\) worse than its score, its score is no worse than the best hypothesis’s score, and that score is at most \(\varepsilon/2\) better than the best hypothesis’s true risk.** With the numbers above, ERM lands within 0.48 of the best in the class. Subtracting \(\varepsilon_{\mathrm{app}}\) gives \(\varepsilon_{\mathrm{est}} \le \varepsilon\). \(\blacksquare\)
+::: formula
+\[ \part{pick}{L_{\mathcal D}(h_S)} \le \part{score}{L_S(h_S) + \tfrac{\varepsilon}{2}} \le \part{best}{L_S(h^\star) + \tfrac{\varepsilon}{2}} \le \part{true}{L_{\mathcal D}(h^\star) + \varepsilon}. \]
 
-The bound grows with the logarithm of the class size and shrinks like \(1/\sqrt m\). The logarithm is generous, but notice what it is a logarithm of. For Theo’s class on a domain of \(N\) messages, every message gets one of two labels independently, so \(|\mathcal H| = 2^N\), and the log turns that power into a product, \(\log|\mathcal H| = N \log 2\). For the 256 messages of the next section that is \(256 \cdot 0.693 \approx 177.4\), the last number the snippet printed: the bound needs \(m\) to be large compared with the number of possible messages, which is the No-Free-Lunch theorem seen from the other side.
+```python
+eps = 0.48
+L_S_pick, L_S_best, L_D_pick, L_D_best = 0.3, 0.4, 0.5, 0.25
+score = <<score|L_S_pick + eps / 2>>
+best = <<best|L_S_best + eps / 2>>
+true = <<true|L_D_best + eps>>
+print(<<pick|L_D_pick>>, round(score, 2), round(best, 2), round(true, 2))
+```
+
+```text
+0.5 0.54 0.64 0.73
+```
+
+- pick: The true risk of ERM’s pick.
+  Here: take made-up scores from a representative sequence, with \(\varepsilon = 0.48\) and a pick whose true risk is 0.5.
+- score: At most its score on \(S\) plus \(\varepsilon/2\), by representativeness.
+  Here: it scored 0.3 on \(S\), so \(0.3 + 0.24\).
+- best: ERM has the lowest score, so no worse than \(h^\star\)’s score.
+  Here: \(h^\star\) scored 0.4, so \(0.4 + 0.24\).
+- true: And \(h^\star\)’s score is at most \(\varepsilon/2\) above its true risk.
+  Here: its true risk is 0.25, so \(0.25 + 0.48 = 0.73\).
+- all: On a representative sequence, ERM’s pick is at most \(\varepsilon\) worse than the best in the class.
+  Here: \(0.5 \le 0.54 \le 0.64 \le 0.73\).
+:::
+
+Subtracting \(\varepsilon_{\mathrm{app}}\) from both ends gives \(\varepsilon_{\mathrm{est}} \le \varepsilon\). \(\blacksquare\)
+:::
 
 ## A ladder of classes
 
-Let’s watch the two errors trade against each other in a world we can compute exactly. Give each message eight features, so the domain has \(2^8 = 256\) messages, drawn uniformly. The first four are lesson 1’s, and four new ones join them. Here is the truth, which the learner doesn’t know: each feature carries some points, and a message is junk exactly when its points add up to at least 26, half of the 52 available.
+Time to watch the two errors fight, in a world where both can be computed exactly. Give each message eight features, so there are \(2^8 = 256\) messages, all equally likely. The first four are lesson 1’s. The truth, which the learner never sees: each feature carries points, and a message is junk when its points reach 26, half of the 52 on offer.
 
 | feature | meaning | points |
 |---|---|---|
@@ -515,21 +803,26 @@ Let’s watch the two errors trade against each other in a world we can compute 
 | U | the sender is unknown | 8 |
 | N | it was sent at night | 6 |
 | A | it has an attachment | 4 |
-| R | the reply-to address differs from the sender | 3 |
-| M | it went to many recipients | 2 |
+| R | the reply-to differs from the sender | 3 |
+| M | it went to many people | 2 |
 | I | it is mostly images | 1 |
 
-Every feature matters a little, and the ones further down matter less. Now build a **nested family** of classes, each containing the one before. Let \(\mathcal H_k\) be the set of all hypotheses that look only at the first \(k\) features: a **\(k\)-feature table**, which assigns a label to each of the \(2^k\) possible settings of those features, called **cells**, and gives that label to every message in the cell. So \(\mathcal H_0\) has two members (always keep, always junk), and \(\mathcal H_1\) has four: one cell for FREE on and one for FREE off, each labelled one of two ways, so \(2 \cdot 2\) tables. With \(k = 2\) there are four cells and \(2^4 = 16\) tables. In general a \(k\)-feature table has \(2^k\) cells, each with two choices, so \(|\mathcal H_k| = 2^{2^k}\), a power whose exponent is itself a power: 2 raised to the number of cells. At the top of the ladder, \(\mathcal H_8\) is every hypothesis on the domain, all \(2^{256}\) of them. That top rung is Theo’s universal filter.
+Now build a ladder of classes. On rung \(k\), written \(\mathcal H_k\), live all the rules that look only at the first \(k\) features. Such a rule is a little table with one row, a **cell**, for each setting of those features, and a label in each cell.
 
-Each rung contains the one below it, because a table that ignores a feature is still a table on more features: it just gives both cells that differ in that feature the same label. Written as a chain:
+| rung \(k\) | looks at | cells | rules in \(\mathcal H_k\) |
+|---|---|---|---|
+| 0 | nothing | 1 | 2: always keep, always junk |
+| 1 | F | 2 | 4 |
+| 2 | F, L | 4 | 16 |
+| 3 | F, L, U | 8 | 256 |
+| 8 | everything | 256 | \(2^{256}\) |
 
-\[ \mathcal H_0 \subseteq \mathcal H_1 \subseteq \cdots \subseteq \mathcal H_8 = \{\text{all } h: \{0,1\}^8 \to \{0,1\}\}. \]
+Each cell has two choices, so \(|\mathcal H_k| = 2^{2^k}\). Every rung contains the one below it (a table can always ignore a feature), and the top rung is every possible rule: Theo’s universal filter.
 
-- \(\cdots\) stands for the rungs in between.
-- \(\{0,1\}^8\) is the set of all strings of eight bits, the 256 messages, and \(h: \{0,1\}^8 \to \{0,1\}\) is a hypothesis on them.
-- The braces collect all such \(h\), so the right-hand side is the class of every hypothesis there is.
+ERM on a rung is easy. Each cell can be decided on its own, so it takes a majority vote of the examples that landed in that cell. Cells with a tie, or with no example, say keep. Call it the **table learner**. On rung 8 every cell is one message, and it’s our old friend the memorizer.
 
-In plain words: **each rung of the ladder contains the one below it, and the top rung contains every hypothesis on the 256 messages.** The snippet builds the first three rungs on a two-feature world, as sets of labellings of its four messages, counts them, and checks the chain:
+::: fold The ladder in Python: counting rungs, and each rung’s approximation error
+Written as a chain, \(\mathcal H_0 \subseteq \mathcal H_1 \subseteq \cdots \subseteq \mathcal H_8 = \{\text{all } h: \{0,1\}^8 \to \{0,1\}\}\), where \(\{0,1\}^8\) is the set of all strings of eight bits. The first three rungs on a two-feature world:
 
 ```python
 import itertools
@@ -548,9 +841,7 @@ print(H(0) <= H(1) <= H(2))
 
 It prints `[2, 4, 16]` and `True`.
 
-What does ERM over \(\mathcal H_k\) do? The empirical risk splits into one sum per cell, and each cell’s sum depends only on the label the table gives that cell. Every combination of cell labels is in the class, so we can minimize each cell separately, and within a cell the fewest mistakes come from the majority label of the examples that fell in it. So ERM over \(\mathcal H_k\) is a **table learner**: majority vote within each cell, with ties and empty cells labelled keep (any label is a minimizer there; keep is our tie-break). At \(k = 8\) every cell is a single message, and the table learner is lesson 1’s memorizer.
-
-The approximation error comes from the same cell-by-cell reasoning, applied to the truth instead of the examples. The best table puts the majority true label in each cell, and it is wrong on the cell’s minority. Add the minorities up:
+The best table on a rung puts the majority true label in each cell, and is wrong on each cell’s minority. Add up the minorities:
 
 ```python
 import itertools
@@ -565,20 +856,51 @@ def approximation_error(k):
     cells = {}
     for x in X:
         cells.setdefault(x[:k], []).append(f(x))
-    wrong = 0
-    for labels in cells.values():
-        wrong += min(sum(labels), len(labels) - sum(labels))
-    return wrong / len(X)
+    return sum(min(sum(c), len(c) - sum(c))
+               for c in cells.values()) / len(X)
 
 print(sum(map(f, X)))
 print([approximation_error(k) * 256 for k in range(9)])
 ```
 
-It prints `132` (132 of the 256 messages are junk) and `[124.0, 48.0, 48.0, 26.0, 18.0, 12.0, 8.0, 4.0, 0.0]`: the best \(k\)-feature table is wrong on that many messages out of 256. The approximation error falls from \(124/256 \approx 0.48\) for the constant hypotheses to zero for Theo’s class, the only one that contains the truth. (Adding L alone doesn’t help, since 48 stays 48; it only pays off once U joins it.)
+It prints `132` (132 of the 256 messages are junk) and `[124.0, 48.0, 48.0, 26.0, 18.0, 12.0, 8.0, 4.0, 0.0]`: how many of the 256 the best table on each rung gets wrong. From about 0.48 for the constant rules down to zero for rung 8, the only one that holds the truth. Adding L alone doesn’t help (48 stays 48); it pays off once U joins it.
+:::
 
-So far Theo is winning: his class is the only one with no approximation error at all. Now give the table learner a label budget of \(m = 50\) and compute its expected true risk on each rung. The column below was computed exactly, by summing over how many examples land in each cell and how their votes split; the simulation after it checks the numbers.
+So rung 8 is the only one with no approximation error at all. Theo looks pleased.
 
-| \(k\) | \(\lvert\mathcal H_k\rvert\) | \(\varepsilon_{\mathrm{app}}\) | expected \(L_{\mathcal D}(h_S)\) | expected \(\varepsilon_{\mathrm{est}}\) |
+## Fix the bug
+
+Theo won’t be argued out of it. He wants to watch his filter lose, and he wants to be told what to ship instead.
+
+Each round gives you a label budget. You choose a rung, train it on random labelled mail, and ship the one you believe has the lowest expected true risk. The lab shows you each rung’s approximation error, because it knows the truth. It doesn’t show the estimation error: you find that out by training, and watching the results scatter. Ship unlocks once your rung and both its neighbors have been trained, so you always have something to compare with, and one button trains all three.
+
+[[lab-act2]]
+
+## Two errors, one budget
+
+What you juggle in that lab is the **bias-complexity tradeoff**. A richer class can lower the approximation error, but it lets the estimation error grow, because there’s room for rules that look as good as the best one on your examples, or better, and are worse on new mail: **overfitting**. A poorer class does the reverse, and may not hold anything close to the truth: **underfitting**. The rat, who has been quiet all lesson, puts it shortly: “If the truth isn’t on your list, more meals won’t put it there.”
+
+[[diagram:tradeoff]]
+
+And where the best rung sits depends on how much data you have. Play the four rounds first, and the exact answers open here.
+
+At none of the four budgets does Theo’s filter win. It holds the truth and still loses, because a few dozen or a few hundred labels, sprinkled over 256 cells, leave too many of them with nothing to go on. Here is the best rung for each budget, computed exactly:
+
+| label budget \(m\) | best \(k\) | its expected true risk |
+|---|---|---|
+| 20 | 3 | 0.162 |
+| 50 | 4 | 0.105 |
+| 100 | 5 | 0.079 |
+| 300 | 6 | 0.040 |
+| 500 | 7 | 0.026 |
+| 1,000 | 8 | 0.010 |
+
+Theo’s filter does win in the end, at 1,000 labels, nearly four for every message that exists. With 256 messages you can afford that. With text of any length, you never can.
+
+::: fold Every rung at 50 labels: the numbers, a simulation, and the bound
+Computed exactly, by summing over how many examples land in each cell and how their votes split:
+
+| \(k\) | \(\lvert\mathcal H_k\rvert\) | \(\varepsilon_{\mathrm{app}}\) | expected true risk | expected \(\varepsilon_{\mathrm{est}}\) |
 |---|---|---|---|---|
 | 0 | \(2\) | 0.484 | 0.499 | 0.015 |
 | 1 | \(2^2\) | 0.188 | 0.188 | 0.000 |
@@ -590,9 +912,7 @@ So far Theo is winning: his class is the only one with no approximation error at
 | 7 | \(2^{128}\) | 0.016 | 0.353 | 0.338 |
 | 8 | \(2^{256}\) | 0 | 0.424 | 0.424 |
 
-Read down the last two columns. The approximation error falls on every rung, and the estimation error rises, slowly at first and then fast, because each rung doubles the number of cells and 50 examples spread over 256 cells leave most cells empty. The total, their sum, is lowest at \(k = 4\): a 16-cell table on F, L, U and N, wrong about 10.5% of the time. Theo’s filter, at the top, is wrong 42.4% of the time, every bit of it estimation error.
-
-Here is the same claim as an experiment: draw 4,000 training sequences of 50 examples, run the table learner, and average its exact true risk over all 256 messages.
+The same thing as an experiment, 4,000 training sequences per rung:
 
 ```python
 import itertools, random
@@ -619,11 +939,9 @@ for k in (1, 3, 4, 5, 8):
     print(k, round(total / trials, 3))
 ```
 
-It prints `1 0.188`, `3 0.119`, `4 0.105`, `5 0.155` and `8 0.424`, matching the exact column to within simulation noise.
+It prints `1 0.188`, `3 0.119`, `4 0.105`, `5 0.155` and `8 0.424`, the exact column to within simulation noise.
 
-[[diagram:tradeoff]]
-
-What about the bound from the proposition? It holds for every distribution, which makes it cautious, and here is how cautious. The snippet is the proposition’s formula with \(\log|\mathcal H_k| = 2^k \log 2\) written out and the 2 inside the log split off, since \(\log(2|\mathcal H|/\delta) = \log|\mathcal H| + \log(2/\delta)\):
+What does the proposition’s bound say here? Since \(\log|\mathcal H_k| = 2^k \log 2\), and \(\log(2|\mathcal H|/\delta) = \log|\mathcal H| + \log(2/\delta)\):
 
 ```python
 import math
@@ -637,35 +955,68 @@ for m in (50, 5000):
     print(m, [round(b, 3) for b in bounds])
 ```
 
-It prints `50 [0.419, 0.751, 2.687]` and `5000 [0.042, 0.075, 0.269]`. At 50 examples the bound is useless, above 1 from \(k = 5\) up, since a risk can never exceed 1. At 5,000 it says something, and its shape is the shape of the table: it grows with \(\sqrt{2^k}\), the square root of the log of the class size. The bound tells you which way the estimation error moves; the exact numbers came from knowing \(\mathcal D\).
+It prints `50 [0.419, 0.751, 2.687]` and `5000 [0.042, 0.075, 0.269]`. At 50 labels it’s useless from \(k = 5\) up, since no risk exceeds 1. It holds for every distribution, which makes it cautious. It tells you which way the error moves; the exact numbers came from knowing \(\mathcal D\). For rung 8, \(\log|\mathcal H| = 256 \log 2 \approx 177.4\): the bound wants \(m\) large compared with the number of messages, which is No-Free-Lunch seen from the other side.
+:::
 
-## The bias-complexity tradeoff
+Is there a perfect class? In principle, yes: the one holding only the Bayes optimal predictor from lesson 3, which gives each message its more likely label. Its approximation error is the Bayes risk, the floor no hypothesis can beat, and it has no estimation error, with nothing to choose. But writing it down takes knowing \(\mathcal D\), and then you wouldn’t need to learn. (Some authors count only the part above the Bayes risk as approximation error. We count all of it.) What you can do is use what you know about mail to build a class that is small *and* close to the truth. And in the real mail room nobody shows you the approximation error, so choosing the rung from data alone is a problem of its own. You’ll meet it later on.
 
-Put it together and you have the **bias-complexity tradeoff**. Choose a very rich class and the approximation error shrinks, but the estimation error may grow, because a rich class has room for a coincidence to beat the truth: that is **overfitting**, the pigeon’s failure. Choose a very small class and the estimation error shrinks, but the approximation error may grow, because the truth, or anything close to it, may not be in the class: that is **underfitting**, the rat’s failure. The best class sits between them, and where it sits depends on how many examples you have. In our eight-feature world, recomputing the table for other budgets, the best rung climbs with the budget:
+## Recap
 
-| label budget \(m\) | 20 | 50 | 100 | 300 | 500 | 1,000 |
-|---|---|---|---|---|---|---|
-| best \(k\) | 3 | 4 | 5 | 6 | 7 | 8 |
-| its expected true risk | 0.162 | 0.105 | 0.079 | 0.040 | 0.026 | 0.010 |
+::: recap
+- No learner wins everywhere: with fewer examples than half the messages, some solvable task leaves it wrong on at least 1/8 of the mail at least 1 time in 7.
+- The reason: on a message it never saw, twin targets hand the learner the same examples and disagree about the answer.
+- So on an infinite domain, “every possible rule” can’t be PAC learned. A bias isn’t optional.
+- ERM’s true risk is approximation error (the class’s fault) plus estimation error (too few examples for that class).
+- Which class is best depends on how many labels you have.
+:::
 
-Theo’s filter does eventually win, at 1,000 labels, which is nearly four labels for every possible message. In a domain of 256 messages, that is affordable. In the real one, where messages are unbounded text, it never is.
+## The next bug
 
-Is there a perfect class? Yes, in principle: the class containing only the Bayes optimal predictor from lesson 3, the rule that gives each message its more likely label. Its approximation error is the Bayes risk, the best possible, and its estimation error is zero, since there is nothing to choose. But building it requires knowing \(\mathcal D\), and if we knew \(\mathcal D\) we wouldn’t need to learn. Learning theory asks how rich a class can be while the estimation error stays reasonable. Practice spends much of its effort designing classes whose approximation error is small for the domain at hand. The point of prior knowledge is to land somewhere that both errors are tolerable: you don’t know the junk rule, but you know enough about junk to guess which features carry it.
+You told Theo why no filter can believe everything, proved it, and then went after his with a ladder. He has gone quiet.
 
-One honest caveat about the lab you are about to use. It shows you the approximation error because it knows the truth. In the real mail room you don’t, and picking the rung from data alone is a problem of its own: lesson 7a handles it by spreading confidence across the ladder, and lesson 11 by holding out examples to validate.
+The team hasn’t. New idea: no more yes/no tables. The filter computes a **spam score** for each message, any real number, and learns one line: junk when the score is at least \(\theta\). Every real number \(\theta\) gives a rule \(h_\theta\), so the class \(\{h_\theta : \theta \in \mathbb R\}\) has one rule for every point on the number line.
 
-## The algorithms
+That’s infinitely many rules. Every guarantee you own runs through \(\log|\mathcal H|\), which is now infinite, so all of them go silent. It looks like Theo’s filter all over again. And yet your teammate tries it with a few dozen labels, and it holds up on fresh mail. What do thresholds have that a count of rules can’t see?
 
-Two algorithms carry this lesson. The first is the table learner, ERM over \(\mathcal H_k\). The second is the adversary from the proof, written as code: given a learner, it finds the task that defeats it.
+## Still not tired?
 
+Theo can wait. What follows is extra, in any order.
+
+### Concept check
+
+Write an answer with a reason before you open one.
+
+**1. Ten messages, ten labels.** There are only \(|\mathcal X| = 10\) messages, and Theo gets \(m = 10\) labels drawn uniformly. Does the theorem apply? If not, does the memorizer now succeed on every task? Find a task and compute its expected true risk.
+
+::: fold Check your answer to question 1
+It doesn’t apply: it needs \(m < 5\). That isn’t the same as success. Take every message junk. The memorizer is wrong exactly on the messages it never drew, and each one is missed by all 10 draws with chance \(0.9^{10}\). So its expected true risk is \(0.9^{10} \approx 0.35\).
+:::
+
+**2. Spoiled twins.** Suppose the twins differ at a message the learner *was* shown. Which sentence of the twins argument stops being true? And if every training sequence happened to hold \(m\) different messages, out of \(2m\), what would the quarter become?
+
+::: fold Check your answer to question 2
+“It gets exactly the same examples.” The twins now label a shown message differently, so the learner may return two different rules, and pairing them proves nothing. A learner that copies seen labels is right on both. With \(m\) different messages, exactly half are unseen, and the bound is still \(1/4\): for a learner that gets seen messages right, exactly \(1/4\). The lab’s extra 0.04 came from repeats.
+:::
+
+**3. Price of a guarantee.** At \(m = 50\), rung 3 has approximation error \(26/256\) and expected true risk \(0.1196\). What’s its expected estimation error? How many examples does the bound \(\sqrt{2\log(2|\mathcal H|/\delta)/m}\) need before it promises \(\varepsilon_{\mathrm{est}} \le 0.05\) with \(\delta = 0.1\), for rung 3 and for rung 8?
+
+::: fold Check your answer to question 3
+\(0.1196 - 0.1016 = 0.018\). The bound needs \(m \ge 2(2^k \log 2 + \log 20)/0.05^2\): 6,833 for rung 3 and 144,354 for rung 8. For rung 3 the real shortfall at 50 examples was already 0.018, so the bound is very cautious there.
+:::
+
+### The two algorithms
+
+One is the table learner. The other is the adversary from the proof, written as a program: hand it a learner, and it finds the task that defeats it.
+
+::: fold Pseudocode and what it costs
 ```
 TableERM(S, k):
-  votes ← empty hash map from cells to (junk count, total)
+  votes ← empty hash map: cell → (junk count, total)
   for i = 1..m:
     c ← first k features of x_i
     votes[c].junk += y_i;  votes[c].total += 1
-  table ← for each cell c in votes: 1 if 2·junk > total else 0
-  return h(x) = table[first k features of x] if present, else 0
+  table ← for each cell c: 1 if 2·junk > total else 0
+  return h(x) = table[first k features of x], else 0
 
 Adversary(A, C, m):
   best ← none
@@ -674,22 +1025,25 @@ Adversary(A, C, m):
     for each sequence (x_1, ..., x_m) in C^m:
       h ← A(((x_1, f(x_1)), ..., (x_m, f(x_m))))
       total += (number of c in C with h(c) ≠ f(c)) / |C|
-    if total / |C|^m > risk of best: best ← (f, total / |C|^m)
+    if total / |C|^m > risk of best:
+      best ← (f, total / |C|^m)
   return best
 ```
 
-Recall lesson 2’s \(O(\cdot)\): \(f = O(g)\) means that, far enough out, \(f\) grows no faster than a constant times \(g\). **TableERM** reads each example once and hashes a prefix of \(k\) bits, so it takes \(O(mk)\) time. It stores at most one entry per occupied cell, so \(O(k \cdot \min(m, 2^k))\) space. A prediction costs \(O(k)\) expected time. The cost does not grow with the class size \(2^{2^k}\), which is the one piece of good news about a class this rich: searching it is easy, and it is only the statistics that are hard.
+Recall \(O(\cdot)\) from lesson 2: growth at most a constant times what’s inside. **TableERM** takes \(O(mk)\) time and \(O(k \cdot \min(m, 2^k))\) space, and a prediction costs \(O(k)\) expected time. None of it grows with the class size \(2^{2^k}\): searching this class is easy, only the statistics are hard.
 
-**Adversary** is the proof of the No-Free-Lunch theorem made executable, and its cost shows why the proof averages instead of searching. With \(|C| = 2m\), it runs the learner on \(2^{2m} \cdot (2m)^m\) training sequences and evaluates each returned hypothesis on \(2m\) messages, so it takes \(O(2^{2m} (2m)^{m} (t_A + m))\) time, where \(t_A\) is the learner’s running time: targets, times sequences, times one run, which is \(t_A\) to train plus \(O(m)\) to score. It needs \(O(m)\) space beyond what the learner itself uses. In plain words: **the adversary runs the learner once for every target and every sequence, and that count explodes with \(m\).** At \(m = 4\) that is already over a million runs of the learner, which is what the lab did for you:
+**Adversary** runs the learner on \(2^{2m} \cdot (2m)^m\) training sequences and scores each result on \(2m\) messages, so \(O(2^{2m}(2m)^m(t_A + m))\) time, where \(t_A\) is the learner’s own running time, and \(O(m)\) space beyond the learner’s. That count explodes:
 
 ```python
 runs = [2 ** (2 * m) * (2 * m) ** m for m in (1, 2, 3, 4)]
 print(runs)
 ```
 
-It prints `[8, 256, 13824, 1048576]`. The 256 is the duel, 16 targets times 16 sequences, and the 1,048,576 is the lab, 256 targets times 4,096 sequences. The proof never finds the worst target. It only shows that the average is high, and the average is enough.
+It prints `[8, 256, 13824, 1048576]`. The 256 is the duel and the last one is the first lab. The proof never searches for the worst target. It shows the average is high, and that’s enough.
+:::
 
-**Build it yourself.** Using only the Python standard library:
+::: fold Build it yourself
+Only the standard library. A message is a string of eight bits.
 
 ```python
 import itertools
@@ -734,57 +1088,55 @@ if __name__ == "__main__":
     assert adversary(memorizer, C3, 3)[1] >= 1 / 4
 ```
 
-1. Implement the four functions. A message is a string of eight bits; `table_learner` returns a function from messages to labels (majority per cell, ties and empty cells keep); `true_risk` averages mistakes over all 256 messages; `adversary` takes a learner (a function from a list of `(x, y)` pairs to a hypothesis), the list `C` and `m`, and returns the target, as a tuple of labels in the order of `C`, with the highest expected true risk, together with that risk.
-2. Print the true risk of `table_learner(S, k)` for every \(k\) on this one training sequence of 50 examples, and compare it with the expected values in the table of “A ladder of classes”. Which rungs did this sequence treat kindly?
-3. Run `adversary` on `table_learner` with \(k = 1\) over the four two-bit messages. Which target defeats it, and is its failure approximation error, estimation error, or both?
-4. Draw 2,000 training sequences for each budget \(m\) in 20, 50, 100 and 300, and reproduce the row “best \(k\)” of the tradeoff table by simulation.
+1. Implement the four functions. `table_learner` returns a function from messages to labels; `true_risk` averages mistakes over all 256 messages; `adversary` takes a learner (a function from a list of `(x, y)` pairs to a hypothesis), the list `C` and `m`, and returns the worst target (a tuple of labels in the order of `C`) with its expected true risk.
+2. Print the true risk of `table_learner(S, k)` for every \(k\) and compare with the expected values at 50 labels. Which rungs did this one sequence treat kindly?
+3. Run `adversary` on `table_learner` with \(k = 1\) over the four two-bit messages. Which target beats it, and is that approximation or estimation error?
+4. Draw 2,000 training sequences for each of \(m\) = 20, 50, 100 and 300, and find the best \(k\) by simulation.
+:::
 
-## Fix the bug
-
-Theo isn’t convinced by a proof. He wants to see the filter lose, and he wants you to show him what to ship instead.
-
-In the lab below, the mail room is the eight-feature world, with its points rule hidden from the learner but known to the lab. Each round gives you a label budget, and you choose the rung \(k\) of the ladder, from the constant hypotheses at \(k = 0\) to Theo’s universal filter at \(k = 8\). The lab shows the approximation error of every rung, because it knows the truth. What it doesn’t show is the estimation error: to see that, you train, and watch how the true risk of \(h_S\) scatters from one training sequence to the next. Your goal is the rung whose expected true risk is lowest for the budget, within a hundredth.
-
-Before your first round, predict: with a budget of 50 labels, about how many of the 256 cells of Theo’s table see at least one example?
-
-[[lab-act2]]
-
-## What people get wrong
-
-**“No free lunch means learning is impossible.”** It means learning is impossible *without prior knowledge*. Every task the theorem builds is solved easily by a learner that expected it. The theorem is an argument for choosing a class, not against learning.
-
-**“So every learner is equally good.”** Only on average over *all* targets, each counted equally. The real mail room is not a uniformly random labelling of all messages: junk has structure, and a class that matches that structure beats Theo’s filter by a factor of four at 50 labels. Prior knowledge is exactly the claim that your task is not a uniformly random target.
-
-**“A bigger class is safer, because it is more likely to contain the truth.”** It is more likely to contain the truth, which lowers the approximation error. But it also contains more impostors, which raises the estimation error. In the ladder at 50 labels, the class that contains the truth loses to every rung but the constant hypotheses.
-
-**“The approximation error is bad luck with the data.”** No. It is a property of the class and the task, fixed before any example arrives. More examples shrink the estimation error and leave the approximation error exactly where it was, which is why the rat in a world of clicks never recovers.
-
-## Recap and the next bug
-
-1. A universal learner would succeed on every task with one fixed number of examples. The No-Free-Lunch theorem says none exists: for every learner and every \(m < |\mathcal X|/2\) there is a realizable task on which, with probability at least \(1/7\), its true risk is at least \(1/8\).
-2. The proof averages over all \(2^{2m}\) targets on \(2m\) messages. Twin targets, which differ only at one unseen message, hand the learner identical examples, so every unseen message is wrong for exactly half of them. At least half the messages are unseen, so the average risk is at least \(1/4\); the maximum is at least the average; and splitting the expectation at \(1/8\) turns it into the probability.
-3. On an infinite domain, the class of all functions is not PAC learnable. Theo’s “enough labelled mail” does not exist.
-4. ERM’s true risk splits into approximation error, the best risk in the class (the rat’s failure, fixed by the class), and estimation error, ERM’s shortfall from it (the pigeon’s failure, shrinking with \(m\) and growing with \(\log|\mathcal H|\)).
-5. Choosing a class is the bias-complexity tradeoff: too rich overfits, too poor underfits, and the best rung climbs as the label budget grows.
-
-Theo has gone quiet, and the team has moved on to a new idea. Instead of tables over yes/no features, they want the filter to compute one continuous spam score per message, a real number, and learn a threshold: junk exactly when the score is at least \(\theta\). Write \(h_\theta\) for the rule with threshold \(\theta\), where \(\theta\) is a real number, any point on the number line, and \(\mathbb R\) is the set of all of them. The class is \(\{h_\theta : \theta \in \mathbb R\}\), read “the set of rules \(h_\theta\) such that \(\theta\) is a real number”: **one threshold rule for every point on the number line.** A newsletter scoring 0.2 and a prize claim scoring 0.7 are keep and junk under \(h_{0.5}\), and both keep under \(h_{0.8}\):
-
+::: fold Build it yourself: one solution and the answers
 ```python
-scores = {"newsletter": 0.2, "prize claim": 0.7}
+import itertools
 
-def h(theta):
-    return lambda s: int(s >= theta)
+def table_learner(S, k):
+    cells = {}
+    for x, y in S:
+        cells.setdefault(x[:k], []).append(y)
+    t = {c: int(2 * sum(v) > len(v)) for c, v in cells.items()}
+    return lambda x: t.get(x[:k], 0)
 
-print({n: h(0.5)(s) for n, s in scores.items()})
-print({n: h(0.8)(s) for n, s in scores.items()})
+ALL = ["".join(b) for b in itertools.product("01", repeat=8)]
+
+def true_risk(h, f):
+    return sum(h(x) != f(x) for x in ALL) / len(ALL)
+
+def approximation_error(k, f):
+    best = table_learner([(x, f(x)) for x in ALL], k)
+    return true_risk(best, f)
+
+def adversary(A, C, m):
+    best = (None, -1.0)
+    for labels in itertools.product([0, 1], repeat=len(C)):
+        g = dict(zip(C, labels))
+        total = 0
+        for xs in itertools.product(C, repeat=m):
+            h = A([(x, g[x]) for x in xs])
+            total += sum(h(c) != g[c] for c in C)
+        risk = total / (len(C) ** m * len(C))
+        if risk > best[1]:
+            best = (labels, risk)
+    return best
 ```
 
-It prints `{'newsletter': 0, 'prize claim': 1}` and `{'newsletter': 0, 'prize claim': 0}`. The class has one hypothesis for every real number, so it is infinite. Every guarantee you own runs through \(\log|\mathcal H|\), and for this class that is infinite too; the bound says nothing at all. By this lesson’s logic, an infinite class should be Theo’s filter all over again. And yet, when you try it, thresholds learn from a few dozen labels and stay right on fresh messages. What is it about thresholds that a count of hypotheses misses? That’s the next lesson.
+For task 2 the risks times 256, for \(k = 0\) to 8, are 124, 48, 48, 26, 20, 26, 46, 80, 102. Every rung came out at or below its expected value at 50 labels (rung 1 only barely), so this sequence was a kind one. For task 3, “junk exactly when there’s a link” beats it at 0.5: the table can’t see L, so it’s all approximation error. For task 4, you should land on 3, 4, 5 and 6.
+:::
 
-## Concept check
+### What people get wrong
 
-Write your answers down before moving on to the next lesson, with your reasoning, not just the answer.
+**“No free lunch means learning is impossible.”** Impossible *without prior knowledge*. Every task the theorem builds is easy for a learner that expected it.
 
-1. A mail room has only \(|\mathcal X| = 10\) possible messages, and Theo offers \(m = 10\) labels drawn uniformly. Does the No-Free-Lunch theorem apply? If it doesn’t, does that mean the memorizer (keep on unseen messages) succeeds on every task here? Find a task and compute its expected true risk exactly.
-2. In step 6 of the proof, the twins differ only at an unseen message \(v_r\). Suppose instead you paired targets that differ at a message that does appear in \(S_j\). Which line of the argument breaks, and why? Separately, step 4 replaced \(\frac{1}{2m}\) by \(\frac{1}{2p}\): where does \(p \ge m\) come from, and what would the final constant be if every training sequence happened to contain \(m\) distinct messages?
-3. In the eight-feature world at \(m = 50\), the class \(\mathcal H_3\) has approximation error \(26/256\) and expected true risk \(0.1196\). What is its expected estimation error? How many examples does the proposition’s bound need before it guarantees \(\varepsilon_{\mathrm{est}} \le 0.05\) with \(\delta = 0.1\) for \(\mathcal H_3\), and how many for Theo’s \(\mathcal H_8\)?
+**“So every learner is as good as any other.”** Only on messages they haven’t seen, and only on average over *all* targets, each counted once. Junk isn’t a random labelling of all text. It has structure, and a class that matches it beats Theo’s filter.
+
+**“A bigger class is safer, it’s more likely to contain the truth.”** More likely, yes. It also holds more lucky impostors, and with few labels they can cost you more than the truth is worth.
+
+**“Approximation error is bad luck with the data.”** It’s fixed by the class and the task before the first example arrives.

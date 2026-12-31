@@ -78,7 +78,7 @@
     });
 
     function stats() { return M.act1(st.m)[st.rule]; }
-    function snapshot() { const s = stats(); return { rule: st.rule, m: st.m, h: histogram(s.risks), avg: s.average, worst: s.worst, worstAt: s.worstAt, above: s.above }; }
+    function snapshot() { const s = stats(); return { rule: st.rule, m: st.m, h: histogram(s.risks), risks: s.risks, avg: s.average, worst: s.worst, worstAt: s.worstAt, above: s.above }; }
 
     function geo1(w) {
       const phone = w < 560, L = 12, R = 12, top = phone ? 72 : 58, stemMax = phone ? 92 : 112, beamY = top + stemMax;
@@ -90,7 +90,7 @@
     function drawExplore(s) {
       const { pen, c, w, ctx } = s, t = T(), g = geo1(w), { x, beamY } = g;
       const ready = st.predicted, cur = ready ? snapshot() : null, from = st.from, u = ease(st.u);
-      const titleText = !ready ? 'answer the question to weigh the 256 targets'
+      const titleText = !ready ? (g.phone ? 'answer first, then we weigh' : 'answer the question to weigh the 256 targets')
         : g.phone ? `256 targets, m = ${st.m}` : `256 targets, m = ${st.m}: each one’s expected true risk for ${RULE_LABEL[st.rule].toLowerCase()}`;
       pen.text(titleText, g.L, t.small + 4, { align: 'left', color: c.ink, size: t.small, font: 'ui', weight: 500 });
       let maxCount = 1;
@@ -225,25 +225,27 @@
       let region;
       if (m < 4) {
         const floor = (8 - m) / 16;
-        region = `With m = ${m}, under half of the 8 messages, the theorem’s setting holds: at most ${m} message${m === 1 ? ' is' : 's are'} seen, so at least ${8 - m} go unseen, and each unseen message is wrong for exactly half the targets. The average can’t fall below ${8 - m}/16 = ${f4(floor)}${avg > floor + 1e-9 ? `, and repeats leave more unseen, which lifts it to ${f4(avg)}.` : ', and with one message there are no repeats, so that is the average exactly.'}`;
+        region = `With m = ${m}, at least ${8 - m} of the 8 messages go unseen, and each is wrong for half the targets, so the average can’t drop below ${8 - m}/16 = ${f4(floor)}.${avg > floor + 1e-9 ? ` Repeated draws leave more unseen, which lifts it to ${f4(avg)}.` : ' With one message there are no repeats, so that is the average exactly.'}`;
       } else if (m === 4) {
-        region = `m = 4 is exactly half of the 8 messages, the case the proof builds on: at least 4 messages go unseen, and each is wrong for exactly half the targets, so the average is at least 4/16 = 1/4. Repeats leave more unseen, which lifts it to ${f4(avg)}.`;
+        region = `m = 4 is half of the 8 messages: at least 4 go unseen, so the average is at least 1/4. Repeated draws leave more unseen, which lifts it to ${f4(avg)}.`;
       } else if (avg >= 0.25) {
-        region = `m = ${m} is past half the domain, so the theorem promises nothing here. Only ${8 - m} messages must go unseen, a floor of ${8 - m}/16 = ${f4((8 - m) / 16)}, but repeats leave enough unseen to hold the average at ${f4(avg)}, just above 1/4.`;
+        region = `m = ${m} is past half of the messages, so the theorem promises nothing here, yet the average is still ${f4(avg)}, above 1/4.`;
       } else {
-        region = `With m = ${m}, the average drops to ${f4(avg)}, below 1/4, and the theorem is silent. The tie is not: every rule still averages exactly ${f4(avg)}, because the reason they tie never needed m to be small.`;
+        region = `With m = ${m} the average is ${f4(avg)}, below 1/4, and the theorem is silent. The rules still tie: the twins never needed m to be small.`;
       }
       let rule;
       if (st.rule === 'keep') rule = `Keep’s worst target is ${ts}, junk everywhere: it is wrong on every message it hasn’t seen.`;
       else if (st.rule === 'junk') rule = `Junk’s worst target is ${ts}, keep everywhere: the mirror image of keep.`;
       else if (st.rule === 'majority') rule = `Majority’s worst target, ${ts}, is milder, ${f4(s.worst)}. Every target with the same number of junk labels ties with it, since majority counts junk labels and ignores which messages carry them.`;
-      else if (PARITY.includes(s.worstAt)) rule = `Nearest’s worst target, ${ts}, is a parity pattern: any two messages that differ in one feature get opposite labels, so copying the nearest seen message is wrong every time.`;
+      else if (PARITY.includes(s.worstAt)) rule = `Nearest’s worst target, ${ts}, is a parity pattern: flip one feature and the label flips. So copying a message that differs in one feature, or in three, is always wrong, and only one that differs in two gets lucky.`;
       else rule = `Nearest’s worst target here is ${ts}. With one message seen, nearest copies that one label everywhere, just as majority does.`;
       return `${region} ${rule}`;
     }
 
     function act1Render() {
       const ready = st.predicted;
+      $('intro').hidden = ready;
+      ['explore-controls', 'stage', 'key', 'readout', 'row', 'jump'].forEach(k => { $(k).hidden = !ready; });
       $('m').value = st.m; $('m-out').textContent = st.m;
       host.querySelectorAll('[data-rule]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.rule === st.rule)); b.disabled = !ready; });
       ['m', 'pin'].forEach(k => { $(k).disabled = !ready; });
@@ -265,8 +267,8 @@
         const P = st.pinned, s = stats();
         if (P.rule === st.rule && P.m === st.m) $('compare').textContent = `Pinned: ${P.rule}, m = ${P.m}. It matches what you see now; change the rule or m to compare.`;
         else {
-          const same = Math.abs(P.avg - s.average) < 1e-9;
-          $('compare').textContent = `Pinned: ${P.rule}, m = ${P.m}: average ${f4(P.avg)}, worst ${f4(P.worst)}, ${P.above} at or above 1/4. Now: ${st.rule}, m = ${st.m}: average ${f4(s.average)}, worst ${f4(s.worst)}, ${s.above}. ${same ? 'Different stems, the same balance point.' : 'The balance point moved, because m changed.'}`;
+          const same = Math.abs(P.avg - s.average) < 1e-9, now = histogram(s.risks), alike = P.h.every((v, i) => v === now[i]), twin = P.risks.every((v, i) => Math.abs(v - s.risks[i]) < 1e-9);
+          $('compare').textContent = `Pinned: ${P.rule}, m = ${P.m}: average ${f4(P.avg)}, worst ${f4(P.worst)}, ${P.above} at or above 1/4. Now: ${st.rule}, m = ${st.m}: average ${f4(s.average)}, worst ${f4(s.worst)}, ${s.above}. ${!same ? 'The balance point moved, because m changed.' : twin ? `The same stems on the same targets${st.m === 1 ? ': with one message seen, these two are one rule' : ''}.` : alike ? 'The same stems, carried by different targets.' : 'Different stems, the same balance point.'}`;
         }
       }
     }
@@ -290,7 +292,7 @@
       if (st.message) return st.message;
       const k = st.k, n = st.runs[k].length;
       if (!n) return `Rung ${k} can’t do better than its floor, ${pct(M.APPROX[k])}, however many labels you buy. How far above the floor it lands with ${BUDGETS[st.round]} labels is what training shows you.`;
-      if (n < RUNS) return `One training sequence is one draw of the dice: its true risk scatters from sequence to sequence. Train this rung 200 times to see where it lands on average.`;
+      if (n < RUNS) return `One training sequence is one draw of the dice, and another draw can land elsewhere. Train 200 times to see where this rung lands on average.`;
       return `Your ${num(n)} runs on rung ${k} average ${pct(meanOf(k))}: ${pct(M.APPROX[k])} of floor, plus ${pct(Math.max(0, meanOf(k) - M.APPROX[k]))} of shortfall from training on ${BUDGETS[st.round]} labels.`;
     }
 
@@ -304,22 +306,30 @@
       if (k < Math.min(...acc)) {
         st.message = `Underfitting: the best table on ${k === 0 ? 'no features at all' : k === 1 ? 'one feature' : `${k} features`} is already wrong on ${pct(app)} of messages (approximation error). More labels will not fix that part. Your runs on this rung average ${pct(mean)}.`;
       } else {
-        const cells = 1 << k, thin = M.thinCells(k, m);
-        st.message = `Overfitting: this class could get within ${pct(app)} of the truth (approximation error), but with ${m} labels spread over ${num(cells)} cells, ${pct(thin, 0)} of the cells hold one example or none, so ERM’s shortfall in your runs averages ${pct(Math.max(0, mean - app))} (estimation error).`;
+        const cells = 1 << k, thin = M.thinCells(k, m), share = thin > 0.99 ? 'almost all' : pct(thin, 0);
+        st.message = `Overfitting: the best table on this rung is ${app ? `wrong on only ${pct(app)} of messages` : 'never wrong'} (approximation error). But spread ${m} labels over ${num(cells)} cells and, on average, ${share} of the cells hold one example or none. ERM’s shortfall in your runs averages ${pct(Math.max(0, mean - app))} (estimation error).`;
       }
     }
 
+    const keyFix = trained => key($('key'), [['k-floor', 'approximation error, the floor'], ...(trained ? [['k-run', 'one training sequence’s true risk'], ['k-mean', 'mean of your runs (with 200 or more)']] : []), ...(st.solved ? [['k-exact k-soft', 'exact expected true risk'], ['k-exact', 'within 0.01 of the best']] : [])]);
+
     function act2Render() {
-      const m = BUDGETS[st.round], k = st.k, ready = st.predicted, status = shipStatus();
+      const m = BUDGETS[st.round], k = st.k, ready = st.predicted, status = shipStatus(), trained = st.runs.some(r => r.length);
+      $('intro').hidden = ready;
+      ['task', 'fix-controls', 'stage', 'key', 'readout', 'row'].forEach(id => { $(id).hidden = !ready; });
+      $('ship').hidden = !status.ready || st.solved;
+      $('ship-note').hidden = !trained;
+      $('reset').hidden = !trained;
+      keyFix(trained);
       $('rung').value = k; $('rung-out').textContent = k === 8 ? '8, Theo’s filter' : String(k);
       ['rung', 'once', 'many'].forEach(id => { $(id).disabled = !ready || st.solved; });
       $('ship').disabled = !ready || st.solved || !status.ready;
       $('ship-note').textContent = !ready ? '' : st.solved ? 'Shipped.'
-        : status.ready ? `Rung ${k} and its neighbours have 200 runs each. Ship it if it is the lowest.`
-          : `Ship opens once rung ${k} and its neighbour${status.need.length > 2 ? 's' : ''} each have 200 runs. Still to train: ${status.missing.map(x => `rung ${x}`).join(', ')}.`;
+        : status.ready ? `Rung ${k} and its neighbor${status.need.length > 2 ? 's' : ''} have 200 runs each. Ship it if you think it is the lowest (within 0.01 counts).`
+          : `Ship opens once rung ${k} and its neighbor${status.need.length > 2 ? 's' : ''} each have 200 runs. The 200-times button does that in one go.`;
       $('task-text').textContent = st.round === 0
         ? 'Round 1 of 4. Theo’s team can afford 20 labels this week. Find the rung whose expected true risk is lowest at this budget, and ship it. Theo’s filter, rung 8, is loaded.'
-        : st.round === 3 ? 'Round 4 of 4: 300 labels, more than one for every message. Theo bets his filter wins now. Same goal.'
+        : st.round === 3 ? 'Round 4 of 4: 300 labels, more than there are messages. Theo bets his filter wins now. Same goal.'
           : `Round ${st.round + 1} of 4: the budget grows to ${m} labels. Same goal.`;
       $('target').textContent = `Goal: the lowest expected true risk at m = ${m} labels, within 0.01.`;
       const n = st.runs[k].length, parts = [line(`rung ${k} · ${num(1 << k)} cell${k ? 's' : ''} · |H_{${k}}| = ${sizeText(k)} · approximation error ${pct(M.APPROX[k])}`)];
@@ -333,6 +343,7 @@
       $('another').hidden = !st.solved;
       $('another').textContent = st.round < 3 ? `Next round: ${BUDGETS[st.round + 1]} labels` : 'Play the four rounds again';
       $('win').hidden = !st.solved;
+      if (st.solved && st.round === 1) document.dispatchEvent(new CustomEvent('k:solved', { detail: 'fifty' }));
       if (st.solved) {
         const V = M.expected(k, m), W = M.expected(8, m), ratio = W / V;
         $('win-head').textContent = st.round < 3 ? `Shipped: rung ${k} at ${m} labels` : 'Theo concedes: a bias it is';
@@ -382,6 +393,11 @@
       loop.start();
     }
 
+    function trainAround() {
+      const { need } = shipStatus(), k = st.k;
+      need.filter(x => x !== k).concat(k).forEach(x => { st.k = x; train(RUNS); });
+    }
+
     function render() {
       if (explore) act1Render(); else act2Render();
       stage.resize();
@@ -399,60 +415,60 @@
         hints: {
           keep: 'Keep is perfect on the target that says keep everywhere and worst on the one that says junk everywhere. Junk is its mirror image. What does a mirror do to an average over all targets?',
           junk: 'Junk is perfect on the target that says junk everywhere and worst on the one that says keep everywhere. Keep is its mirror image. What does a mirror do to an average over all targets?',
-          majority: 'Majority’s worst case is milder, as in the duel. But in the duel the memorizer and majority had different worst cases. How did their averages compare?',
-          nearest: 'Copying a neighbour helps on targets where neighbours agree. For each such target there is one where they disagree. Which wins on average over all of them?',
+          majority: 'Majority’s worst case is milder, as in the duel. A milder worst case isn’t a lower average, though. On how many targets does voting help, and on how many does it hurt?',
+          nearest: 'Copying a neighbor helps when neighbors agree. Now count over all 256 targets: how often do two given messages carry the same label?',
         },
         explain: 'They all tie: every rule averages 0.2931 over the 256 targets. Their worst targets differ, so pick each rule and watch the stems move while the balance point stays put. Then move m.',
         onSolved: () => { change(() => { st.predicted = true; }); document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' })); },
         focusAfter: () => host.querySelector('[data-rule="majority"]'),
       });
-      host.querySelectorAll('[data-rule]').forEach(b => b.addEventListener('click', () => change(() => { st.rule = b.dataset.rule; })));
+      const show = K.hold(host);
+      host.querySelectorAll('[data-rule]').forEach(b => b.addEventListener('click', () => { if (b.dataset.rule !== st.rule) show('more'); change(() => { st.rule = b.dataset.rule; }); }));
       $('m').addEventListener('input', () => change(() => { st.m = Number($('m').value); }));
       $('pin').addEventListener('click', () => {
         st.pinned = snapshot();
         key($('key'), [...KEY1, ['k-pin', 'pinned rule and m']]);
         render();
       });
-      $('reset').addEventListener('click', () => {
-        change(() => { Object.assign(st, { rule: 'keep', m: 4, pinned: null }); });
-        key($('key'), KEY1);
-        $('reset').focus();
-      });
+      $('reset').addEventListener('click', restart);
+      $('intro').textContent = 'A small world: eight messages, a few of them labelled at random, and four rules for guessing the rest.';
     } else {
       ['explore-controls', 'pin', 'jump'].forEach(k => { $(k).hidden = true; });
       ['task', 'fix-controls'].forEach(k => { $(k).hidden = false; });
       $('reset').classList.add('quiet');
-      const keyFix = () => key($('key'), [['k-floor', 'approximation error, the floor'], ['k-run', 'one training sequence’s true risk'], ['k-mean', 'mean of your runs (with 200 or more)'], ...(st.solved ? [['k-exact k-soft', 'exact expected true risk'], ['k-exact', 'within 0.01 of the best']] : [])]);
-      keyFix();
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'One prediction before the first round. With a budget of 50 labels, about how many of the 256 cells of Theo’s table see at least one example?',
-        options: [['5', 'About 5'], ['25', 'About 25'], ['45', 'About 45'], ['50', 'About 50']], right: '45',
+        question: 'One prediction before the first round. With its 20 labels, about how many of the 256 cells of Theo’s table see at least one example?',
+        options: [['1', 'Just 1 or 2'], ['10', 'About 10'], ['19', 'About 19'], ['most', 'Most of the 256']], right: '19',
         hints: {
-          5: 'Your 5 reads 50/256 ≈ 0.2 as a count of cells, but it is the expected number of labels per cell. One cell stays empty when all 50 labels miss it. How likely is that, and how many of the 256 cells are left over?',
-          25: 'Your 25 would mean half the labels land in a cell already taken. A label collides only with the cells taken so far, and here they never reach a fifth of the 256. How many of the 50 collide, then?',
-          50: 'Your 50 would mean no two labels ever share a cell. With 256 cells, once 25 labels are in, the next one has about a one-in-ten chance of landing in a taken cell. Do a few of the 50 collide?',
+          1: '20/256 is the number of labels per cell, and it is small. But the question counts cells: every label lands somewhere. How many different places can 20 of them hit?',
+          10: 'That would mean half the labels land in a cell already taken. A label collides only with the cells taken before it, at most 19 of 256. How often can that happen?',
+          most: '20 labels can fill at most 20 cells, one each.',
         },
-        explain: 'About 45: each cell stays empty with chance (255/256)⁵⁰ ≈ 0.822, so 256 × 0.178 ≈ 45.5 cells see an example and about 210 say keep. That is why Theo’s filter averages 0.424 at 50 labels, about four times the best rung. Now find the best rung yourself, one budget at a time.',
+        explain: 'About 19: each cell stays empty with chance (255/256)²⁰ ≈ 0.925, so 256 × 0.075 ≈ 19.3 cells see an example, and the rest say keep. Now find the best rung yourself, one budget at a time.',
         onSolved: () => { st.predicted = true; render(); },
         focusAfter: () => $('rung'),
       });
       $('rung').addEventListener('input', () => { st.k = Number($('rung').value); st.message = ''; render(); });
       $('once').addEventListener('click', () => { train(1); render(); });
-      $('many').addEventListener('click', () => { train(RUNS); render(); });
-      $('ship').addEventListener('click', () => { ship(); keyFix(); render(); ($('ship').disabled ? $('another') : $('ship')).focus(); });
+      $('many').addEventListener('click', () => { trainAround(); render(); });
+      $('ship').addEventListener('click', () => { ship(); render(); ($('ship').disabled ? $('another') : $('ship')).focus(); });
       $('another').addEventListener('click', () => {
         const next = st.round < 3 ? st.round + 1 : 0;
         if (next === 0) st.plays++;
         Object.assign(st, freshRound(next, SEED + 11 + 97 * (st.plays * 4 + next)), { message: '' });
-        st.inboxShown = 0; $('ask').hidden = true; keyFix(); render(); $('rung').focus();
+        st.inboxShown = 0; $('ask').hidden = true; render(); $('rung').focus();
       });
-      $('reset').addEventListener('click', () => {
-        if (st.solved) return;
-        Object.assign(st, freshRound(st.round, st.seed + 1), { message: '' });
-        render(); $('reset').focus();
-      });
+      $('reset').textContent = 'Start over';
+      $('reset').addEventListener('click', restart);
+      $('intro').textContent = 'Theo’s filter is a table with 256 cells, one for each possible message, and the first round gives it 20 labels.';
+    }
+    function restart() {
+      loop.stop();
+      cancelAnimationFrame(counting);
+      mount(host, mode);
+      host.querySelector('.k-ask button').focus();
     }
     render();
     return { host };

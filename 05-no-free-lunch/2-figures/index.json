@@ -1,7 +1,7 @@
 {
   "pairing": {
     "title": "Twins at one unseen message",
-    "caption": "Two targets that differ only at 110, which the training sequence never shows. The outlined messages carry the same labels in both grids, so the learner gets the same examples and returns the same h. Whatever h says at 110, exactly one of the twins catches it.",
+    "caption": "The learner is shown 01 and 10, which the twins label alike, so it can’t tell them apart. Whatever it says about 11, it’s wrong on exactly one of the two.",
     "animated": true,
     "phone": true
   },
@@ -19,7 +19,7 @@
   },
   "tradeoff": {
     "title": "Fifty labels pick a rung",
-    "caption": "With 50 labels, each extra feature lowers the approximation error and raises the expected estimation error. Their sum is lowest at k = 4, a 16-cell table, at 0.105; Theo’s universal filter, k = 8, is at 0.424.",
+    "caption": "With 50 labels, adding features never raises the approximation error, and past a few it drives the expected estimation error up fast. Their sum is lowest at k = 4, a 16-cell table, at 0.105; Theo’s universal filter, k = 8, is at 0.424.",
     "animated": true,
     "phone": true
   }

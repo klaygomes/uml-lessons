@@ -1,0 +1,106 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+universal learner:
+  kind: idea
+  tip: "One learner, with one fixed number of examples, far fewer than there are messages, that does well on every task."
+  formal: A learner \(A\) and a size \(m\) below half the number of messages such that for every \(\mathcal D\), \(A(S)\) with \(S \sim \mathcal D^m\) has small true risk with high probability.
+universal filter:
+  kind: mail
+  tip: "Theo’s filter: it allows every possible way of labelling messages, fits the examples, and says keep to messages it hasn’t seen."
+  formal: ERM over all functions \(\mathcal X \to \{0,1\}\), ties broken by keep.
+learning task:
+  also: [learning tasks]
+  kind: idea
+  tip: "How labelled mail arrives: which messages come how often, and with which labels."
+  formal: A distribution \(\mathcal D\) over \(\mathcal X \times \{0,1\}\).
+target:
+  also: [targets]
+  kind: idea
+  only: ["5"]
+  tip: "The rule that says which messages are really junk in one task. The adversary picks it."
+  formal: A function \(f: C \to \{0,1\}\) that labels the messages of the task.
+expected true risk:
+  kind: idea
+  tip: "How wrong the learner is on new mail, averaged over every training sequence it might have been given."
+  formal: \(\mathbb E_{S \sim \mathcal D^m}[L_{\mathcal D}(A(S))]\).
+twin:
+  also: [twins]
+  kind: idea
+  only: ["5"]
+  tip: "The target with the same labels everywhere except at one message the learner wasn’t shown."
+catch rate:
+  kind: idea
+  tip: "The share of targets for which the learner’s guess at one unseen message is wrong."
+approximation error:
+  kind: idea
+  tip: "What even the best rule in your class gets wrong."
+  formal: \(\varepsilon_{\mathrm{app}} = \min_{h \in \mathcal H} L_{\mathcal D}(h)\).
+estimation error:
+  kind: idea
+  tip: "How much worse the rule ERM picked is than the best rule in the class."
+  formal: \(\varepsilon_{\mathrm{est}} = L_{\mathcal D}(h_S) - \varepsilon_{\mathrm{app}}\), where \(h_S\) is ERM’s pick on \(S\).
+bias-complexity tradeoff:
+  kind: idea
+  tip: "A richer class can get closer to the truth, but needs more examples to find the good rule in it."
+overfitting:
+  also: [overfit, overfits]
+  kind: idea
+  tip: "The class is so rich for the number of examples that a rule can fit them by coincidence."
+underfitting:
+  also: [underfit, underfits]
+  kind: idea
+  tip: "The class is so poor that even its best rule is wrong too often."
+rung:
+  also: [rungs]
+  kind: mail
+  only: ["5"]
+  tip: "One class of the ladder: rung k holds the rules that look only at the first k features."
+cell:
+  also: [cells]
+  kind: mail
+  only: ["5"]
+  tip: "One setting of the features a table looks at, for example FREE on and link off."
+table learner:
+  kind: mail
+  tip: "Takes a majority vote of the examples in each cell; a tie or an empty cell says keep."
+  formal: ERM over \(\mathcal H_k\), the rules that depend only on the first \(k\) features.
+label budget:
+  also: [label budgets]
+  kind: mail
+  tip: "How many messages you can afford to have labelled."
+"symbol c":
+  symbol: "C"
+  kind: symbol
+  only: ["5"]
+  tip: "A set of 2m messages out of the domain, on which the hard task lives."
+"symbol di":
+  symbol: "cal D_i"
+  kind: symbol
+  only: ["5"]
+  tip: "Task number i: messages of C drawn evenly, labelled by target number i."
+"symbol fi":
+  symbol: "f_i"
+  kind: symbol
+  only: ["5"]
+  tip: "Target number i, one of all the ways to label the messages of C."
+"symbol eapp":
+  symbol: "ε_app"
+  kind: symbol
+  tip: "The approximation error: what the best rule in the class gets wrong."
+"symbol eest":
+  symbol: "ε_est"
+  kind: symbol
+  tip: "The estimation error: how far ERM’s pick is from the best rule in the class."
+"symbol hk":
+  symbol: "cal H_k"
+  kind: symbol
+  only: ["5"]
+  tip: "Rung k of the ladder: all rules that look only at the first k features."
+PAC learnable:
+  also: [PAC learnability]
+  kind: idea
+  tip: "Enough examples make one learner nearly right, nearly always, on every task the class can solve, and how many is enough never depends on the task."
+No-Free-Lunch theorem:
+  also: [No-Free-Lunch]
+  kind: idea
+  tip: "If a learner gets fewer examples than half the number of possible messages, there is some world where it has a real chance of doing badly, although another learner would do fine there."
+  formal: Labels 0 and 1, any deterministic learner \(A\), any \(m < |\mathcal X|/2\): there are a distribution \(\mathcal D\) and a perfect labelling such that, with probability at least \(1/7\) over \(m\) independent draws, the true risk of \(A(S)\) is at least \(1/8\).

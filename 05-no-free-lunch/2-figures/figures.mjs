@@ -9,55 +9,52 @@ export default k => {
 
   const pairing = L => {
     const ph = L.phone;
-    const G = ph ? { cw: 26, ch: 30, px: 35, py: 39, xs: [16, 172], y0: 64 } : { cw: 48, ch: 36, px: 58, py: 46, xs: [36, 342], y0: 64 };
-    const gw = 4 * G.px - (G.px - G.cw), gh = 2 * G.py - (G.py - G.ch);
-    const SEEN = ['000', '011', '101'];
-    const cellAt = (x0, r, c) => [x0 + c * G.px, G.y0 + r * G.py];
+    const G = ph ? { cw: 58, ch: 40, px: 64, py: 46, xs: [20, 178], y0: 64 } : { cw: 80, ch: 44, px: 90, py: 52, xs: [50, 380], y0: 64 };
+    const gw = G.px + G.cw, gh = G.py + G.ch;
+    const SEEN = ['01', '10'];
+    const cellAt = (x0, msg) => [x0 + Number(msg[1]) * G.px, G.y0 + Number(msg[0]) * G.py];
     const grid = twin => {
       const x0 = G.xs[twin ? 1 : 0];
-      return range(0, 1).map(r => range(0, 3).map(c => {
-        const msg = `${r}${c >> 1}${c & 1}`;
-        const junk = r === 1 && !(twin && msg === '110');
-        const [x, y] = cellAt(x0, r, c);
+      return ['00', '01', '10', '11'].map(msg => {
+        const junk = msg[0] === '1' && !(twin && msg === '11');
+        const [x, y] = cellAt(x0, msg);
         return g({}, rect(x, y, G.cw, G.ch, { cls: junk ? 'l5-junk' : 'l5-keep' }),
-          text(x + G.cw / 2, y + G.ch / 2 + 4, msg, { cls: junk ? 'l5-on-junk' : 'k-num' }));
-      }));
+          text(x + G.cw / 2, y + G.ch / 2 + 4, `${msg} ${junk ? 'junk' : 'keep'}`, { cls: junk ? 'l5-on-junk' : 'k-num' }));
+      });
     };
     const seen = twin => SEEN.map(msg => {
-      const [x, y] = cellAt(G.xs[twin ? 1 : 0], Number(msg[0]), parseInt(msg.slice(1), 2));
-      return rect(x - 3.5, y - 3.5, G.cw + 7, G.ch + 7, { cls: 'l5-seen' });
+      const [x, y] = cellAt(G.xs[twin ? 1 : 0], msg);
+      return rect(x - 4, y - 4, G.cw + 8, G.ch + 8, { cls: 'l5-seen' });
     });
     const differ = twin => {
-      const [x, y] = cellAt(G.xs[twin ? 1 : 0], 1, 2);
-      return rect(x - 2, y - 2, G.cw + 4, G.ch + 4, { cls: 'l5-differ' });
+      const [x, y] = cellAt(G.xs[twin ? 1 : 0], '11');
+      return rect(x - 3, y - 3, G.cw + 6, G.ch + 6, { cls: 'l5-differ' });
     };
     const mid = G.xs.map(x => x + gw / 2);
-    const B = ph ? { x: 96, y: 168, w: 128, h: 56 } : { x: 208, y: 184, w: 184, h: 56 };
-    const by = B.y + B.h / 2, top = G.y0 + gh + 8;
-    const vy = ph ? 256 : 276;
+    const top = G.y0 + gh + 8;
+    const B = ph ? { x: 80, y: 184, w: 160, h: 56 } : { x: 208, y: 188, w: 184, h: 56 };
+    const vy = ph ? 272 : 280;
     const sw = (x, y, cls) => rect(x, y - 11, 20, 14, { cls });
     const legendRows = ph
-      ? [[16, 316, 'l5-junk', 'junk'], [16, 340, 'l5-keep', 'keep'], [16, 364, 'l5-seen', 'in the training sequence'], [16, 388, 'l5-differ', 'the only cell where they differ']]
-      : [[40, 336, 'l5-junk', 'junk'], [130, 336, 'l5-keep', 'keep'], [220, 336, 'l5-seen', 'in the training sequence'], [40, 362, 'l5-differ', 'the only cell where the twins differ']];
+      ? [[20, 334, 'l5-seen', 'shown to the learner'], [20, 362, 'l5-differ', 'the twins differ here']]
+      : [[130, 338, 'l5-seen', 'shown to the learner'], [340, 338, 'l5-differ', 'the twins differ here']];
     return [
       rich(mid[0], 44, ['target f'], 'k-name', 'middle'),
-      rich(mid[1], 44, ['its twin f′'], 'k-name', 'middle'),
+      rich(mid[1], 44, ['its twin'], 'k-name', 'middle'),
       grid(false), grid(true), differ(false), differ(true),
-      step(1, 'the training messages 000, 011 and 101 are outlined in both grids, with the same labels', g({ anim: { k: 'in', d: 0.3, len: 0.8 } }, seen(false), seen(true))),
-      step(2, 'both twins hand the learner the same examples, so it returns the same hypothesis h, which says keep at 110',
+      step(1, 'the learner is shown 01 and 10, with the same labels in both targets', g({ anim: { k: 'in', d: 0.3, len: 0.8 } }, seen(false), seen(true))),
+      step(2, 'both twins hand the learner the same examples, so it returns the same rule, which says keep at 11',
         g({ anim: { k: 'in', d: 1.4, len: 0.8 } },
-          arrow(L.slug, [[mid[0], top], [mid[0], by], [B.x - 2, by]]),
-          arrow(L.slug, [[mid[1], top], [mid[1], by], [B.x + B.w + 2, by]])),
-        box(B.x, B.y, B.w, B.h, { name: 'same examples', sub: 'h(110) = keep', anim: { k: 'in', d: 1.4, len: 0.8 } })),
-      step(3, 'target f says junk at 110, so h is wrong there; the twin says keep, so h is right there',
+          arrow(L.slug, [[mid[0], top], [mid[0], B.y + B.h / 2], [B.x - 2, B.y + B.h / 2]]),
+          arrow(L.slug, [[mid[1], top], [mid[1], B.y + B.h / 2], [B.x + B.w + 2, B.y + B.h / 2]])),
+        box(B.x, B.y, B.w, B.h, { name: 'same examples', sub: 'says 11 = keep', anim: { k: 'in', d: 1.4, len: 0.8 } })),
+      step(3, 'the target says junk at 11, so the learner is wrong there; the twin says keep, so it is right',
         g({ anim: { k: 'in', d: 2.6, len: 0.8 } },
-          cross(G.xs[0] + 8, vy),
-          text(G.xs[0] + 22, vy + 4, 'f(110) = junk', { anchor: 'start', cls: 'k-num' }),
-          text(G.xs[0] + 22, vy + 22, ph ? 'h is wrong' : 'h says keep: wrong', { anchor: 'start', cls: 'k-num-accent' })),
+          cross(G.xs[0] + 16, vy),
+          text(G.xs[0] + 32, vy + 4, 'wrong at 11', { anchor: 'start', cls: 'k-num-accent' })),
         g({ anim: { k: 'in', d: 3.2, len: 0.8 } },
-          check(G.xs[1] + 8, vy, { cls: 'k-check l5-plain' }),
-          text(G.xs[1] + 22, vy + 4, 'f′(110) = keep', { anchor: 'start', cls: 'k-num' }),
-          text(G.xs[1] + 22, vy + 22, ph ? 'h is right' : 'h says keep: right', { anchor: 'start', cls: 'k-num' }))),
+          check(G.xs[1] + 16, vy, { cls: 'k-check l5-plain' }),
+          text(G.xs[1] + 32, vy + 4, 'right at 11', { anchor: 'start', cls: 'k-num' }))),
       legendRows.map(([x, y, cls, label]) => g({}, sw(x, y, cls), text(x + 30, y, label, { anchor: 'start', cls: 'k-label' }))),
     ];
   };
@@ -139,10 +136,10 @@ export default k => {
     const Y = v => Z.y0 - v * Z.s;
     const lines = (y0, rows) => rows.map(([s, cls], i) => text(Z.tx, y0 + i * 18, s, { anchor: 'start', cls }));
     const bracket = (lo, hi) => path(`M${Z.br - 6} ${Y(hi) + 2}L${Z.br} ${Y(hi) + 2}L${Z.br} ${Y(lo) - 2}L${Z.br - 6} ${Y(lo) - 2}`, { cls: 'l5-br' });
-    const est = ph ? [['estimation error 0.25', 'k-name'], ['ERM trusted two examples', 'k-label'], ['and picked “junk exactly', 'k-label'], ['when a link without FREE”,', 'k-label'], ['wrong on 10 and 11', 'k-label'], ['the pigeon’s failure', 'k-note']]
-      : [['estimation error 0.25', 'k-name'], ['ERM trusted two examples and picked', 'k-label'], ['“junk exactly when a link without FREE”,', 'k-label'], ['wrong on 10 and 11: half the mail', 'k-label'], ['the pigeon’s failure', 'k-note']];
-    const app = ph ? [['approximation', 'k-name'], ['error 0.25', 'k-name'], ['the best in the class,', 'k-label'], ['“junk exactly when FREE”,', 'k-label'], ['is still wrong on 01', 'k-label'], ['the rat’s failure', 'k-note']]
-      : [['approximation error 0.25', 'k-name'], ['the best in the class, “junk exactly', 'k-label'], ['when FREE”, is still wrong on 01', 'k-label'], ['the rat’s failure', 'k-note']];
+    const est = ph ? [['estimation error 0.25', 'k-name'], ['ERM trusted two examples', 'k-label'], ['and picked “junk exactly', 'k-label'], ['when a link without FREE”,', 'k-label'], ['wrong on 10 and 11', 'k-label'], ['ERM’s shortfall', 'k-note']]
+      : [['estimation error 0.25', 'k-name'], ['ERM trusted two examples and picked', 'k-label'], ['“junk exactly when a link without FREE”,', 'k-label'], ['wrong on 10 and 11: half the mail', 'k-label'], ['ERM’s shortfall', 'k-note']];
+    const app = ph ? [['approximation', 'k-name'], ['error 0.25', 'k-name'], ['the best in the class,', 'k-label'], ['“junk exactly when FREE”,', 'k-label'], ['is still wrong on 01', 'k-label'], ['the price of the bet', 'k-note']]
+      : [['approximation error 0.25', 'k-name'], ['the best in the class, “junk exactly', 'k-label'], ['when FREE”, is still wrong on 01', 'k-label'], ['the price of the bet', 'k-note']];
     const estTop = (Y(0.5) + Y(0.25)) / 2 - (est.length - 1) * 9 + 4;
     const appTop = (Y(0.25) + Y(0)) / 2 - (app.length - 1) * 9 + 4;
     return [
@@ -185,9 +182,9 @@ export default k => {
       rich(P.x0 - 8, P.y1 + 40, ['|', H, { sub: 'k' }, '|'], 'k-tick', 'end'),
       text(P.x1, P.y1 + (ph ? 80 : 62), 'k: features the table looks at', { anchor: 'end', cls: 'k-tick' }),
       sizeRow,
-      step(1, 'the approximation error falls on every rung, from 0.484 to 0',
+      step(1, 'the approximation error never rises from one rung to the next, and goes from 0.484 to 0',
         path(poly(APP), { cls: 'k-curve-soft', anim: { k: 'in', d: 0.2, len: 0.9 } })),
-      step(2, 'the expected estimation error rises, slowly and then fast, to 0.424',
+      step(2, 'the expected estimation error stays small for the first rungs, then rises fast, to 0.424',
         path(poly(EST), { cls: 'l5-dotted', anim: { k: 'in', d: 1.3, len: 0.9 } })),
       step(3, 'their sum, the expected true risk of the table learner',
         path(poly(TOT), { cls: 'k-curve', pathLength: 1, anim: { k: 'draw', d: 2.4, len: 1.2 } }),
@@ -234,9 +231,9 @@ export default k => {
   });
 
   return [
-    fig('pairing', [380, 404], 'Twins at one unseen message',
-      'Two grids of the eight three-bit messages, one for a target f that says junk exactly when FREE is on, one for its twin, which differs only at 110; the training messages 000, 011 and 101 carry the same labels in both, so the learner returns the same hypothesis h, which says keep at 110: wrong for f, right for the twin.',
-      'Two targets that differ only at 110, which the training sequence never shows. The outlined messages carry the same labels in both grids, so the learner gets the same examples and returns the same h. Whatever h says at 110, exactly one of the twins catches it.',
+    fig('pairing', [356, 380], 'Twins at one unseen message',
+      'Two grids of the four two-bit messages: a target that says junk when the first bit is on, and its twin, which differs only at 11. The learner is shown 01 and 10, labelled the same in both, so it returns the same rule, which says keep at 11: wrong for the target, right for the twin.',
+      'The learner is shown 01 and 10, which the twins label alike, so it can’t tell them apart. Whatever it says about 11, it’s wrong on exactly one of the two.',
       pairing, 3),
     fig('averaging', [544, 548], 'Max, average, min in the four-message duel',
       'A 16 by 16 grid for the four-message duel with the memorizer: rows are the 16 targets, columns the 16 training sequences, each cell shaded by the true risk 0, 1/4, 2/4 or 3/4; every column averages 3/8 or 1/4 over the targets, the whole grid averages 0.28125, and the worst row, target 1111, averages 0.5625.',
@@ -248,7 +245,7 @@ export default k => {
       decomposition),
     fig('tradeoff', [450, 470], 'Fifty labels pick a rung',
       'For the table learner with 50 labels in the eight-feature world, plotted against the number of features k from 0 to 8: the approximation error falls from 0.484 to 0, the expected estimation error rises from about 0 to 0.424, and their sum is lowest at k = 4, 0.105; at k = 8, Theo’s universal filter, it is 0.424.',
-      'With 50 labels, each extra feature lowers the approximation error and raises the expected estimation error. Their sum is lowest at k = 4, a 16-cell table, at 0.105; Theo’s universal filter, k = 8, is at 0.424.',
+      'With 50 labels, adding features never raises the approximation error, and past a few it drives the expected estimation error up fast. Their sum is lowest at k = 4, a 16-cell table, at 0.105; Theo’s universal filter, k = 8, is at 0.424.',
       tradeoff, 4),
   ];
 };

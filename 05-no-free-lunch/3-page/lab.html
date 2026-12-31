@@ -49,23 +49,24 @@
 </style>
 <template id="nfl-lab">
   <div class="task" data-k="task" hidden><p class="story" data-k="task-text"></p><p class="k-target" data-k="target"></p></div>
+  <p class="story" data-k="intro"></p>
   <div data-k="ask"></div>
   <div data-k="explore-controls">
-    <p class="note">Every rule copies the label of each message it has seen. On a message it hasn’t seen, <i>keep</i> says keep, <i>junk</i> says junk, <i>majority</i> takes the majority of the m labels it saw (repeats count, a tie says keep), and <i>nearest</i> copies the seen message that differs in the fewest features (a tie goes to the smaller message, 000 first). A target is written as its eight labels in the order 000, 001, …, 111, with 1 for junk.</p>
+    <p class="note">Every rule repeats the label of a message it has seen. For the others: <i>keep</i> says keep, <i>junk</i> says junk, <i>majority</i> takes the majority of the labels it saw (repeats count, a tie says keep), <i>nearest</i> copies the seen message that differs in the fewest features (a tie goes to the smaller one, 000 first). A target is its eight labels in the order 000 to 111, 1 for junk.</p>
     <div class="k-rules" role="group" aria-label="Rule for unseen messages">
       <button type="button" data-rule="keep" aria-pressed="true">Keep<span class="k-size">unseen: keep</span></button>
       <button type="button" data-rule="junk" aria-pressed="false">Junk<span class="k-size">unseen: junk</span></button>
       <button type="button" data-rule="majority" aria-pressed="false">Majority<span class="k-size">of the seen labels</span></button>
-      <button type="button" data-rule="nearest" aria-pressed="false">Nearest<span class="k-size">seen neighbour</span></button>
+      <button type="button" data-rule="nearest" aria-pressed="false">Nearest<span class="k-size">seen neighbor</span></button>
     </div>
-    <div class="control">
+    <div class="control" data-after="more">
       <label data-for="m">Training messages, m: <output data-k="m-out">4</output></label>
       <input data-k="m" type="range" min="1" max="8" step="1" value="4">
       <div class="ends" aria-hidden="true"><span>1</span><span>8</span></div>
     </div>
   </div>
   <div data-k="fix-controls" hidden>
-    <p class="note">The world: 256 messages with eight features, F, L, U, N, A, R, M and I, all equally likely; the points rule is hidden. Rung k is the class H<sub>k</sub> of k-feature tables: one label for each of the 2<sup>k</sup> settings of the first k features. ERM over it is the table learner, a majority vote in each cell, with ties and empty cells labelled keep. Rung 8 is Theo’s universal filter. The pale block under each rung is its approximation error, the floor no training sequence can get below.</p>
+    <p class="note">256 messages, eight features, all equally likely. The points rule is hidden from the filter. Rung k is the table learner on the first k features: a majority vote in each cell, ties and empty cells say keep. Rung 8 is Theo’s filter. The pale block under each rung is its approximation error.</p>
     <div class="k-train-row">
       <div class="control">
         <label data-for="rung">Rung, k: <output data-k="rung-out">8</output></label>
@@ -75,7 +76,7 @@
     </div>
     <div class="k-actions">
       <button type="button" data-k="once">Train once</button>
-      <button type="button" data-k="many">Train 200 times</button>
+      <button type="button" data-k="many">Train 200 times, neighbors too</button>
       <button type="button" class="k-primary" data-k="ship">Ship this rung</button>
     </div>
     <p class="k-ship-note" data-k="ship-note"></p>
@@ -89,15 +90,15 @@
     <canvas data-k="inbox" class="k-inbox" role="img"></canvas>
     <p class="k-inbox-key">Each square is one fresh message; amber squares are the ones the shipped hypothesis gets wrong.</p>
   </div>
-  <div class="readout" aria-live="polite">
+  <div class="readout" data-k="readout" aria-live="polite">
     <div class="result" data-k="result"></div>
     <p data-k="why"></p>
     <p class="compare" data-k="compare" hidden></p>
   </div>
-  <div class="row">
-    <button type="button" data-k="pin">Pin this</button>
+  <div class="row" data-k="row">
+    <button type="button" data-k="pin" data-after="more">Pin this</button>
     <button type="button" class="quiet" data-k="another" hidden>Next round</button>
-    <button type="button" data-k="reset">Reset</button>
+    <button type="button" data-k="reset" data-after="more">Reset</button>
   </div>
   <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
 </template>
