@@ -1,8 +1,16 @@
 (() => {
   const SCOPE = '.lab, .act2, figure';
   const UNTOUCHED = 'pre, code, .code, .k-runbox, input, textarea, script, style, .katex, math, option:not([value])';
-  const NAMED = /(?:[\[({]|[A-Za-z_]|\b(?:versão|version|Python|Pyodide|lição|seção|teorema|lema|corolário|lesson|section|theorem|lemma) )$/i;
-  const brazilian = text => String(text).replace(/\d+(?:[.,]\d+)*/g, (number, at, all) => {
+  const NAMED = /(?:[A-Za-z_]|\b(?:versão|version|Python|Pyodide|lição|seção|teorema|lema|corolário|lesson|section|theorem|lemma) )$/i;
+  const LIST = /[\[{]\s*[−-]?\d[\d.]*(?:,\s*[−-]?\d[\d.]*)+\s*[\]}]/g;
+  const POINT = /\(\s*[−-]?\d+(?:\.\d+)?(?:,\s+[−-]?\d+(?:\.\d+)?)+\s*\)/g;
+  const spaced = text => text.replace(POINT, point => (point.includes('.') ? point.replace(/,\s+/g, '; ') : point));
+  const brazilian = text => {
+    const lists = [];
+    const kept = String(text).replace(LIST, list => `\uE000${lists.push(list) - 1}\uE001`);
+    return converted(spaced(kept)).replace(/\uE000(\d+)\uE001/g, (_, k) => lists[k]);
+  };
+  const converted = text => text.replace(/\d+(?:[.,]\d+)*/g, (number, at, all) => {
     if (NAMED.test(all.slice(0, at))) return number;
     if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(number)) return number.replace(/[.,]/g, mark => (mark === ',' ? '.' : ','));
     if (/^\d+\.\d+$/.test(number) && !/^[1-9]\d{0,2}\.\d{3}$/.test(number)) return number.replace('.', ',');

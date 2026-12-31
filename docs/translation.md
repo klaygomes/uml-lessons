@@ -74,7 +74,7 @@ It lists, for every translated lesson, strings that are new or gone, differences
 | `pt/leads.json` | `{"1": "question under the title in the lists"}` for translated lessons |
 | `pt/NN-slug/source.json` | Which English text the translation was made from |
 
-A lesson not yet translated appears in the Portuguese lists with "(em inglês)" and links to the English page. Sections and folds keep their English anchors, so links work in both editions. Once a Portuguese page exists, the English page gets the language switch and `hreflang` at its next build. The teacher's sheet is not translated.
+A lesson counts as translated once its `3-page.html` is built. Until then it appears in the Portuguese lists with "(em inglês)" and links to the English page. Sections and folds keep their English anchors, so links work in both editions. Once a Portuguese page exists, the English page gets the language switch and `hreflang` at its next build. The teacher's sheet is not translated.
 
 Build generated sources are ignored by git. Commit `1-prose.md`, `terms.yml`, `strings.json`, `source.json`, and the built `3-page.html`, `lesson.css`, `tokens.css`, `1-prose.html`.
 
@@ -120,6 +120,51 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | distribution-free | vale para qualquer distribuição (*distribution-free*) | Literatura: livre de distribuição, que soa traduzido |
 | label budget | orçamento (de rótulos) | Também nas figuras e nos controles; não alterne com “limite” |
 | spammers, bug, assert | spammers, bug, assert | Como se fala |
+| uniform convergence | convergência uniforme | Consagrado |
+| ε-representative sample | amostra (ou sequência) ε-representativa | Segue a literatura; feminino como “amostra” |
+| winner's curse | maldição do vencedor (*winner’s curse*) | Termo da economia já usado em português |
+| luck (of a row) | sorte | Sorte negativa = a linha parece melhor do que é; avise do sinal na primeira vez |
+| dashboard, row | painel (*dashboard* uma vez), linha | Curto nas figuras e usual no trabalho |
+| unbiased | não viesado (*unbiased*) | Estatística brasileira; diga que não é o viés indutivo |
+| expectation | esperança | Consagrado em probabilidade; “média” na conversa |
+| loss, loss function, 0-1 loss | perda, função de perda, perda 0-1 | Consagrados |
+| sample complexity | complexidade amostral | Consagrado |
+| accuracy parameter | parâmetro de acurácia | Literatura: acurácia, precisão |
+| agnostic PAC learnable | PAC aprendível agnosticamente (*agnostic PAC learnable*) | Literatura: aprendizado PAC agnóstico |
+| threshold | limiar; “corte” na conversa | Consagrado |
+| random variable, variance | variável aleatória, variância | Consagrados |
+| measure concentration | concentração de medida | Consagrado |
+| release note | nota de versão | Como na lição 1 |
+| realizability | realizabilidade | Literatura: hipótese de realizabilidade |
+| bad hypothesis, misleading sample | hipótese ruim, sequência enganosa | “Enganosa” diz o que ela faz |
+| finite-class guarantee | garantia da classe finita | Nome do resultado no curso |
+| conjunctions of literals | conjunções de literais | Lógica: consagrado |
+| confidence parameter | parâmetro de confiança | Consagrado |
+| PAC learnable | PAC aprendível | Literatura: PAC-aprendível, PAC learnable; sem hífen, como na linha agnóstica |
+| joint, marginal, conditional | distribuição conjunta, distribuição marginal, probabilidade condicional | Consagrados |
+| Bayes optimal predictor, Bayes risk | preditor ótimo de Bayes, risco de Bayes | Consagrados |
+| square loss | perda quadrática | Consagrado |
+| multiclass, regression, target set | multiclasse, regressão, conjunto alvo | Consagrados |
+| proper / representation-independent learning | aprendizado próprio / independente de representação | Literatura: aprendizado próprio e impróprio |
+| VC dimension | dimensão VC | Consagrado |
+| learning task, target | tarefa de aprendizado, alvo (função \(f\)) | Literatura: tarefa, função alvo |
+| expected true risk | risco verdadeiro esperado | Consagrado (risco esperado) |
+| universal learner, universal filter | aprendiz universal, filtro universal | Nomes da história |
+| twin (of a target) | gêmeo | Personagem da prova; feminino (“gêmea”) quando é uma hipótese, como na lição 1 |
+| catch rate | taxa de flagra | Termo do curso; fica na linha do “pegar no erro” |
+| approximation error, estimation error | erro de aproximação, erro de estimação | Consagrados |
+| bias-complexity tradeoff | tradeoff viés-complexidade | “Tradeoff” é o que se diz; na prosa, “troca” |
+| underfitting | underfitting | Como overfitting |
+| rung (ladder of classes) | degrau (escada de classes) | Imagem da lição 5 |
+| cell (of a table), table learner | célula, aprendiz de tabela | Consagrado / nome do curso |
+| Bayes risk | risco de Bayes | Consagrado |
+| shatter, shattered | fragmentar (*shatter* uma vez), fragmentado, fragmentação | Usado na literatura brasileira (Pestov, *Elementos da teoria de aprendizagem de máquina supervisionada*); “estilhaçar” quase não aparece |
+| labelling (of a set), restriction | rotulagem, restrição | Um rótulo para cada ponto; “restrição” é a matemática de sempre (restringir as funções ao conjunto) |
+| spam score | score de spam | “Score” é o que se diz no trabalho (score de crédito) |
+| interval, union of intervals, tightest interval | intervalo, união de intervalos, intervalo mais justo | “Justo” como roupa: sem folga |
+| indicator | indicadora (função indicadora) | Probabilidade em português |
+| certificate, certified | certificado, com certificado | A história do revisor depende da palavra |
+| fundamental theorem of statistical learning | teorema fundamental do aprendizado estatístico | Consagrado |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 

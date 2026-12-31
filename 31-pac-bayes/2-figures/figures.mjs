@@ -184,9 +184,9 @@ export default k => {
         circle(colX, P.Y(S.L), 4, { cls: 'l31-dot-hollow' }), diamond(colX, P.Y(S.margin), 5, 'l31-diamond'), square(colX, P.Y(S.cert), 8, 'l31-square'),
         T(colX, P.Y(S.cert) - 10, S.cert.toFixed(4), 'k-num', 'middle'),
         T(colX, P.y1 + 18, 'one', 'k-tick', 'middle'), T(colX, P.y1 + 34, 'threshold', 'k-tick', 'middle'))),
-      step(4, `lowest certificate ${B.cert.toFixed(4)} at width 0.01`, g(fade(4.2),
+      step(4, `lowest certificate about ${B.cert.toFixed(3)} near width 0.01`, g(fade(4.2),
         circle(P.X(Math.log10(B.width)), P.Y(B.cert), 7, { cls: 'l31-best' }),
-        T(P.X(Math.log10(B.width)), P.Y(0.07), `lowest ${B.cert.toFixed(4)}`, 'k-num-accent', 'middle'),
+        T(P.X(Math.log10(B.width)), P.Y(0.07), `lowest about ${B.cert.toFixed(3)}`, 'k-num-accent', 'middle'),
         line(P.X(Math.log10(B.width)), P.Y(B.cert) + 9, P.X(Math.log10(B.width)), P.Y(0.07) - 14, { cls: 'l31-lead' }))),
       T(px, 20, ph ? 'team prior, this week' : 'windows centred near 0.62, team prior, this week’s 650 labels', 'k-tick'),
     ];
@@ -198,14 +198,15 @@ export default k => {
       ['Hoeffding', 'one fixed h', 1], ['to an average', 'average ≤ m', 1], ['over the prior', 'prior fixed: swap ok', 1],
       ['Markov: good S', 'chance ≥ 1 − δ', 1], ['transfer', 'no probability', 0], ['every Q', 'on a good S', 0], ['Jensen', 'the theorem', 0],
     ];
+    const STEP = ['2a', '2b', '2c', '2d', '3a', '3b', '3c'];
     const bw = ph ? 216 : 132, bh = ph ? 56 : 72;
     const pos = i => (ph ? [52, 16 + i * (bh + 22)] : i < 4 ? [6 + i * (bw + 20), 24] : [6 + (i - 4) * (bw + 20), 148]);
     const boxes = B.map(([name, sub, rnd], i) => {
       const [x, y] = pos(i), last = i === 6;
       const cls = last ? 'l31-box-end' : rnd ? 'k-box' : 'l31-box-det';
       return g({}, rect(x, y, bw, bh, { cls: 'k-mask-box', rx: 6 }), rect(x, y, bw, bh, { cls, rx: 6 }),
-        ph ? [T(x - 10, y + bh / 2 + 5, String(i + 1), 'k-tick', 'end'), T(x + 12, y + 24, name, last ? 'k-name-accent' : 'k-name'), T(x + 12, y + 44, sub, 'l31-sub')]
-          : [T(x + 12, y + 20, `step ${i + 1}`, 'k-tick'), T(x + 12, y + 42, name, last ? 'k-name-accent' : 'k-name'), T(x + 12, y + 60, sub, 'l31-sub')]);
+        ph ? [T(x - 10, y + bh / 2 + 5, STEP[i], 'k-tick', 'end'), T(x + 12, y + 24, name, last ? 'k-name-accent' : 'k-name'), T(x + 12, y + 44, sub, 'l31-sub')]
+          : [T(x + 12, y + 20, `move ${STEP[i]}`, 'k-tick'), T(x + 12, y + 42, name, last ? 'k-name-accent' : 'k-name'), T(x + 12, y + 60, sub, 'l31-sub')]);
     });
     const links = [];
     for (let i = 0; i < 6; i++) {
@@ -219,7 +220,7 @@ export default k => {
     const legend = g({},
       rect(lx, ly - 12, 20, 14, { cls: 'k-box', rx: 3 }), T(lx + 28, ly, 'uses the random draw of S', 'k-label'),
       rect(lx + (ph ? 0 : 236), ly + (ph ? 12 : -12), 20, 14, { cls: 'l31-box-det', rx: 3 }),
-      T(lx + (ph ? 28 : 264), ly + (ph ? 24 : 0), 'holds for every S', 'k-label'));
+      T(lx + (ph ? 28 : 264), ly + (ph ? 24 : 0), 'no new randomness', 'k-label'));
     return [links, boxes, legend];
   };
 
@@ -264,7 +265,7 @@ export default k => {
     const rows = [
       ['uniform prior', 'all of Q on one h', 'finite class (lessons 2, 4), margin', `${S.finite[0]} vs ${S.finite[1]}`, false],
       ['description length', 'all of Q on one h', 'Occam (lesson 7b), certificate', `${S.occam[0]} vs ${S.occam[1]}`, false],
-      ['team prior', 'Q spread on a window', 'the committee, certificate', `${W.cert.toFixed(3)} vs 0.147 to 0.166`, true],
+      ['team prior', 'Q spread on a window', 'the committee, certificate', `${W.cert.toFixed(3)} vs 0.160 and 0.166`, true],
     ];
     if (ph) {
       const rx = 64, rw = 240, rh = 48, ys = [104, 216, 328];
@@ -304,8 +305,8 @@ export default k => {
       ['8', 'rules a computer can find in time', 'computation as well as labels', 'aside'],
       ['9a to 20', 'halfspaces, regularizers, margins, kernels', 'norm of the weights, the margin', 'price'],
       ['21a, 21b', 'a filter that keeps learning', 'against spammers who adapt', 'aside'],
-      ['22 to 25', 'mail nobody labelled', 'clusters, projections, models, features', 'aside'],
-      ['26 to 30', 'a class measured on the data at hand', ph ? 'Rademacher, Natarajan, scheme size' : 'Rademacher, covers, Natarajan dimension, scheme size', 'price'],
+      ['22 to 25', 'clusters, projections, models, features', 'some with labels, some without', 'aside'],
+      ['26 to 30', 'sharper ways to measure a class', ph ? 'Rademacher, Natarajan, scheme size' : 'Rademacher, covers, Natarajan dimension, scheme size', 'price'],
       ['31', 'a prior over the rules', 'D(Q‖P), the relative entropy', 'now'],
     ];
     const rx = ph ? 20 : 40, top = ph ? 112 : 112, pitch = ph ? 52 : 34;
@@ -329,9 +330,7 @@ export default k => {
           T(tx, ph ? y + 41 : y + 15, p, now ? 'l31-strong-accent' : kind === 'aside' ? 'l31-aside' : 'k-tick'));
       }),
       circle(rx, endY - 6, 7, { cls: 'l31-stop-end' }),
-      T(rx + 18, endY - 1, 'certified, explainable, adaptive', 'k-name-ok'),
-      ph ? [T(16, endY + 34, 'a bias chosen before the data,', 'k-note'), T(16, endY + 56, 'paid for in examples', 'k-note')]
-        : T(rx, endY + 34, 'a bias chosen before the data, paid for in examples', 'k-note'),
+      T(rx + 18, endY - 1, 'a committee with a certificate', 'k-name-ok'),
     ];
   };
 
@@ -392,27 +391,27 @@ export default k => {
       priorPosterior, 3),
     fig('relative-entropy', [300, 584], 'What the committee pays',
       `For each of the five thresholds, a dashed bar for the prior and a solid bar for the committee. The committee raises 0.60 from 0.4 to 0.6, a factor of 1.5 whose log is 0.405, and 0.65 from 0.2 to 0.4, a factor of 2 whose log is 0.693. Dropping the other three thresholds is free. The weighted sum 0.6 times 0.405 plus 0.4 times 0.693 gives a relative entropy of ${RB.D}. A second panel shows the team prior on the dial, a tall band from 0.55 to 0.65 over a thin floor, with the window from 0.60 to 0.64 filled: its prior mass is ${W.P}, so its price is ${W.D.toFixed(3)}; one threshold would cost ${S1.D.toFixed(1)}.`,
-      'The price is the posterior’s average log-factor of belief beyond the prior. Moving belief away from a threshold is free, and spreading it over a trusted window costs far less than pinning it on one threshold.',
+      'Each pile pays the log of how much it grew, averaged over where the belief sits now. Emptying a pile is free, and spreading belief over a trusted window costs far less than pinning it on one threshold.',
       relativeEntropy),
     fig('tradeoff', [304, 316], 'Accurate against cheap',
-      `A chart over the window width on a log scale, from 0.1 (the whole band) on the left to 0.001 on the right, under the team prior and this week’s 650 labels. The empirical risk falls from ${DATA.table.band[0]} to ${DATA.table.w001[0]}; the margin rises from ${DATA.tradeoff[0].margin.toFixed(4)} to ${DATA.tradeoff[DATA.tradeoff.length - 1].margin.toFixed(4)}; their sum, the certificate, dips under the reviewer’s line at 0.13 and is lowest, ${DATA.table.w01[2]}, at a width of 0.01. A separate column shows a single threshold: empirical risk ${S1.L}, margin ${S1.margin}, certificate ${S1.cert}.`,
+      `A chart over the window width on a log scale, from 0.1 (the whole band) on the left to 0.001 on the right, under the team prior and this week’s 650 labels. The empirical risk falls from ${DATA.table.band[0]} to ${DATA.table.w001[0]}; the margin rises from ${DATA.tradeoff[0].margin.toFixed(4)} to ${DATA.tradeoff[DATA.tradeoff.length - 1].margin.toFixed(4)}; their sum, the certificate, dips under the reviewer’s line at 0.13 and is lowest, about ${DATA.table.w01[2].toFixed(3)}, near a width of 0.01. A separate column shows a single threshold: empirical risk ${S1.L}, margin ${S1.margin}, certificate ${S1.cert}.`,
       'Narrowing the window buys accuracy and costs price. The certificate is lowest in the middle, at a window about 0.01 wide.',
       tradeoff, 4),
-    fig('proof-map', [276, 600], 'The proof in seven steps',
-      'Seven boxes in reading order. Step 1, Hoeffding, for one fixed hypothesis. Step 2 turns that tail into an average of at most m. Step 3 averages over the prior, allowed because the prior is fixed. Step 4, Markov, gives good training sequences with chance at least 1 minus delta. Steps 1 to 4 use the random draw of S. Step 5 transfers the bound to every posterior with no probability. Step 6 applies it to every Q on a good S. Step 7, Jensen, gives the theorem. Steps 5 to 7 hold for every S and are drawn dashed.',
-      'Steps 1 to 4 spend the randomness on the prior alone. Steps 5 to 7 hold for every training sequence, which is why the result covers every posterior at once.',
+    fig('proof-map', [276, 600], 'Moves 2 and 3, part by part',
+      'Seven boxes in reading order. 2a, Hoeffding, for one fixed hypothesis. 2b turns that tail into an average of at most m. 2c averages over the prior, allowed because the prior is fixed. 2d, Markov, gives good training sequences with chance at least 1 minus delta. 3a transfers from the prior to every posterior, for every S. 3b applies it to every Q on a good S. 3c, Jensen, gives the theorem. 3a to 3c use no new randomness and are drawn dashed.',
+      'Move 2 uses the draw of labels, and only the prior. 3a holds for every S and every Q. 3b and 3c apply it on a good S.',
       proofMap),
     fig('change-of-measure', [264, 548], 'Gain minus price has a ceiling',
       `Five thresholds with scores g of 1.0, 0.3, 2.0, 1.5 and 0.2. Three rows of bars: the prior P, 0.1, 0.2, 0.4, 0.2, 0.1; the committee Q, 0, 0, 0.6, 0.4, 0; and the tilted posterior Q star, ${RB.tilted.join(', ')}. A vertical gauge of gain minus price: the ceiling, log of the prior average of e to the g, is ${RB.ceiling}; the committee reaches ${RB.committee_lhs}, below it; the tilted posterior reaches ${RB.tilted_lhs} and touches it.`,
-      'Whatever posterior you pick, its average score minus its price stays under a ceiling set by the prior alone. The tilted posterior reaches the ceiling exactly.',
+      'Whatever posterior you pick, its average score minus its price never passes a ceiling set by the prior alone. The tilted posterior reaches the ceiling exactly.',
       changeOfMeasure),
     fig('special-cases', [248, 424], 'Old certificates inside the new one',
-      `A tree from the PAC-Bayes certificate with three branches. A uniform prior with all of Q on one hypothesis gives the finite-class certificate of lessons 2 and 4: margin ${SP.finite[0]} against ${SP.finite[1]}. A description-length prior with all of Q on one hypothesis gives Occam from lesson 7b: certificate ${SP.occam[0]} against ${SP.occam[1]}. The team prior with Q spread over a window gives the committee: certificate ${W.cert.toFixed(3)} against the older 0.147 to 0.166.`,
+      `A tree from the PAC-Bayes certificate with three branches. A uniform prior with all of Q on one hypothesis gives the finite-class certificate of lessons 2 and 4: margin ${SP.finite[0]} against ${SP.finite[1]}. A description-length prior with all of Q on one hypothesis gives Occam from lesson 7b: certificate ${SP.occam[0]} against ${SP.occam[1]}. The team prior with Q spread over a window gives the committee: certificate ${W.cert.toFixed(3)} against the older 0.160 and 0.166.`,
       'With all of Q on one hypothesis, PAC-Bayes recovers the older certificates and is slightly looser. It wins when the posterior spreads over many hypotheses the prior trusted together.',
       specialCases),
-    fig('journey', [480, 684], 'The end of the road',
-      'A road from the start, a filter that memorizes and guesses like a coin, through nine stops to a certified, explainable, adaptive filter. Each stop says what was committed before the data and how it was paid for in examples. Lesson 1: a hypothesis class, chosen first. Lessons 2 to 6b: a finite class, then a finite VC dimension, paid as the log of the class size and the VC dimension. Lessons 7a and 7b: weights and description lengths, paid as log of one over the weight and the description length. Lesson 8: rules a computer can find in time. Lessons 9a to 20: halfspaces, regularizers, margins and kernels, paid as the norm of the weights and the margin. Lessons 21a and 21b: a filter that keeps learning against spammers who adapt. Lessons 22 to 25: mail nobody labelled. Lessons 26 to 30: a class measured on the data at hand, paid as Rademacher complexity, covers, the Natarajan dimension and the size of a compression scheme. Lesson 31: a prior over the rules, paid as the relative entropy.',
-      'Every stop committed to something before the data and paid for it in examples.',
+    fig('journey', [446, 628], 'The end of the road',
+      'A road from the start, a filter that memorizes and guesses like a coin, through nine stops to a committee with a certificate. Each stop says what the filter committed to and, where there was one, the bill. Lesson 1: a hypothesis class, chosen first. Lessons 2 to 6b: a finite class, then a finite VC dimension, paid as the log of the class size and the VC dimension. Lessons 7a and 7b: weights and description lengths, paid as log of one over the weight and the description length. Lesson 8: rules a computer can find in time. Lessons 9a to 20: halfspaces, regularizers, margins and kernels, paid as the norm of the weights and the margin. Lessons 21a and 21b: a filter that keeps learning against spammers who adapt. Lessons 22 to 25: clusters, projections, models and features, some with labels and some without. Lessons 26 to 30: sharper ways to measure a class, paid as Rademacher complexity, covers, the Natarajan dimension and the size of a compression scheme. Lesson 31: a prior over the rules, paid as the relative entropy.',
+      'What each stretch of the road committed to and, where there was one, the bill.',
       journey),
   ];
 };

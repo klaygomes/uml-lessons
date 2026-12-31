@@ -1,4 +1,5 @@
 <style>
+.lab [hidden] { display: none !important; }
 .lab [data-k="explore-controls"]:not([hidden]), .lab [data-k="prior-controls"]:not([hidden]), .lab [data-k="window-controls"]:not([hidden]) { display: grid; gap: var(--space-3); }
 .lab .k-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .lab .k-group > span { font-weight: var(--weight-bold); margin-right: var(--space-1); }
@@ -128,6 +129,6 @@
     <button type="button" class="quiet k-toggle" data-k="pause" aria-pressed="false">Pause the motion</button>
     <button type="button" class="quiet" data-k="another" hidden>Try another three streams</button>
   </div>
-  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+  <p class="jump" data-k="jump"><a href="#fix-the-bug-write-the-prior-first">Ready for the real bug? Jump to the challenge.</a></p>
 </template>
 <div class="lab" id="lab"></div>

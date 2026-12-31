@@ -265,10 +265,10 @@
       $('compare').hidden = !st.pinned;
       if (st.pinned) {
         const P = st.pinned, s = stats();
-        if (P.rule === st.rule && P.m === st.m) $('compare').textContent = `Pinned: ${P.rule}, m = ${P.m}. It matches what you see now; change the rule or m to compare.`;
+        if (P.rule === st.rule && P.m === st.m) $('compare').textContent = `Pinned: ${RULE_LABEL[P.rule].toLowerCase()}, m = ${P.m}. It matches what you see now; change the rule or m to compare.`;
         else {
           const same = Math.abs(P.avg - s.average) < 1e-9, now = histogram(s.risks), alike = P.h.every((v, i) => v === now[i]), twin = P.risks.every((v, i) => Math.abs(v - s.risks[i]) < 1e-9);
-          $('compare').textContent = `Pinned: ${P.rule}, m = ${P.m}: average ${f4(P.avg)}, worst ${f4(P.worst)}, ${P.above} at or above 1/4. Now: ${st.rule}, m = ${st.m}: average ${f4(s.average)}, worst ${f4(s.worst)}, ${s.above}. ${!same ? 'The balance point moved, because m changed.' : twin ? `The same stems on the same targets${st.m === 1 ? ': with one message seen, these two are one rule' : ''}.` : alike ? 'The same stems, carried by different targets.' : 'Different stems, the same balance point.'}`;
+          $('compare').textContent = `Pinned: ${RULE_LABEL[P.rule].toLowerCase()}, m = ${P.m}: average ${f4(P.avg)}, worst ${f4(P.worst)}, ${P.above} at or above 1/4. Now: ${RULE_LABEL[st.rule].toLowerCase()}, m = ${st.m}: average ${f4(s.average)}, worst ${f4(s.worst)}, ${s.above}. ${!same ? 'The balance point moved, because m changed.' : twin ? `The same stems on the same targets${st.m === 1 ? ': with one message seen, these two are one rule' : ''}.` : alike ? 'The same stems, carried by different targets.' : 'Different stems, the same balance point.'}`;
         }
       }
     }

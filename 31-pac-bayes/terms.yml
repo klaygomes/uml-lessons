@@ -1,0 +1,79 @@
+chip:
+  also: [chips]
+  kind: mail
+  only: ["31"]
+  tip: "One tenth of your trust. You place ten of them on the five thresholds."
+prior:
+  also: [priors]
+  kind: idea
+  tip: "How much you trust each hypothesis, written down before the labelled messages exist. The shares add up to 1."
+  formal: a probability distribution \(P\) over \(\mathcal H\), fixed before \(S\) is drawn.
+prior score:
+  kind: idea
+  tip: "The share of trust the prior gives one hypothesis."
+posterior:
+  also: [posteriors, posterior distribution]
+  kind: idea
+  tip: "Your trust after you have looked: any shares over the hypotheses, chosen however you like."
+  formal: any probability distribution \(Q\) over \(\mathcal H\), which may depend on \(S\).
+Gibbs predictor:
+  also: [Gibbs predictors]
+  kind: idea
+  tip: "A randomized filter: for each message it draws one hypothesis, with the posterior's chances, and uses its answer."
+relative entropy:
+  also: [Kullback–Leibler divergence]
+  kind: idea
+  tip: "How far your trust moved, from the prior to the posterior. Zero if it didn't move, never negative."
+  formal: \(D(Q\|P) = \sum_{Q(h)>0} Q(h) \log \frac{Q(h)}{P(h)}\), infinite if \(Q\) uses a hypothesis with \(P(h) = 0\).
+price:
+  also: [prices]
+  kind: idea
+  only: ["31"]
+  tip: "What the certificate charges for moving your trust: the relative entropy."
+certificate:
+  also: [certificates, certified, certify, certifies]
+  kind: mail
+  only: ["31"]
+  tip: "A ceiling on the true risk that the reviewer can check. It holds except on an unlucky draw of labels."
+committee:
+  kind: mail
+  only: ["31"]
+  tip: "The team's nickname for its randomized filter: a mix of thresholds, one drawn for every message."
+gap:
+  also: [gaps]
+  kind: idea
+  only: ["31"]
+  tip: "True risk minus risk on the labels: how much better a hypothesis looks on the labels than it really is."
+  formal: \(\Delta(h) = L_{\mathcal D}(h) - L_S(h)\).
+positive part:
+  kind: idea
+  only: ["31"]
+  tip: "A number if it is above zero, and zero otherwise."
+good event:
+  kind: idea
+  only: ["31"]
+  tip: "The draws of labels on which the prior's score stays small. It has probability at least one minus delta."
+change of measure:
+  kind: idea
+  tip: "Trading an average under one distribution for an average under another, at a price."
+Gibbs posterior:
+  kind: idea
+  tip: "The prior, with each hypothesis shrunk the more the more mistakes it made on the labels, then rescaled to add up to one."
+PAC-Bayes rule:
+  kind: idea
+  tip: "Return the posterior whose certificate is smallest."
+junk score:
+  also: [junk scores]
+  kind: mail
+  only: ["31"]
+  tip: "A number from 0 to 1 the filter computes for each message. Higher looks junkier."
+restricted prior formula:
+  tex: Q_A(h) = P(h)/P(A)
+  kind: symbol
+  only: ["31"]
+  tip: "Inside the set, each hypothesis keeps its old share, scaled up so the shares add to 1 again."
+loss signature:
+  tex: \ell: \mathcal H \times Z \to [0, 1]
+  kind: symbol
+  only: ["31"]
+  tip: "The loss is a function: a hypothesis and an example go in, a number from 0 to 1 comes out."

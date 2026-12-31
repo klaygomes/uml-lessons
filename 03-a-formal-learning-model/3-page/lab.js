@@ -19,7 +19,7 @@
   ];
 
   const num = n => n.toLocaleString('en-US');
-  const r3 = v => v.toFixed(3);
+  const r3 = v => v.toFixed(v < 1 ? 3 : 2);
   const pc = p => (p < 0.0001 ? 'under 0.01%' : p >= 0.1 ? `${(p * 100).toFixed(1)}%` : `${(p * 100).toPrecision(3)}%`);
   const dec = v => String(Number(v.toFixed(3)));
   const f2 = v => v.toFixed(2);

@@ -16,7 +16,7 @@
 
   const t9 = t => t.toFixed(9);
   const winText = (a, b) => { if (b - a <= M.GRID * 1.5) return `threshold ${t9((a + b) / 2)}`; const d = Math.min(9, Math.max(3, Math.ceil(-Math.log10(b - a) - 1e-9) + 1)); return `[${a.toFixed(d)}, ${b.toFixed(d)}]`; };
-  const sci = v => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${m.toFixed(1)} × 10${String(e).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`; };
+  const sci = v => { let e = Math.floor(Math.log10(v)), m = v / 10 ** e; if (m >= 9.95) { m = 1; e += 1; } return `${m.toFixed(1)} × 10${String(e).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`; };
   const trustText = v => (v >= 0.001 ? f4(v) : sci(v));
   const quiet = (S, a, b) => { for (let i = 0; i < S.m; i++) if (S.s[i] > a && S.s[i] < b) return false; return true; };
 
@@ -178,11 +178,11 @@
       else if (P.kind === 'flat') out.push(`Flat prior: every threshold has the same trust, so the window’s trust is just its width, ${WLABEL[st.wi]}, and its price is log(1/${WLABEL[st.wi]}) = ${f4(D)}.${Math.abs(a - 0.6) < 1e-9 && Math.abs(b - 0.64) < 1e-9 ? ' The team’s band made the same window cost 0.9253.' : ''}`);
       else if (Math.abs(a - P.lo) < 1e-9 && Math.abs(b - P.hi) < 1e-9) out.push(`The whole band: the posterior is the prior restricted to the band, which holds ${f4(T)} of the trust, so the price is only log(1/${f4(T)}) = ${f4(D)}. But it averages in thresholds far from the labels’ best, so the empirical risk is ${f4(L)}.`);
       else if (a < P.lo - 1e-9 || b > P.hi + 1e-9) {
-        const outside = (Math.max(0, P.lo - a) + Math.max(0, b - P.hi)) / w;
-        out.push(`Past the band: ${pct1(outside)} of the window lies on the 1% layer, where the prior’s density is 991 times thinner than inside the band. Belief moved there is expensive: price ${f4(D)}${D > 0.009 ? ', more than the whole band’s 0.0090' : ''}. Empirical risk ${f4(L)}.`);
+        const outside = 1 - Math.max(0, Math.min(b, P.hi) - Math.max(a, P.lo)) / w;
+        out.push(`Past the band: ${pct1(outside)} of the window lies outside it, on the thin 1% spread, where the prior’s density is 991 times thinner than inside the band. Belief moved there is expensive: price ${f4(D)}${D > 0.009 ? ', more than the whole band’s 0.0090' : ''}. Empirical risk ${f4(L)}.`);
       } else out.push(`Inside the band the prior is flat, so the window’s trust is proportional to its width: P = ${trustText(T)}, price log(1/P) = ${f4(D)}. Every halving of the width adds log 2 = 0.693 to the price. Empirical risk ${f4(L)}.`);
-      if (st.wi !== ONE && w < 0.01 && quiet(st.S, a, b)) out.push('The empirical risk has stopped falling: no labelled score lies inside the window, so every threshold in it makes the same mistakes, while the price keeps climbing.');
-      if (L > 0.06) out.push(`This window sits away from where the labels are fitted best: its thresholds get ${pct1(L)} of the labelled examples wrong.`);
+      if (st.wi !== ONE && w < 0.01 && quiet(st.S, a, b)) out.push('The empirical risk has stopped changing: no labelled score lies inside the window, so every threshold in it makes the same mistakes, while the price keeps climbing.');
+      if (L > 0.06) out.push(`This window reaches far from where the labels are fitted best: its thresholds get ${pct1(L)} of the labelled examples wrong.`);
       return out;
     }
 
@@ -200,8 +200,13 @@
       canvas.setAttribute('aria-label', `The dial from ${f2(viewFor().lo)} to ${f2(viewFor().hi)}, ${st.prior === 'team' ? 'the team’s band prior' : 'the flat prior'}, and the window ${winText(a, b)}: empirical risk ${f4(L)}, price ${f4(D)}.`);
     }
 
+    function gate(shut, keys) {
+      keys.forEach(k => { const el = k === 'readout' ? host.querySelector('.readout') : $(k); if (el) el.hidden = shut; });
+    }
+
     function syncExplore() {
       const lock = !st.predicted;
+      gate(lock, ['world-note', 'explore-controls', 'stage', 'key', 'readout', 'actions', 'jump']);
       host.querySelectorAll('[data-k="explore-controls"] button, [data-k="explore-controls"] input').forEach(el => { el.disabled = lock; });
       ['week', 'pin'].forEach(k => { $(k).disabled = lock; });
       $('priors').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === st.prior)));
@@ -226,7 +231,7 @@
 
     function setupExplore() {
       ['lock', 'run', 'next', 'newprior', 'another', 'prior-controls', 'window-controls', 'win', 'task'].forEach(k => $(k).remove());
-      $('world-note').textContent = 'The dial, zoomed to 0.45 to 0.75. Heights are belief on a log scale: the grey profile is the prior, the blue window is the posterior, uniform over the thresholds inside it, so a narrower window stands taller. Each dot is a labelled message from this week; amber means the window’s thresholds get its label wrong (paler: only some of them do). The thin vertical strokes are the committee drawing a threshold for each incoming message.';
+      $('world-note').textContent = 'Heights are belief, on a log scale: grey is the prior, blue is your window. Each dot is a labelled message, amber if the window gets it wrong (paler if only some of its thresholds do). The strokes are thresholds being drawn for incoming mail.';
       $('key').innerHTML = '<span><i class="k-prior"></i>prior</span><span><i class="k-window"></i>posterior window</span><span><i class="k-draw"></i>a drawn threshold</span><span><i class="k-wrong"></i>label the window gets wrong</span><span><i class="k-right"></i>label it gets right</span><span data-k="key-pin" hidden><i class="k-pinned"></i>pinned</span>';
       const pr = $('priors');
       [['team', 'The team’s band'], ['flat', 'Flat']].forEach(([v, label]) => {
@@ -255,7 +260,7 @@
           2.3116: 'You added about log 4 to 0.9253, as if the trust fell to a quarter. Inside the band the prior is flat: how does a window’s trust scale with its width?',
         },
         explain: 'Inside the band the prior is flat, so a window’s trust is proportional to its width: [0.61, 0.63] holds 0.1982 of the trust, half of 0.3964, and its price is log(1/0.1982) = 1.6185, the old 0.9253 plus log 2 = 0.693. Every halving adds the same 0.693. Now shrink the window yourself, all the way to one threshold, and watch what the empirical risk does while the price climbs.',
-        onSolved: () => { st.predicted = true; document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' })); syncExplore(); renderExplore(); if (!still()) loop.start(); },
+        onSolved: () => { st.predicted = true; document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' })); syncExplore(); renderExplore(); stage.resize(); if (!still()) loop.start(); },
         focusAfter: () => $('in-w'),
       });
       syncExplore(); renderExplore();
@@ -270,7 +275,9 @@
     function setupFix() {
       ['week', 'pin', 'jump', 'explore-controls'].forEach(k => $(k).remove());
       $('task').hidden = false;
-      $('world-note').textContent = 'Each stream is a different kind of mail with its own record: last year’s threshold, tuned on mail from the known-bad senders, and the largest drift the threshold has ever made in a year. The true cut is hidden until the stream is done. Write the prior first. Once it is locked, the week’s 650 labels arrive and you choose the window’s width; each week the window is centred on that week’s best threshold. A recipe passes when it certifies at most 0.13 on at least 19 of 20 fresh weeks, and on at least 95% of 1,000 more weeks the lab runs behind the scenes, so a lucky batch does not count. Three runs a stream; three streams in a row fix the bug.';
+      $('world-note').textContent = 'Write your prior while the labels are sealed, and lock it. Then pick a window width; each week the window is centred on that week’s best threshold. Pass: 19 of 20 fresh weeks at 0.13 or less, and 95% of 1,000 hidden ones.';
+      const rules = document.createElement('details'); rules.innerHTML = '<summary>The rules in full</summary><p>Each stream has a record: last year’s threshold, and the largest drift the threshold has ever made in a year. The true cut is hidden until the stream is done. A prior and a width pass when they certify at most 0.13 on at least 19 of 20 fresh weeks of 650 labels, and on at least 95% of 1,000 more weeks run out of sight, so a lucky batch doesn’t count. You get three runs a stream. Three streams in a row fix the bug.</p>';
+      rules.className = 'note'; $('world-note').after(rules); rules.dataset.k = 'rules';
       $('key').innerHTML = '<span><i class="k-prior"></i>your prior, once locked</span><span><i class="k-window"></i>this week’s window</span><span><i class="k-wrong"></i>label the window gets wrong</span><span><i class="k-truth"></i>true cut, shown when the stream is done</span><span><i class="k-pass"></i>a week that certifies</span><span><i class="k-fail"></i>a week that does not</span>';
       const kinds = $('kinds');
       [['flat', 'Flat'], ['band', 'A band']].forEach(([v, label]) => {
@@ -303,7 +310,7 @@
           0: 'The flat prior is expensive, but not hopeless: a window 0.02 wide pays log(1/0.02) = 3.91, a margin of about 0.101, and on a typical week the window errs on about 2.5% of the labels. Add them up.',
         },
         explain: 'A window 0.02 wide under the flat prior pays log 50 = 3.91, a margin of 0.1015, so a week certifies only when its window errs on at most about 2.85% of the labels. With 2% of labels flipped at random that holds on about three weeks in four, 15 of 20, so 19 of 20 almost never comes up. Now write a better prior for each stream.',
-        onSolved: () => { st.phase = 'prior'; $('ask').hidden = false; syncFix(); renderFix(); },
+        onSolved: () => { st.phase = 'prior'; $('ask').hidden = false; syncFix(); renderFix(); stage.resize(); },
         focusAfter: () => $('kinds').querySelector('button'),
       });
       newStream(true);
@@ -329,7 +336,7 @@
     function retire() {
       st.streak = 0; st.phase = 'over'; st.revealed = true;
       const why = $('why'); why.replaceChildren();
-      para(why, 'A prior rewritten after the labels arrived is not a prior: step 3 of the proof needs it fixed before the data. So this stream is retired, and the streak starts again with the next one.', 'k-bad');
+      para(why, 'A prior rewritten after the labels arrived is not a prior: move 2 of the proof needs it fixed before the data. So this stream is retired, and the streak starts again with the next one.', 'k-bad');
       $('next').hidden = false; syncFix(); stage.redraw(); $('next').focus();
     }
 
@@ -337,6 +344,7 @@
       const s = stream(), P = st.P, editing = st.phase === 'prior', trying = st.phase === 'window';
       $('task-text').textContent = `Stream ${st.counter}: ${s.name}. Last year’s threshold was ${f2(s.last)}; in all the years of records it has never drifted more than ${f2(s.drift)} in a year.${st.phase === 'window' ? ` Runs left: ${RUNS - st.runs}.` : ''}`;
       $('streak').textContent = `Streams certified in a row: ${Math.min(st.streak, IN_ROW)} of ${IN_ROW}`;
+      gate(st.phase === 'predict', ['task', 'world-note', 'rules', 'stage', 'key', 'readout', 'actions']);
       $('prior-controls').hidden = st.phase === 'predict';
       $('kinds').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === (P ? P.kind : st.kind))); b.disabled = !editing; });
       const band = (P ? P.kind : st.kind) === 'band';
@@ -378,16 +386,16 @@
       const med = v => v.slice().sort((x, z) => x - z)[Math.floor(v.length / 2)];
       const mD = med(batch.map(r => r.D)), mL = med(batch.map(r => r.L));
       const off = batch.filter(r => !r.inBand).length;
-      if (P.kind === 'flat') notes.push(`Your prior is flat, so every window pays log(1/width) however well it is placed: ${st.fwi === ONE ? 'a single threshold' : `a window ${WLABEL[st.fwi]} wide`} costs ${f2(mD)} every week. Your prior spends no trust where this stream’s threshold is likely to be.`);
+      if (P.kind === 'flat') notes.push(`Your prior is flat, so every window pays log(1/width) however well it is placed: ${st.fwi === ONE ? 'a single threshold' : `a window ${WLABEL[st.fwi]} wide`} costs ${f2(mD)} every week. Your prior puts no extra trust where this stream’s threshold is likely to be.`);
       else if (off >= 2) notes.push(`On ${off} of these 20 weeks the best threshold fell outside your band, ${f3(P.lo)} to ${f3(P.hi)}, where your prior keeps only ${pct1(1 - P.inside)} of its trust. There the window cost up to ${f2(Math.max(...batch.map(r => r.D)))}.`);
       else {
         if (P.hi - P.lo > 0.15) notes.push(`Your band is ${f2(P.hi - P.lo)} wide, so a window ${WLABEL[st.fwi]} wide holds only ${trustText(M.trust(P, ...M.place((P.lo + P.hi) / 2, w)))} of your trust: price ${f2(mD)} on a typical week.`);
-        if (P.inside < 0.9) notes.push(`Only ${pct1(P.inside)} of your trust sits inside the band, which adds log(1/${f2(P.inside)}) = ${f2(Math.log(1 / P.inside))} to the price of every window inside it.`);
+        if (P.inside < 0.9) { const bw = P.hi - P.lo, extra = Math.log((1 / bw) / (P.inside / bw + 1 - P.inside)); notes.push(`Only ${pct1(P.inside)} of your trust sits inside the band, which adds ${f2(extra)} to the price of every window inside it, compared with all of it there.`); }
       }
-      const hang = P.kind === 'band' ? med(batch.map(r => (Math.max(0, P.lo - r.a) + Math.max(0, r.b - P.hi)) / (r.b - r.a))) : 0;
-      if (P.kind === 'band' && off < 2 && hang > 0.1) notes.push(`On a typical week ${pct1(hang)} of your window hangs past the edge of your band, onto the layer where your prior keeps only ${pct1(1 - P.inside)} of its trust, and that part of the window is what makes the price ${f2(mD)}.`);
-      if (st.fwi === ONE || w < 0.002) notes.push(`Your window is ${WLABEL[st.fwi]}${st.fwi === ONE ? '' : ' wide'}: accurate but expensive. Its typical price is ${f2(mD)}, against ${f2(Math.log(M.M / M.DELTA))} for the confidence, so most of the margin pays for belief.`);
-      else if (w >= 0.04) notes.push(`Your window is ${WLABEL[st.fwi]} wide: cheap but inaccurate. Its typical empirical risk is ${f4(mL)}, which leaves the margin little room under 0.13.`);
+      const hang = P.kind === 'band' ? med(batch.map(r => 1 - Math.max(0, Math.min(r.b, P.hi) - Math.max(r.a, P.lo)) / (r.b - r.a))) : 0;
+      if (P.kind === 'band' && off < 2 && hang > 0.1) notes.push(`On a typical week ${pct1(hang)} of your window hangs past the edge of your band, onto the thin spread where your prior keeps only ${pct1(1 - P.inside)} of its trust, and that part of the window is what makes the price ${f2(mD)}.`);
+      if (st.fwi === ONE || w < 0.002) notes.push(`Your window is ${WLABEL[st.fwi]}${st.fwi === ONE ? '' : ' wide'}: accurate but expensive. Its typical price is ${f2(mD)}, against ${f2(Math.log(M.M / M.DELTA))} for the confidence, ${mD > Math.log(M.M / M.DELTA) ? 'so most of the margin pays for belief' : 'so belief is a big share of the margin'}. Try a wider one.`);
+      else if (w >= 0.04) notes.push(`Your window is ${WLABEL[st.fwi]} wide: cheap but inaccurate. Its typical empirical risk is ${f4(mL)}, which leaves the margin little room under 0.13. Try a narrower one.`);
       if (!notes.length) notes.push(`On a typical week: empirical risk ${f4(mL)}, price ${f2(mD)}, certificate ${f4(med(batch.map(r => r.cert)))}, and the reviewer’s line is 0.13.`);
       return notes;
     }
@@ -491,6 +499,96 @@
     return { host };
   }
 
+  function mountChips() {
+    const host = document.getElementById('lab-chips');
+    if (!host) return;
+    const $ = k => host.querySelector(`[data-k="${k}"]`);
+    const T = ['0.50', '0.55', '0.60', '0.65', '0.70'], GOAL = 0.05, N = 10;
+    const RISK = T.map(t => M.risk(PROSE, Number(t)));
+    const code = K.code($('code'), 'before = {b}\nafter  = {a}');
+    const show = Kit.hold(host);
+    let before = [0, 0, 0, 0, 0], after = null, restarted = false, solved = false;
+    const sum = v => v.reduce((a, b) => a + b, 0);
+    const err = q => q.reduce((t, n, i) => t + n * RISK[i], 0) / N;
+    const price = q => q.reduce((t, n, i) => t + (n ? (n / N) * Math.log(n / before[i]) : 0), 0);
+    const pc = v => `${(v * 100).toFixed(2)}%`;
+    const cost = v => (Number.isFinite(v) ? K.fmt(v, 3) : 'infinite');
+    function cheapest() {
+      let best = Infinity;
+      for (let a = 0; a <= N; a++) for (let b = 0; a + b <= N; b++) for (let c = 0; a + b + c <= N; c++) for (let d = 0; a + b + c + d <= N; d++) {
+        const q = [a, b, c, d, N - a - b - c - d];
+        if (err(q) <= GOAL + 1e-12) best = Math.min(best, price(q));
+      }
+      return best;
+    }
+    const cols = T.map((t, i) => {
+      const col = document.createElement('div'); col.className = 'chip-col'; col.setAttribute('role', 'group'); col.setAttribute('aria-label', `Filter ${t}`);
+      col.innerHTML = `<b class="chip-t">${t}</b><span class="chip-risk"></span><span class="chip-stack" aria-hidden="true"></span><span class="chip-n"></span><button type="button" data-d="1" aria-label="One more chip on ${t}">+</button><button type="button" data-d="-1" aria-label="One chip off ${t}">−</button><span class="chip-was"></span>`;
+      col.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        const v = after || before, d = Number(b.dataset.d);
+        if ((d > 0 && sum(v) >= N) || v[i] + d < 0) return;
+        v[i] += d; render();
+      }));
+      $('cols').append(col);
+      return col;
+    });
+    function say(text, cls) { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; $('say').append(p); }
+    function render() {
+      const v = after || before, hand = N - sum(v);
+      cols.forEach((col, i) => {
+        const q = s => col.querySelector(s);
+        q('.chip-n').textContent = `${v[i]} ${v[i] === 1 ? 'chip' : 'chips'}`;
+        q('.chip-stack').replaceChildren(...Array.from({ length: v[i] }, () => document.createElement('i')));
+        q('.chip-risk').textContent = after ? `wrong on ${pc(RISK[i])}` : '';
+        q('.chip-was').textContent = after ? `began: ${before[i]}` : '';
+        q('[data-d="1"]').disabled = hand === 0;
+        q('[data-d="-1"]').disabled = v[i] === 0;
+      });
+      $('step').textContent = after ? 'Step 2: the mail is in. Move chips: − picks one up, + puts it down. Goal: a mix wrong on at most 5% of the mail, at the lowest price you can find.' : 'Step 1: no mail yet. Put your ten chips on the thresholds you’d trust. Last year’s was 0.60.';
+      $('hand').textContent = `Chips in hand: ${hand}`;
+      $('lock').hidden = Boolean(after); $('lock').disabled = hand !== 0;
+      $('flat').hidden = Boolean(after); $('team').hidden = Boolean(after);
+      $('again').hidden = !after;
+      if (after) show('after');
+      $('say').replaceChildren(); $('tolls').replaceChildren(); $('tolls').hidden = true;
+      code({ b: `[${before.join(', ')}]`, a: after ? `[${after.join(', ')}]` : 'not yet' });
+      if (!after) {
+        if (restarted) say('A new start. As a game that’s fine. For real it wouldn’t be: you’ve seen the mail now, so these chips are no longer innocent of it.', 'k-bad');
+        if (!hand) say('All ten are down. Lock them in and the mail opens.');
+        return;
+      }
+      if (hand) { say(`${hand} ${hand === 1 ? 'chip is' : 'chips are'} still in your hand. Put all ten down to see the price.`); return; }
+      const E = err(after), P = price(after), best = cheapest();
+      const t = $('tolls'); t.hidden = false;
+      t.innerHTML = '<tr><th>pile</th><th>grew</th><th>each chip pays</th></tr>';
+      after.forEach((n, i) => {
+        if (!n) return;
+        const r = t.insertRow(), ratio = n / before[i];
+        r.insertCell().textContent = T[i];
+        r.insertCell().textContent = before[i] ? `${before[i]} to ${n}: ×${Number(ratio.toFixed(2))}` : `0 to ${n}`;
+        r.insertCell().textContent = before[i] ? K.fmt(Math.log(ratio), 3) : 'no finite toll';
+      });
+      say(`Your mix is wrong on ${pc(E)} of the 650 messages. Price of the move: ${cost(P)}.`, 'chip-sum');
+      if (!Number.isFinite(best)) say('From these starting chips no move reaches 5% at a finite price: your trust left out the thresholds that could do it. Start over.', 'k-bad');
+      else if (!Number.isFinite(P)) say('You put chips on a pile that began with none. You can’t grow something from nothing at any price.', 'k-bad');
+      else if (E > GOAL + 1e-12) say(P < 1e-12 ? 'Nothing moved, so nothing to pay. But the mix is over 5%.' : 'Still over 5%. Which thresholds were wrong least this week?', 'k-bad');
+      else {
+        if (restarted) say(`Under 5%, and the bill says ${P < 1e-12 ? 'zero' : cost(P)}. The bill is wrong: you chose your starting chips after seeing the answers, so they’re no prior.`, 'k-bad');
+        else say(P < 1e-12 ? 'Passed, and free: you put the chips well before you saw any mail.' : P <= best + 1e-9 ? 'Passed, and no move of ten chips from your start is cheaper.' : 'Passed. A cheaper move exists from your start, if you care to hunt.', 'chip-ok');
+        const one = before[2] ? Math.log(N / before[2]) : Infinity, two = before[2] && before[3] ? Math.log(N / (before[2] + before[3])) : null;
+        say(`For comparison: all ten on 0.60, the threshold with the fewest mistakes, ${Number.isFinite(one) ? `would cost ${cost(one)}` : 'has no finite price from your start'}.${two === null ? '' : ` Keeping only 0.60 and 0.65, in the proportions you began with, would cost ${cost(two)}.`}`);
+        if (!solved) { solved = true; document.dispatchEvent(new CustomEvent('k:solved', { detail: 'chips' })); }
+      }
+    }
+    const preset = v => () => { before = v.slice(); render(); };
+    $('flat').addEventListener('click', preset([2, 2, 2, 2, 2]));
+    $('team').addEventListener('click', preset([1, 2, 4, 2, 1]));
+    $('lock').addEventListener('click', () => { after = before.slice(); render(); host.querySelector('.chip-col button:not(:disabled)').focus(); });
+    $('again').addEventListener('click', () => { after = null; before = [0, 0, 0, 0, 0]; restarted = true; render(); $('flat').focus(); });
+    render();
+  }
+
+  mountChips();
   mount(document.getElementById('lab'), 'explore');
   document.getElementById('start-act2').addEventListener('click', () => {
     const m = document.getElementById('act2-mount'), host = document.createElement('div');

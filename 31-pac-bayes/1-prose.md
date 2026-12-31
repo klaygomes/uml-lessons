@@ -1,23 +1,27 @@
 # PAC-Bayes
 
-## The committee nobody can certify
+## Trust, then verify
 
-The filter has changed a great deal since the first lesson, and this week it changed again. Every message now arrives with a **junk score**, a number between 0 and 1 computed upstream by the rest of the filter: the higher the score, the more the message looks like junk. The last step of the filter is the simplest one in the whole system. It picks a number \(t\), the **threshold**, and says junk exactly when the score is at least \(t\). The team writes thresholds with nine decimal places, from 0.000000000 to 0.999999999, so there are a billion possible thresholds to choose from.
+“Certify *that*,” says your team, and they’re pleased with themselves.
+
+The filter gives every message a **junk score** between 0 and 1: the higher, the junkier it looks. Its last step picks a **threshold** \(t\) and says junk when the score reaches it. Thresholds are written with nine decimals, so there are a billion to choose from.
+
+The team had favorites long before this week’s mail. Last year’s threshold was 0.60, and in all the years of records the right one has never drifted more than 0.05 in a year. So they wrote down, before a single new label, that 99% of their trust sits evenly on 0.55 to 0.65, and the last 1% evenly over the whole dial.
 
 [[diagram:dial]]
 
-Two things about this week are new, the two your team asked for at the end of the last lesson, and both of them come from good instincts.
+Then 650 labelled messages arrived. The team looked, and now they don’t want to pick one threshold. For every message they draw one at random from the window 0.60 to 0.64, and let it decide. They call this **the committee**. A spammer who probes it learns nothing sharp, and each answer still comes from one readable rule.
 
-The first is trust. Long before this week’s labels arrived, the team wrote down which thresholds it believed in. Last year’s threshold was 0.60, tuned on mail from the senders everyone already knew to be bad, and in all the years of records the right threshold has never drifted more than 0.05 in a year. So the team put 99% of its trust on the band from 0.55 to 0.65, spread evenly, and the last 1% evenly over everything else. They also like short thresholds, the round ones you can write on a whiteboard, such as 0.60 rather than 0.613527118. Trust of this kind is exactly the inductive bias of lesson 1, written down as numbers before any data arrives.
+The reviewer from [lesson 7a](../../07a-nonuniform-learnability/3-page/3-page.html) offers the same deal as ever. The filter ships only with a **certificate**: a ceiling on the **true risk**, the chance that the next message is mislabelled, that holds except on an unlucky draw of labels, at most 5 draws in 100. The ceiling must be 0.13 or less.
 
-The second is randomness. Remember the randomized filter of lesson 21b, which answered by a coin flip so that a spammer could not predict it? The team has adopted the same habit. After looking at this week’s 650 labelled messages, they noticed that the threshold making the fewest mistakes on them sits near 0.62. Instead of shipping one threshold, they now ship a whole window of them: for every incoming message, the filter draws a threshold uniformly at random from the 40 million thresholds between 0.60 and 0.64, and uses that one. A spammer who probes the filter learns nothing sharp about where the line is. Each individual answer still comes from one readable rule, so any decision can be explained. The team calls the window **the committee**.
+The two certificates closest to hand say no. Counting the class charges for all billion thresholds, and reaches 0.166. [Lesson 7b](../../07b-description-length/3-page/3-page.html)’s certificate does read the trust, but one threshold at a time, and each one holds less than a hundred-millionth of it: 0.147 at best.
 
-Then the reviewer from lesson 7a arrives with the same deal as before. The filter ships only with a certificate: a number that, except with probability \(\delta = 0.05\), bounds the true risk from above, the chance that the filter mislabels the next message. The certificate must be at most 0.13, the trust must have been written down before the labels were drawn (it was), and the label budget is the 650 messages already labelled.
+::: fold The arithmetic behind those two numbers
+[Lesson 4](../../04-uniform-convergence/3-page/3-page.html)’s certificate for a finite class adds the same margin to every hypothesis, \(\sqrt{\log(2|\mathcal H|/\delta)/(2m)}\). Here \(|\mathcal H|\) is a billion, \(m = 650\) labelled examples, \(\delta = 0.05\), and \(\log\) is the natural logarithm. The margin is the same for every threshold, so it also covers any average of them, the committee included. But it ignores the team’s trust completely.
 
-So you try every certificate the course has built. On this week’s labels the committee errs on 2.94% of the examples, and the single best threshold on 1.69%.
+Lesson 7b’s gives a hypothesis \(h\) with trust \(w(h)\) the margin \(\sqrt{(\log(1/w(h)) + \log(2/\delta))/(2m)}\), small when the trust is large. It certifies one hypothesis at a time, and each threshold in the band gets only \(0.99/10^8 + 0.01/10^9 \approx 9.9 \times 10^{-9}\).
 
-- Lesson 4’s certificate for a finite class adds the same margin to every hypothesis in it, \(\sqrt{\log(2|\mathcal H|/\delta)/(2m)}\): its sample size \(m \ge \log(2|\mathcal H|/\delta)/(2\varepsilon^2)\), solved for the accuracy \(\varepsilon\). Here \(|\mathcal H|\) is the number of hypotheses in the class, a billion; \(m = 650\) is the number of labelled examples; \(\log\) is the natural logarithm. Because the margin is the same for every threshold, it also covers any average of thresholds, the committee included. But it charges the full size of the class and ignores every bit of the team’s trust.
-- Lesson 7b’s certificate uses trust. A hypothesis \(h\) with trust \(w(h)\) (lesson 7b called it a weight, one per hypothesis, where lesson 7a had one per size class) gets the margin \(\sqrt{(\log(1/w(h)) + \log(2/\delta))/(2m)}\), which is small when the trust is large. But it certifies one hypothesis at a time, and here the trust is spread so thinly that each single threshold in the band gets only \(0.99/10^8 + 0.01/10^9 \approx 9.9 \times 10^{-9}\), less than one part in a hundred million.
+On this week’s labels the committee errs on 2.94% of the examples, and the single best threshold on 1.69%.
 
 ```python
 from math import log, sqrt
@@ -30,67 +34,73 @@ print(round(log(1 / w), 1), round(occam, 3))
 print(round(0.0169 + occam, 3), round(0.0294 + occam, 3))
 ```
 
-It prints `0.137 0.166`, then `18.4 0.13`, then `0.147 0.16`. Lesson 4’s margin is 0.137, so the committee gets a certificate of 0.166. A single threshold’s trust costs \(\log(1/w) = 18.4\) in lesson 7b’s formula, its margin is 0.130, and the best single threshold gets 0.147; averaging lesson 7b’s certificates over the committee gives 0.160. Every number is above 0.13. The reviewer does not sign.
+It prints `0.137 0.166`, then `18.4 0.13`, then `0.147 0.16`. Lesson 4’s margin is 0.137, so the committee gets a certificate of 0.166. A single threshold’s trust costs \(\log(1/w) = 18.4\) in lesson 7b’s formula, its margin is 0.130, and the best single threshold gets 0.147; averaging lesson 7b’s certificates over the committee gives 0.160. Every number is above 0.13.
+:::
 
-Look at what went wrong. Lesson 4’s certificate can average over a mix, but it cannot use trust. Lesson 7b’s can use trust, but only one hypothesis at a time, and the trust is spread so thinly over the band that no single threshold carries much of it. Yet the team’s trust is anything but thin: 99% of it sits in a band that holds the committee’s whole window. What the team needs is a certificate for a mix chosen after seeing the data, one that charges for the trust the mix actually uses, rather than for the trust of any one member.
+The last puzzle of the course: **How can trust you wrote down before the mail turn into a promise for a mix you chose after it?** Try the move yourself.
 
-How does trust written down before the data turn into a guarantee for a mix chosen after it? That is the question of this lesson, the last of the course, and its answer is called the **PAC-Bayes** bound.
+## Ten chips before the mail
 
-## A small rulebook
+Shrink the billion to five round thresholds: 0.50, 0.55, 0.60, 0.65 and 0.70. Your trust is **ten chips**: place them with no mail in sight, then move them once it arrives.
 
-A billion thresholds is too many to reason about by hand, so let’s keep only the five round ones: 0.50, 0.55, 0.60, 0.65 and 0.70. For each threshold \(t\), the hypothesis \(h_t\) says junk exactly when the score is at least \(t\). In symbols, writing \(s\) for a message’s score and \(\mathbb 1[\cdot]\) for the indicator (1 when the statement inside is true, 0 when it is false),
+Moving isn’t free. Each chip looks at the pile it now sits on and asks how many times that pile grew. From 2 chips to 6 is 3 times, so each of those 6 chips pays \(\log 3 = 1.10\), the natural logarithm. A chip on a pile that shrank gets a little back. **The price of your move is the average over your ten chips.**
 
-\[ h_t(s) = \mathbb 1[s \ge t]. \]
+And how often is a spread of chips wrong? Each message picks one chip at random and asks its filter. So the mix’s share of mistakes is the average of the filters’ shares, chip by chip.
 
-In plain words: **\(h_t\) says junk (1) when the score reaches the threshold, and keep (0) otherwise.** A message scored 0.63 is junk for \(h_{0.60}\) and keep for \(h_{0.65}\).
+[[lab-chips]]
 
-We need a world in which we know the truth, so that we can check every claim. Here is ours. Scores spread evenly over \([0, 1]\), the interval of numbers from 0 to 1: every score is equally likely. Users follow a true cut at 0.62, so a message is junk exactly when its score is at least 0.62, except that 2% of the labels are flipped, because users misclick or disagree. The learner knows none of this.
+Three things fell out of your own hands. A mix that draws one filter per message is just an average, so it never makes fewer mistakes than its best filter. (A vote, as in boosting, is another animal, and this lesson’s promise isn’t about it.) Keeping several filters in play can be much cheaper than throwing everything onto one. And a filter that started with no chips can’t be bought at any price.
 
-What is the true risk of \(h_t\)? Recall from lesson 1 that the **true risk** \(L_{\mathcal D}(h)\) is the chance that \(h\) mislabels a fresh message drawn from the distribution \(\mathcal D\) of messages. A message whose score lies between \(t\) and 0.62 gets the opposite of the true cut’s answer from \(h_t\), so \(h_t\) is wrong on it unless the label was flipped: chance 0.98. Everywhere else \(h_t\) agrees with the true cut, so it is wrong only on a flipped label: chance 0.02. The stretch between \(t\) and 0.62 has length \(|t - 0.62|\), the distance between the two numbers, so
+## The same game, with names
 
-\[ L_{\mathcal D}(h_t) = 0.02\,(1 - |t - 0.62|) + 0.98\,|t - 0.62| = 0.02 + 0.96\,|t - 0.62|. \]
+::: guess
+Two people want a cheaper price. The first sees the mail, then moves her chips. The second sees the mail, then “corrects” where his chips were before it arrived. Whose certificate can still be trusted?
 
-In plain words: **each threshold pays the 2% of flipped labels everywhere, plus 96 points of error for every unit of distance to the true cut.** For \(h_{0.60}\) the distance is 0.02, so the true risk is \(0.02 + 0.96 \times 0.02 = 0.0392\). For \(h_{0.65}\) it is \(0.02 + 0.96 \times 0.03 = 0.0488\).
+- Both, the price is computed the same way: The arithmetic is the same. What it means isn’t: his starting piles now know the answers.
++ Only the first one’s: Yes. Moving after you’ve looked is allowed, and you pay for it. The starting piles have to be innocent of the mail.
+- Neither, both peeked: Peeking and then moving is exactly what learning is. Only one of them hid the move.
 
-The team’s trust over the five thresholds peaks at 0.60, last year’s threshold, and falls off on both sides. This week’s 650 labels give each threshold an **empirical risk** \(L_S(h)\), the fraction of the labelled examples that \(h\) gets wrong (lesson 1). Here is the whole rulebook.
+---
+
+You’ve met this twice. In [lesson 1](../../01-learning-needs-a-bias/3-page/3-page.html), a class picked after seeing the labels could always be made to fit them. In [lesson 7a](../../07a-nonuniform-learnability/3-page/3-page.html), weights written before the labels were a commitment, weights tuned to them a wish. The theorem will lean on this at one precise move.
+:::
+
+Your starting chips are a **prior** \(P\): a probability distribution over the class \(\mathcal H\), a number \(P(h) \ge 0\) for each hypothesis, adding up to 1, **fixed before the labelled messages are drawn**. The number \(P(h)\) is the **prior score** of \(h\). Lesson 7b’s weights are almost priors already: they add to at most 1, and dividing each by their total only makes it larger.
+
+Your chips after the mail are a **posterior** \(Q\): any distribution over \(\mathcal H\), chosen however you like, after looking or not. The name comes from Bayesian statistics, but no Bayes rule is used here.
+
+::: /guess
+
+The filter that draws a fresh \(h\) from \(Q\) for each message and answers \(h(x)\) is the **Gibbs predictor** of \(Q\). The team’s committee is one. So is the **small committee**: the team’s chips, 1, 2, 4, 2, 1, moved to 6 on 0.60 and 4 on 0.65.
+
+Its risk is the average you met with the chips. Here \(L_S(h)\) is the **empirical risk** of \(h\), the share of the \(m\) labelled messages \(S\) it gets wrong, and \(L_{\mathcal D}(h)\) its true risk on mail from the distribution \(\mathcal D\).
+
+\[ \begin{aligned} L_S(Q) &= \mathbb E_{h \sim Q}\big[L_S(h)\big], \\ L_{\mathcal D}(Q) &= \mathbb E_{h \sim Q}\big[L_{\mathcal D}(h)\big]. \end{aligned} \]
+Tip: A randomized filter’s risk, on the labels or on fresh mail, is the average of its members’ risks, each weighted by its chance of being drawn.
+Formal: \(\mathbb E_{h \sim Q}\) is the average over a hypothesis \(h\) drawn from \(Q\).
+
+::: fold Where the averages come from, checked by rolling the die
+To score any prediction, take the **loss** of [lesson 3](../../03-a-formal-learning-model/3-page/3-page.html): \(\ell(h, z)\), a number in \([0, 1]\) that says how badly \(h\) did on the example \(z = (x, y)\), a message and its label. Here it’s the 0-1 loss, 1 for a mistake. The loss of \(Q\) on \(z\) averages it over the draw:
+
+\[ \ell(Q, z) = \mathbb E_{h \sim Q}\big[\ell(h, z)\big] = \sum_{h \in \mathcal H} Q(h)\, \ell(h, z). \]
+Tip: The chance that the hypothesis the filter happens to draw gets this example wrong.
+
+Say threshold \(h_t\) answers junk (1) when the score \(s\) is at least \(t\): \(h_t(s) = \mathbb 1[s \ge t]\), where \(\mathbb 1[\cdot]\) is 1 when the statement inside is true and 0 when it isn’t. A message scored 0.63 and labelled keep is judged wrongly by \(h_{0.60}\) and rightly by \(h_{0.65}\), so for the small committee \(\ell(Q, z) = 0.6 \times 1 + 0.4 \times 0 = 0.6\).
+
+Average \(\ell(Q, z)\) over a fresh example and you get \(L_{\mathcal D}(Q)\); average it over \(S = (z_1, \dots, z_m)\) and you get \(L_S(Q)\). The two averages can be taken in either order (all terms are nonnegative, and \(Q\) doesn’t depend on the fresh example), and that gives the line above.
+
+We can check it in a world where we know the truth. Scores are spread evenly over \([0, 1]\). A message is junk exactly when its score is at least 0.62, except that 2% of labels are flipped. The learner knows none of this. A threshold \(t\) disagrees with the true cut on a stretch of length \(|t - 0.62|\), where it is wrong with chance 0.98, and elsewhere it is wrong with chance 0.02:
+
+\[ L_{\mathcal D}(h_t) = 0.02 + 0.96\,|t - 0.62|. \]
+Tip: Every threshold pays the 2% of flipped labels, plus 96 points of error per unit of distance from the true cut.
 
 | threshold \(t\) | 0.50 | 0.55 | 0.60 | 0.65 | 0.70 |
 |---|---|---|---|---|---|
 | true risk \(L_{\mathcal D}(h_t)\) | 0.1352 | 0.0872 | 0.0392 | 0.0488 | 0.0968 |
-| trust before the labels | 0.1 | 0.2 | 0.4 | 0.2 | 0.1 |
+| team’s chips | 1 | 2 | 4 | 2 | 1 |
 | empirical risk \(L_S(h_t)\), this week | 0.1446 | 0.0846 | 0.0415 | 0.0431 | 0.0985 |
 
-Notice two things before we go on. The empirical risks track the true risks, but not exactly: on these labels 0.60 and 0.65 are almost tied. And the trust adds up to exactly 1.
-
-## A filter that rolls a die
-
-Suppose the team builds a small committee here too: 60% of the time it uses \(h_{0.60}\), and 40% of the time \(h_{0.65}\). Each message gets its own fresh draw. How often is this filter wrong?
-
-Take one message. With probability 0.6 it is judged by \(h_{0.60}\), which is wrong on a random message with probability 0.0392; with probability 0.4 it is judged by \(h_{0.65}\), wrong with probability 0.0488. Adding the two cases, the chance of a mistake is \(0.6 \times 0.0392 + 0.4 \times 0.0488 = 0.0430\). The randomized filter’s error is the weighted average of its members’ errors, with the committee’s weights.
-
-Now the names. A **posterior** is a probability distribution \(Q\) over the hypothesis class \(\mathcal H\): a number \(Q(h) \ge 0\) for each hypothesis, adding up to 1. Here \(Q(h_{0.60}) = 0.6\), \(Q(h_{0.65}) = 0.4\), and \(Q\) is 0 on the other three. The word comes from Bayesian statistics, but nothing Bayesian is required: a posterior is any distribution over \(\mathcal H\) you like, chosen however you like, after looking at the labels or not. The **Gibbs predictor** of \(Q\) is the randomized filter that, for each new message, draws a hypothesis \(h\) at random with probabilities \(Q\) and answers \(h(x)\).
-
-To score a Gibbs predictor, we use the **loss** of lesson 3: \(\ell(h, z)\) is a number in \([0, 1]\) that says how badly \(h\) did on the example \(z = (x, y)\). For the filter it is the 0-1 loss, 1 for a mistake and 0 otherwise. The loss of \(Q\) on \(z\) is the average loss of the hypothesis it draws:
-
-\[ \ell(Q, z) = \mathbb E_{h \sim Q}\big[\ell(h, z)\big] = \sum_{h \in \mathcal H} Q(h)\, \ell(h, z). \]
-
-Read it from the inside out.
-
-- \(\ell(h, z)\) is the loss of one fixed hypothesis \(h\) on the example \(z\): 1 if \(h\) gets it wrong, 0 if right.
-- \(h \sim Q\) reads “\(h\) is drawn from \(Q\)”: the filter picks \(h\) at random, each hypothesis with probability \(Q(h)\).
-- \(\mathbb E_{h \sim Q}[\cdot]\) is the expectation over that draw: the average of the bracket, each value weighted by the chance of drawing its \(h\). For a class we can list, it is the sum on the right.
-- \(\sum_{h \in \mathcal H}\) adds over every hypothesis \(h\) in the class.
-
-In plain words: **the loss of the randomized filter on one example is the chance that the hypothesis it draws gets that example wrong.** For a message scored 0.63 and labelled keep (one of the flipped ones), \(h_{0.60}\) says junk, wrong, and \(h_{0.65}\) says keep, right, so \(\ell(Q, z) = 0.6 \times 1 + 0.4 \times 0 = 0.6\).
-
-Average that over a fresh example drawn from \(\mathcal D\) and you get the true risk of \(Q\); average it over the training sequence \(S = (z_1, \dots, z_m)\) and you get its empirical risk. Because an average of averages can be taken in either order (the two sums can be swapped, since all the terms are nonnegative and \(Q\) does not depend on the fresh example), both collapse to the same simple shape:
-
-\[ L_{\mathcal D}(Q) = \mathbb E_{h \sim Q}\big[L_{\mathcal D}(h)\big], \qquad L_S(Q) = \mathbb E_{h \sim Q}\big[L_S(h)\big]. \]
-
-- \(L_{\mathcal D}(h)\) is the true risk of one hypothesis, and \(L_S(h)\) its empirical risk, the fraction of the \(m\) examples it gets wrong.
-- The outer \(\mathbb E_{h \sim Q}\) weights each hypothesis by its share of the posterior.
-
-In plain words: **the risks of a Gibbs predictor are the posterior-weighted averages of its members’ risks.** On this week’s labels, \(L_S(Q) = 0.6 \times 0.0415 + 0.4 \times 0.0431 = 0.0422\), and the true risk is the 0.0430 we found above. Python can check both: the first snippet runs the randomized filter on 200,000 fresh messages and compares its mistake rate with the formula.
+So the small committee’s true risk is \(0.6 \times 0.0392 + 0.4 \times 0.0488 = 0.0430\), and its empirical risk \(0.6 \times 0.0415 + 0.4 \times 0.0431 = 0.0422\). The first program runs the die-rolling filter on 200,000 fresh messages.
 
 ```python
 import random
@@ -126,47 +136,57 @@ L_S_Q = sum(q * l for q, l in zip(Q, L_S))
 print([round(l, 4) for l in L_S], round(L_S_Q, 4))
 ```
 
-It prints `[0.1446, 0.0846, 0.0415, 0.0431, 0.0985] 0.0422`, the last row of the table and the committee’s empirical risk.
+It prints `[0.1446, 0.0846, 0.0415, 0.0431, 0.0985] 0.0422`, the last row of the table and the small committee’s empirical risk.
 
 [[diagram:gibbs]]
 
-One consequence is worth saying out loud now, because it surprises people later. A Gibbs predictor is never better than its best member: an average of numbers is at least their minimum. The committee’s true risk, 0.0430, is above that of \(h_{0.60}\), 0.0392. Mixing does not lower the error. What it can lower, as we are about to see, is the price of the certificate.
+The committee’s true risk is above \(h_{0.60}\)’s 0.0392: an average is never below its smallest term. Mixing doesn’t lower the error. What it can lower is the price.
+:::
 
-## Trust before, belief after
-
-The team’s trust is also a distribution over the class, and it gets its own name. A **prior** is a probability distribution \(P\) over \(\mathcal H\), a number \(P(h) \ge 0\) for each hypothesis with \(\sum_{h} P(h) = 1\), that is **fixed before the training sequence is drawn**. Its value \(P(h)\) is the **prior score** of \(h\). In the small rulebook, \(P(h_{0.60}) = 0.4\) and \(P(h_{0.50}) = 0.1\).
-
-So the two distributions differ only in when they are chosen. The prior is written down before any labels exist, like the weights of lessons 7a and 7b; the posterior is chosen afterwards, and may depend on the labels in any way at all. Lesson 7b’s weights \(w(h)\) are almost priors already: they had to sum to at most 1, and a prior sums to exactly 1, so you can turn weights into a prior by dividing each one by their total, which only increases each weight.
-
-[[diagram:prior-posterior]]
-
-Why must the prior come first? You have seen the answer twice. In lesson 1, a hypothesis class chosen after looking at the labels can always be made to contain a hypothesis that fits them, coincidences and all. In lesson 7a, weights tuned to the labels void the union bound. The prior is the same commitment in its most flexible form: instead of a class or a list of weights, a whole distribution of belief, and it is only worth something if it was made before the evidence.
-
-The posterior has no such restriction, and that is the point of this lesson. The theorem we are about to prove holds for every posterior at once, including one picked by staring at the labels, as the committee was. The price is that the certificate charges for how far the posterior moved away from the prior. So we need a way to measure that distance.
-
-## How far did the committee move?
-
-The committee puts 0.6 on \(h_{0.60}\), where the prior put 0.4: it believes in that threshold 1.5 times more than the team did before the labels. On \(h_{0.65}\) it puts 0.4 against a prior 0.2, twice as much. On the other three it puts nothing, which costs nothing: moving belief away from a hypothesis is free. Moving belief towards one is what costs.
-
-How should those ratios be combined? Ratios multiply, so we take logarithms, which turn products into sums: \(\log 1.5 = 0.405\) and \(\log 2 = 0.693\). Then we average them, weighting each by how often the committee actually uses that hypothesis: \(0.6 \times 0.405 + 0.4 \times 0.693 = 0.521\). That number is the relative entropy.
+Your average toll has a name too.
 
 **Definition (relative entropy).** For distributions \(Q\) and \(P\) over a countable class \(\mathcal H\) (finite, or listable as \(h_1, h_2, \dots\)), the **relative entropy** of \(Q\) to \(P\) is
 
-\[ D(Q \| P) = \mathbb E_{h \sim Q}\Big[\log \frac{Q(h)}{P(h)}\Big] = \sum_{h \,:\, Q(h) > 0} Q(h) \log \frac{Q(h)}{P(h)}, \]
+::: formula
+\[ \part{all}{D(Q \| P)} = \part{sum}{\sum_{h \,:\, \part{support}{Q(h) > 0}}} \part{q}{Q(h)} \, \part{log}{\log \part{ratio}{\frac{Q(h)}{P(h)}}} \]
 
-and \(D(Q \| P) = +\infty\) if some \(h\) has \(Q(h) > 0\) but \(P(h) = 0\).
+```python
+from math import log
+P = [0.1, 0.2, 0.4, 0.2, 0.1]
+Q = [0, 0, 0.6, 0.4, 0]
+D = <<sum|sum(
+    <<q|q>> * <<log|log(<<ratio|q / p>>)>>
+    for q, p in zip(Q, P)
+    <<support|if q > 0>>)>>
+print(round(D, 4))
+```
 
-Read it from the inside out.
+```text
+0.5205
+```
 
-- \(Q(h)/P(h)\) is the factor by which the posterior’s belief in \(h\) exceeds the prior’s: 1.5 for \(h_{0.60}\) in the committee.
-- \(\log\) is the natural logarithm, so a factor above 1 gives a positive number, a factor below 1 a negative one, and a factor of exactly 1 gives 0.
-- \(\mathbb E_{h \sim Q}[\cdot]\) averages over a hypothesis drawn from the posterior. The sum on the right writes that average out: the colon in \(\sum_{h \,:\, Q(h) > 0}\) reads “such that”, so we add over the hypotheses \(h\) such that \(Q(h) > 0\). A hypothesis the posterior never draws contributes nothing.
-- The double bar \(\|\) just separates the two arguments, and their order matters: the average is taken under the first one, \(Q\).
-- The infinite case: if the posterior uses a hypothesis that the prior ruled out completely, the ratio is a division by zero and no finite price can pay for it.
+- ratio: How many times the pile grew: your belief in \(h\) after, divided by before.
+  Here: 0.6 over 0.4 is 1.5 for the threshold 0.60, and 0.4 over 0.2 is 2 for 0.65.
+- log: The natural logarithm turns “times” into a toll. Growth gives a positive number, shrinking a negative one, no change zero.
+  Here: \(\log 1.5 = 0.405\) and \(\log 2 = 0.693\).
+- q: Weight each toll by the share of chips sitting on that pile.
+  Here: \(0.6 \times 0.405\) and \(0.4 \times 0.693\).
+- support: The colon reads “such that”: count only hypotheses the posterior uses.
+  Here: the other three drop out.
+- sum: Add them up: the average toll.
+  Here: \(0.243 + 0.277\).
+- all: The double bar separates the two distributions, and their order matters: you average under the first.
+  Here: the small committee pays 0.5205.
+:::
 
-In plain words: **the relative entropy is the posterior’s average log-factor of belief beyond the prior, averaged over how the posterior actually draws.** It was introduced in lesson 24a, written \(D_{\mathrm{RE}}\) there, as the extra surprise of believing one distribution when the truth is another; it is also called the Kullback–Leibler divergence. For the committee, \(D(Q \| P) = 0.6 \log 1.5 + 0.4 \log 2 = 0.5205\).
+and \(D(Q \| P) = +\infty\) if some \(h\) has \(Q(h) > 0\) but \(P(h) = 0\): a threshold you gave no chips and now want, and no price pays for that.
 
-Since \(D(Q\|P)\) is an expectation, you can also estimate it the way you would estimate any average: draw many hypotheses from \(Q\), compute \(\log(Q(h)/P(h))\) for each, and average. The snippet below computes it both ways.
+In plain words, **the relative entropy is how far your belief moved from your trust.** You met it in [lesson 24a](../../24a-maximum-likelihood/3-page/3-page.html), written \(D_{\mathrm{RE}}\), as an extra surprise. It’s also called the Kullback–Leibler divergence.
+
+::: fold The price is never negative, and you can estimate it by drawing
+**It is at least 0, and 0 exactly when \(Q = P\).** Lesson 24a proved this for finite sets, and the proof carries over word for word to countable ones. Its engine is \(\log u \le u - 1\) for every \(u > 0\), with equality only at \(u = 1\): apply it to \(u = P(h)/Q(h)\) inside \(-D(Q\|P)\).
+
+Being an average under \(Q\), the price can also be estimated like any average: draw many hypotheses from \(Q\), take \(\log(Q(h)/P(h))\) for each, and average.
 
 ```python
 import random
@@ -181,20 +201,39 @@ print(round(D, 4), round(estimate, 4))
 ```
 
 It prints `0.5205 0.5209`: the exact sum, and the average over 100,000 simulated draws from the committee.
+:::
 
-Three facts make the relative entropy usable as a price.
+::: talk
+**Prior:** I was written down before any mail. I know nothing about this week.
 
-**It is never negative, and it is 0 exactly when \(Q = P\).** Lesson 24a proved this for finite sets, and the proof carries over word for word to countable ones. Its engine is the inequality \(\log u \le u - 1\) for every \(u > 0\), with equality only at \(u = 1\): apply it to \(u = P(h)/Q(h)\) inside the sum. So the price is zero when you do not update your belief at all.
+**Posterior:** And I’ve read all 650 labels. I can sit wherever I like.
 
-**A posterior that keeps the prior’s proportions on a set pays the log of one over the prior’s mass on that set.** Here is the precise version.
+**Prior:** You can. But every step away from me goes on the bill.
 
-**Lemma (the restricted prior).** Let \(A \subseteq \mathcal H\) be a set of hypotheses with \(P(A) = \sum_{h \in A} P(h) > 0\), and let \(Q_A\) be the prior restricted to \(A\): \(Q_A(h) = P(h)/P(A)\) for \(h \in A\), and \(Q_A(h) = 0\) otherwise. Then
+**Posterior:** So if I never move, I pay nothing.
+
+**Prior:** Nothing for moving. You’re still stuck with my mistakes.
+:::
+
+## Why spreading is cheaper
+
+Here’s the fact that makes the committee affordable. Suppose you keep only some of the hypotheses, a set \(A\), in the same proportions they had before, and drop the rest.
+
+**Lemma (the restricted prior).** Let \(A \subseteq \mathcal H\) (read “\(A\) is a subset of \(\mathcal H\)”) have prior trust \(P(A) = \sum_{h \in A} P(h) > 0\), and let \(Q_A(h) = P(h)/P(A)\) on \(A\) and 0 outside. Then
 
 \[ D(Q_A \| P) = \log \frac{1}{P(A)}. \]
+Tip: Keep a set in its old proportions and the whole price is the log of one over the trust that set had.
 
-Here \(A \subseteq \mathcal H\) reads “\(A\) is a subset of \(\mathcal H\)”, and \(P(A)\) is the prior’s total trust on \(A\). The posterior \(Q_A\) throws away every hypothesis outside \(A\) and rescales the rest so they again add up to 1, keeping their proportions. In plain words: **if you keep only a set of hypotheses and believe in them in the prior’s proportions, you pay the log of one over the trust that set had.** Keep \(\{h_{0.60}, h_{0.65}\}\), which had trust \(0.4 + 0.2 = 0.6\): the posterior is \((2/3, 1/3)\) on the two, and the price is \(\log(1/0.6) = 0.5108\).
+*Proof.* Every \(h\) in \(A\) grew by the same factor, \(1/P(A)\). So every toll is \(\log(1/P(A))\), and the shares of chips add up to 1. \(\blacksquare\)
 
-*Proof.* For every \(h \in A\), the ratio is the same number, \(Q_A(h)/P(h) = 1/P(A)\). So every term of the sum has the same logarithm, \(\log(1/P(A))\), and the weights \(Q_A(h)\) over \(A\) add up to 1. \(\blacksquare\)
+**Keep the old proportions, and you pay for how little of your old trust you’re still using.** Keep one hypothesis alone and the price is \(\log(1/P(h))\), which is exactly what lesson 7b charged it. Keep many, and their trust adds up first.
+
+Now the billion. The team’s trust is flat inside the band, so “every threshold in the window equally often” is the prior restricted to the window. The window holds \(0.99 \times 0.04/0.1 + 0.01 \times 0.04 = 0.3964\) of the trust: price \(\log(1/0.3964) = 0.93\). One threshold in the band holds about a hundred-millionth: price 18.4.
+
+[[diagram:relative-entropy]]
+
+::: fold The lemma on the five round thresholds, in code
+Keep \(\{h_{0.60}, h_{0.65}\}\), which had trust \(0.4 + 0.2 = 0.6\): the posterior is \((2/3, 1/3)\) on the two, and the price is \(\log(1/0.6) = 0.5108\). Keep \(h_{0.65}\) alone, with prior 0.2, and it is \(\log 5 = 1.6094\).
 
 ```python
 from math import log
@@ -209,52 +248,63 @@ print(round(log(1 / P[3]), 4))
 ```
 
 It prints `[0, 0, 0.6667, 0.3333, 0]`, then `0.5108 0.5108`, then `1.6094`.
+:::
 
-The last line is the third fact, and the most important special case. **A posterior that puts all its belief on one hypothesis pays \(\log(1/P(h))\).** That is the lemma with \(A = \{h\}\). For \(h_{0.65}\), with prior 0.2, the price is \(\log 5 = 1.6094\). This is exactly the cost \(\log(1/w(h))\) that lesson 7b charged a single hypothesis. The relative entropy extends that cost from one hypothesis to any mix of them.
+### Stretch the window
 
-Now go back to the committee on the dial. The team’s prior is flat inside the band [0.55, 0.65], so restricted to the window [0.60, 0.64] it is uniform on the window: that is exactly the committee, “every threshold in the window equally likely”. The lemma applies. The window’s share of the prior is \(0.99 \times 0.04/0.1\) from the band, plus \(0.01 \times 0.04\) from the thin layer of trust spread over everything, which is \(0.3964\). So the committee pays \(\log(1/0.3964) = 0.9253\). A single threshold in the band pays \(\log(1/(9.9 \times 10^{-9})) = 18.4\), the number that sank lesson 7b’s certificate. Spreading the belief over the window is twenty times cheaper than pinning it to one threshold.
-
-[[diagram:relative-entropy]]
-
-## Try it: the window and its price
-
-In the lab below, the team’s prior is drawn as a profile over the dial, and the posterior is a window you stretch and slide. Before you touch anything, predict: the committee’s window [0.60, 0.64] costs 0.9253; halve it to [0.61, 0.63], still centred on 0.62, and what does its relative entropy become?
+The window is your posterior, on all billion thresholds. Call your prediction first, then drag it around.
 
 [[lab]]
 
-On this week’s labels, the whole band has empirical risk 0.0471 and relative entropy 0.009. The window [0.60, 0.64] has 0.0294 and 0.925; the window [0.615, 0.625] has 0.0201 and 2.31; a window 0.001 wide has 0.0169 and 4.61; a single threshold has 0.0169 and 18.4. One number falls as the posterior concentrates, the other rises. The certificate will need both.
+On this week’s labels, the whole band has empirical risk 0.0471 and relative entropy 0.009. The window 0.04 wide has 0.0294 and 0.925, the window 0.01 wide has 0.0201 and 2.31, and a single threshold 0.0169 and 18.4. One number falls as you squeeze, the other rises. A certificate has to weigh both.
 
-## The PAC-Bayes theorem
+## The promise
 
-Here is the guarantee. It reads like lesson 4’s and lesson 7b’s, with the cost of the posterior in place of the cost of the class.
+Here it is. **Except on an unlucky draw of labels, a chance of at most \(\delta\), and for every posterior at once, true risk is at most empirical risk plus a margin that grows with the price.**
 
-**Theorem (PAC-Bayes).** Let \(\mathcal D\) be any distribution over examples, \(\mathcal H\) a countable hypothesis class, \(\ell: \mathcal H \times Z \to [0, 1]\) a loss, \(P\) a prior over \(\mathcal H\), \(\delta \in (0, 1)\) and \(m \ge 2\). Then with probability at least \(1 - \delta\) over an i.i.d. training sequence \(S \sim \mathcal D^m\), every posterior \(Q\) over \(\mathcal H\), including any that depends on \(S\), satisfies
+The program under the formula tries it first on the small committee, 6 chips on 0.60 and 4 on 0.65: wrong on 4.22% of the labels, price 0.5205. And we built this mail ourselves, scores spread evenly, junk from 0.62 up, 2% of labels flipped, so we can peek at true risks.
 
-\[ L_{\mathcal D}(Q) \le L_S(Q) + \sqrt{\frac{D(Q \| P) + \log(m/\delta)}{2(m - 1)}}. \]
+**Theorem (PAC-Bayes).** Let \(\mathcal D\) be any distribution over examples \(z\) from a set \(Z\), \(\mathcal H\) a countable hypothesis class, \(\ell: \mathcal H \times Z \to [0, 1]\) a loss (a hypothesis and an example go in, a number from 0 to 1 comes out), \(P\) a prior over \(\mathcal H\) fixed before the data, \(\delta \in (0, 1)\) and \(m \ge 2\). Then with probability at least \(1 - \delta\) over an i.i.d. training sequence \(S \sim \mathcal D^m\) (\(m\) independent draws from \(\mathcal D\)), every posterior \(Q\) over \(\mathcal H\), including any that depends on \(S\), satisfies
 
-Read it from the inside out.
-
-- \(\ell: \mathcal H \times Z \to [0, 1]\) says the loss takes a hypothesis and an example (from the set \(Z\) of all examples) and returns a number between 0 and 1; the 0-1 loss qualifies.
-- \(S \sim \mathcal D^m\) reads “\(S\) is drawn from \(\mathcal D^m\)”: \(m\) examples, each drawn from \(\mathcal D\), independently of each other (i.i.d., lesson 1). The probability \(1 - \delta\) is over that draw.
-- \(\delta \in (0, 1)\) says \(\delta\) is strictly between 0 and 1: the chance of failure you accept, 0.05 for the reviewer.
-- \(D(Q\|P)\) is the price of the posterior; \(\log(m/\delta)\) is a price for the confidence, larger than the \(\log(2/\delta)\) that lessons 4 and 7b paid for one fixed hypothesis (9.47 against 3.69 here), because it grows with \(m\).
-- Dividing by \(2(m - 1)\) and taking the square root turns the total price into a margin that shrinks like one over the square root of \(m\).
-- “Every posterior \(Q\)” is the key phrase. The bad event, the unlucky training sequences, is fixed before any posterior is chosen, and outside it the inequality holds for all of them simultaneously. So you may look at \(S\), pick any \(Q\), and the certificate still holds.
-
-In plain words: **except on a fraction \(\delta\) of unlucky training sequences, every randomized filter’s true risk is at most its empirical risk plus a margin that grows with how far its posterior moved from the prior.** The small committee: \(L_S(Q) = 0.0422\), \(D(Q\|P) = 0.5205\), \(\log(650/0.05) = \log 13{,}000 = 9.4727\), so the margin is \(\sqrt{(0.5205 + 9.4727)/1298} = 0.0877\) and the certificate is 0.1299.
+::: formula
+\[ \part{true}{L_{\mathcal D}(Q)} \le \part{emp}{L_S(Q)} + \part{root}{\sqrt{\part{over}{\frac{\part{price}{D(Q \| P)} + \part{conf}{\log(m/\delta)}}{2(m - 1)}}}} \]
 
 ```python
 from math import log, sqrt
 m, delta = 650, 0.05
 L_S_Q, D = 0.0422, 0.5205
-gap = sqrt((D + log(m / delta)) / (2 * (m - 1)))
-print(round(log(m / delta), 4), round(gap, 4))
-print(round(L_S_Q + gap, 4))
+total = <<price|D>> + <<conf|log(m / delta)>>
+margin = <<root|sqrt(
+    <<over|total / (2 * (m - 1))>>)>>
+print(round(<<emp|L_S_Q>> + margin, 4))
 ```
 
-It prints `9.4727 0.0877`, then `0.1299`.
+```text
+0.1299
+```
 
-Now the real committee, on the dial. Its empirical risk is the average of \(L_S(h_t)\) over the thresholds in the window, which the snippet approximates on a grid of 4,001 thresholds; its relative entropy is the 0.9253 from the restricted-prior lemma.
+- price: The price of your move, the number from the chips.
+  Here: 0.5205 for the small committee.
+- conf: A second price, for being sure. Ask for a smaller \(\delta\), the chance of an unlucky draw, and it grows.
+  Here: \(\log(650/0.05) = 9.47\).
+- over: Spread the total over the labels. More labels, less per label.
+  Here: \(9.99 / 1298\).
+- root: Take the square root: this is the margin. It shrinks roughly like one over the square root of \(m\).
+  Here: 0.0877.
+- emp: Add it to what you saw, the mix’s share of mistakes on the labels.
+  Here: \(0.0422 + 0.0877\).
+- true (no code): The sum is a ceiling on the mix’s true risk. The program can’t compute the left side: nobody outside our toy world knows \(\mathcal D\).
+  Here: the small committee’s true risk is at most 0.1299, unless these 650 labels were an unlucky draw.
+- all: Mistakes seen, plus a margin made of two prices, the move and the confidence.
+  Here: just under the reviewer’s 0.13.
+:::
+
+Read “every posterior” twice: you may stare at the labels and pick your favorite.
+
+Now the real committee. Its empirical risk is 0.0294 and its price 0.9253, so its certificate is **0.119**. The reviewer can sign. (In our toy world, where we can peek, its true risk is 0.0296.)
+
+::: fold The committee’s certificate, computed
+The snippet approximates the window’s empirical risk, an average over its thresholds, on a grid of 4,001 of them, and takes the price from the lemma. The average distance from a threshold in the window to 0.62 is 0.01, so the true risk is \(0.02 + 0.96 \times 0.01 = 0.0296\).
 
 ```python
 import random
@@ -273,38 +323,112 @@ gap = sqrt((D + log(650 / 0.05)) / (2 * 649))
 print(round(L_S_Q, 4), round(D, 4), round(L_S_Q + gap, 4))
 ```
 
-It prints `0.0294 0.9253 0.1189`. The committee’s certificate is 0.119, under the reviewer’s 0.13. It is the first certificate in the course that both uses the team’s trust and covers a mix chosen after the labels. (Its true risk, which only we can see, is \(0.02 + 0.96 \times 0.01 = 0.0296\), since the average distance from a threshold in the window to 0.62 is 0.01.)
+It prints `0.0294 0.9253 0.1189`.
+:::
 
-The other choices tell the story of the trade. Here they are, with the same function:
+::: fold Watch the promise hold for 2,000 weeks
+Each simulated week below draws 100 labels (a smaller budget, so margins are wider) and only then picks a posterior from the data: it tilts the prior towards thresholds with low empirical risk, \(Q(h) \propto P(h)e^{-50 L_S(h)}\), where \(\propto\) reads “proportional to” (rescale the weights to add up to 1). The week fails if the true risk exceeds the certificate.
+
+```python
+import random
+from math import exp, log, sqrt
+rules = [0.50, 0.55, 0.60, 0.65, 0.70]
+P = [0.1, 0.2, 0.4, 0.2, 0.1]
+L_D = [0.02 + 0.96 * abs(t - 0.62) for t in rules]
+m, rng, worst, fails = 100, random.Random(3), 0.0, 0
+for week in range(2000):
+    xs = [rng.random() for _ in range(m)]
+    S = [(s, int(s >= 0.62) ^ (rng.random() < 0.02)) for s in xs]
+    L_S = [sum((s >= t) != y for s, y in S) / m for t in rules]
+    w = [p * exp(-50 * l) for p, l in zip(P, L_S)]
+    Q = [x / sum(w) for x in w]
+    D = sum(q * log(q / p) for q, p in zip(Q, P))
+    gap = sqrt((D + log(m / 0.05)) / (2 * (m - 1)))
+    excess = sum(q * (a - b) for q, a, b in zip(Q, L_D, L_S))
+    fails += excess > gap
+    worst = max(worst, excess / gap)
+print(fails / 2000, round(worst, 2))
+```
+
+It prints `0.0 0.26`. In 2,000 weeks the certificate never failed, and in the worst week the true risk used only about a quarter of the margin. The theorem allows failure on 5% of weeks; it uses far less. It has to hold for every distribution, and on a friendly one like this it is cautious.
+:::
+
+The finite-class and description-length certificates are inside this one: all chips on one hypothesis gives their shape back, a little looser.
+
+::: fold The older certificates, recovered
+With the posterior all on one hypothesis the price is \(\log(1/P(h))\).
+
+[[diagram:special-cases]]
+
+**A finite class with no preference.** Let \(\mathcal H\) be finite, the prior uniform, \(P(h) = 1/|\mathcal H|\), and the posterior all on the hypothesis \(h_S\) returned by any learner, say ERM, [lesson 2](../../02-a-gentle-start/3-page/3-page.html)’s empirical risk minimization. Then \(D = \log|\mathcal H|\), the Gibbs predictor is \(h_S\) itself, and with probability at least \(1 - \delta\)
+
+\[ L_{\mathcal D}(h_S) \le L_S(h_S) + \sqrt{\frac{\log|\mathcal H| + \log(m/\delta)}{2(m-1)}}. \]
+Tip: With no favorites, committing to one hypothesis costs the log of the class size, as in lessons 2 and 4.
+
+This is lesson 4’s shape, \(\sqrt{\log(2|\mathcal H|/\delta)/(2m)}\), with \(\log(m/\delta)\) in place of \(\log(2/\delta)\) and \(m - 1\) in place of \(m\). For the billion thresholds at 650 labels the margins are 0.1525 and 0.137. PAC-Bayes pays a little more, the \(\log m\) that one generous lemma in the proof costs.
+
+**Description length.** Let \(d\) be a prefix-free description language for \(\mathcal H\), as in lesson 7b, with \(|h|\) the length of \(h\)’s description in bits. By the Kraft inequality, \(K = \sum_h 2^{-|h|} \le 1\), so \(P(h) = 2^{-|h|}/K\) is a prior, and \(P(h) \ge 2^{-|h|}\). Put the posterior on any single \(h\): its price is \(\log(1/P(h)) \le |h| \log 2\), and the theorem gives, for every \(h \in \mathcal H\) at once,
+
+\[ L_{\mathcal D}(h) \le L_S(h) + \sqrt{\frac{|h|\log 2 + \log(m/\delta)}{2(m-1)}}. \]
+Tip: A hypothesis that takes more bits to write down pays more for being chosen: lesson 7b’s Occam’s razor.
+
+Lesson 7b’s bound rounded \(|h|\log 2\) up to \(|h|\), so it charged its 7-bit decision list 7 rather than 4.85. That list, with empirical risk 0.17 at 100 labels, got 0.401 there; here it gets 0.421.
 
 ```python
 from math import log, sqrt
-def certificate(L, D, m=650, delta=0.05):
-    return L + sqrt((D + log(m / delta)) / (2 * (m - 1)))
-w = 0.99 / 10**8 + 0.01 / 10**9
-print(round(certificate(0.0294, log(1 / 0.3964)), 4))
-print(round(certificate(0.0294, log(1 / 0.04)), 4))
-print(round(certificate(0.0169, log(1 / w)), 4))
-print(round(certificate(0.0494, 0), 4))
+def pac_bayes_gap(D, m, delta=0.05):
+    return sqrt((D + log(m / delta)) / (2 * (m - 1)))
+m, N = 650, 10**9
+finite = sqrt(log(2 * N / 0.05) / (2 * m))
+print(round(pac_bayes_gap(log(N), m), 4), round(finite, 4))
+occam = sqrt((7 + log(2 / 0.05)) / (2 * 100))
+print(round(0.17 + pac_bayes_gap(7 * log(2), 100), 3),
+      round(0.17 + occam, 3))
 ```
 
-It prints `0.1189`, `0.1283`, `0.1635` and `0.1348`. The second line is the same window under a flat prior, which trusts every threshold equally, so the window’s share of trust is just its width, 0.04, and its price \(\log 25 = 3.22\). The third is the single best threshold under the team’s prior: the lowest empirical risk, the highest price. The fourth is the prior itself used as the posterior, with an empirical risk of 0.0494: no price, but the band is too wide to be accurate. The best certificates sit in the middle, where the posterior has concentrated enough to be accurate but not so much that it pays for belief it cannot afford.
+It prints `0.1525 0.137`, then `0.421 0.401`.
+:::
 
-[[diagram:tradeoff]]
+## Why it’s true
 
-## Four tools for the proof
+You can’t run [Hoeffding’s inequality](../../04-uniform-convergence/3-page/3-page.html) on your posterior: it needs a hypothesis chosen before the data, and your posterior wasn’t. So **test the prior instead, and let every posterior borrow the result.** Three moves.
 
+**Move 1: score the draw of labels.** A threshold’s *flattery* is its true risk minus its risk on the labels. Count only flattery: where the labels were hard on it, write zero. (That’s the **positive part** of the gap.) Its score is \(2(m-1)\) times the flattery squared. Now raise \(e\) to each score and average with the prior’s shares, before anyone chooses anything.
+
+**Move 2: that average is rarely big.** The prior was fixed first, so its shares are plain constants, and Hoeffding holds each \(e^{\text{score}}\) to at most \(m\), averaged over all draws of labels. So the prior’s average stays below \(m/\delta\), except on a fraction \(\delta\) of unlucky draws. (On this week’s draw, with the team’s chips, it’s about 1.01. The limit is 13,000.)
+
+**Move 3: any posterior can borrow it.** No luck in this one, so try it with chips. Give the five thresholds any scores at all, say 1.0, 0.3, 2.0, 1.5, 0.2. Move the team’s chips to 6 on 0.60 and 4 on 0.65. Your chips now average \(0.6 \times 2.0 + 0.4 \times 1.5 = 1.80\) and the move cost 0.52, which leaves 1.28. From the old chips alone, take the log of the average of \(e^{\text{score}}\): it’s 1.51. And 1.28 is under 1.51. No way of moving gets over it (the figure’s bottom row, with chips cut into fractions, does best, and only touches):
+
+\[ \mathbb E_{h \sim Q}\big[g(h)\big] - D(Q\|P) \le \log \mathbb E_{h \sim P}\big[e^{g(h)}\big]. \]
+Tip: Your new chips’ average score g, minus the price of the move, is at most the log of the old chips’ average of e to the score.
+
+The reason fits in three lines. One chip’s score minus its toll is a single logarithm, \(\log(e^{g} \times \text{before}/\text{after})\). An average of logs is at most the log of the average. Inside that average “after” cancels, and at most the old chips’ average of \(e^{g}\) is left.
+
+[[diagram:change-of-measure]]
+
+**Now put move 1’s score in as \(g\).** On a lucky draw the right side is below \(\log(m/\delta)\). So every posterior’s average score is below its price plus \(\log(m/\delta)\). Divide by \(2(m-1)\): that bounds its average *squared* flattery. Take the square root (the square of an average is at most the average of the squares), and its average flattery is below
+
+\[ \sqrt{\frac{D(Q\|P) + \log(m/\delta)}{2(m-1)}}. \]
+Tip: The theorem’s margin: move 3 brought the price, move 2 brought the log of m over delta.
+
+True risk minus label risk is at most the average flattery, and that’s the theorem.
+
+The folds justify every line. They’re the hardest stretch, and can wait.
+
+::: fold Four tools: Markov, Jensen twice, Hoeffding, and the area under a tail
 The proof uses four facts about averages. Two of them you met in lesson 4; the other two are new.
 
 **Markov’s inequality** (lesson 4). For a random variable \(Z \ge 0\) and any \(a > 0\),
 
 \[ \mathbb P[Z \ge a] \le \frac{\mathbb E[Z]}{a}. \]
+Tip: The chance of being at least as large as a given level is at most the average divided by that level.
 
 \(\mathbb P[\cdot]\) is the probability of the event in brackets and \(\mathbb E[Z]\) the average of \(Z\). In plain words: **a nonnegative quantity is rarely many times its own average.** If \(Z\) averages 2, it reaches 40 at most a twentieth of the time. (The proof: \(Z \ge a \cdot \mathbb 1[Z \ge a]\) for every outcome; take averages.)
 
-**Jensen’s inequality, two forms.** Lesson 14a met Jensen’s inequality for convex functions of finite averages. We need two cases of it, for any random variable that averages over a countable set, and both have one-line proofs.
+**Jensen’s inequality, two forms.** [Lesson 14a](../../14a-gradient-descent/3-page/3-page.html) met Jensen’s inequality for convex functions of finite averages. We need two cases of it, for any random variable that averages over a countable set, and both have one-line proofs.
 
 \[ \mathbb E[\log Y] \le \log \mathbb E[Y] \quad (Y > 0), \qquad \big(\mathbb E[X]\big)^2 \le \mathbb E[X^2]. \]
+Tip: Averaging logs gives at most the log of the average, and the square of an average is at most the average of the squares.
 
 On the left, \(Y\) is a positive random variable: the average of its logarithms is at most the logarithm of its average. On the right, \(X\) is any random variable with a finite average square: the square of its average is at most the average of its squares. In plain words: **taking the log after averaging gives more than averaging the logs, and squaring after averaging gives less than averaging the squares.** With \(Y\) equal to 3 with probability 0.6 and 0.5 with probability 0.4, the average of the logs is \(0.6\log 3 + 0.4 \log 0.5 = 0.3819\), and the log of the average is \(\log 2 = 0.6931\).
 
@@ -328,6 +452,7 @@ It prints `0.3819 0.6931`, then `0.000484 0.00058`: both inequalities, on a two-
 **Hoeffding’s inequality, one side** (lesson 4). Fix a hypothesis \(h\) before seeing any data. Its losses on the \(m\) examples, \(\ell(h, z_1), \dots, \ell(h, z_m)\), are i.i.d. numbers in \([0, 1]\) with average \(L_{\mathcal D}(h)\), and \(L_S(h)\) is their sample average. Lesson 4 proved each tail of Hoeffding’s inequality separately before adding them; the lower one says that for every \(\varepsilon > 0\),
 
 \[ \mathbb P_{S \sim \mathcal D^m}\big[L_{\mathcal D}(h) - L_S(h) \ge \varepsilon\big] \le e^{-2m\varepsilon^2}. \]
+Tip: For one hypothesis fixed in advance, the chance that the labels flatter it by epsilon or more falls exponentially in the number of labels.
 
 Here \(\varepsilon\) (epsilon) is how far the empirical risk falls below the true risk, and the subscript on \(\mathbb P\) says the randomness is the draw of \(S\). In plain words: **the chance that a fixed hypothesis looks better on the examples than it really is, by at least \(\varepsilon\), shrinks exponentially in \(m \varepsilon^2\).** For \(h_{0.60}\) at \(m = 650\) and \(\varepsilon = 0.02\), the bound is \(e^{-0.52} = 0.595\); the exact binomial chance is much smaller.
 
@@ -346,6 +471,7 @@ It prints `0.01 7.38e-02 8.78e-01`, `0.02 2.07e-03 5.95e-01` and `0.03 6.77e-07 
 **The layer-cake formula.** For a random variable \(Y \ge 0\),
 
 \[ \mathbb E[Y] = \int_0^\infty \mathbb P[Y > t]\, dt. \]
+Tip: The average of a number that is never negative is the area under its tail.
 
 The integral \(\int_0^\infty \dots\, dt\) is the area under the curve \(t \mapsto \mathbb P[Y > t]\), from \(t = 0\) to infinity. In plain words: **the average of a nonnegative quantity is the area under its tail.** Think of a staircase: \(Y\) is 1, 2 or 5 with probabilities 0.5, 0.3 and 0.2. Its average is \(0.5 + 0.6 + 1 = 2.1\). Its tail is 1 for \(t < 1\), then 0.5 up to 2, then 0.2 up to 5, then 0, and the area is \(1 + 0.5 + 0.2 \times 3 = 2.1\). Same area, sliced the other way. (In general: for every outcome, \(Y = \int_0^\infty \mathbb 1[Y > t]\, dt\), since the indicator is 1 exactly for \(t\) between 0 and \(Y\); averaging both sides and swapping the average with the integral, which is allowed because the integrand is nonnegative, gives the formula.)
 
@@ -360,34 +486,35 @@ print(round(mean, 3), round(area, 3))
 ```
 
 It prints `2.1 2.1`.
+:::
 
-## The proof
-
-Here is the plan. We cannot apply Hoeffding to the posterior directly, because the posterior may depend on \(S\), and Hoeffding needs a hypothesis fixed in advance. The prior is fixed in advance. So we prove a single fact about the prior, that one particular average over the prior is rarely large, and then transfer it to every posterior at once with an inequality that holds for every training sequence, no probability involved. The transfer is where the relative entropy appears.
-
+::: fold Move 2 in full: from one tail to a rarely large score
 [[diagram:proof-map]]
 
 Throughout, write the **gap** of a hypothesis as \(\Delta(h) = L_{\mathcal D}(h) - L_S(h)\), how much better it looks on the examples than it really is, and its **positive part** as \(\Delta^+(h) = \max\{\Delta(h), 0\}\), the gap when it is positive and 0 otherwise. For \(h_{0.65}\) on this week’s labels, \(\Delta = 0.0488 - 0.0431 = 0.0057\), so \(\Delta^+ = 0.0057\); for \(h_{0.50}\), \(\Delta = 0.1352 - 0.1446 < 0\), so \(\Delta^+ = 0\). We only need the upper side, because the theorem only bounds the true risk from above.
 
-**Step 1: the positive gap of one fixed hypothesis has a Hoeffding tail.** Fix \(h\). For \(\varepsilon > 0\), the event \(\Delta^+(h) \ge \varepsilon\) is the same as \(\Delta(h) \ge \varepsilon\), because a positive part reaches a positive level exactly when the gap itself does. So the one-sided Hoeffding inequality gives \(\mathbb P_S[\Delta^+(h) \ge \varepsilon] \le e^{-2m\varepsilon^2}\) for every \(\varepsilon > 0\).
+**2a. The positive gap of one fixed hypothesis has a Hoeffding tail.** Fix \(h\). For \(\varepsilon > 0\), the event \(\Delta^+(h) \ge \varepsilon\) is the same as \(\Delta(h) \ge \varepsilon\), because a positive part reaches a positive level exactly when the gap itself does. So the one-sided Hoeffding inequality gives \(\mathbb P_S[\Delta^+(h) \ge \varepsilon] \le e^{-2m\varepsilon^2}\) for every \(\varepsilon > 0\).
 
-**Step 2: a moment bound.** The next step turns that tail into a bound on an average.
+**2b. A moment bound.** The next step turns that tail into a bound on an average.
 
 **Lemma (from tails to an exponential moment).** Let \(X \ge 0\) be a random variable with \(\mathbb P[X \ge \varepsilon] \le e^{-2m\varepsilon^2}\) for every \(\varepsilon > 0\), where \(m \ge 2\). Then
 
 \[ \mathbb E\big[e^{2(m-1)X^2}\big] \le m. \]
+Tip: Square the quantity, scale it, exponentiate it: on average the result is still at most the number of labels.
 
-Read it from the inside out: \(X^2\) is the square of \(X\), multiplied by \(2(m - 1)\) and raised as a power of \(e\), so large values of \(X\) are blown up enormously; the claim is that the average of this blown-up quantity is still at most \(m\). In plain words: **a quantity whose tail falls like \(e^{-2m\varepsilon^2}\) can be squared, scaled by almost \(2m\) and exponentiated, and its average is still at most \(m\).** The exponent \(2(m-1)\) is just short of the \(2m\) in the tail, and that small slack is what keeps the average finite. For \(m = 650\), \(\Delta^+(h_{0.60})\) qualifies by step 1, and the lemma promises an average of at most 650.
+Read it from the inside out: \(X^2\) is the square of \(X\), multiplied by \(2(m - 1)\) and raised as a power of \(e\), so large values of \(X\) are blown up enormously; the claim is that the average of this blown-up quantity is still at most \(m\). In plain words: **a quantity whose tail falls like \(e^{-2m\varepsilon^2}\) can be squared, scaled by almost \(2m\) and exponentiated, and its average is still at most \(m\).** The exponent \(2(m-1)\) is just short of the \(2m\) in the tail, and that small slack is what keeps the average finite. For \(m = 650\), \(\Delta^+(h_{0.60})\) qualifies by 2a, and the lemma promises an average of at most 650.
 
 *Proof.* Let \(Y = e^{2(m-1)X^2}\). Since \(X^2 \ge 0\), \(Y \ge 1\), so \(\mathbb P[Y > t] = 1\) for every \(t < 1\), and the layer-cake formula gives
 
 \[ \mathbb E[Y] = 1 + \int_1^\infty \mathbb P[Y > t]\, dt. \]
+Tip: The first unit of area is always there, and the rest is the tail above 1.
 
 The 1 is the area of the first unit of the strip, where the tail is 1. Now change the variable of integration. Every \(t \ge 1\) can be written as \(t = e^{2(m-1)\varepsilon^2}\) for exactly one \(\varepsilon \ge 0\), and as \(\varepsilon\) runs from 0 to \(\infty\), \(t\) runs from 1 to \(\infty\), increasing. The derivative of \(t\) with respect to \(\varepsilon\) is \(4(m-1)\varepsilon\, e^{2(m-1)\varepsilon^2}\) (chain rule), so \(dt = 4(m-1)\varepsilon\, e^{2(m-1)\varepsilon^2} d\varepsilon\).
 
 Next, the event. Since \(X \ge 0\) and squaring and exponentiating are increasing on nonnegative numbers, \(Y > t\) holds exactly when \(X > \varepsilon\). And \(\mathbb P[X > \varepsilon] \le \mathbb P[X \ge \varepsilon] \le e^{-2m\varepsilon^2}\) for \(\varepsilon > 0\), by the hypothesis. (The single point \(\varepsilon = 0\) has no width and does not affect the integral.) Putting the two together,
 
 \[ \mathbb E[Y] \le 1 + \int_0^\infty 4(m-1)\varepsilon\, e^{2(m-1)\varepsilon^2} e^{-2m\varepsilon^2}\, d\varepsilon = 1 + (m-1) \int_0^\infty 4\varepsilon\, e^{-2\varepsilon^2}\, d\varepsilon. \]
+Tip: Changing the variable to epsilon lets the tail bound go in: the two exponentials merge into one that shrinks, and the integral comes out to 1.
 
 The exponents combine as \(2(m-1)\varepsilon^2 - 2m\varepsilon^2 = -2\varepsilon^2\): this is where the slack between \(2(m-1)\) and \(2m\) is spent. Finally, \(4\varepsilon e^{-2\varepsilon^2}\) is the derivative of \(-e^{-2\varepsilon^2}\), so its integral from 0 to \(\infty\) is \(0 - (-1) = 1\). Hence \(\mathbb E[Y] \le 1 + (m - 1) = m\). \(\blacksquare\)
 
@@ -418,37 +545,45 @@ for p in (0.0392, 0.2, 0.5):
 
 It prints `0.0392 1.032 1.04`, `0.2 1.242 1.304` and `0.5 2.212 3.853`. Real hypotheses sit far below \(m\). The lemma has to hold for every variable with a Hoeffding tail, including the worst one imaginable, so it is generous; we will pay for that generosity with the \(\log m\) in the theorem.
 
-**Step 3: average over the prior.** Define, for each training sequence \(S\), the number
+**2c. Move 1’s score, averaged over the prior and then over the draws.** Define, for each training sequence \(S\), the number
 
 \[ \Phi(S) = \mathbb E_{h \sim P}\Big[e^{2(m-1)\Delta^+(h)^2}\Big] = \sum_{h \in \mathcal H} P(h)\, e^{2(m-1)\Delta^+(h)^2}. \]
+Tip: One number per draw of labels: how much the labels flatter the hypotheses, blown up and averaged with the prior’s shares.
 
-\(\Phi\) (capital phi) is the prior-weighted average, over all hypotheses, of the blown-up gap of step 2; it depends on \(S\) through the empirical risks inside \(\Delta^+\). In plain words: **\(\Phi(S)\) measures how much the training sequence flatters the hypotheses the prior believes in.** Its average over training sequences is
+\(\Phi\) (capital phi) is the prior-weighted average, over all hypotheses, of the blown-up gap of 2b; it depends on \(S\) through the empirical risks inside \(\Delta^+\). In plain words: **\(\Phi(S)\) measures how much the training sequence flatters the hypotheses the prior believes in.** Its average over training sequences is
 
 \[ \mathbb E_S[\Phi(S)] = \sum_{h \in \mathcal H} P(h)\, \mathbb E_S\Big[e^{2(m-1)\Delta^+(h)^2}\Big] \le \sum_{h \in \mathcal H} P(h)\, m = m. \]
+Tip: Averaged over all draws of labels the score is at most m: swap the two averages, which the fixed prior allows, then use the lemma on each hypothesis.
 
-The equality moves the average over \(S\) inside the sum. This is the one place in the proof where the prior must be fixed before the data: each \(P(h)\) is a constant, not a random quantity, so it comes out of the average over \(S\) untouched, and the average of a sum of nonnegative terms is the sum of their averages (for a countable sum too, since the terms are nonnegative). The inequality applies step 2 to each fixed \(h\), and the last step uses \(\sum_h P(h) = 1\). Had the weights depended on \(S\), they could not have been pulled out, and the bound would say nothing. In the small rulebook, the `moment` function above gives the five averages \(\mathbb E_S[e^{2(m-1)\Delta^+(h)^2}]\) as 1.172, 1.099, 1.04, 1.05 and 1.112 at \(m = 650\), so \(\mathbb E_S[\Phi(S)] = 1.074\), far below 650.
+The equality moves the average over \(S\) inside the sum. This is the one place in the proof where the prior must be fixed before the data: each \(P(h)\) is a constant, not a random quantity, so it comes out of the average over \(S\) untouched, and the average of a sum of nonnegative terms is the sum of their averages (for a countable sum too, since the terms are nonnegative). The inequality applies 2b to each fixed \(h\), and the last step uses \(\sum_h P(h) = 1\). Had the weights depended on \(S\), they could not have been pulled out, and the bound would say nothing. In the small rulebook, the `moment` function above gives the five averages \(\mathbb E_S[e^{2(m-1)\Delta^+(h)^2}]\) as 1.172, 1.099, 1.04, 1.05 and 1.112 at \(m = 650\), so \(\mathbb E_S[\Phi(S)] = 1.074\), far below 650.
 
-**Step 4: Markov.** \(\Phi(S)\) is nonnegative, so Markov’s inequality with \(a = m/\delta\) gives
+**2d. Markov.** \(\Phi(S)\) is nonnegative, so Markov’s inequality with \(a = m/\delta\) gives
 
 \[ \mathbb P_S\Big[\Phi(S) \ge \frac{m}{\delta}\Big] \le \frac{\mathbb E_S[\Phi(S)]}{m/\delta} \le \frac{m}{m/\delta} = \delta. \]
+Tip: By Markov, the score reaches m over delta on at most a fraction delta of the draws.
 
 So the **good event** \(G = \{S : \Phi(S) < m/\delta\}\), the set of training sequences on which \(\Phi\) stays below \(m/\delta\), has probability at least \(1 - \delta\). With \(m = 650\) and \(\delta = 0.05\), the level is 13,000. Notice that no posterior has appeared yet. The good event is fixed before anyone chooses \(Q\).
+:::
 
-**Step 5: the change of measure.** Now the transfer from the prior to every posterior. It is a fact about distributions, with no randomness in it at all. The idea: a posterior can raise the average of some score \(g\) only by moving belief towards hypotheses where \(g\) is large, and moving belief costs relative entropy, so gain minus cost is capped by a number that depends on the prior alone.
+::: fold Move 3 in full: the change of measure, every posterior, back to the risks
+**3a. The change of measure.** Now the transfer from the prior to every posterior. It is a fact about distributions, with no randomness in it at all. The idea: a posterior can raise the average of some score \(g\) only by moving belief towards hypotheses where \(g\) is large, and moving belief costs relative entropy, so gain minus cost is capped by a number that depends on the prior alone.
 
 **Lemma (change of measure).** Let \(P\) and \(Q\) be distributions over a countable \(\mathcal H\), and \(g: \mathcal H \to \mathbb R\) a bounded function. Then
 
 \[ \mathbb E_{h \sim Q}\big[g(h)\big] - D(Q \| P) \le \log \mathbb E_{h \sim P}\big[e^{g(h)}\big]. \]
+Tip: What a posterior averages on any score, minus its price, is at most the log of the prior’s exponential average of that score.
 
-Read it from the inside out. \(g\) assigns a number \(g(h)\) to each hypothesis (\(\mathbb R\) is the set of real numbers). On the left, \(\mathbb E_{h \sim Q}[g(h)]\) is \(g\)’s average under the posterior, and from it we subtract the posterior’s price. On the right, \(e^{g(h)}\) is averaged under the prior, and the logarithm brings it back to the scale of \(g\). In plain words: **whatever a posterior gains on average over the prior, minus what it paid in relative entropy, is at most the log of the prior’s exponential average.** The right side does not mention \(Q\) at all, so one bound on it bounds every posterior at once. Take \(g = (1.0, 0.3, 2.0, 1.5, 0.2)\) on the five thresholds and the committee: the left side is \(0.6 \times 2.0 + 0.4 \times 1.5 - 0.5205 = 1.2795\), and the right side is \(\log(0.1e^{1} + 0.2e^{0.3} + 0.4e^{2} + 0.2e^{1.5} + 0.1e^{0.2}) = 1.5076\).
+Read it from the inside out. \(g\) assigns a number \(g(h)\) to each hypothesis (\(\mathbb R\) is the set of real numbers). On the left, \(\mathbb E_{h \sim Q}[g(h)]\) is \(g\)’s average under the posterior, and from it we subtract the posterior’s price. On the right, \(e^{g(h)}\) is averaged under the prior, and the logarithm brings it back to the scale of \(g\). In plain words: **whatever a posterior averages on the score, minus what it paid in relative entropy, is at most the log of the prior’s exponential average.** The right side does not mention \(Q\) at all, so one bound on it bounds every posterior at once. Take \(g = (1.0, 0.3, 2.0, 1.5, 0.2)\) on the five thresholds and the committee: the left side is \(0.6 \times 2.0 + 0.4 \times 1.5 - 0.5205 = 1.2795\), and the right side is \(\log(0.1e^{1} + 0.2e^{0.3} + 0.4e^{2} + 0.2e^{1.5} + 0.1e^{0.2}) = 1.5076\).
 
 *Proof.* If \(D(Q\|P) = +\infty\), the left side is \(-\infty\) and there is nothing to prove. Otherwise every \(h\) with \(Q(h) > 0\) has \(P(h) > 0\). Write \(A = \{h : Q(h) > 0\}\). Put both terms on the left into one sum over \(A\), and use \(g(h) = \log e^{g(h)}\) and \(\log a - \log b = \log(a/b)\):
 
 \[ \mathbb E_{Q}[g] - D(Q\|P) = \sum_{h \in A} Q(h)\Big[g(h) - \log\frac{Q(h)}{P(h)}\Big] = \sum_{h \in A} Q(h) \log\frac{e^{g(h)} P(h)}{Q(h)}. \]
+Tip: The score and the price fit into one logarithm for each hypothesis the posterior uses.
 
 The right side is \(\mathbb E_{h \sim Q}[\log Y(h)]\) for the positive quantity \(Y(h) = e^{g(h)}P(h)/Q(h)\). By Jensen’s inequality for the logarithm, it is at most \(\log \mathbb E_{h \sim Q}[Y(h)]\), and in that average the \(Q(h)\) cancels:
 
 \[ \sum_{h \in A} Q(h) \log Y(h) \le \log \sum_{h \in A} Q(h)\, \frac{e^{g(h)}P(h)}{Q(h)} = \log \sum_{h \in A} P(h)\, e^{g(h)} \le \log \sum_{h \in \mathcal H} P(h)\, e^{g(h)}. \]
+Tip: Jensen moves the logarithm outside the average, the posterior’s shares cancel, and adding the unused hypotheses back can only make the sum larger.
 
 The last step adds back the hypotheses outside \(A\), whose terms are nonnegative, and uses that \(\log\) is increasing. The final sum is \(\mathbb E_{h \sim P}[e^{g(h)}]\), finite because \(g\) is bounded. \(\blacksquare\)
 
@@ -470,94 +605,39 @@ print(round(lhs(tilted), 4), [round(q, 3) for q in tilted])
 
 It prints `1.2795 1.5076`, then `1.5076 [0.06, 0.06, 0.654, 0.198, 0.027]`: the committee stays below the bound, and the tilted posterior reaches it exactly.
 
-[[diagram:change-of-measure]]
-
-**Step 6: every posterior at once.** Fix any \(S\) in the good event \(G\), and apply the change of measure with \(g(h) = 2(m-1)\Delta^+(h)^2\), which is bounded (between 0 and \(2(m-1)\), since a gap between risks in \([0, 1]\) is at most 1). Its right side is exactly \(\log \Phi(S)\), which is below \(\log(m/\delta)\) on \(G\). So for every posterior \(Q\),
+**3b. Every posterior at once.** Fix any \(S\) in the good event \(G\), and apply the change of measure with \(g(h) = 2(m-1)\Delta^+(h)^2\), which is bounded (between 0 and \(2(m-1)\), since a gap between risks in \([0, 1]\) is at most 1). Its right side is exactly \(\log \Phi(S)\), which is below \(\log(m/\delta)\) on \(G\). So for every posterior \(Q\),
 
 \[ 2(m-1)\, \mathbb E_{h \sim Q}\big[\Delta^+(h)^2\big] - D(Q\|P) \le \log \Phi(S) < \log\frac{m}{\delta}. \]
+Tip: On a lucky draw, each posterior’s scaled squared gap exceeds its price by less than the log of m over delta.
 
-In plain words: **on a good training sequence, the posterior-average of the scaled squared gap exceeds the posterior’s price by less than \(\log(m/\delta)\).** This is where “every posterior, even one chosen after seeing \(S\)” is earned. The event \(G\) was fixed in step 4, before any \(Q\). Step 5 holds for every \(Q\) and every \(S\), with no probability in it. So whatever posterior you choose after looking at \(S\), even one chosen by an adversary who sees everything, it satisfies the inequality whenever \(S \in G\). For the small committee on this week’s labels, \(h_{0.60}\) has a negative gap (\(0.0392 - 0.0415\)), so \(\Delta^+ = 0\), and \(h_{0.65}\) has \(\Delta^+ = 0.0488 - 0.0431 = 0.0057\); the left side is \(1298 \times 0.4 \times 0.0057^2 - 0.5205 \approx -0.50\), comfortably below \(\log 13{,}000 = 9.47\). (If \(D(Q\|P) = \infty\), the theorem’s right side is infinite and there is nothing to prove; from here on assume it is finite.)
+In plain words: **on a good training sequence, the posterior-average of the scaled squared gap exceeds the posterior’s price by less than \(\log(m/\delta)\).** This is where “every posterior, even one chosen after seeing \(S\)” is earned. The event \(G\) was fixed in 2d, before any \(Q\). 3a holds for every \(Q\) and every \(S\), with no probability in it. So whatever posterior you choose after looking at \(S\), even one chosen by an adversary who sees everything, it satisfies the inequality whenever \(S \in G\). For the small committee on this week’s labels, \(h_{0.60}\) has a negative gap (\(0.0392 - 0.0415\)), so \(\Delta^+ = 0\), and \(h_{0.65}\) has \(\Delta^+ = 0.0488 - 0.0431 = 0.0057\); the left side is \(1298 \times 0.4 \times 0.0057^2 - 0.5205 \approx -0.50\), comfortably below \(\log 13{,}000 = 9.47\). (If \(D(Q\|P) = \infty\), the theorem’s right side is infinite and there is nothing to prove; from here on assume it is finite.)
 
-**Step 7: back to the risks.** Divide by \(2(m-1)\) and move the price to the right: \(\mathbb E_Q[\Delta^+(h)^2] < (D(Q\|P) + \log(m/\delta))/(2(m-1))\). Jensen’s inequality for the square gives \((\mathbb E_Q[\Delta^+(h)])^2 \le \mathbb E_Q[\Delta^+(h)^2]\), and taking square roots of two nonnegative numbers keeps the order, so
+**3c. Back to the risks.** Divide by \(2(m-1)\) and move the price to the right: \(\mathbb E_Q[\Delta^+(h)^2] < (D(Q\|P) + \log(m/\delta))/(2(m-1))\). Jensen’s inequality for the square gives \((\mathbb E_Q[\Delta^+(h)])^2 \le \mathbb E_Q[\Delta^+(h)^2]\), and taking square roots of two nonnegative numbers keeps the order, so
 
 \[ \mathbb E_{h \sim Q}\big[\Delta^+(h)\big] < \sqrt{\frac{D(Q\|P) + \log(m/\delta)}{2(m-1)}}. \]
+Tip: The posterior’s average flattery is below the margin of the theorem.
 
 Finally, a gap is at most its positive part, \(\Delta(h) \le \Delta^+(h)\), and by the formulas for the Gibbs predictor’s risks, \(L_{\mathcal D}(Q) - L_S(Q) = \mathbb E_Q[L_{\mathcal D}(h) - L_S(h)] = \mathbb E_Q[\Delta(h)] \le \mathbb E_Q[\Delta^+(h)]\). For the committee, \(\mathbb E_Q[\Delta^+(h)] = 0.4 \times 0.0057 = 0.0023\), against a margin of 0.0877. Combining the two lines gives the theorem on \(G\), and \(G\) has probability at least \(1 - \delta\). \(\blacksquare\)
+:::
 
-## Watching the promise hold
+## The certificate can choose for you
 
-A proof is a promise; let’s watch it be kept. Each simulated week below draws 100 labels (a smaller budget, so the margins are wider and failures have more room to happen), and only then chooses a posterior from the data: it tilts the prior towards thresholds with low empirical risk, \(Q(h) \propto P(h)e^{-50 L_S(h)}\), where \(\propto\) reads “proportional to” (the weights are rescaled to sum to 1). The section on the learning rule studies this kind of posterior properly; here it simply stands for “a posterior that depends on the labels”. The week fails if the true risk exceeds the certificate.
+If the promise covers every posterior, why not ask for the one with the smallest certificate? That’s a learner: **keep the mistakes low, and don’t stray far from your prior.** You’ve met it. It’s [lesson 13a](../../13a-stability/3-page/3-page.html)’s regularization, error plus a penalty, with the penalty now measuring distance from the prior instead of the size of the weights. And the answer it returns keeps its certificate, though it was picked by looking.
 
-```python
-import random
-from math import exp, log, sqrt
-rules = [0.50, 0.55, 0.60, 0.65, 0.70]
-P = [0.1, 0.2, 0.4, 0.2, 0.1]
-L_D = [0.02 + 0.96 * abs(t - 0.62) for t in rules]
-m, rng, worst, fails = 100, random.Random(3), 0.0, 0
-for week in range(2000):
-    xs = [rng.random() for _ in range(m)]
-    S = [(s, int(s >= 0.62) ^ (rng.random() < 0.02)) for s in xs]
-    L_S = [sum((s >= t) != y for s, y in S) / m for t in rules]
-    w = [p * exp(-50 * l) for p, l in zip(P, L_S)]
-    Q = [x / sum(w) for x in w]
-    D = sum(q * log(q / p) for q, p in zip(Q, P))
-    gap = sqrt((D + log(m / 0.05)) / (2 * (m - 1)))
-    excess = sum(q * (a - b) for q, a, b in zip(Q, L_D, L_S))
-    fails += excess > gap
-    worst = max(worst, excess / gap)
-print(fails / 2000, round(worst, 2))
-```
-
-It prints `0.0 0.26`. In 2,000 weeks the certificate never failed, and the true risk never came within three quarters of the margin of breaking it. The theorem allows failure on 5% of weeks; it uses far less. Like every bound in this course, it holds for every distribution, and on a friendly one it is cautious.
-
-## Old certificates, seen again
-
-The theorem quietly contains the certificates of earlier lessons. Pick the prior and put the posterior on a single hypothesis, and the relative entropy becomes \(\log(1/P(h))\), the third fact above.
-
-[[diagram:special-cases]]
-
-**A finite class with no preference.** Let \(\mathcal H\) be finite, the prior uniform, \(P(h) = 1/|\mathcal H|\), and the posterior all on the hypothesis \(h_S\) returned by any learner, say ERM (lesson 2’s empirical risk minimization). Then \(D = \log|\mathcal H|\), the Gibbs predictor is \(h_S\) itself, and with probability at least \(1 - \delta\)
-
-\[ L_{\mathcal D}(h_S) \le L_S(h_S) + \sqrt{\frac{\log|\mathcal H| + \log(m/\delta)}{2(m-1)}}. \]
-
-\(|\mathcal H|\) is the number of hypotheses, and the rest is the theorem with \(D(Q\|P) = \log|\mathcal H|\). In plain words: **with no prior preference, the price of committing to one hypothesis is the log of the class size, as in lessons 2 and 4.** This is the same shape as lesson 4’s finite-class certificate \(\sqrt{\log(2|\mathcal H|/\delta)/(2m)}\), with \(\log(m/\delta)\) in place of \(\log(2/\delta)\) and \(m - 1\) in place of \(m\). For the billion thresholds at 650 labels the two margins are 0.1525 and 0.137. PAC-Bayes pays a little more, the \(\log m\) that the moment lemma’s generosity cost us.
-
-**Description length.** Let \(d\) be a prefix-free description language for \(\mathcal H\), as in lesson 7b, with \(|h|\) the length of \(h\)’s description in bits. By the Kraft inequality, \(K = \sum_h 2^{-|h|} \le 1\), so \(P(h) = 2^{-|h|}/K\) is a prior, and \(P(h) \ge 2^{-|h|}\). Put the posterior on any single \(h\): its price is \(\log(1/P(h)) \le |h| \log 2\), and the theorem gives, for every \(h \in \mathcal H\) at once,
-
-\[ L_{\mathcal D}(h) \le L_S(h) + \sqrt{\frac{|h|\log 2 + \log(m/\delta)}{2(m-1)}}. \]
-
-In plain words: **a hypothesis that takes \(|h|\) bits to write down pays \(|h|\log 2\) for being chosen, which is Occam’s razor from lesson 7b.** (Lesson 7b’s MDL bound rounded \(|h|\log 2\) up to \(|h|\), so its price for the 7-bit list was 7 rather than 4.85.) Lesson 7b’s 7-bit decision list, with empirical risk 0.17 at 100 labels, got 0.401 from the MDL bound; here it gets 0.421.
-
-```python
-from math import log, sqrt
-def pac_bayes_gap(D, m, delta=0.05):
-    return sqrt((D + log(m / delta)) / (2 * (m - 1)))
-m, N = 650, 10**9
-finite = sqrt(log(2 * N / 0.05) / (2 * m))
-print(round(pac_bayes_gap(log(N), m), 4), round(finite, 4))
-occam = sqrt((7 + log(2 / 0.05)) / (2 * 100))
-print(round(0.17 + pac_bayes_gap(7 * log(2), 100), 3),
-      round(0.17 + occam, 3))
-```
-
-It prints `0.1525 0.137`, then `0.421 0.401`.
-
-So for a single hypothesis, the old certificates are slightly sharper. PAC-Bayes earns its keep when the posterior spreads over many hypotheses that each have little prior trust but together have a lot. That is exactly the committee: 0.119 against the old 0.147, 0.160 and 0.166. A union bound pays for hypotheses one at a time; the relative entropy pays for belief as a whole.
-
-## The PAC-Bayes rule
-
+::: fold The PAC-Bayes rule, the Gibbs posterior, pseudocode, cost and a build-it
 The theorem holds for every posterior simultaneously, so it suggests a learner: choose the posterior with the smallest certificate.
 
 **The PAC-Bayes rule.** Given a prior \(P\) fixed in advance and a training sequence \(S\), return
 
 \[ Q_S \in \operatorname*{argmin}_{Q} \bigg[ L_S(Q) + \sqrt{\frac{D(Q\|P) + \log(m/\delta)}{2(m-1)}} \bigg], \]
+Tip: Return a posterior whose certificate is as low as any.
 
 and predict with its Gibbs predictor. Here \(\operatorname{argmin}_Q\) is the set of posteriors where the bracket is smallest, and \(\in\) says we return one of them. In plain words: **pick the randomized filter whose certificate is lowest, trading empirical risk against the price of moving away from the prior.** It is the regularized risk minimization of lesson 13a in another guise: empirical risk plus a penalty, where the penalty measures distance from the prior instead of the size of a weight vector. And the certificate of the returned posterior is valid, even though the posterior was chosen by looking at \(S\), because the theorem covered every posterior in advance.
 
-Searching over every distribution is a lot, so in practice you search a family. A natural one tilts the prior towards hypotheses with low empirical risk. For a number \(\lambda \ge 0\) (lambda, the **temperature dial**), the **Gibbs posterior** is
+Searching over every distribution is a lot, so in practice you search a family. A natural one tilts the prior towards hypotheses with low empirical risk. For a number \(\lambda \ge 0\) (lambda, the **sharpness dial**), the **Gibbs posterior** is
 
 \[ Q_\lambda(h) = \frac{P(h)\, e^{-\lambda L_S(h)}}{Z_\lambda}, \qquad Z_\lambda = \sum_{h \in \mathcal H} P(h)\, e^{-\lambda L_S(h)}. \]
+Tip: Each prior share shrinks by more the more mistakes its hypothesis made, and the total is rescaled to 1.
 
 - \(e^{-\lambda L_S(h)}\) shrinks the prior score of \(h\) by a factor that is smaller the more mistakes \(h\) makes on \(S\).
 - \(Z_\lambda\) is the total after shrinking, and dividing by it makes the posterior add up to 1.
@@ -570,6 +650,7 @@ Why this family? Because each of its members is the best possible at its own exc
 **Proposition (the Gibbs posterior is optimal).** For every \(\lambda \ge 0\) and every posterior \(Q\),
 
 \[ \lambda L_S(Q) + D(Q\|P) = D(Q\|Q_\lambda) - \log Z_\lambda \ge -\log Z_\lambda, \]
+Tip: Error times lambda, plus price, equals the distance to the Gibbs posterior plus a number that does not depend on the posterior.
 
 with equality exactly when \(Q = Q_\lambda\).
 
@@ -578,6 +659,7 @@ On the left, \(\lambda L_S(Q)\) is the posterior’s empirical risk, converted i
 *Proof.* Assume \(D(Q\|P) < \infty\) (otherwise both sides are infinite). Expand \(D(Q\|Q_\lambda)\) using \(\log(Q_\lambda(h)) = \log P(h) - \lambda L_S(h) - \log Z_\lambda\):
 
 \[ D(Q\|Q_\lambda) = \sum_{h \,:\, Q(h) > 0} Q(h)\Big[\log\frac{Q(h)}{P(h)} + \lambda L_S(h) + \log Z_\lambda\Big] = D(Q\|P) + \lambda L_S(Q) + \log Z_\lambda, \]
+Tip: Writing out the Gibbs posterior inside the logarithm splits the distance into price, scaled error, and the log of the total.
 
 because the weights \(Q(h)\) add up to 1 and \(\sum_h Q(h)L_S(h) = L_S(Q)\). Rearranging gives the equality. The relative entropy is never negative and is 0 exactly when \(Q = Q_\lambda\). \(\blacksquare\)
 
@@ -690,55 +772,127 @@ if __name__ == "__main__":
 2. Run the asserts. The last one checks that your Gibbs predictor’s mistake rate on the labels is close to \(L_S(Q)\).
 3. Add the dial: a function that takes a window \([a, b]\) and the band prior and returns the window’s empirical risk (by sorting the scores) and its price \(\log(1/P([a, b]))\). Check it against the committee’s 0.0294 and 0.9253.
 4. Predict before you run: if you double the budget to 1,300 labels and keep the same posterior, by roughly what factor does the margin shrink?
+:::
 
-## Fix the bug
+::: fold Check your answer to step 4 of the build-it
+About 0.73 for the small committee. Twice the labels would give \(1/\sqrt2 \approx 0.707\), but \(\log(m/\delta)\) grows a little too.
+:::
 
-Back to the reviewer. You now hold the tool the team was missing, and the lab hands you the whole job.
+## Fix the bug: write the prior first
 
-The rules of the game are the reviewer’s, and the lab brings them three times, for three streams of mail, each with its own record: last year’s threshold, tuned on mail from the known-bad senders, and the largest drift the threshold has ever made in a year. For each stream you write the prior first: flat, or a band of trust you place and size yourself, with whatever share of the trust you choose inside it. The prior locks. Then the week’s 650 labels arrive and you choose the posterior after looking at them: a window centred each week on that week’s best threshold, whose width you choose. The lab computes the window’s empirical risk, its price under your prior, and the certificate at \(\delta = 0.05\). To ship, the certificate must be at most 0.13, and because the reviewer distrusts a lucky week, your recipe must certify at least 19 of 20 fresh weeks, and at least 95% of 1,000 more that the lab runs behind the scenes. Three streams in a row fix the bug.
-
-Remember how the team wrote its own prior, from last year’s threshold and the largest drift on record. Then think about the trade from the act 1 lab: a window too wide is inaccurate, a window too narrow is expensive.
+Now the whole job is yours, on three streams of mail in a row. A prior and a window width pass when they certify at most 0.13 on 19 of 20 fresh weeks, and on 95% of 1,000 more run out of sight.
 
 [[lab-act2]]
 
-## What people get wrong
+::: recap
+- A **prior** before any label, a **posterior** after, drawn from once per message.
+- The **relative entropy** is the price: cheap if much of your trust stays in play in its old proportions.
+- With probability at least \(1-\delta\), for all posteriors at once: **true risk ≤ empirical risk + \(\sqrt{(D(Q\|P) + \log(m/\delta))/(2(m-1))}\)** (prior fixed before the i.i.d. labels, losses in \([0,1]\)).
+- The proof tests the prior, then every posterior borrows the result.
+:::
 
-**“The posterior has to be Bayes’ posterior.”** It doesn’t. The theorem holds for every distribution over the class, chosen in any way, and Bayes’ rule appears nowhere in the proof. The names come from the Bayesian habit of thinking “belief before, belief after”; the guarantee is pure PAC.
+## The mail room tonight
 
-**“A mix of rules makes fewer mistakes than its best member.”** The Gibbs predictor’s true risk is a weighted average of its members’ true risks, so it is never below the best member’s. The committee’s 0.0296 is above 0.02, the risk of the perfect threshold. What a mix can lower is the certificate, because spreading belief over many hypotheses that the prior trusted together costs far less than pinning it on one.
+The committee ships with a certificate. Ask why a message was junked and there’s one threshold to read. Next week the posterior moves, and the prior stays where you wrote it.
 
-**“If the data show the prior was wrong, fix the prior.”** Then it is no longer a prior. Step 3 of the proof pulled each \(P(h)\) out of an average over training sequences because it was a constant. A prior rewritten after seeing \(S\) is a function of \(S\), and the step breaks. The honest move is to keep the prior and let the posterior move, paying the relative entropy for it.
+Remember day one? A filter that scored 100% on every message it had seen, and did about as well as a coin on the rest.
 
-**“PAC-Bayes always beats the older bounds.”** On a single hypothesis it is slightly looser: \(\log(m/\delta)\) instead of \(\log(2/\delta)\), and \(m - 1\) instead of \(m\). It wins when belief is spread over many hypotheses with little individual trust, as on the dial.
+Today you can:
 
-**“A hypothesis the prior gave zero trust is merely expensive.”** It is impossible to use. If the posterior gives it any weight, the relative entropy is infinite and the certificate says nothing. A prior should give every hypothesis you might ever want to use some trust, which is why the team left a 1% layer under the whole dial.
-
-## The end of the road
-
-This is the last lesson, so let’s look back down the road the mail room travelled.
-
-It started with a filter that memorized every label and guessed like a coin on everything else. Lesson 1 found the reason: a learner that is willing to believe anything learns nothing, and the cure was an **inductive bias**, a hypothesis class chosen before any data. Lesson 2 put a price on that choice, the logarithm of the class size, paid in labels. Lessons 3 to 6b made the promise exact and let the class grow without bound, as long as its VC dimension stayed finite, and lesson 5 proved that no learner escapes the need for a bias. Lessons 7a and 7b let the bias become graded, trusting some hypotheses more than others, and paid for each by its weight or its description length. Lesson 8 asked what learning costs in computation as well as in labels. Lessons 9a to 20 built the machinery: halfspaces, boosting, validation, convexity and regularization, stochastic gradient descent, margins and kernels, many classes and rankings, decision trees, nearest neighbours and neural networks, each with its own bias and its own price. Lessons 21a and 21b faced spammers who adapt, with a filter that keeps learning, message by message. Lessons 22 to 25 learned from mail nobody labelled, compressed it, modelled how it is produced, and chose and built its features. Lessons 26 to 30 sharpened the theory. Lesson 26 measured a class on the data at hand, by how well its losses fit random signs: the Rademacher complexity. Lesson 27 replaced a rich class by a few representatives, covers chained across many scales. Lesson 28 used those tools to prove the fundamental theorem in full, both directions, with their rates. Lesson 29 sorted mail into hundreds of folders, where the Natarajan dimension takes the place of the VC dimension. And lesson 30 showed that a rule rebuilt from a handful of its own examples generalizes, paying only for the size of that handful.
-
-And today the filter is **certified**: the reviewer signs a guarantee for the committee that ships. It is **explainable**: each answer is made by one threshold you can read. And it is **adaptive**: next week the labels change, the posterior moves, and the certificate is recomputed, all under a prior written down in advance.
-
-Look at what every one of those lessons had in common. Each began by committing to something before the data arrived: a class, a weight, a description language, a regularizer, a margin, a kernel, a prior. And each paid for that commitment in examples: the log of the class size, the VC dimension, the description length, the norm of the weights, the Natarajan dimension, the size of a compression scheme, and today the relative entropy. That is the one idea the whole course has been about. **Learning is a bias chosen before the data, paid for in examples.** The better your bias fits the world, the less it costs; and no learner, however clever, can do without one.
+- say what your learner assumes before it sees a label, and why one that assumes nothing learns nothing;
+- put a ceiling on the gap between a score on your pile and the risk on fresh mail;
+- choose between models without fooling yourself;
+- keep working while senders change their mail, or when nobody labels it;
+- read a promise and ask what was fixed first, what is random, and whether it holds on average or with high probability.
 
 [[diagram:journey]]
 
-Your filter ships. There is no next bug in this course. There are the problems below, which are the course’s last, and after them the whole field, which is still writing new chapters of exactly this story.
+One shape kept coming back along that road: commit to something before the data, then pay for it. [No learner gets to skip the first part](../../05-no-free-lunch/3-page/3-page.html).
 
-## Concept check
+The two who started it came to see you off.
 
-Write your answers down, with your reasoning, not just the answer.
+**Pigeon:** “I put all my chips on head-turning. I wrote that down the moment the food arrived.”
 
-1. After seeing the week’s labels, a teammate adds a new threshold, 0.30, to the class. It was not in the prior, so its prior trust is 0. She puts 10% of the committee on it. What does the certificate say? She then proposes to rewrite the prior so that 0.30 gets 1% of the trust. Which step of the proof does that break, and why?
-2. In the proof, Markov’s inequality is applied to \(\Phi(S)\), an average over the prior, not to any average over the posterior. Explain why it could not be applied to the posterior directly, and point to the step at which the inequality becomes valid for every posterior at once. Then: why did the proof work with the positive part \(\Delta^+(h)\) instead of the gap \(\Delta(h)\) itself?
-3. On the small rulebook, use a flat prior instead of the team’s, \(P(h) = 1/5\) for each threshold, and the posterior that puts one half on \(h_{0.60}\) and one half on \(h_{0.65}\). With this week’s 650 labels and \(\delta = 0.05\), compute \(D(Q\|P)\), \(L_S(Q)\) and the certificate. Then compute the certificate of the same posterior under the team’s prior. Which is lower, and why?
+**Rat:** “After.”
 
-## End-of-course problems
+The course ends here. At the start, 100% on the dashboard would have made your day. Today your first questions would be: on which mail, and chosen when?
 
-These are the course’s last problems. Work on them with pencil and Python; hints are available when you are stuck, but no solutions.
+## Still not tired?
 
-1. **A two-sided certificate.** The proof bounded the true risk from above only. Let \(X\) be a random variable, of either sign, with \(\mathbb P[|X| \ge \varepsilon] \le 2e^{-2m\varepsilon^2}\) for every \(\varepsilon > 0\). Show that \(\mathbb E[e^{2(m-1)X^2}] \le 2m - 1\). Use it to prove that with probability at least \(1 - \delta\), every posterior satisfies \(|L_{\mathcal D}(Q) - L_S(Q)| \le \sqrt{(D(Q\|P) + \log((2m-1)/\delta))/(2(m-1))}\).
-2. **A single hypothesis, compared.** Take a finite class, the uniform prior, and the posterior that puts all its belief on the hypothesis \(h_S\) a learner returns. Write down the certificate the theorem gives, and compare it with lesson 4’s finite-class certificate \(L_S(h_S) + \sqrt{\log(2|\mathcal H|/\delta)/(2m)}\). Prove that for every \(m \ge 2\) the PAC-Bayes margin is at least as large, and find out when the two are close.
-3. **Occam for a committee.** Take a prefix-free description language and the prior \(P(h) = 2^{-|h|}/K\) from the section on old certificates. Let \(A\) be any set of hypotheses, chosen after seeing the labels, and \(Q_A\) the prior restricted to \(A\). Prove a certificate for the Gibbs predictor of \(Q_A\) whose price is at most the description length, in bits times \(\log 2\), of the *shortest* member of \(A\). What does this say about adding long hypotheses to a committee that already contains a short one?
+Three questions to check yourself, three traps, and three problems.
+
+### Concept check
+
+**Question 1.** After seeing the week’s labels, a teammate adds a new threshold, 0.30, to the class. It was not in the prior, so its prior trust is 0. She puts 10% of the committee on it. What does the certificate say? She then proposes to rewrite the prior so that 0.30 gets 1% of the trust. Which move of the proof does that break?
+
+::: fold Check your answer to question 1
+\(Q(h_{0.30}) = 0.1\) and \(P(h_{0.30}) = 0\), so \(D(Q\|P) = +\infty\) and the certificate says nothing. A prior rewritten after seeing \(S\) depends on \(S\), so in move 2 its weights can no longer be pulled out of the average over \(S\). Then nothing says \(\mathbb E_S[\Phi(S)] \le m\). Honest fixes: give every hypothesis some trust in advance, as the team’s 1% over the whole dial does, or write the new prior and draw new labels.
+:::
+
+**Question 2.** Why is Markov’s inequality applied to an average over the prior and not over the posterior? And why does the proof use the positive part of the gap, not the gap itself?
+
+::: fold Check your answer to question 2
+Hoeffding, and the swap of the two averages in move 2, need weights and hypotheses fixed before \(S\). A posterior’s weights may depend on \(S\). The transfer to every \(Q\) comes later, in move 3, through an inequality with no chance in it. As for the positive part: the moment lemma needs a variable that is never negative and whose upper tail we control. \(\Delta(h)^2\) is also large when \(\Delta(h)\) is very negative, which the one-sided Hoeffding bound says nothing about. Since \(\Delta \le \Delta^+\), the ceiling survives.
+:::
+
+**Question 3.** On the five round thresholds, use a flat prior, \(1/5\) each, and put half the posterior on 0.60 and half on 0.65. With this week’s 650 labels (\(L_S\) is 0.0415 and 0.0431) and \(\delta = 0.05\), compute \(D(Q\|P)\), \(L_S(Q)\) and the certificate. Then do the same posterior under the team’s prior, 1, 2, 4, 2, 1 chips out of 10.
+
+::: fold Check your answer to question 3
+Flat: \(D = \log(0.5/0.2) = 0.9163\), \(L_S(Q) = 0.0423\), margin \(\sqrt{(0.9163 + 9.4727)/1298} = 0.0895\), certificate 0.1318. Team: \(D = 0.5\log(0.5/0.4) + 0.5\log(0.5/0.2) = 0.5697\), certificate 0.1303. The team had already given those two thresholds 0.6 of its trust, against 0.4, so less belief had to move.
+:::
+
+### What people get wrong
+
+**“The posterior has to be Bayes’ posterior.”** It doesn’t. The theorem holds for every distribution over the class, and Bayes’ rule appears nowhere in the proof. The guarantee is pure PAC.
+
+**“A mix that draws one rule per message makes fewer mistakes than its best member.”** Its true risk is an average of theirs, so it never does. The committee’s 0.0296 is above 0.02, the risk of the perfect threshold. What such a mix can lower is the certificate.
+
+**“If the data show the prior was wrong, fix the prior.”** Then it is no longer a prior, and move 2 breaks. Keep it, move the posterior, and pay.
+
+Two more, that you’ve already seen in folds: PAC-Bayes doesn’t always beat the older bounds (against a bound on a single hypothesis with the same trust, it is slightly looser), and a hypothesis with zero prior trust isn’t expensive, it’s unusable.
+
+::: fold A picture of the trade: accurate against cheap
+Squeezing the window lowers the empirical risk and raises the margin, so their sum, the certificate, is lowest somewhere in between. The prior as its own posterior pays nothing and certifies 0.1348; the single best threshold pays 18.4 and certifies 0.1635; the window under a flat prior pays \(\log 25 = 3.22\) and certifies 0.1283.
+
+[[diagram:tradeoff]]
+
+```python
+from math import log, sqrt
+def certificate(L, D, m=650, delta=0.05):
+    return L + sqrt((D + log(m / delta)) / (2 * (m - 1)))
+w = 0.99 / 10**8 + 0.01 / 10**9
+print(round(certificate(0.0294, log(1 / 0.3964)), 4))
+print(round(certificate(0.0294, log(1 / 0.04)), 4))
+print(round(certificate(0.0169, log(1 / w)), 4))
+print(round(certificate(0.0494, 0), 4))
+```
+
+It prints `0.1189`, `0.1283`, `0.1635` and `0.1348`.
+
+[[diagram:prior-posterior]]
+:::
+
+### The course’s last problems
+
+Pencil and Python. Try each before you open it.
+
+**Problem 1: a two-sided certificate.** The proof bounded the true risk from above only. Let \(X\) be a random variable, of either sign, with \(\mathbb P[|X| \ge \varepsilon] \le 2e^{-2m\varepsilon^2}\) for every \(\varepsilon > 0\), with \(m \ge 2\). Show that \(\mathbb E[e^{2(m-1)X^2}] \le 2m - 1\). Use it to prove that with probability at least \(1 - \delta\), every posterior satisfies
+
+\[ \big|L_{\mathcal D}(Q) - L_S(Q)\big| \le \sqrt{\frac{D(Q\|P) + \log\frac{2m-1}{\delta}}{2(m-1)}}. \]
+Tip: The true risk and the label risk are within this margin of each other, in both directions.
+
+::: fold Check your answer to problem 1
+Copy the moment lemma with \(Y = e^{2(m-1)X^2}\): now \(Y > t\) exactly when \(|X| > \varepsilon\), the tail has an extra 2, and the integral gives \(1 + 2(m-1) = 2m - 1\). Two-sided Hoeffding gives each gap \(\Delta(h)\) that tail. So with \(\Phi = \mathbb E_{h\sim P}[e^{2(m-1)\Delta(h)^2}]\) we get \(\mathbb E_S \Phi \le 2m - 1\), and by Markov \(\Phi < (2m-1)/\delta\) with probability at least \(1 - \delta\). Change of measure with \(g = 2(m-1)\Delta^2\) (bounded, since \(|\Delta| \le 1\)) covers every \(Q\). If \(D(Q\|P)\) is infinite there is nothing to prove. Otherwise finish with \(|\mathbb E_Q \Delta| \le \mathbb E_Q |\Delta|\) and Jensen for the square, \((\mathbb E_Q|\Delta|)^2 \le \mathbb E_Q[\Delta^2]\).
+:::
+
+**Problem 2: a single hypothesis, compared.** Take a finite class, the uniform prior, and all the posterior on the hypothesis \(h_S\) a learner returns. Compare the theorem’s certificate with lesson 4’s, \(L_S(h_S) + \sqrt{\log(2|\mathcal H|/\delta)/(2m)}\). Prove that for every \(m \ge 2\) the PAC-Bayes margin is at least as large, and find out when the two are close.
+
+::: fold Check your answer to problem 2
+The squared margins are \((\log|\mathcal H| + \log(m/\delta))/(2(m-1))\) and \((\log|\mathcal H| + \log(2/\delta))/(2m)\). For \(m \ge 2\) the first has the larger top and the smaller bottom. The two are close when \(\log(m/2)\) is small next to \(\log|\mathcal H| + \log(2/\delta)\). The ratio of margins for a billion hypotheses is 1.11 at \(m = 650\) and 1.24 at a million; for 5 hypotheses it is 1.45 at 650. For a fixed class it never tends to 1.
+:::
+
+**Problem 3: Occam for a committee.** Take a prefix-free description language and the prior \(P(h) = 2^{-|h|}/K\) from the older certificates. Let \(A\) be any nonempty set of hypotheses, chosen after seeing the labels, and \(Q_A\) the prior restricted to \(A\). Prove a certificate for \(Q_A\) whose price is at most \(\log 2\) times the bits of the *shortest* member of \(A\). What happens when you add long hypotheses to a committee that already holds a short one?
+
+::: fold Check your answer to problem 3
+By Kraft \(K \le 1\), so \(P(h) \ge 2^{-|h|}\). The lemma gives \(D(Q_A\|P) = \log(1/P(A))\), and \(P(A) \ge P(h)\) for every \(h\) in \(A\). So the price is at most \(\min_{h \in A} |h| \log 2\), and the certificate holds for every such \(A\) at once. Adding long hypotheses never raises the price, since \(P(A)\) only grows. It barely moves \(Q_A\) when their prior weight is tiny next to \(P(A)\), and whether it helps depends on their empirical risk.
+:::

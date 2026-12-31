@@ -55,7 +55,7 @@ def plan():
             continue
         number, title, lead = m.group(1), m.group(2).strip(), m.group(3).strip()
         at = folder(number)
-        translated = TRANSLATED and at is not None and (ROOT / at.name / "1-prose.md").exists()
+        translated = TRANSLATED and at is not None and (at.name == os.environ.get("BUILDING") or (ROOT / at.name / "3-page" / "3-page.html").exists())
         here = ROOT / at.name if translated else at
         title = (here and heading(here)) or title
         if TRANSLATED and not translated:

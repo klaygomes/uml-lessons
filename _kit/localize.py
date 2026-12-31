@@ -355,8 +355,9 @@ def build(source, target):
     if not (PT / "index.html").exists():
         subprocess.run([sys.executable, str(KIT / "index.py")], env=ENV, check=True, stdout=subprocess.DEVNULL)
     localize(source, target, True)
+    env = {**ENV, "BUILDING": target.name}
     for command in ([sys.executable, str(target / "3-page" / "build.py")], [sys.executable, str(KIT / "read.py"), str(target)]):
-        if subprocess.run(command, env=ENV).returncode:
+        if subprocess.run(command, env=env).returncode:
             raise SystemExit(1)
 
 
