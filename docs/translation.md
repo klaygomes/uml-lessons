@@ -205,6 +205,7 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | one-way function, trapdoor function | função de mão única, função com alçapão (*trapdoor*) | Criptografia em português |
 | halfspace | semiespaço | Consagrado |
 | operations team, security team, facilities | o pessoal de operações, de segurança, *facilities* | Como se fala na empresa |
+| gap (training vs. true risk) | diferença | “Buraco” e “distância” soam a figura; “folga” é só o termo somado ao risco empírico |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 
@@ -227,7 +228,7 @@ O que mudou, e vale em toda parte:
 5. **Pergunta seguida de resposta de uma palavra** ("Vergonha? Muita.") é ritmo do inglês. Uma ou outra passa; em série, vire frase.
 
 6. **O que já aconteceu vai no passado.** O inglês conta no presente ("a bug that users notice"); a gente diz "começa num bug que os usuários **perceberam**" (também corrigido por ele).
-7. **"Ele", "ela", "isso" só quando não há dúvida de quem é.** Em "Você discute com ele", ninguém sabe se é o bug, o filtro ou o usuário (apontado por ele). Repita o nome: "a causa do bug", "conserta o filtro". E verbo sem objeto ("prova e depois conserta") pede o objeto.
+7. **"Ele", "ela", "isso" só quando não há dúvida de quem é.** Em "Você discute com ele", ninguém sabe se é o bug, o filtro ou o usuário (apontado por ele). Repita o nome: "a causa do bug", "conserta o filtro". E verbo sem objeto ("prova e depois conserta") pede o objeto. Também não exagere: se o assunto da frase continua o mesmo, "ele" está claro, e repetir o nome três vezes seguidas soa a contrato.
 
 Fica curta a frase que é a piada, a virada ou o aviso, e ficam separados os passos de uma prova e as condições de um teorema. Frase corrida não é frase comprida: se precisar de fôlego para ler em voz alta, divida.
 

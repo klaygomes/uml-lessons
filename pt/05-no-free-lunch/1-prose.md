@@ -2,31 +2,31 @@
 
 ## O filtro do Theo, que acredita em tudo
 
-Você ficou sem resposta para o Theo, e ele não ficou esperando. Na segunda, colocou o próprio filtro no ar, e ao meio-dia um usuário já tinha escrito: “Por que tem um FREE CRUISE, CLICK HERE na minha caixa de entrada?”
+Você ficou sem resposta para o Theo, mas o Theo não ficou esperando. Na segunda, colocou o próprio filtro no ar, e ao meio-dia um usuário já tinha escrito: “Por que tem um FREE CRUISE, CLICK HERE na minha caixa de entrada?”
 
-O Theo não se preocupa. “Essas suas classes de hipóteses, todas tão cuidadosas”, ele diz, “você fica decidindo de antemão no que o aprendiz (o programa que aprende com os exemplos) tem direito de acreditar. O meu não descarta nada. Todo jeito possível de rotular toda mensagem possível está na mesa. Viés nenhum! E não venha me dizer que ele precisa ver todas as mensagens que existem. Ele se vira com muito menos e-mail que isso.”
+O Theo não se preocupou. “Essas suas classes de hipóteses, todas tão cuidadosas”, ele disse, “você fica decidindo de antemão no que o aprendiz (o programa que aprende com os exemplos) tem direito de acreditar. O meu filtro não descarta nada, todo jeito possível de rotular toda mensagem possível está na mesa. Viés nenhum! E não venha me dizer que o aprendiz precisa ver todas as mensagens que existem, porque o filtro se vira com muito menos e-mail que isso.”
 
-Ele chama a criação de **filtro universal**, e você tem que admitir que o discurso é bom. Toda classe que você escolheu até aqui foi uma aposta, e a lição 1 mostrou quanto custa apostar errado. Um filtro que não aposta não tem como perder.
+O Theo chamou a criação dele de **filtro universal**, e você tem que admitir que o discurso é bom. Toda classe que você escolheu até aqui foi uma aposta, e a lição 1 mostrou quanto custa apostar errado. Um filtro que não aposta não tem como perder a aposta.
 
-O cruzeiro passou por um motivo bem sem graça. O filtro do Theo repete o rótulo de qualquer mensagem que já viu e diz ok para tudo o que é novo. “Tudo bem”, diz o Theo, “esse chute foi preguiçoso. Um aprendiz mais esperto acertaria.”
+O cruzeiro passou por um motivo bem sem graça. O filtro do Theo repete o rótulo de qualquer mensagem que já viu e diz ok para tudo o que é novo. “Tudo bem”, disse o Theo, “esse chute foi preguiçoso. Um aprendiz mais esperto acertaria.”
 
-Será que algum aprendiz acerta *toda* tarefa? A gente vai chamar de **aprendiz universal** um aprendiz que, com uma só quantidade \(m\) de exemplos rotulados, muito menor que a quantidade de mensagens, se sai bem seja qual for a verdade. Se existir um, o Theo ganha e você pode parar de se preocupar com classes. Se não existir, você deve uma prova a ele.
+Será que algum aprendiz acerta *toda* tarefa? A gente vai chamar de **aprendiz universal** um aprendiz que, com uma só quantidade \(m\) de exemplos rotulados, muito menor que a quantidade de mensagens, se sai bem seja qual for a verdade. Se existir um, o Theo ganha e você pode parar de se preocupar com classes, mas, se não existir, você deve uma prova ao Theo.
 
 ## Um duelo com quatro mensagens
 
-Vamos encolher a sala de correio até dar para conferir tudo na mão. Duas features: F (o assunto diz “FREE”) e L (tem um link). Isso dá quatro mensagens, 00, 01, 10 e 11, todas com a mesma chance de chegar. Os usuários rotulam \(m = 2\) delas, sorteadas ao acaso, e a mesma pode sair duas vezes.
+Vamos encolher a sala de correio até dar para conferir tudo na mão. São duas features, F (o assunto diz “FREE”) e L (tem um link), e com elas dá para montar quatro mensagens, 00, 01, 10 e 11, todas com a mesma chance de chegar. Os usuários rotulam \(m = 2\) delas, sorteadas ao acaso, e a mesma pode sair duas vezes.
 
-Agora, o duelo. O Theo mostra o aprendiz dele. Depois **você** escolhe o **alvo** \(f\): a regra secreta que diz quais das quatro mensagens são spam. O alvo, junto com a frequência com que cada mensagem chega, é a **tarefa** de aprendizado. Você pode estudar o aprendiz dele antes. A graça é essa: você está caçando uma tarefa em que ele falha.
+Agora, o duelo: o Theo mostra o aprendiz dele, e depois **você** escolhe o **alvo** \(f\): a regra secreta que diz quais das quatro mensagens são spam. O alvo, junto com a frequência com que cada mensagem chega, é a **tarefa** de aprendizado. Você pode estudar o aprendiz do Theo antes, e a graça é essa, porque você está caçando uma tarefa em que ele falha.
 
 O primeiro aprendiz dele é o memorizador da lição 1: mensagem vista recebe o rótulo de volta, mensagem inédita recebe ok.
 
 ::: guess
 Qual alvo pega mais pesado com o memorizador?
 
-- Tudo é ok: Esse ele leva de graça. Ele diz ok para tudo, então não erra nunca.
-- Spam exatamente quando o assunto diz FREE: Bem pensado, agora ele erra as mensagens com FREE que não viu. Mas as outras inéditas ele acerta de graça. Dá para tirar isso dele também?
-+ Tudo é spam: Isso. Toda mensagem que ele não viu agora é um erro.
-- Tanto faz, ele só não viu o bastante: O quanto ele viu é igual para qualquer alvo. O que muda é quanto custa chutar ok.
+- Tudo é ok: Esse o memorizador leva de graça, porque ele diz ok para tudo e não erra nunca.
+- Spam exatamente quando o assunto diz FREE: Bem pensado, agora o memorizador erra as mensagens com FREE que não viu, mas as outras inéditas ele ainda acerta de graça. Dá para tirar isso dele também?
++ Tudo é spam: Isso, agora toda mensagem que o memorizador não viu é um erro.
+- Tanto faz, ele só não viu o bastante: O quanto o memorizador viu é igual para qualquer alvo. O que muda é quanto custa chutar ok.
 
 ---
 
@@ -40,9 +40,9 @@ Com tudo sendo spam, o risco verdadeiro é simplesmente a fração das quatro me
 Na média dos 16 sorteios: \((4 \cdot \tfrac34 + 12 \cdot \tfrac24)/16 = 9/16 = 0.5625\). Pior que jogar uma moeda.
 :::
 
-Tire a média do risco verdadeiro em todos os sorteios que o aprendiz poderia receber, como você faria aqui com os 16, e sai um número só para a tarefa inteira: quanto esse aprendiz erra em e-mail novo, contando junto os sorteios de sorte e os de azar. Ele tem um nome que você vai usar a lição toda, o **risco verdadeiro esperado**.
+Tire a média do risco verdadeiro em todos os sorteios que o aprendiz poderia receber, como você faria aqui com os 16, e sai um número só para a tarefa inteira: quanto esse aprendiz erra em e-mail novo, contando junto os sorteios de sorte e os de azar. Esse número tem um nome que você vai usar a lição toda, o **risco verdadeiro esperado**.
 
-O Theo faz um remendo. O segundo aprendiz dele, o **da maioria**, deixa os rótulos votarem: se a maior parte dos rótulos que viu diz spam, as inéditas são spam, e, caso contrário, ok. Contra “tudo é spam”, agora ele é perfeito. Então você troca de alvo, para “spam exatamente quando o assunto diz FREE”, e conta de novo:
+O Theo fez um remendo. O segundo aprendiz dele, o **da maioria**, deixa os rótulos votarem: se a maior parte dos rótulos que viu diz spam, as inéditas são spam, e, caso contrário, ok. Contra “tudo é spam”, agora o da maioria é perfeito. Então você trocou de alvo, para “spam exatamente quando o assunto diz FREE”, e contou de novo:
 
 | os dois sorteios | quantos dos 16 | o da maioria diz, para as inéditas | risco verdadeiro |
 |---|---|---|---|
@@ -50,9 +50,9 @@ O Theo faz um remendo. O segundo aprendiz dele, o **da maioria**, deixa os rótu
 | os dois ok | 4 | ok, erra as duas mensagens spam | 2/4 |
 | um de cada | 8 | empate, então ok, erra uma mensagem spam | 1/4 |
 
-Isso dá um risco verdadeiro esperado de \((4 \cdot \tfrac24 + 4 \cdot \tfrac24 + 8 \cdot \tfrac14)/16 = 0.375\), e é o pior que você consegue fazer com ele. Melhor que os 0,5625 do memorizador, mas mesmo assim você achou uma tarefa em que ele erra mais de um terço das vezes.
+Isso dá um risco verdadeiro esperado de \((4 \cdot \tfrac24 + 4 \cdot \tfrac24 + 8 \cdot \tfrac14)/16 = 0.375\), e é o pior que você consegue fazer com ele. É melhor que os 0,5625 do memorizador, mas mesmo assim você achou uma tarefa em que o da maioria erra mais de um terço das vezes.
 
-“Mais duro na queda”, diz o Theo, todo satisfeito. “Então, no geral, é o melhor aprendiz. Óbvio.”
+“Mais duro na queda”, disse o Theo, todo satisfeito. “Então, no geral, é o melhor aprendiz. Óbvio.”
 
 Óbvio?
 
@@ -92,7 +92,7 @@ print(L_D)
 
 **A sequência de treino** \(S = ((x_1, y_1), \dots, (x_m, y_m))\) tem \(m\) exemplos sorteados **i.i.d.**, de forma independente e identicamente distribuída: cada um da mesma \(\mathcal D\), sem que um influencie o outro. A gente escreve \(S \sim \mathcal D^m\).
 
-O **ERM** (lição 2) devolve uma hipótese com o menor número de erros em \(S\). Numa classe finita que contém a verdade, \(m \ge \log(|\mathcal H|/\delta)/\varepsilon\) exemplos levam o risco verdadeiro dele a no máximo \(\varepsilon\), com probabilidade de pelo menos \(1 - \delta\). Sem a verdade na classe, \(m \ge 2\log(2|\mathcal H|/\delta)/\varepsilon^2\) exemplos o deixam a menos de \(\varepsilon\) do melhor da classe (lição 4). Aqui, \(|\mathcal H|\) conta as hipóteses e \(\log\) é o logaritmo natural. Para as 16 rotulagens das quatro mensagens, com \(\varepsilon = \delta = 0.1\):
+O **ERM** (lição 2) devolve uma hipótese com o menor número de erros em \(S\). Numa classe finita que contém a verdade, \(m \ge \log(|\mathcal H|/\delta)/\varepsilon\) exemplos levam o risco verdadeiro do ERM a no máximo \(\varepsilon\), com probabilidade de pelo menos \(1 - \delta\). Sem a verdade na classe, \(m \ge 2\log(2|\mathcal H|/\delta)/\varepsilon^2\) exemplos o deixam a menos de \(\varepsilon\) do melhor da classe (lição 4). Aqui, \(|\mathcal H|\) conta as hipóteses e \(\log\) é o logaritmo natural. Para as 16 rotulagens das quatro mensagens, com \(\varepsilon = \delta = 0.1\):
 
 ```python
 import math
@@ -102,7 +102,7 @@ print(math.ceil(math.log(size / delta) / eps),
       math.ceil(2 * math.log(2 * size / delta) / eps ** 2))
 ```
 
-Ele imprime `51 1154`. As duas garantias começam com “fixe uma classe”. A pergunta do Theo é se precisa mesmo. Uma classe com uma garantia desse tipo é o que a lição 3 chamou de **PAC aprendível**.
+Ele imprime `51 1154`. As duas garantias começam com “fixe uma classe”, e a pergunta do Theo é se precisa mesmo fixar uma. Uma classe com uma garantia desse tipo é o que a lição 3 chamou de **PAC aprendível**.
 :::
 
 ## Laboratório: vença o adversário
@@ -115,26 +115,26 @@ Primeiro o palpite: qual regra tem a menor média?
 
 ## Os gêmeos
 
-Dá empate. Toda regra tem média 0,2931 nos 256 alvos, e toda regra tem algum alvo que a empurra bem acima de um quarto. Já estava acontecendo no seu duelo. Dê a nota dos dois aprendizes de lá nos 16 alvos:
+Dá empate. Toda regra tem média 0,2931 nos 256 alvos, mas toda regra também tem algum alvo que a empurra bem acima de um quarto, e o empate já tinha aparecido no seu duelo. É só dar a nota dos dois aprendizes de lá nos 16 alvos:
 
 | aprendiz | pior alvo | média nos 16 alvos |
 |---|---|---|
 | memorizador | 0,5625 | 0,28125 |
 | maioria | 0,375 | 0,28125 |
 
-Pontos fracos diferentes, e a mesma média até a última casa. O motivo é este, e você já viu o truque antes.
+Os pontos fracos são diferentes, mas a média é a mesma até a última casa. O motivo é este, e você já viu o truque antes.
 
 Volte às quatro mensagens. Digamos que os dois sorteios foram 01 e 10, então 00 e 11 ficaram sem ser vistas. Olhe para a 11. Pegue qualquer alvo e faça o **gêmeo** dele: os mesmos rótulos em toda parte, menos na 11, que vem com o rótulo trocado. Agora entregue os dois ao aprendiz.
 
 [[diagram:pairing]]
 
-O aprendiz não consegue distinguir os gêmeos. Eles concordam em todas as mensagens que foram mostradas, então ele recebe exatamente os mesmos exemplos e devolve exatamente a mesma hipótese. Essa hipótese diz uma coisa sobre a 11. Um gêmeo diz spam ali, o outro diz ok. **Então, em exatamente um dos dois, o aprendiz erra a 11.**
+O aprendiz não consegue distinguir os gêmeos. Os dois concordam em todas as mensagens que foram mostradas, então o aprendiz recebe exatamente os mesmos exemplos e devolve exatamente a mesma hipótese. Essa hipótese diz uma coisa sobre a 11, só que um gêmeo diz spam ali e o outro diz ok. **Então, em exatamente um dos dois, o aprendiz erra a 11.**
 
-A lição 1 trocava o rótulo de uma mensagem inédita para juntar hipóteses em pares. Aqui a mesma troca junta alvos em pares. Os 16 alvos se dividem em 8 pares, cada par pega o aprendiz uma vez, então **numa mensagem inédita, exatamente metade de todos os alvos o pega no erro**. E repare no que o argumento nunca perguntou: como o aprendiz funciona. Maioria, vizinho mais próximo, rede neural, bola de cristal. Se a resposta depende só dos exemplos que viu, os gêmeos pegam.
+A lição 1 trocava o rótulo de uma mensagem inédita para juntar hipóteses em pares. Aqui a mesma troca junta alvos em pares. Os 16 alvos se dividem em 8 pares, cada par pega o aprendiz uma vez, então **numa mensagem inédita, exatamente metade de todos os alvos o pega no erro**. E repare que o argumento nunca perguntou como o aprendiz funciona. Pode ser maioria, vizinho mais próximo, rede neural ou bola de cristal: se a resposta depende só dos exemplos que o aprendiz viu, os gêmeos pegam o aprendiz no erro.
 
-Agora conte. Dois sorteios mostram no máximo duas mensagens diferentes, então pelo menos metade das quatro continua inédita. Nessas, metade dos alvos pega o aprendiz. Metade de pelo menos metade é pelo menos um quarto.
+Agora é só contar. Dois sorteios mostram no máximo duas mensagens diferentes, então pelo menos metade das quatro continua inédita. Nessas mensagens inéditas, metade dos alvos pega o aprendiz, e metade de pelo menos metade é pelo menos um quarto.
 
-**Na média de todos os alvos, o risco verdadeiro esperado de qualquer aprendiz é de pelo menos \(1/4\).** Um aprendiz que também erra mensagens vistas só piora. Por isso o empate exato só vale para aprendiz que repete os rótulos que viu, como todos estes fazem. E o 0,2931 do laboratório fica um pouco acima de um quarto por um motivo: os sorteios podem se repetir, e aí sobra mais da metade que ele não viu.
+**Na média de todos os alvos, o risco verdadeiro esperado de qualquer aprendiz é de pelo menos \(1/4\).** Um aprendiz que também erra mensagens vistas só piora. Por isso o empate exato só vale para aprendiz que repete os rótulos que viu, como todos estes fazem. E o 0,2931 do laboratório fica um pouco acima de um quarto por um motivo: os sorteios podem se repetir, e aí sobra mais da metade que o aprendiz não viu.
 
 ::: fold Deixe o Python dar nota aos dois aprendizes nos 16 alvos
 Um alvo é escrito como a tupla \((f(00), f(01), f(10), f(11))\), com 1 para spam. O programa imprime, para cada aprendiz, a média nos alvos, a pior nota e o alvo que a provoca. (No Python, os decimais levam ponto no lugar da vírgula.)
@@ -192,9 +192,9 @@ print(never, <<all2|<<half|0.5 *>> never>>)
 
 - hit: A chance de um sorteio cair numa certa mensagem.
   Here: \(1/4\).
-- miss: A chance de esse sorteio não cair nela.
+- miss: A chance de esse sorteio não cair naquela mensagem.
   Here: \(3/4\).
-- never: Nenhum dos \(m\) sorteios cai nela. Os sorteios são independentes, então as chances se multiplicam.
+- never: Nenhum dos \(m\) sorteios cai na mensagem. Os sorteios são independentes, então as chances se multiplicam.
   Here: \((3/4)^2 = 9/16\).
 - half: Uma mensagem inédita está errada para metade dos alvos.
   Here: metade de \(9/16\).
@@ -236,9 +236,9 @@ Conforme \(m\) cresce, a média sobe na direção de \(e^{-1/2}/2 \approx 0.3033
 
 ## Nenhum aprendiz ganha em todo lugar
 
-Você tem uma média. O Theo quer uma tarefa: um mundo de verdade em que o filtro dele falhe. Ir de uma coisa à outra é o passo em que o pessoal escorrega, porque há duas médias empilhadas, uma nos alvos e outra nas sequências de treino. Então vamos fazer tudo pequeno o bastante para enxergar as duas ao mesmo tempo.
+Você tem uma média, mas o Theo quer uma tarefa, um mundo de verdade em que o filtro dele falhe. Ir de uma coisa à outra é o passo em que o pessoal escorrega, porque há duas médias empilhadas, uma nos alvos e outra nas sequências de treino. Então vamos fazer tudo pequeno o bastante para enxergar as duas ao mesmo tempo.
 
-Duas mensagens, A e B. **Um** rótulo. São quatro alvos (ok ou spam para cada mensagem) e dois sorteios possíveis, A ou B. Cada par de alvo e sorteio dá um risco verdadeiro, então a história toda cabe numa grade de oito células.
+São duas mensagens, A e B, e **um** rótulo só. Isso dá quatro alvos (ok ou spam para cada mensagem) e dois sorteios possíveis, A ou B. Cada par de alvo e sorteio dá um risco verdadeiro, então a história toda cabe numa grade de oito células.
 
 ::: pencil
 Invente um aprendiz: seja o que for que mostrem a ele, diga o que ele responde na outra mensagem. (Uma opção: ele repete o rótulo que viu.) Preencha as oito células com o risco verdadeiro dele. Depois tente achar um aprendiz em que as quatro linhas tenham média abaixo de \(1/4\).
@@ -254,17 +254,17 @@ Este é o aprendiz que copia na outra mensagem o rótulo que viu:
 | spam, spam | 0 | 0 | 0 |
 | **média da coluna** | **1/4** | **1/4** | |
 
-Duas linhas ficam em 1/2. Pode parar de procurar um aprendiz com todas as linhas abaixo de 1/4. Em cada coluna, os quatro alvos são dois pares de gêmeos na mensagem não mostrada, e cada par pega você uma vez. Então metade dos alvos erra em metade do e-mail, e toda coluna tem média de pelo menos 1/4, seja o que for que você tenha inventado.
+Duas linhas ficam em 1/2, então pode parar de procurar um aprendiz com todas as linhas abaixo de 1/4. Em cada coluna, os quatro alvos são dois pares de gêmeos na mensagem não mostrada, e cada par pega você uma vez, então metade dos alvos pega o seu aprendiz errando em metade do e-mail, e toda coluna tem média de pelo menos 1/4, seja o que for que você tenha inventado.
 ::::
 :::
 
-Leia a grade de dois jeitos. **Coluna por coluna:** fixe o que foi mostrado ao aprendiz, tire a média nos alvos, e os gêmeos dão pelo menos 1/4. Toda coluna. Então a grade inteira tem média de pelo menos 1/4. **Linha por linha:** fixe um alvo e tire a média nos sorteios, que é o risco verdadeiro esperado daquela tarefa. A média das quatro linhas é a média da grade inteira, a mesma que as colunas deram. Então também é de pelo menos 1/4.
+Leia a grade de dois jeitos. **Coluna por coluna:** fixe o que foi mostrado ao aprendiz, tire a média nos alvos, e os gêmeos dão pelo menos 1/4 em toda coluna. Então a grade inteira tem média de pelo menos 1/4. **Linha por linha:** fixe um alvo e tire a média nos sorteios, que é o risco verdadeiro esperado daquela tarefa. A média das quatro linhas é a média da grade inteira, a mesma que as colunas deram, então a das linhas também é de pelo menos 1/4.
 
 E quatro números com média de pelo menos 1/4 não podem estar todos abaixo disso. **Alguma linha, alguma tarefa, dá ao seu aprendiz um risco verdadeiro esperado de pelo menos 1/4.** Essa é a prova inteira. A prova geral é igual, com uma grade maior e mais conta.
 
-A ordem importa. Primeiro você entrega o aprendiz. Só depois alguém examina o aprendiz e escolhe a linha.
+A ordem importa: primeiro você entrega o aprendiz, e só depois alguém examina o aprendiz e escolhe a linha.
 
-Falta uma coisa. Um risco *esperado* é uma média nas sequências de treino, e o Theo só vai receber uma. Será que um quarto na média não pode vir de desastres raros, com quase todo sorteio indo bem? Chame de “sorteio ruim” aquele em que o risco verdadeiro é de pelo menos \(1/8\).
+Falta uma coisa: um risco *esperado* é uma média nas sequências de treino, mas o Theo só vai receber uma sequência. Será que um quarto na média não pode vir de desastres raros, com quase todo sorteio indo bem? Chame de “sorteio ruim” aquele em que o risco verdadeiro é de pelo menos \(1/8\).
 
 ::: guess
 O risco médio é de pelo menos 1/4 e nenhum risco passa de 1. Os sorteios ruins podem ser raros até que ponto?
@@ -272,11 +272,11 @@ O risco médio é de pelo menos 1/4 e nenhum risco passa de 1. Os sorteios ruins
 - Raros o quanto você quiser, desde que sejam desastrosos: Nem o pior desastre passa de um risco de 1.
 + Pelo menos 1 sorteio em cada 7: Isso. Olha os sete aqui embaixo.
 - Pelo menos 1 sorteio em cada 4: Seria assim se um sorteio bom tivesse risco exatamente 0. Um sorteio bom pode chegar a quase 1/8, e isso ajuda a média a subir.
-- Pelo menos metade deles: Um desastre pesa muito. Dá para fechar a conta com menos deles.
+- Pelo menos metade deles: Um desastre pesa muito, então dá para fechar a conta com menos sorteios ruins.
 
 ---
 
-Imagine sete bilhetes de rifa, um para cada um de sete sorteios igualmente prováveis. Um é o desastre total, com risco 1. Nos outros seis, o risco fica um tiquinho abaixo de \(1/8\). Se fosse exatamente \(1/8\), a média daria \((1 + 6 \cdot \tfrac18)/7 = \tfrac14\), na medida. Como os seis ficam um tiquinho abaixo, o desastre precisa sair um tiquinho mais que 1 vez em 7. Se ele sair visivelmente menos que isso, não há como a média chegar a um quarto. Portanto, **os sorteios ruins acontecem pelo menos uma vez em cada sete**.
+Imagine sete bilhetes de rifa, um para cada um de sete sorteios igualmente prováveis. Um é o desastre total, com risco 1. Nos outros seis, o risco fica um tiquinho abaixo de \(1/8\). Se fosse exatamente \(1/8\), a média daria \((1 + 6 \cdot \tfrac18)/7 = \tfrac14\), na medida. Como os seis ficam um tiquinho abaixo, o desastre precisa sair um tiquinho mais que 1 vez em 7. Se o desastre sair visivelmente menos que isso, não há como a média chegar a um quarto. Portanto, **os sorteios ruins acontecem pelo menos uma vez em cada sete**.
 :::
 
 Junte os dois passos e você tem o **teorema No-Free-Lunch**, aquele que a lição 1 prometeu:
@@ -288,7 +288,7 @@ Junte os dois passos e você tem o **teorema No-Free-Lunch**, aquele que a liç�
 ::: talk
 **Theo:** O meu filtro não tem viés. Ele não descarta nada!
 
-**Você:** Então o que faz ele dizer spam para uma mensagem que nunca viu?
+**Você:** Então o que faz o filtro dizer spam para uma mensagem que nunca viu?
 
 **Theo:** Um critério de desempate. Dos espertos. Vou escolher um bom.
 
@@ -306,7 +306,7 @@ Junte os dois passos e você tem o **teorema No-Free-Lunch**, aquele que a liç�
 Repare no que o teorema não diz. Não diz que todo aprendiz é ruim em toda tarefa: o memorizador é impecável quando a resposta é sempre ok. Não diz que a tarefa ruim é difícil: um aprendiz que já contava com ela resolve sem exemplo nenhum. E não diz nada sobre o *seu* e-mail. Diz que, para cada aprendiz, separadamente, existe uma tarefa ruim.
 
 ::: cauliflower
-O próximo bloco dobrado é o trecho mais comprido da lição: a mesma prova para qualquer domínio e qualquer \(m\), com todos os índices. Na primeira leitura, pode pular. Você já tem as três ideias: gêmeos, dois jeitos de tirar a média, sete bilhetes.
+O próximo bloco dobrado é o trecho mais comprido da lição: a mesma prova para qualquer domínio e qualquer \(m\), com todos os índices. Na primeira leitura, pode pular. Mas você já tem as três ideias da prova: os gêmeos, os dois jeitos de tirar a média e os sete bilhetes.
 :::
 
 ::: fold A prova completa, em sete passos
@@ -333,7 +333,7 @@ print(hits / len(C) ** m, hits / len(C) ** m >= 1 / 7)
 
 Ele imprime `1.0 True`.
 
-*Prova.* Os passos 1 e 2 montam uma família de tarefas. Os passos 3 a 6 mostram que alguma tarefa dela dá um risco verdadeiro esperado de pelo menos \(1/4\). O passo 7 transforma isso na probabilidade.
+*Prova.* Os passos 1 e 2 montam uma família de tarefas. Os passos 3 a 6 mostram que alguma tarefa da família dá um risco verdadeiro esperado de pelo menos \(1/4\). O passo 7 transforma isso na probabilidade.
 
 **Passo 1: uma família de tarefas com \(2m\) mensagens.** Como \(m < |\mathcal X|/2\), dá para separar \(2m\) mensagens; chame esse conjunto de \(C\) (\(C \subseteq \mathcal X\), “\(C\) é um subconjunto de \(\mathcal X\)”). Cada jeito de rotulá-las é um alvo, e cada uma das \(2m\) mensagens tem duas opções, então há \(T = 2^{2m}\) alvos \(f_1, \dots, f_T\) (16 no duelo). O alvo \(f_i\) dá a tarefa \(\mathcal D_i\), em que as mensagens de \(C\) chegam com a mesma frequência e trazem os rótulos que \(f_i\) manda.
 
@@ -395,7 +395,7 @@ print(L)
   Here: metade.
 :::
 
-**Passo 2: a esperança é uma média nas sequências.** Em qualquer uma dessas tarefas, só as mensagens sorteadas mudam de um sorteio para outro. Então liste todos os sorteios possíveis de \(m\) mensagens de \(C\): são \(k = (2m)^m\), \(S_1, \dots, S_k\), e, num sorteio uniforme e independente, cada uma tem probabilidade \((1/2m)^m = 1/k\). Escreva \(S_j^i\) para a rodada \(S_j\) com o rótulo do alvo \(f_i\) colado em cada mensagem (o \(i\) é uma etiqueta, não uma potência). Essa é a sequência de treino que o aprendiz recebe. Com rodadas igualmente prováveis, uma esperança é uma média simples:
+**Passo 2: a esperança é uma média nas sequências.** Em qualquer uma dessas tarefas, só as mensagens sorteadas mudam de um sorteio para outro. Então liste todos os sorteios possíveis de \(m\) mensagens de \(C\): são \(k = (2m)^m\), \(S_1, \dots, S_k\), e, num sorteio uniforme e independente, cada um tem probabilidade \((1/2m)^m = 1/k\). Escreva \(S_j^i\) para o sorteio \(S_j\) com o rótulo do alvo \(f_i\) colado em cada mensagem (o \(i\) é uma etiqueta, não uma potência). Essa é a sequência de treino que o aprendiz recebe. Com sorteios igualmente prováveis, uma esperança é uma média simples:
 
 ::: formula
 \[ \part{exp}{\mathbb E_{S \sim \mathcal D_i^m}\left[L_{\mathcal D_i}(A(S))\right]} = \part{avg}{\frac1k} \part{sum}{\sum_{j=1}^{k}} \part{risk}{L_{\mathcal D_i}(\part{learn}{A(S_j^i)})}. \]
@@ -464,7 +464,7 @@ print(<<worst|max(by_target)>>, <<rows|sum(by_target) / len(F)>>,
   Here: 16 linhas por 16 colunas para o memorizador.
 - worst: Tire a média de cada linha e pegue a maior: o risco verdadeiro esperado da pior tarefa.
   Here: “tudo é spam”, 0,5625.
-- rows: Em vez disso, tire a média das médias das linhas. Ela não tem como passar da maior delas.
+- rows: Em vez disso, tire a média das médias das linhas. Essa média das médias não tem como passar da maior das médias.
   Here: 0,28125.
 - cols: Os mesmos \(T \cdot k\) números somados na outra ordem, colunas primeiro.
   Here: 0,28125 de novo.
@@ -612,7 +612,7 @@ Encadeando os passos 2, 3, 5 e 6: para todo \(j\), a média da coluna é de pelo
 
 **De \(C\) de volta para o \(\mathcal X\) inteiro.** Até aqui o aprendiz devolvia funções em \(C\). Pegue qualquer aprendiz \(A'\) sobre \(\mathcal X\). Em \(\mathcal D_i\), toda sequência de treino fica dentro de \(C\), e o risco verdadeiro de \(A'(S)\) depende só dos valores dele em \(C\), porque \(\mathcal D_i\) não põe probabilidade em nenhum outro lugar. Então seja \(A(S)\) o \(A'(S)\) restrito a \(C\): a cota vale para ele, e os riscos coincidem. Seja \(i^\star\) o alvo que atinge o máximo, faça \(\mathcal D = \mathcal D_{i^\star}\) e estenda \(f_{i^\star}\) ao \(\mathcal X\) inteiro do jeito que quiser, digamos, ok fora de \(C\). Chame de \(f\). Então \(L_{\mathcal D}(f) = 0\), que é a rotulagem perfeita do teorema, e \(\mathbb E_{S \sim \mathcal D^m}[L_{\mathcal D}(A'(S))] \ge \frac14\).
 
-**Passo 7: da média para uma probabilidade.** Seja \(\theta = L_{\mathcal D}(A'(S))\). Ele é aleatório porque \(S\) é, fica em \([0,1]\) e \(\mathbb E[\theta] \ge 1/4\). Seja \(q = \mathbb P[\theta \ge 1/8]\). Os sorteios ruins contribuem com no máximo 1 cada um, os bons com menos de \(1/8\):
+**Passo 7: da média para uma probabilidade.** Seja \(\theta = L_{\mathcal D}(A'(S))\). Esse número é aleatório porque \(S\) é, fica em \([0,1]\) e \(\mathbb E[\theta] \ge 1/4\). Seja \(q = \mathbb P[\theta \ge 1/8]\). Os sorteios ruins contribuem com no máximo 1 cada um, os bons com menos de \(1/8\):
 
 ::: formula
 \[ \part{floor}{\frac14} \le \part{mean}{\mathbb E[\theta]} \le \part{bad}{1 \cdot q} + \part{good}{\tfrac18 (1 - q)}. \]
@@ -649,19 +649,19 @@ E só com a média não dá para subir esse \(1/7\). Um risco que é 1 com proba
 
 ## O filtro do Theo no e-mail de verdade
 
-“Muito bonito”, diz o Theo, “mas o meu filtro não vive de quatro mensagens. E-mail de verdade é texto de qualquer tamanho. Existem infinitas mensagens.” E “considerar tudo” quer dizer que a classe dele é *toda* função de mensagens para rótulos.
+“Muito bonito”, disse o Theo, “mas o meu filtro não vive de quatro mensagens. E-mail de verdade é texto de qualquer tamanho, então existem infinitas mensagens.” E “considerar tudo” quer dizer que a classe dele é *toda* função de mensagens para rótulos.
 
-Infinitas mensagens é a pior notícia que ele podia ter escolhido, para ele mesmo. Escolha a quantidade de rótulos que quiser. O domínio tem mais que o dobro dessa quantidade de mensagens, então o teorema se aplica e entrega uma tarefa, resolvida perfeitamente por uma hipótese do próprio Theo, em que o filtro dele erra pelo menos um oitavo do e-mail pelo menos uma vez em cada sete. **A classe de todas as funções num domínio infinito não é PAC aprendível.** Não existe “e-mail rotulado suficiente”.
+Infinitas mensagens é a pior notícia que o Theo podia ter escolhido para si mesmo. Escolha a quantidade de rótulos que quiser: o domínio sempre tem mais que o dobro disso em mensagens, então o teorema se aplica e entrega uma tarefa, resolvida perfeitamente por uma hipótese do próprio Theo, em que o filtro dele erra pelo menos um oitavo do e-mail pelo menos uma vez em cada sete. **A classe de todas as funções num domínio infinito não é PAC aprendível.** Não existe “e-mail rotulado suficiente”.
 
 ::: fold O enunciado exato, e a prova por contradição
 A definição da lição 3: uma classe \(\mathcal H\) é **PAC aprendível** se existem uma função \(m_{\mathcal H}: (0,1)^2 \to \mathbb N\) e um aprendiz tais que, para cada \(\varepsilon, \delta \in (0,1)\), cada distribuição sobre \(\mathcal X\) e cada rotulagem \(f\) para a qual alguma hipótese de \(\mathcal H\) tem risco verdadeiro zero, o aprendiz, rodando com \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) exemplos i.i.d., devolve uma hipótese com risco verdadeiro de no máximo \(\varepsilon\), com probabilidade de pelo menos \(1 - \delta\). Em palavras: a quantidade de exemplos pode depender da acurácia e da confiança que você pede, **nunca da tarefa**.
 
 **Corolário.** Quando existem infinitas mensagens, a classe \(\mathcal H\) de todas as funções de \(\mathcal X\) em \(\{0,1\}\) não é PAC aprendível.
 
-*Prova.* Suponha que seja, e peça ao aprendiz \(A\) da definição mais do que o teorema permite: \(\varepsilon = \delta = 0.1\), abaixo de \(1/8\) e de \(1/7\). Ela dá um número \(m = m_{\mathcal H}(\varepsilon, \delta)\). Um domínio infinito tem mais que \(2m\) mensagens, então o teorema No-Free-Lunch se aplica a exatamente este \(A\) e este \(m\) e produz uma tarefa \(\mathcal D\), resolvida com risco verdadeiro zero por alguma \(f\). Essa \(f\) está em \(\mathcal H\), como toda função, então a tarefa é realizável e a promessa da definição vale para ela: \(L_{\mathcal D}(A(S)) > \varepsilon\) acontece com probabilidade de no máximo \(\delta = 0.1\). Só que o teorema diz que, com probabilidade de pelo menos \(1/7\), \(L_{\mathcal D}(A(S)) \ge 1/8 > \varepsilon\). Uma das duas é falsa, e não é o teorema. \(\blacksquare\)
+*Prova.* Suponha que seja, e peça ao aprendiz \(A\) da definição mais do que o teorema permite: \(\varepsilon = \delta = 0.1\), abaixo de \(1/8\) e de \(1/7\). A definição dá um número \(m = m_{\mathcal H}(\varepsilon, \delta)\). Um domínio infinito tem mais que \(2m\) mensagens, então o teorema No-Free-Lunch se aplica a exatamente este \(A\) e este \(m\) e produz uma tarefa \(\mathcal D\), resolvida com risco verdadeiro zero por alguma \(f\). Essa \(f\) está em \(\mathcal H\), como toda função, então a tarefa é realizável e a promessa da definição vale para ela: \(L_{\mathcal D}(A(S)) > \varepsilon\) acontece com probabilidade de no máximo \(\delta = 0.1\). Só que o teorema diz que, com probabilidade de pelo menos \(1/7\), \(L_{\mathcal D}(A(S)) \ge 1/8 > \varepsilon\). Uma das duas é falsa, e não é o teorema. \(\blacksquare\)
 :::
 
-A saída é o que você vem fazendo o tempo todo. Use o que sabe sobre e-mail para descartar alguns mundos, e escreva esse conhecimento na forma de uma classe menor. E aí aparece a pergunta de verdade. Tudo é rico demais. **Até que ponto uma classe deve ser rica?**
+A saída é o que você vem fazendo o tempo todo. Use o que sabe sobre e-mail para descartar alguns mundos, e escreva esse conhecimento na forma de uma classe menor. E aí aparece a pergunta de verdade: se a classe de todas as funções é rica demais, **até que ponto uma classe deve ser rica?**
 
 ## Dois jeitos de errar
 
@@ -671,13 +671,13 @@ Comece pequeno. No mundo de quatro mensagens, seja a verdade “spam quando tem 
 - spam exatamente quando tem FREE,
 - spam exatamente quando tem link *sem* FREE (só a 01).
 
-A melhor das três é “spam quando tem FREE”: ela só erra a 01, um quarto do e-mail. Agora chegam dois exemplos: (01, spam) e (00, ok). A terceira hipótese acerta os dois, as outras duas erram um. Então o ERM pega a terceira, que erra a 10 e a 11. Metade do e-mail.
+A melhor das três é “spam quando tem FREE”: ela só erra a 01, um quarto do e-mail. Agora chegam dois exemplos: (01, spam) e (00, ok). A terceira hipótese acerta os dois exemplos e as outras duas erram um, então o ERM pega a terceira, que erra a 10 e a 11, ou seja, metade do e-mail.
 
-Ou seja, metade do e-mail sai errada. Um quarto do e-mail é culpa da classe, e outro quarto é culpa dos dois exemplos.
+Metade do e-mail sai errada: um quarto é culpa da classe, e o outro quarto é culpa dos dois exemplos.
 
 [[diagram:decomposition]]
 
-O primeiro é o **erro de aproximação** \(\varepsilon_{\mathrm{app}}\): o que até a melhor hipótese da classe erra. É o preço da aposta. O segundo é o **erro de estimação** \(\varepsilon_{\mathrm{est}}\): o quanto a escolha do ERM fica devendo para essa melhor, porque ele julgou com poucos exemplos.
+O primeiro é o **erro de aproximação** \(\varepsilon_{\mathrm{app}}\): o que até a melhor hipótese da classe erra. É o preço da aposta. O segundo é o **erro de estimação** \(\varepsilon_{\mathrm{est}}\): o quanto a escolha do ERM fica devendo para essa melhor, porque o ERM julgou com poucos exemplos.
 
 ::: formula
 \[ \begin{aligned} \part{risk}{L_{\mathcal D}(h_S)} &= \part{app}{\varepsilon_{\mathrm{app}}} + \part{est}{\varepsilon_{\mathrm{est}}}, \\ &\part{adef}{\varepsilon_{\mathrm{app}} = \min_{h \in \mathcal H} L_{\mathcal D}(h)}, \\ &\part{edef}{\varepsilon_{\mathrm{est}} = L_{\mathcal D}(h_S) - \varepsilon_{\mathrm{app}}}. \end{aligned} \]
@@ -715,13 +715,13 @@ L only 0.5 0.25 0.25
   Here: \(0.5 - 0.25\).
 - est: Esse é o erro de estimação.
   Here: \(0.25\).
-- all: O risco verdadeiro do ERM é o melhor risco verdadeiro da classe mais o quanto a escolha do ERM fica devendo para ele.
+- all: O risco verdadeiro do ERM é o melhor risco verdadeiro da classe mais o quanto a escolha do ERM fica devendo para essa melhor hipótese.
   Here: \(0.5 = 0.25 + 0.25\).
 :::
 
-A soma é só contabilidade. Ela é útil porque as duas partes têm remédios diferentes.
+A soma é só contabilidade, mas separar as duas partes é útil porque cada uma tem um remédio diferente.
 
-O **erro de aproximação** depende da classe e da tarefa, e de mais nada. Nenhuma quantidade de exemplos mexe nele. Ele é zero quando a classe tem uma regra perfeita. Uma classe maior que contém a antiga não tem como aumentá-lo, já que todos os candidatos antigos continuam no mínimo. O **erro de estimação** nunca é negativo: a escolha do ERM é alguém da classe, então não tem como ganhar do melhor dela. Ele depende da sorte no sorteio, e se combate com mais exemplos ou com uma classe menor (o que abaixa o pior valor que ele pode ter, mas nem sempre o valor que tem). A lição 4 já deu um teto: com probabilidade de pelo menos \(1 - \delta\), ele é no máximo \(\sqrt{2\log(2|\mathcal H|/\delta)/m}\). Então a promessa cresce com o log do tamanho da classe e encolhe como \(1/\sqrt m\). O erro em si muitas vezes se sai bem melhor que a promessa.
+O **erro de aproximação** depende da classe e da tarefa e de mais nada, então nenhuma quantidade de exemplos mexe nele, e ele é zero quando a classe tem uma regra perfeita. Uma classe maior que contém a antiga não tem como aumentar esse erro, já que todos os candidatos antigos continuam no mínimo. O **erro de estimação** nunca é negativo: a escolha do ERM é alguém da classe, então não tem como ganhar do melhor dela. Ele depende da sorte no sorteio, e se combate com mais exemplos ou com uma classe menor (o que abaixa o pior valor que esse erro pode ter, mas nem sempre o valor que ele tem). A lição 4 já deu um teto: com probabilidade de pelo menos \(1 - \delta\), o erro de estimação é no máximo \(\sqrt{2\log(2|\mathcal H|/\delta)/m}\). Então a promessa cresce com o log do tamanho da classe e encolhe como \(1/\sqrt m\). O erro em si muitas vezes se sai bem melhor que a promessa.
 
 ::: fold A cota do erro de estimação: enunciado, números e prova
 **Proposição (erro de estimação de uma classe finita).** Seja \(\mathcal H\) finita, seja \(\delta \in (0,1)\) e seja \(S \sim \mathcal D^m\). Então, com probabilidade de pelo menos \(1 - \delta\), \(\varepsilon_{\mathrm{est}} \le \sqrt{2\log(2|\mathcal H|/\delta)/m}\).
@@ -866,13 +866,13 @@ print([approximation_error(k) * 256 for k in range(9)])
 Ele imprime `132` (132 das 256 mensagens são spam) e `[124.0, 48.0, 48.0, 26.0, 18.0, 12.0, 8.0, 4.0, 0.0]`: quantas das 256 a melhor tabela de cada degrau erra. De cerca de 0,48, nas regras constantes, até zero no degrau 8, o único que contém a verdade. Acrescentar o L sozinho não ajuda (48 continua 48); ele compensa quando o U entra junto.
 :::
 
-Então o degrau 8 é o único sem erro de aproximação nenhum. O Theo fica todo contente.
+Então o degrau 8 é o único sem erro de aproximação nenhum, e o Theo ficou todo contente.
 
 ## Conserte o bug
 
-O Theo não vai se convencer na conversa. Ele quer ver o filtro dele perder, e quer que você diga o que colocar no ar no lugar.
+O Theo não vai se convencer na conversa, ele quer ver o filtro dele perder, e quer que você diga o que colocar no ar no lugar.
 
-Cada rodada dá a você um orçamento de rótulos. Você escolhe um degrau, treina com e-mail rotulado ao acaso e coloca no ar aquele que, na sua opinião, tem o menor risco verdadeiro esperado. O laboratório mostra o erro de aproximação de cada degrau, porque ele sabe a verdade. O erro de estimação ele não mostra: você descobre treinando e vendo os resultados se espalharem. O botão de colocar no ar destrava quando o seu degrau e os dois vizinhos já foram treinados, para você sempre ter com o que comparar, e um botão treina os três.
+Cada rodada dá a você um orçamento de rótulos. Você escolhe um degrau, treina com e-mail rotulado ao acaso e coloca no ar o degrau que, na sua opinião, tem o menor risco verdadeiro esperado. O laboratório sabe a verdade, então mostra o erro de aproximação de cada degrau, mas não mostra o erro de estimação: esse você descobre treinando e vendo os resultados se espalharem. O botão de colocar no ar destrava quando o seu degrau e os dois vizinhos já foram treinados, para você sempre ter com o que comparar, e um botão treina os três.
 
 [[lab-act2]]
 
@@ -895,7 +895,7 @@ Em nenhum dos quatro orçamentos o filtro do Theo ganha. Ele contém a verdade e
 | 500 | 7 | 0,026 |
 | 1.000 | 8 | 0,010 |
 
-O filtro do Theo até ganha no fim, com 1.000 rótulos, quase quatro para cada mensagem que existe. Com 256 mensagens, dá para pagar isso. Com texto de qualquer tamanho, não dá nunca.
+O filtro do Theo até ganha no fim, com 1.000 rótulos, quase quatro para cada mensagem que existe. Com 256 mensagens dá para pagar 1.000 rótulos, mas com texto de qualquer tamanho nunca vai dar para pagar o bastante.
 
 ::: fold Todos os degraus com 50 rótulos: os números, uma simulação e a cota
 Calculado exatamente, somando sobre quantos exemplos caem em cada célula e como os votos deles se dividem:
@@ -955,15 +955,15 @@ for m in (50, 5000):
     print(m, [round(b, 3) for b in bounds])
 ```
 
-Ele imprime `50 [0.419, 0.751, 2.687]` e `5000 [0.042, 0.075, 0.269]`. Com 50 rótulos, ela não serve para nada de \(k = 5\) para cima, já que nenhum risco passa de 1. Ela vale para qualquer distribuição, e por isso é cautelosa. Ela diz para que lado o erro vai; os números exatos vieram de conhecer \(\mathcal D\). No degrau 8, \(\log|\mathcal H| = 256 \log 2 \approx 177.4\): a cota quer um \(m\) grande comparado com o número de mensagens, que é o No-Free-Lunch visto do outro lado.
+Ele imprime `50 [0.419, 0.751, 2.687]` e `5000 [0.042, 0.075, 0.269]`. Com 50 rótulos, a cota não serve para nada de \(k = 5\) para cima, já que nenhum risco passa de 1. Ela vale para qualquer distribuição, e por isso é cautelosa. Ela diz para que lado o erro vai; os números exatos vieram de conhecer \(\mathcal D\). No degrau 8, \(\log|\mathcal H| = 256 \log 2 \approx 177.4\): a cota quer um \(m\) grande comparado com o número de mensagens, que é o No-Free-Lunch visto do outro lado.
 :::
 
-Existe uma classe perfeita? Em princípio, sim: a que contém só o preditor de Bayes da lição 3, que dá a cada mensagem o rótulo mais provável dela. O erro de aproximação dela é o risco de Bayes, o piso que nenhuma hipótese fura, e erro de estimação ela não tem, já que não há o que escolher. Mas para escrevê-la é preciso conhecer \(\mathcal D\), e aí você não precisaria aprender. (Alguns autores só contam como erro de aproximação a parte acima do risco de Bayes. Aqui a gente conta tudo.) O que dá para fazer é usar o que você sabe sobre e-mail para montar uma classe pequena *e* perto da verdade. E, na sala de correio de verdade, ninguém mostra o erro de aproximação, então escolher o degrau só pelos dados é um problema à parte. Você vai encontrá-lo mais adiante.
+Existe uma classe perfeita? Em princípio, sim: a que contém só o preditor de Bayes da lição 3, que dá a cada mensagem o rótulo mais provável dela. O erro de aproximação dela é o risco de Bayes, o piso que nenhuma hipótese fura, e erro de estimação ela não tem, já que não há o que escolher. Mas para escrevê-la é preciso conhecer \(\mathcal D\), e aí você não precisaria aprender. (Alguns autores só contam como erro de aproximação a parte acima do risco de Bayes. Aqui a gente conta tudo.) O que dá para fazer é usar o que você sabe sobre e-mail para montar uma classe pequena *e* perto da verdade. E, na sala de correio de verdade, ninguém mostra o erro de aproximação, então escolher o degrau só pelos dados é um problema à parte. Você vai ver esse problema mais adiante.
 
 ## Resumindo
 
 ::: recap
-- Nenhum aprendiz ganha em todo lugar: com menos exemplos que a metade das mensagens, alguma tarefa que tem solução faz ele errar pelo menos 1/8 do e-mail pelo menos 1 vez em cada 7.
+- Nenhum aprendiz ganha em todo lugar: com menos exemplos que a metade das mensagens, alguma tarefa que tem solução faz o aprendiz errar pelo menos 1/8 do e-mail pelo menos 1 vez em cada 7.
 - O motivo: numa mensagem que ele nunca viu, alvos gêmeos entregam ao aprendiz os mesmos exemplos e discordam sobre a resposta.
 - Então, num domínio infinito, “toda regra possível” não é PAC aprendível. Viés não é opcional.
 - O risco verdadeiro do ERM é o erro de aproximação (culpa da classe) mais o erro de estimação (poucos exemplos para aquela classe).
@@ -972,11 +972,11 @@ Existe uma classe perfeita? Em princípio, sim: a que contém só o preditor de 
 
 ## O próximo bug
 
-Você explicou ao Theo por que nenhum filtro pode acreditar em tudo, provou, e depois foi para cima do filtro dele com uma escada. Ele ficou quieto.
+Você explicou ao Theo por que nenhum filtro pode acreditar em tudo, provou isso, depois foi para cima do filtro dele com uma escada, e o Theo ficou quieto.
 
-A equipe não. Ideia nova: chega de tabelas de sim ou não. O filtro calcula uma **pontuação de spam** para cada mensagem, um número entre 0 e 1, e aprende um corte só: spam quando a pontuação passa de \(t\). Cada número \(t\) de 0 a 1 dá uma regra \(h_t\), então a classe \(\{h_t : t \in [0, 1]\}\) tem uma regra para cada ponto no meio.
+Já a equipe não ficou quieta, e veio com uma ideia nova: chega de tabelas de sim ou não. O filtro calcula uma **pontuação de spam** para cada mensagem, um número entre 0 e 1, e aprende um corte só: spam quando a pontuação passa de \(t\). Cada número \(t\) de 0 a 1 dá uma regra \(h_t\), então a classe \(\{h_t : t \in [0, 1]\}\) tem uma regra para cada ponto no meio.
 
-São infinitas regras. Todas as suas garantias passam por \(\log|\mathcal H|\), que agora é infinito, então todas ficam mudas. Parece o filtro do Theo de novo. E, no entanto, alguém da equipe testa com algumas dezenas de rótulos, e ele se sai bem em e-mail novo. O que os limiares têm que uma contagem de regras não enxerga?
+São infinitas regras. Todas as suas garantias passam por \(\log|\mathcal H|\), que agora é infinito, então todas ficam mudas. Parece o filtro do Theo de novo. E, no entanto, alguém da equipe testou essa classe com algumas dezenas de rótulos, e a regra se saiu bem em e-mail novo. O que os limiares têm que uma contagem de regras não enxerga?
 
 ## Ainda com fôlego?
 
@@ -986,10 +986,10 @@ O Theo pode esperar. O que vem agora é extra, na ordem que você quiser.
 
 Escreva uma resposta com um motivo antes de abrir a dobra.
 
-**1. Dez mensagens, dez rótulos.** Existem só \(|\mathcal X| = 10\) mensagens, e o Theo recebe \(m = 10\) rótulos sorteados de maneira uniforme. O teorema se aplica? Se não, o memorizador agora acerta toda tarefa? Ache uma tarefa e calcule o risco verdadeiro esperado dele.
+**1. Dez mensagens, dez rótulos.** Existem só \(|\mathcal X| = 10\) mensagens, e o Theo recebe \(m = 10\) rótulos sorteados de maneira uniforme. O teorema se aplica? Se não, o memorizador agora acerta toda tarefa? Ache uma tarefa e calcule o risco verdadeiro esperado do memorizador.
 
 ::: fold Confira a resposta da pergunta 1
-Não se aplica: ele pede \(m < 5\). Isso não é o mesmo que sucesso. Faça toda mensagem ser spam. O memorizador erra exatamente as mensagens que nunca foram sorteadas para ele, e cada uma escapa dos 10 sorteios com chance \(0.9^{10}\). Então o risco verdadeiro esperado dele é \(0.9^{10} \approx 0.35\).
+Não se aplica, porque o teorema pede \(m < 5\), mas isso não é o mesmo que sucesso. Faça toda mensagem ser spam. O memorizador erra exatamente as mensagens que nunca foram sorteadas para ele, e cada uma escapa dos 10 sorteios com chance \(0.9^{10}\). Então o risco verdadeiro esperado do memorizador é \(0.9^{10} \approx 0.35\).
 :::
 
 **2. Gêmeos estragados.** Suponha que os gêmeos difiram numa mensagem que *foi* mostrada ao aprendiz. Qual frase do argumento dos gêmeos deixa de ser verdade? E, se toda sequência de treino por acaso tivesse \(m\) mensagens diferentes, de um total de \(2m\), o que o um quarto viraria?
@@ -1135,8 +1135,8 @@ Na tarefa 2, os riscos vezes 256, de \(k = 0\) até 8, são 124, 48, 48, 26, 20,
 
 **“Não existe almoço grátis quer dizer que aprender é impossível.”** Impossível *sem conhecimento prévio*. Toda tarefa que o teorema constrói é fácil para um aprendiz que já contava com ela.
 
-**“Então todo aprendiz é tão bom quanto qualquer outro.”** Só nas mensagens que não viu, e só na média de *todos* os alvos, cada um contado uma vez. Spam não é uma rotulagem aleatória de todo texto. Ele tem estrutura, e uma classe que combina com ela ganha do filtro do Theo.
+**“Então todo aprendiz é tão bom quanto qualquer outro.”** Só nas mensagens que não viu, e só na média de *todos* os alvos, cada um contado uma vez. Mas spam não é uma rotulagem aleatória de todo texto, o spam tem estrutura, e uma classe que combina com ela ganha do filtro do Theo.
 
-**“Uma classe maior é mais segura, tem mais chance de conter a verdade.”** Mais chance, sim. Ela também contém mais impostores sortudos, e com poucos rótulos eles podem custar mais do que a verdade vale.
+**“Uma classe maior é mais segura, tem mais chance de conter a verdade.”** Tem mais chance de conter a verdade, sim, mas uma classe maior também contém mais impostores sortudos, e com poucos rótulos eles podem custar mais do que a verdade vale.
 
-**“Erro de aproximação é azar com os dados.”** Ele é fixado pela classe e pela tarefa antes de chegar o primeiro exemplo.
+**“Erro de aproximação é azar com os dados.”** O erro de aproximação é fixado pela classe e pela tarefa antes de chegar o primeiro exemplo.

@@ -4,13 +4,13 @@
 
 “Mais um sorteio premiado na minha caixa de entrada. Achei que você tinha consertado isso.”
 
-Você também achava. O painel garantia que sim.
+Você também achava, porque o painel garantia que sim.
 
 A equipe montou o painel (o *dashboard*) para ninguém se enganar. Toda segunda, os usuários rotulam na mão 60 mensagens novas. O painel tem uma linha para cada uma de trinta hipóteses, cada uma olhando uma feature só, \(h_1, \dots, h_{30}\), em que \(h_j\) diz spam exatamente quando a feature \(j\) está presente. Cada linha mostra o risco empírico dela nos rótulos da semana, ou seja, a fração que ela erra. Aí você faz o óbvio, que é ERM na mão: coloca no ar a linha do topo, a que errou menos. Por enquanto, o aprendiz (o programa que aprende com os exemplos) é você.
 
 E toda semana a produção decepciona. A produção conta os erros da hipótese escolhida nas milhares de mensagens que os usuários rotulam depois que ela vai para o ar, tantas que o número dela vale tanto quanto o risco verdadeiro (a taxa de erro em todo o e-mail que pode chegar). Na média, o painel promete **18%**. A produção mede **28%**.
 
-Então você vai conferir o código. A contagem está certa. Os rótulos são sorteados de forma justa, ninguém espia, e nenhuma linha é calculada com os dados errados. Todos os números do painel estão corretos, e o único que você usa para decidir está errado em dez pontos, na média, quase sempre para o mesmo lado.
+Aí você foi conferir o código, mas a contagem está certa, os rótulos são sorteados de forma justa, ninguém espia, e nenhuma linha é calculada com os dados errados. Todos os números do painel estão corretos, mas o único que você usa para decidir está errado em dez pontos, na média, quase sempre para o mesmo lado.
 
 Como é que números corretos conseguem enganar você toda santa semana? Vamos pegar o culpado num mundo tão pequeno que dá para contar nos dedos.
 
@@ -18,14 +18,14 @@ Como é que números corretos conseguem enganar você toda santa semana? Vamos p
 
 Pegue um painel com duas linhas. A regra A diz spam quando a mensagem foi enviada à noite. A regra B diz spam quando ela tem anexo. Neste mundinho, nenhuma das duas tem coisa alguma a ver com spam: cada uma erra em metade das mensagens, como uma moeda, e os erros de uma não têm nada a ver com os da outra.
 
-Os usuários rotulam só duas mensagens. Então cada linha mostra 0, 0,5 ou 1: nenhum erro, um ou dois. Você coloca no ar a que mostrar o menor número.
+Os usuários rotulam só duas mensagens, então cada linha mostra 0, 0,5 ou 1 (nenhum erro, um ou dois), e você coloca no ar a que mostrar o menor número.
 
 ::: guess
 As duas regras erram de verdade em metade das vezes. Ao longo de muitas segundas, quanto dá, em média, o número ao lado da regra escolhida?
 
 - 50%: Essa é a média de cada linha sozinha. Só que você não recebe uma linha sozinha, recebe a menor de duas.
 + 31%: Isso. Dezenove pontos de pura bajulação, vindos de duas regras que não sabem absolutamente nada.
-- 25%: Para baixo é mesmo o caminho, mas não tanto. A conta está logo abaixo.
+- 25%: Para baixo é mesmo o caminho, mas não tanto, e a conta está logo abaixo.
 
 ---
 
@@ -43,17 +43,17 @@ A média do que aparece é \((7 \times 0 + 8 \times 0.5 + 1 \times 1)/16 = 5/16\
 Nenhuma das regras melhorou. Você só olhou duas vezes e ficou com a resposta mais bonita.
 
 ::: talk
-**Linha Fixa:** Não vejo problema nenhum. Tire a média do que eu mostro em todas as segundas e sai exatamente o meu risco verdadeiro, 50%.
+**Linha Fixa:** Não vejo problema nenhum, é só tirar a média do que eu mostro em todas as segundas que sai exatamente o meu risco verdadeiro, 50%.
 
 **Linha do Topo:** Tire a média do que *eu* mostro e sai 31%.
 
-**Linha Fixa:** Você nem é uma regra diferente. Tem semana em que você é igualzinha a mim, tem semana que é igual à B.
+**Linha Fixa:** Mas você nem é uma regra diferente, tem semana em que você é igualzinha a mim, tem semana que é igual à B.
 
-**Linha do Topo:** Exatamente. Eu sou quem teve a semana melhor. Foi assim que ganhei o cargo.
+**Linha do Topo:** Exatamente, eu sou quem teve a semana melhor. Foi assim que ganhei o cargo.
 
 **Linha Fixa:** Quer dizer que, quando você sai igual a mim, não é numa segunda qualquer.
 
-**Linha do Topo:** Muitas vezes é numa segunda ótima. Na produção ela não se repete.
+**Linha do Topo:** Muitas vezes é numa segunda ótima, só que na produção ela não se repete.
 :::
 
 Esse é o bug inteiro em miniatura: **cada linha é honesta, e a linha que você escolhe por ser a menor não é.** Agora vamos ver isso acontecer no painel de verdade.
@@ -62,11 +62,11 @@ Esse é o bug inteiro em miniatura: **cada linha é honesta, e a linha que você
 
 ## Trinta linhas, uma com sorte
 
-A equipe não enxerga os riscos verdadeiros. A gente enxerga, se construir o mundo por conta própria. Cada mensagem é spam ou ok com a mesma chance. A feature \(j\) concorda com o rótulo, menos numa fração \(r_j\) das mensagens, independentemente das outras features, então o risco verdadeiro de \(h_j\) é exatamente \(r_j\). A linha 1 erra em 25% das mensagens, e cada linha depois dela erra meio ponto a mais: \(r_j = 0.25 + 0.005\,(j - 1)\). Assim, \(h_1\) é a melhor da classe, com 0,25, \(h_{11}\) tem 0,30, e \(h_{30}\), a pior, tem 0,395.
+A equipe não enxerga os riscos verdadeiros, mas a gente enxerga, se construir o mundo por conta própria. Cada mensagem é spam ou ok com a mesma chance. A feature \(j\) concorda com o rótulo, menos numa fração \(r_j\) das mensagens, independentemente das outras features, então o risco verdadeiro de \(h_j\) é exatamente \(r_j\). A linha 1 erra em 25% das mensagens, e cada linha depois dela erra meio ponto a mais: \(r_j = 0.25 + 0.005\,(j - 1)\). Assim, \(h_1\) é a melhor da classe, com 0,25, \(h_{11}\) tem 0,30, e \(h_{30}\), a pior, tem 0,395.
 
 Dois números vão acompanhar a gente daqui para a frente, os dois vindos da lição 3. O **risco empírico** \(L_S(h)\) é o que a linha mostra: a perda média de \(h\) nos exemplos rotulados da sua sequência de treino \(S\). O **risco verdadeiro** \(L_{\mathcal D}(h)\) é a perda média num exemplo novo, sorteado da distribuição \(\mathcal D\) de onde vem o seu e-mail. A perda \(\ell(h, z)\) dá a nota de \(h\) num exemplo \(z\), uma mensagem com o rótulo dela, e a nossa é a mais simples que existe: 1 para um erro, 0 caso contrário.
 
-Agora acompanhe uma linha só. Em oito segundas com 60 rótulos cada, \(h_{11}\) cometeu 17, 24, 18, 14, 19, 12, 20 e 20 erros. Balança bastante: numa semana parecia uma hipótese de 20%, noutra, de 40%. Mas balança para os dois lados e, somando tudo, foram 144 erros em 480 rótulos, exatamente 0,300.
+Agora acompanhe uma linha só. Em oito segundas com 60 rótulos cada, \(h_{11}\) cometeu 17, 24, 18, 14, 19, 12, 20 e 20 erros. Balança bastante, numa semana parecia uma hipótese de 20% e noutra, de 40%, mas balança para os dois lados e, somando tudo, foram 144 erros em 480 rótulos, exatamente 0,300.
 
 Essa honestidade tem nome. Para uma hipótese \(h\) que você fixa antes de os rótulos chegarem, a média de \(L_S(h)\) em todas as sequências de treino possíveis é o risco verdadeiro dela:
 
@@ -74,7 +74,7 @@ Essa honestidade tem nome. Para uma hipótese \(h\) que você fixa antes de os r
 Tip: Se você escolhe a hipótese antes de ver qualquer rótulo, a nota dela nos seus exemplos está certa na média: alta demais numas semanas, baixa demais noutras, sem puxar para lado nenhum.
 Formal: \(L_S(h)\) é um estimador não viesado de \(L_{\mathcal D}(h)\) para uma \(h\) fixa e exemplos i.i.d.
 
-Aqui, \(\mathbb E_S\) quer dizer “a média sobre todas as sequências de treino \(S\) que poderiam chegar”. Uma estimativa assim, certa na média, se chama **não viesada** (em inglês, *unbiased*). É o viés da estatística, um parente distante do viés indutivo.
+Aqui, \(\mathbb E_S\) quer dizer “a média sobre todas as sequências de treino \(S\) que poderiam chegar”. Uma estimativa assim, certa na média, se chama **não viesada** (em inglês, *unbiased*). Esse é o viés da estatística, que é só um parente distante do viés indutivo.
 
 Agora pegue uma segunda típica e ordene como a equipe vê, do menor para o maior. Na tabela, “erros” são em 60, e “empírico” e “verdadeiro” são os dois riscos. A última coluna é uma coisa que só a gente consegue calcular, a **sorte** da linha: o que ela mostra menos o que ela é de verdade. Cuidado com o sinal: sorte negativa quer dizer que a linha parece melhor do que é.
 
@@ -92,9 +92,9 @@ Agora pegue uma segunda típica e ordene como a equipe vê, do menor para o maio
 ::: guess
 A melhor hipótese da classe, \(h_1\), que erra de verdade em só 25% das mensagens, não ficou entre as oito primeiras. Entre 30 linhas, onde ela foi parar nesta segunda?
 
-- 9º lugar: Ficar logo fora da tela seria um azar dos leves. Foi pior que isso.
+- 9º lugar: Ficar logo fora da tela seria um azar dos leves, mas foi pior que isso.
 + 14º lugar: Isso. A melhor que você tem, enterrada no meio do pelotão com 19 erros, 0,317.
-- 29º lugar: Também não exagere. A semana dela foi de azar, não foi um desastre.
+- 29º lugar: Também não exagere, a semana dela foi de azar, mas não foi um desastre.
 
 ---
 
@@ -107,7 +107,7 @@ Ordenar pelo risco empírico é ordenar pelo risco verdadeiro *mais a sorte*, en
 
 ::: /guess
 
-Não é só esta segunda, nem só este mundo. Chame de \(h_S\) a hipótese que o ERM devolve para \(S\), a linha que vai para o ar. Então, para toda classe finita e toda distribuição, os três números abaixo sempre aparecem nesta ordem.
+E não é só nesta segunda nem só neste mundo. Chame de \(h_S\) a hipótese que o ERM devolve para \(S\), a linha que vai para o ar. Então, para toda classe finita e toda distribuição, os três números abaixo sempre aparecem nesta ordem.
 
 **Proposição (a maldição do vencedor).** Para uma classe finita \(\mathcal H\), qualquer distribuição \(\mathcal D\) e qualquer saída \(h_S\) do ERM em \(S \sim \mathcal D^m\) (no código ao lado, que é Python, os decimais levam ponto no lugar da vírgula):
 
@@ -133,7 +133,7 @@ print(shown, best, found)
 0.3125 0.5 0.5
 ```
 
-- best: O menor risco verdadeiro que alguma linha tem. \(\min_{h \in \mathcal H}\) se lê “o menor valor, olhando toda \(h\) em \(\mathcal H\)”. Ele não muda de uma semana para outra.
+- best: O menor risco verdadeiro que alguma linha tem. \(\min_{h \in \mathcal H}\) se lê “o menor valor, olhando toda \(h\) em \(\mathcal H\)”. Esse mínimo não muda de uma semana para outra.
   Here: as duas regras erram de verdade em metade das vezes, então 0,5.
 - shown: O que o painel diz sobre a linha escolhida, \(L_S(h_S)\), na média de todas as semanas.
   Here: nas 16 segundas que você contou, 5/16.
@@ -143,7 +143,7 @@ print(shown, best, found)
   Here: 0,31 mostrado, 0,5 e 0,5. No seu mundo de trinta linhas, são 0,18 mostrado, 0,25 da melhor e 0,28 medido.
 :::
 
-O truque da prova cabe em duas frases. A vencedora nunca mostra mais que uma linha fixa qualquer, e uma linha fixa é não viesada. E, ganhe quem ganhar, continua sendo alguém da classe, então não tem como ser melhor de verdade que o melhor de lá.
+O truque da prova cabe em duas frases: a vencedora nunca mostra mais que uma linha fixa qualquer, e uma linha fixa é não viesada; e, ganhe quem ganhar, continua sendo alguém da classe, então não tem como ser melhor de verdade que o melhor de lá.
 
 ::: fold A prova, e o seu painel em 10.000 segundas
 *Prova.* Comece pela desigualdade da esquerda. Escolha qualquer hipótese fixa \(h' \in \mathcal H\). Como \(h_S\) minimiza o risco empírico, \(L_S(h_S) \le L_S(h')\) para toda sequência de treino \(S\). Uma desigualdade que vale em todos os resultados continua valendo quando se tira a esperança, então \(\mathbb E[L_S(h_S)] \le \mathbb E[L_S(h')]\), e o lado direito é \(L_{\mathcal D}(h')\) porque uma linha fixa é não viesada. Isso vale para toda \(h'\), portanto vale para a de menor risco verdadeiro.
@@ -213,7 +213,7 @@ Ele imprime `0.1791 0.25 0.2755`.
 
 ## Um painel maior ajudaria?
 
-Alguém da equipe abriu um pull request: acrescentar todas as hipóteses de duas features, e o painel passa de 30 para 465 linhas. Mais opções, uma vencedora melhor. Faz o merge?
+Alguém da equipe abriu um pull request para acrescentar todas as hipóteses de duas features, e com ele o painel passa de 30 para 465 linhas. Com mais opções a vencedora sai melhor, então é só fazer o merge?
 
 [[lab]]
 
@@ -221,7 +221,7 @@ Alguém da equipe abriu um pull request: acrescentar todas as hipóteses de duas
 
 Aumente os rótulos no laboratório e veja: a sorte encolhe no painel inteiro e, quando fica pequena em toda parte, a vencedora não tem mais onde se esconder.
 
-Então a saída é esta. Não tente adivinhar *qual* linha teve sorte. Exija que **nenhuma linha** esteja muito fora. Uma promessa sobre todas as linhas não se burla escolhendo: seja qual for a linha que o ERM pegar, a promessa sobre ela já estava feita.
+Então a saída é não tentar adivinhar *qual* linha teve sorte, e sim exigir que **nenhuma linha** esteja muito fora. E uma promessa sobre todas as linhas não dá para burlar escolhendo, porque, seja qual for a linha que o ERM pegar, a promessa sobre ela já estava feita.
 
 Chame a tolerância de \(\varepsilon\) (épsilon), o parâmetro de acurácia da lição 3.
 
@@ -285,7 +285,7 @@ print(found, round(promise_1, 3), round(promise_2, 3))
   Here: 0,280 cabe nas duas.
 :::
 
-Essas são as duas frases que a chefe quer na nota de versão. E a prova são três pulinhos, cada um deles uma coisa que você já sabe.
+Essas são as duas frases que a chefe quer na nota de versão, e a prova são três pulinhos, cada um deles uma coisa que você já sabe.
 
 *Prova.* A primeira promessa é a definição aplicada à linha \(h_S\). E pode aplicar, mesmo que \(h_S\) dependa de \(S\), porque a definição cobre todas as linhas. Para a segunda, pegue qualquer \(h \in \mathcal H\).
 
@@ -307,14 +307,14 @@ Então, para colocar no ar algo a menos de \(\varepsilon\) da melhor, basta uma 
 ::: questions
 **Eu não enxergo os riscos verdadeiros. Como vou saber se os rótulos desta segunda são representativos?**
 
-Não vai, nem agora nem nunca. O que você *pode* saber, antes de chegar o primeiro rótulo, é que um lote de certo tamanho sai assim pelo menos com tal frequência. É para lá que a gente vai.
+Não vai saber, nem agora nem nunca. Mas o que você *pode* saber, antes de chegar o primeiro rótulo, é que um lote de certo tamanho sai assim pelo menos com tal frequência. É para lá que a gente vai.
 
 **O lema encontra a melhor linha para mim?**
 
-Não, e nem precisa. Ele promete uma linha quase tão boa quanto. Duas linhas com 0,250 e 0,255 podem trocar de lugar toda semana e nenhuma caixa de entrada vai notar.
+Não, e nem precisa, porque o lema promete uma linha quase tão boa quanto a melhor. Duas linhas com 0,250 e 0,255 podem trocar de lugar toda semana e nenhuma caixa de entrada vai notar.
 :::
 
-Agora vem a pegadinha. Os rótulos são sorteados, então não existe quantidade deles que garanta uma semana boa. O máximo que dá para pedir é uma semana boa com probabilidade de pelo menos \(1 - \delta\), em que \(\delta\) (delta) é a fração de segundas ruins que você topa aguentar. Uma classe em que rótulos suficientes sempre compram isso, para a tolerância que você pedir, tem a propriedade que dá nome a esta lição.
+Agora vem a pegadinha: os rótulos são sorteados, então não existe quantidade deles que garanta uma semana boa. O máximo que dá para pedir é uma semana boa com probabilidade de pelo menos \(1 - \delta\), em que \(\delta\) (delta) é a fração de segundas ruins que você topa aguentar. Uma classe em que rótulos suficientes sempre compram isso, para a tolerância que você pedir, tem a propriedade que dá nome a esta lição.
 
 **Definição (convergência uniforme).** \(\mathcal H\) tem a **propriedade de convergência uniforme** (em relação a \(Z\) e \(\ell\)) se existe uma função \(m^{\mathrm{UC}}_{\mathcal H}: (0,1)^2 \to \mathbb N\) tal que, para cada \(\varepsilon, \delta \in (0, 1)\) e cada distribuição \(\mathcal D\) sobre \(Z\), se \(S\) tem \(m \ge m^{\mathrm{UC}}_{\mathcal H}(\varepsilon, \delta)\) exemplos i.i.d. de \(\mathcal D\), então, com probabilidade de pelo menos \(1 - \delta\), \(S\) é \(\varepsilon\)-representativa.
 
@@ -327,30 +327,30 @@ Lembre o objetivo da lição 3. Uma classe é **PAC aprendível agnosticamente**
 
 **Corolário (convergência uniforme basta para aprender).** Se \(\mathcal H\) tem a propriedade de convergência uniforme com uma função \(m^{\mathrm{UC}}_{\mathcal H}\), então \(\mathcal H\) é PAC aprendível agnosticamente, com complexidade amostral \(m_{\mathcal H}(\varepsilon, \delta) \le m^{\mathrm{UC}}_{\mathcal H}(\varepsilon/2, \delta)\), e o ERM é um aprendiz PAC agnóstico bem-sucedido para ela.
 
-*Prova.* Fixe \(\varepsilon, \delta\) e sorteie \(m \ge m^{\mathrm{UC}}_{\mathcal H}(\varepsilon/2, \delta)\) exemplos. Com probabilidade de pelo menos \(1 - \delta\), \(S\) é \(\varepsilon/2\)-representativa. Sempre que ela é, o lema com \(\varepsilon/2\) dá \(L_{\mathcal D}(h_S) \le \min_{h \in \mathcal H} L_{\mathcal D}(h) + \varepsilon\). Então o resultado bom acontece pelo menos com a mesma frequência que a amostra representativa. Isso vale para toda \(\mathcal D\), com o ERM de algoritmo. \(\blacksquare\)
+*Prova.* Fixe \(\varepsilon, \delta\) e sorteie \(m \ge m^{\mathrm{UC}}_{\mathcal H}(\varepsilon/2, \delta)\) exemplos. Com probabilidade de pelo menos \(1 - \delta\), \(S\) é \(\varepsilon/2\)-representativa. Sempre que a amostra é, o lema com \(\varepsilon/2\) dá \(L_{\mathcal D}(h_S) \le \min_{h \in \mathcal H} L_{\mathcal D}(h) + \varepsilon\). Então o resultado bom acontece pelo menos com a mesma frequência que a amostra representativa. Isso vale para toda \(\mathcal D\), com o ERM de algoritmo. \(\blacksquare\)
 :::
 
-Aprender virou uma pergunta sobre médias: quantos rótulos até todas as linhas sossegarem ao mesmo tempo? São dois passos, os mesmos dois da prova da lição 2. Até onde uma linha consegue fugir da verdade? E depois, quanto custam trinta linhas juntas?
+Aprender virou uma pergunta sobre médias: quantos rótulos até todas as linhas sossegarem ao mesmo tempo? São os mesmos dois passos da prova da lição 2: ver até onde uma linha consegue fugir da verdade, e depois quanto custam trinta linhas juntas.
 
 ## Até onde uma linha foge da verdade?
 
-Este é o trecho mais puxado da lição. Tem uma prova pesada por trás, e ela está dobrada: use o resultado agora e deixe a prova para quando tiver um café fresco na mão.
+Este é o trecho mais puxado da lição, porque tem uma prova pesada por trás, mas ela está dobrada: use o resultado agora e deixe a prova para quando tiver um café fresco na mão.
 
 Pense numa linha como cara ou coroa. Uma regra que erra em metade das vezes, avaliada em 60 rótulos, são 60 lançamentos de uma moeda honesta, e o risco empírico dela é a fração de caras.
 
 ::: guess
 Você lança uma moeda honesta 60 vezes. Com que frequência a fração de caras cai a mais de 10 pontos da metade, ou seja, menos de 24 caras ou mais de 36?
 
-- Cerca de uma vez em três: Aí é subestimar a moeda. Sessenta lançamentos já seguram a fração com bastante firmeza.
-+ Cerca de uma vez em onze: Certo, cerca de 9%. Raro para uma linha. Guarde esse número para a próxima seção.
+- Cerca de uma vez em três: Aí é subestimar a moeda, porque sessenta lançamentos já seguram a fração com bastante firmeza.
++ Cerca de uma vez em onze: Certo, cerca de 9%, o que é raro para uma linha só. Guarde esse número para a próxima seção.
 - Menos de uma vez em cem: Isso pede algumas centenas de lançamentos, não sessenta.
 
 ---
 
-Um programinha soma as chances exatas e dá 0,0925. Ele aparece logo abaixo, junto da fórmula.
+Um programinha que soma as chances exatas dá 0,0925, e o programa aparece logo abaixo, junto da fórmula.
 :::
 
-A lei dos grandes números diz que, se você lançar para sempre, a fração vai para a metade. Uma beleza, e não serve para nada na segunda-feira. Você precisa de um teto que valha no \(m\) que tem de fato, uma **desigualdade de concentração de medida**. Aqui está ela, para uma linha fixada antes de os rótulos chegarem, com uma perda entre 0 e 1.
+A lei dos grandes números diz que, se você lançar para sempre, a fração vai para a metade. É uma beleza, mas não serve para nada na segunda-feira, porque você precisa de um teto que valha no \(m\) que tem de fato, uma **desigualdade de concentração de medida**. Aqui está ela, para uma linha fixada antes de os rótulos chegarem, com uma perda entre 0 e 1.
 
 **Desigualdade de Hoeffding (para uma linha).**
 
@@ -377,7 +377,7 @@ print(round(exact, 4), round(power, 2), round(bound, 2))
   Here: 23 caras ou menos, ou 37 ou mais.
 - prob: \(\mathbb P[\dots]\) é a probabilidade desse evento, no sorteio dos rótulos.
   Here: para a moeda honesta, exatamente 0,0925.
-- power: O número lá em cima, no expoente. Ele cresce a cada rótulo, e com o quadrado da tolerância.
+- power: O número lá em cima, no expoente. Esse número cresce a cada rótulo, e com o quadrado da tolerância.
   Here: \(-2 \times 60 \times 0.01 = -1.2\).
 - bound: \(e \approx 2.718\), elevado a essa potência negativa, encolhe depressa; o 2 cobre os dois lados, alto demais e baixo demais.
   Here: \(2e^{-1.2} \approx 0.60\).
@@ -385,14 +385,14 @@ print(round(exact, 4), round(power, 2), round(bound, 2))
   Here: o valor real é 0,09 e o teto é 0,60.
 :::
 
-Prometer no máximo 0,60 quando o valor real é 0,09 parece fraquinho. Dê tempo a ele: cada rótulo a mais multiplica o teto pelo mesmo fator, \(e^{-2\varepsilon^2}\), então ele cai em ritmo *exponencial*. É por cair desse jeito que ele vai dar conta de um painel inteiro.
+Prometer no máximo 0,60 quando o valor real é 0,09 parece fraquinho. Mas dê tempo ao teto: cada rótulo a mais multiplica esse número pelo mesmo fator, \(e^{-2\varepsilon^2}\), então o teto cai em ritmo *exponencial*, e é por isso que vai dar conta de um painel inteiro.
 
 ::: /guess
 
-Você não precisa da prova para usar o resultado. Ela está dobrada logo abaixo, com a ideia na frente, para um dia de curiosidade.
+Você não precisa da prova para usar o resultado, mas ela está dobrada logo abaixo, com a ideia na frente, para um dia de curiosidade.
 
 ::: fold A prova completa: Markov, Chebyshev, o lema de Hoeffding e, por fim, Hoeffding
-O truque, em três frases. Em vez de olhar a diferença em si, olhe \(e\) elevado a um múltiplo dela, porque isso transforma uma soma sobre os rótulos num produto. Como os rótulos são independentes, dá para tirar a média de cada fator separadamente. Aí um pequeno lema diz que nenhum fator pode ser muito maior que 1.
+O truque cabe em três frases. Em vez de olhar a diferença em si, olhe \(e\) elevado a um múltiplo dela, porque isso transforma uma soma sobre os rótulos num produto. Como os rótulos são independentes, dá para tirar a média de cada fator separadamente, e aí um pequeno lema diz que nenhum fator pode ser muito maior que 1.
 
 Uma **variável aleatória** é um número que depende da sorte, como a contagem de erros da semana. São três desigualdades, como três degraus, cada uma apoiada na anterior.
 
@@ -428,7 +428,7 @@ Ele imprime `0.3 0.21`.
 
 **Desigualdade de Chebyshev.** Para qualquer \(Z\) com variância finita e qualquer \(a > 0\), \(\mathbb P[|Z - \mathbb E Z| \ge a] \le \operatorname{Var}[Z]/a^2\).
 
-*Prova.* Os eventos \(|Z - \mathbb E Z| \ge a\) e \((Z - \mathbb E Z)^2 \ge a^2\) são o mesmo. Aplique Markov a \((Z - \mathbb E Z)^2\), que nunca é negativo, com o corte \(a^2\). A esperança dele é \(\operatorname{Var}[Z]\). \(\blacksquare\)
+*Prova.* Os eventos \(|Z - \mathbb E Z| \ge a\) e \((Z - \mathbb E Z)^2 \ge a^2\) são o mesmo. Aplique Markov a \((Z - \mathbb E Z)^2\), que nunca é negativo, com o corte \(a^2\). A esperança desse quadrado é \(\operatorname{Var}[Z]\). \(\blacksquare\)
 
 A contagem de erros da semana tem variância \(60 \times 0.21 = 12.6\), então ficar a 6 ou mais da média de 18 tem probabilidade de no máximo \(12.6/36 = 0.35\).
 
@@ -452,7 +452,7 @@ E de onde sai o 12,6? Pegue \(Z_1, \dots, Z_m\) i.i.d. com média \(\mu\). Abrin
 Tip: Quanto mais sorteios entram na média, menor fica o limite para a chance de ela cair a \(\varepsilon\) ou mais da média verdadeira.
 Formal: Desigualdade de Chebyshev para a média de \(m\) variáveis i.i.d. com variância finita.
 
-Esse teto cai como \(1/m\). Para \(h_{11}\) com 60 rótulos e \(\varepsilon = 0.1\), ele diz \(0.21/0.6 = 0.35\), o mesmo número de antes, agora lido em risco empírico.
+Esse teto cai como \(1/m\). Para \(h_{11}\) com 60 rótulos e \(\varepsilon = 0.1\), esse teto diz \(0.21/0.6 = 0.35\), o mesmo número de antes, agora lido em risco empírico.
 
 ```python
 import random
@@ -633,16 +633,16 @@ Ele imprime
 500 9.3e-07 4.2e-02 9.1e-05
 ```
 
-Com 60 rótulos, Hoeffding é o teto *pior*, porque só conhece a faixa, enquanto Chebyshev conhece também a variância. Só que Chebyshev se arrasta e Hoeffding despenca.
+Com 60 rótulos, Hoeffding é o teto *pior*, porque só conhece a faixa, enquanto Chebyshev conhece também a variância, só que daí em diante Chebyshev se arrasta e Hoeffding despenca.
 
 [[diagram:concentration]]
 :::
 
 ## Trinta linhas de uma vez
 
-Uma linha de cara ou coroa erra o alvo por mais de 10 pontos em cerca de uma segunda a cada onze. Dava para conviver com isso. Agora ponha trinta linhas assim lado a lado. A chance de *pelo menos uma* delas sair do alvo fica em cerca de 95%. Quase toda segunda, alguém no seu painel está tendo uma semana maluca, e, quando a maluquice é a favor, o ERM sai procurando exatamente esse alguém.
+Uma linha de cara ou coroa erra o alvo por mais de 10 pontos em cerca de uma segunda a cada onze, e dá para conviver com isso. Mas agora ponha trinta linhas assim lado a lado. A chance de *pelo menos uma* delas sair do alvo fica em cerca de 95%. Quase toda segunda, alguém no seu painel está tendo uma semana maluca, e, quando a maluquice é a favor, o ERM sai procurando exatamente esse alguém.
 
-Então a gente paga por todas as linhas. A ferramenta é a cota da união da lição 2: a chance de acontecer pelo menos uma entre várias coisas é no máximo a soma das chances delas. Não importa como elas se sobrepõem, o que vem a calhar, já que as linhas de verdade são avaliadas nas mesmas mensagens.
+Então a gente paga por todas as linhas, e a ferramenta para isso é a cota da união da lição 2: a chance de acontecer pelo menos uma entre várias coisas é no máximo a soma das chances delas. Não importa como elas se sobrepõem, o que vem a calhar, já que as linhas de verdade são avaliadas nas mesmas mensagens.
 
 ::: formula
 \[ \part{some}{\mathbb P\Big[\exists h \in \mathcal H:\ \big|L_S(h) - L_{\mathcal D}(h)\big| > \varepsilon\Big]} \le \part{sum}{2\,\part{rows}{|\mathcal H|}\,\part{one}{e^{-2m\varepsilon^2}}} \]
@@ -670,7 +670,7 @@ print(rows, round(ceiling, 2))
 - sum: Um teto de Hoeffding, \(2e^{-2m\varepsilon^2}\), para cada linha, todos somados.
   Here: \(30 \times 0.6024\), ou seja, 18,07.
 - all: A chance de alguma linha estar fora é no máximo duas vezes o número de linhas vezes \(e^{-2m\varepsilon^2}\).
-  Here: um teto de 18 numa probabilidade não diz absolutamente nada. Sessenta rótulos são muito pouco para esta prova.
+  Here: um teto de 18 numa probabilidade não diz absolutamente nada, porque sessenta rótulos são muito pouco para esta prova.
 :::
 
 [[diagram:union]]
@@ -706,7 +706,7 @@ print(round(top, 3), round(bottom, 3), m)
   Here: 254 rótulos deixam as quatro linhas a menos de 0,1 do risco verdadeiro em pelo menos 95 semanas de cada 100.
 :::
 
-Olhe onde foi parar o número de linhas: *dentro de um logaritmo*. Esse é o prêmio. E o \(\log\) aqui é o natural, o `math.log` do Python. Se você pegar o `log2` por costume, vai encomendar mais de 40% de rótulos além do necessário.
+Olhe onde foi parar o número de linhas: *dentro de um logaritmo*, e esse é o prêmio. Só que o \(\log\) aqui é o natural, o `math.log` do Python. Se você pegar o `log2` por costume, vai encomendar mais de 40% de rótulos além do necessário.
 
 **Teorema (classes finitas têm convergência uniforme).** Sejam \(\mathcal H\) uma classe de hipóteses finita, \(Z\) um domínio e \(\ell: \mathcal H \times Z \to [0,1]\) uma função de perda. Então \(\mathcal H\) tem a propriedade de convergência uniforme, e a quantidade de rótulos que deixa todas as linhas dentro da tolerância é no máximo
 
@@ -722,7 +722,7 @@ Formal: Complexidade amostral PAC agnóstica de uma classe finita com perdas em 
 
 Os colchetes \(\lceil \cdot \rceil\) querem dizer “arredonde para cima”, e \(\ell\) pode ser qualquer nota de 0 a 1, inclusive a perda 0-1. A última cota é a primeira com \(\varepsilon/2\) no lugar: quatro vezes mais rótulos.
 
-A prova é o caminho que você acabou de fazer, com uma regra que não se quebra: Hoeffding só é aplicado a linhas fixadas *antes* dos rótulos, a cada uma delas. Nunca à vencedora. Os rótulos que julgam a vencedora são os mesmos que a escolheram.
+A prova é o caminho que você acabou de fazer, com uma regra que não se quebra: Hoeffding só é aplicado a linhas fixadas *antes* dos rótulos, a cada uma delas. Nunca à vencedora, porque os rótulos que julgam a vencedora são os mesmos que a escolheram.
 
 ::: fold A prova em seis passos
 *Prova.* Fixe \(\varepsilon\), \(\delta\) e qualquer distribuição \(\mathcal D\) sobre \(Z\). Escreva \(\mathcal D^m(A)\) para a probabilidade de \(S \sim \mathcal D^m\) cair num conjunto \(A\) de sequências de treino. A gente quer \(\mathcal D^m(\{S : \forall h \in \mathcal H,\ |L_S(h) - L_{\mathcal D}(h)| \le \varepsilon\}) \ge 1 - \delta\), em que os dois-pontos se leem “tais que”. Ou seja, as sequências que *não* são representativas podem ter probabilidade de no máximo \(\delta\).
@@ -768,14 +768,14 @@ print(round(any_row / weeks, 3), round(sum(per_row) / weeks, 3))
 print(round(30 * 2 * exp(-2 * m * 0.1**2), 2))
 ```
 
-Ele imprime `0.952 2.792` e depois `18.07`. Alguma linha está ruim em 95% das semanas, as chances das trinta linhas somam 2,79, e o total de Hoeffding é 18. Tudo verdade, e os dois últimos não servem para nada neste \(m\): a cota da união paga por sobreposições que nem olha, e Hoeffding paga por distribuições que nunca vê.
+Ele imprime `0.952 2.792` e depois `18.07`. Alguma linha está ruim em 95% das semanas, as chances das trinta linhas somam 2,79, e o total de Hoeffding é 18. É tudo verdade, mas os dois últimos não servem para nada neste \(m\): a cota da união paga por sobreposições que nem olha, e Hoeffding paga por distribuições que nunca vê.
 :::
 
 ## Conserte o bug
 
-Segunda-feira de novo. A chefe quer duas frases em toda nota de versão, e quer que sejam verdade: “em produção, esta hipótese vai sair no máximo \(\varepsilon\) pior do que o painel diz” e “ela é no máximo \(2\varepsilon\) pior que a melhor hipótese do painel”, cada uma com confiança \(1 - \delta\). A equipe fecha em \(\varepsilon = 0.05\) e \(\delta = 0.05\).
+É segunda-feira de novo, e a chefe quer duas frases em toda nota de versão, e quer que sejam verdade: “em produção, esta hipótese vai sair no máximo \(\varepsilon\) pior do que o painel diz” e “ela é no máximo \(2\varepsilon\) pior que a melhor hipótese do painel”, cada uma com confiança \(1 - \delta\). A equipe fecha em \(\varepsilon = 0.05\) e \(\delta = 0.05\).
 
-Rótulo é tempo de gente, e existe um orçamento. A fórmula você já tem. Antes de cada nota de versão sair, ache a menor quantidade de rótulos por semana que o teorema garante, depois rode algumas centenas de semanas e fique de olho na produção.
+Rótulo é tempo de gente, então existe um orçamento, mas a fórmula você já tem. Antes de cada nota de versão sair, ache a menor quantidade de rótulos por semana que o teorema garante, depois rode algumas centenas de semanas e fique de olho na produção.
 
 [[lab-act2]]
 
@@ -788,19 +788,19 @@ Rótulo é tempo de gente, e existe um orçamento. A fórmula você já tem. Ant
 
 ## E por que escolher?
 
-O painel agora é honesto. Você mal se sentou quando o Theo, da equipe de plataforma, se debruça na sua mesa. “Trinta linhas. Depois 465. Depois 4.525. Por que você ainda escolhe? Põe no painel *todos* os jeitos possíveis de rotular mensagens. Viés nenhum!”
+O painel agora é honesto, mas você mal se sentou quando o Theo, da equipe de plataforma, se debruçou na sua mesa. “Trinta linhas. Depois 465. Depois 4.525. Por que você ainda escolhe? Põe no painel *todos* os jeitos possíveis de rotular mensagens. Viés nenhum!”
 
-Você passa o painel dele pela fórmula nova. Com trinta features de sim ou não, existem \(2^{30}\) mensagens diferentes e, portanto, \(2^{2^{30}}\) jeitos de rotular todas. É uma classe enorme, mas finita, então o seu teorema cobre. Para deixar todas essas linhas 0,05-representativas, ele pede cerca de 149 bilhões de rótulos e, para colocar no ar algo a menos de 0,05 do melhor, cerca de 600 bilhões.
+Você passou o painel do Theo pela fórmula nova. Com trinta features de sim ou não, existem \(2^{30}\) mensagens diferentes e, portanto, \(2^{2^{30}}\) jeitos de rotular todas. É uma classe enorme, mas é finita, então o seu teorema cobre. Para deixar todas essas linhas 0,05-representativas, o teorema pede cerca de 149 bilhões de rótulos e, para colocar no ar algo a menos de 0,05 do melhor, cerca de 600 bilhões.
 
-“Viu?”, diz o Theo. “Funciona.” Claro, é só os usuários rotularem cada mensagem possível mais de quinhentas vezes. Alguma hora eles vão querer ir para casa.
+“Viu?”, disse o Theo. “Funciona.” Funciona, claro, é só os usuários rotularem cada mensagem possível mais de quinhentas vezes, só que alguma hora eles vão querer ir para casa.
 
 Caso encerrado? Ainda não.
 
-O Theo nem pisca. “Isso é a sua prova que é desajeitada. Um aprendiz sem classe nenhuma dá conta com muito menos e-mail do que existem mensagens.” Será? Um teto alto demais não prova nada, nem para um lado nem para o outro. Existe esse aprendiz, ou existe um motivo, mais fundo que qualquer cota, para ele não poder existir? É a próxima lição.
+O Theo nem piscou. “Isso é a sua prova que é desajeitada. Um aprendiz sem classe nenhuma dá conta com muito menos e-mail do que existem mensagens.” Será? Um teto alto demais não prova nada, nem para um lado nem para o outro. Então existe esse aprendiz, ou existe um motivo, mais fundo que qualquer cota, para ele não poder existir? É a próxima lição.
 
 ## Ainda com fôlego?
 
-Nada daqui para baixo é necessário para o que vem depois. Está aí para quando você quiser mais.
+Nada daqui para baixo é necessário para o que vem depois, está aí para quando você quiser mais.
 
 ::: pencil
 **Um.** Alguém da equipe propõe um atalho: “Pula a cota da união. O risco empírico da hipótese escolhida é uma média de \(m\) perdas em \([0,1]\), então Hoeffding sozinho dá \(\mathbb P[|L_S(h_S) - L_{\mathcal D}(h_S)| > \varepsilon] \le 2e^{-2m\varepsilon^2}\), por maior que seja o painel.” Qual das condições de Hoeffding não vale aí? Depois ache um ajuste do primeiro laboratório em que a promessa do atalho fica visivelmente furada.
@@ -826,7 +826,7 @@ No laboratório, pegue 465 linhas e 200 rótulos. O atalho promete que a linha e
 **Três.** O painel tem 4.525 linhas e agora a equipe quer \(\delta = 0.01\). Quantos rótulos o tornam 0,05-representativo? Quantos o teorema pede para colocar no ar algo a menos de 0,05 do melhor? E com 9.050 linhas, quantos a mais o primeiro número precisaria?
 
 :::: answer Confira
-\(\lceil \log(2 \cdot 4525/0.01)/(2 \cdot 0.05^2) \rceil = 2{,}744\). Para ficar a menos de 0,05 do melhor, use 0,025 no lugar dele: 10.973. Dobrando as linhas, dá 2.882, ou seja, 138 a mais: é só \(\log 2/(2 \cdot 0.05^2) \approx 138.6\), a menos do arredondamento.
+\(\lceil \log(2 \cdot 4525/0.01)/(2 \cdot 0.05^2) \rceil = 2{,}744\). Para ficar a menos de 0,05 do melhor, use 0,025 no lugar de 0,05: 10.973. Dobrando as linhas, dá 2.882, ou seja, 138 a mais: é só \(\log 2/(2 \cdot 0.05^2) \approx 138.6\), a menos do arredondamento.
 ::::
 :::
 
@@ -863,7 +863,7 @@ for _ in range(weeks):
 print(off / weeks, worse / weeks)
 ```
 
-Ele imprime `0.0019 0.0`. O teorema admitia 5% de semanas não representativas, e no seu mundo foram só 0,19%. A cota é segura e também é generosa: Hoeffding tem que valer para qualquer distribuição, então cobra de cada linha muito mais do que este mundo cobra. Neste mundo, cerca de 900 rótulos teriam bastado. O teorema não tem como saber, porque não enxerga \(\mathcal D\).
+Ele imprime `0.0019 0.0`. O teorema admitia 5% de semanas não representativas, e no seu mundo foram só 0,19%. A cota é segura, mas também é generosa, porque Hoeffding tem que valer para qualquer distribuição, então cobra de cada linha muito mais do que este mundo cobra. Neste mundo, cerca de 900 rótulos teriam bastado. E o teorema não tem como saber disso, porque não enxerga \(\mathcal D\).
 :::
 
 ::: fold Infinitos cortes: o truque da discretização
@@ -1002,9 +1002,9 @@ A linha é \(h_U\): ela mostra 0,3333 contra um risco verdadeiro de 0,425, uma s
 
 **“Mais hipóteses só podem ajudar.”** Mais opções são também mais chances de uma linha sortuda. Com 60 rótulos, passar de 30 linhas para 465 arrasta o risco empírico da vencedora de cerca de 0,18 para cerca de 0,13, enquanto o risco verdadeiro dela fica perto de 0,27. O remédio custa rótulos, mas só através de \(\log |\mathcal H|\).
 
-**“O teorema diz que eu preciso de tudo isso.”** Ele diz que essa quantidade *basta*, para qualquer distribuição. É um tamanho de amostra suficiente, não necessário. No seu mundo, cerca de 900 rótulos já mantêm as semanas ruins do painel de 30 linhas abaixo de 5%. Você usa o teorema porque não enxerga \(\mathcal D\), e não porque ele seja justo.
+**“O teorema diz que eu preciso de tudo isso.”** O teorema diz que essa quantidade *basta*, para qualquer distribuição. É um tamanho de amostra suficiente, não necessário. No seu mundo, cerca de 900 rótulos já mantêm as semanas ruins do painel de 30 linhas abaixo de 5%. Você usa o teorema porque não enxerga \(\mathcal D\), e não porque a cota dele seja justa.
 
 **“Convergência uniforme é só a lei dos grandes números.”** Aquela lei fala de uma média só, no limite. Aqui se fala de todas as médias da classe ao mesmo tempo, num \(m\) finito, com um número junto.
 
-**De onde vem.** A matemática conheceu essa ideia muito antes do spam. Nos anos 1930, Valery Glivenko e Francesco Cantelli provaram o primeiro caso de muitas médias sossegando juntas, e classes assim são chamadas de Glivenko-Cantelli em homenagem aos dois. Mais tarde, Vapnik fez disso uma ferramenta para o aprendizado. É o único caminho para aprender? Para rótulos de sim ou não, acaba sendo, como a gente vai ver mais adiante. Em outros problemas de aprendizado, às vezes dá para chegar lá sem ela.
+**De onde vem.** A matemática conheceu essa ideia muito antes do spam. Nos anos 1930, Valery Glivenko e Francesco Cantelli provaram o primeiro caso de muitas médias sossegando juntas, e classes assim são chamadas de Glivenko-Cantelli em homenagem aos dois. Mais tarde, Vapnik fez disso uma ferramenta para o aprendizado. É o único caminho para aprender? Para rótulos de sim ou não, acaba sendo, como a gente vai ver mais adiante. Em outros problemas de aprendizado, às vezes dá para aprender sem convergência uniforme.
 :::
