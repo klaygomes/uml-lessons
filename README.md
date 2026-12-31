@@ -39,4 +39,4 @@ With the `klay-learning-ladder` skill for Claude Code: [diagram-design](https://
 
 ## License
 
-Lesson text, figures and pages: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Code (labs, build scripts, figure builders): MIT. See [NOTICE](NOTICE).
+Our own text, figures, labs, and code are under the [MIT + No Capture License](LICENSE) (MITNC-1.1, source-available). Code from other projects, KaTeX, and the vegetable characters aren't part of it: [NOTICE](NOTICE) says whose they are.
