@@ -70,6 +70,7 @@ Found by itself, with nothing to write: statements (`**Theorem`, `**Definition` 
 | `build-figures.mjs` | Writes `NAME.html` (wide) and `NAME.phone.html` (phone) per figure, each a standalone diagram that passes diagram-design's `self_check.py` and `verify-geometry.py`, plus `index.json` with captions. |
 | `page.py` | Builds the page and runs the build checks. |
 | `moments.py` | Turns the `:::` blocks of the lesson text into HTML. |
+| `numbers.js` | Brazilian numbers in the labs and figures of Portuguese pages. See `docs/translation.md`. |
 | `localize.py` | The Portuguese edition. See `docs/translation.md`. |
 | `reader.py` | The `::: formula` block. |
 | `math.mjs` | Renders the math with KaTeX from `LEARNING_LADDER_HOME`. |
@@ -354,3 +355,11 @@ To move to another version: copy `pyodide.mjs`, `pyodide.asm.mjs`, `pyodide.asm.
 ## Credits
 
 `lab.js` adapts the canvas grammar of the iwrzwr visual archive's Sample Hold Ladder study (MIT); keep its notice, and credit the study in the page footer.
+
+## Three things every page does for the reader
+
+| What | Where | How it behaves |
+|---|---|---|
+| Punctuation stays with its formula | `math.mjs`, `.k-glue` in `site.css` | An inline formula and the mark, hyphenated word, or bracket touching it are wrapped in one box. A formula that does not fit in the rest of the line moves to the next with its mark; one wider than the column still breaks between its own pieces. (Chrome breaks between a formula and a comma whatever `white-space` says, hence the box.) |
+| "I’m stuck, show me anyway" | `page.js`, words `stuck` and `stuck_sure` in both `ui.json` | Under every locked block (`k-working`), a quiet text button. The first press only asks again; the second opens the block. Escape or leaving the button forgets the first press. No timer and no count of tries, so a reader in a hurry is never made to wait. The lab stays usable. |
+| The verdict comes into view | `page.js` | On screens up to 720 px, after a button in a lab is pressed: if every message that changed (`aria-live`, `role="status"`, `output`, `.readout`, `.k-feedback`) is below the screen, the page scrolls just far enough to show the first. With reduced motion it jumps instead of gliding. Desktop never scrolls. A lab gets this by putting its verdict in a live region. |

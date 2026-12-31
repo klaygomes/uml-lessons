@@ -1,5 +1,5 @@
 (() => {
-  const WORDS = Object.assign({"step_through": "Step through the figure", "count": "{at} of {total}", "back": "Back", "next": "Next", "replay": "Replay the animation", "replay_label": "Replay the animation: {title}", "figure": "figure", "just_tell": "Just tell me", "read_it": "Read it with me", "close": "Close", "read_label": "Read the formula step by step", "copy_program": "Copy the program", "copied": "Copied", "copy_failed": "Copy did not work", "show_working": "Show the working", "opened": "You have fixed it, so this part is open to read.", "read_nth": "Read the {nth} formula with me", "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]}, window.UI?.page);
+  const WORDS = Object.assign({"step_through": "Step through the figure", "count": "{at} of {total}", "back": "Back", "next": "Next", "replay": "Replay the animation", "replay_label": "Replay the animation: {title}", "figure": "figure", "just_tell": "Just tell me", "read_it": "Read it with me", "close": "Close", "read_label": "Read the formula step by step", "copy_program": "Copy the program", "copied": "Copied", "copy_failed": "Copy did not work", "stuck": "I’m stuck, show me anyway", "stuck_sure": "Press again to open it. The lab stays right here.", "show_working": "Show the working", "opened": "You have fixed it, so this part is open to read.", "read_nth": "Read the {nth} formula with me", "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]}, window.UI?.page);
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const shown = fig => getComputedStyle(fig).display !== 'none';
@@ -185,15 +185,60 @@
 
   document.querySelectorAll('.k-working').forEach(box => {
     const button = box.querySelector('.k-working-open'), body = box.querySelector('.k-working-body');
-    const reveal = () => { body.hidden = false; if (button) button.hidden = true; box.querySelector('.k-working-note').hidden = true; };
+    const stuck = document.createElement('button');
+    stuck.type = 'button'; stuck.className = 'k-stuck'; stuck.textContent = WORDS.stuck; stuck.setAttribute('aria-live', 'polite');
+    body.before(stuck);
+    let sure = false;
+    const calm = () => { sure = false; stuck.textContent = WORDS.stuck; };
+    const reveal = () => { body.hidden = false; stuck.hidden = true; if (button) button.hidden = true; box.querySelector('.k-working-note').hidden = true; };
+    stuck.addEventListener('click', e => {
+      if (e.detail > 1) return;
+      if (!sure) { sure = true; stuck.textContent = WORDS.stuck_sure; return; }
+      reveal(); body.focus();
+    });
+    stuck.addEventListener('blur', calm);
+    stuck.addEventListener('keydown', e => { if (e.key === 'Escape') calm(); });
     if (button) button.addEventListener('click', () => { reveal(); body.focus(); });
     document.addEventListener('k:solved', e => {
       if (e.detail !== box.dataset.unlock) return;
       if (!button) { reveal(); return; }
       if (!button.disabled) return;
+      stuck.hidden = true;
       button.disabled = false;
       button.textContent = button.dataset.ready || WORDS.show_working;
       box.querySelector('.k-working-note').textContent = box.dataset.opened || WORDS.opened;
     });
   });
+
+  const VERDICT = '[aria-live], [role="status"], output, .k-feedback, .readout';
+  const phone = matchMedia('(max-width: 720px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  let watching;
+  document.addEventListener('click', e => {
+    const button = e.target.closest('button'), lab = button?.closest('.lab, .act2');
+    if (!lab || !phone.matches || button.closest('.k-runbox, .k-reader')) return;
+    watching?.();
+    const changed = new Set();
+    let quiet;
+    const observer = new MutationObserver(records => {
+      for (const { target, addedNodes } of records) {
+        for (const node of [target, ...addedNodes]) {
+          const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+          const found = element?.closest(VERDICT) || element?.querySelector(VERDICT);
+          if (found && lab.contains(found)) changed.add(found);
+        }
+      }
+      clearTimeout(quiet);
+      quiet = setTimeout(show, 200);
+    });
+    const late = setTimeout(() => show(), 1200);
+    watching = () => { observer.disconnect(); clearTimeout(quiet); clearTimeout(late); };
+    function show() {
+      watching();
+      const boxes = [...changed].filter(node => node.textContent.trim() && node.getClientRects().length).map(node => node.getBoundingClientRect()).filter(r => r.height > 1);
+      if (!boxes.length || boxes.some(r => r.top < innerHeight - 24 && r.bottom > 0)) return;
+      const first = boxes.filter(r => r.top > 0).sort((a, b) => a.top - b.top)[0];
+      if (first) scrollBy({ top: Math.min(first.bottom - innerHeight + 24, first.top - 96), behavior: still.matches ? 'auto' : 'smooth' });
+    }
+    observer.observe(lab, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  }, true);
 })();

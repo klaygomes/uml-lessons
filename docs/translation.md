@@ -34,6 +34,29 @@ python3 _kit/localize.py --index
 
 A build stops on a missing or unused string, or when the prose no longer has the same skeleton as the English one. Portuguese is longer: figure text is the first thing to overflow. To give it room, change the figure so that both languages fit.
 
+## Strings that are also values
+
+A word can be a value the code compares in one place and text on the screen in another (`none`). A bare key with `null` keeps every place in English, except the ones named by number. A compared place is changed only by its own numbered key; once the word is translated anywhere, `--check` asks what to do with it, because it may be comparing the word the screen shows.
+
+```sh
+python3 _kit/localize.py --where NN-slug none
+```
+
+```json
+"lab.js|none": null,
+"lab.js|none#4": "nenhum"
+```
+
+When the tool cannot tell which it is (the word is also an id, a button value or a compared value) and you gave a translation, `--check` asks for the numbered key instead of guessing.
+
+## Numbers and formulas
+
+Write numbers in the Brazilian way in prose, terms and strings. Leave the numbers inside formulas as in English: the build turns `0.25` into `0{,}25` and `65{,}536` into `65{.}536`. Words inside `\text{...}` are translated in place in `pt/NN-slug/1-prose.md`; if a `tex:` key in `terms.yml` holds that formula, change it the same way.
+
+Labs and figures keep English number code. `_kit/numbers.js`, only on Portuguese pages, rewrites what is displayed inside them, canvas included; it leaves code panels, program output, the runner, input values and drawing coordinates alone. One case it cannot know: `1.234` may be a thousand already in Brazilian form or a three-decimal value, and is left as it is, so show such values with another number of decimals in the English lab.
+
+A titled answer keeps its title as written: `::: answer Check your answer` needs the Portuguese title there, or no title (`:::: answer`) to get the kit's own "Confira".
+
 ## When the English changes
 
 ```sh
@@ -54,3 +77,79 @@ It lists, for every translated lesson, strings that are new or gone, differences
 A lesson not yet translated appears in the Portuguese lists with "(em inglês)" and links to the English page. Sections and folds keep their English anchors, so links work in both editions. Once a Portuguese page exists, the English page gets the language switch and `hreflang` at its next build. The teacher's sheet is not translated.
 
 Build generated sources are ignored by git. Commit `1-prose.md`, `terms.yml`, `strings.json`, `source.json`, and the built `3-page.html`, `lesson.css`, `tokens.css`, `1-prose.html`.
+
+## Vocabulário
+
+Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em inglês no trabalho; traduz-se o que os cursos brasileiros já traduzem. O outro nome aparece uma vez, em itálico, quando ajuda a procurar.
+
+| English | Português | Por quê (e o que a literatura usa) |
+|---|---|---|
+| junk / keep | spam / ok | É como se fala de filtro; “lixo / fica” soa traduzido. Curtos o bastante para as figuras |
+| mail | e-mail, mensagem; “filtro de spam”, “caixa de entrada” | “Correio” lembra carta e Correios |
+| the mail room | a sala de correio | Só como nome do lugar e do curso |
+| feature | feature (a feature) | O que se diz na área; literatura: atributo, característica |
+| label, labelled | rótulo, rotular | Usual na literatura e na conversa |
+| true labelling \(f\) | a regra verdadeira | Literatura: função rotuladora. Só quando existe uma \(f\): ver abaixo |
+| domain set | domínio | Literatura: conjunto domínio, espaço de instâncias |
+| example | exemplo | Literatura: exemplo, amostra, instância |
+| training sequence / set | sequência de treino | “Conjunto de treino(amento)” é o usual e é citado; aqui ordem e repetição contam |
+| sample (the set S) | amostra | Literatura: amostra |
+| hypothesis, hypothesis class | hipótese, classe de hipóteses | Termos consagrados |
+| predictor, classifier | preditor, classificador | Termos consagrados |
+| learner | aprendiz (*learner* uma vez) | Usado em textos de teoria. Na primeira vez de cada lição, diga o que é: o programa que aprende com os exemplos |
+| memorizer | memorizador | Claro; “decorar” fica para a explicação |
+| empirical risk | risco empírico | Consagrado; também erro de treino |
+| true risk | risco verdadeiro | Literatura: risco verdadeiro, risco real, erro de generalização |
+| ERM | minimização do risco empírico (ERM) | Consagrado; a sigla fica em inglês |
+| consistent | consistente | Consagrado |
+| inductive bias, bias | viés indutivo, viés | Consagrado |
+| overfitting | overfitting | O que se diz; “sobreajuste” é raro |
+| generalization | generalização | Consagrado |
+| i.i.d. | i.i.d. (independentes e identicamente distribuídas) | Igual na literatura |
+| union bound | cota da união (*union bound*) | Usado em cursos de matemática; livros: desigualdade de Boole |
+| bound, upper bound | cota, cota superior; “teto” na conversa | Matemática brasileira: cota, limitante |
+| draw, at random | sortear, ao acaso | Como se fala; literatura: amostrar |
+| impostor | impostor | Personagem do curso |
+| No-Free-Lunch theorem | teorema No-Free-Lunch (“não existe almoço grátis”) | O nome é buscado em inglês |
+| bait shyness | aversão à isca (*bait shyness*) | Psicologia: aversão condicionada ao sabor |
+| supervised / unsupervised | supervisionado / não supervisionado | Consagrados |
+| reinforcement learning | aprendizado por reforço | Consagrado |
+| online / batch | online / em lote (*batch*) | Como se fala |
+| clustering | clustering | O que se diz; literatura: agrupamento |
+| anomaly detection | detecção de anomalias | Consagrado |
+| distribution-free | vale para qualquer distribuição (*distribution-free*) | Literatura: livre de distribuição, que soa traduzido |
+| label budget | orçamento (de rótulos) | Também nas figuras e nos controles; não alterne com “limite” |
+| spammers, bug, assert | spammers, bug, assert | Como se fala |
+
+Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
+
+**Quando o rótulo depende da sorte.** Se a distribuição \(\mathcal D\) é sobre pares \((x, y)\), não existe regra verdadeira, e a mesma mensagem pode sair com rótulos diferentes. Não escreva “a regra verdadeira”: diga “o rótulo que saiu no sorteio”, “a chance de essa mensagem ser spam” para \(\mathbb P[y = 1 \mid x]\) e, para a melhor regra possível, “o preditor de Bayes”.
+
+## Decalques que já pegamos
+
+| Evite | Diga |
+|---|---|
+| a pergunta que entrega o jogo | a pergunta que mata a charada |
+| arraste para cima (num controle horizontal) | vá aumentando |
+| passa longe de ser por pouco | com folga |
+| uma jogada para um suspeito, não de seis para três | frase inteira: quem, quantas vezes, com que chance |
+| devolve nada, risco nenhum | não devolve hipótese, sem medida |
+| a moeda era a nota dele | no que ele nunca tinha visto, tirou a nota de uma moeda |
+| lentos, rápidos (sem dizer em quê) | os que demoram a cair, os que caem depressa |
+| lives in, moram num cantinho | fica |
+| sirva, alimente o aprendiz com exemplos | dê a ele os exemplos |
+| guarde no bolso | guarde essa charada |
+| grande demais para pensar nele | grande demais para caber na cabeça |
+| vai se chamar X | a gente vai chamar de X |
+| quem veio quando | a ordem de chegada |
+| tenho uma confissão | vou confessar uma coisa |
+| só pode contar a mais | no máximo você conta demais, nunca de menos |
+| morrem exponencialmente depressa | somem em ritmo exponencial |
+| a hipótese que voltou (returned) | a que ele devolveu |
+| vizinhos movimentados | vizinhos agitados |
+| pode arquivar lá | pode colocar nessa gaveta |
+| vira uma balança | é uma troca: ganha de um lado, perde do outro |
+| leva hipóteses consistentes em consistentes | aplicada a uma consistente, dá outra consistente |
+| é a própria inversa | desfaz o que ela mesma fez (e o termo depois, se preciso) |
+
+Onde o tom mais cai: mensagens de laboratório, reações dos palpites e provas dentro das dobras. Releia esses três em voz alta. A matemática fica inteira; a frase é de gente.

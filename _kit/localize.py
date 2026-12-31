@@ -16,9 +16,15 @@ ENV = {**os.environ, "COURSE_ROOT": str(PT), "UI_JSON": str(PT / "ui.json"), "PY
 MARKED = ["data-text", "data-where", "data-title", "data-label", "aria-label", "title", "placeholder", "alt", "aria-valuetext", "content"]
 WORD = re.compile(r"[A-Za-z]{2,}")
 CODE_LIKE = re.compile(r"^(?:\S*(?:[_=;{}<>\[\]]|\w\()\S*|[\w-]*[\d#./&|*+:-][\w-]*|[A-Z\d]+|[a-z]+[A-Z]\w*)$")
-HYPHENATED = re.compile(r"^[A-Z][a-z]*-[a-z]+$")
+HYPHENATED = re.compile(r"^[A-Za-z][a-z]+(-[a-z]+)+$")
 CSS = re.compile(r"\{[^{}]*:[^{}]*\}|^\s*[\w-]+\s*:\s*[^ ]+;|var\(--")
-ARGUMENT = re.compile(r"(?:addEventListener|removeEventListener|createElement|createElementNS|querySelector|querySelectorAll|getElementById|closest|matches|getAttribute|setAttribute|hasAttribute|removeAttribute|getContext|classList\.\w+|Event|matchMedia|getPropertyValue)\(\s*$|(?:\btype|className|textAlign|lineCap|font|cls|anchor|'text-anchor')\s*[:=]\s*$|\[\s*$")
+ARGUMENT = re.compile(r"(?:addEventListener|removeEventListener|createElement|createElementNS|querySelector|querySelectorAll|getElementById|\$|closest|matches|getAttribute|setAttribute|hasAttribute|removeAttribute|getContext|classList\.\w+|Event|matchMedia|getPropertyValue)\(\s*$|(?:\btype|className|textAlign|lineCap|font|cls|anchor|'text-anchor')\s*[:=]\s*$|[\w$)\]]\[\s*$")
+COMPARED = re.compile(r"(?:===|!==|==|!=|\bcase|\bright:|\.(?:includes|indexOf|has)\()\s*$")
+COMPARED_AFTER = re.compile(r"^\s*(?:===|!==|==|!=)")
+ASSIGNED = re.compile(r"(?:===|!==|==|!=|\bcase|\b(?:right|cls|kind|mode|phase|value)\s*[:=]|\bdataset\.\w+\s*=)\s*(['\"])((?:(?!\1).)+)\1")
+ATTRIBUTE = re.compile(r"\b(?:id|value|class|data-[\w-]+)=\"([^\"$]+)\"")
+OPTIONS = re.compile(r"\boptions\s*[:=]\s*\[((?:[^\[\]]|\[[^\[\]]*\])*)\]")
+TEXT_IN_TEX = re.compile(r"\\(text\w*)\{[^{}]*\}")
 
 
 def is_prose(text):
@@ -28,9 +34,48 @@ def is_prose(text):
     return any(not CODE_LIKE.match(w.strip(".,!?:;()\"'“”")) or HYPHENATED.match(w.strip(".,!?:;()\"'“”")) for w in words)
 
 
+def bare(word):
+    return word.strip(".,!?:;()\"'“”")
+
+
 class Words:
-    def __init__(self, dictionary):
+    def __init__(self, dictionary, names=frozenset()):
         self.dictionary, self.missing, self.used = dictionary, {}, set()
+        self.names, self.values, self.seen, self.places = names, set(), {}, []
+
+    def literal(self, text, where, before, after):
+        """A whole string of a script: it may be a value the code compares, or text on the screen."""
+        core = text.strip()
+        if not core:
+            return text
+        n = self.seen[where, core] = self.seen.get((where, core), 0) + 1
+        own = f"{where}|{core}#{n}"
+        self.places.append((where, core, own, before))
+        if self.dictionary.get(own, "") != "":
+            self.used.add(own)
+            return text if self.dictionary[own] is None else text.replace(core, self.dictionary[own])
+        if HYPHENATED.match(core) and core in self.names:
+            return text
+        if COMPARED.search(before) or COMPARED_AFTER.match(after):
+            keys = (f"{where}|{core}", core)
+            kept = any(key in self.dictionary and self.dictionary[key] is None for key in keys)
+            spoken = any(value and (key in keys or re.fullmatch(re.escape(keys[0]) + r"#\d+", key)) for key, value in self.dictionary.items())
+            if kept:
+                self.used.update(key for key in keys if key in self.dictionary and self.dictionary[key] is None)
+            elif spoken:
+                self.missing.setdefault(where, []).append(f"{core}#{n}")
+            return text
+        if core not in self.values:
+            return self.say(text, where)
+        for key in (f"{where}|{core}", core):
+            if key in self.dictionary and self.dictionary[key] != "":
+                self.used.add(key)
+                if self.dictionary[key] is not None:
+                    self.missing.setdefault(where, []).append(f"{core}#{n}")
+                return text
+        if is_prose(core):
+            self.missing.setdefault(where, []).append(f"{core}#{n}")
+        return text
 
     def say(self, text, where):
         core = text.strip()
@@ -106,6 +151,7 @@ def markup(text, words, where):
 
 
 def script(source, words, where):
+    words.values |= {m[2] for m in ASSIGNED.finditer(source)} | {m[2] for block in OPTIONS.findall(source) for m in re.finditer(r"\[\s*(['\"])([\w-]+)\1\s*,", block)}
     out, i, last = [], 0, ""
     while i < len(source):
         char = source[i]
@@ -124,8 +170,11 @@ def script(source, words, where):
         if char in "'\"":
             found = re.compile(r"(['\"])((?:\\.|(?!\1).)*)\1", re.S).match(source, i)
             body = found[2]
-            if not ARGUMENT.search(source[max(0, i - 40):i]):
-                said = markup(body, words, where) if re.search(r"<\w", body) else words.say(body, where)
+            before, after = source[max(0, i - 60):i], source[found.end():found.end() + 8]
+            if ARGUMENT.search(before):
+                words.seen[where, body.strip()] = words.seen.get((where, body.strip()), 0) + 1
+            else:
+                said = markup(body, words, where) if re.search(r"<\w", body) else words.literal(body, where, before, after)
                 body = body if said == body else re.sub(rf"(?<!\\){char}", "\\\\" + char, said)
             out.append(char + body + char)
             i, last = found.end(), char
@@ -133,7 +182,7 @@ def script(source, words, where):
         if char == "`":
             end = template_end(source, i + 1)
             text, codes = split_template(source[i + 1:end - 1])
-            said = markup(text, words, where) if re.search(r"<\w|</", text) else words.say(text, where)
+            said = markup(text, words, where) if re.search(r"<\w|</", text) else words.literal(text, where, source[max(0, i - 60):i], source[end:end + 8])
             codes = [script(code, words, where) for code in codes]
             if sorted(re.findall(r"\$\{\d+\}", text)) != sorted(re.findall(r"\$\{\d+\}", said)):
                 raise SystemExit(f"{where}: the translation lost or added a value: {said}")
@@ -203,9 +252,14 @@ def dictionary(target):
 
 
 def localize(source, target, write):
-    words = Words(dictionary(target))
     spoken, carried = sources(source)
+    code = "\n".join(p.read_text(encoding="utf-8") for p in spoken if p.suffix in (".html", ".js"))
+    names = {name for found in ATTRIBUTE.findall(code) for name in found.split()}
+    words = Words(dictionary(target), names)
+    words.values = {name for name in names if "-" not in name}
+    ids = set(words.values)
     for path in spoken:
+        words.values = set(ids) if path.parent.name == "3-page" else set()
         said = translate(path, words)
         if write:
             out = target / path.relative_to(source)
@@ -217,6 +271,10 @@ def localize(source, target, write):
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, out)
     return words
+
+
+def formula(tex):
+    return TEXT_IN_TEX.sub(r"\\\1{}", tex)
 
 
 def skeleton(path):
@@ -231,8 +289,8 @@ def skeleton(path):
         "headings": [len(m) for m in re.findall(r"^(#+) ", bare, re.M)],
         "blocks": re.findall(r"^(:{3,}) *([\w/-]*)", bare, re.M),
         "slots": re.findall(r"^\[\[[\w:-]+\]\]", bare, re.M),
-        "display formulas": re.findall(r"^\\\[.*?\\\]", bare, re.S | re.M),
-        "inline formulas": sorted(set(re.findall(r"\\\((.+?)\\\)", bare, re.S))),
+        "display formulas": [formula(f) for f in re.findall(r"^\\\[.*?\\\]", bare, re.S | re.M)],
+        "inline formulas": sorted({formula(f) for f in re.findall(r"\\\((.+?)\\\)", bare, re.S)}),
         "formula steps": re.findall(r"^- ([a-z][a-z0-9-]*)(?: \(no code\))?:", bare, re.M),
         "code fences": fences,
     }
@@ -240,7 +298,13 @@ def skeleton(path):
 
 def problems(source, target):
     words = localize(source, target, False)
-    found = [f"{where}: no translation for: {text}" for where, texts in words.missing.items() for text in dict.fromkeys(texts)]
+    found = []
+    for where, texts in words.missing.items():
+        for text in dict.fromkeys(texts):
+            if re.search(r"#\d+$", text):
+                found.append(f'{where}: cannot tell if this is screen text or a value the code compares: give "{where}|{text}" its own line in strings.json (--where shows the place)')
+            else:
+                found.append(f"{where}: no translation for: {text}")
     found += [f"strings.json: nothing says this any more: {key}" for key in dictionary(target) if key not in words.used and dictionary(target)[key] != ""]
     if not (target / "1-prose.md").exists():
         return found + ["1-prose.md is missing"]
@@ -250,6 +314,12 @@ def problems(source, target):
     found += [f"{name} changed in English since the translation was stamped"
               for name in ("1-prose.md", "terms.yml") if stamps.get(name, "") != digest(source / name)]
     return found
+
+
+def where_is(source, target, text):
+    for where, core, own, before in localize(source, target, False).places:
+        if core == text:
+            print(f"{own}\n    ...{' '.join(before.split())[-60:]} [{text}]")
 
 
 def stamp(source, target):
@@ -296,8 +366,10 @@ def main():
         sys.exit(subprocess.run([sys.executable, str(KIT / "index.py")], env=ENV).returncode)
     if mode == "--check" and not args:
         args = sorted(p.parent.name for p in PT.glob("[0-3]*/strings.json"))
-    if mode not in ("", "--start", "--strings", "--stamp", "--check") or not args and mode != "--check":
-        raise SystemExit("usage: localize.py [--start | --strings | --stamp | --check] NN-slug, or --index")
+    if mode not in ("", "--start", "--strings", "--stamp", "--check", "--where") or not args and mode != "--check":
+        raise SystemExit("usage: localize.py [--start | --strings | --stamp | --check] NN-slug, --where NN-slug TEXT, or --index")
+    if mode == "--where" and len(args) == 2:
+        return where_is(*lesson(args[0]), args[1])
     failed = False
     for source, target in map(lesson, args):
         if mode == "--start":

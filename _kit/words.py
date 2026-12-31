@@ -20,7 +20,8 @@ def handover():
     if not os.environ.get("UI_JSON"):
         return ""
     data = json.dumps({name: UI[name] for name in SCRIPTS}, ensure_ascii=False).replace("<", "\\u003c")
-    return f"<script>window.UI={data};</script>\n"
+    numbers = (Path(__file__).parent / "numbers.js").read_text(encoding="utf-8") if UI["kit"]["decimal"] == "," else ""
+    return f"<script>window.UI={data};</script>\n" + (f"<script>\n{numbers}</script>\n" if numbers else "")
 
 
 def synced(path):

@@ -224,3 +224,5 @@ body { min-height: 100vh; display: flex; flex-direction: column; }
 body > .site { flex: 1 0 auto; }
 .site-bar .language { flex: none; }
 @media (max-width: 991px) { .site-bar .language { margin-left: auto; font-size: var(--text-small); } .site-bar .language + .search-button { margin-left: 0; } .site-bar .brand span { font-size: var(--text-body); } }
+.k-glue { display: inline-block; max-width: 100%; white-space: nowrap; text-indent: 0; }
+.k-glue .katex { white-space: normal; }

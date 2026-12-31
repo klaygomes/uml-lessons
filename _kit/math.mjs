@@ -20,6 +20,12 @@ const options = engine === 'katex'
   ? displayMode => ({ displayMode, throwOnError: true, output: 'htmlAndMathml', strict: 'ignore', trust: context => context.command === '\\htmlClass' })
   : displayMode => ({ displayMode, throwOnError: true, annotate: true });
 
+const words = process.env.UI_JSON ? JSON.parse(readFileSync(process.env.UI_JSON, 'utf8')) : null;
+const UNIT = String.raw`(?!\d|\s*(?:em|ex|pt|mu|cm|mm|px)\b)`;
+const numbers = words?.kit.decimal === ','
+  ? tex => tex.replace(/(\d)\{,\}(?=\d{3})/g, '$1\u0001').replace(new RegExp(String.raw`(\d)\.(\d+)${UNIT}`, 'g'), '$1{,}$2').replaceAll('\u0001', '{.}')
+  : tex => tex;
+
 let count = 0, failed = 0;
 const SPECIAL = { script: { B: 'ℬ', E: 'ℰ', F: 'ℱ', H: 'ℋ', I: 'ℐ', L: 'ℒ', M: 'ℳ', R: 'ℛ' }, 'double-struck': { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ', 1: '𝟙' } };
 const BASE = { script: { A: 0x1D49C }, 'double-struck': { A: 0x1D538, 0: 0x1D7D8 }, bold: { A: 0x1D400, a: 0x1D41A, 0: 0x1D7CE } };
@@ -34,18 +40,25 @@ const plain = math => math.replace(/<(mi|mn) mathvariant="(script|double-struck|
   (_, tag, variant, text) => `<${tag} mathvariant="normal">${[...text].map(c => letter(variant, c)).join('')}</${tag}>`);
 const render = (tex, displayMode, output) => {
   count++;
-  try { return lib.renderToString(tex, { ...options(displayMode), ...(output && engine === 'katex' && { output }) }); }
+  try { return lib.renderToString(numbers(tex), { ...options(displayMode), ...(output && engine === 'katex' && { output }) }); }
   catch (err) { failed++; console.error(`math error in "${tex.slice(0, 60)}": ${err.message}`); return tex; }
 };
+
+const INLINE = /([(\[“‘"]*)\\\(([\s\S]+?)\\\)((?:-<span\b[^<>]*>[^<]*<\/span>|-[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*|[’'](?:s|th)\b)?[.,;:!?)\]”’"…%]*)/gu;
 
 const convert = text => text
   .replace(/<!--formals-->[\s\S]*?<!--\/formals-->/g, block => block.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) => plain(render(tex.trim(), false, 'mathml'))))
   .replace(/\\\[([\s\S]+?)\\\]/g, (_, tex) => render(tex.trim(), true))
-  .replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) => render(tex.trim(), false));
+  .replace(INLINE, (_, before, tex, after) => (before || after
+    ? `<span class="k-glue">${before}${render(tex.trim(), false)}${after}</span>`
+    : render(tex.trim(), false)));
+
+const sameNumbers = script => words?.kit.decimal !== ',' ? script : script.replace(/^(<script type="application\/json" id="symbol-tips">)([\s\S]*)(<\/script>)$/,
+  (_, open, data, close) => open + JSON.stringify(JSON.parse(data).map(s => (s.tex ? { ...s, tex: numbers(s.tex) } : s))).replaceAll('<', '\\u003c') + close);
 
 let html = readFileSync(input, 'utf8')
   .split(/(<(script|style)\b[\s\S]*?<\/\2>)/i)
-  .map((part, i) => (i % 3 === 0 ? convert(part) : i % 3 === 1 ? part : ''))
+  .map((part, i) => (i % 3 === 0 ? convert(part) : i % 3 === 1 ? sameNumbers(part) : ''))
   .join('');
 
 if (engine === 'katex' && css && !html.includes(css)) {
