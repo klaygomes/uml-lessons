@@ -1,4 +1,5 @@
 import html
+import os
 import re
 import subprocess
 import sys
@@ -7,7 +8,7 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parent
 ROOT = KIT.parent
-LADDER = Path.home() / ".claude/skills/klay-learning-ladder"
+LADDER = Path(os.environ.get("LADDER_SKILL", Path.home() / ".claude/skills/klay-learning-ladder"))
 sys.path.insert(0, str(KIT))
 
 import highlight  # noqa: E402

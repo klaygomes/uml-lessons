@@ -1,0 +1,76 @@
+# How this course sounds and looks
+
+It should feel like the sibling of the STM32 course (https://www.estacouveflor.com/stm32-lessons/): a friend at your desk who can't wait to show you something, not a lecturer. Same voice, same jokes on the side, same way of letting the reader do the work, same colors.
+
+## What must not change
+
+- The subject, the order of ideas, every definition, theorem, proof step, number, algorithm, lab, and exercise. The reader is an experienced engineer who's new to machine learning, and wants the full math. Playful isn't the same as shallow.
+- Statements stay exact. A theorem keeps its assumptions and its quantifiers. A joke never sits inside a proof.
+- The learner's rules in `TASKS.md`: concept before symbol, every formula read aloud from the inside out with one bold plain sentence and one small number, Python beside the hard parts, no mention of the book in the lesson.
+- The mail room, its four features, and the words in the sheet's "Key words".
+
+## The voice
+
+| Stiff | Human |
+|---|---|
+| "Let's collect the definitions, then prove two facts." | "Time to write this down properly. You know both ideas already, so this is only about the spelling." |
+| "This lesson is about that question." | Ask the question, and let the reader squirm a bit |
+| "Two of the classes on offer are new." | "There are two newcomers on the menu, and one of them is a trap." |
+
+- Say "you", "we", and "let's". Use contractions. Mix long and short sentences.
+- Open with something that happens: a complaint, a graph that looks too good, a manager in the door. Never describe the lesson.
+- Surprise first, explanation second. Let the reader guess wrong for a moment, without making fun of them.
+- Admit what's strange or ugly. Before a long proof, say why it's worth it and what the trick is.
+- Jokes come from the subject (the pigeon, the spammers, the manager's budget). One is enough, and never the same one twice in a lesson.
+- A title sounds like something you'd say, and keeps the word that people search for.
+- Never invent an experience or a measurement of the author. The mail room is a story, and the reader knows it.
+- Don't point ahead: "Later on" is enough. Only the last lines tease the next lesson. Links back are welcome.
+- No em dashes. Curly quotes in the prose. American spelling, except "labelled" and "labelling", which every lab already uses.
+
+Read only the paragraphs, top to bottom, and ask of each: does somebody say this to somebody? Three plain statements in a row are the warning sign.
+
+## Let the reader do the work
+
+A moment replaces explanation. It never repeats it. Turn a paragraph into a scene, don't add a scene below it.
+
+| Moment | When | Write |
+|---|---|---|
+| Talk | Two things that people mix up, or that disagree. Six to eight lines, everything they say is true, and somebody learns something | `::: talk`, paragraphs starting with `**Name:**` |
+| Questions | What a newcomer would really ask here | `::: questions`, paragraphs starting with `**The question?**`, each followed by its answer |
+| Your move | Something the reader can work out now, on paper or in Python | `::: pencil`, with the answer in `:::: answer Check your answer` … `::::` |
+| Stop for a second | A question worth a thought, without an answer yet | `::: think` |
+| Recap | Once, near the end: three to five things worth keeping | `::: recap` |
+| Fold | A side derivation that the story can do without | `more=` in `build.py`, as before |
+
+A lesson has a recap and two to five other moments, where the idea is hard. Vary them, so that neighboring lessons don't have the same shape. The math inside a moment uses the same `\( \)`.
+
+The cast, each at most once per lesson, and the lesson still makes sense without them:
+
+| Who | Says | Write |
+|---|---|---|
+| Romanesco | A reminder that saves you later | `::: romanesco` |
+| Broccoli | What to check when your code or your numbers don't come out | `::: broccoli` |
+| Sleepy cauliflower | This part can wait, and why | `::: cauliflower` |
+
+A closing `:::` stands alone on its line. Nothing else nests.
+
+## The look
+
+The colors, fonts, and spacing of the STM32 course, through `tokens.css`. Each kind of text has one look, on every page:
+
+| Level | Look |
+|---|---|
+| Lead, under the title | Slightly larger serif |
+| Story | Literata |
+| Formula | Centered, on its own line, room around it |
+| Statement (theorem, lemma, proposition, definition) and proof | Clearly set apart from the story, without a box in a box |
+| Figure and lab | White panel, small caption |
+| Code | Dark panel |
+| Output | Light panel with a line around it |
+| Moment | Sans serif, each kind with its own shape |
+| Character | Colored bubble beside the avatar |
+
+- One column for everything, same left and right edge. Figures and labs may use the wider breakout, all of them the same one.
+- Nothing boxed inside a box. Same distance between blocks everywhere.
+- Every number a lab lets the reader choose shows up in a line of code when a program would contain it.
+- Never set a color or a size inside a lesson. Add it to `tokens.css` or `_kit/page.css`.
