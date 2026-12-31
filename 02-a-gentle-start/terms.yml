@@ -1,0 +1,13 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  only: ["2"]
+  tip: "The error you’re willing to accept, for instance 1%."
+  formal: A number strictly between 0 and 1. The goal is \(L_{\mathcal D}(h) \le \varepsilon\).
+"symbol delta":
+  symbol: "δ"
+  kind: symbol
+  only: ["2", "3", "4"]
+  tip: "The chance you accept of getting unlucky examples and missing your error target."
+  formal: A number strictly between 0 and 1: the largest acceptable probability, over the draw of the examples, of missing the accuracy goal.
