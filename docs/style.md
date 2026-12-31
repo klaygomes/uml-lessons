@@ -23,6 +23,7 @@ It should feel like the sibling of the STM32 course (https://www.estacouveflor.c
 - Admit what's strange or ugly. Before a long proof, say why it's worth it and what the trick is.
 - Jokes come from the subject (the pigeon, the spammers, the manager's budget). One is enough, and never the same one twice in a lesson.
 - A title sounds like something you'd say, and keeps the word that people search for.
+- Nothing taken from the book: no sentence, no list of examples in its order, no close paraphrase. Close the book, then tell it your way.
 - Never invent an experience or a measurement of the author. The mail room is a story, and the reader knows it.
 - Don't point ahead: "Later on" is enough. Only the last lines tease the next lesson. Links back are welcome.
 - No em dashes. Curly quotes in the prose. American spelling, except "labelled" and "labelling", which every lab already uses.
@@ -33,6 +34,9 @@ Read only the paragraphs, top to bottom, and ask of each: does somebody say this
 
 The owner finds some lessons, figures, and labs very complex and hard to understand. A new voice alone doesn't fix that. Explaining better comes first, jokes second.
 
+- **Two layers.** The main path is one sitting: about 4,000 to 5,000 words, and complete as a story. It holds the ideas, the smallest cases, each result in a plain bold sentence with its exact statement, the trick of each proof in two or three sentences, and the labs. One click away, in a `::: fold`, sits everything a careful reader wants: full proofs, long derivations, the symbol-by-symbol reading of a formula, simulations, pseudocode with its cost, and the build-it challenge. Folding isn't dropping: what's in a fold is as well written and as complete as the rest. The main path never depends on something that only a fold says.
+- **Say it once.** The same number or claim appears in the text, or in the figure, or in the code. Not in all three, and not again in "What people get wrong" and in the recap.
+- **The payoff comes early.** The lab that fixes the bug follows as soon as the reader has what it takes, not after the formal part.
 - **One new idea at a time.** If a paragraph, a figure, or a lab brings two, split it. Three new symbols in one formula are too many: meet them one by one before it.
 - **Smallest case first.** Three messages and two rules, counted by hand, before anything with an m in it. Then let one thing grow.
 - **Picture, then words, then formula, then proof.** The reader should be able to guess the formula before seeing it.
@@ -54,7 +58,7 @@ A moment replaces explanation. It never repeats it. Turn a paragraph into a scen
 | Your move | Something the reader can work out now, on paper or in Python | `::: pencil`, with the answer in `:::: answer Check your answer` … `::::` |
 | Stop for a second | A question worth a thought, without an answer yet | `::: think` |
 | Recap | Once, near the end: three to five things worth keeping | `::: recap` |
-| Fold | A side derivation that the story can do without | `more=` in `build.py`, as before |
+| Fold | See "Two layers". The title says what the reader finds inside, such as "The full proof, in five steps" | `::: fold Title`. May hold `[[slot]]`, code, tables, and statements |
 
 A lesson has a recap and two to five other moments, where the idea is hard. Vary them, so that neighboring lessons don't have the same shape. The math inside a moment uses the same `\( \)`.
 

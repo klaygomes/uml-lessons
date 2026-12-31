@@ -11,5 +11,5 @@ You revise lesson {N}, folder `{FOLDER}`, so that it follows `docs/style.md`. Yo
 6. Update `1-sheet.md` where names of sections or wording changed. Fix `build.py` where it finds a passage by its text or section.
 7. Build (`source {LADDER_ENV}; python3 {FOLDER}/3-page/build.py`) and run `python3 -I _kit/check_prose.py {FOLDER}`. Look at the page at 1280 and 390 px.
 
-Length follows from clarity: shorter where a moment or a figure replaces an explanation, longer where a step was missing.
+The main path (everything outside folds) aims at 4,000 to 5,000 words. The whole lesson's length follows from clarity: shorter where a moment or a figure replaces an explanation, longer where a step was missing.
 Don't commit. Report: what you changed in the structure, which moments and why there, what you're unsure about in the math, and any mistake you found in the old text.
