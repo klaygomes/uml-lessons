@@ -28,16 +28,16 @@
 </style>
 <template id="erm-lab">
   <div class="task" data-k="task" hidden><p class="story" data-k="task-text"></p><p class="k-target" data-k="target"></p></div>
+  <p class="note" data-k="intro">Thirty features, every message equally likely. Junk means “FREE” and unknown sender. The class is every one or two features: 465 hypotheses, 464 of them wrong, each on at least 25% of the mail.</p>
   <div data-k="ask"></div>
-  <div data-k="explore-controls">
-    <p class="note">The world: thirty features, every message equally likely, junk exactly when feature 1 (“FREE”) and feature 3 (unknown sender) are both on. The class is one or two features, 465 hypotheses. Each of the 464 wrong ones has true risk 0.25, 0.375 or 0.5, so at ε = 0.05 every one of them is bad.</p>
+  <div data-k="explore-controls" data-after="guess">
     <div class="k-train-row">
       <div class="control">
         <label data-for="m">Examples in each training sequence, m: <output data-k="m-out">30</output></label>
         <input data-k="m" type="range" min="1" max="100" step="1" value="30">
         <div class="ends" aria-hidden="true"><span>1</span><span>100</span></div>
       </div>
-      <button type="button" data-k="resample">Draw 1,000 new</button>
+      <button type="button" data-k="resample" data-after="move">Draw 1,000 new</button>
     </div>
   </div>
   <div data-k="fix-controls" hidden>
@@ -50,7 +50,7 @@
     <p class="note" data-note="one" hidden>One feature: h<sub>j</sub> says junk exactly when feature j is on, for j from 1 to 30. Thirty hypotheses.</p>
     <p class="note" data-note="pairs" hidden>One or two features: h<sub>j</sub>, or h<sub>j,k</sub>, which says junk only when features j and k are both on. 30 singles plus 435 pairs make 465.</p>
     <p class="note" data-note="conj" hidden>Conjunctions of literals: each feature required on, required off, or ignored, plus the rule that never says junk. ERM here keeps every literal that all your junk examples share.</p>
-    <p class="note" data-note="any">Anything goes: every one of the 2<sup>2<sup>30</sup></sup> ways to label the messages is allowed, so ERM may return the memorizer, and this lab’s ERM does.</p>
+    <p class="note" data-note="any">Anything goes: every one of the 2<sup>2<sup>30</sup></sup> ways to label the messages is allowed, so ERM may return the memorizer, and this lab’s ERM does. The dial starts here, in the memorizer’s home. Move it.</p>
     <div class="k-train-row">
       <div class="control">
         <label data-for="labels">Labels: <output data-k="labels-out">50</output></label>
@@ -60,8 +60,9 @@
       <button type="button" class="k-primary" data-k="train">Run ERM</button>
     </div>
   </div>
-  <canvas data-k="stage" class="stage" role="img"></canvas>
-  <div class="key" data-k="key"></div>
+  <pre data-k="code" data-after="guess" aria-label="The same settings as a program"></pre>
+  <canvas data-k="stage" class="stage" role="img" data-after="guess"></canvas>
+  <div class="key" data-k="key" data-after="guess"></div>
   <div class="k-win" data-k="win" hidden>
     <p class="k-win-head">Fixed: the guarantee covers this week</p>
     <p data-k="win-line"></p>
@@ -69,16 +70,14 @@
     <canvas data-k="inbox" class="k-inbox" role="img"></canvas>
     <p class="k-inbox-key">Each square is one of the 1,000 fresh messages; amber squares are junk that reaches the inbox.</p>
   </div>
-  <div class="readout" aria-live="polite">
+  <div class="readout" aria-live="polite" data-after="guess">
     <div class="result" data-k="result"></div>
     <p data-k="why"></p>
-    <p class="compare" data-k="compare" hidden></p>
   </div>
-  <div class="row">
-    <button type="button" data-k="pin">Pin this</button>
+  <div class="row" data-after="guess">
     <button type="button" class="quiet" data-k="another" hidden>Try another week</button>
     <button type="button" data-k="reset">Reset</button>
   </div>
-  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+  <p class="jump" data-k="jump" data-after="move"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
 </template>
 <div class="lab" id="lab"></div>

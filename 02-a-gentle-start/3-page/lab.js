@@ -1,7 +1,7 @@
 /* Tally drawing adapted from the iwrzwr visual archive, Marginal Print. MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
 (() => {
   const K = window.Kit, D = 30, RUNS = 1000, M_MAX = 100, BUDGET = 300, L_MAX = 400, FRESH = 1000, SEED = 20261127;
-  const TARGETS = [[0.1, 0.05], [0.05, 0.01], [0.04, 0.05], [0.05, 0.001]];
+  const TARGETS = [[0.05, 0.01], [0.04, 0.01], [0.05, 0.001], [0.04, 0.05]];
   const FEATURE = ['“FREE” in the subject', 'a link', 'an unknown sender', 'sent at night', 'an attachment'];
   const num = n => Math.round(n).toLocaleString('en-US');
   const tok = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
@@ -34,8 +34,6 @@
   const RISKS = [0.25, 0.375, 0.5];
   const WRONG = PAIR_CLASS.filter(h => maskOf(h) !== TM).map(h => ({ mask: maskOf(h), g: RISKS.indexOf(riskVs(h, TRUTH)) }));
   const GROUP_SIZE = RISKS.map((_, g) => WRONG.filter(h => h.g === g).length);
-  const sumBound = m => RISKS.reduce((t, r, g) => t + GROUP_SIZE[g] * (1 - r) ** m, 0);
-  const guaranteeBound = m => 465 * Math.exp(-0.05 * m);
 
   const CLASSES = {
     one: { name: 'one feature', size: '30', logH: Math.log(30), contains: false },
@@ -43,6 +41,7 @@
     conj: { name: 'conjunctions of literals', size: '3^{30} + 1', logH: Math.log(3 ** 30 + 1), contains: true },
     any: { name: 'anything goes', size: '2^{2^30}', logH: 2 ** 30 * Math.log(2), contains: true },
   };
+  const CODE_NAME = { one: 'singles(30)', pairs: 'singles_and_pairs(30)', conj: 'conjunctions(30)', any: 'every_hypothesis(30)' };
   const needed = (cls, [eps, delta]) => Math.ceil((CLASSES[cls].logH + Math.log(1 / delta)) / eps);
 
   function sci(v) {
@@ -108,7 +107,7 @@
   const regionOf = (sim, s, m) => (sim.last[s * 3] > m ? 1 : 0) | (sim.last[s * 3 + 1] > m ? 2 : 0) | (sim.last[s * 3 + 2] > m ? 4 : 0);
   const survivors = (sim, m) => { let n = 0; for (let d = m + 1; d <= M_MAX + 1; d++) n += sim.hist[d]; return n; };
 
-  const KEY1 = [['k-safe', 'safe sequence: no bad hypothesis survives it'], ['k-mis', 'misleading sequence'], ['k-oval', 'oval 0.25'], ['k-oval k-dash', 'oval 0.375'], ['k-oval k-dot', 'oval 0.5']];
+  const KEY1 = [['k-safe', 'safe sequence: no bad hypothesis survives it'], ['k-mis', 'misleading sequence'], ['k-oval', 'group wrong on 25%'], ['k-oval k-dash', 'group wrong on 37.5%'], ['k-oval k-dot', 'group wrong on 50%']];
   const OVAL_C = [[0, -0.3], [0.26, 0.15], [-0.26, 0.15]], OVAL_R = 0.5;
   const inOval = ([x, y], g) => Math.hypot(x - OVAL_C[g][0], y - OVAL_C[g][1]) < OVAL_R;
   const regionAt = p => (inOval(p, 0) ? 1 : 0) | (inOval(p, 1) ? 2 : 0) | (inOval(p, 2) ? 4 : 0);
@@ -128,10 +127,12 @@
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
     const explore = mode === 'explore';
     let resets = 0, counting = 0;
+    const show = K.hold(host);
+    const code = K.code($('code'), explore ? 'm = {m}       # labels each\nruns = 1000  # sequences' : 'H = {cls}\nS = label({m})    # budget: 300\nh = erm(H, S)');
     const T = () => ({ fig: size('--text-fig'), small: size('--text-small'), hair: size('--line-hair'), strong: size('--line-strong'), mark: size('--line-mark') });
 
     const st = explore
-      ? { m: 30, predicted: false, sim: null, seed: SEED, draws: 0, shown: 0, mv: 1, from: null, pinned: null, spots: new Map() }
+      ? { m: 30, predicted: false, sim: null, seed: SEED, draws: 0, shown: 0, mv: 1, from: null, spots: new Map() }
       : { predicted: false, cls: 'any', labels: 50, round: 0, rule: null, run: null, solved: false, r: rng(SEED + 11), p: 0 };
 
     const loop = K.loop(host, dt => {
@@ -192,23 +193,23 @@
         }
         if (latest >= 0) { const p = at(latest, regionOf(st.sim, latest, st.m)); pen.ring(X(p), Y(p), dot * 3.2, c.ink, t.strong); }
       }
-      ['0.25', '0.375', '0.5'].forEach((lab, i) => {
+      ['25%', '37.5%', '50%'].forEach((lab, i) => {
         const o = OVAL_C[i], len = Math.hypot(o[0], o[1]), p = [o[0] / len * 0.64, o[1] / len * 0.64];
         ctx.font = `500 ${t.fig}px ${tok('--font-mono')}`;
         const tw = ctx.measureText(lab).width;
         pen.rect(X(p) - tw / 2 - 3, Y(p) - t.fig + 1, tw + 6, t.fig + 4, c.paper, 0.88);
         pen.text(lab, X(p), Y(p), { color: c.ink, size: t.fig, weight: 500 });
       });
-      pen.text('safe: outside every oval', g.cx, g.cy + g.R + 16, { color: c.soft, size: t.fig });
+      pen.text('safe: outside every group', g.cx, g.cy + g.R + 16, { color: c.soft, size: t.fig });
 
       const cnt = counts(st.predicted ? shown : 0), known = st.predicted && st.sim;
       const lreg = latest >= 0 ? regionOf(st.sim, latest, st.m) : 0;
       const rows = [
-        { label: 'oval 0.25 · 58 hypotheses', v: cnt[0], dash: 0, hit: lreg & 1 },
-        { label: 'oval 0.375 · 378 hypotheses', v: cnt[1], dash: 1, hit: lreg & 2 },
-        { label: 'oval 0.5 · 28 hypotheses', v: cnt[2], dash: 2, hit: lreg & 4 },
-        { label: 'the three ovals added up', v: cnt[0] + cnt[1] + cnt[2], sum: true },
-        { label: 'misleading: in at least one oval', v: cnt[3], mis: true, hit: lreg },
+        { label: 'group wrong on 25% · 58 ovals', v: cnt[0], dash: 0, hit: lreg & 1 },
+        { label: 'group wrong on 37.5% · 378 ovals', v: cnt[1], dash: 1, hit: lreg & 2 },
+        { label: 'group wrong on 50% · 28 ovals', v: cnt[2], dash: 2, hit: lreg & 4 },
+        { label: 'the three groups added up', v: cnt[0] + cnt[1] + cnt[2], sum: true },
+        { label: 'misleading: in at least one group', v: cnt[3], mis: true, hit: lreg },
       ];
       const x0 = g.tx, x1 = g.tx + g.tw - 52, bw = x1 - x0;
       rows.forEach((row, i) => {
@@ -225,10 +226,6 @@
         pen.rect(x0, by, bw * frac, bh, row.mis ? c.accent : c.ink, row.sum ? 0.45 : 1);
         if (known && row.v > RUNS) pen.text('past the bar', x1, by - 4, { align: 'right', color: c.accentInk, size: t.fig });
         if (row.hit && known && frac > 0) pen.rect(x0 + bw * frac - 3, by - 3, 3, bh + 6, c.accent);
-        if (st.pinned) {
-          const pv = Math.min(st.pinned.cnt[i] / RUNS, 1);
-          pen.line([[x0 + bw * pv, by - 5], [x0 + bw * pv, by + bh + 5]], c.input, t.strong, [3, 2]);
-        }
         pen.text(known ? num(row.v) : '?', g.tx + g.tw, by + bh, { align: 'right', color: c.ink, size: t.fig, weight: row.mis ? 500 : 400 });
       });
       const sy = g.ty + rows.length * ROW - 6;
@@ -282,6 +279,7 @@
         pen.text(text, tx0, g.ty + 12, { align: 'left', color: c.soft, size: t.fig, font: 'ui' });
       }
 
+      if (st.solved) return;
       const gtitle = !run ? '1,000 fresh messages: run ERM to score the returned hypothesis' : !done ? '1,000 fresh messages: waiting for ERM'
         : g.phone ? `1,000 fresh messages: wrong on ${num(run.freshWrong)}` : `the returned hypothesis on 1,000 fresh messages: wrong on ${num(run.freshWrong)}`;
       pen.text(gtitle, 12, g.gy - 10, { align: 'left', color: c.ink, size: t.fig, font: 'ui', weight: 500 });
@@ -291,49 +289,36 @@
         else pen.rect(x + g.gcell / 2 - 1, y + g.gcell / 2 - 1, 2, 2, c.soft, 0.5);
       }
     }
-    const height2 = w => { const g = geo2(w); return g.gy + g.gh + 12; };
+    const height2 = w => { const g = geo2(w); return st.solved ? g.ty + 30 : g.gy + g.gh + 12; };
 
-    const stage = K.stage($('stage'), s => (explore ? drawExplore(s) : drawFix(s)), { height: w => (explore ? height1(w) : height2(w)) });
+    const stage = K.stage($('stage'), s => { if (s.w > 1) (explore ? drawExplore(s) : drawFix(s)); }, { height: w => (explore ? height1(w) : height2(w)) });
 
     function exploreWhy() {
-      const m = st.m, cnt = counts(RUNS), sum = sumBound(m), bound = guaranteeBound(m);
-      const added = cnt[0] + cnt[1] + cnt[2];
-      const tail = bound > 1
-        ? ` The guarantee’s bound 465e^{−0.05m} is ${bound.toFixed(bound < 10 ? 2 : bound < 100 ? 1 : 0)} here, above 1, so it says nothing yet: it must hold for the worst distribution, and it first drops below 1 at m = 123.`
-        : '';
-      if (m <= 10) return `Almost every sequence is misleading: with ${m} example${m === 1 ? '' : 's'}, some of the 464 bad hypotheses nearly always survive. The ovals overlap heavily, so adding them up counts ${num(added)} where only ${num(cnt[3])} sequences are misleading, and the step 3 sum Σ(1 − L(h))^{m} is ${sum.toFixed(sum >= 10 ? 1 : 2)}, a “probability” above 1.${tail}`;
-      if (m <= 22) return `Misleading sequences are thinning out: ${num(cnt[3])} of 1,000. The ovals still overlap, so the three tallies added up (${num(added)}) overcount them. That overcount is the price of the union bound, step 3.${tail}`;
-      if (m <= 45) return `Misleading sequences are rare now, ${num(cnt[3])} of 1,000, and they sit almost only in the 0.25 oval: the bad hypotheses closest to the truth are the last to die. The ovals barely overlap any more, so the step 3 sum, ${sum < 0.001 ? sci(sum) : sum.toFixed(4)}, is close to the real rate.${tail}`;
-      return `${cnt[3] ? `Only ${num(cnt[3])} of 1,000 sequences are misleading.` : 'Not one of these 1,000 sequences is misleading.'} Every bad hypothesis has been ruled out by some example in almost every sequence.${tail}`;
+      const m = st.m, cnt = counts(RUNS), added = cnt[0] + cnt[1] + cnt[2], mis = cnt[3];
+      const overlap = added > mis
+        ? ` Added up, the three groups count ${num(added)}, because a sequence in two groups is counted twice.`
+        : mis ? ' No sequence sits in two groups here, so the three tallies add up exactly.' : '';
+      if (!mis) return 'Not one of these 1,000 sequences is misleading: in every one, some label caught each bad hypothesis.';
+      if (mis > 500) return `Most sequences are misleading: with ${m} label${m === 1 ? '' : 's'}, some bad hypothesis usually slips through.${overlap}`;
+      if (mis > 50) return `The misleading sequences are thinning out.${overlap}`;
+      const near = cnt[0] === mis ? ' All of them are in the 25% group: the hypotheses closest to the truth are the hardest to catch.'
+        : cnt[0] * 2 > mis ? ' Most are in the 25% group: the hypotheses closest to the truth are the hardest to catch.' : '';
+      return `Misleading sequences are rare now.${near}${overlap}`;
     }
 
     function act1Render() {
       const shown = st.predicted, m = st.m;
       $('m').value = m; $('m-out').textContent = m;
-      ['m', 'resample', 'pin'].forEach(k => { $(k).disabled = !shown; });
-      if (!shown) {
-        $('result').replaceChildren(line(`m = ${m} · misleading: ? of 1,000`), line('bad hypotheses still consistent: ?'), line('guarantee bound 465e^{−0.05m}: ?'));
-        $('why').textContent = 'Answer the question above to draw the sequences and unlock the slider.';
-      } else {
-        const cnt = counts(RUNS), surv = survivors(st.sim, m), sum = sumBound(m), bound = guaranteeBound(m);
-        const sumText = sum >= 10 ? sum.toFixed(1) : sum >= 0.01 ? sum.toFixed(sum >= 1 ? 2 : 4) : sci(sum);
-        $('result').replaceChildren(
-          line(`m = ${m} · misleading: `, { changed: `${num(cnt[3])} of 1,000` }, ` (${pct(cnt[3] / RUNS)})`),
-          line(`bad hypotheses still consistent: ${num(surv)} across the 1,000 · Σ(1 − L(h))^{m} = ${sumText} per sequence`),
-          line(`guarantee bound 465e^{−0.05m} = ${bound.toFixed(bound < 10 ? 2 : bound < 100 ? 1 : 0)}`, bound > 1 ? { changed: ' · above 1: no information' } : ''),
-        );
-        $('why').replaceChildren(frag(exploreWhy()));
-      }
-      $('compare').hidden = !st.pinned;
-      if (st.pinned) {
-        const P = st.pinned, cnt = counts(RUNS), same = P.m === m && P.seed === st.seed;
-        $('compare').textContent = same ? `Pinned: m = ${m}, ${num(cnt[3])} misleading. Move m or draw new sequences to compare.`
-          : `Pinned: m = ${P.m}, ${num(P.cnt[4])} of 1,000 misleading. Now: m = ${m}, ${num(cnt[3])}.`;
-      }
+      ['m', 'resample'].forEach(k => { $(k).disabled = !shown; });
+      code({ m });
       const cnt = counts(RUNS);
+      if (shown) {
+        $('result').replaceChildren(line(`m = ${m} · misleading: `, { changed: `${num(cnt[3])} of 1,000` }, ` (${pct(cnt[3] / RUNS)})`));
+        $('why').textContent = exploreWhy();
+      }
       $('stage').setAttribute('aria-label', shown
-        ? `1,000 training sequences of ${m} messages: ${num(cnt[3])} misleading. Ovals: ${num(cnt[0])} with a surviving 0.25 hypothesis, ${num(cnt[1])} with a 0.375 one, ${num(cnt[2])} with a 0.5 one.`
-        : 'An empty circle of training sequences with three overlapping ovals; nothing drawn yet.');
+        ? `1,000 training sequences of ${m} messages: ${num(cnt[3])} misleading. Groups of ovals: ${num(cnt[0])} with a surviving hypothesis wrong on 25% of mail, ${num(cnt[1])} with one wrong on 37.5%, ${num(cnt[2])} with one wrong on 50%.`
+        : 'An empty circle of training sequences with three overlapping groups of ovals; nothing drawn yet.');
     }
 
     function draw1(fresh) {
@@ -401,16 +386,16 @@
       if (!run) return 'Choose a hypothesis class and a number of labels, then press “Run ERM”.';
       const [eps, delta] = TARGETS[st.round % TARGETS.length];
       const over = run.m > BUDGET, tail = over ? ` And ${num(run.m)} labels is over this week’s budget of 300: your users will not click that many.` : '';
-      if (run.cls === 'any') return `Consistent with all your examples, and wrong on ${riskText(run.risk)} of fresh messages. The guarantee would need ${labelsWord(run.need)} labels for this class: more than there are distinct messages.${tail}`;
+      if (run.cls === 'any') return `Consistent with all your examples, and wrong on ${riskText(run.risk)} of fresh messages. The guarantee would ask for ${labelsWord(run.need)} labels for this class: more than there are distinct messages.${tail}`;
       if (run.cls === 'one') {
         if (run.ls > 0) return `No hypothesis in this class is consistent with your examples: the best one, ${run.name}, is wrong on ${pct(run.ls)} of them. The real rule is not in the class, so realizability fails and the guarantee promises nothing.${tail}`;
         return `Consistent, but the returned hypothesis is wrong on ${riskText(run.risk)} of fresh messages. Is the rule in your class?${tail}`;
       }
       if (run.cls === 'conj') {
-        if (run.m < run.need) return `The class contains the rule, but the guarantee needs ${num(run.need)} labels here, over your budget of 300.${tail}`;
+        if (run.m < run.need) return `The class contains the rule, but the guarantee asks for ${num(run.need)} labels here, over your budget of 300.`;
         return `The class contains the rule and ${num(run.m)} labels meets the guarantee, but it is over your budget of 300: your users will not click that many.`;
       }
-      if (run.m < run.need) return `This run may be fine, but the guarantee does not back it yet: with ${num(run.m)} labels the bound |H|e^{−εm} is ${bigText(run.logBound)}, above δ = ${delta}. Find the m where the bound falls to δ, then run again.`;
+      if (run.m < run.need) return `This run may be fine, but the guarantee does not back it yet: with ${num(run.m)} label${run.m === 1 ? '' : 's'} the bound |H|e^{−εm} is ${bigText(run.logBound)}, above δ = ${delta}. Find the m where the bound falls to δ, then run again.`;
       if (over) return `The guarantee backs this class from ${num(run.need)} labels, and ${num(run.m)} is over your budget of 300: your users will not click that many.`;
       return `Fixed. The class contains the rule, and with ${num(run.m)} labels the bound |H|e^{−εm} is ${bigText(run.logBound)}, at most δ = ${delta}: whatever the distribution, at most a ${pct(delta, delta < 0.01 ? 1 : 0)} chance that ERM returns a hypothesis with true risk above ${eps}. This run returned ${run.name}, true risk ${riskText(run.risk)}.`;
     }
@@ -421,6 +406,8 @@
       $('labels').value = st.labels; $('labels').disabled = !st.predicted;
       $('labels-out').textContent = st.labels > BUDGET ? `${st.labels}, over the budget of 300` : `${st.labels} of a budget of 300`;
       $('train').disabled = !st.predicted;
+      code({ cls: CODE_NAME[st.cls], m: st.labels });
+      $('ask').hidden = st.round > 0;
       $('task-text').textContent = st.round === 0
         ? 'The spammers moved again. This week a message is junk exactly when two of the thirty features are both on, and nobody knows which two. Pick a hypothesis class and a number of labels, then run ERM. Goal: a choice the finite-class guarantee backs, within the budget of 300 labels.'
         : 'The spammers moved again: two other features this week, and your manager has a new target. Same budget, same goal.';
@@ -504,7 +491,7 @@
       key($('key'), KEY1);
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
-      K.ask(q, {
+      const predict = () => K.ask(q, {
         question: 'Predict first. Each training sequence has m = 30 random examples. What fraction of training sequences are misleading, with some wrong hypothesis still consistent?',
         options: [['90', 'About 90%'], ['15', 'About 15%'], ['1', 'About 1%'], ['0', 'About 0%']], right: '1',
         hints: {
@@ -512,27 +499,25 @@
           15: 'That is closer to m = 20. The closest wrong hypotheses survive one example with chance 0.75. Multiply that by itself 30 times.',
           0: 'Rare, but not that rare. 58 wrong hypotheses are wrong only a quarter of the time. Add up their chances of surviving 30 examples.',
         },
-        explain: 'The 58 wrong hypotheses closest to the truth are wrong on a quarter of all messages, so each survives 30 examples with chance 0.75³⁰, about 0.00018. Adding up every wrong hypothesis’s chance of surviving gives 0.0106, an upper bound by the union bound, so at most about 1 sequence in 100 is misleading. Now move m and watch the ovals fill and empty.',
-        onSolved: () => { st.predicted = true; draw1(true); render(); },
+        explain: 'The 58 wrong hypotheses closest to the truth are wrong on a quarter of all messages, so each survives 30 examples with chance 0.75³⁰, about 0.00018. Adding up every wrong hypothesis’s chance of surviving gives 0.0106, a ceiling by the union bound, so the chance of a misleading sequence is at most about 1 in 100. Now drag m down to 15 and compare the last two bars.',
+        onSolved: () => { st.predicted = true; show('guess'); draw1(true); render(); },
         focusAfter: () => $('m'),
       });
-      $('m').addEventListener('input', () => { setM(Number($('m').value)); render(); });
+      predict();
+      $('m').addEventListener('input', () => { show('move'); setM(Number($('m').value)); render(); });
       $('resample').addEventListener('click', () => { st.draws++; st.seed = SEED + 7919 * resets + 1000 * st.draws; draw1(true); render(); });
-      $('pin').addEventListener('click', () => {
-        const cnt = counts(RUNS);
-        st.pinned = { m: st.m, seed: st.seed, cnt: [cnt[0], cnt[1], cnt[2], cnt[0] + cnt[1] + cnt[2], cnt[3]] };
-        key($('key'), [...KEY1, ['k-pin', 'pinned tallies']]);
-        render();
-      });
       $('reset').addEventListener('click', () => {
         resets++;
-        Object.assign(st, { m: 30, pinned: null, draws: 0, seed: SEED + 7919 * resets });
-        key($('key'), KEY1);
-        if (st.predicted) draw1(true);
-        render(); $('reset').focus();
+        loop.stop();
+        Object.assign(st, { m: 30, predicted: false, sim: null, shown: 0, mv: 1, from: null, draws: 0, seed: SEED + 7919 * resets, spots: new Map() });
+        host.querySelectorAll('[data-after]').forEach(el => { el.hidden = true; });
+        predict();
+        render();
+        q.querySelector('button').focus();
       });
     } else {
-      ['explore-controls', 'pin', 'jump'].forEach(k => { $(k).hidden = true; });
+      show('guess');
+      ['explore-controls', 'jump', 'intro'].forEach(k => { $(k).hidden = true; });
       ['task', 'fix-controls'].forEach(k => { $(k).hidden = false; });
       $('reset').classList.add('quiet');
       key($('key'), [['k-junk', 'label: junk'], ['k-keep', 'label: keep'], ['k-wrong', 'a fresh message the returned hypothesis gets wrong, or a label over budget']]);
@@ -541,14 +526,14 @@
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'One prediction before you start. Suppose you pick conjunctions of literals, which does contain this week’s rule. At ε = 0.1 and δ = 0.05, how many labels does the finite-class guarantee ask for?',
-        options: [['90', 'About 90'], ['360', 'About 360'], ['3600', 'About 3,600'], ['7b', 'About 7 billion']], right: '360',
+        question: 'One prediction before you start. Suppose you pick conjunctions of literals, which does contain this week’s rule. At this week’s ε = 0.05 and δ = 0.01, how many labels does the finite-class guarantee ask for?',
+        options: [['90', 'About 90'], ['750', 'About 750'], ['7500', 'About 7,500'], ['15b', 'About 15 billion']], right: '750',
         hints: {
-          90: 'That is the price of a class of a few hundred hypotheses. This class has 3³⁰ + 1. What is the logarithm of that?',
-          3600: 'The formula divides by ε once: log(|H|/δ)/ε. Did you divide by 0.1 twice?',
-          '7b': 'That is the price of anything goes, whose log-size is about 7.44 × 10⁸. This class grows like 3³⁰, so its logarithm is only about 33.',
+          90: 'Too cheap: even 465 hypotheses need 215 at this target. This class has 3³⁰ + 1. What is the logarithm of that?',
+          7500: 'The formula divides by ε once: log(|H|/δ)/ε. Did you use 0.005 for ε? 5% is 0.05.',
+          '15b': 'That is the price of anything goes, whose log-size is about 7.44 × 10⁸. This class grows like 3³⁰, so its logarithm is only about 33.',
         },
-        explain: 'log(3³⁰ + 1) is about 32.96 and log(1/0.05) is about 3.00, so the guarantee asks for (32.96 + 3.00)/0.1 ≈ 359.5, that is 360 labels: over the budget of 300, even though the class contains the rule.',
+        explain: 'log(3³⁰ + 1) is about 32.96 and log(1/0.01) is about 4.61, so the guarantee asks for (32.96 + 4.61)/0.05 ≈ 751.3, that is 752 labels: over the budget of 300, even though the class contains the rule.',
         onSolved: () => { st.predicted = true; render(); },
         focusAfter: () => host.querySelector('[data-cls="one"]'),
       });

@@ -10,6 +10,7 @@ export default k => {
   };
   const D = '\u{1D49F}', H = 'ℋ';
   const LS = ['L', { sub: 'S' }, '(h', { sub: 'S' }, ')'];
+  const FS = ['L', { sub: 'S' }, '(h)'], FD = ['L', { sub: D }, '(h)'];
   const LD = ['L', { sub: D }, '(h', { sub: 'S' }, ')'];
 
   const WORLD = [['0001', 'keep', 0.55], ['1010', 'junk', 1], ['1100', 'keep', 0.3], ['1111', 'junk', 0.75], ['0101', 'keep', 0.42]];
@@ -37,15 +38,12 @@ export default k => {
     box(x, y, w, 172, {}),
     math(x + w / 2, y + 24, ['S']),
     text(x + w / 2, y + 42, 'training sequence', { cls: 'k-tick' }),
-    SEQ.map(([m, lab], i) => text(x + w / 2, y + 64 + i * 14.5, `${i + 1}  ${m}  ${lab}`, { cls: 'k-num' })));
+    [...SEQ.slice(0, 3).map(([m, lab], i) => `${i + 1}  ${m}  ${lab}`), '…'].map((row, i) => text(x + w / 2, y + 74 + i * 22, row, { cls: 'k-num' })));
   const learner = (x, y, w) => g({},
     box(x, y, w, 112, {}),
-    text(x + w / 2, y + 24, 'learner', { cls: 'k-name' }),
-    math(x + w / 2, y + 48, ['ERM', { sub: H }]),
-    rect(x + 12, y + 60, w - 24, 40, { cls: 'l2-chip', rx: 3 }),
-    text(x + w / 2, y + 76, `${H}, chosen before`, { cls: 'k-label' }),
-    text(x + w / 2, y + 92, 'the data', { cls: 'k-label' }));
-  const hyp = (x, y, w) => g({}, box(x, y, w, 48, {}), math(x + w / 2, y + 30, ['h', { sub: 'S' }]));
+    text(x + w / 2, y + 52, 'learner', { cls: 'k-name' }),
+    text(x + w / 2, y + 74, 'sees S only', { cls: 'k-label' }));
+  const hyp = (x, y, w) => g({}, box(x, y, w, 48, {}), math(x + w / 2, y + 30, ['h']));
   const score = (x, y, w, segs, lines, hidden) => g({},
     rect(x, y, w, 36 + lines.length * 16, { cls: 'k-mask-box', rx: 6 }),
     rect(x, y, w, 36 + lines.length * 16, { cls: hidden ? 'l2-hidden' : 'k-box', rx: 6 }),
@@ -64,9 +62,9 @@ export default k => {
         arrow(s, [[92, 470], [92, 500]]),
         arrow(s, [[92, 614], [92, 644]]),
         world(16, 40, 208, 210),
-        score(240, 100, 104, LD, ['true risk:', 'only we can', 'compute this'], true),
+        score(240, 100, 104, FD, ['true risk:', 'only we can', 'compute this'], true),
         sequence(16, 298, 152),
-        score(192, 340, 152, LS, ['empirical risk:', 'the learner', 'can compute it'], false),
+        score(192, 340, 152, FS, ['empirical risk:', 'the learner', 'can compute it'], false),
         learner(16, 502, 152),
         hyp(56, 646, 72),
       ];
@@ -83,8 +81,8 @@ export default k => {
       sequence(312, 38, 152),
       learner(496, 68, 152),
       hyp(536, 278, 72),
-      score(16, 264, 208, LD, ['true risk: only we', 'can compute this'], true),
-      score(312, 264, 168, LS, ['empirical risk: the', 'learner computes it'], false),
+      score(16, 264, 208, FD, ['true risk: only we', 'can compute this'], true),
+      score(312, 264, 168, FS, ['empirical risk: the', 'learner computes it'], false),
     ];
   };
 
@@ -94,50 +92,44 @@ export default k => {
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
-  const SIDE = Math.SQRT2, LO = (SIDE - 1) / 2, HI = (SIDE + 1) / 2;
-  const PAPAYAS = (() => {
+  const POINTS = (() => {
     const r = mulberry(7), pts = [];
-    while (pts.length < 12) {
-      const p = [r() * SIDE, r() * SIDE];
-      const nearLabel = Math.abs(p[0] - SIDE / 2) < 0.46 && Math.abs(p[1] - SIDE / 2) < 0.2;
-      const edge = [LO, HI].some(b => Math.abs(p[0] - b) < 0.05 || Math.abs(p[1] - b) < 0.05);
-      const border = p.some(v => v < 0.05 || v > SIDE - 0.05);
-      if (!nearLabel && !edge && !border && pts.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.17)) pts.push(p);
+    while (pts.length < 14) {
+      const p = [r(), r()];
+      const nearLabel = Math.abs(p[0] - 0.75) < 0.2 && Math.abs(p[1] - 0.5) < 0.16;
+      if (!nearLabel && Math.abs(p[0] - 0.5) > 0.06 && p.every(v => v > 0.06 && v < 0.94) && pts.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.14)) pts.push(p);
     }
     return pts;
   })();
-  const tasty = p => p[0] > LO && p[0] < HI && p[1] > LO && p[1] < HI;
+  const junk = p => p[0] > 0.5;
 
-  const square = (x, y, side, memorizer) => {
-    const u = side / SIDE, ix = x + LO * u, iy = y + LO * u, is = u;
-    return g({},
-      rect(x, y, side, side, { cls: 'l2-outer' }),
-      rect(ix, iy, is, is, { cls: memorizer ? 'l2-wrong' : 'l2-truth' }),
-      memorizer
-        ? [text(x + side / 2, y + side / 2 - 2, 'wrong here:', { cls: 'k-num-accent' }),
-          text(x + side / 2, y + side / 2 + 14, 'says not tasty', { cls: 'k-num-accent' })]
-        : [text(x + side / 2, y + side / 2 - 2, 'tasty', { cls: 'k-name-ok' }),
-          text(x + side / 2, y + side / 2 + 14, 'area 1', { cls: 'k-num-ok' })],
-      PAPAYAS.map(p => circle(x + p[0] * u, y + p[1] * u, 5, { cls: tasty(p) ? 'l2-tasty' : 'l2-plain' })));
-  };
+  const square = (x, y, side, memorizer) => g({},
+    rect(x, y, side, side, { cls: 'l2-outer' }),
+    rect(x + side / 2, y, side / 2, side, { cls: memorizer ? 'l2-wrong' : 'l2-truth' }),
+    memorizer
+      ? [text(x + side * 0.75, y + side / 2 - 2, 'wrong here:', { cls: 'k-num-accent' }),
+        text(x + side * 0.75, y + side / 2 + 14, 'says keep', { cls: 'k-num-accent' })]
+      : [text(x + side * 0.75, y + side / 2 - 2, 'junk', { cls: 'k-name-ok' }),
+        text(x + side * 0.75, y + side / 2 + 14, 'half', { cls: 'k-num-ok' })],
+    POINTS.map(p => circle(x + p[0] * side, y + p[1] * side, 5, { cls: junk(p) ? 'l2-tasty' : 'l2-plain' })));
   const overfit = L => {
-    const ph = L.phone, side = ph ? 176 : 200;
-    const panels = ph ? [[92, 52], [92, 344]] : [[80, 64], [440, 64]];
+    const ph = L.phone, side = ph ? 190 : 210;
+    const panels = ph ? [[85, 52], [85, 344]] : [[80, 64], [430, 64]];
     const [[ax, ay], [bx, by]] = panels;
     const key = (x, y, dx, dy) => g({},
-      circle(x + 6, y - 4, 5, { cls: 'l2-tasty' }), text(x + 18, y, 'a tasted papaya, tasty', { anchor: 'start', cls: 'k-label' }),
-      circle(x + dx + 6, y + dy - 4, 5, { cls: 'l2-plain' }), text(x + dx + 18, y + dy, 'a tasted papaya, not tasty', { anchor: 'start', cls: 'k-label' }));
+      circle(x + 6, y - 4, 5, { cls: 'l2-tasty' }), text(x + 18, y, 'a labelled message, junk', { anchor: 'start', cls: 'k-label' }),
+      circle(x + dx + 6, y + dy - 4, 5, { cls: 'l2-plain' }), text(x + dx + 18, y + dy, 'a labelled message, keep', { anchor: 'start', cls: 'k-label' }));
     return [
       math(ax + side / 2, ay - 18, ['the truth, f'], { cls: 'k-name' }),
       math(bx + side / 2, by - 18, ['the memorizer, h', { sub: 'S' }], { cls: 'k-name' }),
       square(ax, ay, side, false),
       square(bx, by, side, true),
-      text(ax + side / 2, ay + side + 20, 'whole square: area 2', { cls: 'k-tick' }),
-      text(ax + side / 2, ay + side + 38, 'half of all papayas are tasty', { cls: 'k-tick' }),
-      text(bx + side / 2, by + side + 20, 'tasty only at the tasted tasty dots', { cls: 'k-tick' }),
+      text(ax + side / 2, ay + side + 20, 'share of capitals, 0 to 1', { cls: 'k-tick' }),
+      text(ax + side / 2, ay + side + 38, 'half of all mail is junk', { cls: 'k-tick' }),
+      text(bx + side / 2, by + side + 20, 'junk only at the junk dots', { cls: 'k-tick' }),
       math(bx + side / 2 - (ph ? 0 : 62), by + side + (ph ? 46 : 48), [...LS, ' = 0'], { cls: 'k-math' }),
       math(bx + side / 2 + (ph ? 0 : 70), by + side + (ph ? 72 : 48), [...LD, ' = 1/2'], { cls: 'l2-math-accent' }),
-      ph ? key(56, 624, 0, 22) : key(140, 376, 232, 0),
+      ph ? key(72, 648, 0, 22) : key(130, 390, 250, 0),
     ];
   };
 
@@ -156,17 +148,18 @@ export default k => {
     const cx = ph ? 180 : 232, cy = ph ? 214 : 214, R = ph ? 156 : 172, sc = ph ? 0.86 : 1;
     const ovals = OVALS.map(([n, dx, dy, rx, ry, rot, lx, ly], i) => {
       const ox = cx + dx * sc, oy = cy + dy * sc;
+      const entry = i ? { anim: { k: 'in', d: 0.3 + i * 0.8, len: 0.6 } } : {};
       return [
-        step(i + 1, `the tuples on which h ${n} is consistent`, g({ anim: { k: 'in', d: 0.3 + i * 0.8, len: 0.6 } }, ell(ox, oy, rx * sc, ry * sc, rot, 'l2-oval-fill'))),
-        step(i + 1, `outline and name of h ${n}`, g({ anim: { k: 'in', d: 0.3 + i * 0.8, len: 0.6 } },
+        step(i + 1, `the lists on which h ${n} is consistent`, g(entry, ell(ox, oy, rx * sc, ry * sc, rot, 'l2-oval-fill'))),
+        step(i + 1, `outline and name of h ${n}`, g(entry,
           ell(ox, oy, rx * sc, ry * sc, rot, 'l2-oval'),
           math(cx + lx * sc, cy + ly * sc + 6, ['h', { sub: n }], { cls: 'l2-oval-name' }))),
       ];
     });
     const fills = ovals.map(o => o[0]), outlines = ovals.map(o => o[1]);
     const dotA = [cx - 112 * sc, cy - 54 * sc], dotB = [cx - 70 * sc, cy + 118 * sc];
-    const lines = [['each point: one possible tuple', 'of m messages'], ['each oval: the tuples on which', 'one bad hypothesis is consistent'],
-      ['M, shaded: the union of the', 'ovals, the misleading tuples']];
+    const lines = [['each point: one possible list', 'of m messages'], ['each oval: the lists on which', 'one bad hypothesis is consistent'],
+      ['M, shaded: the union of the', 'ovals, the misleading lists']];
     const nx = ph ? 16 : 440, ny = ph ? 404 : 96;
     const notes = [lines.map((pair, i) => pair.map((t, j) => text(nx, ny + i * 46 + j * 17, t, { anchor: 'start', cls: 'k-label' }))),
       text(nx, ny + 3 * 46 + 6, 'the proof bounds each oval,', { anchor: 'start', cls: 'k-note' }),
@@ -174,12 +167,12 @@ export default k => {
     const labY = cy - R + (ph ? 60 : 66);
     return [
       circle(cx, cy, R, { cls: 'l2-universe' }),
-      text(cx, cy - R - 12, 'all tuples of m messages', { cls: 'k-name' }),
+      text(cx, cy - R - 12, 'all lists of m messages', { cls: 'k-name' }),
       fills, outlines,
       step(5, 'M is the union of all nine ovals; four are drawn, five more are not', g({ anim: { k: 'in', d: 3.6, len: 0.6 } },
         text(cx + 100 * sc, cy + 96 * sc, 'and 5 more', { cls: 'k-tick' }),
         text(cx + 138 * sc, cy - 56 * sc, 'M', { cls: 'l2-big-accent' }))),
-      step(6, 'our eight examples lie inside the h U oval only; another tuple lies outside every oval and is safe', g({ anim: { k: 'in', d: 4.4, len: 0.6 } },
+      step(6, 'our eight examples lie inside the h U oval only; another list lies outside every oval and is safe', g({ anim: { k: 'in', d: 4.4, len: 0.6 } },
         line(dotA[0], dotA[1] - 6, dotA[0], labY + 6, { cls: 'k-guide' }),
         text(dotA[0] + 6, labY - 15, 'our eight', { anchor: 'start', cls: 'k-label' }),
         circle(dotA[0], dotA[1], 5, { cls: 'l2-dot-ink' }),
@@ -305,16 +298,16 @@ export default k => {
 
   return [
     fig('framework', [348, 720], 'Who knows what',
-      'The statistical learning framework as a pipeline: a hidden world holds how often each message arrives and its correct label; messages are drawn and labelled into the training sequence S, the learner runs ERM over a class chosen before the data and returns h S; the empirical risk is computed from S alone, while the true risk needs the hidden world.',
+      'The statistical learning framework as a pipeline: a hidden world holds how often each message arrives and its correct label; messages are drawn and labelled into the training sequence S, and the learner, which sees only S, returns a rule h; the empirical risk is computed from S alone, while the true risk needs the hidden world.',
       'The dashed box is hidden from the learner: how often each message arrives, and its correct label. Examples are drawn and labelled from it into S, the only thing the learner sees. The learner can compute the empirical risk of its hypothesis from S; only someone who knows the world can compute the true risk.',
       framework),
-    fig('overfit', [400, 660], 'A perfect memory, a coin on the world',
-      'Two copies of a square of area 2 holding an inner square of area 1 where papayas are tasty, with the same twelve tasted papayas; on the left the truth marks the inner square tasty; on the right the memorizer says tasty only at the tasted tasty points, so it is wrong on the whole inner square: empirical risk 0, true risk one half.',
-      'Left, the truth: a papaya is tasty exactly inside the inner square, half the area. Right, the memorizer: tasty only at the tasted papayas that were tasty, which have no area at all. It gets every tasted papaya right, and is wrong on the whole inner square.',
+    fig('overfit', [420, 690], 'A perfect memory, a coin on the world',
+      'Two copies of a square of messages, where the right half is junk, with the same fourteen labelled messages; on the left the truth marks the right half junk; on the right the memorizer says junk only at the labelled junk points, so it is wrong on the whole right half: empirical risk 0, true risk one half.',
+      'Left, the truth: junk is exactly the right half. Right, the memorizer: junk only at the junk messages it has seen, which cover no area at all. Every labelled message is right, and the whole junk half is wrong.',
       overfit),
     fig('misleading', [420, 580], 'Misleading training sequences',
-      'A large circle of all tuples of m messages with four overlapping ovals, one per bad hypothesis of the tiny world (h U, h F, h FL, h UN, and five more not drawn); their shaded union is the misleading set M; our eight examples lie inside the h U oval only, and a safe tuple lies outside every oval.',
-      'Each oval holds the tuples on which one bad hypothesis makes no mistakes; their union, shaded, is the misleading set M. Our eight examples sit in the oval of the “unknown sender” rule alone. A tuple outside every oval is safe: no bad hypothesis survives it.',
+      'A large circle of all lists of m messages with four overlapping ovals, one per bad hypothesis of the tiny world (h U, h F, h FL, h UN, and five more not drawn); their shaded union is the misleading set M; our eight examples lie inside the h U oval only, and a safe list lies outside every oval.',
+      'Each oval holds the lists on which one bad hypothesis makes no mistakes; their union, shaded, is the misleading set M. Our eight examples sit in the oval of the “unknown sender” rule alone. A list outside every oval is safe: no bad hypothesis survives it.',
       misleading, 6),
     fig('tangent', [380, 580], 'A line under a curve',
       'The curve e to the minus a and the line 1 minus a for a from minus 0.5 to 1.5; they touch at a = 0 and the curve stays above the line everywhere; the gap is 0.9500 against 0.9512 at 0.05, 0.8000 against 0.8187 at 0.2, and 0.5000 against 0.6065 at 0.5.',

@@ -7,13 +7,13 @@
   },
   "overfit": {
     "title": "A perfect memory, a coin on the world",
-    "caption": "Left, the truth: a papaya is tasty exactly inside the inner square, half the area. Right, the memorizer: tasty only at the tasted papayas that were tasty, which have no area at all. It gets every tasted papaya right, and is wrong on the whole inner square.",
+    "caption": "Left, the truth: junk is exactly the right half. Right, the memorizer: junk only at the junk messages it has seen, which cover no area at all. Every labelled message is right, and the whole junk half is wrong.",
     "animated": false,
     "phone": true
   },
   "misleading": {
     "title": "Misleading training sequences",
-    "caption": "Each oval holds the tuples on which one bad hypothesis makes no mistakes; their union, shaded, is the misleading set M. Our eight examples sit in the oval of the “unknown sender” rule alone. A tuple outside every oval is safe: no bad hypothesis survives it.",
+    "caption": "Each oval holds the lists on which one bad hypothesis makes no mistakes; their union, shaded, is the misleading set M. Our eight examples sit in the oval of the “unknown sender” rule alone. A list outside every oval is safe: no bad hypothesis survives it.",
     "animated": true,
     "phone": true
   },

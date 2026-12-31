@@ -2,12 +2,132 @@
 "symbol epsilon":
   symbol: "ε"
   kind: symbol
-  only: ["2"]
-  tip: "The error you’re willing to accept, for instance 1%."
-  formal: A number strictly between 0 and 1. The goal is \(L_{\mathcal D}(h) \le \varepsilon\).
+  tip: "How much error, or extra error, you’re willing to accept."
+  formal: A positive number, the accuracy part of a promise.
 "symbol delta":
   symbol: "δ"
   kind: symbol
-  only: ["2", "3", "4"]
   tip: "The chance you accept of getting unlucky examples and missing your error target."
-  formal: A number strictly between 0 and 1: the largest acceptable probability, over the draw of the examples, of missing the accuracy goal.
+  formal: A number strictly between 0 and 1, the largest acceptable probability, over the draw of the examples, of missing the accuracy goal.
+training sequence:
+  also: [training sequences]
+  kind: idea
+  tip: "Everything your users labelled, in the order it came in, without removing duplicates."
+  formal: A finite list of labelled examples, not a set, so order and repeats count.
+hypothesis:
+  also: [hypotheses]
+  kind: idea
+  tip: "A rule the filter could use: it gives every message a label, even a message it has never seen."
+  formal: A function from the domain \(\mathcal X\) to the labels, also called a predictor.
+empirical risk:
+  kind: idea
+  tip: "How badly the rule does on your labelled examples, on average: for junk or keep, the share it gets wrong."
+  formal: The average loss of \(h\) over the examples of \(S\), written \(L_S(h)\).
+true risk:
+  kind: idea
+  tip: "How badly the rule does on mail as it really arrives. You care about it and can’t compute it."
+  formal: The expected loss on a fresh example; for junk or keep, the chance of a mistake.
+empirical risk minimization:
+  also: [ERM]
+  kind: idea
+  tip: "Search the allowed rules and return one that does best on your labelled examples."
+  formal: \(\mathrm{ERM}_{\mathcal H}(S) \in \operatorname{argmin}_{h \in \mathcal H} L_S(h)\).
+overfitting:
+  also: [overfit]
+  kind: idea
+  tip: "Doing great on the examples you have and badly on everything else."
+  formal: Small empirical risk \(L_S(h)\) together with large true risk.
+realizability:
+  kind: idea
+  tip: "The assumption that one of the allowed rules is never wrong."
+  formal: Some \(h^\star \in \mathcal H\) has \(L_{(\mathcal D, f)}(h^\star) = 0\).
+i.i.d.:
+  kind: idea
+  tip: "Every example is drawn from the same distribution, and one draw has no influence on another."
+  formal: Independently and identically distributed, written \(S \sim \mathcal D^m\).
+bad hypothesis:
+  also: [bad hypotheses]
+  kind: idea
+  tip: "A rule that is wrong on more mail than you’re willing to accept."
+  formal: A member \(h\) of \(\mathcal H\) with true risk above \(\varepsilon\). \(\mathcal H_B\) collects them.
+misleading:
+  kind: idea
+  only: ["2"]
+  tip: "A list of messages on which some bad rule makes no mistake, so it looks as good as the truth."
+  formal: \(S|_x \in M = \{ S|_x : \exists h \in \mathcal H_B, L_S(h) = 0 \}\).
+finite-class guarantee:
+  kind: idea
+  tip: "With a finite list of rules that contains the truth, enough random labels make the winner almost as good as promised."
+  formal: If realizability and i.i.d. hold and \(m \ge \log(|\mathcal H| / \delta) / \varepsilon\), then with probability at least \(1 - \delta\) every ERM hypothesis has true risk at most \(\varepsilon\).
+conjunctions of literals:
+  kind: mail
+  tip: "Rules joined with “and”, where each feature must be on, must be off, or doesn’t matter."
+"symbol d":
+  symbol: "cal D"
+  kind: symbol
+  tip: "How often each thing arrives, message or example. The learner never sees it."
+  formal: A probability distribution.
+"symbol f":
+  symbol: "f"
+  kind: symbol
+  only: ["2"]
+  tip: "The correct label of every message, which the learner never gets to see."
+  formal: A function \(f: \mathcal X \to \mathcal Y\) with \(y_i = f(x_i)\).
+"symbol domain":
+  symbol: "cal X"
+  kind: symbol
+  tip: "Everything that could show up to be labelled. In the mail room, every possible message."
+"symbol label set":
+  symbol: "cal Y"
+  kind: symbol
+  tip: "The set of possible labels."
+"symbol h b":
+  symbol: "cal H_B"
+  kind: symbol
+  tip: "The bad rules: allowed, but wrong on more than ε of the mail."
+"symbol h pairs":
+  symbol: "cal H_≤2"
+  kind: symbol
+  tip: "Every rule that looks at one feature, or at two joined with “and”."
+"symbol m set":
+  symbol: "M"
+  kind: symbol
+  only: ["2"]
+  tip: "All the message lists on which some bad rule makes no mistake."
+"symbol messages only":
+  symbol: "S |_x"
+  kind: symbol
+  tip: "The messages of S, with the labels taken off."
+"symbol ls":
+  symbol: "L_S"
+  kind: symbol
+  tip: "“L sub S”, the empirical risk: how badly the rule does on the examples in S, on average."
+"symbol size":
+  symbol: "| cal H |"
+  kind: symbol
+  tip: "How many rules the class holds."
+"symbol h s":
+  symbol: "h_S"
+  kind: symbol
+  tip: "The rule the learner built from S. S is random, so this rule is too."
+"symbol h star":
+  symbol: "h^⋆"
+  kind: symbol
+  only: ["2"]
+  tip: "“h star”: an allowed rule that is never wrong. The star only means “the good one”."
+"formula class size times":
+  tex: "|\\mathcal H| e^{-\\varepsilon m}"
+  kind: symbol
+  tip: "The ceiling on the chance of failing: one exponential for every rule in the class."
+"formula one bad":
+  tex: e^{-\varepsilon m}
+  kind: symbol
+  tip: "A ceiling on the chance that one bad rule survives m labels."
+"formula needed":
+  tex: m \ge \log(|\mathcal H| / \delta) / \varepsilon
+  kind: symbol
+  tip: "This many labels is enough for the promise. Fewer might do; the guarantee just doesn’t say."
+"formula pair":
+  tex: h_{jk}(x) = x_j \wedge x_k
+  kind: symbol
+  tip: "Say junk only when features j and k are both on."
