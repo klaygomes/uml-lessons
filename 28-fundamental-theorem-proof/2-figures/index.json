@@ -1,19 +1,25 @@
 {
+  "meet": {
+    "title": "Floor and ceiling have the same shape",
+    "caption": "Noisy mail, for small ε and δ: the same d and the same ε² at both ends. What is left between them is a logarithm and large constants. Clean mail costs about 1/ε instead, and the d/ε part of its floor is not proved in this lesson.",
+    "animated": false,
+    "phone": true
+  },
   "ceiling-floor": {
     "title": "A floor, a ceiling and a gap",
-    "caption": "Below the floor no learner can reach ε = 0.1 with confidence 0.95; above the ceiling ERM is proved to. The certificate’s 500 and 76 both sit where nobody has a proof, so the auditor cannot sign either line.",
+    "caption": "Up to 268 labels no learner can reach ε = 0.1 with confidence 0.95 on noisy mail; above each ceiling a theorem says ERM does. The certificate’s 500 and 76 are not covered by either theorem.",
     "animated": false,
     "phone": true
   },
   "ceiling-chain": {
     "title": "From counting to a sample size",
-    "caption": "The noisy ceiling as a chain: count the loss vectors, bound the count, turn it into a Rademacher complexity, then into a gap between true and empirical risk on both sides, and solve for m.",
+    "caption": "The noisy ceiling as a chain: count the loss vectors, bound the count, turn it into a Rademacher complexity, then into a gap between true and empirical risk on both sides, solve for m, and put ε/2 in for ERM.",
     "animated": false,
     "phone": true
   },
   "two-worlds": {
     "title": "Two worlds that look alike",
-    "caption": "With few labels, both worlds produce mostly the same counts, and no rule can tell which world made them. The shapes pull apart only slowly: the majority vote is wrong 0.379 of the time at 10 labels, 0.186 at 80 and 0.041 at 300.",
+    "caption": "With few labels, both worlds produce mostly the same counts, and no rule can reliably tell which world made them. The shapes pull apart only slowly: the majority vote is wrong 0.379 of the time at 10 labels, 0.186 at 80 and 0.041 at 300.",
     "animated": true,
     "phone": true
   },

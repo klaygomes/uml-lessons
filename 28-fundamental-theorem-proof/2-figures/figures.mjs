@@ -20,15 +20,15 @@ export default k => {
     const ph = L.phone, sl = L.slug;
     const x0 = ph ? 16 : 24, x1 = ph ? 304 : 576;
     const X = v => x0 + (Math.log10(v) - 1) / 6 * (x1 - x0);
-    const floorV = 80.47, ceilV = 547743, certN = 500, cleanCeil = 2240, certC = 76;
+    const floorV = 80.47, twoV = 268, ceilV = 547743, certN = 500, cleanCeil = 2240, certC = 76;
     const sTop = ph ? 108 : 76, sH = 28, sBot = sTop + sH;
-    const fx = X(floorV), cx = X(ceilV), kx = X(certN);
+    const fx = X(floorV), tx = X(twoV), cx = X(ceilV), kx = X(certN);
     const decades = [1, 2, 3, 4, 5, 6, 7].map(e => X(10 ** e));
     const bandLabels = ph
-      ? [T(x1, 40, 'certified for ERM', 'k-label', 'end'), T((fx + cx) / 2, 64, 'not ruled out, not proved', 'k-label', 'middle'), T(x0, 88, 'no learner can', 'k-label')]
-      : [T(x0, sTop - 10, 'no learner can'), T((fx + cx) / 2, sTop - 10, 'not ruled out, not proved', 'k-label', 'middle'), T(x1, sTop - 10, 'certified for ERM', 'k-label', 'end')];
+      ? [T(x1, 40, 'certified for ERM', 'k-label', 'end'), T((fx + cx) / 2, 64, 'neither theorem decides', 'k-label', 'middle'), T(x0, 88, 'no learner can', 'k-label')]
+      : [T(x0, sTop - 10, 'no learner can'), T((fx + cx) / 2, sTop - 10, 'neither theorem decides', 'k-label', 'middle'), T(x1, sTop - 10, 'certified for ERM', 'k-label', 'end')];
     const okMark = ph ? check(x1 - 140, 36, { cls: 'k-check l28-check' }) : check(x1 - 136, sTop - 14, { cls: 'k-check l28-check' });
-    const cTop = ph ? 240 : 216, cH = 12;
+    const cTop = ph ? 290 : 216, cH = 12;
     const ccx = X(cleanCeil), ckx = X(certC);
     const cleanLabels = ph
       ? [rich(x0, cTop + cH + 20, ['certificate ', '76'], 'k-num-accent'), T(ccx, cTop + cH + 40, 'ceiling 2,240', 'k-num', 'middle')]
@@ -36,11 +36,14 @@ export default k => {
     return [
       T(x0, ph ? 18 : 30, ph ? 'Noisy line, ε = 0.1, δ = 0.05' : 'Noisy line: d = 2, ε = 0.1, δ = 0.05', 'k-name'),
       bandLabels, okMark,
-      rect(x0, sTop, fx - x0, sH, { fill: `url(#${sl}-hatch)`, cls: 'k-bar-hatch' }),
-      rect(fx, sTop, cx - fx, sH, { cls: 'l28-plain' }),
+      rect(x0, sTop, tx - x0, sH, { fill: `url(#${sl}-hatch)`, cls: 'k-bar-hatch' }),
+      rect(tx, sTop, cx - tx, sH, { cls: 'l28-plain' }),
+      line(fx, sTop, fx, sBot + 4, { cls: 'k-axis' }),
       rect(cx, sTop, x1 - cx, sH, { cls: 'l28-ok' }),
       line(kx, sTop - 4, kx, sBot + 4, { cls: 'l28-cert' }),
       T(kx + 6, sTop + sH / 2 + 4, 'certificate 500', 'k-num-accent'),
+      ph ? [T(x0, sBot + 84, 'hatched: ruled out, up to 268', 'k-tick'), T(x0, sBot + 102, 'tick: where the floor formula stops', 'k-tick')]
+        : T((x0 + x1) / 2, sBot + 64, 'hatched: ruled out, up to 268. The tick is where the floor formula stops.', 'k-tick', 'middle'),
       decades.map(x => line(x, sBot, x, sBot + 5, { cls: 'k-axis' })),
       T(ph ? x0 : fx, sBot + 22, 'floor 80.47', 'k-num', ph ? 'start' : 'middle'),
       T(ph ? x1 : cx, sBot + 22, 'ceiling 547,743', 'k-num', ph ? 'end' : 'middle'),
@@ -66,6 +69,8 @@ export default k => {
       [['|', ...LD, ' − ', ...LS, '| ≤'], ['2√((8d log(em/d) + 2 log(4/δ)) / m)']]],
     ['solve for m', [['m ≥ (64d log(64/ε', { sup: '2' }, ') + 16 log(4/δ)) / ε', { sup: '2' }]],
       [['m ≥ (64d log(64/ε', { sup: '2' }, ') + 16 log(4/δ)) / ε', { sup: '2' }]]],
+    ['ERM needs ε/2', [['m ≥ (256d log(256/ε', { sup: '2' }, ') + 64 log(4/δ)) / ε', { sup: '2' }]],
+      [['m ≥ (256d log(256/ε', { sup: '2' }, ')'], ['     + 64 log(4/δ)) / ε', { sup: '2' }]]],
   ];
 
   const ceilingChain = L => {
@@ -94,6 +99,28 @@ export default k => {
       out.push(T(16, y + 8, 'Each step feeds the next.', 'k-note'));
     }
     return out;
+  };
+
+  const meet = L => {
+    const ph = L.phone, sl = L.slug;
+    const x0 = ph ? 16 : 24, x1 = ph ? 304 : 576, W = x1 - x0;
+    const a = x0 + W * 0.3, b = x0 + W * 0.7;
+    const row = (y, name, lo, hi, gap) => [
+      T(x0, y, name, 'k-name'),
+      rect(x0, y + 30, a - x0, 30, { fill: `url(#${sl}-hatch)`, cls: 'k-bar-hatch' }),
+      rect(a, y + 30, b - a, 30, { cls: 'l28-plain' }),
+      rect(b, y + 30, x1 - b, 30, { cls: 'l28-ok' }),
+      T(x0, y + 22, 'no learner can', 'k-label'),
+      T(x1, y + 22, 'ERM can', 'k-label', 'end'),
+      rich(a, y + 78, lo, 'k-num', 'middle'),
+      rich(b, y + 78, hi, 'k-num', 'middle'),
+      T((x0 + x1) / 2, y + (ph ? 100 : 50), gap, ph ? 'k-tick' : 'k-label', 'middle'),
+    ];
+    return [
+      row(ph ? 20 : 28, ph ? 'Noisy mail' : 'Noisy mail: both ends grow like d/ε²', ['d/ε', { sup: '2' }], ['d log(1/ε)/ε', { sup: '2' }], ph ? 'between: a log and constants' : 'a log, constants'),
+      row(ph ? 160 : 150, ph ? 'Clean mail' : 'Clean mail: d/ε is enough, up to a log', ['log(1/δ)/ε'], ['d log(1/ε)/ε'], ph ? 'the floor’s d/ε is not proved here' : 'd/ε floor: not here'),
+      T((x0 + x1) / 2, ph ? 300 : 262, ph ? 'more labels →' : 'more labels →   (δ terms and constants left out of the noisy row)', 'k-tick', 'middle'),
+    ];
   };
 
   const TW = DATA.two_worlds;
@@ -317,17 +344,21 @@ export default k => {
 
   const tw = TW.map(r => r.vote_fail.toFixed(3));
   return [
-    fig('ceiling-floor', [264, 312], 'A floor, a ceiling and a gap',
-      'Two number lines of label budgets on a log scale from 10 to 10,000,000. The noisy line has three bands: up to the floor at 80.47, no learner can; from there to the ceiling at 547,743, not ruled out and not proved; from 547,743 up, certified for ERM. The certificate’s 500 sits in the middle band. The clean line has only a ceiling, at 2,240, and the certificate’s 76 sits below it.',
-      'Below the floor no learner can reach ε = 0.1 with confidence 0.95; above the ceiling ERM is proved to. The certificate’s 500 and 76 both sit where nobody has a proof, so the auditor cannot sign either line.',
+    fig('meet', [276, 320], 'Floor and ceiling have the same shape',
+      'Two schematic lines of label budgets, without numbers. Noisy mail: for small epsilon and delta, below about d over epsilon squared no learner can; above about d log(1/epsilon) over epsilon squared ERM can; between them, a logarithm and constants. Clean mail: ERM can above about d log(1/epsilon) over epsilon; the floor proved here is only about log(1/delta) over epsilon.',
+      'Noisy mail, for small ε and δ: the same d and the same ε² at both ends. What is left between them is a logarithm and large constants. Clean mail costs about 1/ε instead, and the d/ε part of its floor is not proved in this lesson.',
+      meet),
+    fig('ceiling-floor', [264, 362], 'A floor, a ceiling and a gap',
+      'Two number lines of label budgets on a log scale from 10 to 10,000,000. The noisy line has three bands: up to the floor at 80.47, no learner can; the two-world argument carries that up to 268; from there to the ceiling at 547,743, neither theorem decides; from 547,743 up, certified for ERM. The certificate’s 500 sits in the middle band. The clean line has only a ceiling, at 2,240, and the certificate’s 76 sits below it.',
+      'Up to 268 labels no learner can reach ε = 0.1 with confidence 0.95 on noisy mail; above each ceiling a theorem says ERM does. The certificate’s 500 and 76 are not covered by either theorem.',
       ceilingFloor),
-    fig('ceiling-chain', [348, 470], 'From counting to a sample size',
-      'Six steps from top to bottom, each with its formula: the number of loss vectors equals the number of labellings; Sauer’s lemma bounds it by e m over d to the power d; Massart’s lemma bounds the Rademacher complexity by the square root of 2 d log(e m over d) over m; the lesson 26 bound gives one side of the gap between true and empirical risk; flipping the loss and a union bound give both sides; solving for m gives m at least 64 d log(64 over epsilon squared) plus 16 log(4 over delta), all over epsilon squared.',
-      'The noisy ceiling as a chain: count the loss vectors, bound the count, turn it into a Rademacher complexity, then into a gap between true and empirical risk on both sides, and solve for m.',
+    fig('ceiling-chain', [400, 556], 'From counting to a sample size',
+      'Seven steps from top to bottom, each with its formula: the number of loss vectors equals the number of labellings; Sauer’s lemma bounds it by e m over d to the power d; Massart’s lemma bounds the Rademacher complexity by the square root of 2 d log(e m over d) over m; the lesson 26 bound gives one side of the gap between true and empirical risk; flipping the loss and a union bound give both sides; solving for m gives m at least 64 d log(64 over epsilon squared) plus 16 log(4 over delta), all over epsilon squared; ERM needs half of epsilon, which turns 64 and 16 into 256 and 64.',
+      'The noisy ceiling as a chain: count the loss vectors, bound the count, turn it into a Rademacher complexity, then into a gap between true and empirical risk on both sides, solve for m, and put ε/2 in for ERM.',
       ceilingChain),
     fig('two-worlds', [312, 556], 'Two worlds that look alike',
       `Three panels for m = 10, 80 and 300 labels. In each, the chance of every fraction of junk labels is drawn twice: solid for the junk world, centred at 0.55, dashed for the keep world, centred at 0.45. The counts both worlds produce are shaded. As m grows the two shapes pull apart and the shaded part shrinks; the majority vote is wrong ${tw[0]}, ${tw[1]} and ${tw[2]} of the time.`,
-      `With few labels, both worlds produce mostly the same counts, and no rule can tell which world made them. The shapes pull apart only slowly: the majority vote is wrong ${tw[0]} of the time at 10 labels, ${tw[1]} at 80 and ${tw[2]} at 300.`,
+      `With few labels, both worlds produce mostly the same counts, and no rule can reliably tell which world made them. The shapes pull apart only slowly: the majority vote is wrong ${tw[0]} of the time at 10 labels, ${tw[1]} at 80 and ${tw[2]} at 300.`,
       twoWorlds, 3),
     fig('d-coins', [240, 424], 'Ten beams, thirty labels',
       `Ten balance beams, one per message c1 to c10, with a hidden direction box under each. Thirty labels land on random beams, about three each, filled squares for junk and hollow squares for keep, stacked on the junk arm or the keep arm: junk counts ${DC.junk.join(', ')} and keep counts ${DC.keep.join(', ')}. Then each beam tips toward its larger pile; one beam with equal piles stays level.`,

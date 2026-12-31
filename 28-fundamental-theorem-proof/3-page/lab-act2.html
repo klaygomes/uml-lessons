@@ -1,3 +1,23 @@
 <div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: file a certificate the auditor can sign</button>
+  <button type="button" class="k-primary" id="start-act2">Fix the bug: stamp the claims on the auditor’s desk</button>
 </div>
+<template id="stamp-lab">
+  <p data-s="head"></p>
+  <p class="k-q" data-s="card"></p>
+  <div class="row">
+    <button type="button" data-say="sign" aria-pressed="false">Sign: proved enough</button>
+    <button type="button" data-say="reject" aria-pressed="false">Reject: nobody can</button>
+    <button type="button" data-say="open" aria-pressed="false">Can’t tell from our proofs</button>
+  </div>
+  <div class="readout" aria-live="polite"><p data-s="verdict"></p></div>
+  <div class="row">
+    <button type="button" data-s="next" hidden>Next claim</button>
+    <button type="button" data-s="again" hidden>Take the next file</button>
+  </div>
+  <p class="k-streak" data-s="score"></p>
+</template>
+<style>
+#lab2 [hidden] { display: none !important; }
+#lab2 p { margin: 0; max-width: var(--layout-measure); }
+#lab2 .k-streak { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-soft); }
+</style>

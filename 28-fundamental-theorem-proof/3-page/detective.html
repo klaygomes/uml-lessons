@@ -1,0 +1,29 @@
+<div class="lab" id="detective">
+  <p class="k-q" data-d="case"></p>
+  <div class="k-bar" data-d="bar" aria-hidden="true"><i data-d="junk"></i></div>
+  <p class="k-seq" data-d="seq"></p>
+  <div class="row">
+    <button type="button" data-d="say1">It leans junk</button>
+    <button type="button" data-d="say0">It leans keep</button>
+  </div>
+  <div class="readout" aria-live="polite"><p data-d="verdict"></p></div>
+  <div data-d="after" hidden>
+    <div class="row">
+      <button type="button" data-d="next">Next case</button>
+    </div>
+    <div class="row" role="group" aria-label="Labels per case">
+      <span>Labels per case:</span>
+      <button type="button" data-n="10" aria-pressed="true">10</button>
+      <button type="button" data-n="100" aria-pressed="false">100</button>
+      <button type="button" data-n="1000" aria-pressed="false">1,000</button>
+    </div>
+  </div>
+</div>
+<style>
+#detective [data-d][hidden] { display: none !important; }
+#detective .k-bar { height: var(--space-5); border: var(--line-strong) solid var(--ink); position: relative; background: var(--paper); }
+#detective .k-bar i { display: block; height: 100%; background: var(--input); }
+#detective .k-bar::after { content: ''; position: absolute; left: 50%; top: calc(-1 * var(--space-1)); bottom: calc(-1 * var(--space-1)); border-left: var(--line-strong) dashed var(--ink); }
+#detective .k-seq { font-family: var(--font-mono); margin: 0; }
+#detective p { max-width: var(--layout-measure); }
+</style>

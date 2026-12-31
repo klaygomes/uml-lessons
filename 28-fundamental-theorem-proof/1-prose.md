@@ -1,10 +1,18 @@
 # Proving the Fundamental Theorem
 
-## The auditor’s question
+## The auditor sets a date
 
-At the end of the last review, someone from the research team asked whether you could prove the fundamental theorem of lesson 6a, both directions, with the exact rates. That question now has a deadline. The interval filter of lesson 6a, which scores every message with the spam score, a number between 0 and 1, and labels it junk when the score falls inside an interval it has learned, is about to get its first outside audit. The class of intervals has VC dimension 2 (it can label two messages every possible way, but never three), and the certificate your team filed back then rests on one sentence from lesson 6a: the fundamental theorem of statistical learning, quantitative version. Write \(d\) for the VC dimension, \(\varepsilon\) for the accuracy you ask for and \(\delta\) for the chance you allow the guarantee to fail. The theorem says the number of labels a class needs grows like \(d + \log(1/\delta)\) over \(\varepsilon^2\) when labels are noisy, and roughly like \(d \log(1/\varepsilon) + \log(1/\delta)\) over \(\varepsilon\) when some interval is perfect.
+The question from the review now has a date on it. The interval filter of [lesson 6a](../../06a-vc-dimension/3-page/3-page.html), which calls a message junk when its spam score falls inside a learned interval (VC dimension \(d = 2\)), gets its first outside audit on Friday. Its certificate has two lines, each promising a filter within \(\varepsilon = 0.1\) of the best interval, with confidence \(1 - \delta = 0.95\):
 
-The certificate has two lines. The clean line covers the mailboxes where one interval really does separate junk from keep. The noisy line covers the shared mailboxes, where users disagree and no interval is perfect. Both promise a filter within \(\varepsilon = 0.1\) of the best possible, with confidence \(1 - \delta = 0.95\), and both budgets were computed by plugging the numbers into the theorem’s shapes:
+- the **clean line**, for mailboxes where one interval really does separate junk from keep: **76 labels**;
+- the **noisy line**, for shared mailboxes, where users disagree: **500 labels**.
+
+Somebody on your team got those numbers from the fundamental theorem of lesson 6a, which gives the shape of the answer and hides two constants. They set both constants to 1. The auditor reads the certificate twice and puts down her pen. “Where is the proof that 1 works? And how do you know that fewer labels couldn’t have done the job?”
+
+Ouch. She’s asking for the two halves of one sentence: **with enough labels you’re safe, and with fewer nobody can be.** A number of labels that is proved to be enough is a **ceiling**. A number below which every learner is in trouble is a **floor**. Today you prove both, and you start with the half that sounds impossible. How can you prove anything about every learner there is, including the ones nobody has written yet?
+
+::: fold Where 76 and 500 came from, and the words we’ll use
+The class of intervals has **VC dimension** \(d = 2\): two messages can be labelled every possible way, three never can. Lesson 6a promises that, up to the constants, you need \((d + \log(1/\delta))/\varepsilon^2\) labels when they are noisy, and somewhere up to \((d \log(1/\varepsilon) + \log(1/\delta))/\varepsilon\) when some interval is perfect. Throughout, \(\log\) is the natural logarithm and \(e \approx 2.718\).
 
 ```python
 from math import log
@@ -15,267 +23,186 @@ realizable_shape = (d * log(1 / eps) + log(1 / delta)) / eps
 print(round(agnostic_shape), round(realizable_shape))
 ```
 
-It prints `500 76`. So the certificate says: 76 labels for the clean line, 500 for the noisy line.
+It prints `500 76`.
 
-The auditor reads it twice and puts down her pen. “Lesson 6a says there *are* constants \(C_1\) and \(C_2\) that make this true. You used 1 for both. Where is the proof that 1 works? And the lower constant: how do you know a smaller budget could not have done the job? If you can’t show me a floor and a ceiling, this certificate is a guess with a theorem’s name on it.”
+The other words, from earlier lessons. A **hypothesis class** \(\mathcal H\) is a set of rules \(h: \mathcal X \to \{0, 1\}\), where \(\mathcal X\) holds the messages and 1 means junk. A class **shatters** a set \(C\) of messages when its rules label them in all \(2^{|C|}\) ways, and \(d\) is the size of the largest set it shatters. A **training sequence** \(S \sim \mathcal D^m\) is \(m\) examples \(z_i = (x_i, y_i)\) drawn i.i.d. from a distribution \(\mathcal D\). The **true risk** \(L_{\mathcal D}(h)\) is the chance that \(h\) mislabels a fresh example, the **empirical risk** \(L_S(h)\) is the share of \(S\) it gets wrong, and **ERM** returns a rule with the smallest empirical risk. A learner \(A\) returns the rule \(A(S)\), and how far that falls short of the best in the class is its **estimation error**:
 
-She is right, and it is a little embarrassing. Lesson 6a stated the quantitative theorem and promised the proof for later. Your team has been quoting its rates ever since without anyone checking where they come from. This lesson pays that debt and answers the research team’s question. We will prove three things, each with explicit constants:
+\[ L_{\mathcal D}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D}(h) \]
+Tip: How much worse the learner’s rule is than the best rule it could have picked, both judged on fresh mail.
 
-1. **The ceiling with noisy labels**: enough labels, of order \((d \log(1/\varepsilon) + \log(1/\delta))/\varepsilon^2\), make ERM (lesson 2’s learner that returns a hypothesis with the smallest empirical risk) succeed for every distribution.
-2. **The floor with noisy labels**: fewer than about \((d + \log(1/\delta))/\varepsilon^2\) labels make *every* learner fail on some distribution.
-3. **The ceiling with clean labels**: when some hypothesis is perfect, order \((d \log(1/\varepsilon) + \log(1/\delta))/\varepsilon\) labels are enough, the faster \(1/\varepsilon\) rate.
+If the best interval errs on 12% of noisy mail and yours on 15%, the estimation error is 0.03. A run is a **miss** when it exceeds \(\varepsilon\). The **sample complexity** \(m_{\mathcal H}(\varepsilon, \delta)\) is the smallest number of examples with which some learner misses with probability at most \(\delta\), for every \(\mathcal D\) (lesson 3). When some rule in \(\mathcal H\) is perfect (the **realizable** case), a miss means true risk above \(\varepsilon\). A ceiling is an upper bound on \(m_{\mathcal H}\), proved for one learner. A floor is a lower bound, and it has to beat all of them.
+:::
 
-By the end you will rewrite both lines of the certificate with numbers you can defend, and you will see why no budget below the floor could ever be defended at all.
+## A case for a detective
 
-## What exactly must be proved
+Here is the smallest possible trouble. One message, call it \(c\), lands in a shared mailbox again and again. Users disagree about it. Exactly one of two things is true:
 
-Let’s set out the vocabulary, since every step below leans on it.
+- the **junk world**: each user calls it junk with chance 55%;
+- the **keep world**: each user calls it junk with chance 45%.
 
-A **hypothesis class** \(\mathcal H\) is a set of hypotheses \(h: \mathcal X \to \{0, 1\}\), where \(\mathcal X\) is the domain (here, spam scores) and the label 1 means junk. Its **VC dimension** \(d\) (lesson 6a) is the size of the largest set \(C\) of messages that \(\mathcal H\) **shatters**, that is, labels in all \(2^{|C|}\) possible ways, where \(|C|\) is the number of messages in \(C\). For intervals, \(d = 2\): any two scores can be labelled every way, but no three can, since “junk, keep, junk” would need a gap inside an interval.
+That’s a slightly bent coin, and you don’t know which way it’s bent. You get \(m\) flips (labels), and you name the world. Name the wrong one and your filter errs 55% of the time when 45% was possible: an estimation error of exactly \(0.55 - 0.45 = 0.1\).
 
-A training sequence \(S = (z_1, \dots, z_m)\) is \(m\) examples \(z_i = (x_i, y_i)\) drawn i.i.d. from a distribution \(\mathcal D\) over messages and labels; we write \(S \sim \mathcal D^m\). The **true risk** \(L_{\mathcal D}(h)\) is the chance that \(h\) mislabels a fresh example, and the **empirical risk** \(L_S(h)\) is the fraction of \(S\) that \(h\) gets wrong. The **best in the class** is \(\min_{h \in \mathcal H} L_{\mathcal D}(h)\), the smallest true risk any hypothesis in \(\mathcal H\) can reach. When a learner \(A\) returns \(A(S)\), the amount by which it falls short of the best in the class,
+::: guess
+With 100 labels on this one message, how often is the best possible detective still wrong?
 
-\[ L_{\mathcal D}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D}(h), \]
+- Almost never, under 1%: A hundred sounds like plenty. But 55 and 45 are very close, and a run of 100 wanders by about 5 either way.
++ About 16%: Yes. One case in six, with a hundred labels on a single message.
+- Nearly half the time: That would mean the labels teach nothing. They do teach, slowly.
 
-is its **estimation error**, as in lesson 5. Here \(A(S)\) is the hypothesis the learner returns on \(S\), \(L_{\mathcal D}(A(S))\) is its true risk, and the \(\min\) is the best in the class. In plain words: **how much worse the learner’s hypothesis is than the best one it could have picked.** If the best interval errs on 12% of noisy mail and the learner’s errs on 15%, the estimation error is 0.03. A run is a **miss** when the estimation error exceeds \(\varepsilon\).
+---
 
-A class is **agnostic PAC learnable** (lesson 3) when some learner, given enough examples, avoids a miss with probability at least \(1 - \delta\), for every distribution \(\mathcal D\). The **sample complexity** \(m_{\mathcal H}(\varepsilon, \delta)\) is the smallest number of examples for which some learner can promise this. When some hypothesis has true risk 0, the setting is **realizable**, and the promise is simply \(L_{\mathcal D}(A(S)) \le \varepsilon\).
+About 16%. At 10 labels it’s 38%, and at 1,000 it has finally dropped below 0.1%. Now try the job yourself.
+:::
 
-Two kinds of statement bracket the sample complexity, and it helps to name them now.
+[[detective]]
 
-- A **ceiling** says: this many examples are enough, for one particular learner. It is an upper bound on \(m_{\mathcal H}(\varepsilon, \delta)\).
-- A **floor** says: with fewer examples than this, *every* learner misses too often on some distribution. It is a lower bound on \(m_{\mathcal H}(\varepsilon, \delta)\).
+## Why no detective can do better
 
-A ceiling is proved by building a learner and analysing it. A floor is harder in spirit: you must defeat all learners at once, including ones nobody has invented yet. Lesson 5 did exactly this for the No-Free-Lunch theorem, and we will borrow its trick.
+You probably played the obvious way: go with the majority, flip a coin on a tie. Could something cleverer help? Weigh the order of the labels, look for streaks?
 
-Throughout, \(\log\) is the natural logarithm, and \(e \approx 2.718\) is its base.
+Start with two labels, which is small enough to count. Two junk labels in a row, written JJ, show up with chance \(0.55^2 = 0.3025\) in the junk world and \(0.45^2 = 0.2025\) in the keep world.
 
-[[diagram:ceiling-floor]]
+| labels seen | JJ | JK | KJ | KK |
+|---|---|---|---|---|
+| chance in the junk world | 0.3025 | 0.2475 | 0.2475 | 0.2025 |
+| chance in the keep world | 0.2025 | 0.2475 | 0.2475 | 0.3025 |
 
-The picture above is the certificate’s noisy line on a number line of budgets. Below the floor, no learner can succeed, whatever it does. Above the ceiling, ERM is proved to succeed. In between lies a band where nobody has a proof either way, and an auditor cannot sign there. The whole lesson is about pinning those two fences down.
+Whatever your rule says on seeing JJ, it’s wrong in one of those worlds, and in that world JJ happens with chance at least 0.2025, the **smaller** of the column’s two numbers. Every column charges you that toll.
 
-## The ceiling with noisy labels
+::: pencil
+Add up the smaller number of each column, and halve it (the two worlds are equally likely in your games). Then do the same for one label. What did the second label buy you?
 
-### The plan, in words
+:::: answer Check your answer
+Two labels: \((0.2025 + 0.2475 + 0.2475 + 0.2025)/2 = 0.45\). One label: \((0.45 + 0.45)/2 = 0.45\). The second label bought **nothing**. When it agrees with the first you’d have said the same anyway, and when it disagrees you’re at a tie.
+::::
+:::
 
-Lesson 4 gave the strategy. Call a training sequence **\(\varepsilon\)-representative** when every hypothesis in the class has empirical risk within \(\varepsilon\) of its true risk. If \(S\) is \(\varepsilon/2\)-representative, then ERM, which returns a hypothesis with the smallest empirical risk, has estimation error at most \(\varepsilon\). Write \(h_S\) for ERM’s output and \(h^\star\) for the best hypothesis in the class; then \(L_{\mathcal D}(h_S) \le L_S(h_S) + \varepsilon/2 \le L_S(h^\star) + \varepsilon/2 \le L_{\mathcal D}(h^\star) + \varepsilon\), where the outer steps are representativeness and the middle one is ERM picking the lowest empirical risk. So we need one thing: a number of examples that makes \(S\) representative with probability at least \(1 - \delta\).
+The sum of the smaller numbers is the **overlap** of the two worlds. Write \(y\) for a whole list of labels, \(P_1(y)\) for its chance in the junk world and \(P_0(y)\) for its chance in the keep world. A rule \(g\) reads \(y\) and names a world \(g(y)\). The unlucky world for this rule hurts at least as much as the average of the two, and that average is at least half the tolls:
 
-Lesson 26 built the tools for this: the Rademacher complexity, McDiarmid’s inequality to turn it into a guarantee, and Massart’s lemma to compute it for a finite set. Let’s recall the three facts we need before we use them.
-
-### Three facts from lesson 26
-
-Fix the training sequence and line up, for each hypothesis, its **loss vector**: entry \(i\) is its loss on example \(i\), 1 for a mistake and 0 otherwise. Collect these vectors in a set \(A \subseteq \mathbb R^m\), the set of real vectors of length \(m\). The **random signs** \(\sigma_1, \dots, \sigma_m\) are independent, each \(+1\) or \(-1\) with chance one half, the Rademacher variables of lesson 26. The **Rademacher complexity** of \(A\) is
-
-\[ R(A) = \frac{1}{m} \, \mathbb E_{\sigma} \left[ \sup_{a \in A} \sum_{i=1}^{m} \sigma_i a_i \right]. \]
-
-From the inside out:
-
-- \(a_i\) is coordinate \(i\) of a vector \(a\), the loss of one hypothesis on example \(i\).
-- \(\sum_{i=1}^{m} \sigma_i a_i\) adds up the losses, each with a random sign. Think of the signs as splitting the examples into two random halves, and the sum as “mistakes on the \(+\) half minus mistakes on the \(-\) half”; or think of them as random fake labels, pure noise.
-- \(\sup_{a \in A}\) (the supremum, which for a finite set is just the maximum) picks the vector that makes that sum as large as possible: the hypothesis that best fits this noise.
-- \(\mathbb E_{\sigma}\) averages over all \(2^m\) equally likely sign vectors, and \(\frac{1}{m}\) turns the total into a per-example rate.
-
-In plain words: **how well, on average, the class’s losses can fit pure noise on these very messages.** A class that can fit any noise is rich enough to fit the accidents of your training sequence too; a class that cannot is safe. On one example, with \(A = \{(0), (1)\}\), the sign is \(+1\) half the time (the best vector scores 1) and \(-1\) half the time (the best vector, \((0)\), scores 0), so \(R(A) = \tfrac12\). The snippet in Step 2 below computes this average exactly, by trying every sign vector.
-
-The second fact, lesson 26’s Rademacher generalization bound, turns this into a guarantee. Let \(\ell(h, z)\) be the loss of \(h\) on example \(z\), and suppose \(|\ell(h, z)| \le c\) for every \(h\) and \(z\), where the bars are absolute value. Write \(\ell \circ \mathcal H \circ S'\) for the set of loss vectors on a sequence \(S'\). Then, **with probability at least \(1 - \delta\) over \(S \sim \mathcal D^m\), every \(h \in \mathcal H\) satisfies**
-
-\[ L_{\mathcal D}(h) - L_S(h) \le 2 \, \mathbb E_{S' \sim \mathcal D^m} \left[ R(\ell \circ \mathcal H \circ S') \right] + c \sqrt{\frac{2 \log(2/\delta)}{m}}. \]
-
-Reading it: the left side is how much hypothesis \(h\) flatters itself on \(S\), true risk minus empirical risk. On the right, \(S'\) is another training sequence drawn from \(\mathcal D^m\), and \(\mathbb E_{S'}\) averages the Rademacher complexity of the loss vectors over all such sequences. The factor 2 comes from lesson 26’s symmetrization lemma (the ghost sample and the random signs), which bounds the *average*, over training sequences, of the worst self-flattery in the class. The last term is the price of confidence, and it comes from **McDiarmid’s inequality**: a function of \(m\) independent examples that no single example can move by more than \(c'\) stays within \(c'\sqrt{m \log(2/\delta)/2}\) of its average, except with probability \(\delta\). Changing one example moves every empirical risk, and so the worst self-flattery, by at most \(2c/m\); with \(c' = 2c/m\) the radius is exactly \(c\sqrt{2 \log(2/\delta)/m}\). It shrinks like \(1/\sqrt m\) and grows only with the log of \(1/\delta\). In plain words: **no hypothesis can look better on the training sequence than it really is by more than twice the class’s average Rademacher complexity plus a small confidence term.** With the 0-1 loss, \(c = 1\); at \(m = 10{,}000\) and \(\delta = 0.05\), the confidence term is \(\sqrt{2 \log 40 / 10{,}000} \approx 0.027\):
+::: formula
+\[ \part{worst}{\max_{b \in \{0,1\}} P_b[g(y) \neq b]} \ge \part{half}{\frac12} \part{sum}{\sum_{y}} \part{small}{\min\big(P_1(y), P_0(y)\big)} \]
 
 ```python
-from math import log, sqrt
-
-m, delta, c = 10_000, 0.05, 1
-step = 2 * c / m
-radius = step * sqrt(m * log(2 / delta) / 2)
-term = c * sqrt(2 * log(2 / delta) / m)
-print(round(radius, 4), round(term, 4))
+P1 = [0.3025, 0.2475, 0.2475, 0.2025]    # JJ JK KJ KK
+P0 = [0.2025, 0.2475, 0.2475, 0.3025]
+g = [1, 1, 0, 0]                # a rule: trust the first
+wrong1 = sum(p for p, say in zip(P1, g) if say != 1)
+wrong0 = sum(p for p, say in zip(P0, g) if say != 0)
+<<worst|worst = max(wrong1, wrong0)>>
+tolls = <<small|[min(p, q) for p, q in zip(P1, P0)]>>
+floor = <<half|0.5>> * <<sum|sum(tolls)>>
+print(round(worst, 4), round(floor, 4))
 ```
 
-It prints `0.0272 0.0272`: McDiarmid’s radius with one example’s reach \(2c/m\) is the bound’s confidence term.
+```text
+0.45 0.45
+```
 
-The third fact, **Massart’s lemma**, bounds the Rademacher complexity of a finite set. If \(A = \{a_1, \dots, a_N\}\) has \(N \ge 2\) vectors and \(\bar a = \frac1N \sum_{j=1}^{N} a_j\) is their average, then
+- small: One toll: the chance of this list in whichever world finds it rarer.
+  Here: 0.2025 for JJ.
+- sum: One toll for every possible list of \(m\) labels, \(2^m\) of them.
+  Here: the four tolls add to 0.9.
+- half: The two worlds share the bill.
+  Here: 0.45.
+- worst: \(P_b[g(y) \neq b]\) is the chance that the rule names the wrong world when world \(b\) is the real one. The \(\max\) takes the worse world.
+  Here: “trust the first label” is wrong 45% of the time in both.
+- all: **Whatever rule you write, one of the two worlds makes it wrong at least half the overlap of the time.**
+  Here: and the majority vote pays exactly that, never a cent more.
+:::
 
-\[ R(A) \le \max_{a \in A} \|a - \bar a\| \, \frac{\sqrt{2 \log N}}{m}. \]
+That last line is the heart of it. The majority names the world in which the list is more likely, so it pays only the toll. **No learner, however clever, beats it.** And the toll shrinks slowly, because the two worlds take a long time to look different:
 
-Here \(\|a - \bar a\|\) is the Euclidean length of the vector from the average to \(a\), the square root of the sum of its squared coordinates, and \(\max_{a \in A}\) takes the longest one, the set’s spread. In plain words: **a finite set fits noise no better than its spread times \(\sqrt{2\log N}\), divided by \(m\).** The log is what makes this useful: a million hypotheses cost only \(\sqrt{2 \log 10^6} \approx 5.3\). The Step 2 snippet checks it against the exact complexity.
+[[diagram:two-worlds]]
 
-Now we can follow the chain.
+How slowly? A short lemma about the overlap, folded below, gives a number. Write \(\varepsilon = 0.1\) for the gap between 55% and 45%. Every rule is wrong, in one world or the other, with probability at least
 
-[[diagram:ceiling-chain]]
+\[ \frac12 \left( 1 - \sqrt{1 - e^{-2m\varepsilon^2}} \right) \]
+Tip: No rule can be wrong less often than this, and it depends only on m times epsilon squared: m labels, epsilon the gap between 55% and 45%.
+Formal: Holds for \(\varepsilon^2 \le \frac12\).
 
-### Step 1: as many loss vectors as labellings
+Stare at \(m\varepsilon^2\), because the whole rate lives there. Make the coin 51 against 49 instead of 55 against 45: the difference shrinks five times, so you need **25 times** the flips. About 2,500 labels to be as sure as 100 made you before. That’s where the \(1/\varepsilon^2\) of the theorem comes from.
 
-Take eight messages with scores \(0, 1, \dots, 7\) (only their order matters) and some noisy labels, say junk at positions 2, 3 and 5. Each interval labels the eight messages somehow, and comparing with the users’ labels turns that labelling into a mistake pattern. How many different mistake patterns can intervals produce? Before you count, notice something: if you know the users’ labels, the labelling and the mistake pattern determine each other. A mistake at position \(i\) means “the opposite of \(y_i\)”, no mistake means “the same as \(y_i\)”. So there are exactly as many mistake patterns as labellings.
+::: fold The overlap lemma, and how the exponential gets in
+For two distributions on a finite set, add up the geometric means of the two probabilities: \(B = \sum_y \sqrt{P(y)Q(y)}\). This is the **Bhattacharyya coefficient**. It is 1 when the distributions are identical and 0 when they never overlap.
 
-Formally, fix \(S = ((x_1, y_1), \dots, (x_m, y_m))\) and let
+**The overlap lemma.** For any two probability distributions \(P, Q\) on a finite set,
 
-\[ A = \left\{ \left( \mathbb 1[h(x_1) \neq y_1], \dots, \mathbb 1[h(x_m) \neq y_m] \right) : h \in \mathcal H \right\}. \]
-
-The indicator \(\mathbb 1[\cdot]\) is 1 when the statement inside is true and 0 otherwise, so each coordinate is the 0-1 loss of \(h\) on one example. The braces collect one vector per hypothesis, and the colon reads “such that \(h\) ranges over \(\mathcal H\)”; two hypotheses with the same mistakes give the same vector, counted once. In plain words: **\(A\) is the set of all mistake patterns the class can make on this training sequence.** The map from labelling \((h(x_1), \dots, h(x_m))\) to mistake pattern flips coordinate \(i\) exactly when \(y_i = 1\), and flipping twice undoes it, so the map is a bijection. Hence \(|A|\) equals the number of labellings the class produces on \(x_1, \dots, x_m\), which is at most the growth function \(\tau_{\mathcal H}(m)\) of lesson 6b, the largest number of labellings the class makes on any \(m\) messages. By Sauer’s lemma, for \(m \ge d\),
-
-\[ |A| \le \tau_{\mathcal H}(m) \le \left( \frac{em}{d} \right)^d. \]
-
-On the left, the number of mistake patterns; in the middle, the most labellings of any \(m\) messages; on the right, Sauer’s polynomial, \(em/d\) raised to the power \(d\). In plain words: **a class of VC dimension \(d\) makes at most about \(m^d\) mistake patterns, not \(2^m\).** For intervals on eight messages, \((4e)^2 \approx 118\), against \(2^8 = 256\):
+::: formula
+\[ \part{over}{\sum_y \min\big(P(y), Q(y)\big)} \ge 1 - \sqrt{1 - \part{b}{B}^2} \]
 
 ```python
-from math import e
+from math import sqrt
 
-m, d = 8, 2
-y = (0, 0, 1, 1, 0, 1, 0, 0)
-cuts = [c - 0.5 for c in range(m + 1)]
-H_C = {tuple(int(a < x < b) for x in range(m))
-       for a in cuts for b in cuts if a <= b}
-A = {tuple(int(h_i != y_i) for h_i, y_i in zip(h, y))
-     for h in H_C}
-print(len(H_C), len(A), round((e * m / d) ** d, 1))
+P = [0.3025, 0.2475, 0.2475, 0.2025]
+Q = [0.2025, 0.2475, 0.2475, 0.3025]
+<<b|B = sum(sqrt(p * q) for p, q in zip(P, Q))>>
+over = <<over|sum(min(p, q) for p, q in zip(P, Q))>>
+print(round(over, 4), round(1 - sqrt(1 - B**2), 4))
 ```
 
-It prints `37 37 118.2`: 37 labellings, 37 mistake patterns, exactly as the bijection says, and Sauer’s bound sits comfortably above both.
+```text
+0.9 0.8589
+```
 
-### Step 2: Massart turns the count into a complexity
+- b: How alike the two worlds look, from 0 to 1.
+  Here: \(B = 0.99\), very alike.
+- over: The shared mass, the sum of the tolls.
+  Here: 0.9 with two labels.
+- all: **Two distributions that look alike in the square-root sense must share a lot of mass.**
+  Here: at least 0.8589, and the truth is 0.9.
+:::
 
-Every coordinate of a vector in \(A\) is 0 or 1, and every coordinate of the average \(\bar a\) lies between 0 and 1, so every coordinate of \(a - \bar a\) lies between \(-1\) and \(1\). Its square is at most 1, the sum of \(m\) such squares is at most \(m\), and so \(\|a - \bar a\| \le \sqrt m\). Massart’s lemma then gives
+*Proof.* Three short steps. First, \(\min(p, q) = \frac12(p + q - |p - q|)\), the average minus half the gap. Each distribution sums to 1, so \(\sum_y \min(P, Q) = 1 - \frac12 \sum_y |P(y) - Q(y)|\).
 
-\[ R(A) \le \sqrt m \cdot \frac{\sqrt{2 \log |A|}}{m} = \sqrt{\frac{2 \log |A|}{m}} \le \sqrt{\frac{2 d \log(em/d)}{m}}, \]
+Second, factor each gap, \(|p - q| = |\sqrt p - \sqrt q| \, (\sqrt p + \sqrt q)\), and apply the **Cauchy–Schwarz inequality**, \(\sum_y u_y v_y \le \sqrt{\sum_y u_y^2} \, \sqrt{\sum_y v_y^2}\):
 
-where the last step puts in Step 1’s \(|A| \le (em/d)^d\), whose log is \(d \log(em/d)\). In plain words: **the class’s Rademacher complexity on any training sequence is at most the square root of \(2d \log(em/d)\) over \(m\).** It does not depend on which sequence we drew, so it also bounds the average \(\mathbb E_{S'}\) in the second fact.
+\[ \sum_y |P(y) - Q(y)| \le \sqrt{\sum_y \big(\sqrt{P(y)} - \sqrt{Q(y)}\big)^2} \, \sqrt{\sum_y \big(\sqrt{P(y)} + \sqrt{Q(y)}\big)^2} \]
+Tip: The total gap between the two distributions is at most the product of two root sums, one of differences and one of sums of the square roots.
 
-Let’s check it by brute force on ten messages, where all \(2^{10} = 1{,}024\) sign vectors can be tried:
+Third, \((\sqrt p - \sqrt q)^2 = p + q - 2\sqrt{pq}\) sums to \(2 - 2B\), and \((\sqrt p + \sqrt q)^2\) sums to \(2 + 2B\). So \(\sum_y |P - Q| \le \sqrt{(2 - 2B)(2 + 2B)} = 2\sqrt{1 - B^2}\). Put this into the first step. \(\blacksquare\)
+
+**For our two worlds**, a sum over all lists of a product over labels factors into a product of sums over single labels:
+
+\[ B = \prod_{i=1}^{m} \left( \sqrt{\tfrac{1 + \varepsilon}{2} \cdot \tfrac{1 - \varepsilon}{2}} + \sqrt{\tfrac{1 - \varepsilon}{2} \cdot \tfrac{1 + \varepsilon}{2}} \right) = (1 - \varepsilon^2)^{m/2} \]
+Tip: Each label multiplies the likeness of the two worlds by the same number, a little under 1.
+
+So every rule, in one of the worlds, is wrong with probability at least
+
+\[ \frac12 \left( 1 - \sqrt{1 - (1 - \varepsilon^2)^m} \right) \]
+Tip: Half the overlap, with the lemma and B to the power 2 put in.
+
+**From a power to an exponential.** For \(0 \le x \le \frac12\),
+
+\[ \log(1 - x) \ge -\frac{x}{1 - x} \ge -2x \]
+Tip: For small x, the logarithm of one minus x is no lower than minus 2x.
+
+The first step holds because \(\log \frac{1}{1 - x} = \log\left(1 + \frac{x}{1 - x}\right) \le \frac{x}{1 - x}\), using \(\log(1 + u) \le u\). The second holds because \(1 - x \ge \frac12\). So if \(\varepsilon^2 \le \frac12\), then \((1 - \varepsilon^2)^m \ge e^{-2m\varepsilon^2}\). The function \(u \mapsto \frac12(1 - \sqrt{1 - u})\) grows with \(u\), which gives the bound with the exponential.
+
+**Check against exact numbers**, grouping lists by how many junk labels they hold:
 
 ```python
-from itertools import product
-from math import e, log, sqrt
+from math import comb, sqrt
 
-m, d = 10, 2
-y = (0, 0, 1, 1, 0, 1, 0, 0, 1, 0)
-cuts = [c - 0.5 for c in range(m + 1)]
-H_C = {tuple(int(a < x < b) for x in range(m))
-       for a in cuts for b in cuts if a <= b}
-A = {tuple(int(h != t) for h, t in zip(h_c, y)) for h_c in H_C}
-signs = list(product([-1, 1], repeat=m))
-R = sum(max(sum(s * a for s, a in zip(sig, v)) for v in A)
-        for sig in signs) / len(signs) / m
-massart = sqrt(2 * log(len(A)) / m)
-sauer = sqrt(2 * d * log(e * m / d) / m)
-print(len(A), round(R, 3), round(massart, 3), round(sauer, 3))
+def overlap(m, eps):
+    hi, lo = (1 + eps) / 2, (1 - eps) / 2
+    sum_min = bc = 0.0
+    for k in range(m + 1):
+        p1 = hi**k * lo**(m - k)
+        p0 = lo**k * hi**(m - k)
+        sum_min += comb(m, k) * min(p1, p0)
+        bc += comb(m, k) * sqrt(p1 * p0)
+    return sum_min, bc
+for m in (10, 80):
+    sum_min, bc = overlap(m, 0.1)
+    print(m, round(sum_min / 2, 4), round(bc, 4),
+          round((1 - 0.1**2) ** (m / 2), 4),
+          round((1 - sqrt(1 - bc**2)) / 2, 4))
 ```
 
-It prints `56 0.308 0.897 1.022`. The exact complexity is 0.308; Massart with the \(\sqrt m\) length gives 0.897, and Sauer’s count gives 1.022. Each step loosens the bound, which is the price of a proof that works for every class and every sequence. Ten messages is far too few for anything useful; the point is that the inequalities hold, and they shrink like \(\sqrt{\log m / m}\).
+It prints `10 0.3786 0.951 0.951 0.3454` and `80 0.1857 0.669 0.669 0.1284`. After \(m\) comes half the overlap, the majority vote’s exact error rate. Then \(B\) by brute force and by formula, which agree. Last, the lemma’s floor, safely below.
+:::
 
-### Step 3: both sides at once
-
-Put Step 2 into the second fact with \(c = 1\) and confidence \(\delta/2\). Since \(2\sqrt{x} = \sqrt{4x}\), twice the complexity bound is \(\sqrt{8 d \log(em/d)/m}\), and with probability at least \(1 - \delta/2\), every \(h\) has
-
-\[ L_{\mathcal D}(h) - L_S(h) \le \sqrt{\frac{8 d \log(em/d)}{m}} + \sqrt{\frac{2 \log(4/\delta)}{m}}. \]
-
-That is one side: no hypothesis looks much *better* on \(S\) than it is. We also need the other side, that none looks much *worse*. Here is the trick. Use the loss \(-\ell\) instead of \(\ell\). It is still bounded by \(c = 1\) in absolute value, its true and empirical risks are \(-L_{\mathcal D}(h)\) and \(-L_S(h)\), and its loss vectors are \(-A\). Flipping every vector does not change the Rademacher complexity, because \(\sigma\) and \(-\sigma\) are equally likely, so \(R(-A) = R(A)\): lesson 26’s shift-and-scale rule with factor \(-1\). The same argument, again at confidence \(\delta/2\), gives the same bound for \(L_S(h) - L_{\mathcal D}(h)\).
-
-Each of the two bounds fails with probability at most \(\delta/2\). By the **union bound** (lesson 2: the chance that at least one of several events happens is at most the sum of their chances), at least one fails with probability at most \(\delta\). So with probability at least \(1 - \delta\), both hold, and every \(h\) has
-
-\[ |L_{\mathcal D}(h) - L_S(h)| \le \sqrt{\frac{8 d \log(em/d)}{m}} + \sqrt{\frac{2 \log(4/\delta)}{m}} \le 2 \sqrt{\frac{8 d \log(em/d) + 2 \log(4/\delta)}{m}}. \]
-
-The last step uses \(\sqrt a + \sqrt b \le 2\sqrt{a + b}\), which holds because each of \(\sqrt a\) and \(\sqrt b\) is at most \(\sqrt{a + b}\). The bars on the left are absolute value: the gap between true and empirical risk, whichever way it points. In plain words: **with probability at least \(1 - \delta\), every interval’s training score is within this many points of its true score, all at once.** Here is the right-hand side for intervals at \(\delta = 0.05\):
-
-```python
-from math import e, log, sqrt
-
-d, delta = 2, 0.05
-def gap_bound(m):
-    inside = 8 * d * log(e * m / d) + 2 * log(4 / delta)
-    return 2 * sqrt(inside / m)
-for m in (1_000, 10_000, 119_191, 547_743):
-    print(m, round(gap_bound(m), 4))
-```
-
-It prints
-
-```
-1000 0.7048
-10000 0.2538
-119191 0.0821
-547743 0.0405
-```
-
-At a thousand labels the bound is useless (0.70 allows almost any gap), at ten thousand it says 0.25, and only in the hundreds of thousands does it get below 0.05. The last two rows are no accident; the next step explains where they come from.
-
-### Step 4: solving for \(m\)
-
-We want the bound to be at most a target \(\varepsilon\). Squaring and rearranging, that is
-
-\[ \frac{m \varepsilon^2}{4} \ge 8 d \log\left(\frac{em}{d}\right) + 2 \log\left(\frac{4}{\delta}\right). \]
-
-The trouble is that \(m\) appears on both sides, once inside a log. We need a way to pull it out, and a small lemma does it.
-
-The log curve bends down, so it never rises above a straight line that touches it: at \(x = 20\), \(\log 20 \approx 3.00\), while the line touching the curve at \(7\) has already climbed to \(\log 7 + 20/7 - 1 \approx 3.80\). A straight line in \(m\) is easy to solve for, so we swap the log for one.
-
-**The tangent-line lemma.** For all \(x > 0\) and \(t > 0\), \(\log x \le \log t + \frac{x}{t} - 1\).
-
-The right side is the tangent line to the log curve at the point \(t\): a straight line with slope \(1/t\) that touches the curve at \(x = t\). In plain words: **the log curve never rises above any of its tangent lines.**
-
-*Proof.* Let \(g(x) = \log t + x/t - 1 - \log x\). Its derivative \(1/t - 1/x\) is negative for \(x < t\) and positive for \(x > t\), so \(g\) is smallest at \(x = t\), where \(g(t) = \log t + 1 - 1 - \log t = 0\). So \(g(x) \ge 0\) everywhere. \(\blacksquare\)
-
-Now choose the tangent point cleverly. Apply the lemma with \(x = em/d\) and \(t = 64e/\varepsilon^2\), and multiply by \(8d\):
-
-\[ 8d \log\left(\frac{em}{d}\right) \le 8d \log\left(\frac{64e}{\varepsilon^2}\right) + 8d \cdot \frac{em}{d} \cdot \frac{\varepsilon^2}{64 e} - 8d = 8d \log\left(\frac{64}{\varepsilon^2}\right) + \frac{m \varepsilon^2}{8}. \]
-
-The middle term simplifies to \(m\varepsilon^2/8\), and \(\log(64e/\varepsilon^2) - 1 = \log(64/\varepsilon^2)\) because \(\log e = 1\). So the requirement is met as soon as
-
-\[ \frac{m\varepsilon^2}{4} \ge 8d \log\left(\frac{64}{\varepsilon^2}\right) + \frac{m\varepsilon^2}{8} + 2 \log\left(\frac{4}{\delta}\right), \]
-
-that is, as soon as \(m\varepsilon^2/8 \ge 8d \log(64/\varepsilon^2) + 2\log(4/\delta)\). Multiplying by \(8/\varepsilon^2\):
-
-**The ceiling for uniform convergence.** Let \(\mathcal H\) have VC dimension \(d \ge 1\). For every distribution \(\mathcal D\), every \(\varepsilon, \delta \in (0, 1)\), and every
-
-\[ m \ge \frac{64 \, d \log(64/\varepsilon^2) + 16 \log(4/\delta)}{\varepsilon^2}, \]
-
-a training sequence \(S \sim \mathcal D^m\) is \(\varepsilon\)-representative with probability at least \(1 - \delta\).
-
-Read it once more. The numerator has the VC dimension times a log of \(1/\varepsilon\), plus the log of \(1/\delta\); the whole is divided by \(\varepsilon^2\). In plain words: **about \(64 d \log(64/\varepsilon^2) + 16\log(4/\delta)\) labels per unit of \(\varepsilon^2\) make every hypothesis’s training score honest to within \(\varepsilon\).** (The value of \(m\) is far above \(d\), so Sauer’s form from Step 1 applies.)
-
-To get the learning guarantee, remember that ERM needs representativeness at level \(\varepsilon/2\). Putting \(\varepsilon/2\) in place of \(\varepsilon\) multiplies \(64/\varepsilon^2\) by 4 inside the log and the whole fraction by 4:
-
-**The ceiling with noisy labels.** ERM agnostically PAC learns \(\mathcal H\) with
-
-\[ m_{\mathcal H}(\varepsilon, \delta) \le \frac{256 \, d \log(256/\varepsilon^2) + 64 \log(4/\delta)}{\varepsilon^2}. \]
-
-For the certificate’s noisy line, \(d = 2\), \(\varepsilon = 0.1\), \(\delta = 0.05\):
-
-```python
-from math import log
-
-def tangent(x, t):
-    return log(t) + x / t - 1
-xs = [k / 10 for k in range(1, 10_001)]
-print(all(log(x) <= tangent(x, 7.0) + 1e-12 for x in xs))
-
-def m_uc(eps, delta, d):
-    return (64 * d * log(64 / eps**2)
-            + 16 * log(4 / delta)) / eps**2
-def m_agnostic(eps, delta, d):
-    return m_uc(eps / 2, delta, d)
-print(round(m_uc(0.1, 0.05, 2)), round(m_agnostic(0.1, 0.05, 2)))
-```
-
-It prints `True` (the log stays under its tangent at 10,000 test points) and `119191 547743`. Those are the two numbers from the table in Step 3: 119,191 labels make every interval honest to within 0.1, and 547,743 make it honest to within 0.05, which is what ERM needs for estimation error 0.1. The certificate claimed 500.
-
-### What this ceiling does and does not prove
-
-Look at the shape: \((d \log(1/\varepsilon) + \log(1/\delta))/\varepsilon^2\), up to constants. The theorem of lesson 6a promises \(d + \log(1/\delta)\) in the numerator, with no \(\log(1/\varepsilon)\) next to the \(d\). Our proof is off by that log factor. The log factor comes from Massart’s lemma, which measures the class at one scale. Removing it needs lesson 27’s chaining, which measures it at many scales at once, fed with a bound on the covering numbers of a class of VC dimension \(d\) that does not grow with \(m\); that covering bound is a separate, harder proof that this course does not give. So be honest with the auditor: the ceiling we have proved is the theorem’s shape up to a factor of \(\log(1/\varepsilon)\), with explicit constants, and its constants are large. Large, but proved.
-
-## The floor, part one: one message, two worlds
-
-### A game you cannot win
-
-Now switch sides. You are the adversary, and you want to embarrass every learner at once, using as few tools as possible. Here is the simplest weapon.
-
-Pick one message, call it \(c\), that the class can label either way: some hypothesis \(h^+\) in \(\mathcal H\) calls it junk and some \(h^-\) calls it keep. (Any class with VC dimension at least 1 has such a message.) Now build two worlds. In both, every message that arrives is \(c\). In the **junk world**, users label \(c\) junk 55% of the time and keep 45% of the time. In the **keep world**, it is the other way round. The best hypothesis in the junk world labels \(c\) junk and errs 45% of the time; labelling it keep errs 55% of the time. So whichever world you are in, guessing its direction wrong costs exactly \(0.55 - 0.45 = 0.1\) in true risk.
-
-The learner sees \(m\) labels of the same message and must decide which world it is in. That is all it can do. With 10 labels, how often do you think the best possible learner guesses wrong? Write down a number before you read on.
-
-The natural guess is the majority vote: say junk if more than half the labels say junk, flip a coin on a tie. Let’s simulate it, and compute its failure exactly with the binomial distribution: the number of labels that point the wrong way is a sum of \(m\) independent coins that each come up “wrong” with chance 0.45.
-
+::: fold The same error rates by simulation
 ```python
 import random
 from math import comb
@@ -302,120 +229,71 @@ It prints
 300 0.04 0.041
 ```
 
-With 10 labels, the vote is wrong almost 38% of the time. With 80, still 19%. Only around 300 does it drop below 5%. Here `k` counts the labels pointing the wrong way, `vote_loss` is 1 when they win the vote and one half on a tie, and the simulation lands on the exact value each time.
+Each line: labels, the error rate over 20,000 simulated games, and the exact one.
+:::
 
-Is the majority vote just a poor learner? No, and this is the heart of the floor: we will prove that *no* learner, however clever, can beat a certain bound in one of the two worlds. The lab lets you play the game first, with one message or with ten.
+Turn “can’t drop faster” around and you have a floor.
 
-[[diagram:two-worlds]]
+**The floor with noisy labels, confidence part.** Let \(\mathcal H\) have VC dimension at least 1, let \(0 < \varepsilon < 1/\sqrt2\) and \(0 < \delta < 1/4\). Then every learner needs, for some distribution,
 
-[[lab]]
-
-### The two worlds, formally
-
-Let \(\varepsilon \in (0, 1)\). For \(b \in \{0, 1\}\), the world \(\mathcal D_b\) puts all its probability on the two examples \((c, b)\) and \((c, 1 - b)\):
-
-\[ \mathcal D_b\big((c, b)\big) = \frac{1 + \varepsilon}{2}, \qquad \mathcal D_b\big((c, 1 - b)\big) = \frac{1 - \varepsilon}{2}. \]
-
-Here \(\mathcal D_b(\cdot)\) is the probability that world \(b\) gives to one example, \((c, b)\) is “message \(c\) with label \(b\)”, and \(1 - b\) is the other label. In plain words: **in world \(b\), message \(c\) carries label \(b\) a little more than half the time.** With \(\varepsilon = 0.1\), that is \(0.55\) and \(0.45\), the story above.
-
-The true risk of any hypothesis \(h\) in world \(b\) depends only on its label at \(c\): if \(h(c) = b\), it errs exactly when the label is \(1 - b\), with chance \((1 - \varepsilon)/2\); otherwise it errs with chance \((1 + \varepsilon)/2\). Since \(h^+\) and \(h^-\) are in \(\mathcal H\), the best in the class is \((1 - \varepsilon)/2\), and so the estimation error of the learner’s output is
-
-\[ L_{\mathcal D_b}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D_b}(h) = \varepsilon \cdot \mathbb 1\big[A(S)(c) \neq b\big]. \]
-
-\(A(S)(c)\) is the label the learner’s hypothesis gives to \(c\), and the indicator is 1 when that label is not the world’s direction. In plain words: **the learner pays \(\varepsilon\) if it guesses the world wrong, and nothing if it guesses right.**
-
-Every training sequence from either world is \(m\) copies of \(c\) with labels \(y = (y_1, \dots, y_m) \in \{0, 1\}^m\), so a learner is, for our purposes, just a guessing rule \(g\) that maps a label vector \(y\) to a guess \(g(y) \in \{0, 1\}\). (A learner that also flips its own coins is a mixture of such rules; every bound below holds for each rule, hence for the mixture.) Write \(P_b(y)\) for the chance of seeing \(y\) in world \(b\): each label equal to \(b\) contributes a factor \((1 + \varepsilon)/2\), each other label a factor \((1 - \varepsilon)/2\), and independence multiplies them.
-
-### Step 1: one world must hurt
-
-We cannot know which world the learner will face, but the adversary can choose the worse one, and the worse of two numbers is at least their average:
-
-\[ \max_{b \in \{0,1\}} P_b[g(y) \neq b] \ge \frac12 \Big( P_1[g(y) = 0] + P_0[g(y) = 1] \Big) = \frac12 \sum_{y} \Big( P_1(y) \, \mathbb 1[g(y) = 0] + P_0(y) \, \mathbb 1[g(y) = 1] \Big) \ge \frac12 \sum_y \min\big(P_1(y), P_0(y)\big). \]
-
-From left to right: \(P_b[g(y) \neq b]\) is the chance that rule \(g\) guesses wrong in world \(b\), and \(\max_b\) takes the worse world. The first inequality replaces the maximum by the average. The equality writes each probability as a sum over all \(2^m\) label vectors \(y\), keeping those on which \(g\) guesses wrong. The last step is the key: for each \(y\), exactly one of the two indicators is 1, so the bracket is either \(P_1(y)\) or \(P_0(y)\), and either way it is at least the smaller of the two, \(\min(P_1(y), P_0(y))\). In plain words: **whatever the rule does with a label vector, it is wrong in one of the worlds, and the overlap of the two worlds’ distributions is a toll no rule can dodge.** And the majority vote pays exactly this toll, because it always picks the world under which \(y\) is more likely, which is the world with the larger of the two probabilities.
-
-### Step 2: the overlap lemma
-
-So we need a lower bound on the overlap \(\sum_y \min(P_1(y), P_0(y))\). The tool is a quantity called the **Bhattacharyya coefficient**, \(B = \sum_y \sqrt{P_1(y) P_0(y)}\): add up the geometric means of the two probabilities. It is 1 when the distributions are identical and 0 when they never overlap.
-
-**The overlap lemma.** For any two probability distributions \(P, Q\) on a finite set, with \(B = \sum_y \sqrt{P(y)Q(y)}\),
-
-\[ \sum_y \min\big(P(y), Q(y)\big) \ge 1 - \sqrt{1 - B^2}. \]
-
-On the left, the shared mass of the two distributions; on the right, a function of \(B\) that is 0 when \(B = 0\) and 1 when \(B = 1\). In plain words: **two distributions that are similar in the square-root sense must share a lot of mass.** With \(B = 0.951\), the right side is \(1 - \sqrt{1 - 0.904} \approx 0.69\).
-
-*Proof.* Three short steps.
-
-First, for two numbers, \(\min(p, q) = \frac12(p + q - |p - q|)\): the average minus half the gap. Summing over \(y\), and using that each distribution sums to 1, \(\sum_y \min(P, Q) = 1 - \frac12 \sum_y |P(y) - Q(y)|\).
-
-Second, factor each gap as a difference of squares: \(|p - q| = |\sqrt p - \sqrt q| \, (\sqrt p + \sqrt q)\). Then apply the **Cauchy–Schwarz inequality**, which says that for any two lists of numbers, \(\sum_y u_y v_y \le \sqrt{\sum_y u_y^2} \, \sqrt{\sum_y v_y^2}\):
-
-\[ \sum_y |P(y) - Q(y)| \le \sqrt{\sum_y \big(\sqrt{P(y)} - \sqrt{Q(y)}\big)^2} \, \sqrt{\sum_y \big(\sqrt{P(y)} + \sqrt{Q(y)}\big)^2}. \]
-
-Third, expand the squares. \((\sqrt p - \sqrt q)^2 = p + q - 2\sqrt{pq}\), which sums to \(2 - 2B\); likewise \((\sqrt p + \sqrt q)^2\) sums to \(2 + 2B\). So \(\sum_y |P - Q| \le \sqrt{(2 - 2B)(2 + 2B)} = 2\sqrt{1 - B^2}\), and putting this into the first step gives \(\sum_y \min(P, Q) \ge 1 - \sqrt{1 - B^2}\). \(\blacksquare\)
-
-For our two worlds, the coefficient is easy to compute, because a sum over all label vectors of a product over labels factors into a product of sums over single labels:
-
-\[ B = \prod_{i=1}^{m} \left( \sqrt{\tfrac{1 + \varepsilon}{2} \cdot \tfrac{1 - \varepsilon}{2}} + \sqrt{\tfrac{1 - \varepsilon}{2} \cdot \tfrac{1 + \varepsilon}{2}} \right) = \left( \sqrt{1 - \varepsilon^2} \right)^m = (1 - \varepsilon^2)^{m/2}. \]
-
-The \(\prod\) is a product over the \(m\) labels; for one label, whichever value it takes, the two worlds give it probabilities \((1+\varepsilon)/2\) and \((1-\varepsilon)/2\) in some order, so each label contributes twice the geometric mean of the two, \(\sqrt{1 - \varepsilon^2}\). In plain words: **each extra label pulls the two worlds apart by a factor of \(\sqrt{1 - \varepsilon^2}\).** With \(\varepsilon = 0.1\) and \(m = 10\), \(B = 0.99^5 \approx 0.951\).
-
-Putting Steps 1 and 2 together: every rule, in one of the two worlds, guesses wrong with probability at least
-
-\[ \frac12 \left( 1 - \sqrt{1 - (1 - \varepsilon^2)^m} \right). \]
-
-Let’s check the lemma against the exact numbers, grouping label vectors by how many 1s they contain (all \(\binom{m}{k}\) vectors with \(k\) ones have the same probability):
+::: formula
+\[ \part{m}{m_{\mathcal H}(\varepsilon, \delta)} \ge \frac{\part{top}{\log\big(1/(4\delta)\big)}}{\part{bot}{2\varepsilon^2}} \]
 
 ```python
-from math import comb, sqrt
+from math import log
 
-def overlap(m, eps):
-    hi, lo = (1 + eps) / 2, (1 - eps) / 2
-    sum_min = bc = 0.0
-    for k in range(m + 1):
-        p1 = hi**k * lo**(m - k)
-        p0 = lo**k * hi**(m - k)
-        sum_min += comb(m, k) * min(p1, p0)
-        bc += comb(m, k) * sqrt(p1 * p0)
-    return sum_min, bc
-for m in (10, 80):
-    sum_min, bc = overlap(m, 0.1)
-    print(m, round(sum_min / 2, 4), round(bc, 4),
-          round((1 - 0.1**2) ** (m / 2), 4),
-          round((1 - sqrt(1 - bc**2)) / 2, 4))
+eps, delta = 0.1, 0.05
+top = <<top|log(1 / (4 * delta))>>
+bot = <<bot|2 * eps**2>>
+m = <<m|top / bot>>
+print(round(m, 2))
 ```
 
-It prints `10 0.3786 0.951 0.951 0.3454` and `80 0.1857 0.669 0.669 0.1284`. The first column after \(m\) is half the overlap: 0.3786 and 0.1857, the majority vote’s exact failure rates from the simulation. So the majority vote pays exactly the toll. The next two columns agree: the coefficient computed by brute force equals \((1 - \varepsilon^2)^{m/2}\). The last column is the lemma’s floor, 0.345 and 0.128, safely below.
+```text
+80.47
+```
 
-### Step 3: from a power to an exponential
+- top: The price of confidence. It grows only with the logarithm of \(1/\delta\).
+  Here: \(\log 5 \approx 1.61\).
+- bot: The price of accuracy, the square of the difference between the worlds.
+  Here: \(2 \cdot 0.01 = 0.02\).
+- m: With fewer labels than this, no learner can promise it. It doesn’t claim that this many are enough.
+  Here: 80.47.
+- all: **With fewer labels than this, every learner has a world in which it misses more than \(\delta\) of the time.**
+  Here: 80 labels can’t do it. Your 500 are above the floor, which doesn’t yet make them enough.
+:::
 
-The floor \((1 - \varepsilon^2)^m\) is exact but awkward. We trade it for an exponential using one inequality: for \(0 \le x \le \frac12\),
+The class only has to be able to say both “junk” and “keep” about one message. Any class with a choice to make can.
 
-\[ \log(1 - x) \ge -\frac{x}{1 - x} \ge -2x. \]
+::: fold The full proof, with the fine print about “more than epsilon”
+The two worlds, formally. Pick a message \(c\) that some \(h^+ \in \mathcal H\) calls junk and some \(h^- \in \mathcal H\) calls keep. For \(b \in \{0, 1\}\), the world \(\mathcal D_b\) puts all its probability on two examples:
 
-The first step holds because \(\log \frac{1}{1 - x} = \log\left(1 + \frac{x}{1 - x}\right) \le \frac{x}{1 - x}\), using \(\log(1 + u) \le u\), which is the tangent-line lemma at \(t = 1\). The second holds because \(1 - x \ge \frac12\). So if \(\varepsilon^2 \le \frac12\), then \((1 - \varepsilon^2)^m \ge e^{-2m\varepsilon^2}\). The function \(u \mapsto \frac12(1 - \sqrt{1 - u})\) grows with \(u\), so every rule fails in one world with probability at least
+\[ \mathcal D_b\big((c, b)\big) = \frac{1 + \varepsilon}{2}, \qquad \mathcal D_b\big((c, 1 - b)\big) = \frac{1 - \varepsilon}{2} \]
+Tip: In world b, message c carries label b a little more than half the time.
 
-\[ \frac12 \left( 1 - \sqrt{1 - e^{-2m\varepsilon^2}} \right). \]
+The true risk of \(h\) depends only on \(h(c)\): it is \((1 - \varepsilon)/2\) if \(h(c) = b\) and \((1 + \varepsilon)/2\) otherwise. Because \(h^+\) and \(h^-\) are both in \(\mathcal H\), the best in the class is \((1 - \varepsilon)/2\), so
 
-In plain words: **the best possible failure rate shrinks with \(m\varepsilon^2\), not faster.** That product \(m\varepsilon^2\) is the whole story of the \(1/\varepsilon^2\) rate: to keep the failure fixed while halving \(\varepsilon\), you must quadruple \(m\).
+\[ L_{\mathcal D_b}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D_b}(h) = \varepsilon \cdot \mathbb 1\big[A(S)(c) \neq b\big] \]
+Tip: The learner pays epsilon if its rule names the wrong world at c, and nothing otherwise. The indicator, the blackboard 1, is 1 when the statement in the brackets is true.
 
-### The floor theorem, part one
+A training sequence is \(m\) copies of \(c\) with labels \(y \in \{0,1\}^m\), so a learner is a guessing rule \(g(y) = A(S)(c)\). A learner that flips its own coins is a mixture of such rules. For each rule the average over the two worlds is at least half the overlap, so it is for the mixture too, and the worse world is at least the average. \(P_b(y)\) multiplies \((1+\varepsilon)/2\) for each label equal to \(b\) and \((1-\varepsilon)/2\) for each other. Then
 
-**The floor with noisy labels, confidence part.** Let \(\mathcal H\) have VC dimension at least 1, let \(0 < \varepsilon < 1/\sqrt2\) and \(0 < \delta < 1/4\). If
+::: steps
+\[ \max_{b} P_b[g(y) \neq b] \ge \frac12 \Big( P_1[g(y) = 0] + P_0[g(y) = 1] \Big) \]
+Tip: The worse of two numbers is at least their average.
+Why: a maximum is never below the average.
 
-\[ m < \frac{\log\big(1/(4\delta)\big)}{2\varepsilon^2}, \]
+\[ = \frac12 \sum_{y} \Big( P_1(y) \, \mathbb 1[g(y) = 0] + P_0(y) \, \mathbb 1[g(y) = 1] \Big) \ge \frac12 \sum_y \min\big(P_1(y), P_0(y)\big) \]
+Tip: Written list by list: for each list exactly one indicator is 1, and the term it keeps is at least the smaller probability.
+Why: each probability is a sum over all \(2^m\) lists on which \(g\) is wrong.
+:::
 
-then for every learner there is a distribution on which it misses with probability greater than \(\delta\). Hence \(m_{\mathcal H}(\varepsilon, \delta) \ge \log(1/(4\delta))/(2\varepsilon^2)\).
+**The strictness.** A miss means estimation error *greater than* \(\varepsilon\), and these worlds charge exactly \(\varepsilon\). So suppose
 
-The numerator is the log of \(1/(4\delta)\), positive because \(\delta < 1/4\); the denominator is twice \(\varepsilon^2\). In plain words: **fewer than about half of \(\log(1/(4\delta))/\varepsilon^2\) labels cannot buy accuracy \(\varepsilon\) with confidence \(1 - \delta\), for any learner.** For the certificate, \(\log 5 / 0.02 \approx 80.5\).
+\[ m < \frac{\log\big(1/(4\delta)\big)}{2\varepsilon^2} \]
+Tip: There are fewer labels than the floor asks for.
 
-*Proof.* One subtlety first. A miss means estimation error *greater than* \(\varepsilon\), but our two worlds charge exactly \(\varepsilon\) for a wrong guess, which is not a miss. So we build the worlds with a slightly larger gap. The right side of the condition shrinks continuously as \(\varepsilon\) grows, and it is strictly greater than \(m\) at \(\varepsilon\) itself, so we can pick \(\varepsilon'\) with \(\varepsilon < \varepsilon' < 1/\sqrt2\) and still \(m < \log(1/(4\delta))/(2\varepsilon'^2)\).
-
-Build the two worlds with \(\varepsilon'\) in place of \(\varepsilon\). A wrong guess now costs \(\varepsilon' > \varepsilon\), a genuine miss. Since \(\varepsilon'^2 < \frac12\), Step 3 applies: in one of the worlds the learner guesses wrong with probability at least \(\frac12(1 - \sqrt{1 - e^{-2m\varepsilon'^2}})\).
-
-The condition on \(m\) says \(2m\varepsilon'^2 < \log(1/(4\delta))\), so \(e^{-2m\varepsilon'^2} > 4\delta\), so \(1 - e^{-2m\varepsilon'^2} < 1 - 4\delta\), and the failure probability is strictly greater than \(\frac12(1 - \sqrt{1 - 4\delta})\).
-
-Finally, \(\frac12(1 - \sqrt{1 - 4\delta}) \ge \delta\). Rearranged, that is \(\sqrt{1 - 4\delta} \le 1 - 2\delta\); both sides are nonnegative since \(\delta < 1/4\), so we may square: \(1 - 4\delta \le 1 - 4\delta + 4\delta^2\), which is true. So the learner misses with probability greater than \(\delta\). \(\blacksquare\)
+The right side shrinks continuously as \(\varepsilon\) grows and is strictly above \(m\), so there is an \(\varepsilon'\) with \(\varepsilon < \varepsilon' < 1/\sqrt2\) and still \(m < \log(1/(4\delta))/(2\varepsilon'^2)\). Build the two worlds with \(\varepsilon'\). A wrong guess now costs \(\varepsilon' > \varepsilon\), a genuine miss. Since \(\varepsilon'^2 < \frac12\), in one world the learner is wrong with probability at least \(\frac12(1 - \sqrt{1 - e^{-2m\varepsilon'^2}})\). The condition says \(2m\varepsilon'^2 < \log(1/(4\delta))\), so \(e^{-2m\varepsilon'^2} > 4\delta\), so that probability is strictly greater than \(\frac12(1 - \sqrt{1 - 4\delta})\). Finally \(\frac12(1 - \sqrt{1 - 4\delta}) \ge \delta\): rearranged, \(\sqrt{1 - 4\delta} \le 1 - 2\delta\), both sides nonnegative since \(\delta < 1/4\), and squaring gives \(1 - 4\delta \le 1 - 4\delta + 4\delta^2\), which is true. So the learner misses with probability greater than \(\delta\). \(\blacksquare\)
 
 ```python
 from math import exp, log, sqrt
@@ -431,18 +309,150 @@ floor_bound = (1 - sqrt(1 - exp(-2 * m * eps**2))) / 2
 print(round(floor_bound, 4), floor_bound > delta)
 ```
 
-It prints `True`, `True`, `80.47`, then `0.0533 True`. The two inequalities hold on a fine grid, the floor for the certificate is 80.47 labels, and at 80 labels the proved failure rate, 0.0533, is just above \(\delta = 0.05\). The exact failure of the best learner at 80 labels is 0.186, far above. The proof gives away a lot, but not so much that the floor becomes useless.
+It prints `True`, `True`, `80.47`, then `0.0533 True`: both inequalities hold on a fine grid, and at 80 labels the proved error rate, 0.0533, is just above \(\delta = 0.05\). The best learner really errs 0.186 of the time there. The proof gives a lot away.
+:::
 
-## The floor, part two: \(d\) messages, \(d\) coins
+## Ten coins at once
 
-### Spreading the labels thin
+One message only made you pay for confidence, the \(\log(1/\delta)\). Where does \(d\) come in? The opponent gets ambitious. It takes \(d\) messages that the class shatters and hides a bent coin in **each**, with its own secret direction and a lean \(\rho\) (the Greek letter rho): the label goes that way with chance \((1 + \rho)/2\). Messages arrive at random, so your \(m\) labels are spread thin, about \(m/d\) per coin. Each coin you get wrong costs \(\rho/d\) of true risk.
 
-The first floor used one message, so it could only charge for confidence: it explains the \(\log(1/\delta)\) but says nothing about \(d\). To make the VC dimension appear, the adversary uses all of it.
+Can one coin’s flips help you with another? No: the directions were tossed independently. So you have \(d\) separate detective cases, each with only its share of the labels.
 
-Take \(d\) messages that the class shatters. For each of them, flip a hidden coin to decide its direction, junk or keep, and let users label it in that direction a little more than half the time, with bias \(\rho\) (the Greek letter rho): in its direction with chance \((1 + \rho)/2\). Messages arrive uniformly at random. The learner’s \(m\) labels are now spread over \(d\) messages, about \(m/d\) each, and it must guess every message’s direction. Each wrong guess costs \(\rho/d\) in true risk.
+[[lab]]
 
-Picture ten balance beams, one per message, with labels dropping onto them at random, each label tipping its beam a little toward junk or toward keep. With 30 labels, each beam gets about three. How many beams would you expect to tip the wrong way?
+So the labels **per coin** are what count. You need about \(1/\rho^2\) for each of \(d\) coins, about \(d/\rho^2\) in all, and there is the \(d\) in the theorem.
 
+**The floor with noisy labels, dimension part.** Let \(\mathcal H\) have VC dimension \(d \ge 1\), let \(0 < \varepsilon \le 1/(8\sqrt2)\) and \(0 < \delta < 1/7\). If \(m < d/(512\varepsilon^2)\), every learner misses with probability greater than \(1/7 > \delta\) on some distribution.
+
+The proof in three sentences. If the average over all \(2^d\) secret settings is bad, at least one setting is bad. In that average the majority vote is the best learner, coin by coin, and with few labels it still calls many coins wrong. An error that can never exceed \(\rho\) can’t average that high by being huge once in a while, so it has to be large often.
+
+::: fold The full proof for d coins, in four steps
+Let \(C = \{c_1, \dots, c_d\}\) be shattered by \(\mathcal H\), let \([d] = \{1, \dots, d\}\), and let \(0 < \rho \le 1/\sqrt2\). For each \(b \in \{0, 1\}^d\), the world \(\mathcal D_b\) is
+
+\[ \mathcal D_b\big((c_i, b_i)\big) = \frac1d \cdot \frac{1 + \rho}{2}, \qquad \mathcal D_b\big((c_i, 1 - b_i)\big) = \frac1d \cdot \frac{1 - \rho}{2}, \qquad i \in [d] \]
+Tip: Pick one of the d messages at random, then label it in its own direction with chance one plus rho, over two.
+
+**The risk identity.** For every \(f: \mathcal X \to \{0,1\}\),
+
+\[ L_{\mathcal D_b}(f) - \min_{h \in \mathcal H} L_{\mathcal D_b}(h) = \rho \cdot \frac{\left| \{ i \in [d] : f(c_i) \neq b_i \} \right|}{d} \]
+Tip: The estimation error is rho times the share of messages that f gets backwards.
+
+*Proof.* On \(c_i\), \(f\) errs with chance \((1 - \rho)/2\) if \(f(c_i) = b_i\), and \((1 + \rho)/2\) otherwise. No rule does better than \((1-\rho)/2\) on any message, and because \(C\) is shattered, some \(h \in \mathcal H\) has \(h(c_i) = b_i\) for every \(i\). So each backwards message adds \(\frac1d\left(\frac{1+\rho}{2} - \frac{1-\rho}{2}\right) = \frac{\rho}{d}\). \(\blacksquare\)
+
+```python
+d, rho = 3, 0.2
+b, f = (1, 0, 1), (1, 1, 0)
+
+def risk(g):
+    total = 0.0
+    for i in range(d):
+        for y in (0, 1):
+            p_y = (1 + rho) / 2 if y == b[i] else (1 - rho) / 2
+            total += p_y / d * (g[i] != y)
+    return total
+mismatches = sum(f_i != b_i for f_i, b_i in zip(f, b))
+print(round(risk(b), 4), round(risk(f), 4))
+print(round(risk(f) - risk(b), 4), round(rho * mismatches / d, 4))
+```
+
+It prints `0.4 0.5333` and `0.1333 0.1333`: the best rule errs 40% of the time, \(f\) has two of three backwards, and the difference is \(0.2 \cdot 2/3\).
+
+**Step 1: average over the worlds.** Choose \(b\) uniformly at random from all \(2^d\). The worst world is at least the average one (lesson 5’s trick):
+
+\[ \max_{b} \mathbb E_{S \sim \mathcal D_b^m}\left[ L_{\mathcal D_b}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D_b}(h) \right] \ge \frac{\rho}{d} \sum_{i=1}^{d} \mathbb E_{b} \, \mathbb E_{S} \, \mathbb 1\big[A(S)(c_i) \neq b_i\big] \]
+Tip: The expected cost in the worst world is at least rho over d times the expected number of messages guessed backwards in a random world.
+Formal: The risk identity, then linearity of expectation.
+
+To draw \(S\), first choose which message each example is, \(j = (j_1, \dots, j_m)\) uniform on \([d]\), which does not depend on \(b\). Then draw each label toward \(b_{j_r}\).
+
+**Step 2: one message at a time.** Fix \(j\) and one message \(i\). Let \(n_i\) examples land on \(c_i\), with labels \(y^I\), and call all the other labels \(y^{\neg I}\). The labels \(y^I\) depend only on \(b_i\), the others only on the other directions, and the coordinates of a uniform \(b\) are independent fair coins. So \((b_i, y^I)\) is independent of \(y^{\neg I}\): the other labels say nothing about \(b_i\). For each value of them, the learner faces the two-world game with \(n_i\) labels and lean \(\rho\), so
+
+\[ \mathbb E_{b} \, \mathbb E_{y} \, \mathbb 1\big[A(S)(c_i) \neq b_i\big] \ge \frac12 \sum_{y^I} \min\big(P(y^I \mid b_i = 1), P(y^I \mid b_i = 0)\big) \ge \frac12\left(1 - \sqrt{1 - e^{-2\rho^2 n_i}}\right) \]
+Tip: On message i, averaged over its two directions, any learner is wrong at least half the overlap of the time, and the overlap lemma bounds that from below. The bar inside P reads “given”.
+
+With \(n_i = 0\), both sides are \(\frac12\). The first inequality is an equality for the **majority vote**, which at each message takes the direction most of its labels point to, with a coin on a tie (also called the **maximum-likelihood** rule, since it names the direction that makes the labels most likely). You can check “best” by brute force: three labels give 8 lists and \(2^8 = 256\) rules.
+
+```python
+from itertools import product
+
+n, rho = 3, 0.2
+ys = list(product([0, 1], repeat=n))
+def p(y, b):
+    hits = sum(t == b for t in y)
+    return ((1 + rho) / 2)**hits * ((1 - rho) / 2)**(n - hits)
+def error(g):
+    return sum(0.5 * p(y, b) * (g[k] != b)
+               for k, y in enumerate(ys) for b in (0, 1))
+rules = list(product([0, 1], repeat=len(ys)))
+best = min(error(g) for g in rules)
+majority = tuple(int(2 * sum(y) > n) for y in ys)
+print(len(rules), round(best, 4), round(error(majority), 4))
+```
+
+It prints `256 0.352 0.352`: the best of all 256 rules errs 35.2% of the time, and the majority vote is that best.
+
+**Step 3: from \(n_i\) to \(m/d\).** First, \(1 - e^{-a} \le a\) for \(a \ge 0\), so the per-message bound is at least \(\frac12(1 - \sqrt{2\rho^2 n_i})\). Second, for a nonnegative random \(X\), \(\mathbb E[\sqrt X] \le \sqrt{\mathbb E[X]}\) (**Jensen’s inequality**; proof: the variance of \(\sqrt X\) is never negative, so \((\mathbb E \sqrt X)^2 \le \mathbb E[X]\)). Each example lands on \(c_i\) with chance \(\frac1d\), so \(\mathbb E_j[n_i] = m/d\), and
+
+\[ \mathbb E_j \left[ \frac12\left(1 - \sqrt{2\rho^2 n_i}\right) \right] \ge \frac12\left(1 - \sqrt{\frac{2\rho^2 m}{d}}\right) \]
+Tip: Averaged over where the labels land, the bound only needs the average number of labels per message, m over d.
+
+```python
+from math import comb, sqrt
+
+d, m = 10, 30
+p = 1 / d
+mean_root = sum(comb(m, n) * p**n * (1 - p)**(m - n) * sqrt(n)
+                for n in range(m + 1))
+print(round(mean_root, 4), round(sqrt(m / d), 4))
+```
+
+It prints `1.6413 1.7321`: with 30 labels on 10 messages, the average of \(\sqrt{n_i}\) sits below \(\sqrt 3\). Summing the \(d\) messages of Step 1:
+
+::: formula
+\[ \part{err}{\max_{b} \mathbb E_{S}\left[ L_{\mathcal D_b}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D_b}(h) \right]} \ge \part{half}{\frac{\rho}{2}} \left( 1 - \part{root}{\sqrt{\frac{2\rho^2 m}{d}}} \right) \]
+
+```python
+from math import sqrt
+
+rho, m, d = 0.2, 30, 10
+half = <<half|rho / 2>>
+root = <<root|sqrt(2 * rho**2 * m / d)>>
+print(<<err|round(half * (1 - root), 4)>>)
+```
+
+```text
+0.051
+```
+
+- half: What a learner that knows nothing pays on average: half the coins wrong, \(\rho/d\) each.
+  Here: 0.1.
+- root: How much the labels can buy back. It depends on labels per message times the squared lean.
+  Here: \(\sqrt{0.24} \approx 0.49\).
+- err: The expected estimation error in the worst of the \(2^d\) worlds.
+  Here: at least 0.051.
+- all: **Few labels per coin, and every learner pays a good part of what pure guessing would pay.**
+  Here: at least half of it.
+:::
+
+So if \(m < d/(8\rho^2)\), the square root is below \(\frac12\) and the expected estimation error exceeds \(\rho/4\).
+
+**Step 4: from an average to a probability.** The error could be huge rarely and tiny usually. But it can’t be huge: it is at most \(\rho\).
+
+**A bounded-average lemma.** If \(Z\) takes values in \([0, 1]\) and \(0 < a < 1\), then \(\mathbb P[Z > a] \ge (\mathbb E[Z] - a)/(1 - a)\).
+
+*Proof.* Let \(q = \mathbb P[Z > a]\). Then \(\mathbb E[Z] \le a(1 - q) + q\), which rearranges to the claim. \(\blacksquare\)
+
+Take \(Z\) = estimation error over \(\rho\), in the worst world, so \(\mathbb E[Z] > \frac14\). Choose \(\rho = 8\varepsilon\) and \(a = \varepsilon/\rho = \frac18\):
+
+\[ \mathbb P\left[ L_{\mathcal D_b}(A(S)) - \min_{h} L_{\mathcal D_b}(h) > \varepsilon \right] = \mathbb P\left[ Z > \tfrac18 \right] > \frac{\frac14 - \frac18}{1 - \frac18} = \frac17 \]
+Tip: In the worst world, the learner misses more than one time in seven.
+
+The condition \(\rho \le 1/\sqrt2\) becomes \(\varepsilon \le 1/(8\sqrt2) \approx 0.088\), and \(m < d/(8\rho^2)\) becomes \(m < d/(512\varepsilon^2)\). \(\blacksquare\)
+
+The 512 is ugly: this proof spends constants freely. The shape \(d/\varepsilon^2\) is what matters.
+:::
+
+::: fold The ten coins by simulation, and the picture
 [[diagram:d-coins]]
 
 ```python
@@ -475,140 +485,47 @@ It prints
 100 0.265 0.053
 ```
 
-The middle column is the fraction of beams the majority vote gets wrong, averaged over 4,000 games; a beam with no labels, or a tie, gets a coin flip. With 30 labels, more than a third of the beams are still wrong. The last column is the floor we are about to prove, \(\frac12(1 - \sqrt{2\rho^2 m/d})\): always below the simulation, and above one quarter as long as \(m\) is below \(d/(8\rho^2) = 31.25\). Hold on to that threshold.
+Each line: labels, the share of coins the majority vote gets wrong over 4,000 games, and the proved floor on that share, \(\frac12(1 - \sqrt{2\rho^2 m/d})\). The floor passes one quarter at \(m = d/(8\rho^2) = 31.25\).
+:::
 
-### The \(d\) worlds, formally
+Glue the two floors together and you have the lower half of the fundamental theorem.
 
-Let \(C = \{c_1, \dots, c_d\}\) be shattered by \(\mathcal H\), and let \(0 < \rho \le 1/\sqrt2\). For each direction vector \(b = (b_1, \dots, b_d) \in \{0, 1\}^d\), the world \(\mathcal D_b\) is
-
-\[ \mathcal D_b\big((c_i, b_i)\big) = \frac1d \cdot \frac{1 + \rho}{2}, \qquad \mathcal D_b\big((c_i, 1 - b_i)\big) = \frac1d \cdot \frac{1 - \rho}{2}, \qquad i \in [d]. \]
-
-Here \([d] = \{1, \dots, d\}\), the \(\frac1d\) is the chance that message \(c_i\) is the one that arrives, and the second factor is the chance of each label given that it arrived. In plain words: **pick one of the \(d\) messages uniformly, then label it in its direction with chance \((1+\rho)/2\).** With \(d = 3\) and \(\rho = 0.2\), example \((c_1, b_1)\) has probability \(\frac13 \cdot 0.6 = 0.2\).
-
-**The risk identity.** For every function \(f: \mathcal X \to \{0,1\}\),
-
-\[ L_{\mathcal D_b}(f) - \min_{h \in \mathcal H} L_{\mathcal D_b}(h) = \rho \cdot \frac{\left| \{ i \in [d] : f(c_i) \neq b_i \} \right|}{d}. \]
-
-The set in the numerator collects the messages on which \(f\) goes against the world’s direction, the colon reading “such that”, and the bars count them. In plain words: **the estimation error is \(\rho\) times the fraction of messages \(f\) gets backwards.**
-
-*Proof.* Message \(c_i\) arrives with chance \(\frac1d\). If \(f(c_i) = b_i\), \(f\) errs on it with chance \((1 - \rho)/2\); otherwise with chance \((1 + \rho)/2\). So \(L_{\mathcal D_b}(f)\) is \(\frac1d\) times the sum of these over \(i\). No function can do better than \((1-\rho)/2\) on any message, and because \(C\) is shattered, some \(h \in \mathcal H\) has \(h(c_i) = b_i\) for every \(i\) and achieves \((1 - \rho)/2\) on all of them. So the best in the class is \((1 - \rho)/2\), and each backwards message adds \(\frac1d\left(\frac{1+\rho}{2} - \frac{1-\rho}{2}\right) = \frac{\rho}{d}\). \(\blacksquare\)
+::: formula
+\[ \part{m}{m_{\mathcal H}(\varepsilon, \delta)} \ge \frac{\part{d}{d} + \part{conf}{\log(1/\delta)}}{\part{bot}{1024\,\varepsilon^2}} \]
 
 ```python
-d, rho = 3, 0.2
-b, f = (1, 0, 1), (1, 1, 0)
+from math import log
 
-def risk(g):
-    total = 0.0
-    for i in range(d):
-        for y in (0, 1):
-            p_y = (1 + rho) / 2 if y == b[i] else (1 - rho) / 2
-            total += p_y / d * (g[i] != y)
-    return total
-mismatches = sum(f_i != b_i for f_i, b_i in zip(f, b))
-print(round(risk(b), 4), round(risk(f), 4))
-print(round(risk(f) - risk(b), 4), round(rho * mismatches / d, 4))
+d, eps, delta = 100, 0.05, 0.05
+conf = <<conf|log(1 / delta)>>
+bot = <<bot|1024 * eps**2>>
+m = (<<d|d>> + conf) / bot
+print(<<m|round(m, 1)>>)
 ```
 
-It prints `0.4 0.5333` and `0.1333 0.1333`: the best hypothesis errs 40% of the time, which is \((1 - 0.2)/2\); \(f\) gets two of the three messages backwards and errs 53.3%; the difference matches \(0.2 \cdot 2/3\).
-
-### Step 1: average over the worlds
-
-Here is lesson 5’s trick. The adversary may pick the worst world, and the worst is at least the average. Choose \(b\) uniformly at random from all \(2^d\) direction vectors; then
-
-\[ \max_{b} \mathbb E_{S \sim \mathcal D_b^m}\left[ L_{\mathcal D_b}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D_b}(h) \right] \ge \mathbb E_{b} \, \mathbb E_{S \sim \mathcal D_b^m} \left[ \frac{\rho}{d} \sum_{i=1}^{d} \mathbb 1\big[A(S)(c_i) \neq b_i\big] \right] = \frac{\rho}{d} \sum_{i=1}^{d} \mathbb E_{b} \, \mathbb E_{S} \, \mathbb 1\big[A(S)(c_i) \neq b_i\big]. \]
-
-On the left, the expected estimation error in the worst world; \(\mathbb E_{S \sim \mathcal D_b^m}\) averages over the training sequences of that world. In the middle, the risk identity has replaced the estimation error by \(\rho/d\) times the number of backwards messages, and \(\mathbb E_b\) averages over the uniformly random world. On the right, linearity of expectation (the average of a sum is the sum of the averages) splits the count into one term per message. In plain words: **the worst world costs at least the average world, and the average world’s cost is \(\rho/d\) times the expected number of messages guessed backwards.**
-
-To sample \(S\) from \(\mathcal D_b\), first choose which message each example is, \(j = (j_1, \dots, j_m)\) with each \(j_r\) uniform on \([d]\), then draw each label \(y_r\) toward \(b_{j_r}\) with chance \((1 + \rho)/2\). The positions \(j\) do not depend on \(b\).
-
-### Step 2: one message at a time, and the majority vote is best
-
-Fix the positions \(j\) and one message \(i\). Let \(n_i\) be how many of the \(m\) examples landed on \(c_i\), let \(y^I\) be their labels, and let \(y^{\neg I}\) be all the other labels. Now an important observation: the labels \(y^I\) depend only on \(b_i\), and the other labels depend only on the other directions \(b_{\neg i}\). Since \(b\) is uniform, its coordinates are independent fair coins, so the pair \((b_i, y^I)\) is independent of \(y^{\neg I}\). The other messages’ labels tell the learner nothing about \(b_i\).
-
-So, for each fixed value of the other labels, the learner faces exactly the two-world game of part one with \(n_i\) labels and gap \(\rho\): the direction \(b_i\) is a fair coin, the labels \(y^I\) lean toward it, and the learner’s answer at \(c_i\) is some guess. Step 1 of part one says the chance of a wrong guess, averaged over \(b_i\), is at least half the overlap, and the overlap does not depend on the other labels. Averaging over them changes nothing, so
-
-\[ \mathbb E_{b} \, \mathbb E_{y} \, \mathbb 1\big[A(S)(c_i) \neq b_i\big] \ge \frac12 \sum_{y^I} \min\big(P(y^I \mid b_i = 1), P(y^I \mid b_i = 0)\big) \ge \frac12\left(1 - \sqrt{1 - e^{-2\rho^2 n_i}}\right). \]
-
-\(P(y^I \mid b_i = 1)\) is the chance of the labels \(y^I\) when message \(i\) leans junk; the vertical bar reads “given”. The second inequality is the overlap lemma and the exponential step of part one, with \(n_i\) labels and \(\rho\) in place of \(\varepsilon\) (allowed because \(\rho^2 \le \frac12\)). When \(n_i = 0\), both sides are \(\frac12\): with no labels, you can only flip a coin.
-
-The first inequality becomes an equality for one learner: the **majority vote**, which at each message guesses the direction that most of its labels point to, with a coin flip on a tie. As we saw, it picks the larger of the two probabilities for every \(y^I\), so it pays exactly the overlap. This rule is also called the **maximum-likelihood** learner, because it picks the direction under which the observed labels are most likely. In plain words: **on every message, the best any learner can do, on average over the worlds, is the majority vote, and even the majority vote errs at least this often.** You can check the “best” part by brute force: with three labels there are \(2^3 = 8\) label vectors and \(2^8 = 256\) deterministic guessing rules.
-
-```python
-from itertools import product
-
-n, rho = 3, 0.2
-ys = list(product([0, 1], repeat=n))
-def p(y, b):
-    hits = sum(t == b for t in y)
-    return ((1 + rho) / 2)**hits * ((1 - rho) / 2)**(n - hits)
-def error(g):
-    return sum(0.5 * p(y, b) * (g[k] != b)
-               for k, y in enumerate(ys) for b in (0, 1))
-rules = list(product([0, 1], repeat=len(ys)))
-best = min(error(g) for g in rules)
-majority = tuple(int(2 * sum(y) > n) for y in ys)
-print(len(rules), round(best, 4), round(error(majority), 4))
+```text
+40.2
 ```
 
-It prints `256 0.352 0.352`: of all 256 rules, the best errs 35.2% of the time, and the majority vote is that best.
+- d: The number of coins the opponent can hide.
+  Here: 100.
+- conf: The one-coin part, the price of confidence.
+  Here: \(\log 20 \approx 3\).
+- bot: One tidy constant for both parts, and the square of the accuracy.
+  Here: \(1024 \cdot 0.0025 = 2.56\).
+- m: No learner gets by with fewer.
+  Here: 40.2. Tidy costs something: the two separate floors give 322 and 78.
+- all: **With noisy labels, for \(\varepsilon \le 1/(8\sqrt2)\) and \(\delta \le 1/8\), no learner can do with fewer than \((d + \log(1/\delta))/(1024\varepsilon^2)\) labels.**
+  Here: that is lesson 6a’s lower constant for noisy learning: \(1/1024\).
+:::
 
-### Step 3: from \(n_i\) to \(m/d\)
+**Fewer, and nobody can be safe.** That’s half the sentence, proved.
 
-The bound depends on \(n_i\), which is random. Two small inequalities make it depend on \(m\) instead.
+::: fold Gluing the two floors, and the floor for uniform convergence
+For \(\delta \le 1/8\) both parts apply, so \(m_{\mathcal H}\) is at least the larger floor, hence at least their average. Also \(\log(1/\delta) \ge 3 \log 2\), so \(\log 4 \le \frac23 \log(1/\delta)\) and \(\log(1/(4\delta)) \ge \frac13 \log(1/\delta)\). Then
 
-First, \(1 - e^{-a} \le a\) for \(a \ge 0\) (the exponential lies above its tangent line \(1 - a\)). With \(a = 2\rho^2 n_i\), \(\sqrt{1 - e^{-2\rho^2 n_i}} \le \sqrt{2\rho^2 n_i}\), so the per-message bound is at least \(\frac12(1 - \sqrt{2\rho^2 n_i})\).
-
-Second, for any nonnegative random quantity \(X\), \(\mathbb E[\sqrt X] \le \sqrt{\mathbb E[X]}\). This is a case of **Jensen’s inequality** for the concave square root, and here is a one-line proof: the variance of \(\sqrt X\) is never negative, so \((\mathbb E \sqrt X)^2 \le \mathbb E[(\sqrt X)^2] = \mathbb E[X]\).
-
-Each of the \(m\) examples lands on \(c_i\) with chance \(\frac1d\), so \(\mathbb E_j[n_i] = m/d\). Averaging the per-message bound over the positions \(j\):
-
-\[ \mathbb E_j \left[ \frac12\left(1 - \sqrt{2\rho^2 n_i}\right) \right] = \frac12 \left( 1 - \sqrt{2\rho^2} \, \mathbb E_j\big[\sqrt{n_i}\big] \right) \ge \frac12\left(1 - \sqrt{\frac{2\rho^2 m}{d}}\right). \]
-
-The equality pulls the constants out of the average; the inequality is Jensen with \(\mathbb E_j[n_i] = m/d\). For the beams, \(d = 10\) and \(m = 30\), so \(n_i\) counts how many of 30 coins with chance \(1/10\) come up, and its exact distribution gives \(\mathbb E_j[\sqrt{n_i}]\):
-
-```python
-from math import comb, sqrt
-
-d, m = 10, 30
-p = 1 / d
-mean_root = sum(comb(m, n) * p**n * (1 - p)**(m - n) * sqrt(n)
-                for n in range(m + 1))
-print(round(mean_root, 4), round(sqrt(m / d), 4))
-```
-
-It prints `1.6413 1.7321`: the average of \(\sqrt{n_i}\) sits below \(\sqrt{3}\), as Jensen promises.
-
-Now sum over the \(d\) messages in Step 1’s right-hand side: \(\frac{\rho}{d}\) times \(d\) copies of the same bound.
-
-\[ \max_{b} \mathbb E_{S \sim \mathcal D_b^m}\left[ L_{\mathcal D_b}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D_b}(h) \right] \ge \frac{\rho}{2} \left( 1 - \sqrt{\frac{2\rho^2 m}{d}} \right). \]
-
-In plain words: **in the worst of the \(d\)-coin worlds, every learner’s expected estimation error is at least \(\rho/2\) times one minus the square root of \(2\rho^2 m/d\).** The key quantity is \(\rho^2 m / d\): labels per message times the squared bias. If \(m < d/(8\rho^2)\), then \(2\rho^2 m/d < \frac14\), the square root is below \(\frac12\), and the expected estimation error exceeds \(\rho/4\). That is the 31.25 from the simulation, where the last column crossed one quarter.
-
-### Step 4: from an average to a probability
-
-An expected estimation error above \(\rho/4\) does not yet mean frequent misses: maybe the error is huge rarely and tiny usually. But it cannot be huge, because it is at most \(\rho\) (all messages backwards). A quantity trapped in a range with a high average must often be high. Here is the precise version, the same reasoning as lesson 5’s \(1/7\).
-
-**A bounded-average lemma.** If \(Z\) takes values in \([0, 1]\) and \(0 < a < 1\), then \(\mathbb P[Z > a] \ge \dfrac{\mathbb E[Z] - a}{1 - a}\).
-
-*Proof.* Let \(q = \mathbb P[Z > a]\). When \(Z \le a\) it contributes at most \(a\) to the average; when \(Z > a\) it contributes at most 1. So \(\mathbb E[Z] \le a(1 - q) + q\), which rearranges to \(q \ge (\mathbb E[Z] - a)/(1 - a)\). \(\blacksquare\)
-
-Apply it to \(Z = \) estimation error divided by \(\rho\), which lies in \([0, 1]\) by the risk identity, in the worst world, with \(\mathbb E[Z] > \frac14\). Choose \(\rho = 8\varepsilon\) and \(a = \varepsilon/\rho = \frac18\):
-
-\[ \mathbb P\left[ L_{\mathcal D_b}(A(S)) - \min_{h} L_{\mathcal D_b}(h) > \varepsilon \right] = \mathbb P\left[ Z > \tfrac18 \right] > \frac{\frac14 - \frac18}{1 - \frac18} = \frac17. \]
-
-The condition \(\rho \le 1/\sqrt2\) becomes \(\varepsilon \le 1/(8\sqrt2) \approx 0.088\), and \(m < d/(8\rho^2)\) becomes \(m < d/(512\varepsilon^2)\).
-
-**The floor with noisy labels, dimension part.** Let \(\mathcal H\) have VC dimension \(d \ge 1\), let \(0 < \varepsilon \le 1/(8\sqrt2)\) and \(0 < \delta < 1/7\). If \(m < d/(512\varepsilon^2)\), every learner misses with probability greater than \(1/7 > \delta\) on some distribution. Hence \(m_{\mathcal H}(\varepsilon, \delta) \ge d/(512\varepsilon^2)\).
-
-In plain words: **fewer than \(d/(512\varepsilon^2)\) labels leave some world where every learner misses more than one time in seven.** The constant 512 is ugly, and the honest truth is that this proof spends constants freely; the shape \(d/\varepsilon^2\) is what matters.
-
-### Both floors together
-
-For \(\delta \le 1/8\), both parts apply, so \(m_{\mathcal H}(\varepsilon, \delta)\) is at least the larger of the two floors, and the larger of two numbers is at least their average. Also, \(\delta \le 1/8\) gives \(\log(1/\delta) \ge 3\log 2\), so \(\log 4 = 2\log 2 \le \frac23 \log(1/\delta)\) and \(\log(1/(4\delta)) \ge \frac13 \log(1/\delta)\). Then
-
-\[ m_{\mathcal H}(\varepsilon, \delta) \ge \frac12 \left( \frac{\log(1/\delta)}{6\varepsilon^2} + \frac{d}{512\varepsilon^2} \right) \ge \frac{d + \log(1/\delta)}{1024\,\varepsilon^2}. \]
-
-In plain words: **for small enough \(\varepsilon\) and \(\delta\), no learner can do with fewer than \((d + \log(1/\delta))/(1024\varepsilon^2)\) labels.** That is the floor of the fundamental theorem, with \(C_1 = 1/1024\).
+\[ m_{\mathcal H}(\varepsilon, \delta) \ge \frac12 \left( \frac{\log(1/\delta)}{6\varepsilon^2} + \frac{d}{512\varepsilon^2} \right) \ge \frac{d + \log(1/\delta)}{1024\,\varepsilon^2} \]
+Tip: The average of the two floors, then both pieces shrunk to the smaller constant.
 
 ```python
 from math import log, sqrt
@@ -624,70 +541,82 @@ print(round(floor_log(eps, delta)), round(floor_d(eps, d)),
       round((d + log(1 / delta)) / (1024 * eps**2)))
 ```
 
-It prints `0.1429 0.0884`, the \(1/7\) and the largest allowed \(\varepsilon\), then `322 78 40`: for a class with \(d = 100\) at \(\varepsilon = \delta = 0.05\), the confidence floor is 322 labels, the dimension floor 78, and the combined formula 40, weaker than either, the price of one tidy formula. For the certificate’s \(\varepsilon = 0.1\), the dimension part does not apply (0.1 is above 0.088), but the confidence floor of 80.47 does.
+It prints `0.1429 0.0884` (the \(1/7\), and the largest \(\varepsilon\) allowed), then `322 78 40`. For the certificate’s \(\varepsilon = 0.1\) the dimension part doesn’t apply, but the confidence part does.
 
-## The ceiling with clean labels: \(\varepsilon\)-nets
+Lesson 6a states the floor for uniform convergence too, and it follows. ERM learns with \(m^{\mathrm{UC}}(\varepsilon/2, \delta)\) examples (lesson 4), so \(m^{\mathrm{UC}}(\varepsilon, \delta) \ge m_{\mathcal H}(2\varepsilon, \delta)\), which is at least \((d + \log(1/\delta))/(4096\,\varepsilon^2)\) when \(2\varepsilon \le 1/(8\sqrt2)\) and \(\delta \le 1/8\).
+:::
 
-### Catching every bad hypothesis
+## Clean mail is cheaper
 
-Now the clean line. Some interval \(c \in \mathcal H\) is perfect, and ERM returns a hypothesis with no mistakes on \(S\). When could that hypothesis still be bad?
+Now the other half: enough labels and you’re safe. On the clean line some interval \(c\) is perfect, so there is nothing to weigh: one training mistake and a rule is **out**. A bad rule survives only if no training message lands where it’s wrong.
 
-Identify each hypothesis with the set of messages it calls junk. A hypothesis \(h\) disagrees with the truth \(c\) on the **mistake region** \(h \,\triangle\, c = \{x : h(x) \neq c(x)\}\), the **symmetric difference** of the two sets: messages in exactly one of them. Its true risk is the probability mass of that region, \(L_{\mathcal D}(h) = \mathcal D(h \,\triangle\, c)\), where \(\mathcal D(\cdot)\) now means the chance that a fresh message lands in the set.
+That place is its **mistake region**, the messages where \(h\) and \(c\) disagree, written \(h \,\triangle\, c\). Its probability is exactly the true risk of \(h\).
 
 [[diagram:symmetric-difference]]
 
-A bad hypothesis, with true risk at least \(\varepsilon\), has a mistake region of mass at least \(\varepsilon\). If even one training message falls in that region, the hypothesis makes a mistake on \(S\), and ERM will not pick it. So ERM is safe as soon as the training messages hit every heavy mistake region. With noisy labels we needed every hypothesis’s score to be accurate; with clean labels, we only need every heavy region to be *hit*. That is a much weaker demand, and it is why the rate improves from \(1/\varepsilon^2\) to \(1/\varepsilon\).
+So your training messages only have to **hit** every mistake region of probability \(\varepsilon\) or more. Points that do that are an **\(\varepsilon\)-net**: fine enough that no big fish swims through.
 
-Here is the idea for plain intervals of scores, with scores uniform on \([0, 1]\). Every interval of length at least \(\varepsilon = 0.1\) must contain a training score. That fails exactly when two neighbouring scores (or a score and an end of \([0,1]\)) are 0.1 or more apart. How many random scores do you need before that becomes rare?
+**Definition (\(\varepsilon\)-net).** Let \(\mathcal R\) be a class of subsets of \(\mathcal X\) and \(\mathcal D\) a distribution over \(\mathcal X\). A sequence of points \(S\) is an **\(\varepsilon\)-net** for \(\mathcal R\) with respect to \(\mathcal D\) when
+
+\[ \forall r \in \mathcal R: \quad \mathcal D(r) \ge \varepsilon \;\Rightarrow\; r \cap S \neq \emptyset \]
+Tip: Every set in the class that has probability epsilon or more contains at least one of the points.
+
+[[diagram:eps-net]]
+
+**The \(\varepsilon\)-net theorem.** Let \(\mathcal R\) have VC dimension \(d \ge 1\) (a set counts as the rule that says 1 on it), and let \(\varepsilon, \delta \in (0, 1)\). Then \(S \sim \mathcal D^m\) is an \(\varepsilon\)-net for \(\mathcal R\), with probability at least \(1 - \delta\), as soon as
+
+::: formula
+\[ \part{m}{m} \ge \part{front}{\frac{8}{\varepsilon}} \left( \part{rich}{2d \log\left(\frac{16e}{\varepsilon}\right)} + \part{conf}{\log\left(\frac{2}{\delta}\right)} \right) \]
 
 ```python
-import random
+from math import e, log
 
-def is_eps_net(points, eps):
-    xs = [0.0] + sorted(points) + [1.0]
-    return max(b - a for a, b in zip(xs, xs[1:])) < eps
-rng, eps, trials = random.Random(3), 0.1, 10_000
-for m in (20, 50, 100):
-    hits = sum(is_eps_net([rng.random() for _ in range(m)], eps)
-               for _ in range(trials))
-    print(m, round(hits / trials, 3))
+d, eps, delta = 3, 0.2, 0.05
+front = <<front|8 / eps>>
+rich = <<rich|2 * d * log(16 * e / eps)>>
+conf = <<conf|log(2 / delta)>>
+m = front * (rich + conf)
+print(<<m|round(m, 1)>>)
 ```
 
-It prints `20 0.007`, `50 0.755` and `100 0.997`: with 100 scores, all heavy intervals are hit 99.7% of the time.
+```text
+1439.2
+```
 
-### The definition
+- rich: The price of the class: its VC dimension, times a logarithm.
+  Here: \(6 \cdot 5.38 \approx 32.3\).
+- conf: The price of confidence.
+  Here: \(\log 40 \approx 3.69\).
+- front: One over \(\varepsilon\), **not** squared. To hit a region is a much smaller job than to weigh a coin.
+  Here: 40.
+- m: The number of labels that is proved to be enough.
+  Here: 1,439.2, so 1,440.
+- all: **This many random points hit every big mistake region, except with probability \(\delta\).**
+  Here: a class of VC dimension 3 at \(\varepsilon = 0.2\).
+:::
 
-**Definition (\(\varepsilon\)-net).** Let \(\mathcal R\) be a class of subsets of \(\mathcal X\) and \(\mathcal D\) a distribution over \(\mathcal X\). A sequence of points \(S\) is an **\(\varepsilon\)-net** for \(\mathcal R\) with respect to \(\mathcal D\) if
+How can a handful of points catch *infinitely many* regions? Lesson 6b’s trick: imagine a **ghost sample**, a second batch nobody collects. A big region your batch missed would very likely be hit often by the ghost. But shuffle the \(2m\) points, and such a lopsided split is very unlikely. And on \(2m\) points, VC dimension \(d\) allows only polynomially many different catches.
 
-\[ \forall r \in \mathcal R: \quad \mathcal D(r) \ge \varepsilon \;\Rightarrow\; r \cap S \neq \emptyset. \]
+[[diagram:ghost-swap]]
 
-\(\forall\) reads “for every”, \(\mathcal D(r)\) is the mass of the set \(r\), the arrow \(\Rightarrow\) reads “implies”, and \(r \cap S \neq \emptyset\) says that at least one point of \(S\) lies in \(r\) (\(\emptyset\) is the empty set). In plain words: **every heavy set in the class contains at least one of the points.** In the snippet, `is_eps_net` tests exactly this for intervals: every gap shorter than 0.1 means no interval of mass 0.1 fits between the points. Shattering and VC dimension make sense for any class of sets, by treating a set as the hypothesis that says 1 on it.
+Then the last step is short. Call \(\mathcal H_c\) the class of all mistake regions \(h \,\triangle\, c\). It has the same VC dimension as \(\mathcal H\). If your points are a net for it, every rule with true risk \(\varepsilon\) or more made a mistake on them, so ERM can’t pick it. **The clean ceiling is the net theorem’s \(m\).**
 
-### The \(\varepsilon\)-net theorem
-
-**The \(\varepsilon\)-net theorem.** Let \(\mathcal R\) have VC dimension \(d \ge 1\), let \(\varepsilon, \delta \in (0, 1)\), and let
-
-\[ m \ge \frac{8}{\varepsilon} \left( 2d \log\left(\frac{16e}{\varepsilon}\right) + \log\left(\frac{2}{\delta}\right) \right). \]
-
-Then, with probability at least \(1 - \delta\) over \(S \sim \mathcal D^m\), \(S\) is an \(\varepsilon\)-net for \(\mathcal R\).
-
-The bracket has the VC dimension times a log of \(1/\varepsilon\), plus the log of \(2/\delta\), and the whole is multiplied by \(8/\varepsilon\), not divided by \(\varepsilon^2\). In plain words: **about \(16 d \log(16e/\varepsilon)/\varepsilon\) random points, plus a confidence term, hit every heavy set of a class of VC dimension \(d\).** For intervals at \(\varepsilon = 0.1\), \(\delta = 0.05\), that is 2,239.2 points.
-
-The proof has the same skeleton as the uniform-convergence proof in lesson 6b: a ghost sample, then a swap. Let \(B\) be the bad event “\(S\) is not an \(\varepsilon\)-net”: some \(r \in \mathcal R\) has \(\mathcal D(r) \ge \varepsilon\) and contains no point of \(S\). Draw a **ghost sample** \(T \sim \mathcal D^m\), independent of \(S\), that nobody ever collects, and let \(B'\) be the event “some \(r \in \mathcal R\) has \(\mathcal D(r) \ge \varepsilon\), contains no point of \(S\), and contains more than \(\varepsilon m/2\) points of \(T\)”, counting points of \(T\) with repetition.
+::: fold The net theorem, proved: ghost, swap, count
+Let \(B\) be the bad event “some \(r \in \mathcal R\) has \(\mathcal D(r) \ge \varepsilon\) and contains no point of \(S\)”. Draw a ghost sample \(T \sim \mathcal D^m\), independent of \(S\), and let \(B'\) be “some \(r \in \mathcal R\) has \(\mathcal D(r) \ge \varepsilon\), contains no point of \(S\), and contains more than \(\varepsilon m/2\) points of \(T\)”, counted with repetition.
 
 **Claim 1.** If \(\varepsilon m \ge 8\), then \(\mathbb P[B] \le 2\,\mathbb P[B']\).
 
-The idea: a heavy set that \(S\) missed is very likely to be hit often by \(T\), because it is heavy.
+*Proof.* \(B'\) only happens when \(B\) does, and \(S\) and \(T\) are independent, so
 
-*Proof.* \(B'\) can only happen when \(B\) does, so, averaging first over \(T\) for a fixed \(S\) (allowed because \(S\) and \(T\) are independent),
+\[ \mathbb P[B'] = \mathbb E_{S}\Big[ \mathbb 1[S \in B] \cdot \mathbb P_{T}\big[(S, T) \in B'\big] \Big] \]
+Tip: Fix the first batch first. Only the batches that already missed something can lead to the doubled bad event, and then the ghost decides.
 
-\[ \mathbb P[B'] = \mathbb E_{S}\Big[ \mathbb 1[S \in B] \cdot \mathbb P_{T}\big[(S, T) \in B'\big] \Big]. \]
+Fix \(S\) in \(B\) and one witness \(r_S\), with \(p = \mathcal D(r_S) \ge \varepsilon\). The number \(X\) of points of \(T\) in \(r_S\) is a sum of \(m\) coins with chance \(p\): mean \(pm\), variance \(mp(1-p)\). Since \(pm/2 \ge \varepsilon m/2\), it suffices that \(X > pm/2\). By **Chebyshev’s inequality** (lesson 4),
 
-Fix an \(S\) in \(B\), and pick one witness \(r_S\): a set with mass \(p = \mathcal D(r_S) \ge \varepsilon\) that \(S\) misses. If \(T\) puts more than \(\varepsilon m/2\) points in \(r_S\), then \((S, T)\) is in \(B'\). The number \(X\) of points of \(T\) in \(r_S\) is a sum of \(m\) independent coins with success chance \(p\): mean \(pm\), variance \(mp(1-p)\). Since \(pm/2 \ge \varepsilon m/2\), it suffices that \(X > pm/2\). By **Chebyshev’s inequality** (lesson 4: a quantity is at least \(t\) away from its mean with probability at most its variance over \(t^2\)),
+\[ \mathbb P[X \le pm/2] \le \mathbb P\big[|X - pm| \ge pm/2\big] \le \frac{mp(1-p)}{(pm/2)^2} = \frac{4(1 - p)}{pm} < \frac{4}{\varepsilon m} \le \frac12 \]
+Tip: The ghost catches less than half its fair share of a big region with probability below one half.
 
-\[ \mathbb P[X \le pm/2] \le \mathbb P\big[|X - pm| \ge pm/2\big] \le \frac{mp(1-p)}{(pm/2)^2} = \frac{4(1 - p)}{pm} < \frac{4}{\varepsilon m} \le \frac12. \]
-
-So \(\mathbb P_T[(S, T) \in B'] \ge \frac12\) for every \(S\) in \(B\), and \(\mathbb P[B'] \ge \frac12 \mathbb P[B]\). \(\blacksquare\)
+So \(\mathbb P_T[(S, T) \in B'] \ge \frac12\) for every \(S\) in \(B\). \(\blacksquare\)
 
 ```python
 from math import comb
@@ -708,25 +637,21 @@ It prints
 200 0.1 0.0081 0.18
 ```
 
-The exact chance that a set of mass \(p\) gets at most half its expected share of \(T\), next to Chebyshev’s bound. At \(\varepsilon m = 8\) (first row) the bound is 0.45, just under one half, which is all Claim 1 needs; the truth is 0.088.
+The exact chance of at most half the fair share, beside Chebyshev’s bound. At \(\varepsilon m = 8\), the first row, the bound is 0.45, under one half, which is all Claim 1 needs.
 
-**Claim 2 (the swap).** \(\mathbb P[B'] \le \tau_{\mathcal R}(2m) \, e^{-\varepsilon m/4}\), where \(\tau_{\mathcal R}\) is the growth function.
+**Claim 2 (the swap).** \(\mathbb P[B'] \le \tau_{\mathcal R}(2m) \, e^{-\varepsilon m/4}\), where \(\tau_{\mathcal R}\) is the growth function (lesson 6b): the most different catches the class makes on that many points.
 
-The idea is lesson 6b’s: put all \(2m\) points in one row, \(S\) first and \(T\) second. Because they are i.i.d., any other way of splitting the row into two halves of \(m\) is equally likely to have produced it. And for a set that holds many of the \(2m\) points, it is very unlikely that a random half avoids all of them.
+*Proof.* Write the row of all points as \(U = (u_1, \dots, u_{2m})\), with \(S\) first, and let \(\alpha = \varepsilon m/2\). On \(B'\), some \(r\) misses the first half and holds more than \(\alpha\) points of the row. Forget the condition \(\mathcal D(r) \ge \varepsilon\), which only makes the event larger. What matters about \(r\) is which positions of the row it holds, its **pattern**, and there are at most \(\tau_{\mathcal R}(2m)\) patterns. By the union bound over them,
 
-[[diagram:ghost-swap]]
+\[ \mathbb P[B'] \le \mathbb E_{U} \left[ \sum_{\text{patterns } P \text{ of } \mathcal R \text{ on } U} \mathbb 1\big[|P| \ge \alpha\big] \cdot \mathbb 1\big[P \text{ misses the first half}\big] \right] \]
+Tip: The bad event needs some big pattern to dodge the first half completely, so add up that chance pattern by pattern.
 
-*Proof.* Write the row as \(U = (u_1, \dots, u_{2m})\), with \(S\) the first \(m\) entries. Let \(\alpha = \varepsilon m/2\). If \((S, T) \in B'\), some \(r\) misses the first half and holds more than \(\alpha\) of the \(2m\) points (all of them in the second half). Forget the condition \(\mathcal D(r) \ge \varepsilon\); this only makes the event larger. What matters about \(r\) is only which positions of the row it contains, its **pattern**, and the class produces at most \(\tau_{\mathcal R}(2m)\) distinct patterns on \(2m\) points. By the union bound over patterns,
+**Now swap.** The entries of \(U\) are i.i.d., so permuting them gives a row with the same distribution, and patterns and their sizes don’t care about order. So “the first half” can be replaced by a uniformly random set \(J\) of \(m\) positions. For a fixed row and a pattern with \(n = |P| \ge \alpha\) positions, the chance that \(J\) avoids them all is
 
-\[ \mathbb P[B'] \le \mathbb E_{U} \left[ \sum_{\text{patterns } P \text{ of } \mathcal R \text{ on } U} \mathbb 1\big[|P| \ge \alpha\big] \cdot \mathbb 1\big[P \text{ misses the first half}\big] \right]. \]
+\[ \frac{\binom{2m - n}{m}}{\binom{2m}{m}} = \prod_{k=0}^{m-1} \frac{2m - n - k}{2m - k} \le \left(1 - \frac{n}{2m}\right)^m \le \left(1 - \frac{\varepsilon}{4}\right)^m \le e^{-\varepsilon m/4} \]
+Tip: Draw m of the 2m positions one at a time: each draw avoids the n marked ones with chance at most one minus n over 2m.
 
-The sum runs over the distinct patterns, \(|P|\) counts the positions in a pattern, and each term is 1 for a heavy pattern that the first half misses. In plain words: **the bad event needs at least one heavy pattern to dodge \(S\) completely, and we add up the chances pattern by pattern.**
-
-Now the swap. The entries of \(U\) are i.i.d., so permuting them gives a row with the same distribution, and the set of patterns and their sizes do not care about order. So the expectation is unchanged if “the first half” is replaced by any fixed set of \(m\) positions \(J\), and hence also by a uniformly random \(J\) among all \(\binom{2m}{m}\) of them. For a fixed row and a pattern with \(n = |P| \ge \alpha\) positions, the chance that a random \(J\) avoids all \(n\) of them is the chance of drawing \(m\) balls from a bag of \(2m\) without touching any of \(n\) red ones:
-
-\[ \frac{\binom{2m - n}{m}}{\binom{2m}{m}} = \prod_{k=0}^{m-1} \frac{2m - n - k}{2m - k} \le \left(1 - \frac{n}{2m}\right)^m \le \left(1 - \frac{\varepsilon}{4}\right)^m \le e^{-\varepsilon m/4}. \]
-
-The product draws the balls one at a time: the \(k\)-th draw avoids the red balls with chance \(1 - n/(2m - k) \le 1 - n/(2m)\). Then \(n \ge \alpha = \varepsilon m/2\) gives \(n/(2m) \ge \varepsilon/4\), and \(1 - x \le e^{-x}\) finishes. In plain words: **a random half of the row dodges every one of \(\varepsilon m/2\) marked points with chance at most \(e^{-\varepsilon m/4}\).** Each of the at most \(\tau_{\mathcal R}(2m)\) patterns contributes at most this much, which proves the claim. \(\blacksquare\)
+The last steps use \(n/(2m) \ge \varepsilon/4\) and \(1 - x \le e^{-x}\). \(\blacksquare\)
 
 ```python
 from math import comb, exp
@@ -741,11 +666,38 @@ print(n, f"{miss_all(m, n):.4f}", f"{(1 - n / (2*m))**m:.4f}",
 
 It prints `5 0.0297 0.0795 0.0821`: with 200 points and 5 marked, a random half dodges all five with chance 0.0297, under both bounds.
 
-*Completing the proof.* Claims 1 and 2 and Sauer’s lemma (\(\tau_{\mathcal R}(2m) \le (2em/d)^d\)) give
+**Finishing.** Claims 1 and 2 and Sauer’s lemma, \(\tau_{\mathcal R}(2m) \le (2em/d)^d\), give
 
-\[ \mathbb P[S \text{ is not an } \varepsilon\text{-net}] \le 2 \left(\frac{2em}{d}\right)^d e^{-\varepsilon m/4}. \]
+::: formula
+\[ \part{fail}{\mathbb P[S \text{ is not a net}]} \le \part{two}{2} \part{count}{\left(\frac{2em}{d}\right)^d} \part{swap}{e^{-\varepsilon m/4}} \]
 
-We need this to be at most \(\delta\), that is, \(\varepsilon m/4 \ge d \log(2em/d) + \log(2/\delta)\). Use the tangent-line lemma with \(x = 2em/d\) and \(t = 16e/\varepsilon\): \(d\log(2em/d) \le d\log(16/\varepsilon) + \varepsilon m/8\). So it is enough that \(\varepsilon m/8 \ge d\log(16/\varepsilon) + \log(2/\delta)\), that is, \(m \ge \frac{8}{\varepsilon}(d \log(16/\varepsilon) + \log(2/\delta))\). The \(m\) in the theorem is larger than this, since \(2d\log(16e/\varepsilon) > d\log(16/\varepsilon)\), so it qualifies. It also gives \(\varepsilon m \ge 16 d\log(16e) > 8\), as Claim 1 required. \(\blacksquare\)
+```python
+from math import e, exp
+
+d, eps, m = 2, 0.1, 1000
+count = <<count|(2 * e * m / d)**d>>
+swap = <<swap|exp(-eps * m / 4)>>
+fail = <<two|2>> * count * swap
+print(<<fail|f"{fail:.2g}">>)
+```
+
+```text
+0.00021
+```
+
+- count: How many patterns there can be: polynomial in \(m\).
+  Here: about 7.4 million.
+- swap: The chance one pattern dodges half the row: exponential in \(m\).
+  Here: about \(10^{-11}\).
+- two: The price of the ghost, from Claim 1.
+  Here: 2.
+- fail: The chance your points leave a big set untouched.
+  Here: 0.00021.
+- all: **Exponential beats polynomial: with enough points, missing anything big is very unlikely.**
+  Here: at 500 points the same bound says 14, which is no information at all.
+:::
+
+We need this at most \(\delta\), that is, \(\varepsilon m/4 \ge d \log(2em/d) + \log(2/\delta)\). The **tangent-line lemma** says that for \(x, t > 0\), \(\log x \le \log t + x/t - 1\) (proved in the noisy section below). With \(x = 2em/d\) and \(t = 16e/\varepsilon\): \(d\log(2em/d) \le d\log(16/\varepsilon) + \varepsilon m/8\). So \(m \ge \frac{8}{\varepsilon}(d \log(16/\varepsilon) + \log(2/\delta))\) is enough, and the theorem’s \(m\) is larger. It also gives \(\varepsilon m \ge 8\), as Claim 1 required. \(\blacksquare\)
 
 ```python
 from math import e, exp, log
@@ -760,13 +712,11 @@ for m in (500, 1_000, 2_240):
     print(m, f"{failure_bound(m, eps, d):.2g}")
 ```
 
-It prints `2239.2`, then `500 14`, `1000 0.00021` and `2240 3.5e-17`. At 500 points the bound is 14, which says nothing (a probability is at most 1); at 2,240 it is astronomically small. The theorem’s \(m\) is generous, but it is what we proved, and a certificate quotes what was proved.
+It prints `2239.2`, then `500 14`, `1000 0.00021` and `2240 3.5e-17`.
+:::
 
-### From nets to learning
-
-One gap remains. The \(\varepsilon\)-net theorem is about a class of sets, and we need it for the mistake regions \(h \,\triangle\, c\). Let \(\mathcal H_c = \{h \,\triangle\, c : h \in \mathcal H\}\), the class of all mistake regions against the truth \(c\).
-
-Does \(\mathcal H_c\) have the same VC dimension as \(\mathcal H\)? Yes, and the reason is a bijection again. On a finite set \(C\), a pattern \(P\) of \(\mathcal H\) becomes the pattern \(P \,\triangle\, (c \cap C)\) of \(\mathcal H_c\): flip membership exactly at the points where \(c\) says junk. Flipping twice undoes it, so this is a bijection between the patterns of the two classes on \(C\). They produce the same number of patterns on every set, so they shatter the same sets and have the same VC dimension.
+::: fold From nets to learning: mistake regions keep the same VC dimension
+On a finite set \(C\), a pattern \(P\) of \(\mathcal H\) becomes the pattern \(P \,\triangle\, (c \cap C)\) of \(\mathcal H_c\): flip membership where \(c\) says junk. Flipping twice undoes it, so this is a bijection. The two classes make the same number of patterns on every set, shatter the same sets, and have the same VC dimension and growth function.
 
 ```python
 m = 6
@@ -778,22 +728,378 @@ H_c = {tuple(h_i ^ c_i for h_i, c_i in zip(h, c)) for h in H_C}
 print(len(H_C), len(H_c), (1, 0, 0, 0, 0, 0) in H_c)
 ```
 
-It prints `22 22 True`. The operator `^` is exclusive or, the symmetric difference on bits. Intervals make 22 patterns on six points, and so do their mistake regions against \(c\), even though a mistake region need not be an interval: `(1, 0, 0, 0, 0, 0)` is the region of the interval covering the first four points, which overshoots \(c\) by one message, and an interval that overshoots \(c\) on both sides leaves a region in two pieces.
+It prints `22 22 True`. The operator `^` is exclusive or. A mistake region need not be an interval: `(1, 0, 0, 0, 0, 0)` is the region of the interval that overshoots \(c\) by one message.
 
-**The ceiling with clean labels.** Let \(\mathcal H\) have VC dimension \(d\), let \(\mathcal D\) be a distribution over \(\mathcal X\), and let the labels come from some \(c \in \mathcal H\). For \(\varepsilon, \delta \in (0,1)\) and \(m\) as in the \(\varepsilon\)-net theorem, with probability at least \(1 - \delta\) every ERM hypothesis has \(L_{\mathcal D}(h) < \varepsilon\). Hence
+**The ceiling with clean labels.** Let \(\mathcal H\) have VC dimension \(d \ge 1\), let \(\mathcal D\) be a distribution over \(\mathcal X\), let the labels come from some \(c \in \mathcal H\), and let \(\varepsilon, \delta \in (0,1)\). With \(m\) as in the net theorem, with probability at least \(1 - \delta\) every ERM rule has \(L_{\mathcal D}(h) < \varepsilon\). Hence
 
-\[ m_{\mathcal H}(\varepsilon, \delta) \le \frac{8}{\varepsilon}\left( 2d \log\left(\frac{16e}{\varepsilon}\right) + \log\left(\frac{2}{\delta}\right) \right). \]
+\[ m_{\mathcal H}(\varepsilon, \delta) \le \frac{8}{\varepsilon}\left( 2d \log\left(\frac{16e}{\varepsilon}\right) + \log\left(\frac{2}{\delta}\right) \right) \]
+Tip: With clean labels, this many examples are enough for ERM.
 
-*Proof.* By the \(\varepsilon\)-net theorem for \(\mathcal H_c\), with probability at least \(1 - \delta\), \(S\) is an \(\varepsilon\)-net for \(\mathcal H_c\). On that event, take any \(h\) with \(L_{\mathcal D}(h) = \mathcal D(h \,\triangle\, c) \ge \varepsilon\): some training message lies in \(h \,\triangle\, c\), so \(h\) makes a mistake on \(S\), and \(L_S(h) > 0\). But \(c\) itself has \(L_S(c) = 0\), so ERM returns a hypothesis with empirical risk 0, and that hypothesis cannot be such an \(h\). Hence its true risk is below \(\varepsilon\). \(\blacksquare\)
+*Proof.* With probability at least \(1 - \delta\), \(S\) is an \(\varepsilon\)-net for \(\mathcal H_c\). Then any \(h\) with \(\mathcal D(h \,\triangle\, c) \ge \varepsilon\) has a training message in \(h \,\triangle\, c\), so \(L_S(h) > 0\). But \(c\) has \(L_S(c) = 0\), so ERM’s rule has empirical risk 0 and is not such an \(h\). \(\blacksquare\)
 
-In plain words: **with this many clean labels, every hypothesis consistent with them is good, because every bad one was caught red-handed.** The shape is \((d\log(1/\varepsilon) + \log(1/\delta))/\varepsilon\) up to constants (for \(\varepsilon \le 1/2\), where \(\log(1/\varepsilon)\) is at least \(\log 2\) and can absorb the constant \(\log(16e)\)), which is exactly the realizable ceiling of the fundamental theorem.
+For \(\varepsilon \le 1/2\) the constant \(\log(16e)\) is absorbed by \(\log(1/\varepsilon)\), and the shape is \((d\log(1/\varepsilon) + \log(1/\delta))/\varepsilon\), lesson 6a’s clean ceiling.
+:::
 
-[[diagram:eps-net]]
+::: fold Watch a random net form
+```python
+import random
 
-## The majority vote, as code
+def is_eps_net(points, eps):
+    xs = [0.0] + sorted(points) + [1.0]
+    return max(b - a for a, b in zip(xs, xs[1:])) < eps
+rng, eps, trials = random.Random(3), 0.1, 10_000
+for m in (20, 50, 100):
+    hits = sum(is_eps_net([rng.random() for _ in range(m)], eps)
+               for _ in range(trials))
+    print(m, round(hits / trials, 3))
+```
 
-The floor proofs introduced one learner, the majority vote, and showed it is the best possible in the \(d\)-coin worlds. Here it is with the game that evaluates it.
+It prints `20 0.007`, `50 0.755` and `100 0.997`: with 100 uniform scores, no gap of length 0.1 or more is left in 99.7% of the trials.
+:::
 
+## Noisy mail: coin flips and a cover
+
+This is the longest climb. Here is the story with numbers. The folds have the exact chain.
+
+No single mistake throws a rule out now. ERM is safe if **every** rule’s training score is within \(\varepsilon/2 = 0.05\) of its true score ([lesson 4](../../04-uniform-convergence/3-page/3-page.html)). The danger: among infinitely many intervals, one gets lucky.
+
+**There aren’t really infinitely many.** On your messages, two intervals with the same mistakes are one and the same. 8 messages allow 37 lists of mistakes, not \(2^8 = 256\). 1,000 messages allow 500,501, about \(m^d\) ([lesson 6b](../../06b-growth-function/3-page/3-page.html)). *That buys few chances to get lucky.*
+
+**Few chances can’t get very lucky.** [Lesson 26](../../26-rademacher-complexity/3-page/3-page.html) swaps the labels for coin flips, where any success is pure luck, and asks how well the best list follows them. Few lists follow coins badly, worse as \(m\) grows. *That buys a cap on luck.*
+
+**Luck is all that separates the two scores.** So for all intervals at once, except 5% of the time, the gap is at most twice that luck (your sample can be lucky, and so can the fresh mail), plus a little for confidence: at most 0.44 at 1,000 labels, which is useless, 0.053 at 100,000, and 0.05 at 112,648. *That buys the number.*
+
+One formula for every \(d\), \(\varepsilon\) and \(\delta\) means rounding generously, so the theorem asks for more.
+
+**The ceiling with noisy labels.** Let \(\mathcal H\) have VC dimension \(d \ge 1\) and \(\varepsilon, \delta \in (0,1)\). Then ERM learns \(\mathcal H\) agnostically, and
+
+::: formula
+\[ \part{m}{m_{\mathcal H}(\varepsilon, \delta)} \le \frac{\part{rich}{256 \, d \log(256/\varepsilon^2)} + \part{conf}{64 \log(4/\delta)}}{\part{bot}{\varepsilon^2}} \]
+
+```python
+from math import log
+
+d, eps, delta = 3, 0.2, 0.05
+rich = <<rich|256 * d * log(256 / eps**2)>>
+conf = <<conf|64 * log(4 / delta)>>
+bot = <<bot|eps**2>>
+print(<<m|round((rich + conf) / bot)>>)
+```
+
+```text
+175281
+```
+
+- rich: The price of the class: \(d\), a logarithm, and a big constant.
+  Here: \(768 \cdot 8.76 \approx 6{,}731\).
+- conf: The price of confidence.
+  Here: \(64 \cdot 4.38 \approx 280\).
+- bot: Weighing costs one over \(\varepsilon\) squared.
+  Here: 0.04.
+- m: Labels that are proved to be enough for ERM.
+  Here: 175,281.
+- all: **With this many labels, ERM is within \(\varepsilon\) of the best rule, with probability at least \(1 - \delta\), whatever the mail’s distribution.**
+  Here: enormous, and proved.
+:::
+
+One confession for the auditor. Lesson 6a promises \(d + \log(1/\delta)\) on top, and ours has an extra \(\log(1/\varepsilon)\) beside the \(d\). It comes from measuring all the lists at one scale: that costs \(\log m\), and solving for \(m\) turns \(\log m\) into \(\log(1/\varepsilon)\). Removing it takes lesson 27’s chaining, plus a bound on covering numbers of VC classes that this course doesn’t prove.
+
+::: fold Lesson 26’s three tools, restated
+Fix \(S\). The **loss vector** of \(h\) lists its loss on each example: 1 for a mistake, 0 otherwise. Collect them in \(A \subseteq \mathbb R^m\). The **random signs** \(\sigma_i\) are independent, \(+1\) or \(-1\) with chance one half. The **Rademacher complexity** of \(A\) is
+
+::: formula
+\[ \part{r}{R(A)} = \part{avg}{\frac{1}{m} \, \mathbb E_{\sigma}} \left[ \part{sup}{\sup_{a \in A}} \part{fit}{\sum_{i=1}^{m} \sigma_i a_i} \right] \]
+
+```python
+from itertools import product
+
+A, m = [(0,), (1,)], 1          # two lists, one message
+signs = list(product([-1, 1], repeat=m))
+fit = lambda s, a: <<fit|sum(x * y for x, y in zip(s, a))>>
+best = [<<sup|max(fit(s, a) for a in A)>> for s in signs]
+<<r|R>> = <<avg|sum(best) / len(signs) / m>>
+print(R)
+```
+
+```text
+0.5
+```
+
+- fit: Add up the list’s entries, each with a coin’s sign.
+  Here: \(\sigma_1 a_1\).
+- sup: Take the list that follows the coins best.
+  Here: 1 when the sign is \(+1\), and 0 when it is \(-1\).
+- avg: Average over all sign vectors, per message.
+  Here: \((1 + 0)/2\).
+- r: How well the class can fit pure noise on these messages.
+  Here: \(\frac12\).
+:::
+
+**Lesson 26’s Rademacher generalization bound.** If \(|\ell(h, z)| \le c\) for every \(h\) and \(z\), then with probability at least \(1 - \delta\) over \(S\), every \(h \in \mathcal H\) satisfies
+
+::: formula
+\[ \part{gap}{L_{\mathcal D}(h) - L_S(h)} \le \part{fit}{2 \, \mathbb E_{S' \sim \mathcal D^m} \left[ R(\ell \circ \mathcal H \circ S') \right]} + \part{conf}{c \sqrt{\frac{2 \log(2/\delta)}{m}}} \]
+
+```python
+from math import log, sqrt
+
+c, m, delta, R_avg = 1, 10_000, 0.05, 0.045
+fit = <<fit|2 * R_avg>>
+conf = <<conf|c * sqrt(2 * log(2 / delta) / m)>>
+print(<<gap|round(fit + conf, 4)>>)
+```
+
+```text
+0.1172
+```
+
+- gap: How much rule \(h\) flatters itself on \(S\).
+  Here: the thing to bound.
+- fit: Twice the complexity of the loss vectors \(\ell \circ \mathcal H \circ S'\), averaged over other sequences \(S'\). The 2 is lesson 26’s ghost sample: the gap compares two batches, and either can be lucky.
+  Here: say the complexity is 0.045.
+- conf: The price of having one sequence, from McDiarmid’s inequality.
+  Here: 0.0272.
+- all: **No rule looks better on \(S\) than it is by more than this.**
+  Here: 0.1172.
+:::
+
+The confidence term comes from **McDiarmid’s inequality**: a function of \(m\) independent examples that no single one can move by more than \(c'\) stays within \(c'\sqrt{m \log(2/\delta)/2}\) of its average, except with probability \(\delta\). Here \(c' = 2c/m\):
+
+```python
+from math import log, sqrt
+
+m, delta, c = 10_000, 0.05, 1
+step = 2 * c / m
+radius = step * sqrt(m * log(2 / delta) / 2)
+term = c * sqrt(2 * log(2 / delta) / m)
+print(round(radius, 4), round(term, 4))
+```
+
+It prints `0.0272 0.0272`.
+
+**Massart’s lemma**, in lesson 27’s form: for a finite set \(A\) of \(N\) vectors,
+
+::: formula
+\[ R(A) \le \part{long}{\max_{a \in A} \|a\|} \, \frac{\part{log}{\sqrt{2 \log N}}}{\part{m}{m}} \]
+
+```python
+from math import log, sqrt
+
+A = [(0, 0), (1, 0), (0, 1), (1, 1)]
+m, N = 2, len(A)
+long = <<long|max(sqrt(sum(x * x for x in a)) for a in A)>>
+grow = <<log|sqrt(2 * log(N))>>
+print(round(long * grow / <<m|m>>, 4))
+```
+
+```text
+1.1774
+```
+
+- long: The length of the longest vector.
+  Here: \(\sqrt 2\).
+- log: The number of vectors only enters through a logarithm. A million of them cost about 5.3.
+  Here: \(\sqrt{2 \log 4} \approx 1.67\).
+- m: Per message.
+  Here: 2.
+- all: **A small set can’t follow coins well.**
+  Here: at most 1.18. The truth is 0.5.
+:::
+:::
+
+::: fold Steps 1 to 3: count the lists, flip the coins, bound both sides
+**Step 1: as many mistake lists as labellings.** For a fixed \(S\), let
+
+\[ A = \left\{ \left( \mathbb 1[h(x_1) \neq y_1], \dots, \mathbb 1[h(x_m) \neq y_m] \right) : h \in \mathcal H \right\} \]
+Tip: All the different mistake lists the class can produce on this training sequence.
+
+Going from the labels \(h(x_i)\) to the mistakes flips coordinate \(i\) exactly when \(y_i = 1\), and flipping twice undoes it. So it is a bijection, and \(|A|\) is the number of labellings of \(x_1, \dots, x_m\), at most the growth function \(\tau_{\mathcal H}(m)\). By Sauer’s lemma, for \(m \ge d\),
+
+\[ |A| \le \tau_{\mathcal H}(m) \le \left( \frac{em}{d} \right)^d \]
+Tip: There are polynomially many mistake lists, not 2 to the m.
+
+On eight messages with junk at positions 2, 3 and 5:
+
+```python
+from math import e
+
+m, d = 8, 2
+y = (0, 0, 1, 1, 0, 1, 0, 0)
+cuts = [c - 0.5 for c in range(m + 1)]
+H_C = {tuple(int(a < x < b) for x in range(m))
+       for a in cuts for b in cuts if a <= b}
+A = {tuple(int(h_i != y_i) for h_i, y_i in zip(h, y))
+     for h in H_C}
+print(len(H_C), len(A), round((e * m / d) ** d, 1))
+```
+
+It prints `37 37 118.2`: 37 labellings, 37 mistake lists (against \(2^8 = 256\)), and Sauer’s bound above both.
+
+**Step 2: Massart.** Entries are 0 or 1, so \(\|a\| \le \sqrt m\), and
+
+\[ R(A) \le \sqrt m \cdot \frac{\sqrt{2 \log |A|}}{m} = \sqrt{\frac{2 \log |A|}{m}} \le \sqrt{\frac{2 d \log(em/d)}{m}} \]
+Tip: The class follows coins at most like the square root of 2d log(em/d) over m, on every sequence, so also on average.
+
+By brute force on ten messages, all 1,024 sign vectors:
+
+```python
+from itertools import product
+from math import e, log, sqrt
+
+m, d = 10, 2
+y = (0, 0, 1, 1, 0, 1, 0, 0, 1, 0)
+cuts = [c - 0.5 for c in range(m + 1)]
+H_C = {tuple(int(a < x < b) for x in range(m))
+       for a in cuts for b in cuts if a <= b}
+A = {tuple(int(h != t) for h, t in zip(h_c, y)) for h_c in H_C}
+signs = list(product([-1, 1], repeat=m))
+R = sum(max(sum(s * a for s, a in zip(sig, v)) for v in A)
+        for sig in signs) / len(signs) / m
+massart = sqrt(2 * log(len(A)) / m)
+sauer = sqrt(2 * d * log(e * m / d) / m)
+print(len(A), round(R, 3), round(massart, 3), round(sauer, 3))
+```
+
+It prints `56 0.308 0.897 1.022`: exact complexity, Massart with the \(\sqrt m\) length, and Sauer’s count. Each step loosens the bound, which is the price of a proof for every class and every sequence.
+
+**Step 3: both sides.** Use the generalization bound with \(c = 1\) and confidence \(\delta/2\):
+
+\[ L_{\mathcal D}(h) - L_S(h) \le \sqrt{\frac{8 d \log(em/d)}{m}} + \sqrt{\frac{2 \log(4/\delta)}{m}} \]
+Tip: Twice the bound of Step 2, plus the confidence term at half of delta.
+
+That says no rule looks much better than it is. For “none looks much worse”, use the loss \(-\ell\). It is still at most 1 in size, its risks are \(-L_{\mathcal D}(h)\) and \(-L_S(h)\), and its loss vectors are \(-A\), with \(R(-A) = R(A)\) because \(\sigma\) and \(-\sigma\) are equally likely. By the union bound, both sides hold together with probability at least \(1 - \delta\):
+
+\[ |L_{\mathcal D}(h) - L_S(h)| \le \sqrt{\frac{8 d \log(em/d)}{m}} + \sqrt{\frac{2 \log(4/\delta)}{m}} \le 2 \sqrt{\frac{8 d \log(em/d) + 2 \log(4/\delta)}{m}} \]
+Tip: The gap between training score and true score, in either direction, for every rule at once.
+Formal: Uses \(\sqrt a + \sqrt b \le 2\sqrt{a + b}\), true because each root is at most \(\sqrt{a + b}\).
+
+```python
+from math import e, log, sqrt
+
+d, delta = 2, 0.05
+def gap_bound(m):
+    inside = 8 * d * log(e * m / d) + 2 * log(4 / delta)
+    return 2 * sqrt(inside / m)
+for m in (1_000, 10_000, 119_191, 547_743):
+    print(m, round(gap_bound(m), 4))
+```
+
+It prints
+
+```
+1000 0.7048
+10000 0.2538
+119191 0.0821
+547743 0.0405
+```
+
+At a thousand labels the bound is useless. It drops below 0.1 only near 78,000 labels.
+:::
+
+::: fold Step 4: solving for m with a straight line
+[[diagram:ceiling-chain]]
+
+We want the gap bound at most \(\varepsilon\), that is,
+
+\[ \frac{m \varepsilon^2}{4} \ge 8 d \log\left(\frac{em}{d}\right) + 2 \log\left(\frac{4}{\delta}\right) \]
+Tip: The same bound squared and rearranged. The trouble is that m sits on both sides, once inside a logarithm.
+
+**The tangent-line lemma.** For all \(x > 0\) and \(t > 0\), \(\log x \le \log t + x/t - 1\). The log curve never rises above any of its tangent lines, and a straight line in \(m\) is easy to solve.
+
+At \(x = 20\), \(\log 20 \approx 3.00\), while the line that touches the curve at 7 is already up at \(\log 7 + 20/7 - 1 \approx 3.80\).
+
+*Proof.* Let \(g(x) = \log t + x/t - 1 - \log x\). Its derivative \(1/t - 1/x\) is negative for \(x < t\) and positive for \(x > t\), so \(g\) is smallest at \(x = t\), where \(g(t) = 0\). \(\blacksquare\)
+
+Apply it with \(x = em/d\) and \(t = 64e/\varepsilon^2\), and multiply by \(8d\). Since \(\log e = 1\),
+
+\[ 8d \log\left(\frac{em}{d}\right) \le 8d \log\left(\frac{64}{\varepsilon^2}\right) + \frac{m \varepsilon^2}{8} \]
+Tip: The logarithm with m inside is traded for one without m, plus half of the left side we have to spend.
+
+So it is enough that \(m\varepsilon^2/8 \ge 8d \log(64/\varepsilon^2) + 2\log(4/\delta)\). Multiply by \(8/\varepsilon^2\):
+
+**The ceiling for uniform convergence.** For \(\mathcal H\) of VC dimension \(d \ge 1\), every \(\mathcal D\), every \(\varepsilon, \delta \in (0,1)\), a sequence \(S \sim \mathcal D^m\) is \(\varepsilon\)-representative with probability at least \(1 - \delta\) once
+
+\[ m \ge \frac{64 \, d \log(64/\varepsilon^2) + 16 \log(4/\delta)}{\varepsilon^2} \]
+Tip: With this many labels, every rule’s training score is within epsilon of its true score, except with probability delta.
+Formal: Such an \(m\) is far above \(d\), so Sauer’s form applies.
+
+ERM needs representativeness at level \(\varepsilon/2\) (lesson 4): \(L_{\mathcal D}(h_S) \le L_S(h_S) + \varepsilon/2 \le L_S(h^\star) + \varepsilon/2 \le L_{\mathcal D}(h^\star) + \varepsilon\), for ERM’s rule \(h_S\) and the best rule \(h^\star\). Putting \(\varepsilon/2\) for \(\varepsilon\) gives the ceiling with noisy labels. \(\blacksquare\)
+
+```python
+from math import log
+
+def tangent(x, t):
+    return log(t) + x / t - 1
+xs = [k / 10 for k in range(1, 10_001)]
+print(all(log(x) <= tangent(x, 7.0) + 1e-12 for x in xs))
+
+def m_uc(eps, delta, d):
+    return (64 * d * log(64 / eps**2)
+            + 16 * log(4 / delta)) / eps**2
+def m_agnostic(eps, delta, d):
+    return m_uc(eps / 2, delta, d)
+print(round(m_uc(0.1, 0.05, 2)), round(m_agnostic(0.1, 0.05, 2)))
+```
+
+It prints `True`, then two numbers: the labels for uniform convergence at \(\varepsilon = 0.1\), and for ERM at \(\varepsilon = 0.1\), which is uniform convergence at 0.05. They are the auditor’s case, so run it after you’ve filed, if you like surprises.
+:::
+
+## Where the floor meets the ceiling
+
+With noisy mail and small \(\varepsilon\) and \(\delta\) (\(\varepsilon\) at most 0.088, \(\delta\) at most \(1/8\)), no learner manages below about \(d/\varepsilon^2\), and ERM manages above that times a logarithm. **Same \(d\), same \(\varepsilon^2\): that is why the VC dimension decides everything.** The numbers are far apart, the shape is settled. (The \(d\) in that floor doesn’t reach the auditor’s \(\varepsilon = 0.1\). There the one-message floor still holds.)
+
+[[diagram:meet]]
+
+## Fix the bug: sign the certificate
+
+Colleagues have piled claims on the auditor’s desk. **Sign** what a theorem on this page covers, **reject** what an argument here shows nobody can do, and otherwise admit you **can’t tell**. Signing promises something about ERM’s filter.
+
+[[lab-act2]]
+
+## What you’ve got
+
+::: recap
+- **One coin, two worlds.** Every rule pays at least half the overlap in one of them, so telling the leans apart takes about \(1/\varepsilon^2\) labels.
+- **\(d\) coins** in \(d\) shattered messages make that \(d/\varepsilon^2\).
+- **Clean mail:** hit every big mistake region, about \(d/\varepsilon\) times a logarithm.
+- **Noisy mail:** few behaviours, little luck, about \(d/\varepsilon^2\) times a logarithm.
+:::
+
+[[diagram:ceiling-floor]]
+
+Two honest footnotes: the noisy ceiling has an extra \(\log(1/\varepsilon)\), and for clean mail only the confidence part of lesson 6a’s floor is proved here (problem 1). And one piece of luck: your 76 clean labels were already covered, by lesson 6a’s direct proof for the tightest interval (74 labels, when no single score has positive chance).
+
+The certificate is barely filed when the product team walks in: the filter will sort each message into one of **300 folders**. VC dimension only counts labellings with 0 and 1. What replaces shattering? And which of those problems can be learned at all?
+
+## Still not tired?
+
+### What people get wrong
+
+**“The ceiling is the number of labels you need.”** It’s the number this proof can vouch for. In the two-world game, an error rate of 5% really takes about 269 labels, while the noisy ceiling for intervals at \(\varepsilon = 0.1\) is far above a hundred thousand.
+
+**“The floor only applies to bad learners.”** It applies to every learner, because the world is picked after the learner is fixed. Even the majority vote, the best there is on those worlds, misses more than \(\delta\) of the time below the floor.
+
+**“Clean labels just make the same bound smaller.”** They change the rate. With noise you weigh every rule to within \(\varepsilon\), which costs \(1/\varepsilon^2\). Without it you only hit every big mistake region once, which costs \(1/\varepsilon\).
+
+::: fold The re-audit in one program (it gives the lab away)
+```python
+from math import ceil, e, log
+
+d, eps, delta = 2, 0.1, 0.05
+floor = log(1 / (4 * delta)) / (2 * eps**2)
+agnostic = (256 * d * log(256 / eps**2)
+            + 64 * log(4 / delta)) / eps**2
+realizable = 8 / eps * (2 * d * log(16 * e / eps)
+                        + log(2 / delta))
+print(ceil(floor), ceil(agnostic), ceil(realizable))
+```
+
+It prints `81 547743 2240`: the confidence floor, the noisy ceiling and the clean ceiling for the auditor’s case. So 500 noisy labels are above the floor but proved by nothing. Your 76 clean labels are safe after all, though not by today’s theorem: lesson 6a proved that the tightest interval needs only 74 (when no single score has positive chance).
+:::
+
+### The majority vote, as code
+
+::: fold Pseudocode, cost, and build it yourself
 ```
 MajorityVote(S, d):
   votes ← array of d zeros
@@ -810,9 +1116,9 @@ EstimationError(guess, b, ρ):
   return ρ · wrong / d
 ```
 
-Here an example is written \((i, y)\): the index \(i\) of the shattered message it landed on, and its label. **MajorityVote** reads each example once and keeps one counter per message: \(O(m + d)\) time and \(O(d)\) space. **EstimationError** is \(O(d)\). The exact failure rate of the vote on one message with \(n\) labels, which the floor proofs bound from below, is a sum over the \(n + 1\) possible counts of wrong labels: \(O(n)\) terms. For the two-world game it is the `exact_fail` function above.
+An example is \((i, y)\): which shattered message, and its label. **MajorityVote** keeps one counter per message, in \(O(m + d)\) time and \(O(d)\) space. **EstimationError** is \(O(d)\). The exact error rate of the vote on one message with \(n\) labels sums over the \(n + 1\) possible counts of wrong labels.
 
-**Build it yourself.** Using only the Python standard library:
+**Build it yourself.** Using only the standard library:
 
 ```python
 import random
@@ -837,69 +1143,66 @@ if __name__ == "__main__":
                for n in range(60) for r in (0.1, 0.3, 0.7))
 ```
 
-1. Implement `majority_vote` (the pseudocode, ties broken with `rng`), `estimation_error` (the risk identity), `exact_point_error(n, rho)` (the majority vote’s exact chance of guessing one message wrong from \(n\) labels of bias \(\rho\), counting a tie as one half), and `coin_floor(n, rho)`, the overlap lemma’s \(\frac12(1 - \sqrt{1 - (1 - \rho^2)^n})\).
-2. Run the asserts. The last one is the overlap lemma, checked exactly for 180 cases.
-3. Reproduce the \(d\)-coin table (10, 30 and 100 labels on ten messages) with your functions.
-4. In the two-world game with \(\varepsilon = 0.1\), find the smallest \(m\) for which the majority vote’s failure is at most 0.05. Compare it with the proved floor of 80.47 and explain the gap.
+1. Implement `majority_vote` (ties broken with `rng`), `estimation_error` (the risk identity), `exact_point_error(n, rho)` (the vote’s chance of getting one message wrong from \(n\) labels, a tie counting one half), and `coin_floor(n, rho)`, the lemma’s \(\frac12(1 - \sqrt{1 - (1 - \rho^2)^n})\).
+2. Run the asserts. The last one checks the overlap lemma in 180 cases.
+3. Reproduce the ten-coin table with your functions.
+4. With \(\rho = 0.1\) on one message, find the smallest \(n\) for which the vote’s error rate is at most 0.05, and compare it with the floor of 80.47.
+:::
 
-## Fix the bug
+::: fold Check your answer to task 4
+\(n = 269\). The floor, 80.47, gives away a good factor in the lemma and in the exponential step.
+:::
 
-Back to the auditor. Here is everything we proved, for her numbers: intervals, \(d = 2\), \(\varepsilon = 0.1\), \(\delta = 0.05\).
+### Concept check
 
-```python
-from math import ceil, e, log
+Write your answers down, with your reasons.
 
-d, eps, delta = 2, 0.1, 0.05
-floor = log(1 / (4 * delta)) / (2 * eps**2)
-agnostic = (256 * d * log(256 / eps**2)
-            + 64 * log(4 / delta)) / eps**2
-realizable = 8 / eps * (2 * d * log(16 * e / eps)
-                        + log(2 / delta))
-print(ceil(floor), ceil(agnostic), ceil(realizable))
-```
+1. The confidence floor asks for \(\varepsilon < 1/\sqrt2\) and \(\delta < 1/4\), and its proof uses a gap \(\varepsilon'\) slightly larger than \(\varepsilon\). Which step breaks without each?
 
-It prints `81 547743 2240`. Read it as the auditor will.
+::: fold Check your answer to question 1
+\(\varepsilon'^2 \le \frac12\) is needed for \(\log(1 - x) \ge -2x\), the step to the exponential (the overlap lemma itself still holds). With \(\delta \ge 1/4\), \(\log(1/(4\delta))\) is zero or negative, so the condition on \(m\) is empty. The larger gap is needed because a miss means error strictly above \(\varepsilon\), and a gap of exactly \(\varepsilon\) is not a miss.
+:::
 
-- **Noisy line, floor**: no learner can certify \(\varepsilon = 0.1\) at \(\delta = 0.05\) with 80 labels or fewer. The current 500 is above the floor, so it is not ruled out.
-- **Noisy line, ceiling**: 547,743 labels are proved to be enough for ERM. The current 500 is in the band where nobody has a proof. Not certifiable.
-- **Clean line, ceiling**: 2,240 labels are proved to be enough. The current 76 is not certifiable either.
+2. In the \(d\)-coin proof, why are the other messages’ labels useless for guessing \(b_i\)? Would the argument survive if the opponent always chose \(b = (1, 1, \dots, 1)\)?
 
-In the lab below, the certificate has both lines on sliders, and the company will pay for at most 600,000 labels in total. Before you move anything, answer one question: the shared-mailbox team asks what the floor would become at confidence 0.99. Then file each line at the fewest labels its ceiling theorem certifies (finance accepts 2% more): three filings per case, and the auditor wants this certificate and two other teams’ signed in a row.
+::: fold Check your answer to question 2
+Under a uniform \(b\) the directions are independent fair coins, and labels at \(c_k\) depend only on \(b_k\). So the other labels don’t change what you believe about \(b_i\). If \(b\) were always all ones, a learner could hard-code it and pay nothing: the floor is about the worst world, and the random \(b\) is how we find that one exists.
+:::
 
-[[lab-act2]]
+3. For \(d = 2\), \(\varepsilon = 0.05\), \(\delta = 0.01\), compute the two noisy floors (confidence and dimension) and both ceilings (noisy and clean).
 
-## What people get wrong
+::: fold Check your answer to question 3
+Confidence floor \(\log 25/(2 \cdot 0.0025) \approx 643.8\). Dimension floor \(2/(512 \cdot 0.0025) \approx 1.6\) (it applies here). Noisy ceiling about 2,516,086. Clean ceiling about 5,180. The confidence floor is the larger floor, and the noisy ceiling is about 486 times the clean one.
+:::
 
-**“The ceiling is the number of labels you need.”** The ceiling is the number of labels this proof can vouch for. The two-world game needs about 269 labels in truth, the proved floor says 81, and the proved ceiling for intervals says 547,743. The truth sits somewhere between the fences, and the fences are far apart because the proofs spend constants freely.
+### Problems
 
-**“The floor only applies to bad learners.”** The floor applies to every learner, because the adversary picks the world after the learner is fixed. The majority vote, the best learner in those worlds, still misses more than \(\delta\) of the time below the floor.
+1. **A floor for clean labels.** Suppose \(\mathcal H\) has two rules that agree on a message \(x_0\) and disagree on \(x_1\). Put probability \(1 - 2\varepsilon\) on \(x_0\) and \(2\varepsilon\) on \(x_1\), and let either rule be the truth. Show that for \(\varepsilon \le 1/4\) and \(\delta < 1/2\), every learner needs \(m \ge \log(1/(2\delta))/(4\varepsilon)\) clean labels. Why \(1/\varepsilon\) and not \(1/\varepsilon^2\)?
 
-**“Clean labels just make the same bound smaller.”** They change the rate. With noise, the learner must estimate every hypothesis’s risk to within \(\varepsilon\), which costs \(1/\varepsilon^2\). Without noise, it only needs every heavy mistake region to be hit once, which costs \(1/\varepsilon\). At \(\varepsilon = 0.1\) that is the difference between 2,240 and 547,743.
+::: fold Hint for problem 1
+When no training message is \(x_1\), what does the learner know about the label of \(x_1\)?
+:::
 
-**“The proof shows the theorem exactly as stated.”** The noisy ceiling we proved has an extra \(\log(1/\varepsilon)\) next to \(d\). The theorem’s cleaner shape needs lesson 27’s chaining plus a covering bound for VC classes, which we did not prove.
+::: fold Solution to problem 1
+With the truth picked by a fair coin, a learner that never saw \(x_1\) is wrong there with chance \(\frac12\), and then its true risk is \(2\varepsilon > \varepsilon\). It never sees \(x_1\) with chance \((1 - 2\varepsilon)^m\). So for one of the two truths it misses with probability at least \(\frac12(1 - 2\varepsilon)^m \ge \frac12 e^{-4\varepsilon m}\), which exceeds \(\delta\) when \(m < \log(1/(2\delta))/(4\varepsilon)\). The learner only has to *see* \(x_1\) once. There is no noise to average out.
+:::
 
-## Recap and the next bug
+2. **A cheaper noisy ceiling.** Step 3 used \(\sqrt a + \sqrt b \le 2\sqrt{a + b}\). Prove the sharper \(\sqrt a + \sqrt b \le \sqrt{2(a + b)}\), redo Step 4, and recompute the noisy line. How many labels does the auditor save?
 
-1. **The noisy ceiling**: mistake patterns are as many as labellings, Sauer bounds them by \((em/d)^d\), Massart turns that into a Rademacher complexity of order \(\sqrt{d\log(m)/m}\), and the generalization bound of lesson 26, applied to both signs of the loss, makes every hypothesis honest to within \(\varepsilon\) once \(m\) is of order \((d\log(1/\varepsilon) + \log(1/\delta))/\varepsilon^2\).
-2. **The confidence floor**: two worlds that differ only in the direction of one message, and the overlap lemma, show that every learner needs at least \(\log(1/(4\delta))/(2\varepsilon^2)\) labels.
-3. **The dimension floor**: \(d\) shattered messages with hidden directions, averaged over all \(2^d\) worlds, show that every learner needs at least \(d/(512\varepsilon^2)\) labels; the majority vote is the best learner there and still fails.
-4. **The clean ceiling**: an \(\varepsilon\)-net hits every heavy mistake region, a ghost sample and a swap show that order \((d\log(1/\varepsilon) + \log(1/\delta))/\varepsilon\) random points form one, and then every consistent hypothesis is good.
-5. Together: the fundamental theorem’s floor with \(C_1 = 1/1024\), its realizable ceiling, and its noisy ceiling up to a \(\log(1/\varepsilon)\).
+::: fold Hint for problem 2
+Square both sides. Then apply the tangent-line lemma at \(t = 32e/\varepsilon^2\).
+:::
 
-The auditor signs. You have barely put the certificate away when the product team walks in with a new plan. The filter will no longer sort mail into junk and keep: it will sort every message into one of hundreds of folders, invoices, newsletters, travel, receipts, each team’s project. A hypothesis now returns one of hundreds of labels, not two, and the VC dimension, which counts the ways to label points with 0 and 1, no longer applies. What replaces it? And which multiclass problems are learnable at all? That is the next lesson.
+::: fold Solution to problem 2
+Squared, the inequality is \((\sqrt a - \sqrt b)^2 \ge 0\). The requirement becomes \(m\varepsilon^2/2 \ge 8d\log(em/d) + 2\log(4/\delta)\), and the lemma gives uniform convergence for \(m \ge (32d\log(32/\varepsilon^2) + 8\log(4/\delta))/\varepsilon^2\). ERM needs it at 0.05: with \(d = 2\), \(\delta = 0.05\) that is 256,127 labels, saving 291,616.
+:::
 
-## Concept check
+3. **(Harder.) The floor is nearly tight for its own worlds.** In the \(d\)-coin worlds, use Hoeffding’s inequality on each message to show that, whatever the lean \(\rho\), order \(d/\varepsilon^2\) labels bring the majority vote’s expected estimation error to at most \(\varepsilon\).
 
-Write your answers down before moving on to the next lesson, with your reasoning, not just the answer.
+::: fold Hint for problem 3
+With \(n\) labels, the vote is wrong with probability at most \(e^{-n\rho^2/2}\). Now average that over \(n_i\), a sum of \(m\) coins with chance \(1/d\).
+:::
 
-1. In the confidence floor, the theorem requires \(\varepsilon < 1/\sqrt2\) and \(\delta < 1/4\), and the proof builds its two worlds with a gap \(\varepsilon'\) slightly larger than \(\varepsilon\). For each of these three choices, say which step of the proof would break without it.
-2. In the dimension floor, the learner sees the labels of all \(d\) messages, yet the proof treats each message as if only its own labels mattered. Why are the labels of the other messages useless for guessing the direction \(b_i\)? Which assumption about how \(b\) is chosen makes this true, and would the argument survive if the adversary always chose \(b = (1, 1, \dots, 1)\)?
-3. For a class with \(d = 2\), take \(\varepsilon = 0.05\) and \(\delta = 0.01\). Compute the confidence floor, the dimension floor, the noisy ceiling and the clean ceiling. Which floor is larger, and by how much does the noisy ceiling exceed the clean one?
-
-## Problems
-
-These problems were written for this lesson. Work them with pencil and Python; hints are available on request, never solutions.
-
-1. **A floor for clean labels.** Suppose \(\mathcal H\) contains two hypotheses that agree on a message \(x_0\) and disagree on a message \(x_1\). Put mass \(1 - 2\varepsilon\) on \(x_0\) and \(2\varepsilon\) on \(x_1\), and let either hypothesis be the truth. Show that for \(\varepsilon \le 1/4\) and \(\delta < 1/2\), every learner needs \(m \ge \log(1/(2\delta))/(4\varepsilon)\) clean labels. Why does this floor scale like \(1/\varepsilon\) and not \(1/\varepsilon^2\)?
-2. **A cheaper noisy ceiling.** In Step 3 of the noisy ceiling we used \(\sqrt a + \sqrt b \le 2\sqrt{a + b}\). Prove the sharper \(\sqrt a + \sqrt b \le \sqrt{2(a + b)}\), redo Step 4 with it, and recompute the certificate’s noisy line. How many labels does the auditor save?
-3. **(Harder.) The floor is nearly tight for its own worlds.** In the \(d\)-coin worlds, bound the majority vote’s expected estimation error from above, using Hoeffding’s inequality on each message and the fact that each \(n_i\) is a sum of \(m\) independent coins with chance \(1/d\). Show that, whatever the bias \(\rho\), order \(d/\varepsilon^2\) labels make it at most \(\varepsilon\), so in these worlds the \(d/\varepsilon^2\) floor is right up to its constant.
+::: fold Solution to problem 3
+For \(\lambda \le 1\), \(\mathbb E[e^{-\lambda n_i}] = (1 - (1 - e^{-\lambda})/d)^m \le e^{-m\lambda/(2d)}\). With \(\lambda = \rho^2/2\), the expected estimation error is at most \(\rho \, e^{-m\rho^2/(4d)}\). The worst \(\rho\) is \(\sqrt{2d/m}\), giving \(\sqrt{2d/m} \, e^{-1/2}\), which is at most \(\varepsilon\) once \(m \ge 2d/(e\varepsilon^2)\).
+:::

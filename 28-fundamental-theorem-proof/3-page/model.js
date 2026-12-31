@@ -3,19 +3,15 @@
   if (typeof module === 'object' && module.exports) module.exports = M;
   else root.FloorModel = M;
 })(typeof self !== 'undefined' ? self : this, () => {
-  const MAX_M = 400, MARGIN = 0.02, SLIDER = [10, 1000000];
-  const CASES = [
-    { d: 2, eps: 0.1, delta: 0.05, cap: 600000 },
-    { d: 2, eps: 0.15, delta: 0.05 },
-    { d: 6, eps: 0.2, delta: 0.05 },
-    { d: 4, eps: 0.15, delta: 0.05 },
-    { d: 2, eps: 0.12, delta: 0.1 },
-    { d: 4, eps: 0.2, delta: 0.02 },
-    { d: 6, eps: 0.15, delta: 0.1 },
-    { d: 2, eps: 0.2, delta: 0.01 },
+  const MAX_M = 400;
+  const FILES = [
+    { d: 2, eps: 0.1, delta: 0.05, cards: [
+      ['noisy', 500], ['clean', 3000], ['clean', 20], ['noisy', 200], ['noisy', 3000], ['noisy', 150, 0.01], ['noisy', 600000]] },
+    { d: 6, eps: 0.2, delta: 0.05, cards: [
+      ['noisy', 400000], ['noisy', 15], ['noisy', 5000], ['noisy', 45], ['clean', 400], ['clean', 3000], ['noisy', 35, 0.01]] },
   ];
   const logFact = [0];
-  for (let n = 1; n <= MAX_M + 2; n++) logFact[n] = logFact[n - 1] + Math.log(n);
+  for (let n = 1; n <= 1000; n++) logFact[n] = logFact[n - 1] + Math.log(n);
   const logChoose = (m, k) => logFact[m] - logFact[k] - logFact[m - k];
   const binom = (m, k, p) => {
     if (p <= 0) return k === 0 ? 1 : 0;
@@ -54,43 +50,34 @@
   const quarterAt = (d, rho) => d / (8 * rho * rho);
   const zeroAt = (d, rho) => d / (2 * rho * rho);
 
-  const floorConf = (eps, delta) => Math.log(1 / (4 * delta)) / (2 * eps * eps);
-  const mUc = (eps, delta, d) => (64 * d * Math.log(64 / eps ** 2) + 16 * Math.log(4 / delta)) / eps ** 2;
-  const mNoisy = (eps, delta, d) => mUc(eps / 2, delta, d);
+  const floorConf = (eps, delta) => Math.log(1 / (4 * delta)) / (2 * eps ** 2);
+  const mNoisy = (eps, delta, d) => (256 * d * Math.log(256 / eps ** 2) + 64 * Math.log(4 / delta)) / eps ** 2;
   const mClean = (eps, delta, d) => (8 / eps) * (2 * d * Math.log(16 * Math.E / eps) + Math.log(2 / delta));
-  const mCleanStep = (eps, delta, d) => (8 / eps) * (d * Math.log(16 / eps) + Math.log(2 / delta));
-  const shapeNoisy = (eps, delta, d) => (d + Math.log(1 / delta)) / eps ** 2;
-  const shapeClean = (eps, delta, d) => (d * Math.log(1 / eps) + Math.log(1 / delta)) / eps;
-  const round = (v, k) => Math.round(v * 10 ** k) / 10 ** k;
 
-  function caseRow(c) {
-    const { d, eps, delta } = c;
-    const noisy = Math.ceil(mNoisy(eps, delta, d)), clean = Math.ceil(mClean(eps, delta, d));
-    const cap = c.cap || Math.ceil((1.1 * noisy) / 10000) * 10000;
+  function firstTrue(ok, lo) {
+    let hi = lo;
+    while (!ok(hi)) hi *= 2;
+    while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (ok(mid)) hi = mid; else lo = mid + 1; }
+    return lo;
+  }
+  const netProved = (eps, delta, d) => firstTrue(
+    m => eps * m >= 8 && Math.log(2) + d * Math.log((2 * Math.E * m) / d) - (eps * m) / 4 <= Math.log(delta), d + 1);
+  const gapProved = (eps, delta, d) => firstTrue(
+    m => Math.sqrt((8 * d * Math.log((Math.E * m) / d)) / m) + Math.sqrt((2 * Math.log(4 / delta)) / m) <= eps / 2, d + 1);
+  const twoWorld = (eps, delta) => firstTrue(m => voteFail(m, eps) <= delta, 1);
+
+  function fences(f) {
+    const { d, eps, delta } = f;
     return {
-      d, eps, delta, cap,
-      floor: round(floorConf(eps, delta), 4), floor_int: Math.ceil(floorConf(eps, delta)),
-      noisy, noisy_max: Math.floor(noisy * (1 + MARGIN)),
-      clean, clean_max: Math.floor(clean * (1 + MARGIN)),
-      uc: round(mUc(eps, delta, d), 2), clean_step: round(mCleanStep(eps, delta, d), 2),
-      shape_noisy: Math.round(shapeNoisy(eps, delta, d)), shape_clean: Math.round(shapeClean(eps, delta, d)),
+      floor: floorConf(eps, delta), noisy: Math.ceil(mNoisy(eps, delta, d)), clean: Math.ceil(mClean(eps, delta, d)),
+      two: twoWorld(eps, delta), netProved: netProved(eps, delta, d), gapProved: gapProved(eps, delta, d),
     };
   }
-  const cases = () => CASES.map(caseRow);
 
-  function judge(c, noisy, clean) {
-    const out = { over: noisy + clean > c.cap };
-    if (noisy < c.floor) out.noisy = 'below-floor';
-    else if (Math.abs(noisy / c.uc - 1) <= MARGIN) out.noisy = 'uc';
-    else if (noisy < c.noisy) out.noisy = 'gap';
-    else if (noisy > c.noisy_max) out.noisy = 'wasteful';
-    else out.noisy = 'ok';
-    if (clean < c.clean_step) out.clean = 'gap';
-    else if (clean < c.clean) out.clean = 'step';
-    else if (clean > c.clean_max) out.clean = clean >= c.noisy ? 'noisy-proof' : 'wasteful';
-    else out.clean = 'ok';
-    out.ok = !out.over && out.noisy === 'ok' && out.clean === 'ok';
-    return out;
+  function judge(f, [line, n, delta = f.delta]) {
+    if (n >= Math.ceil((line === 'clean' ? mClean : mNoisy)(f.eps, delta, f.d))) return 'sign';
+    if (line === 'noisy' && (n < floorConf(f.eps, delta) || (n <= MAX_M && voteFail(n, f.eps) > delta))) return 'reject';
+    return 'open';
   }
 
   function mulberry(seed) {
@@ -131,6 +118,6 @@
     return wrong / (rounds * d);
   }
 
-  return { MAX_M, MARGIN, SLIDER, CASES, voteFail, curveOne, curveTen, floorOne, floorTen, quarterAt, zeroAt,
-    floorConf, mUc, mNoisy, mClean, mCleanStep, caseRow, cases, judge, mulberry, round1, play };
+  return { MAX_M, FILES, voteFail, curveOne, curveTen, floorOne, floorTen, quarterAt, zeroAt,
+    floorConf, mNoisy, mClean, fences, judge, mulberry, round1, play };
 });

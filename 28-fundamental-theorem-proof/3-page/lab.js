@@ -1,4 +1,4 @@
-/* Message rooms adapted from the iwrzwr visual archive, State Boxes (Causal Instruments), and fence rails adapted from Schmitt Memory (Control Laws). MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
+/* Message rooms adapted from the iwrzwr visual archive, State Boxes (Causal Instruments). MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
 (() => {
   const K = window.Kit, M = window.FloorModel;
   const root = document.documentElement;
@@ -10,10 +10,6 @@
   const pc = v => `${(v * 100).toFixed(1)}%`;
   const trim = v => String(Math.round(v * 100) / 100);
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const FILINGS = 3, STREAK = 3, CASES = M.cases();
-  const LOG_LO = Math.log10(M.SLIDER[0]), LOG_HI = Math.log10(M.SLIDER[1]);
-  const toPos = n => Math.round(((Math.log10(clamp(n, M.SLIDER[0], M.SLIDER[1])) - LOG_LO) / (LOG_HI - LOG_LO)) * 1000);
-  const fromPos = p => Math.round(10 ** (LOG_LO + (p / 1000) * (LOG_HI - LOG_LO)));
 
   function rich(el, parts) {
     el.replaceChildren();
@@ -47,12 +43,6 @@
 
   function triangle(s, x, y, color) {
     s.ctx.fillStyle = color; s.ctx.beginPath(); s.ctx.moveTo(x, y - 5); s.ctx.lineTo(x + 5, y + 4); s.ctx.lineTo(x - 5, y + 4); s.ctx.closePath(); s.ctx.fill();
-  }
-
-  function diamond(s, x, y, r, color, alpha = 1) {
-    s.ctx.globalAlpha = alpha; s.ctx.fillStyle = color; s.ctx.beginPath();
-    s.ctx.moveTo(x, y - r); s.ctx.lineTo(x + r, y); s.ctx.lineTo(x, y + r); s.ctx.lineTo(x - r, y); s.ctx.closePath(); s.ctx.fill();
-    s.ctx.globalAlpha = 1;
   }
 
   function room(s, x, y, w, v) {
@@ -143,66 +133,16 @@
     }
   }
 
-  function drawFence(s, box, v) {
-    const P = { x: box.x + 16, y: box.y + 40, w: box.w - 32, h: box.h - 74 };
-    label(s, v.title, box.x + 8, box.y + 12, { color: s.c.soft, font: 'ui' });
-    const X = n => P.x + ((Math.log10(clamp(n, M.SLIDER[0], M.SLIDER[1])) - LOG_LO) / (LOG_HI - LOG_LO)) * P.w;
-    const levels = v.three ? { top: P.y + 18, mid: P.y + (P.h + 4) / 2, low: P.y + P.h - 22 } : { top: P.y + 18, low: P.y + P.h - 22 };
-    const names = v.three ? { top: 'certified', mid: 'not ruled out, not proved', low: 'no learner can' } : { top: 'certified', low: 'not proved' };
-    Object.entries(levels).forEach(([k, y]) => {
-      s.pen.line([[P.x, y], [P.x + P.w, y]], s.c.soft, 1, [2, 4], 0.7);
-    });
-    [10, 100, 1000, 10000, 100000, 1000000].forEach(n => {
-      s.pen.line([[X(n), P.y + P.h + 2], [X(n), P.y + P.h + 6]], s.c.soft, 1);
-      const t = n >= 1000000 ? '1M' : n >= 1000 ? `${n / 1000}k` : String(n);
-      label(s, t, X(n), P.y + P.h + 20, { color: s.c.soft, align: n === 10 ? 'left' : n === 1000000 ? 'right' : 'center' });
-    });
-    if (v.fence) {
-      const g = v.grow;
-      if (v.solved) s.pen.rect(X(v.fence.ceil), levels.top - 7, Math.max(2, X(v.fence.max) - X(v.fence.ceil)), 14, s.c.okSoft, 1);
-      const path = v.three
-        ? [[P.x, levels.low], [X(v.fence.floor), levels.low], [X(v.fence.floor), levels.mid], [X(v.fence.ceil), levels.mid], [X(v.fence.ceil), levels.top], [P.x + P.w, levels.top]]
-        : [[P.x, levels.low], [X(v.fence.ceil), levels.low], [X(v.fence.ceil), levels.top], [P.x + P.w, levels.top]];
-      s.pen.line(prefix(path, g), s.c.ink, 1.5);
-      if (g >= 1) {
-        if (v.three) label(s, `floor ${v.fence.floorText}`, X(v.fence.floor) + 6, levels.mid + 16, { color: s.c.ink, plate: true });
-        label(s, `ceiling ${int(v.fence.ceil)}`, X(v.fence.ceil) - 6, levels.top + 18, { color: s.c.ink, align: 'right', plate: true });
-      }
-    }
-    v.filings.forEach((f, i) => {
-      const last = i === v.filings.length - 1, y = levels[f.level], x = X(f.n);
-      const t = last ? v.drop : 1, yy = P.y + (y - P.y) * ease(t);
-      diamond(s, x, yy, last ? 6 : 4.5, f.ok ? s.c.ok : last ? s.c.accent : s.c.soft, last ? 1 : 0.8);
-    });
-    const nx = X(v.n);
-    s.pen.line([[nx, P.y - 2], [nx, P.y + P.h + 2]], s.c.input, 2.5);
-    label(s, `your ${int(v.n)}`, nx, P.y - 6, { color: s.c.input, align: 'center', plate: true });
-    Object.entries(levels).forEach(([k, y]) => label(s, names[k], P.x + 2, k === 'low' ? y + 15 : y - 5, { color: s.c.soft, font: 'ui', plate: true }));
-  }
-
-  function prefix(path, g) {
-    const lens = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]));
-    let left = clamp(g) * lens.reduce((a, b) => a + b, 0);
-    const out = [path[0]];
-    for (let i = 0; i < lens.length; i++) {
-      if (left >= lens[i]) { out.push(path[i + 1]); left -= lens[i]; continue; }
-      const q = lens[i] ? left / lens[i] : 0;
-      out.push([path[i][0] + (path[i + 1][0] - path[i][0]) * q, path[i][1] + (path[i + 1][1] - path[i][1]) * q]);
-      break;
-    }
-    return out;
-  }
-
-  function mount(host, mode) {
+  function mount(host) {
     host.replaceChildren(document.getElementById('floor-lab').content.cloneNode(true));
     const uid = `${host.id}-`, $ = k => host.querySelector(`[data-k="${k}"]`);
     host.querySelectorAll('[data-k]').forEach(el => { el.id = uid + el.dataset.k; });
     host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
-    const explore = mode === 'explore', canvas = $('stage');
+    const canvas = $('stage');
+    const hidden = ['explore-controls', 'stage', 'key-explore', 'out', 'foot', 'jump'];
+    const show = on => hidden.forEach(k => { $(k).hidden = !on; });
     const fresh1 = () => ({ d: 10, bias: { 1: 0.1, 10: 0.2 }, m: 30, peek: false, seed: 28, sim: null });
-    const st = explore
-      ? { predicted: false, pin: null, ...fresh1() }
-      : { predicted: false, seq: 0, idx: 0, noisy: CASES[0].shape_noisy, clean: CASES[0].shape_clean, filings: [], done: false, out: false, streak: 0, solved: false, ledger: [] };
+    const st = { predicted: false, pin: null, ...fresh1() };
     let anim = null;
     const curves = new Map();
     const curveOf = (d, bias) => {
@@ -215,44 +155,26 @@
 
     const stage = K.stage(canvas, s => {
       const wide = s.w >= 560;
-      if (explore) {
-        const d = st.d, bias = st.bias[d], r = roundOf();
-        const shown = anim ? Math.min(r.drops.length, Math.floor(anim.t * r.drops.length)) : r.drops.length;
-        const frac = anim ? anim.t * r.drops.length - shown : 0;
-        const drop = anim && shown < r.drops.length ? { i: r.drops[shown][0], y: r.drops[shown][1], t: frac } : null;
-        const reveal = st.predicted && !anim;
-        const roomsH = roomsHeight(d, s.w);
-        const top = { x: 0, y: 6, w: s.w, h: roomsH }, bottom = { x: 0, y: roomsH + 12, w: s.w, h: s.h - roomsH - 12 };
-        const tally = reveal ? (d === 1 ? (r.wrong ? 'the vote guessed wrong' : 'the vote guessed right') : `${r.wrong} of 10 wrong`) : `${Math.min(r.drops.length, shown + (drop ? 1 : 0))} of ${st.m} labels`;
-        drawRooms(s, top, {
-          d, round: r, shown: shown + (drop ? 1 : 0), drop, reveal,
-          title: d === 1 ? (wide ? `one message, bias ε = ${f2(bias)}` : `one message, ε = ${f2(bias)}`) : (wide ? `ten messages, bias ρ = ${f2(bias)}` : `ten messages, ρ = ${f2(bias)}`),
-          tally, tallyBad: reveal && r.wrong > 0,
-        });
-        drawCurves(s, bottom, {
-          title: d === 1 ? (wide ? 'chance the best learner guesses the world wrong, by labels' : 'chance of a wrong guess, by labels') : (wide ? 'expected share of beams wrong, by labels' : 'share of beams wrong, by labels'),
-          curve: curveOf(d, bias), floor: floorOf(d, bias), m: st.m, sim: st.sim,
-          ref: d === 1 ? 0.05 : 0.25, refText: d === 1 ? '0.05' : 'one quarter',
-          pin: st.pin && st.pin.d === d ? st.pin : null,
-        });
-        return;
-      }
-      const c = CASES[st.idx], closed = st.done || st.out, g = anim ? anim.t : 1;
-      const half = Math.round(s.h / 2), last = st.filings[st.filings.length - 1];
-      const fence = (kind) => closed ? (kind === 'noisy'
-        ? { floor: c.floor, floorText: f2(c.floor), ceil: c.noisy, max: c.noisy_max }
-        : { ceil: c.clean, max: c.clean_max }) : null;
-      drawFence(s, { x: 0, y: 6, w: s.w, h: half - 6 }, {
-        title: wide ? `noisy line: d = ${c.d}, ε = ${c.eps}, δ = ${c.delta}` : `noisy line`, three: true, n: st.noisy,
-        filings: st.filings.map(f => f.noisy), drop: last && anim && anim.kind === 'file' ? g : 1,
-        fence: fence('noisy'), grow: anim ? (anim.kind === 'close' ? g : 0) : 1, solved: st.done,
+      const d = st.d, bias = st.bias[d], r = roundOf();
+      const shown = anim ? Math.min(r.drops.length, Math.floor(anim.t * r.drops.length)) : r.drops.length;
+      const frac = anim ? anim.t * r.drops.length - shown : 0;
+      const drop = anim && shown < r.drops.length ? { i: r.drops[shown][0], y: r.drops[shown][1], t: frac } : null;
+      const reveal = st.predicted && !anim;
+      const roomsH = roomsHeight(d, s.w);
+      const top = { x: 0, y: 6, w: s.w, h: roomsH }, bottom = { x: 0, y: roomsH + 12, w: s.w, h: s.h - roomsH - 12 };
+      const tally = reveal ? (d === 1 ? (r.wrong ? 'the vote guessed wrong' : 'the vote guessed right') : `${r.wrong} of 10 wrong`) : `${Math.min(r.drops.length, shown + (drop ? 1 : 0))} of ${st.m} labels`;
+      drawRooms(s, top, {
+        d, round: r, shown: shown + (drop ? 1 : 0), drop, reveal,
+        title: d === 1 ? (wide ? `one message, bias ε = ${f2(bias)}` : `one message, ε = ${f2(bias)}`) : (wide ? `ten messages, bias ρ = ${f2(bias)}` : `ten messages, ρ = ${f2(bias)}`),
+        tally, tallyBad: reveal && r.wrong > 0,
       });
-      drawFence(s, { x: 0, y: half + 6, w: s.w, h: s.h - half - 6 }, {
-        title: wide ? `clean line: d = ${c.d}, ε = ${c.eps}, δ = ${c.delta}` : `clean line`, three: false, n: st.clean,
-        filings: st.filings.map(f => f.clean), drop: last && anim && anim.kind === 'file' ? g : 1,
-        fence: fence('clean'), grow: anim ? (anim.kind === 'close' ? g : 0) : 1, solved: st.done,
+      drawCurves(s, bottom, {
+        title: d === 1 ? (wide ? 'chance the best learner guesses the world wrong, by labels' : 'chance of a wrong guess, by labels') : (wide ? 'expected share of beams wrong, by labels' : 'share of beams wrong, by labels'),
+        curve: curveOf(d, bias), floor: floorOf(d, bias), m: st.m, sim: st.sim,
+        ref: d === 1 ? 0.05 : 0.25, refText: d === 1 ? '0.05' : 'one quarter',
+        pin: st.pin && st.pin.d === d ? st.pin : null,
       });
-    }, { height: w => (explore ? roomsHeight(st.d, w) + (w < 560 ? 250 : 260) : (w < 560 ? 480 : 400)) });
+    }, { height: w => roomsHeight(st.d, w) + (w < 560 ? 250 : 260) });
 
     const loop = K.loop(host, dt => {
       if (!anim) { loop.stop(); return; }
@@ -281,13 +203,14 @@
         return `The best learner now guesses wrong only ${f3(exact)} of the time, at most 5%, and the floor, ${f3(floor)}, says nothing against it.${top}`;
       }
       const per = (m / d).toFixed(1), q = trim(M.quarterAt(d, bias)), z = trim(M.zeroAt(d, bias));
-      if (m < q) return `About ${per} labels per beam. Below ${q} labels the floor is above one quarter: in the worst world every learner gets more than a quarter of the beams backwards on average, an expected estimation error above ρ/4 = ${f3(bias / 4)}. The majority vote gets ${f3(exact)} of them wrong.${top}`;
-      if (m < z) return `About ${per} labels per beam. The floor, ${f3(floor)}, is still positive but under one quarter. The majority vote gets ${f3(exact)} of the beams wrong, and no learner does better on average over the hidden directions.${top}`;
-      return `About ${per} labels per beam. Past ${z} labels the floor’s square-root step gives nothing, yet the majority vote still gets ${f3(exact)} of the beams wrong: the floor is a lower bound, not the truth.${top}`;
+      if (m < q) return `About ${per} labels per beam. Below ${q} labels the floor is above one quarter: whatever the learner, there is a world where it gets more than a quarter of the beams backwards on average. The majority vote gets ${f3(exact)} of them wrong.${top}`;
+      if (m < z) return `About ${per} labels per beam. The floor, ${f3(floor)}, is still positive but no more than one quarter. The majority vote gets ${f3(exact)} of the beams wrong, and no learner does better on average over the hidden directions.${top}`;
+      return `About ${per} labels per beam. Past ${z} labels this proof has nothing left to say, yet the majority vote still gets ${f3(exact)} of the beams wrong: the floor is a lower bound, not the truth.${top}`;
     }
 
     function exploreRender() {
       const on = st.predicted, d = st.d, bias = st.bias[d];
+      show(on);
       host.querySelectorAll('[data-world]').forEach(b => { b.setAttribute('aria-pressed', String(Number(b.dataset.world) === d)); b.disabled = !on; });
       ['bias', 'm', 'again', 'play', 'pin', 'reset'].forEach(k => { $(k).disabled = !on; });
       $('peek').disabled = !on || d === 1; $('peek').hidden = d === 1; $('peek').setAttribute('aria-pressed', String(st.peek));
@@ -296,8 +219,7 @@
       $('m').value = String(st.m); $('m-out').textContent = String(st.m);
       $('key-pin').hidden = !st.pin;
       const curve = curveOf(d, bias), exact = curve[st.m], floor = d === 1 ? M.floorOne(st.m, bias) : M.floorTen(st.m, d, bias), r = roundOf(), lines = [];
-      if (!on) lines.push(div(['locked until you predict']));
-      else {
+      if (on) {
         lines.push(div([`${d === 1 ? 'one message, ε' : 'ten messages, ρ'} = ${f2(bias)} · ${plural(st.m, 'label', 'labels')}`]));
         lines.push(div([d === 1 ? 'this round: ' : 'this round: ', ['span', d === 1 ? (r.wrong ? 'the vote guessed wrong' : 'the vote guessed right') : `${r.wrong} of 10 beams wrong`, r.wrong ? 'changed' : ''],
           d === 1 ? ` (the world leaned ${r.b[0] ? 'junk' : 'keep'}${r.coin[0] ? ', and a tie went to a coin' : ''})` : '']));
@@ -305,7 +227,7 @@
         if (st.sim !== null) lines.push(div([`1,000 rounds${st.peek && d > 1 ? ', peeking' : ''}: ${f3(st.sim)} ${d === 1 ? 'of the guesses wrong' : 'of the beams wrong'}`]));
       }
       $('result').replaceChildren(...lines);
-      let why = on ? region(d, bias, st.m, exact, floor) : 'Answer the question above to open the lab. Until then nothing moves.';
+      let why = on ? region(d, bias, st.m, exact, floor) : '';
       if (on && st.peek && d > 1) why += ' Peeking is on: a tied or empty beam now copies the majority of all the labels instead of flipping a coin. The exact number does not move, because under random directions the other beams’ labels say nothing about this one.';
       $('why').textContent = why;
       $('compare').hidden = !st.pin;
@@ -320,146 +242,21 @@
         : 'The beams lab, waiting for your prediction.');
     }
 
-    const words = kind => ({
-      'below-floor': 'below the floor', uc: 'not proved', gap: 'not proved', wasteful: 'proved, too many', 'noisy-proof': 'proved, too many', step: 'not proved', ok: 'certified',
-    }[kind]);
-    const levelOf = (kind, three) => (kind === 'ok' || kind === 'wasteful' || kind === 'noisy-proof') ? 'top' : three ? (kind === 'below-floor' ? 'low' : 'mid') : 'low';
+    function render() { exploreRender(); stage.resize(); }
 
-    function noisyText(c, n, kind) {
-      return {
-        'below-floor': `Noisy line: your ${int(n)} is below the floor of ${f2(c.floor)}. In one of the two worlds every learner misses with probability greater than ${c.delta}; even the best learner, the majority vote, guesses that world wrong ${pc(M.voteFail(n, c.eps))} of the time with ${int(n)} labels.`,
-        uc: `Noisy line: your ${int(n)} is about what makes every hypothesis’s training score honest to within ε = ${c.eps}. ERM needs honesty to within ε/2 to promise estimation error ε, so this is not proved.`,
-        gap: `Noisy line: your ${int(n)} is above the floor, so no one has ruled it out, but the noisy ceiling does not reach down to it. Not ruled out, not proved.`,
-        wasteful: `Noisy line: proved, but more than 2% above the fewest labels the noisy ceiling certifies. Finance will not pay for the extra.`,
-        ok: `Noisy line: ${int(n)}, certified by the noisy ceiling, within 2% of the fewest it allows.`,
-      }[kind];
-    }
-    function cleanText(c, n, kind) {
-      return {
-        gap: `Clean line: your ${int(n)} is below what the clean ceiling certifies. Not proved.`,
-        step: `Clean line: your ${int(n)} clears the sufficient condition inside the ε-net proof, but the auditor signs against the clean ceiling theorem as stated, which asks for more.`,
-        'noisy-proof': 'Clean line: proved, but this is a noisy-sized budget. Clean labels have their own proof, with a 1/ε rate: file the fewest labels it certifies.',
-        wasteful: 'Clean line: proved, but more than 2% above the fewest labels the clean ceiling certifies.',
-        ok: `Clean line: ${int(n)}, certified by the ε-net ceiling, within 2% of the fewest it allows.`,
-      }[kind];
-    }
-
-    function caseText() {
-      const c = CASES[st.idx];
-      const head = st.idx === 0
-        ? `The auditor’s certificate: intervals, d = 2, ε = ${c.eps}, δ = ${c.delta}. The company pays for at most ${int(c.cap)} labels in total.`
-        : `Another team’s filter: a class of VC dimension ${c.d}, ε = ${c.eps}, δ = ${c.delta}, at most ${int(c.cap)} labels in total.`;
-      return `${head} File each line at the fewest labels its ceiling theorem certifies, rounded up; finance accepts up to 2% more. Three filings per case, and the auditor wants three cases signed in a row.`;
-    }
-
-    function fixWhy() {
-      if (!st.predicted) return 'Answer the question above to open the controls.';
-      const f = st.filings[st.filings.length - 1];
-      if (!f) return 'Set both lines, then press File the certificate. The auditor’s verdict and the fences appear only after you file, so work out each line from its theorem first.';
-      const c = CASES[st.idx];
-      if (f.ok) return `Signed: noisy ${int(f.noisy.n)} and clean ${int(f.clean.n)}, each within 2% of its ceiling.${st.solved ? '' : ` That is ${plural(st.streak, 'case', 'cases')} of ${STREAK} in a row.`}`;
-      const parts = [];
-      if (f.over) parts.push(`Over budget: ${int(f.noisy.n + f.clean.n)} labels against the ${int(c.cap)} the company pays for. Does each line really need the guarantee you gave it?`);
-      if (f.noisy.kind !== 'ok' || !f.over) parts.push(noisyText(c, f.noisy.n, f.noisy.kind));
-      if (f.clean.kind !== 'ok' || !f.over) parts.push(cleanText(c, f.clean.n, f.clean.kind));
-      parts.push(st.out
-        ? `That was filing ${FILINGS} of ${FILINGS}. This case’s fences: floor ${f2(c.floor)}, noisy ceiling ${int(c.noisy)}, clean ceiling ${int(c.clean)}. Press Try a new case; the streak starts again.`
-        : `Filing ${st.filings.length} of ${FILINGS}.`);
-      return parts.join(' ');
-    }
-
-    function fixRender() {
-      const on = st.predicted, closed = st.done || st.out, c = CASES[st.idx];
-      $('task-text').textContent = caseText();
-      $('streak').textContent = `case ${st.seq + 1} · filing ${Math.min(st.filings.length + (closed ? 0 : 1), FILINGS)} of ${FILINGS} · ${st.streak} of ${STREAK} signed in a row`;
-      ['noisy', 'clean'].forEach(k => {
-        $(`${k}-n`).value = String(st[k]); $(`${k}-r`).value = String(toPos(st[k]));
-        $(`${k}-n`).disabled = !on || closed; $(`${k}-r`).disabled = !on || closed;
-      });
-      const total = st.noisy + st.clean;
-      rich($('total'), [`total ${int(total)} of ${int(c.cap)} labels`, ...(total > c.cap ? [['span', ', over budget', 'changed']] : [])]);
-      $('file').disabled = !on || closed;
-      $('next').hidden = !(st.done && !st.solved);
-      $('retry').hidden = !(st.out && !st.done);
-      $('another').hidden = !(st.solved && st.done);
-      const lines = [], f = st.filings[st.filings.length - 1];
-      if (!on) lines.push(div(['locked until you predict']));
-      else if (!f) lines.push(div([`noisy ${int(st.noisy)} · clean ${int(st.clean)} · not filed yet`]));
-      else {
-        lines.push(div(['noisy ', ['span', int(f.noisy.n), f.noisy.kind === 'ok' ? 'k-pass' : 'changed'], `: ${words(f.noisy.kind)}`]));
-        lines.push(div(['clean ', ['span', int(f.clean.n), f.clean.kind === 'ok' ? 'k-pass' : 'changed'], `: ${words(f.clean.kind)}`]));
-        if (f.over) lines.push(div([['span', `over budget: ${int(f.noisy.n + f.clean.n)} of ${int(c.cap)}`, 'changed']]));
-      }
-      $('result').replaceChildren(...lines);
-      $('why').textContent = fixWhy();
-      $('win').hidden = !st.solved;
-      if (st.solved && !$('win').dataset.done) {
-        $('win').dataset.done = '1';
-        const ol = $('win-list');
-        ol.replaceChildren();
-        st.ledger.slice(0, STREAK).forEach(e => {
-          const li = document.createElement('li');
-          rich(li, [`d = ${e.d}, ε = ${e.eps}, δ = ${e.delta}: noisy `, ['b', int(e.noisy)], ', clean ', ['b', int(e.clean)], `, nothing below the floor of ${f2(e.floor)}`]);
-          ol.append(li);
-        });
-        const first = st.ledger.find(e => e.idx === 0);
-        countUp($('win-now'), CASES[0].shape_noisy, first ? first.noisy : CASES[0].noisy);
-        $('win-story').textContent = `The auditor puts down her pen and signs. The interval filter’s certificate no longer quotes the theorem’s shapes with constant 1 (76 and 500): every line now carries a number with a proof behind it, and no line sits at or below a floor that no learner can beat.`;
-      }
-      canvas.setAttribute('aria-label', `Noisy line at ${int(st.noisy)} labels, clean line at ${int(st.clean)}.${f ? ` Last filing: noisy ${words(f.noisy.kind)}, clean ${words(f.clean.kind)}.` : ''}${closed ? ` Fences: floor ${f2(c.floor)}, noisy ceiling ${int(c.noisy)}, clean ceiling ${int(c.clean)}.` : ''}`);
-    }
-
-    function countUp(el, from, to) {
-      if (K.reduced.matches) { el.textContent = int(to); return; }
-      const t0 = performance.now(), span = 1400;
-      const step = t => { const u = Math.min(1, (t - t0) / span); el.textContent = int(from + (to - from) * ease(u)); if (u < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    }
-
-    function file() {
-      if (!st.predicted || st.done || st.out) return;
-      const c = CASES[st.idx], j = M.judge(c, st.noisy, st.clean);
-      const f = { over: j.over, ok: j.ok,
-        noisy: { n: st.noisy, kind: j.noisy, level: levelOf(j.noisy, true), ok: j.noisy === 'ok' && !j.over, word: words(j.noisy) },
-        clean: { n: st.clean, kind: j.clean, level: levelOf(j.clean, false), ok: j.clean === 'ok' && !j.over, word: words(j.clean) } };
-      st.filings.push(f);
-      if (f.ok) {
-        st.done = true; st.streak += 1;
-        st.ledger.push({ idx: st.idx, d: c.d, eps: c.eps, delta: c.delta, noisy: st.noisy, clean: st.clean, floor: c.floor });
-        if (st.streak >= STREAK && !st.solved) { st.solved = true; document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' })); }
-      } else if (st.filings.length >= FILINGS) { st.out = true; st.streak = 0; st.ledger = []; }
-      render();
-      const closeNow = st.done || st.out;
-      animate(0.7, 'file', closeNow ? () => { render(); animate(1.0, 'close'); } : null);
-      (st.solved && st.done ? $('another') : st.done ? $('next') : st.out ? $('retry') : $('file')).focus();
-    }
-
-    function goCase() {
-      anim = null;
-      st.seq += 1;
-      const idx = 1 + ((st.seq - 1) % (CASES.length - 1));
-      Object.assign(st, { idx, filings: [], done: false, out: false, noisy: CASES[idx].shape_noisy, clean: CASES[idx].shape_clean });
-      render();
-      $('noisy-n').focus();
-    }
-
-    function render() { if (explore) exploreRender(); else fixRender(); stage.resize(); }
-
-    if (explore) {
-      ['task', 'fix-controls', 'another', 'retry', 'next', 'win', 'key-fix'].forEach(k => { $(k).hidden = true; });
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       const ten = curveOf(10, 0.2)[30];
       K.ask(q, {
-        question: 'Predict first. Ten messages with bias ρ = 0.2, and 30 labels landing on them at random, about three per message. Even for the best learner, about what share of the ten beams will tip the wrong way, on average?',
+        question: 'Predict first. Ten messages with bias ρ = 0.2, and 30 labels landing on them at random, about three per message. Even for the best learner, about what share of the ten hidden coins will it call wrong, on average?',
         options: [['0', 'About 0%'], ['10', 'About 10%'], ['35', 'About 35%'], ['50', 'About 50%']],
         right: '35',
         hints: {
-          0: 'Your 0% says every beam gets it right. A beam with three labels, each pointing the right way only 60% of the time: how often does its vote come out on the right side?',
-          10: 'Your 10% treats three labels as plenty. With 60 to 40 odds per label, a beam with three labels can easily get two of them pointing the wrong way, and some beams get no labels at all.',
-          50: 'Your 50% is what a coin would do. Each label leans 60 to 40 toward the truth, and most beams get a few of them: does that buy nothing at all?',
+          0: 'Your 0% says every coin gets called right. A coin with three labels, each pointing the right way only 60% of the time: how often does the majority of them point the right way?',
+          10: 'Your 10% treats three labels as plenty. With 60 to 40 odds per label, a coin with three labels can easily get two of them pointing the wrong way, and some coins get no labels at all.',
+          50: 'Your 50% is what a coin would do. Each label leans 60 to 40 toward the truth, and most coins get a few of them: does that buy nothing at all?',
         },
-        explain: `The exact expected share is ${f3(ten)}, more than a third: about three labels per beam that each lean only 60 to 40 leave many beams backwards, and a beam with no labels or a tie is a coin flip. Watch the labels drop below, then move the labels and the bias, and try the single message of the two-world game.`,
+        explain: `The exact expected share is ${f3(ten)}, more than a third: about three labels per coin, each leaning only 60 to 40, leave many coins called backwards, and no labels or a tie is pure luck. Below, each message is drawn as a balance beam. Watch the labels drop, then move the labels and the bias, and try the single message of the two-world game.`,
         onSolved: () => {
           st.predicted = true; render(); animate(1.6);
           document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' }));
@@ -482,49 +279,118 @@
         render();
       });
       $('reset').addEventListener('click', () => { Object.assign(st, fresh1(), { pin: null, seed: st.seed + 1 }); render(); animate(1.6); $('reset').focus(); });
-    } else {
-      ['explore-controls', 'pin', 'jump', 'reset', 'key-explore'].forEach(k => { $(k).hidden = true; });
-      ['task', 'fix-controls', 'key-fix'].forEach(k => { $(k).hidden = false; });
-      const q = document.createElement('div');
-      $('ask').replaceChildren(q); $('ask').className = 'k-predict';
-      const c0 = CASES[0], tight = M.floorConf(0.1, 0.01), ceil99 = Math.ceil(M.mNoisy(0.1, 0.01, 2));
-      K.ask(q, {
-        question: 'One prediction before you file. The shared-mailbox team asks for confidence 0.99 (δ = 0.01) instead of 0.95, still at ε = 0.1. Below how many labels does the floor say that no learner can deliver it?',
-        options: [['81', 'About 81, the same as now'], ['161', 'About 161'], ['400', 'About 400'], ['8000', 'About 8,000']],
-        right: '161',
-        hints: {
-          81: 'Your 81 is the floor at δ = 0.05. The floor’s numerator is log(1/(4δ)), and δ is changing.',
-          400: 'Your 400 makes the floor grow like 1/δ: five times smaller δ, five times the labels. Which function of δ sits in the floor’s numerator?',
-          8000: 'Your 8,000 would need a smaller ε, since only the 2ε² in the denominator can multiply the floor that much. Here ε stays at 0.1 and only δ moves.',
-        },
-        explain: `log(1/(4 · 0.01))/(2 · 0.1²) = log 25/0.02 = ${f2(tight)}: with 160 labels or fewer, every learner misses with probability greater than 0.01 in one of the two worlds. Since log 25 = 2 log 5, going from 95% to 99% confidence exactly doubles the floor of ${f2(c0.floor)}. The noisy ceiling barely moves (${int(ceil99)} instead of ${int(c0.noisy)}): confidence is cheap, accuracy is not. Now file the auditor’s certificate at δ = 0.05.`,
-        onSolved: () => { st.predicted = true; render(); },
-        focusAfter: () => $('noisy-n'),
-      });
-      ['noisy', 'clean'].forEach(k => {
-        $(`${k}-r`).addEventListener('input', () => { if (st.done || st.out) return; st[k] = fromPos(Number($(`${k}-r`).value)); render(); });
-        $(`${k}-n`).addEventListener('change', () => {
-          if (st.done || st.out) return;
-          const v = Math.round(Number($(`${k}-n`).value));
-          st[k] = Number.isFinite(v) ? clamp(v, M.SLIDER[0], M.SLIDER[1]) : st[k];
-          render();
-        });
-      });
-      $('file').addEventListener('click', file);
-      $('next').addEventListener('click', goCase);
-      $('retry').addEventListener('click', goCase);
-      $('another').addEventListener('click', goCase);
-    }
     render();
     return { host };
   }
 
-  mount(document.getElementById('lab'), 'explore');
+  (function detective() {
+    const host = document.getElementById('detective');
+    const $ = k => host.querySelector(`[data-d="${k}"]`);
+    const BEST = { 10: 1 - M.voteFail(10, 0.1), 100: 1 - M.voteFail(100, 0.1), 1000: 1 - M.voteFail(1000, 0.1) };
+    const score = { 10: [0, 0], 100: [0, 0], 1000: [0, 0] }, vote = { 10: 0, 100: 0, 1000: 0 };
+    let n = 10, serial = 0, world, flips, said;
+    function deal() {
+      serial += 1; said = null;
+      world = Math.random() < 0.5 ? 1 : 0;
+      flips = Array.from({ length: n }, () => (Math.random() < (world ? 0.55 : 0.45) ? 1 : 0));
+      render();
+    }
+    function render() {
+      const j = flips.reduce((a, v) => a + v, 0), k = n - j, done = said !== null;
+      $('case').textContent = `Case ${serial}: ${int(n)} labels on one message. ${int(j)} say junk, ${int(k)} say keep. Which way does it lean?`;
+      $('junk').style.width = `${(100 * j) / n}%`;
+      $('seq').textContent = n === 10 ? flips.map(v => (v ? 'J' : 'K')).join(' ') : `The bar is the share of junk labels. The dashed line is one half.`;
+      $('say1').disabled = done; $('say0').disabled = done;
+      $('after').hidden = serial === 1 && !done;
+      host.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === n)));
+      if (!done) { $('verdict').textContent = ''; return; }
+      const name = world ? 'junk' : 'keep', right = said === world;
+      const lead = j === k ? 'The labels were tied, so this one was pure luck.'
+        : (j > k ? 1 : 0) === world ? 'Most labels pointed the true way.' : 'Most labels pointed the wrong way this time.';
+      const [ok, all] = score[n];
+      $('verdict').textContent = `It leaned ${name}: you were ${right ? 'right' : 'wrong'}. ${lead} Your record at ${int(n)} labels: ${ok} right out of ${all}. Just following the majority on the same cases: ${vote[n]} (a tie counts half). Over a few cases you can beat that by luck. In the long run the best possible detective is right ${pc(BEST[n])} of the time with ${int(n)} labels.`;
+    }
+    function say(v) {
+      if (said !== null) return;
+      said = v; score[n][0] += v === world ? 1 : 0; score[n][1] += 1;
+      const j = flips.reduce((a, b) => a + b, 0);
+      vote[n] += 2 * j === n ? 0.5 : (2 * j > n ? 1 : 0) === world ? 1 : 0;
+      render(); $('next').focus();
+    }
+    $('say1').addEventListener('click', () => say(1));
+    $('say0').addEventListener('click', () => say(0));
+    $('next').addEventListener('click', () => { deal(); $('say1').focus(); });
+    host.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { n = Number(b.dataset.n); deal(); }));
+    deal();
+  })();
+
+  mount(document.getElementById('lab'));
+
+  function stamps(host) {
+    host.replaceChildren(document.getElementById('stamp-lab').content.cloneNode(true));
+    const $ = k => host.querySelector(`[data-s="${k}"]`);
+    const NAMES = { sign: 'Sign', reject: 'Reject', open: 'Can’t tell' };
+    let file = 0, at = 0, score = 0, said = null;
+    const fileNow = () => M.FILES[file % M.FILES.length];
+
+    function why([line, n, delta], f, x) {
+      const eps = f.eps, dl = delta === undefined ? f.delta : delta, verdict = M.judge(f, [line, n, delta]);
+      if (verdict === 'sign') return `${int(n)} is at least the ${int(line === 'clean' ? x.clean : x.noisy)} that the ${line} theorem asks for, so ERM’s filter is covered.`;
+      if (verdict === 'reject' && delta !== undefined) return `At δ = ${dl} the floor formula gives ${f2(M.floorConf(eps, dl))}, above ${int(n)}. The file’s header says δ = ${f.delta}, but this card asks for δ = ${dl}: more confidence raised the floor.`;
+      if (verdict === 'reject' && n < x.floor) return `${int(n)} is below the floor of ${f2(x.floor)}. Whatever the learner, one of two worlds makes it miss more than ${dl} of the time.`;
+      if (verdict === 'reject') return `The floor formula stops at ${f2(x.floor)}, but the argument behind it goes further. At ${int(n)} labels even the majority vote is wrong ${pc(M.voteFail(n, eps))} of the time, over the ${dl * 100}% allowed, and no learner beats it on those two worlds. Set them a hair further apart and each wrong name is a miss.`;
+      if (line === 'clean') return `The clean theorem asks for ${int(x.clean)}. Our only floor for clean mail (problem 1) is a handful of labels. Neither theorem decides ${int(n)}.`;
+      if (n >= x.clean) return `${int(x.clean)} belongs to the clean theorem, and this mail is noisy. The noisy theorem asks for ${int(x.noisy)}, and the two-world argument stops below ${int(x.two)} labels. Neither decides ${int(n)}.`;
+      return `${int(n)} is above the floor of ${f2(x.floor)} and beyond the reach of the two-world argument, which stops below ${int(x.two)}. It is far below the ${int(x.noisy)} the noisy theorem asks. Not ruled out here, not proved here.`;
+    }
+
+    function render() {
+      const f = fileNow(), x = M.fences(f), over = at >= f.cards.length;
+      const card = over ? null : f.cards[at], done = said !== null;
+      $('head').textContent = `${file % 2 ? 'Another team’s file' : 'The interval filter’s file'}, try ${file + 1}: d = ${f.d}, ε = ${f.eps}, δ = ${f.delta}. The formulas on this page give a noisy floor of ${f2(x.floor)}, a noisy theorem at ${int(x.noisy)} and a clean theorem at ${int(x.clean)} labels.`;
+      $('card').hidden = over;
+      if (card) {
+        const [line, n, delta] = card, dl = delta === undefined ? f.delta : delta;
+        const hint = line === 'noisy' && delta === undefined && n < x.two && n >= x.floor ? ` With one message, the best detective is still wrong ${pc(M.voteFail(n, f.eps))} of the time with ${int(n)} labels.` : '';
+        $('card').textContent = `Claim ${at + 1} of ${f.cards.length}: “${int(n)} labels are enough for the ${line} line${delta === undefined ? '' : `, even at δ = ${dl}`}.”${hint}`;
+      }
+      host.querySelectorAll('[data-say]').forEach(b => { b.disabled = done; b.hidden = over; b.setAttribute('aria-pressed', String(said === b.dataset.say)); });
+      let text = '';
+      if (done && !over) {
+        const right = M.judge(f, card);
+        text = `${said === right ? 'Yes' : 'Not that stamp'}: ${NAMES[right]}. ${why(card, f, x)}`;
+      }
+      const won = over && score === f.cards.length;
+      if (over) text = won
+        ? `All ${score} stamps right, and the auditor signs. The certificate she accepts: clean line ${int(x.clean)} labels, noisy line ${int(x.noisy)}, both for the filter ERM returns. Sharper: the inequalities inside the proofs already vouch for ${int(x.netProved)} and ${int(x.gapProved)}, so ask before you pay the theorem’s price.${file % M.FILES.length === 0 ? ' On the clean line, lesson 6a’s direct proof for the tightest interval asks only 74.' : ''}`
+        : `${score} of ${f.cards.length} stamps right. She signs only a file with every stamp right. The next file has other numbers.`;
+      $('verdict').textContent = text;
+      $('next').hidden = !done || over;
+      $('again').hidden = !over;
+      $('again').textContent = won ? 'Try another file' : 'Take the next file';
+      $('score').textContent = `${score} right so far`;
+      if (won) document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
+    }
+
+    host.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => {
+      if (said !== null) return;
+      said = b.dataset.say;
+      if (said === M.judge(fileNow(), fileNow().cards[at])) score += 1;
+      render(); $('next').focus();
+    }));
+    $('next').addEventListener('click', () => {
+      at += 1; said = null; render();
+      (at < fileNow().cards.length ? host.querySelector('[data-say]') : $('again')).focus();
+    });
+    $('again').addEventListener('click', () => { file += 1; at = 0; score = 0; said = null; render(); host.querySelector('[data-say]').focus(); });
+    render();
+  }
+
   document.getElementById('start-act2').addEventListener('click', () => {
     const m = document.getElementById('act2-mount'), host = document.createElement('div');
     host.className = 'lab'; host.id = 'lab2';
     m.replaceWith(host);
-    mount(host, 'fix');
-    host.querySelector('.k-ask button').focus();
+    stamps(host);
+    host.querySelector('[data-say]').focus();
   });
 })();

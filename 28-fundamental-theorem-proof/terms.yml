@@ -1,0 +1,58 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+certificate:
+  also: [certificates, certified, certify, certifies]
+  kind: idea
+  tip: "A claim that is proved, not just measured. The proof says when it holds, and it may allow for a rare unlucky draw."
+ceiling:
+  also: [ceilings]
+  kind: idea
+  only: ["28"]
+  tip: "A number of labels that is proved to be enough, for one learner."
+  formal: An upper bound on the sample complexity.
+floor:
+  also: [floors]
+  kind: idea
+  only: ["28"]
+  tip: "A number of labels below which every learner misses too often on some distribution."
+  formal: A lower bound on the sample complexity.
+overlap:
+  kind: idea
+  only: ["28"]
+  tip: "Go through every possible list of labels, take the smaller of its two chances, and add them up."
+  formal: \(\sum_y \min(P_1(y), P_0(y))\).
+ghost sample:
+  kind: idea
+  tip: "A second batch of examples that exists only in the proof. Nobody collects it."
+ε-net:
+  also: [ε-nets]
+  kind: idea
+  tip: "Points that hit every set of the class that has probability ε or more."
+mistake region:
+  also: [mistake regions]
+  kind: idea
+  tip: "The messages a rule gets wrong: where it and the truth disagree."
+  formal: The symmetric difference \(h \,\triangle\, c\).
+estimation error:
+  kind: idea
+  tip: "How much worse the learner’s rule is than the best rule in the class, both judged on fresh examples."
+  formal: \(L_{\mathcal D}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D}(h)\).
+"formula m eps squared":
+  tex: m\varepsilon^2
+  kind: symbol
+  only: ["28"]
+  tip: "The number of labels times the square of the gap between the two worlds. It alone sets the floor under how often any rule must be wrong."
+"formula d over rho squared":
+  tex: d/\rho^2
+  kind: symbol
+  only: ["28"]
+  tip: "About one over rho squared labels for each of the d coins."
+"formula mistake region":
+  tex: h \,\triangle\, c
+  kind: symbol
+  only: ["28"]
+  tip: "The messages where h and the true rule c disagree."
+"formula d over eps squared":
+  tex: d/\varepsilon^2
+  kind: symbol
+  only: ["28"]
+  tip: "The VC dimension over the accuracy squared: the shape of the price of noisy mail."
