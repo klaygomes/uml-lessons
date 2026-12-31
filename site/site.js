@@ -222,7 +222,7 @@
 
     const seen = new Map();
     for (const math of document.querySelectorAll('main .katex-html')) {
-      if (math.closest('h1, h2, h3, h4, .lab, .k-reader, .k-guess-options, button, figure, nav')) continue;
+      if (math.closest('h1, h2, h3, h4, .k-formals, .lab, .k-reader, .k-guess-options, button, figure, nav')) continue;
       const named = whole.get(texKey(math.parentElement.querySelector('annotation').textContent));
       const bases = [...math.querySelectorAll(':scope > .katex-base')];
       const tall = Boolean(math.querySelector('.mfrac'));
@@ -292,7 +292,12 @@
       return figure ? [figureCopy(figure)] : null;
     }
     const tips = target.matches('.katex') ? [...target.querySelectorAll('.term-symbol')] : [target];
-    return tips.map(t => el('div', {}, el('strong', { textContent: t.dataset.label }), t.dataset.tip));
+    return tips.map(t => {
+      const box = el('div', {}, ...(t.dataset.label ? [el('strong', { textContent: t.dataset.label })] : []), t.dataset.tip);
+      const formal = document.querySelector(`[data-formal="${CSS.escape(t.dataset.term)}"]`);
+      if (formal) box.append(el('div', { className: 'tip-formal' }, el('b', { textContent: 'Formally' }), ' ', ...formal.cloneNode(true).childNodes));
+      return box;
+    });
   };
   const open = target => {
     if (owner === target) return clearTimeout(timer);

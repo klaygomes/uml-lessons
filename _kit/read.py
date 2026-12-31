@@ -71,7 +71,7 @@ def render(md: Path) -> str:
     number = course.number_of(md.parent)
     body = blocks.finish(body, number, "..")
     body = terms.mark(body, number)
-    return links_to_page(highlight.highlight(body)) + terms.symbols(number)
+    return links_to_page(highlight.highlight(body)) + terms.symbols(number) + terms.formals(number)
 
 
 def page(folder: Path, md: Path, body: str) -> str:

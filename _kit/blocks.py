@@ -29,6 +29,8 @@ class Block:
         return bool(PROOF.match(self.source))
 
     def complete(self):
+        if "k-reader" in markup.classes(self.opening):
+            return True
         if self.tag == "div":
             tex = re.sub(r"\\end\{\w+\}|\\\]|\\\)", "", re.sub(r"</div>$", "", self.full).strip()).strip()
             return tex.endswith(".")
@@ -37,7 +39,7 @@ class Block:
         return bool(re.search(r"[.!?](\\\))?[”’\")\s]*$", self.text))
 
     def joins_statement(self):
-        if self.tag in ("ul", "ol") or "display-math" in markup.classes(self.opening):
+        if self.tag in ("ul", "ol") or {"display-math", "k-reader"} & set(markup.classes(self.opening)):
             return True
         return self.tag == "p" and not (self.is_statement() or self.is_proof() or AFTER.match(self.text))
 

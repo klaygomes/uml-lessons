@@ -47,7 +47,7 @@ async function measure(phone) {
       heights.add(Math.round(box.getBoundingClientRect().height));
       const part = step.dataset.part;
       if (part !== 'all' && !box.querySelector('.katex .fp-lit')) broken.push(`${name}: step ${part} lights nothing in the formula`);
-      if (part !== 'all' && box.querySelector('pre.k-src') && !box.querySelector('pre.k-src .fp-lit')) broken.push(`${name}: step ${part} lights nothing in the code`);
+      if (part !== 'all' && !step.hasAttribute('data-nocode') && box.querySelector('pre.k-src') && !box.querySelector('pre.k-src .fp-lit')) broken.push(`${name}: step ${part} lights nothing in the code`);
       next.click();
     }
     if (heights.size > 1) broken.push(`${name} changes height between steps: ${[...heights].join(', ')}`);
@@ -114,6 +114,7 @@ async function measure(phone) {
     if (!pop) { problems.push(`no tip opens for ${term}`); continue; }
     const r = pop.getBoundingClientRect();
     if (r.left < 0 || r.right > innerWidth + 0.5 || r.top < 0 || r.bottom > innerHeight + 0.5) problems.push(`tip leaves the screen: ${term}`);
+    if (pop.scrollHeight > pop.clientHeight + 1) problems.push(`tip does not fit: ${term}`);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   }
   return problems;
@@ -122,7 +123,7 @@ async function measure(phone) {
 async function formulas() {
   await document.fonts.ready;
   const clean = node => node.textContent.replace(/[\u200b\s,.;]/g, '');
-  return [...document.querySelectorAll('main .katex')].filter(k => !k.closest('.lab, figure, .k-reader')).map(k => {
+  return [...document.querySelectorAll('main .katex')].filter(k => !k.closest('.lab, figure, .k-reader, .k-formals')).map(k => {
     const html = k.querySelector('.katex-html');
     const terms = [...html.querySelectorAll('.term')];
     const rest = clean(html).length - terms.reduce((n, t) => n + clean(t).length, 0);

@@ -98,7 +98,7 @@ A moment replaces explanation. It never repeats it. Turn a paragraph into a scen
 | Stop for a second | A question worth a thought, without an answer yet | `::: think` |
 | Recap | Once, near the end: three to five things worth keeping | `::: recap` |
 | Steps | A proof or derivation, one move at a time, each with a `Why:` line. May sit inside a fold | `::: steps`, see `_kit/README.md` |
-| Formula | A display formula with more than about three pieces. The reader walks through it from the inside out, one piece and one sentence at a time, with the same piece of the Python lit beside it. It replaces a symbol-by-symbol fold and a separate program | `::: formula`, see `_kit/README.md`. Every step has a `Here:` line on the story’s small example, and says so where the code does not match the math one to one |
+| Formula | A display formula with more than about three pieces. The reader walks through it from the inside out, one piece and one sentence at a time, with the same piece of the Python lit beside it. It replaces a symbol-by-symbol fold and a separate program. This is the default for every display formula; one without a reader has its reason written in the lesson’s coverage file | `::: formula`, see `_kit/README.md`. Every step has a `Here:` line on the story’s small example, and says so where the code does not match the math one to one |
 | Fold | See "Two layers". The title says what the reader finds inside, such as "The full proof, in five steps" | `::: fold Title`. May hold `[[slot]]`, code, tables, and statements |
 
 A lesson has a recap and two to five other moments, where the idea is hard. Vary them, so that neighboring lessons don't have the same shape. The math inside a moment uses the same `\( \)`.

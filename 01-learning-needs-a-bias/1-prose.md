@@ -374,7 +374,34 @@ Two signs first. \(S \sim \mathcal D^m\) means that the \(m\) messages are drawn
 
 and the probability that at least one of the three survives is
 
-\[ \begin{aligned} &\mathbb P\left[ \exists j \in \{L, U, N\} : L_S(h_j) = 0 \right] \\ &\quad = 1 - \left(1 - 2^{-m}\right)^3 \\ &\quad \le 3 \cdot 2^{-m}. \end{aligned} \]
+::: formula
+\[ \begin{aligned} &\mathbb P\left[ \exists j \in \{L, U, N\} : L_S(h_j) = 0 \right] \\ &\quad = \part{somebody}{1 - \part{three}{\left(\part{caught}{1 - \part{one}{2^{-m}}}\right)^3}} \\ &\quad \part{ceiling}{{} \le 3 \cdot 2^{-m}}. \end{aligned} \]
+
+```python
+for m in (6, 8):
+    one = <<one|0.5**m>>
+    caught = <<caught|1 - one>>
+    print(m, round(<<somebody|1 - <<three|caught**3>>>>, 5), round(<<ceiling|3 * one>>, 5))
+```
+
+```text
+6 0.04615 0.04688
+8 0.01167 0.01172
+```
+
+- one: The chance that one wrong suspect gets through all \(m\) examples, which is a fair coin landing his way \(m\) times in a row.
+  Here: with \(m = 6\) that’s \(1/64\).
+- caught: One minus that is the chance he gets caught somewhere along the way.
+  Here: \(63/64\).
+- three: All three get caught. Their coins are independent, so the chances multiply.
+  Here: \((63/64)^3\).
+- somebody: “At least one is still at large” is the opposite of “all three are caught”, so subtract from 1.
+  Here: \(1 - (63/64)^3 \approx 4.6\%\), and with eight examples \(1.167\%\).
+- ceiling: A simpler number that is never smaller: add the three chances. A case where two suspects survive together is counted twice, which only makes the total bigger.
+  Here: \(3/64 \approx 4.7\%\). With eight examples it’s \(3/256 \approx 1.172\%\), almost the exact value.
+- all: The exact chance that some impostor survives, and then a ceiling you can work out in your head.
+  Here: each extra example roughly halves the danger.
+:::
 
 One thing has to be earned: may we multiply across the three suspects, when all of them are compared with the same F bit? We may. Fix what F says. Then L matches it or not depending on L’s own coin, U on U’s, N on N’s: three coins that don’t talk to each other, and each stays fair whatever F says.
 
@@ -399,7 +426,6 @@ Why: the three are independent.
 **The simpler bound.** For \(0 \le a \le 1\) we have \((1 - a)^3 \ge 1 - 3a\), which with \(a = 2^{-m}\) gives \(3 \cdot 2^{-m}\). \(\blacksquare\)
 Why: \((1-a)^3 - (1 - 3a) = 3a^2 - a^3 = a^2(3 - a) \ge 0\).
 :::
-Put numbers in. With six random examples, the chance that some impostor is still consistent is \(1 - (63/64)^3 \approx 4.6\%\). With eight, it’s \(1.167\%\), and the bound \(3/256\) is \(1.172\%\), almost exactly the same. Each extra example roughly halves the danger.
 :::
 
 ::: fold The independence argument, carefully
@@ -482,18 +508,38 @@ Now count the suspects. There are 9 slow ones, the pairs that have \(j^*\) in th
 
 These survivals aren’t independent, so we can’t multiply. The union bound doesn’t mind: add up every suspect’s own chance, which can only overcount. Writing \(\mathbb P[\dots]\) for the chance of what’s in the brackets, with 9 slow ones and \(9 + 36 = 45\) fast ones:
 
-\[ \mathbb P[\text{some impostor survives}] \le 9 \left(\tfrac{3}{4}\right)^m + 45 \cdot 2^{-m}. \]
-
-**Nine slow liars at \(3/4\), plus forty-five fast ones at \(1/2\), put a ceiling on the danger.** At \(m = 10\) the slow ones alone come to \(9 \cdot 0.056 \approx 0.51\).
+::: formula
+\[ \part{event}{\mathbb P[\text{some impostor survives}]} \part{le}{{} \le {}} \part{ceiling}{\part{slow}{9 \left(\tfrac{3}{4}\right)^m} + \part{fast}{45 \cdot 2^{-m}}}. \]
 
 ```python
 for m in (10, 20):
-    slow = 9 * 0.75**m
-    fast = 45 * 0.5**m
-    print(m, round(slow + fast, 4))
+    slow = <<slow|9 * 0.75**m>>
+    fast = <<fast|45 * 0.5**m>>
+    print(m, round(<<ceiling|slow + fast>>, 4))
 ```
 
-It prints `10 0.5508` and `20 0.0286`. Even at 20 labels, the ceiling still allows almost a 3% chance of a coincidence, and you have 12. Now you know who you’re up against, so [go back up to the lab](#challenge) and win. Count the suspects in each class before you spend a single label.
+```text
+10 0.5508
+20 0.0286
+```
+
+- slow: The nine slow liars are the pairs that contain the true feature. Each gets through one label with chance \(3/4\), so through \(m\) labels with chance \((3/4)^m\), and there are nine of them.
+  Here: at \(m = 10\) that’s \(9 \cdot 0.056 \approx 0.51\).
+- fast: The forty-five fast ones are each wrong half the time, so each survives with chance \(2^{-m}\).
+  Here: \(45/1024 \approx 0.044\).
+- ceiling: Add the two crowds together.
+  Here: \(0.5508\) at \(m = 10\).
+- le (no code): It says “at most” because adding chances counts a run twice when two impostors survive it together. That overlap can only make the sum too big, and this is the union bound.
+  Here: at \(m = 10\) the true chance is no more than \(0.5508\).
+- event (no code): This is what you actually want to know: the chance that at least one impostor is still standing. The program doesn’t compute it, only its ceiling.
+  Here: at most about \(55\%\) with 10 labels.
+- all: The danger is at most the slow crowd plus the fast crowd.
+  Here: \(0.5508\) with 10 labels and \(0.0286\) with 20.
+:::
+
+**Nine slow liars at \(3/4\), plus forty-five fast ones at \(1/2\), put a ceiling on the danger.**
+
+Even at 20 labels, the ceiling still allows almost a 3% chance of a coincidence, and you have 12. Now you know who you’re up against, so [go back up to the lab](#challenge) and win. Count the suspects in each class before you spend a single label.
 
 ::: fold Stuck? How many labels each class needs
 - **One feature of ten:** \(9 \cdot 2^{-m} \le 0.01\) first holds at \(m = 10\), inside your budget.

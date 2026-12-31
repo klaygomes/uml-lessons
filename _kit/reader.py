@@ -9,7 +9,7 @@ import highlight
 NAME = r"[a-z][a-z0-9-]*"
 PART = re.compile(r"\\part\{(" + NAME + r")\}\{")
 MARK = re.compile(r"<<(" + NAME + r")\||>>")
-STEP = re.compile(r"^- (" + NAME + r"): +(.*)$")
+STEP = re.compile(r"^- (" + NAME + r")( \(no code\))?: +(.*)$")
 
 
 def unmark(code, fail):
@@ -79,7 +79,7 @@ def build(lines, inline, fail):
             continue
         step = STEP.match(line)
         if step:
-            steps.append([step.group(1), step.group(2), ""])
+            steps.append([step.group(1), step.group(3), "", bool(step.group(2))])
         elif steps and line.startswith("  ") and line.strip():
             text = line.strip()
             if text.startswith("Here:"):
@@ -94,14 +94,14 @@ def build(lines, inline, fail):
         fail("a formula block needs a \\[ formula \\] and at least one step")
     tex = "\n".join(formula)
     named = set(PART.findall(tex))
-    for name, _, _ in steps:
+    for name, *_ in steps:
         if name != "all" and name not in named:
             fail(f"the step “{name}” names a part the formula does not have (it has: {', '.join(sorted(named))})")
     tex = PART.sub(lambda m: f"\\htmlClass{{fp fp-{m.group(1)}}}{{", tex)
     items = "".join(
-        f'<li data-part="{name}"><p>{inline(sentence)}</p>'
+        f'<li data-part="{name}"{" data-nocode" if nocode else ""}><p>{inline(sentence)}</p>'
         + (f'<p class="here"><b>Here:</b> {inline(here)}</p>' if here else "") + "</li>"
-        for name, sentence, here in steps)
+        for name, sentence, here, nocode in steps)
     out = (f'<div class="k-reader" data-reader>\n<div class="k-reader-math"><div class="display-math">{tex}</div></div>\n'
            f'<ol class="k-reader-steps">{items}</ol>')
     unknown = set(fences) - {"python", "text"}
@@ -112,8 +112,8 @@ def build(lines, inline, fail):
         coded = {name for _, _, name in spans}
         for name in sorted(coded - named):
             fail(f"the code marks “{name}”, and the formula has no such part")
-        for name, _, _ in steps:
-            if name != "all" and name not in coded:
+        for name, _, _, nocode in steps:
+            if name != "all" and not nocode and name not in coded:
                 fail(f"the step “{name}” has no part in the code; mark it with <<{name}|...>>")
         run = subprocess.run([sys.executable, "-I", "-c", clean], capture_output=True, text=True, timeout=60)
         if run.returncode:

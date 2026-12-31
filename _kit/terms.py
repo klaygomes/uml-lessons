@@ -5,8 +5,9 @@ import re
 
 import course
 import markup
+import moments
 
-LABELS = {"idea": "Good to know", "mail": "In the mail room", "symbol": "How to read it"}
+LABELS = {"idea": "Good to know", "mail": "In the mail room", "symbol": ""}
 SKIP_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "pre", "code", "a", "button", "figure", "figcaption", "svg",
              "summary", "nav", "th", "script", "style", "label", "output", "select"}
 SKIP_CLASSES = {"k-reader", "k-guess-options", "lab", "moment-label", "mascot-label", "k-ask", "k-predict", "pending", "question"}
@@ -102,6 +103,12 @@ def flag_definitions(body, number, entries, defined):
                     token = token[:-1] + f' data-defines="{html.escape("|".join(wanted[block]))}">'
         out.append(token)
     return markup.restore("".join(out), maths)
+
+
+def formals(number):
+    lines = [f'<div data-formal="{html.escape(name)}">{moments.prose().inline(e["formal"])}</div>'
+             for name, e in available(number).items() if "formal" in e and str(e["lesson"]) == number]
+    return f'<div class="k-formals" hidden>{"".join(lines)}</div>' if lines else ""
 
 
 def symbols(number):

@@ -69,6 +69,18 @@ Opening to Fix the bug as before, then Lost?, Recap, The next bug. After it, und
 | 71 | Three concept checks | 1 and 2 are new questions, 3 reworded; all have folded answers. The old question 2’s flip argument is in the proof fold | Concept check |
 | 56 | Build-it stub and four tasks | kept, with a solution fold | The two learners as code |
 
+## Display formulas and their readers
+
+| Formula | Reader | Reason when there is none |
+|---|---|---|
+| Empirical risk | yes | |
+| True risk | yes | |
+| \(2^{16-8} = 2^8 = 256\) | no | One calculation, in a guess answer whose sentences read it |
+| \(\mathcal H_1 = \{\dots\}\), \(h_j(x) = x_j\) | no | Two short statements; the paragraph above reads both on an example |
+| \(\mathbb P_{S \sim \mathcal D^m}[L_S(h_j) = 0] = 2^{-m}\) | no | Three pieces, each with a tip, built one by one in the first three proof steps |
+| \(1 - (1 - 2^{-m})^3 \le 3 \cdot 2^{-m}\) | yes | |
+| \(9 (3/4)^m + 45 \cdot 2^{-m}\) | yes | |
+
 ## Fun check, screen by screen
 
 | Screen | What makes it worth reading | What the reader feels |

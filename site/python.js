@@ -74,7 +74,8 @@
     const stopButton = make('button', { type: 'button', textContent: 'Stop', hidden: true });
     const change = make('button', { type: 'button', className: 'quiet', textContent: 'Change it', hidden: fixed });
     const reset = make('button', { type: 'button', className: 'quiet', textContent: 'Reset', hidden: true });
-    const copy = make('button', { type: 'button', className: 'quiet', textContent: 'Copy', hidden: !navigator.clipboard || fixed });
+    pre.parentElement.querySelector(':scope > .k-copy')?.remove();
+    const copy = make('button', { type: 'button', className: 'quiet', textContent: 'Copy', hidden: !navigator.clipboard });
     const status = make('p', { className: 'k-run-status' });
     status.setAttribute('role', 'status');
     const bar = make('div', { className: 'k-run-bar' }, runButton, stopButton, change, reset, copy);

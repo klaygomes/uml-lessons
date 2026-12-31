@@ -22,18 +22,30 @@ hypothesis class:
   also: [hypothesis classes]
   kind: idea
   lesson: 1
-  tip: "One or two friendly sentences."
+  tip: "Everything your users labelled, in the order it came in, without removing duplicates."
+  formal: \(S \in (\mathcal X \times \mathcal Y)^m\): a finite sequence, not a set.
 ```
 
 | Key | Meaning |
 |---|---|
 | `kind` | `idea` (a concept), `mail` (a thing from the mail room story), `symbol` |
 | `lesson` | The lesson that introduces it, as in `series.md` |
+| `formal` | Optional. The exact version, one line, unquoted, math allowed, rendered by the build |
 | `also` | Other spellings. A plain plural with `s` is found anyway |
 | `not` | Phrases to leave alone, such as `"for example"` |
 | `only` | A list of lessons the entry is limited to |
 
 Values are one line each. Lists use `[a, b]`. The file is read by a small parser, not a full YAML one.
+
+## The two lines of a tip
+
+The friendly line follows [Friendly means plain, not cute](style.md#friendly-means-plain-not-cute). The owner's sentence is the model:
+
+> Everything your users labelled, in the order it came in, without removing duplicates.
+
+It is complete on its own. A symbol's tip has no label above it.
+
+The formal line shows under it, smaller, after "Formally". Write one only when it tells an advanced reader something new: the exact definition, the set it lives in, a condition, or the standard name. If it would only repeat the friendly line in symbols, leave it out. Every symbol in it is explained there or earlier in the course, and it points at nothing ahead. It shows only in the lesson that introduces the entry, because later lessons may define the thing more widely.
 
 ## Symbols
 

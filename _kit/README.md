@@ -109,6 +109,7 @@ print(L_S)
 ````
 
 - `\part{name}{...}` names a piece of the formula, `<<name|...>>` the code that does the same job. Both may nest, and one name may mark several places. `all` lights everything.
+- A step the program has no line for is written `- name (no code): ...`.
 - The build stops when a step or a code mark names a part the formula does not have, when a step has no code, when the program fails, or when its output differs from the `text` fence. It runs with `python3 -I`.
 - Code is optional: leave out both fences.
 - The program is shown whole, with only the current piece lit: a program that grows step by step starts in its middle, because the steps go from the inside of the formula out.

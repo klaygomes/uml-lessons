@@ -196,7 +196,7 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     body = terms.mark(body, number)
     body = contents(body, entries)
     body = highlight.highlight(body)
-    page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body + "\n" + terms.symbols(number))
+    page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body + "\n" + terms.symbols(number) + terms.formals(number))
     page = chrome.wrap(page, root, number, entries)
     (here / "3-page.src.html").write_text(page, encoding="utf-8")
     subprocess.run(["node", str(KIT / "math.mjs"), str(here / "3-page.src.html"), str(here / "3-page.html"), "--css", f"{root}/katex/katex.min.css"], check=True)
