@@ -140,7 +140,16 @@
   "copied": "Copied",
   "copy_failed": "Copy did not work",
   "show_working": "Show the working",
-  "opened": "You have fixed it, so this part is open to read."
+  "opened": "You have fixed it, so this part is open to read.",
+  "read_nth": "Read the {nth} formula with me",
+  "ordinals": [
+   "first",
+   "second",
+   "third",
+   "fourth",
+   "fifth",
+   "sixth"
+  ]
  },
  "lab": {
   "show_answer": "Show me the answer",

@@ -46,7 +46,8 @@ async function measure(phone) {
     for (const step of list.children) {
       heights.add(Math.round(box.getBoundingClientRect().height));
       const part = step.dataset.part;
-      if (part !== 'all' && !box.querySelector('.katex .fp-lit')) broken.push(`${name}: step ${part} lights nothing in the formula`);
+      const math = box.dataset.reader ? document.querySelector(`[data-reader-math="${box.dataset.reader}"]`) : box;
+      if (part !== 'all' && !math.querySelector('.katex .fp-lit')) broken.push(`${name}: step ${part} lights nothing in the formula`);
       if (part !== 'all' && !step.hasAttribute('data-nocode') && box.querySelector('pre.k-src') && !box.querySelector('pre.k-src .fp-lit')) broken.push(`${name}: step ${part} lights nothing in the code`);
       next.click();
     }

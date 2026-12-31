@@ -1,5 +1,6 @@
 """Give statements, proofs, program output, links and lesson mentions their look."""
 import html
+import itertools
 import os
 import re
 
@@ -30,9 +31,12 @@ class Block:
     def is_proof(self):
         return bool(PROOF.match(self.source))
 
-    def complete(self):
-        if "k-reader" in markup.classes(self.opening):
-            return True
+    def is_reader(self):
+        return "k-reader" in markup.classes(self.opening)
+
+    def complete(self, after=None):
+        if self.is_reader():
+            return not continues(self, after)
         if self.tag == "div":
             tex = re.sub(r"\\end\{\w+\}|\\\]|\\\)", "", re.sub(r"</div>$", "", self.full).strip()).strip()
             return tex.endswith(".")
@@ -46,6 +50,53 @@ class Block:
         return self.tag == "p" and not (self.is_statement() or self.is_proof() or AFTER.match(self.text))
 
 
+def continues(reader, after):
+    """Whether the sentence that holds a reader's formula goes on in the next paragraph."""
+    if not reader.is_reader() or after is None or after.tag != "p" or after.is_statement() or after.is_proof():
+        return False
+    tex = re.search(r'<div class="display-math k-reader-formula">(.*?)</div>', reader.full, re.S)
+    end = re.sub(r"\\end\{\w+\}|\\\]|[\s{}]+$", "", tex.group(1)).rstrip(" \n{}") if tex else "."
+    return not end.endswith(".") and (after.text[:1].islower() or end.endswith(","))
+
+
+READERS = itertools.count(1)
+
+
+def apart(run):
+    """The sources of a run with each reader's formula left in place, and the readers' tools to put after the run."""
+    sources, tools = [], []
+    for block in run:
+        parts = block.is_reader() and re.match(
+            r'<div class="k-reader" data-reader>\n<div class="k-reader-math">(<div class="display-math k-reader-formula">.*?</div>)</div>\n(.*)</div>$',
+            block.source, re.S)
+        if not parts:
+            sources.append(block.source)
+            continue
+        key = f"reader-{next(READERS)}"
+        sources.append(f'<div class="k-reader k-reader-math" data-reader-math="{key}">{parts.group(1)}</div>')
+        tools.append((key, parts.group(2)))
+    order = [f' data-order="{n}"' if len(tools) > 1 else "" for n in range(1, len(tools) + 1)]
+    return sources, [f'<div class="k-reader" data-reader="{key}"{at}>\n{rest}</div>' for (key, rest), at in zip(tools, order)]
+
+
+def flow(run):
+    """A run of blocks where a sentence that a formula interrupts is finished before the reader's tools."""
+    out, i = [], 0
+    while i < len(run):
+        j = i
+        while run[j].is_reader() and j + 1 < len(run) and continues(run[j], run[j + 1]):
+            j += 1
+            while not run[j].complete(run[j + 1] if j + 1 < len(run) else None) and j + 1 < len(run) and run[j + 1].joins_statement():
+                j += 1
+        if j == i:
+            out.append(run[i].source)
+        else:
+            sources, tools = apart(run[i:j + 1])
+            out += sources + tools
+        i = j + 1
+    return out
+
+
 def output_fence(block, before):
     if block.tag != "pre" or markup.attr(block.opening, "data-lang") not in ("", "text"):
         return False
@@ -55,15 +106,10 @@ def output_fence(block, before):
     return not pseudocode and before is not None and before.tag == "p" and bool(re.search(words.ui("kit")["output_pattern"], before.text))
 
 
-def statement(blocks):
-    """The box of a statement. A reader that ends it keeps only its formula inside, so no panel sits in a panel."""
-    box = '<div class="k-statement">\n{}\n</div>'
-    last = blocks[-1]
-    if "k-reader" not in markup.classes(last.opening):
-        return box.format("\n".join(b.source for b in blocks))
-    before = "\n".join(b.source for b in blocks[:-1])
-    return re.sub(r'(<div class="k-reader-math">)(<div class="display-math k-reader-formula">.*?</div>)(</div>)',
-                  lambda m: m.group(1) + box.format(f"{before}\n{m.group(2)}") + m.group(3), last.source, count=1, flags=re.S)
+def statement(run):
+    """The box of a statement, whole. The tools of its readers come after it, so no panel sits in a panel."""
+    sources, tools = apart(run)
+    return "\n".join(['<div class="k-statement">\n' + "\n".join(sources) + "\n</div>", *tools])
 
 
 def ranges(blocks):
@@ -75,7 +121,11 @@ def ranges(blocks):
             kind = "output"
         elif block.is_statement():
             kind = "statement"
-            while not blocks[j].complete() and j + 1 < len(blocks) and blocks[j + 1].joins_statement():
+            while not blocks[j].complete(blocks[j + 1] if j + 1 < len(blocks) else None) and j + 1 < len(blocks) and blocks[j + 1].joins_statement():
+                j += 1
+        elif block.is_reader() and i + 1 < len(blocks) and continues(block, blocks[i + 1]):
+            kind = "sentence"
+            while j + 1 < len(blocks) and not blocks[j].complete(blocks[j + 1]) and blocks[j + 1].joins_statement():
                 j += 1
         elif block.is_proof():
             kind = "proof"
@@ -97,8 +147,11 @@ def wrap(blocks):
             out.append(re.sub(r'^<pre class="code"( data-lang="[\w-]*")?>', '<pre class="output">', source))
         elif kind == "statement":
             out.append(statement(blocks[i:j + 1]))
+        elif kind == "sentence":
+            sources, tools = apart(blocks[i:j + 1])
+            out += sources + tools
         elif kind == "proof":
-            out.append('<div class="k-proof">\n' + "\n".join(wrap_output(blocks[i:j + 1])) + "\n</div>")
+            out.append('<div class="k-proof">\n' + "\n".join(flow(wrap_output(blocks[i:j + 1]))) + "\n</div>")
         elif kind == "proof-start":
             out.append(source.replace("<p>", '<p class="k-proof-start">', 1))
         else:
@@ -107,8 +160,10 @@ def wrap(blocks):
 
 
 def wrap_output(blocks):
-    return [re.sub(r'^<pre class="code"( data-lang="[\w-]*")?>', '<pre class="output">', b.source)
-            if i and output_fence(b, blocks[i - 1]) else b.source for i, b in enumerate(blocks)]
+    for i, block in enumerate(blocks):
+        if i and output_fence(block, blocks[i - 1]):
+            block.source = re.sub(r'^<pre class="code"( data-lang="[\w-]*")?>', '<pre class="output">', block.source)
+    return blocks
 
 
 def together(fragment, maths, at=0):

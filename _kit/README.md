@@ -158,7 +158,7 @@ print(L_S)
 - Code is optional: leave out both fences.
 - The program is shown whole, with only the current piece lit: a program that grows step by step starts in its middle, because the steps go from the inside of the formula out.
 - Pointing at or tapping a piece lights its partner. Without JavaScript, in print and in `1-prose.html` the steps are a plain list.
-- Inside a statement, only the formula stays in the statement’s box; steps, code and output follow below it.
+- A statement stays whole in its box, and a sentence that a formula interrupts stays whole: the button, steps, code and output come after. Several readers there are labelled “Read the first formula with me” and so on. A sentence goes on when the formula does not end with a full stop and the next paragraph starts in lower case, or the formula ends with a comma.
 - The formula gets no symbol tips. `_kit/math.mjs` is the skill's renderer with KaTeX `trust` limited to `\htmlClass`.
 
 `[text](#figure-NAME)` and `[text](https://...)` become links. Pointing at a figure link shows the figure.
