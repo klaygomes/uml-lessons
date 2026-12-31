@@ -52,7 +52,7 @@ enganosa:
   also: [enganosas, enganoso, enganosos]
   kind: idea
   only: ["2"]
-  tip: "Uma lista de mensagens em que alguma regra ruim não erra nada, e por isso parece tão boa quanto a verdade."
+  tip: "Uma lista de mensagens em que alguma regra ruim não erra nada, e por isso essa regra parece tão boa quanto a verdade."
   formal: \(S|_x \in M = \{ S|_x : \exists h \in \mathcal H_B, L_S(h) = 0 \}\).
 garantia da classe finita:
   kind: idea
@@ -65,7 +65,7 @@ conjunções de literais:
 "symbol d":
   symbol: "cal D"
   kind: symbol
-  tip: "Com que frequência cada coisa chega, mensagem ou exemplo. O aprendiz nunca vê isso."
+  tip: "Com que frequência cada coisa chega, mensagem ou exemplo. O aprendiz nunca vê essa frequência."
   formal: Uma distribuição de probabilidade.
 "symbol f":
   symbol: "f"

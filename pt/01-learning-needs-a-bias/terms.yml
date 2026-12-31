@@ -55,7 +55,7 @@ memorizador:
 classe de hipóteses:
   also: [classes de hipóteses]
   kind: idea
-  tip: "O conjunto de regras entre as quais o aprendiz pode escolher, fixado antes de ele ver qualquer exemplo."
+  tip: "O conjunto de regras entre as quais o aprendiz pode escolher, fixado antes de o aprendiz ver qualquer exemplo."
   formal: Um conjunto \(\mathcal H\) de funções de \(\mathcal X\) em \(\mathcal Y\), escolhido sem olhar \(S\).
 viés indutivo:
   also: [vieses indutivos]
@@ -191,7 +191,7 @@ distribution-free:
   kind: symbol
   only: ["1"]
   tip: "O próprio algoritmo de aprendizado, antes de rodar em qualquer coisa."
-  formal: Uma regra que leva sequências de treino em hipóteses; \(A(S)\) é a saída dele para \(S\).
+  formal: Uma regra que leva sequências de treino em hipóteses; \(A(S)\) é a saída de \(A\) para \(S\).
 "symbol flip":
   symbol: "φ"
   kind: symbol

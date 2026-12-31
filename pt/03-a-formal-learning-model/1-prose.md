@@ -2,11 +2,11 @@
 
 ## Quando ninguém se entende
 
-Dois chamados caem na mesma segunda-feira, os dois sobre a newsletter semanal de design da empresa. Ela tem um link, vem de um remetente que ninguém tem nos contatos, nunca diz “FREE” e chega de dia. Nos quatro bits da lição 1, FLUN (diz “FREE”, tem link, remetente desconhecido, enviada à noite), é a mensagem 0110.
+Dois chamados caíram na mesma segunda-feira, os dois sobre a newsletter semanal de design da empresa. Ela tem um link, vem de um remetente que ninguém tem nos contatos, nunca diz “FREE” e chega de dia. Nos quatro bits da lição 1, FLUN (diz “FREE”, tem link, remetente desconhecido, enviada à noite), é a mensagem 0110.
 
-O primeiro chamado é do financeiro: “Por que esse spam está na minha caixa de entrada?” O segundo é do pessoal de design: “A minha newsletter sumiu. Onde vocês puseram?”
+O primeiro veio do financeiro: “Por que esse spam está na minha caixa de entrada?” O segundo veio do pessoal de design: “A minha newsletter sumiu. Onde vocês puseram?”
 
-Você conta os cliques nela. De cada dez leitores, sete apertam spam e três apertam ok. O financeiro tem os números. O design tem um pouco de razão.
+Você foi contar os cliques na newsletter, e de cada dez leitores, sete tinham apertado spam e três, ok. O financeiro tem os números, mas o design tem um pouco de razão.
 
 ::: guess
 Para a mensagem 0110, o filtro só pode dar um rótulo. Qual é a menor fatia desses leitores que qualquer regra, por mais esperta que seja, consegue deixar na mão?
@@ -18,12 +18,12 @@ Para a mensagem 0110, o filtro só pode dar um rótulo. Qual é a menor fatia de
 
 ---
 
-Uma hipótese é uma função de mensagens em rótulos: entra uma mensagem, sai um rótulo. Diga ok e você deixa sete na mão. Diga spam e deixa três. Nessa mensagem, **qualquer regra que alguém já escreveu, ou venha a escrever, erra**, e não só as regras da sua classe.
+Uma hipótese é uma função de mensagens em rótulos: entra uma mensagem, sai um rótulo. Diga ok e você deixa sete na mão, diga spam e deixa três. Nessa mensagem, **qualquer regra que alguém já escreveu, ou venha a escrever, erra**, e não só as regras da sua classe.
 :::
 
-A newsletter não é a única encrenqueira. As pessoas rotulam na pressa. Alguém marca como ok uma promoção “FREE” passando o olho, com o café na outra mão. Ninguém está mentindo. Gente é assim.
+A newsletter não é a única encrenqueira. As pessoas também rotulam na pressa. Alguém marca como ok uma promoção “FREE” passando o olho, com o café na outra mão. Ninguém está mentindo, gente é assim.
 
-Agora pense no que você já colocou no ar. O aprendiz (*learner*) da lição 1, aquele programa que aprende com os exemplos, procura uma regra que concorde com todos eles, uma regra **consistente**. Com o financeiro e o design juntos nos exemplos, isso não existe, então ele risca todas as candidatas e responde FAIL (falhou). O ERM da lição 2 ainda entrega alguma coisa, a regra com menos erros, só que a garantia dele supunha que alguma regra nunca errava.
+Agora pense no que você já colocou no ar. O aprendiz (*learner*) da lição 1, aquele programa que aprende com os exemplos, procura uma regra que concorde com todos eles, uma regra **consistente**. Com o financeiro e o design juntos nos exemplos, isso não existe, então esse aprendiz risca todas as candidatas e responde FAIL (falhou). O ERM da lição 2 ainda entrega alguma coisa, a regra com menos erros, só que a garantia do ERM supunha que alguma regra nunca errava.
 
 Sobram duas perguntas. O que um aprendiz *deve* devolver quando os rótulos discordam entre si? E a mais difícil: o que ainda dá para prometer sobre isso?
 
@@ -46,11 +46,11 @@ Comece pelo que dá para fazer hoje. Aqui estão doze mensagens rotuladas na sal
 | 11 | 0111 | spam | ✗ | | | |
 | 12 | 1000 | spam | | ✗ | ✗ | ✗ |
 
-O risco empírico \(L_S(h)\) é a fração dos exemplos que \(h\) erra, ou seja, os xis de uma coluna divididos por 12: 0,25 para \(h_F\), cerca de 0,33 para \(h_U\), cerca de 0,42 para \(h_L\) e 0,5 para \(h_N\). Nenhuma coluna está vazia. E, por causa das linhas 3 e 6, função nenhuma, de tipo nenhum, consegue ficar abaixo de \(1/12\). A realizabilidade não é só falsa para a sua classezinha. É falsa para qualquer classe.
+O risco empírico \(L_S(h)\) é a fração dos exemplos que \(h\) erra, ou seja, os xis de uma coluna divididos por 12: 0,25 para \(h_F\), cerca de 0,33 para \(h_U\), cerca de 0,42 para \(h_L\) e 0,5 para \(h_N\). Nenhuma coluna está vazia. E, por causa das linhas 3 e 6, função nenhuma, de tipo nenhum, consegue ficar abaixo de \(1/12\). A realizabilidade não é só falsa para a sua classezinha, é falsa para qualquer classe.
 
-A boa notícia: o ERM, a minimização do risco empírico, nunca pediu uma hipótese perfeita, só a da sua classe com o menor \(L_S\). Isso continua fazendo sentido, e ele escolhe \(h_F\). No código, é mudar uma linha: em vez de “devolva uma hipótese sem erros, ou falhe”, escreva “devolva a que tem menos erros”.
+A boa notícia: o ERM, a minimização do risco empírico, nunca pediu uma hipótese perfeita, só a da sua classe com o menor \(L_S\). Isso continua fazendo sentido, e o ERM escolhe \(h_F\). No código, é mudar uma linha: em vez de “devolva uma hipótese sem erros, ou falhe”, escreva “devolva a que tem menos erros”.
 
-A má notícia é a promessa. A garantia da lição 2 supunha **realizabilidade**: alguma regra da sua classe tem risco verdadeiro 0. A prova ia assim. O ERM devolve uma hipótese com \(L_S = 0\), então, se ela é ruim, alguma hipótese ruim pareceu perfeita, e isso é pouco provável. A sua campeã tem \(L_S = 0.25\). E lá se foi o primeiro elo da corrente.
+A má notícia é a promessa. A garantia da lição 2 supunha **realizabilidade**: alguma regra da sua classe tem risco verdadeiro 0. A prova ia assim: o ERM devolve uma hipótese com \(L_S = 0\), então, se essa hipótese é ruim, alguma hipótese ruim pareceu perfeita, e isso é pouco provável. A sua campeã tem \(L_S = 0.25\). E lá se foi o primeiro elo da corrente.
 
 ## Cada rótulo é um sorteio
 
@@ -85,7 +85,7 @@ A primeira linha são as mensagens com “FREE”. A segunda é a newsletter, de
 
 O mundo da lição 2 continua aqui dentro: é o caso em que \(\eta\) é sempre exatamente 0 ou exatamente 1, e a moeda nunca surpreende ninguém. (A realizabilidade pede mais uma coisa: que alguma hipótese da classe coincida com essa \(f\).)
 
-Sem \(f\) para comparar, o risco verdadeiro precisa de uma definição nova. Ele é a chance de \(h\) discordar do rótulo de um par novo, com mensagem e rótulo sorteados juntos. (No Python que vem junto, os decimais levam ponto no lugar da vírgula.)
+Sem \(f\) para comparar, o risco verdadeiro precisa de uma definição nova: agora ele é a chance de \(h\) discordar do rótulo de um par novo, com mensagem e rótulo sorteados juntos. (No Python que vem junto, os decimais levam ponto no lugar da vírgula.)
 
 ::: formula
 \[ \begin{aligned} \part{risk}{L_{\mathcal D}(h)} &= \part{prob}{\mathbb P_{\part{draw}{(x, y) \sim \mathcal D}}\left[\, \part{wrong}{h(x) \ne y} \,\right]} \\ &= \part{set}{\mathcal D(\{(x, y) : h(x) \ne y\})}. \end{aligned} \]
@@ -128,7 +128,7 @@ print(len(pairs), len(wrong), <<risk|round(total, 3)>>)
 
 Dá para chegar ao mesmo número à mão. \(h_F\) erra com chance 0,1 em cada uma das 8 mensagens com “FREE”, 0,7 em cada newsletter e 0,1 em cada uma das outras seis. A média nas 16 mensagens é \(2.8/16 = 0.175\). As outras três regras vão bem pior: \(h_L\) e \(h_U\) ficam com 0,425, e \(h_N\), com 0,5.
 
-Então \(h_F\) é a melhor das suas quatro, e mesmo a melhor erra 17,5% das vezes. Nos doze exemplos ela fez 0,25. O risco empírico \(L_S\) continua sendo simplesmente a fração de erros nos seus exemplos, e é só uma estimativa. Com doze exemplos, bem grosseira.
+Então \(h_F\) é a melhor das suas quatro, e mesmo a melhor erra 17,5% das vezes. Nos doze exemplos \(h_F\) fez 0,25. O risco empírico \(L_S\) continua sendo simplesmente a fração de erros nos seus exemplos, mas é só uma estimativa, e com doze exemplos é bem grosseira.
 
 ::: fold Os quatro riscos verdadeiros, e um fato curioso sobre o risco empírico
 ```python
@@ -160,9 +160,9 @@ Agora sorteie os seus próprios exemplos. Cada sorteio no laboratório é uma se
 
 Esqueça o aprendizado por um minuto. Suponha que um oráculo entregasse a você a \(\mathcal D\), com cada probabilidade dentro. Daria para acertar todos os rótulos?
 
-Não. Você descobriu isso na segunda-feira: diga o que disser sobre a newsletter, o financeiro ou o design discorda. Então, qual é o menor erro possível, somando todas as mensagens?
+Não dá, e você descobriu isso na segunda-feira: diga o que disser sobre a newsletter, o financeiro ou o design discorda. Então, qual é o menor erro possível, somando todas as mensagens?
 
-Pegue uma mensagem de cada vez. Na newsletter, dizer spam erra com chance 0,3, e dizer ok, com chance 0,7. Escolha fácil. Numa mensagem com “FREE”, e dizendo spam você erra 1 vez em 10. No resto, diga ok. **Toda vez, escolha o rótulo mais provável, e você paga só a menor das duas chances.** Essa regra tem nome.
+Pegue uma mensagem de cada vez. Na newsletter, dizer spam erra com chance 0,3, e dizer ok, com chance 0,7, então a escolha é fácil. Numa mensagem com “FREE”, se você disser spam, erra 1 vez em 10. No resto, diga ok. **Toda vez, escolha o rótulo mais provável, e você paga só a menor das duas chances.** Essa regra tem nome.
 
 **Definição (preditor ótimo de Bayes).** Para uma distribuição \(\mathcal D\) sobre \(\mathcal X \times \{0, 1\}\), é a hipótese
 
@@ -199,7 +199,7 @@ for x in ((1, 0, 0, 0), (0, 1, 1, 0), (0, 0, 1, 1)):
 Ele imprime `(1, 0, 0, 0) 0.9 1`, `(0, 1, 1, 0) 0.7 1` e `(0, 0, 1, 1) 0.1 0`, uma mensagem de cada tipo.
 :::
 
-O risco verdadeiro dele, \(L_{\mathcal D}(f_{\mathcal D})\), se chama **risco de Bayes**. É a chance de até esse melhor palpite errar o rótulo de uma mensagem nova.
+O risco verdadeiro desse preditor, \(L_{\mathcal D}(f_{\mathcal D})\), se chama **risco de Bayes**. É a chance de até esse melhor palpite errar o rótulo de uma mensagem nova.
 
 ::: formula
 \[ \part{risk}{L_{\mathcal D}(f_{\mathcal D})} = \part{sum}{\sum_{x \in \mathcal X}} \part{arrive}{\mathcal D_x(x)} \, \part{min}{\min\{\part{a}{\eta(x)},\ \part{b}{1 - \eta(x)}\}}. \]
@@ -243,7 +243,7 @@ Alguma outra regra ganha dele?
 
 **Afirmação.** Para toda distribuição \(\mathcal D\) sobre \(\mathcal X \times \{0, 1\}\) e toda \(g: \mathcal X \to \{0, 1\}\), \(L_{\mathcal D}(f_{\mathcal D}) \le L_{\mathcal D}(g)\).
 
-O pulo do gato: não precisa de nenhuma sacada sobre o conjunto todo. Olhe uma mensagem de cada vez. Responda \(g\) o que responder ali, ela erra com chance \(\eta(x)\) ou \(1 - \eta(x)\), e \(f_{\mathcal D}\) sempre fica com a menor. Quem ganha em todas as mensagens ganha na média.
+O pulo do gato: não precisa de nenhuma sacada sobre o conjunto todo. Olhe uma mensagem de cada vez. Responda \(g\) o que responder ali, essa regra erra com chance \(\eta(x)\) ou \(1 - \eta(x)\), e \(f_{\mathcal D}\) sempre fica com a menor. Quem ganha em todas as mensagens ganha na média.
 
 ::: fold A prova completa, em quatro passos, e uma conferência na força bruta
 *Prova.* Vamos fazer para um \(\mathcal X\) finito, como o nosso, em que toda probabilidade é uma soma. O caso geral é o mesmo argumento, com integrais.
@@ -255,8 +255,8 @@ Why: é a lei da probabilidade total. Primeiro se sorteia o \(x\), depois o rót
 **Uma mensagem, dois preços possíveis.** Se \(g(x) = 1\), ela erra quando \(y = 0\), com chance \(1 - \eta(x)\). Se \(g(x) = 0\), erra quando \(y = 1\), com chance \(\eta(x)\). Nos dois casos, \(\mathbb P[y \ne g(x) \mid x] \ge \min\{\eta(x), 1 - \eta(x)\}\).
 Why: um número que é um entre dois vale pelo menos o menor deles.
 
-**\(f_{\mathcal D}\) paga exatamente o menor.** Se \(\eta(x) \ge 1/2\), ele diz 1 e paga \(1 - \eta(x) \le 1/2 \le \eta(x)\). Se \(\eta(x) < 1/2\), ele diz 0 e paga \(\eta(x) < 1/2 < 1 - \eta(x)\).
-Why: foi assim que ele foi definido. Então, em toda mensagem, \(\mathbb P[y \ne f_{\mathcal D}(x) \mid x] \le \mathbb P[y \ne g(x) \mid x]\).
+**\(f_{\mathcal D}\) paga exatamente o menor.** Se \(\eta(x) \ge 1/2\), \(f_{\mathcal D}\) diz 1 e paga \(1 - \eta(x) \le 1/2 \le \eta(x)\). Se \(\eta(x) < 1/2\), \(f_{\mathcal D}\) diz 0 e paga \(\eta(x) < 1/2 < 1 - \eta(x)\).
+Why: foi assim que o preditor foi definido. Então, em toda mensagem, \(\mathbb P[y \ne f_{\mathcal D}(x) \mid x] \le \mathbb P[y \ne g(x) \mid x]\).
 
 **Some tudo.** Multiplique os dois lados por \(\mathcal D_x(x)\) e some em \(x\). O lado esquerdo vira \(L_{\mathcal D}(f_{\mathcal D})\), e o direito, \(L_{\mathcal D}(g)\). \(\blacksquare\)
 Why: \(\mathcal D_x(x) \ge 0\), então multiplicar mantém a desigualdade. Uma mensagem que nunca chega soma 0, seja qual for o \(\eta\) que a gente dê a ela.
@@ -287,15 +287,15 @@ assert abs(best - bayes) < 1e-12
 Ele imprime `0.125` duas vezes. Nenhuma das 65.536 regras ganha dele.
 :::
 
-O risco de Bayes é, portanto, o piso de todas as regras. Ele só é zero quando não há sorteio no rótulo de nenhuma mensagem que pode chegar: cada uma tem o seu, com certeza.
+O risco de Bayes é, portanto, o piso de todas as regras, e só é zero quando não há sorteio no rótulo de nenhuma mensagem que pode chegar: cada uma tem o seu, com certeza.
 
-Então por que não colocar \(f_{\mathcal D}\) no ar e ir para casa? Porque para montá-lo é preciso o \(\eta\), o \(\eta\) faz parte de \(\mathcal D\), e ninguém entrega \(\mathcal D\) a você. O que chega são só exemplos.
+Então por que não colocar \(f_{\mathcal D}\) no ar e ir para casa? Porque para montá-lo é preciso o \(\eta\), o \(\eta\) faz parte de \(\mathcal D\), e ninguém entrega \(\mathcal D\) a você, só chegam exemplos.
 
 ## Uma promessa que dá para cumprir
 
 Antes de mudar a promessa, vale passar a antiga a limpo. A nova segue o mesmo molde.
 
-Na lição 2, as mensagens chegavam de uma distribuição \(\mathcal D\) sobre \(\mathcal X\), o conjunto de todas as mensagens possíveis. Uma função \(f\) rotulava cada uma, 1 para spam e 0 para ok. O aprendiz via \(S\), uma sequência de treino de \(m\) exemplos sorteados de forma independente de \(\mathcal D\), o que se escreve \(S \sim \mathcal D^m\). A nota dele era o risco verdadeiro \(L_{(\mathcal D, f)}(h)\): a chance de \(h\) discordar de \(f\) numa mensagem nova.
+Na lição 2, as mensagens chegavam de uma distribuição \(\mathcal D\) sobre \(\mathcal X\), o conjunto de todas as mensagens possíveis. Uma função \(f\) rotulava cada uma, 1 para spam e 0 para ok. O aprendiz via \(S\), uma sequência de treino de \(m\) exemplos sorteados de forma independente de \(\mathcal D\), o que se escreve \(S \sim \mathcal D^m\). A nota do aprendiz era o risco verdadeiro \(L_{(\mathcal D, f)}(h)\): a chance de \(h\) discordar de \(f\) numa mensagem nova.
 
 A promessa tinha dois ajustes.
 
@@ -315,17 +315,17 @@ e as duas cumprem esta exigência para todo \(\varepsilon, \delta \in (0, 1)\), 
 - ele devolve uma hipótese \(h\);
 - com probabilidade de pelo menos \(1 - \delta\) na escolha desses exemplos, \(L_{(\mathcal D, f)}(h) \le \varepsilon\).
 
-Repare na ordem dos acontecimentos. A função \(m_{\mathcal H}\) recebe \(\varepsilon\) e \(\delta\) e mais nada, então ela diz o seu número antes de alguém dizer quem são \(\mathcal D\) e \(f\). Um número só tem que servir para quaisquer \(\mathcal D\) e \(f\) que cumpram essa condição. O nome disso é **vale para qualquer distribuição** (*distribution-free*).
+Repare na ordem dos acontecimentos. A função \(m_{\mathcal H}\) recebe \(\varepsilon\) e \(\delta\) e mais nada, então o número sai antes de alguém dizer quem são \(\mathcal D\) e \(f\). Um número só tem que servir para quaisquer \(\mathcal D\) e \(f\) que cumpram essa condição. O nome disso é **vale para qualquer distribuição** (*distribution-free*).
 
 [[diagram:pac]]
 
 ::: questions
-**Por que não posso pôr \(\delta\) em 0 e acertar sempre?** Porque a sequência de treino é aleatória. Ela pode ser uma mensagem só, sorteada de novo e de novo. É muito improvável, mas pode acontecer, e nenhum aprendiz faz muita coisa com isso.
+**Por que não posso pôr \(\delta\) em 0 e acertar sempre?** Porque a sequência de treino é aleatória. A sequência pode ser uma mensagem só, sorteada de novo e de novo. É muito improvável, mas pode acontecer, e nenhum aprendiz faz muita coisa com isso.
 
 **E por que não \(\varepsilon = 0\), perfeição quando eu acertar?** Porque a sequência é finita. Algum cantinho raro de \(\mathcal D\) pode ficar de fora dela, e o aprendiz pode errar justo ali.
 :::
 
-Muitas funções podem passar no teste, já que qualquer número maior de rótulos passa também. O menor número de exemplos que cumpre a promessa, para cada \(\varepsilon\) e \(\delta\), é a **complexidade amostral** de \(\mathcal H\). Daqui em diante, \(m_{\mathcal H}(\varepsilon, \delta)\) quer dizer esse menor número. Com esse nome em mãos, o resultado inteiro da lição 2 cabe numa linha.
+Muitas funções servem, porque qualquer número maior de rótulos também serve. O menor número de exemplos que cumpre a promessa, para cada \(\varepsilon\) e \(\delta\), é a **complexidade amostral** de \(\mathcal H\). Daqui em diante, \(m_{\mathcal H}(\varepsilon, \delta)\) quer dizer esse menor número. Com esse nome em mãos, o resultado inteiro da lição 2 cabe numa linha.
 
 **Teorema (a garantia da classe finita).** Toda classe de hipóteses finita é PAC aprendível (a promessa cobre os casos em que alguma regra da classe nunca erra), e a complexidade amostral dela satisfaz
 
@@ -400,7 +400,7 @@ for m in (6, 44):
 assert misses / 20000 <= delta
 ```
 
-Ele imprime `44` e `64`, depois a fração de falhas: `0.023` com só 6 exemplos e `0.0` com 44. O teto vale, e aqui é generosa demais: uma feature errada sobrevive a 44 exemplos com chance \(2^{-44}\), cerca de uma em 18 trilhões, e só existem três features erradas.
+Ele imprime `44` e `64`, depois a fração de falhas: `0.023` com só 6 exemplos e `0.0` com 44. O teto vale, e aqui é generoso demais: uma feature errada sobrevive a 44 exemplos com chance \(2^{-44}\), cerca de uma em 18 trilhões, e só existem três features erradas.
 :::
 
 ::: cauliflower
@@ -426,14 +426,14 @@ O que sobra? Vamos ouvir os dois candidatos a “o melhor que dá”.
 
 **Melhor da Classe:** É o preço de escolher esta classe antes de ver qualquer mensagem. E a lição 1 diz que alguma a gente tem que escolher.
 
-**Bayes:** Então o aprendiz é medido por você? Escolha uma classe boba e qualquer um fica bonito.
+**Bayes:** Então o aprendiz é comparado com você? Escolha uma classe boba e qualquer um fica bonito.
 
-**Melhor da Classe:** Fica. Medida por mim, a promessa vale o que eu valho.
+**Melhor da Classe:** Fica. Comparada comigo, a promessa vale o que eu valho.
 :::
 
 É esse o trato. **Não mire no zero. Mire na melhor regra da sua classe e fique no máximo \(\varepsilon\) acima dela.**
 
-**Definição (PAC aprendível agnosticamente).** Uma classe de hipóteses \(\mathcal H\) é **PAC aprendível agnosticamente** (*agnostic PAC learnable*) se as mesmas duas coisas podem ser fixadas de antemão, uma função \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) e um algoritmo de aprendizado, e elas passam neste teste para todo \(\varepsilon, \delta \in (0, 1)\) e **toda distribuição \(\mathcal D\) sobre \(\mathcal X \times \mathcal Y\)**, sem \(f\) e sem realizabilidade:
+**Definição (PAC aprendível agnosticamente).** Uma classe de hipóteses \(\mathcal H\) é **PAC aprendível agnosticamente** (*agnostic PAC learnable*) se as mesmas duas coisas podem ser fixadas de antemão, uma função \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) e um algoritmo de aprendizado, e elas cumprem esta exigência para todo \(\varepsilon, \delta \in (0, 1)\) e **toda distribuição \(\mathcal D\) sobre \(\mathcal X \times \mathcal Y\)**, sem \(f\) e sem realizabilidade:
 
 - o algoritmo recebe \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) exemplos i.i.d. sorteados de \(\mathcal D\);
 - ele devolve uma hipótese \(h\);
@@ -448,7 +448,7 @@ O que sobra? Vamos ouvir os dois candidatos a “o melhor que dá”.
   Here: 0,175, a melhor da classe.
 - slack: O tanto a mais que você perdoa.
   Here: \(0.175 + 0.05 = 0.225\).
-- mine: O risco verdadeiro da hipótese que o aprendiz devolveu. Ele não pode passar desse limite.
+- mine: O risco verdadeiro da hipótese que o aprendiz devolveu. Esse risco não pode passar do limite.
   Here: só \(h_F\) fica abaixo de 0,225.
 - all: A hipótese devolvida é no máximo \(\varepsilon\) pior que a melhor da classe.
 :::
@@ -471,7 +471,7 @@ Ele imprime `0.225 ['F']`: só a regra do “FREE” fica abaixo do limite.
 [[diagram:ladder]]
 
 ::: romanesco
-Se alguém disser “só 5% pior”, pergunte: pior que o quê? Aqui é que a melhor regra de uma classe que uma pessoa escolheu.
+Se alguém disser “só 5% pior”, pergunte: pior que o quê? Aqui, é pior que a melhor regra de uma classe que uma pessoa escolheu.
 :::
 
 ::: fold O ERM cumpre essa promessa aqui? Uma simulação
@@ -534,7 +534,7 @@ Com 20 rótulos, a classe pequenininha ganha de lavada. Com 50, a do meio já pa
 
 ::: recap
 - Quando os rótulos discordam, não existe regra perfeita. Trate o rótulo como aleatório: \(\mathcal D\) é uma distribuição sobre pares de mensagem e rótulo.
-- O preditor ótimo de Bayes, o rótulo mais provável de cada mensagem, tem o menor risco verdadeiro possível. Ele precisa de \(\mathcal D\), então ninguém consegue montar um só com a definição.
+- O preditor ótimo de Bayes, o rótulo mais provável de cada mensagem, tem o menor risco verdadeiro possível. Esse preditor precisa de \(\mathcal D\), então ninguém consegue montar um só com a definição.
 - O aprendizado PAC agnóstico promete, com probabilidade de pelo menos \(1 - \delta\), um risco verdadeiro no máximo \(\varepsilon\) acima da melhor da classe.
 - Sem ruído e com uma classe que contém a verdade, isso é a velha promessa PAC.
 - Daqui para a frente, “PAC” quer dizer essa promessa com qualquer função de perda, e não só com rótulos errados. A primeira parte aqui embaixo explica.
@@ -542,7 +542,7 @@ Com 20 rótulos, a classe pequenininha ganha de lavada. Com 50, a do meio já pa
 
 ## O próximo bug
 
-Você assinou uma promessa sem piscar, e nesta sala de correio ela é verdadeira. Mas veja como você conferiu. O laboratório conhecia \(\mathcal D\), então podia sortear mil sequências de treino e contar. No trabalho chega uma sequência de treino só, e \(\mathcal D\) não mostra a cara. A lição 2 não precisava disso, porque tinha uma prova. Para essa promessa, você ainda não tem nenhuma.
+Você assinou uma promessa sem piscar, e nesta sala de correio ela é verdadeira. Mas veja como você conferiu. O laboratório conhecia \(\mathcal D\), então podia sortear mil sequências de treino e contar. Só que no trabalho chega uma sequência de treino só, e \(\mathcal D\) não mostra a cara. A lição 2 não precisava disso porque tinha uma prova, mas para essa promessa você ainda não tem nenhuma.
 
 Enquanto isso, a equipe montou uma coisa muito útil: um painel (*dashboard*). Uma linha por regra, cada uma com o risco empírico nos rótulos desta semana. Toda segunda você coloca no ar a primeira linha. Nesta segunda, a primeira linha diz 18% de erro. Na sexta, a produção discorda, e é para pior. Cada número do painel foi contado direitinho. Então por que a campeã sai tão bem na foto?
 
@@ -623,11 +623,11 @@ Duas tabelas de preço cobrem tudo até aqui.
 
 [[diagram:losses]]
 
-O risco verdadeiro novo concorda com o velho? Com a perda 0-1, sim. Um número aleatório \(\alpha\) que só vale 0 ou 1 tem \(\mathbb E[\alpha] = 0 \cdot \mathbb P[\alpha = 0] + 1 \cdot \mathbb P[\alpha = 1] = \mathbb P[\alpha = 1]\). A perda 0-1 é um número desses, então o valor esperado dela é a chance de errar. Na newsletter, \(h_F\) perde 1 com chance 0,7, então a perda esperada dela ali é 0,7.
+O risco verdadeiro novo concorda com o velho? Com a perda 0-1, sim. Um número aleatório \(\alpha\) que só vale 0 ou 1 tem \(\mathbb E[\alpha] = 0 \cdot \mathbb P[\alpha = 0] + 1 \cdot \mathbb P[\alpha = 1] = \mathbb P[\alpha = 1]\). A perda 0-1 é um número desses, então a esperança da perda é a chance de errar. Na newsletter, \(h_F\) perde 1 com chance 0,7, então a perda esperada dela ali é 0,7.
 :::
 
 ::: fold A definição mais geral, a que as próximas lições chamam de “PAC”
-**Definição (PAC aprendível agnosticamente, para funções de perda quaisquer).** Fixe um conjunto \(Z\) e uma perda \(\ell: \mathcal H \times Z \to \mathbb R_+\), e seja o risco verdadeiro a perda esperada, \(L_{\mathcal D}(h) = \mathbb E_{z \sim \mathcal D}[\ell(h, z)]\). Então \(\mathcal H\) é PAC aprendível agnosticamente em relação a \(Z\) e \(\ell\) se uma função \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) e um algoritmo de aprendizado podem ser fixados de antemão e passam neste teste para todo \(\varepsilon, \delta \in (0, 1)\) e toda distribuição \(\mathcal D\) sobre \(Z\):
+**Definição (PAC aprendível agnosticamente, para funções de perda quaisquer).** Fixe um conjunto \(Z\) e uma perda \(\ell: \mathcal H \times Z \to \mathbb R_+\), e seja o risco verdadeiro a perda esperada, \(L_{\mathcal D}(h) = \mathbb E_{z \sim \mathcal D}[\ell(h, z)]\). Então \(\mathcal H\) é PAC aprendível agnosticamente em relação a \(Z\) e \(\ell\) se uma função \(m_{\mathcal H}: (0, 1)^2 \to \mathbb N\) e um algoritmo de aprendizado podem ser fixados de antemão e cumprem esta exigência para todo \(\varepsilon, \delta \in (0, 1)\) e toda distribuição \(\mathcal D\) sobre \(Z\):
 
 - o algoritmo recebe \(m \ge m_{\mathcal H}(\varepsilon, \delta)\) exemplos i.i.d. sorteados de \(\mathcal D\);
 - ele devolve \(h \in \mathcal H\);
@@ -641,7 +641,7 @@ Formal: Exigido com probabilidade de pelo menos \(1 - \delta\) sobre os \(m \ge 
 
 **Um detalhe sobre mensurabilidade (pode pular).** Para essa esperança existir, \(\ell(h, z)\) tem que ser uma variável aleatória para cada \(h\): a função \(z \mapsto \ell(h, z)\) precisa ser mensurável para a \(\sigma\)-álgebra (a coleção de eventos que têm probabilidade) em que \(\mathcal D\) está definida. Num conjunto finito como o nosso, isso vem de graça.
 
-**Próprio ou não.** A definição obriga o aprendiz a devolver um membro de \(\mathcal H\). Isso é aprendizado **próprio**. Às vezes a gente deixa ele responder com uma classe maior, \(\mathcal H' \supseteq \mathcal H\), desde que a perda saiba dar preço aos membros dela também e que \(L_{\mathcal D}(h') \le \min_{h \in \mathcal H} L_{\mathcal D}(h) + \varepsilon\). Isso é aprendizado **independente de representação** (a resposta não precisa ser escrita do jeito que as regras de \(\mathcal H\) são), às vezes chamado de “impróprio”, embora não tenha nada de indecente.
+**Próprio ou não.** A definição obriga o aprendiz a devolver um membro de \(\mathcal H\). Isso é aprendizado **próprio**. Às vezes a gente deixa o aprendiz responder com uma hipótese tirada de uma classe maior, \(\mathcal H' \supseteq \mathcal H\), desde que a perda saiba dar preço aos membros dela também e que \(L_{\mathcal D}(h') \le \min_{h \in \mathcal H} L_{\mathcal D}(h) + \varepsilon\). Isso é aprendizado **independente de representação** (a resposta não precisa ser escrita do jeito que as regras de \(\mathcal H\) são), às vezes chamado de “impróprio”, embora não tenha nada de indecente.
 :::
 
 ### Onde o pessoal escorrega
@@ -657,7 +657,7 @@ Formal: Exigido com probabilidade de pelo menos \(1 - \delta\) sobre os \(m \ge 
 ### O aprendiz em código
 
 ::: fold Pseudocódigo, quanto custa e a volta do memorizador
-Um aprendiz PAC tem duas peças: um algoritmo \(A\), que transforma uma sequência de treino numa hipótese, e a função \(m_{\mathcal H}\), que diz quanto rotular. Você escolhe \(\varepsilon\) e \(\delta\), junta \(m_{\mathcal H}(\varepsilon, \delta)\) mensagens rotuladas conforme elas chegam, roda \(A\) e coloca no ar. O \(A\) nunca vê \(\varepsilon\) nem \(\delta\). Eles só decidem quantos dados ele recebe.
+Um aprendiz PAC tem duas peças: um algoritmo \(A\), que transforma uma sequência de treino numa hipótese, e a função \(m_{\mathcal H}\), que diz quanto rotular. Você escolhe \(\varepsilon\) e \(\delta\), junta \(m_{\mathcal H}(\varepsilon, \delta)\) mensagens rotuladas conforme elas chegam, roda \(A\) e coloca no ar. O algoritmo \(A\) nunca vê \(\varepsilon\) nem \(\delta\), porque esses dois números só decidem quantos dados o algoritmo recebe.
 
 ```
 ERM(H, loss, S):
@@ -693,9 +693,9 @@ print(len(S), calls, "FLUN"[best])
 
 Ele imprime `12 48 F`: 48 cálculos de perda, e o ERM escolhe \(h_F\). Para \(d\) regras de uma feature, \(c = O(1)\), então o custo é \(O(md)\).
 
-**Vale tudo, sem o loop.** Fazer um loop em 65.536 regras seria bobagem. Com a perda 0-1, o rótulo de cada mensagem pode ser escolhido em separado, então é só contar os votos de spam e de ok para cada mensagem e ficar com a maioria, com uma resposta padrão para empates e mensagens nunca vistas. Isso leva tempo esperado \(O(m)\) com uma tabela hash. É o memorizador da lição 1, que aprendeu a lidar com rótulo que briga. Nos doze exemplos, ele chega a \(L_S = 1/12\), o menor possível, e o risco verdadeiro dele é 0,35, o dobro do da \(h_F\). Ele levou o clique do café como verdade sagrada, e diz ok para as três mensagens com “FREE” que nunca viu.
+**Vale tudo, sem o loop.** Fazer um loop em 65.536 regras seria bobagem. Com a perda 0-1, o rótulo de cada mensagem pode ser escolhido em separado, então é só contar os votos de spam e de ok para cada mensagem e ficar com a maioria, com uma resposta padrão para empates e mensagens nunca vistas. Isso leva tempo esperado \(O(m)\) com uma tabela hash. É o memorizador da lição 1, que aprendeu a lidar com rótulo que briga. Nos doze exemplos, o memorizador chega a \(L_S = 1/12\), o menor possível, e o risco verdadeiro dele é 0,35, o dobro do da \(h_F\). Ele levou o clique do café como verdade sagrada, e diz ok para as três mensagens com “FREE” que nunca viu.
 
-**O preditor ótimo de Bayes em código** seria uma tabela de consulta: \(O(|\mathcal X|)\) para preencher, \(O(1)\) por mensagem. O problema não é calcular. É saber o \(\eta\).
+**O preditor ótimo de Bayes em código** seria uma tabela de consulta: \(O(|\mathcal X|)\) para preencher, \(O(1)\) por mensagem. O problema não é calcular, é saber o \(\eta\).
 :::
 
 ::: fold Mão na massa
@@ -760,7 +760,7 @@ for m in (10, 20, 50, 100, 200):
     print(m, misses / 20000)
 ```
 
-As frações caem depressa, de forma mais ou menos exponencial, de cerca de 14% com 10 exemplos a praticamente nada com 100. A garantia da classe finita não consegue prever isso porque ela supõe realizabilidade, e aqui nenhuma regra tem risco verdadeiro 0.
+As frações caem depressa, de forma mais ou menos exponencial, de cerca de 14% com 10 exemplos a praticamente nada com 100. A garantia da classe finita não consegue prever isso porque supõe realizabilidade, e aqui nenhuma regra tem risco verdadeiro 0.
 :::
 
 ### Teste o que ficou
@@ -782,7 +782,7 @@ Os 2% são medidos a partir da melhor da classe, e não do zero. “Garantido”
 **3. Dar de ombros como resposta.** Agora uma regra pode responder qualquer número \(c\) de 0 a 1, e a nota é a perda quadrática, a diferença até o rótulo, ao quadrado. Na newsletter, \(\eta = 0.7\): qual \(c\) tem a menor perda esperada? Com a perda 0-1 e respostas 0 ou 1, qual resposta ganha? Por que são diferentes?
 
 ::: fold Confira a resposta da pergunta 3
-A perda quadrática esperada é \(0.7 (1-c)^2 + 0.3 c^2 = (c - 0.7)^2 + 0.21\). O menor valor sai em \(c = 0.7\), onde dá 0,21. Com a perda 0-1, diga spam e pague 0,3. A perda quadrática premia quem informa a própria probabilidade. A perda 0-1 só quer saber de que lado de 1/2 você está.
+A perda quadrática esperada é \(0.7 (1-c)^2 + 0.3 c^2 = (c - 0.7)^2 + 0.21\). O menor valor sai em \(c = 0.7\), onde dá 0,21. Com a perda 0-1, diga spam e pague 0,3. A perda quadrática premia quem informa a própria probabilidade, mas a perda 0-1 só quer saber de que lado de 1/2 você está.
 :::
 
 ### Problemas
@@ -818,7 +818,7 @@ Numa mensagem, a perda esperada é \(\eta (1 - h) + (1 - \eta) h = \eta + h (1 -
 ### De onde isso veio
 
 ::: fold Quem escreveu essas definições
-O nome e os dois botões são de Leslie Valiant, de 1984, e foram parte do motivo de ele receber o prêmio Turing em 2010. Ele também era exigente com o tempo: o aprendiz tinha que ser rápido, e o apetite dele por exemplos, modesto, ou seja, polinomial em \(1/\varepsilon\), \(1/\delta\) e no tamanho das regras. A gente separa as duas questões: rótulos agora, tempo de execução mais adiante.
+O nome e os dois ajustes são de Leslie Valiant, de 1984, e foram parte do motivo de Valiant receber o prêmio Turing em 2010. Ele também era exigente com o tempo: o aprendiz tinha que ser rápido, e o apetite dele por exemplos, modesto, ou seja, polinomial em \(1/\varepsilon\), \(1/\delta\) e no tamanho das regras. A gente separa as duas questões: rótulos agora, tempo de execução mais adiante.
 
 A versão agnóstica, que abre mão da regra perfeita, ganhou uma forma geral com David Haussler em 1992. O cenário geral daqui, qualquer perda em qualquer tipo de exemplo, segue o trabalho de Vladimir Vapnik e Alexey Chervonenkis que começa por volta de 1971.
 

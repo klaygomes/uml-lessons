@@ -206,6 +206,14 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | halfspace | semiespaço | Consagrado |
 | operations team, security team, facilities | o pessoal de operações, de segurança, *facilities* | Como se fala na empresa |
 | gap (training vs. true risk) | diferença | “Buraco” e “distância” soam a figura; “folga” é só o termo somado ao risco empírico |
+| halfspace, hyperplane | semiespaço, hiperplano | Consagrados |
+| weight, weight vector, bias term | peso, vetor de pesos, termo de viés (*bias*) | Na primeira vez, avise que não é o viés indutivo |
+| inner product | produto interno (ou escalar) | Matemática brasileira |
+| score, signed score | score, score com sinal | Como o score de spam |
+| word count, single-feature rule | contagem de palavras, regra de uma feature só | Dizem o que são |
+| separable, margin, radius | separável, margem, raio | Consagrados |
+| update (of weights), mistake bound | atualização, cota de erros | Consagrado / “cota” do curso |
+| linear program, solver | programa linear, solver | “Solver” é o que se diz |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 

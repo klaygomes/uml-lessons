@@ -2,31 +2,31 @@
 
 ## O filtro que gabaritou tudo o que já tinha visto
 
-O seu filtro de spam novinho acabou de mandar o primeiro relatório, e está uma beleza: **100%**. Ele acerta todas as mensagens que os usuários rotularam. Todas. Nenhum errinho.
+O seu filtro de spam novinho acabou de mandar o primeiro relatório, e está uma beleza: **100%**, ele acerta todas as mensagens que os usuários rotularam, sem um errinho sequer.
 
-Aí o telefone começa a vibrar. A caixa de entrada está lotada de spam! Sorteio, boleto falso, “FREE” em letras garrafais. Você vai olhar as mensagens que o filtro nunca tinha visto, e nelas ele acerta mais ou menos o mesmo que uma moeda jogada para o alto.
+Aí o telefone começa a vibrar. A caixa de entrada está lotada de spam! Sorteio, boleto falso, “FREE” em letras garrafais. Você vai olhar as mensagens que o filtro nunca tinha visto, só que nelas ele acerta mais ou menos o mesmo que uma moeda jogada para o alto.
 
 Esta é a sala de correio. A sua empresa recebe milhares de mensagens por dia, boa parte delas spam, e quem está construindo o aprendiz, o programa por trás do filtro que aprende com os exemplos, é você. Algumas mensagens as pessoas rotulam na mão, “spam” ou “ok”, e o aprendiz tem que rotular todo o resto.
 
 A versão um foi para o ar na semana passada, e você ficou com um certo orgulho. Ela guarda todas as mensagens que algum usuário já rotulou, e quando uma delas chega de novo, devolve o rótulo do usuário. Quando chega uma mensagem que ela nunca viu, vai no seguro e diz “ok”.
 
-Como é que um programa acerta tudo o que mostraram para ele e não presta para mais nada? E fazer melhor seria o quê, exatamente? Essa é a primeira pergunta da teoria do aprendizado, e tem dois bichos trabalhando nela para a gente.
+Como é que um programa acerta tudo o que mostraram para ele, mas não presta para mais nada? E o que é, exatamente, fazer melhor? Essa é a primeira pergunta da teoria do aprendizado, e tem dois bichos trabalhando nela para a gente.
 
 ## Um rato, um pombo e um comedouro
 
 Primeiro, o rato. Quem já tentou envenenar rato conhece a parte irritante: dificilmente você ganha uma segunda chance. O rato prova só uma lasquinha de qualquer comida desconhecida e espera para ver o que o estômago acha. Se a lasquinha só deixa o rato enjoado, pronto: naquela isca ele não encosta mais, e quem vai recolher é você. Isso se chama **aversão à isca** (em inglês, *bait shyness*).
 
-Melhor ainda: a bronca não é só com aquela lasquinha. Sirva para o rato uma coisa que ele nunca viu, mas com o mesmo cheiro e o mesmo gosto, e ele vira as costas. Julgar o novo pelo velho desse jeito é **generalização**, o coração do aprendizado.
+Melhor ainda, a bronca não é só com aquela lasquinha: sirva para o rato uma coisa que ele nunca viu, mas com o mesmo cheiro e o mesmo gosto, e ele vira as costas. Julgar o novo pelo velho desse jeito é **generalização**, o coração do aprendizado.
 
 A sua versão um não sabe fazer isso. O que ela faz é **aprender decorando**: repete o rótulo da mensagem exata que guardou e dá de ombros para todo o resto. Troque uma palavra de um spam e ele passa batido. O que você queria era um filtro que descobrisse o que os spams têm em comum e comparasse cada mensagem nova com isso.
 
 Só que pular de alguns casos para uma regra, o tal do **raciocínio indutivo**, não vem com garantia. Para ver o que pode dar errado, passe um minuto na pele de um pombo.
 
-Você está com fome, dentro de uma caixa com um comedouro que abre de tempos em tempos. Nada do que você fizer vai apressar a coisa, mas ninguém contou isso para você. O comedouro abre. O que você estava fazendo bem nessa hora? Virando a cabeça, por acaso. Interessante. Você vira mais um pouco. De tanto virar a cabeça, é bem provável que esteja virando quando o comedouro abrir de novo. Está provado! Algumas sessões depois, você é um pombo com um método, e o almoço não para de chegar para confirmar.
+Você está com fome, dentro de uma caixa com um comedouro que abre de tempos em tempos. Nada do que você fizer vai apressar a coisa, mas ninguém contou isso para você. O comedouro abre. O que você estava fazendo bem nessa hora? Por acaso, estava virando a cabeça. Interessante, então você vira mais um pouco. De tanto virar a cabeça, é bem provável que esteja virando quando o comedouro abrir de novo. Está provado! Algumas sessões depois, você é um pombo com um método, e o almoço não para de chegar para confirmar.
 
 O psicólogo B. F. Skinner montou essa caixa, viu a maioria dos pombos inventar rituais próprios e chamou isso de superstição. Os pombos também generalizaram, só que a partir de uma coincidência.
 
-Então os dois bichos aprenderam com exemplos, e os dois acabaram com uma regra que bate com o que viram. Uma regra é útil, e a outra é uma bobagem. Mesmo truque, resultados opostos. Guarde essa charada.
+Então os dois bichos aprenderam com exemplos, e os dois acabaram com uma regra que bate com o que viram. Só que uma regra é útil e a outra é uma bobagem, com o mesmo truque dando resultados opostos. Guarde essa charada.
 
 ## Um mundo que cabe na palma da mão
 
@@ -39,7 +39,7 @@ Uma caixa de entrada de verdade é grande demais para caber na cabeça, então v
 
 A gente escreve uma mensagem como quatro bits, nessa ordem. Assim, 1011 quer dizer: diz “FREE”, sem link, remetente desconhecido, enviada à noite. Com quatro bits dá para montar exatamente \(2^4 = 16\) mensagens. Ao conjunto de todas elas a gente vai chamar de \(\mathcal X\), o **domínio**. Cada mensagem ganha um rótulo de \(\mathcal Y = \{0, 1\}\), em que 1 quer dizer spam e 0 quer dizer ok.
 
-Agora um segredo que a gente sabe e o aprendiz não: neste mundinho, uma mensagem é spam exatamente quando o assunto diz “FREE”. O resto é ruído. Essa é a regra verdadeira, e a gente vai chamar de \(f\), de modo que \(f(x)\) é o primeiro bit de \(x\).
+Agora um segredo que a gente sabe e o aprendiz não: neste mundinho, uma mensagem é spam exatamente quando o assunto diz “FREE”. O resto é ruído. Essa é a regra verdadeira, que a gente vai chamar de \(f\), então \(f(x)\) é o primeiro bit de \(x\).
 
 Os usuários rotulam oito mensagens. Uma mensagem rotulada é um **exemplo**, que se escreve \(z = (x, y)\): uma mensagem \(x\) e o rótulo dela, \(y\). Os exemplos, na ordem em que o aprendiz recebe, formam a **sequência de treino** \(S = (z_1, \dots, z_8)\). (Você vai ouvir muito “conjunto de treino”. A gente diz sequência porque a mesma mensagem pode aparecer duas vezes, e a ordem de chegada também conta.) A nossa é esta.
 
@@ -111,7 +111,7 @@ print(mistakes, L_S)
 
 Leia de dentro para fora: ache as posições \(i\), de 1 a \(m\), em que \(h\) e o usuário discordam, conte e divida por \(m\). **É a fração dos exemplos rotulados que \(h\) erra.**
 
-A segunda nota é a que os usuários sentem na pele. **O risco verdadeiro \(L_{\mathcal D}(h)\) é a chance de \(h\) dar a resposta errada para a próxima mensagem que chegar**, em que \(\mathcal D\) diz com que frequência cada mensagem chega. Aqui as 16 são igualmente prováveis, então é só “quantas ele erra, de 16”. Na primeira, o memorizador crava um impecável 0 de erro, e na segunda, \(4/16 = 0.25\).
+A segunda nota é a que os usuários sentem na pele. **O risco verdadeiro \(L_{\mathcal D}(h)\) é a chance de \(h\) dar a resposta errada para a próxima mensagem que chegar**, em que \(\mathcal D\) diz com que frequência cada mensagem chega. Aqui as 16 são igualmente prováveis, então é só “quantas mensagens \(h\) erra, de 16”. O memorizador tem 0 de erro na primeira, mas na segunda fica com \(4/16 = 0.25\).
 
 ::: formula
 \[ \part{risk}{L_{\part{who}{\mathcal D}}(h)} = \part{prob}{\mathbb P_{\part{draw}{x \sim \mathcal D}}\left[ \part{wrong}{h(x) \neq f(x)} \right]}. \]
@@ -146,7 +146,7 @@ print(L_D)
 
 As duas fórmulas são parecidas de propósito. Uma conta os erros nas mensagens que, por acaso, foram rotuladas; a outra pesa os erros em todas as mensagens que podem chegar um dia. Tudo o que vem pela frente é sobre quando dá para confiar na primeira para saber da segunda. E os dois programas acabaram de pegar a \(h_U\) no pulo: 0,25 nos exemplos, que parece só um pouquinho errada, e 0,5 em todas as mensagens, o mesmo que jogar uma moeda.
 
-Uma hipótese com risco empírico 0, ou seja, que concorda com todos os exemplos, se chama **consistente**. O memorizador é consistente. Adiantou muito, né?
+Uma hipótese com risco empírico 0, ou seja, que concorda com todos os exemplos, se chama **consistente**. O memorizador é consistente, e adiantou muito, né?
 
 ::: fold O cenário numa página
 - O domínio é \(\mathcal X = \{0,1\}^4\), o conjunto de todas as cadeias de quatro bits, com \(|\mathcal X| = 16\) (as barras em volta de um conjunto contam os elementos).
@@ -180,7 +180,7 @@ Uma hipótese escolhe um rótulo para cada uma das 16 mensagens, então existem 
 Tip: Cada rótulo que chega derruba metade das hipóteses que ainda estavam de pé. Depois de oito, sobram 256, e todas elas concordam com tudo o que você viu.
 :::
 
-Ou seja, existem outras 255, e a sua não tem nada de especial. Elas concordam nas oito mensagens vistas e, juntas, cobrem todos os jeitos possíveis de rotular as outras oito. Uma delas é a verdade. Uma outra erra todas as mensagens inéditas, uma por uma, e se orgulha do próprio histórico tanto quanto as demais.
+Ou seja, existem outras 255, e a sua não tem nada de especial. Elas concordam nas oito mensagens vistas e, juntas, cobrem todos os jeitos possíveis de rotular as outras oito. Uma delas é a verdade, mas tem outra que erra todas as mensagens inéditas, uma por uma, e se orgulha do próprio histórico tanto quanto as demais.
 
 [[diagram:funnel]]
 
@@ -278,9 +278,9 @@ Parece defeito, né? Vamos perguntar aos dois bichos.
 
 O rato nasceu sabendo onde procurar, e isso merece um nome. O **viés indutivo** de um aprendiz é o conhecimento prévio que ele traz antes do primeiro exemplo: que explicações ele se dispõe a considerar. O pombo não tem viés nenhum que se preze, então o que ele estiver fazendo na hora passa a ser a explicação.
 
-Como se coloca um viés num programa? Você fixa, de antemão, uma **classe de hipóteses** \(\mathcal H\): o conjunto das hipóteses que o aprendiz pode devolver. Ele olha os exemplos, devolve uma hipótese de \(\mathcal H\) que bata com eles, se houver alguma, e nunca sai dali.
+Como se coloca um viés num programa? Você fixa, de antemão, uma **classe de hipóteses** \(\mathcal H\): o conjunto das hipóteses que o aprendiz pode devolver. O aprendiz olha os exemplos, devolve uma hipótese de \(\mathcal H\) que bata com os exemplos, se houver alguma, e nunca sai dessa classe.
 
-Então o memorizador sofre do mesmo mal que o pombo: nada foi descartado antes do primeiro exemplo. Ele até faz uma escolha, porque sempre diz ok para uma mensagem que não viu. Mas isso é critério de desempate, não é conhecimento: não tem nada a ver com spam. A classe dele era tudo: as 65.536 hipóteses estavam na mesa.
+Então o memorizador sofre do mesmo mal que o pombo: nada foi descartado antes do primeiro exemplo. Ele até faz uma escolha, porque sempre diz ok para uma mensagem que não viu. Mas isso é só um critério de desempate, não é conhecimento, porque não tem nada a ver com spam. E a classe do memorizador era tudo, com as 65.536 hipóteses na mesa.
 
 Opinião desse tipo não sai de graça. Quanto mais decidido o aprendiz já chega, menos dados são necessários para ensinar e menos coisas dá para ensinar a ele. E não tem como fugir dessa troca. A versão precisa é o **teorema No-Free-Lunch**, e a gente vai provar mais adiante.
 
@@ -293,7 +293,7 @@ Tip: A classe tem quatro hipóteses, uma para cada feature. Cada uma olha só o 
 
 (O 1 pequenininho é de “uma feature”.)
 
-**\(h_j\) responde com a feature \(j\).** O nosso novo aprendiz, que vamos chamar de **consistent-feature**, fica com as que concordam com todos os exemplos e devolve uma delas ao acaso. Tem que escolher no escuro: ele não faz ideia de qual feature é a verdadeira. Se as quatro acabassem riscadas, ele não devolveria nada e avisaria FAIL. Aqui a verdade, \(h_F\), está na classe, então sempre sobra pelo menos uma.
+**\(h_j\) responde com a feature \(j\).** O nosso novo aprendiz, que vamos chamar de **consistent-feature**, fica com as que concordam com todos os exemplos e devolve uma delas ao acaso. Tem que escolher no escuro, porque o aprendiz não faz ideia de qual feature é a verdadeira. Se as quatro acabassem riscadas, ele não devolveria nada e avisaria FAIL. Aqui a verdade, \(h_F\), está na classe, então sempre sobra pelo menos uma.
 
 Dê a ele os mesmos oito exemplos. Uma hipótese sai na primeira vez em que o bit dela e o rótulo discordam.
 
@@ -301,7 +301,7 @@ Dê a ele os mesmos oito exemplos. Uma hipótese sai na primeira vez em que o bi
 
 Depois de oito exemplos sobra exatamente uma, \(h_F\), a verdade. O risco verdadeiro dela é 0 nas 16 mensagens, inclusive nas oito que ela nunca viu. Quatro hipóteses fizeram o que 65.536 não conseguiram.
 
-Mas repare quanto tempo a \(h_U\) aguentou. Se os usuários tivessem parado no sexto exemplo, o aprendiz teria duas hipóteses consistentes e uma moeda para escolher entre elas. Na metade das vezes ele devolveria a \(h_U\), que erra sempre que o bit U e o bit F são diferentes: metade de todas as mensagens. Uma superstição vivinha dentro de um viés perfeitamente bom! O viés torna o aprendizado possível. Ele não torna as coincidências impossíveis. Mais exemplos só fazem com que fiquem mais raras.
+Mas repare quanto tempo a \(h_U\) aguentou. Se os usuários tivessem parado no sexto exemplo, o aprendiz teria duas hipóteses consistentes e uma moeda para escolher entre elas. Na metade das vezes ele devolveria a \(h_U\), que erra sempre que o bit U e o bit F são diferentes: metade de todas as mensagens. Uma superstição vivinha dentro de um viés perfeitamente bom! O viés torna o aprendizado possível, mas não torna as coincidências impossíveis, e mais exemplos só fazem com que elas fiquem mais raras.
 
 ::: fold A rodada, exemplo por exemplo, com Python
 | i | mensagem FLUN | rótulo | sobreviventes em \(\mathcal H_1\) | sobreviventes entre todas as hipóteses |
@@ -346,7 +346,7 @@ Mais adiante, essas duas viram uma troca com conta exata (o tal do *tradeoff*): 
 
 ## Quanto tempo dura uma coincidência?
 
-Vou confessar uma coisa: escolhi aqueles oito exemplos para o impostor durar. Quanto tempo dura um impostor quando os usuários rotulam as mensagens que aparecerem, ao acaso?
+Vou confessar uma coisa: escolhi aqueles oito exemplos para o impostor durar. E quanto tempo ele dura quando os usuários rotulam as mensagens que aparecerem, ao acaso?
 
 Coloque o U no banco dos réus. Ele jura que os remetentes desconhecidos são os verdadeiros vilões. Cada rótulo é um cara ou coroa para ele: deu cara, a mensagem bate com a história dele e ele passa; deu coroa, está pego, e não tem volta. L e N também estão no banco, cada um jogando a própria moeda.
 
@@ -393,7 +393,7 @@ for m in (6, 8):
 8 0.01167 0.01172
 ```
 
-- event (no code): O lado esquerdo em palavras: a chance de que pelo menos uma das três regras erradas não cometa erro nenhum em \(S\). Leia \(\exists j\) como “existe um \(j\)”. Nenhuma linha do programa sorteia um \(S\); ele calcula esse número pela fórmula de baixo.
+- event (no code): O lado esquerdo em palavras: a chance de que pelo menos uma das três regras erradas não cometa erro nenhum em \(S\). Leia \(\exists j\) como “existe um \(j\)”. Nenhuma linha do programa sorteia um \(S\); o programa calcula esse número pela fórmula de baixo.
   Here: com \(m = 6\), a chance de que U, L ou N ainda esteja à solta depois de seis rótulos.
 - one: A chance de um suspeito errado passar pelos \(m\) exemplos, que é uma moeda honesta cair do lado dele \(m\) vezes seguidas.
   Here: com \(m = 6\), dá \(1/64\).
@@ -409,7 +409,7 @@ for m in (6, 8):
   Here: cada exemplo a mais corta o perigo mais ou menos pela metade.
 :::
 
-Falta justificar uma coisa: pode mesmo multiplicar as chances dos três suspeitos, se todos são comparados com o mesmo bit F? Pode. Fixe o que o F diz. Aí o L bate ou não bate conforme a moeda do próprio L, o U conforme a do U, o N conforme a do N: três moedas que não conversam entre si, e cada uma continua honesta, diga o F o que disser.
+Falta justificar uma coisa, porque os três suspeitos são comparados com o mesmo bit F, e mesmo assim a gente pode multiplicar as chances deles. Fixe o que o F diz. Aí o L bate ou não bate conforme a moeda do próprio L, o U conforme a do U, o N conforme a do N: três moedas que não conversam entre si, e cada uma continua honesta, diga o F o que disser.
 
 *Prova.* Cada impostor é uma sequência de lançamentos de moeda, e as três sequências não sabem nada uma da outra.
 
@@ -417,7 +417,7 @@ Falta justificar uma coisa: pode mesmo multiplicar as chances dos três suspeito
 **O que é sobreviver.** Numa mensagem \(x\), a hipótese \(h_j\) concorda com a verdade exatamente quando \(x_j = x_F\).
 Why: \(h_j\) diz \(x_j\), e a verdade é \(x_F\).
 
-**Uma mensagem é um lançamento de moeda.** Com a \(\mathcal D\) uniforme, os quatro bits de \(x\) são moedas honestas independentes. Seja qual for \(x_F\), \(x_j\) bate com ele com chance \(1/2\), então \(\mathbb P[x_j = x_F] = 1/2\). É o mesmo que dizer \(L_{\mathcal D}(h_j) = 1/2\): ela erra 8 das 16 mensagens.
+**Uma mensagem é um lançamento de moeda.** Com a \(\mathcal D\) uniforme, os quatro bits de \(x\) são moedas honestas independentes. Seja qual for \(x_F\), \(x_j\) bate com \(x_F\) com chance \(1/2\), então \(\mathbb P[x_j = x_F] = 1/2\). É o mesmo que dizer \(L_{\mathcal D}(h_j) = 1/2\): a hipótese errada falha em 8 das 16 mensagens.
 Why: cada uma das 16 cadeias de bits tem probabilidade \(1/16 = (1/2)^4\), exatamente como sairia jogando quatro moedas honestas, cada uma por si.
 
 **\(m\) mensagens são \(m\) lançamentos.** \(h_j\) sobrevive a \(S\) exatamente quando concorda nas \(m\) mensagens, então \(\mathbb P[L_S(h_j) = 0] = (1/2)^m = 2^{-m}\).
@@ -489,11 +489,11 @@ Quando alguém prometer a você uma garantia sobre aprender com exemplos sortead
 
 Os spammers andaram lendo as suas notas de versão. Nesta semana quem marca o spam é outra feature, e eles não vão contar qual. “Se diz FREE, é spam” agora serve no máximo de peso de papel, mas um aprendiz pode simplesmente ser treinado de novo.
 
-Você escolhe a classe de hipóteses e quantas mensagens serão rotuladas, e **o orçamento é de 12 rótulos**. Seja qual for a feature escolhida por eles, você quer risco verdadeiro abaixo de 1%, e não por sorte: a chance de uma hipótese errada ainda ser consistente também tem que ficar abaixo de 1%. (Nas classes com hipóteses de uma ou duas features, toda hipótese errada erra pelo menos um quarto das mensagens, então ali “abaixo de 1%” quer dizer exatamente a certa.)
+Você escolhe a classe de hipóteses e quantas mensagens serão rotuladas, e **o orçamento é de 12 rótulos**. Seja qual for a feature que os spammers escolherem, você quer risco verdadeiro abaixo de 1%, mas não por sorte: a chance de uma hipótese errada ainda ser consistente também tem que ficar abaixo de 1%. (Nas classes com hipóteses de uma ou duas features, toda hipótese errada erra pelo menos um quarto das mensagens, então ali “abaixo de 1%” quer dizer exatamente a certa.)
 
 Tem duas classes novas no cardápio. A pequena tem uma feature, mas só entre as três primeiras. A grande tem as dez hipóteses de uma feature **e** todos os pares \(h_j \wedge h_k\). O sinal \(\wedge\) quer dizer “e”: o par diz spam só quando as features \(j\) e \(k\) estão presentes. Assim, na 1010, “FREE e remetente desconhecido” diz spam, e “FREE e tem link” diz ok. São \(10 + 45 = 55\) hipóteses, e os 45 são \(\binom{10}{2} = 10 \cdot 9 / 2\), o número de jeitos de escolher duas features entre dez.
 
-A grande cobre tudo o que os spammers podem aprontar. Não tem como perder, certo? Faça a sua aposta e depois aperte o botão.
+A grande cobre tudo o que os spammers podem aprontar, então não tem como perder, certo? Faça a sua aposta e depois aperte o botão.
 
 [[lab-act2]]
 
@@ -508,7 +508,7 @@ A grande cobre tudo o que os spammers podem aprontar. Não tem como perder, cert
 | 1 | 0 | spam | ok, errou | ok, errou |
 | 1 | 1 | spam | spam | spam |
 
-O solitário erra em duas linhas de quatro. O par erra em uma só: ele conta meia verdade, e por isso é muito mais difícil de pegar. No caso geral, digamos que a feature do spam é \(j^*\) e o par é \(h_{j^*} \wedge h_k\). Ele só discorda da verdade quando \(j^*\) está presente e \(k\) não está, um quarto das mensagens. Então ele sobrevive a cada rótulo com chance \(3/4\), e não \(1/2\).
+O solitário erra em duas linhas de quatro. O par erra em uma só: ele conta meia verdade, e por isso é muito mais difícil de pegar. No caso geral, digamos que a feature do spam é \(j^*\) e o par é \(h_{j^*} \wedge h_k\). Esse par só discorda da verdade quando \(j^*\) está presente e \(k\) não está, um quarto das mensagens. Então o par sobrevive a cada rótulo com chance \(3/4\), e não \(1/2\).
 
 Agora conte os suspeitos. Dos 45 pares, 9 têm \(j^*\) dentro, e são esses os que demoram a cair. Sobram 36 pares sem \(j^*\). Junte as 9 features sozinhas que estão erradas e você tem os suspeitos que erram metade das vezes, como o L, e caem depressa.
 
@@ -551,7 +551,7 @@ Mesmo com 20 rótulos, o teto ainda admite quase 3% de chance de uma coincidênc
 - **Uma feature entre dez:** \(9 \cdot 2^{-m} \le 0.01\) passa a valer em \(m = 10\), dentro do orçamento.
 - **Uma ou duas features:** o teto \(9 (3/4)^m + 45 \cdot 2^{-m}\) só cai abaixo de 1% em \(m = 24\), o dobro do orçamento.
 - **As três primeiras:** se os spammers escolherem uma das outras sete, não há número de rótulos que ajude.
-- **Vale tudo:** só vendo as próprias mensagens ele fica sabendo alguma coisa sobre elas.
+- **Vale tudo:** o aprendiz só fica sabendo alguma coisa sobre uma mensagem quando vê a própria mensagem.
 :::
 
 ## Resumindo
@@ -567,7 +567,7 @@ Mesmo com 20 rótulos, o teto ainda admite quase 3% de chance de uma coincidênc
 
 Olhe só o que você fez. Colocou no ar um filtro que não sabia nada, descobriu o motivo, viu que oito rótulos sozinhos nunca iam dar jeito e venceu os spammers com uma dúzia de cliques. A caixa de entrada está em silêncio.
 
-O silêncio dura cerca de um minuto. A chefe está na porta, com cara de satisfeita, o que nunca é bom sinal. “Adorei as dez features. O sistema de verdade tem trinta. Pode contar com algumas centenas de rótulos.” Atrás da chefe, os impostores já estão fazendo fila de novo, e desta vez são muito mais. Que classes de hipóteses ainda cabem no bolso? E quando uma delas entregar um placar perfeito, como você vai saber que não é um pombo?
+O silêncio durou cerca de um minuto, e aí a chefe apareceu na porta com cara de satisfeita, o que nunca é bom sinal. “Adorei as dez features, só que o sistema de verdade tem trinta, e você pode contar com algumas centenas de rótulos.” Atrás da chefe, os impostores já estão fazendo fila de novo, e desta vez são muito mais. Que classes de hipóteses ainda cabem no bolso? E quando uma delas entregar um placar perfeito, como você vai saber que não é um pombo?
 
 ## Ainda com fôlego?
 
@@ -575,7 +575,7 @@ A caixa de entrada e a chefe podem esperar. Daqui para baixo é sobremesa, na or
 
 ### Teste o que ficou
 
-Escreva alguma coisa antes de espiar. Resposta errada com um motivo vale mais que resposta certa sem.
+Escreva alguma coisa antes de espiar, porque resposta errada com um motivo vale mais que resposta certa sem.
 
 **1. O rato e o vizinho que guarda tudo.** Existe um número finito de sabores e, mais cedo ou mais tarde, cada um aparece tanto de dia quanto de noite. A comida é ruim exatamente quando é comida à noite. O rato julga só pelo sabor: passou mal uma vez, recusa aquele sabor para sempre. O vizinho dele guarda na memória todas as refeições (sabor e horário juntos) com o que aconteceu, e considera segura qualquer refeição que nunca fez. Depois de muito, muito tempo, que refeições cada um ainda erra? Qual das falhas é a do rato?
 
@@ -597,7 +597,7 @@ São 19 impostores, cada um sobrevivendo com chance \(2^{-m}\), de forma indepen
 
 ### Os dois aprendizes em código
 
-Os dois são minúsculos. Um é uma tabela hash. O outro vai riscando nomes de uma lista, e esse movimento, o de ficar com o que ainda serve dentro de uma classe fixa, você vai repetir o curso inteiro.
+Os dois são minúsculos: um é uma tabela hash, e o outro vai riscando nomes de uma lista. Ficar com o que ainda serve dentro de uma classe fixa é um movimento que você vai repetir o curso inteiro.
 
 ::: fold Pseudocódigo e quanto custa
 Cada aprendiz recebe uma sequência de treino \(S\) de \(m\) exemplos com \(d\) features.
@@ -622,7 +622,7 @@ ConsistentFeature(S):
 
 Aqui \(x_{i,j}\) é a feature \(j\) da \(i\)-ésima mensagem.
 
-**Memorize** leva tempo \(O(md)\) para montar a tabela, já que calcular o hash de cada mensagem de \(d\) bits custa \(O(d)\), e ocupa espaço \(O(md)\). Cada previsão custa tempo esperado \(O(d)\). É rápido, é barato, e a falha dele não tem nada a ver com computação. Com \(d = 4\) features, ele escolhe entre \(2^{16} = 65{,}536\) hipóteses. Com um \(d\) qualquer, são \(2^d\) mensagens, cada uma com um rótulo livre, portanto \(2^{2^d}\) hipóteses. E a Proposição 1 diz que os exemplos deixam cada rótulo inédito empatado entre elas. Ou seja, o que ele diz fora da sequência de treino é decidido pelo critério de desempate, e não pelos dados.
+**Memorize** leva tempo \(O(md)\) para montar a tabela, já que calcular o hash de cada mensagem de \(d\) bits custa \(O(d)\), e ocupa espaço \(O(md)\). Cada previsão custa tempo esperado \(O(d)\). É rápido e é barato, então a falha do **Memorize** não tem nada a ver com computação. Com \(d = 4\) features, ele escolhe entre \(2^{16} = 65{,}536\) hipóteses. Com um \(d\) qualquer, são \(2^d\) mensagens, cada uma com um rótulo livre, portanto \(2^{2^d}\) hipóteses. E a Proposição 1 diz que os exemplos deixam cada rótulo inédito empatado entre elas. Ou seja, o que o **Memorize** diz fora da sequência de treino é decidido pelo critério de desempate, e não pelos dados.
 
 **ConsistentFeature** leva tempo \(O(md)\) e espaço \(O(d)\) para o conjunto das sobreviventes. É o caso mais simples de procurar, numa classe fixa \(\mathcal H\), uma hipótese que vá bem em \(S\). Mais adiante isso ganha um nome, minimização do risco empírico. Para uma classe finita, a versão de força bruta custa \(O(m \cdot |\mathcal H|)\) avaliações de hipóteses, o que é tranquilo para quatro hipóteses e impossível para \(2^{2^d}\). Uma classe também pode ser grande demais para vasculhar, por mais rótulos que você tenha. Essa briga fica para depois.
 
@@ -661,7 +661,7 @@ if __name__ == "__main__":
 4. Repita para \(d = 10\). Antes, preveja a fórmula.
 :::
 
-::: fold Construa você, uma solução
+::: fold Mão na massa: uma solução
 Tente a sua primeiro. Um assert que você fez passar dá muito mais gosto que um copiado.
 
 ```python
@@ -695,7 +695,7 @@ Um assert falhou? Veja qual. Os dois primeiros são do memorizador: o risco verd
 
 **“Acerta todos os dados de treino, pode subir para produção.”** “A gente subiu. Lembra do telefone?”
 
-**“Viés é defeito. Vamos tirar.”** “Aí ele não aprende nada sobre uma mensagem enquanto não vir a própria mensagem.” O perigo é o viés *errado*, e o mesmo viés pode estar certo num mundo e errado em outro.
+**“Viés é defeito. Vamos tirar.”** “Aí o aprendiz não aprende nada sobre uma mensagem enquanto não vir essa mensagem.” O perigo é o viés *errado*, e o mesmo viés pode estar certo num mundo e errado em outro.
 
 **“O nosso viés é bom, então alguns exemplos bastam.”** “Se eles chegarem ao acaso: com alta probabilidade, nunca com certeza.”
 
@@ -716,7 +716,7 @@ O outro motivo é a **adaptação**. O código faz amanhã exatamente o que fez 
 ::: fold Os tipos de aprendizado
 Mude uma coisa na sala de correio e você ganha um tipo diferente de aprendizado.
 
-**Os usuários param de clicar.** Você tem uma montanha de mensagens e nenhum rótulo. Ainda dá para juntar as parecidas em montinhos (**clustering**) ou pescar as esquisitas (**detecção de anomalias**). Isso é aprendizado **não supervisionado**. Com os cliques, era **supervisionado**: os exemplos vinham com uma resposta que as mensagens novas não têm. E existe um caso do meio, o **aprendizado por reforço**: o filtro passa a semana separando os e-mails, e na sexta alguém diz “semana boa” ou “semana ruim”. Qual das mil decisões dele mereceu isso?
+**Os usuários param de clicar.** Você tem uma montanha de mensagens e nenhum rótulo. Ainda dá para juntar as parecidas em montinhos (**clustering**) ou pescar as esquisitas (**detecção de anomalias**). Isso é aprendizado **não supervisionado**. Com os cliques, era **supervisionado**: os exemplos vinham com uma resposta que as mensagens novas não têm. E existe um caso do meio, o **aprendizado por reforço**: o filtro passa a semana separando os e-mails, e na sexta alguém diz “semana boa” ou “semana ruim”. Qual das mil decisões do filtro mereceu essa nota?
 
 **Os spammers escrevem os seus exemplos.** Agora alguém escolhe os exemplos a dedo para enganar você: um **professor adversarial**. Ninguém monta uma sequência mais maldosa que alguém empenhado nisso, então, se você sobreviver a essa, sobrevive a qualquer ordem de chegada. Um professor **prestativo** escolhe exemplos que facilitam a sua vida. A natureza, que não está nem aí, só deixa as mensagens chegarem ao acaso: é o cenário **estatístico**, de sorteios aleatórios, como os dos nossos laboratórios.
 
@@ -730,7 +730,7 @@ O seu filtro, e a maior parte deste curso, ficam num cantinho só: **aprendizado
 :::
 
 ::: fold Onde fica a teoria do aprendizado
-Ela mora na ciência da computação, com vizinhos agitados. Spammer que revida traz a teoria dos jogos junto. Caçar a melhor hipótese é otimização. “Quantos bits preciso para anotar esta aqui?” é teoria da informação. E todo “provavelmente” é pago com matemática e estatística.
+A teoria do aprendizado mora na ciência da computação, com vizinhos agitados. Spammer que revida traz a teoria dos jogos junto. Caçar a melhor hipótese é otimização. “Quantos bits preciso para anotar esta aqui?” é teoria da informação. E todo “provavelmente” é pago com matemática e estatística.
 
 **Isso não é só inteligência artificial?** Pode colocar nessa gaveta. Mas o velho sonho da IA era uma máquina que age como uma pessoa esperta, e aqui a meta é outra: fazer um computador desenterrar o que ninguém conseguiria, como um padrão espalhado por um milhão de mensagens.
 

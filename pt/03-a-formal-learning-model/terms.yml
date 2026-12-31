@@ -33,7 +33,7 @@ risco verdadeiro:
 ERM:
   also: [minimização do risco empírico]
   kind: idea
-  tip: "Devolver a regra da classe com o menor risco empírico, mesmo que ele não seja zero."
+  tip: "Devolver a regra da classe com o menor risco empírico, mesmo que esse risco não seja zero."
 distribuição conjunta:
   kind: idea
   tip: "Quão provável é cada par de mensagem e rótulo."
@@ -50,7 +50,7 @@ sala de correio barulhenta:
 preditor ótimo de Bayes:
   kind: idea
   tip: "Para cada mensagem, responder com o rótulo que ela mais recebe."
-  formal: Ele precisa de \(\mathcal D\), então um aprendiz não consegue montá-lo direto.
+  formal: Esse preditor precisa de \(\mathcal D\), então um aprendiz não consegue montá-lo direto.
 risco de Bayes:
   kind: idea
   tip: "O erro que sobra mesmo com a melhor regra possível, porque as pessoas discordam."

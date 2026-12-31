@@ -2,9 +2,9 @@
 
 ## Quanta certeza dá um placar perfeito?
 
-A chefe passa na sua mesa com um número, uma data e um orçamento. “O sistema de verdade não tem dez features. Tem **trinta**. Quero que ele erre no máximo 5% das mensagens novas, e quero isso por escrito até sexta. Os usuários vão rotular algumas centenas de mensagens. Milhares, não.”
+A chefe passou na sua mesa com um número, uma data e um orçamento. “O sistema de verdade não tem dez features, tem **trinta**. Quero que ele erre no máximo 5% das mensagens novas, e quero isso por escrito até sexta. Os usuários vão rotular algumas centenas de mensagens, mas não milhares.”
 
-Trinta features de sim ou não dão \(2^{30}\) mensagens diferentes, um pouco mais de um bilhão. Algumas centenas de rótulos quase não arranham isso. E, atrás da chefe, os impostores da lição 1 já estão fazendo fila: hipóteses que concordam com todos os rótulos que você pagou e erram lá fora, no mundo.
+Trinta features de sim ou não dão \(2^{30}\) mensagens diferentes, um pouco mais de um bilhão, e algumas centenas de rótulos quase não arranham isso. E, atrás da chefe, os impostores da lição 1 já estão fazendo fila: hipóteses que concordam com todos os rótulos que você pagou, mas erram lá fora, no mundo.
 
 Então digamos que o aprendiz (*learner*), aquele programa que aprende com os exemplos, entregue uma hipótese com placar perfeito nos exemplos rotulados. Que certeza você pode ter de que ela não é um impostor?
 
@@ -14,7 +14,7 @@ Na lição 1 você respondeu isso num mundo de brinquedo: o segredo era uma feat
 
 Antes de prometer qualquer coisa, vamos esclarecer: o que o aprendiz chega a ver?
 
-Entra uma coisa só: a sequência de treino \(S = ((x_1, y_1), \dots, (x_m, y_m))\), as \(m\) mensagens que os usuários rotularam, na ordem, com repetidas e tudo. E sai uma coisa só: uma hipótese \(h: \mathcal X \to \mathcal Y\), uma regra que diz spam (1) ou ok (0) para qualquer mensagem. Os nomes são os da lição 1: \(\mathcal X\) é toda mensagem que pode chegar, e \(\mathcal Y = \{0, 1\}\) são os dois rótulos.
+Para o aprendiz entra uma coisa só, a sequência de treino \(S = ((x_1, y_1), \dots, (x_m, y_m))\), as \(m\) mensagens que os usuários rotularam, na ordem, com repetidas e tudo. E dele sai uma coisa só, uma hipótese \(h: \mathcal X \to \mathcal Y\), uma regra que diz spam (1) ou ok (0) para qualquer mensagem. Os nomes são os da lição 1: \(\mathcal X\) é toda mensagem que pode chegar, e \(\mathcal Y = \{0, 1\}\) são os dois rótulos.
 
 Atrás de uma cortina ficam duas coisas que o aprendiz nunca vê.
 
@@ -25,7 +25,7 @@ Cada exemplo nasce em dois passos. Uma mensagem \(x_i\) é sorteada de \(\mathca
 
 [[diagram:framework]]
 
-Daí saem as duas notas da lição 1. O risco empírico \(L_S(h)\) é a fração dos exemplos rotulados que \(h\) erra, e o aprendiz consegue calcular. O risco verdadeiro \(L_{(\mathcal D, f)}(h)\) é a chance de \(h\) errar na próxima mensagem que chegar, e esse ele não consegue. (O \((\mathcal D, f)\) pequenininho diz de quais duas coisas escondidas o número depende. Quando está claro quem é \(f\), a gente escreve só \(L_{\mathcal D}(h)\).)
+Daí saem as duas notas da lição 1. O risco empírico \(L_S(h)\) é a fração dos exemplos rotulados que \(h\) erra, e o aprendiz consegue calcular. O risco verdadeiro \(L_{(\mathcal D, f)}(h)\) é a chance de \(h\) errar na próxima mensagem que chegar, mas esse o aprendiz não consegue calcular. (O \((\mathcal D, f)\) pequenininho diz de quais duas coisas escondidas o número depende. Quando está claro quem é \(f\), a gente escreve só \(L_{\mathcal D}(h)\).)
 
 A novidade é que \(\mathcal D\) não precisa ser justa. Volte ao mundinho de quatro features da lição 1, F, L, U, N (diz “FREE”, tem link, remetente desconhecido, enviada à noite), com um segredo novo: uma mensagem é spam quando diz “FREE” **e** o remetente é desconhecido. Pegue a hipótese preguiçosa \(h_U\), “remetente desconhecido é spam”. Ela erra nos desconhecidos que não disseram “FREE”: 4 das 16 mensagens. Se as 16 são igualmente prováveis, o risco verdadeiro dela é \(4/16 = 0.25\). Se essas quatro quase nunca chegam, digamos 5% das mensagens, somando todas, a mesma hipótese tem risco verdadeiro 0,05. Mesma regra, outras mensagens, outra nota.
 
@@ -68,7 +68,7 @@ Nada daqui é necessário para acompanhar a história. Volte aqui quando algum s
 
 **Coleções.** Letra maiúscula é conjunto, sequência ou matriz, e o contexto diz qual. As letras maiúsculas enfeitadas dão nome aos grandes conjuntos: \(\mathcal X\), \(\mathcal Y\) e o **domínio dos exemplos** \(\mathcal Z = \mathcal X \times \mathcal Y\), em que \(\times\) quer dizer “junte qualquer um destes com qualquer um daqueles”. No mundinho, são \(16 \times 2 = 32\) pares. Um exemplo \(z = (x, y)\) é um deles.
 
-**Probabilidade e médias.** \(z \sim \mathcal D\) diz que \(z\) é sorteado de acordo com \(\mathcal D\). Para uma pergunta de sim ou não \(q\) sobre \(z\), \(\mathbb P_{z \sim \mathcal D}[q(z)] = \mathcal D(\{ z : q(z) = \text{verdadeiro} \})\): junte todo \(z\) que responde sim (os dois-pontos se leem “tal que”) e some a massa deles. Todas as massas juntas dão 1. Para um número \(g(z)\), a esperança \(\mathbb E_{z \sim \mathcal D}[g(z)]\) é a média dele no longo prazo: cada valor pesado pela sua massa, e tudo somado. E \(S \sim \mathcal D^m\) quer dizer \(m\) sorteios independentes de \(\mathcal D\).
+**Probabilidade e médias.** \(z \sim \mathcal D\) diz que \(z\) é sorteado de acordo com \(\mathcal D\). Para uma pergunta de sim ou não \(q\) sobre \(z\), \(\mathbb P_{z \sim \mathcal D}[q(z)] = \mathcal D(\{ z : q(z) = \text{verdadeiro} \})\): junte todo \(z\) que responde sim (os dois-pontos se leem “tal que”) e some a massa deles. Todas as massas juntas dão 1. Para um número \(g(z)\), a esperança \(\mathbb E_{z \sim \mathcal D}[g(z)]\) é a média de \(g(z)\) no longo prazo: cada valor pesado pela sua massa, e tudo somado. E \(S \sim \mathcal D^m\) quer dizer \(m\) sorteios independentes de \(\mathcal D\).
 
 ```python
 from fractions import Fraction
@@ -112,7 +112,7 @@ print(sum(abs(v) for v in x), max(abs(v) for v in x))
 print(sum(v != 0 for v in x))
 ```
 
-Ele imprime `1.7321`, depois `3 1` e depois `3`. Elas passam a importar quando as mensagens virarem vetores de números reais.
+Ele imprime `1.7321`, depois `3 1` e depois `3`. As normas passam a importar quando as mensagens virarem vetores de números reais.
 
 **Ordens de crescimento**, as que você conhece de algoritmos. Para \(f, g : \mathbb R \to \mathbb R_+\):
 
@@ -139,7 +139,7 @@ Ele imprime `True` e depois `[466.0, 465.1, 465.01, 465.0]`.
 
 ## O aprendiz que fica com o melhor
 
-O aprendiz não enxerga o risco verdadeiro. Enxerga os erros em \(S\). Então o plano óbvio é: testar hipóteses, contar erros, ficar com a melhor. Esse plano tem um nome sério, **minimização do risco empírico**, ou **ERM** (de *empirical risk minimization*), e você vai topar com ele em quase toda lição daqui em diante.
+O aprendiz não enxerga o risco verdadeiro, só os erros em \(S\), então o plano óbvio é testar hipóteses, contar erros, ficar com a melhor. Esse plano tem um nome sério, **minimização do risco empírico**, ou **ERM** (de *empirical risk minimization*), e você vai topar com ele em quase toda lição daqui em diante.
 
 Vamos rodar na mão. O segredo dos spammers é “FREE e remetente desconhecido”, então uma feature só não dá conta de dizer isso. Você dá ao aprendiz uma classe maior, \(\mathcal H_{\le 2}\): as quatro hipóteses de uma feature, \(h_j\), mais os seis pares \(h_{jk}(x) = x_j \wedge x_k\). O \(\wedge\) quer dizer “e”: \(h_{FU}\) diz spam em 1010, em que F e U estão ligados, e ok em 1100, em que o U está desligado. São dez hipóteses, e a verdade, \(h_{FU}\), é uma delas. Aí os usuários rotulam oito mensagens.
 
@@ -162,7 +162,7 @@ Os exemplos 4, 5 e 6 (1100, 1000 e 1001): têm “FREE”, mas o remetente é co
 ::::
 :::
 
-Dê nota às dez desse jeito e duas gabaritam, com \(L_S = 0\): a verdade, \(h_{FU}\), e a nossa velha conhecida \(h_U\). O ERM devolve uma das vencedoras. Qual? Qualquer uma.
+Dê nota às dez desse jeito e duas gabaritam, com \(L_S = 0\): a verdade, \(h_{FU}\), e a nossa velha conhecida \(h_U\). O ERM devolve uma das vencedoras, qualquer uma delas.
 
 Olha isso em fórmula, com o Python do lado. (No Python, os decimais levam ponto no lugar da vírgula.)
 
@@ -228,11 +228,11 @@ A última coluna o aprendiz não vê. Você só consegue preencher porque foi vo
 
 “Fique com quem erra menos” parece difícil de contestar. Agora deixe essa ideia escolher entre **todas** as hipóteses possíveis.
 
-O memorizador da lição 1 está lá no meio: repete o rótulo de qualquer mensagem que já viu e diz ok para todo o resto. Ele erra zero vezes em \(S\), sempre. Menos que zero não existe, então o ERM tem todo o direito de devolver justo ele.
+O memorizador da lição 1 está lá no meio: repete o rótulo de qualquer mensagem que já viu e diz ok para todo o resto. Ele nunca erra nada em \(S\), e menos que zero não existe, então o ERM tem todo o direito de devolver justo ele.
 
-Veja quanto isso custa na sala de correio. Trinta features, todas as mensagens igualmente prováveis, spam é “FREE” com remetente desconhecido, ou seja, um quarto das mensagens. Depois de 300 rótulos, o memorizador viu no máximo 0,00003% de todas as mensagens, então erra em quase todo o spam. O risco verdadeiro dele é de pelo menos 0,2499997: um fio de cabelo abaixo do 0,25 que você teria aceitando tudo.
+Veja quanto isso custa na sala de correio. Trinta features, todas as mensagens igualmente prováveis, spam é “FREE” com remetente desconhecido, ou seja, um quarto das mensagens. Depois de 300 rótulos, o memorizador viu no máximo 0,00003% de todas as mensagens, então erra em quase todo o spam. O risco verdadeiro do memorizador é de pelo menos 0,2499997: um fio de cabelo abaixo do 0,25 que você teria aceitando tudo.
 
-Uma hipótese que se sai muito bem na sequência de treino e mal no mundo está fazendo **overfitting**. A busca não teve defeito nenhum. Ela fez exatamente o que você pediu.
+Uma hipótese que se sai muito bem na sequência de treino e mal no mundo está fazendo **overfitting**. A busca não teve defeito nenhum, ela fez exatamente o que você pediu.
 
 O remédio você já conhece: escolha a classe de hipóteses **antes** de ver qualquer dado e deixe o ERM procurar só lá dentro. Essa escolha é o seu viés indutivo, aquilo que o rato da lição 1 já trazia de nascença. A questão em aberto é quais classes são seguras. Uma pequena protege você das coincidências, mas pode deixar a verdade de fora; uma grande tem mais chance de conter a verdade e traz junto uma multidão de impostores.
 
@@ -241,7 +241,7 @@ Descreva uma mensagem com dois números reais de 0 a 1, em vez de bits de sim ou
 
 [[diagram:overfit]]
 
-O memorizador diz spam nos pontos de spam que já viu, que são em quantidade finita. Um conjunto finito de pontos tem área zero, então uma mensagem nova cai em cima de um deles com probabilidade zero. Em praticamente todas as mensagens ele diz ok: \(L_S(h_S) = 0\) e \(L_{\mathcal D}(h_S) = 1/2\). Aqui \(h_S\) quer dizer “a hipótese montada a partir de \(S\)”: ela devolve \(y_i\) se \(x = x_i\) para algum \(i\) em \([m]\), e 0 caso contrário.
+O memorizador diz spam nos pontos de spam que já viu, que são em quantidade finita. Um conjunto finito de pontos tem área zero, então uma mensagem nova cai em cima de um deles com probabilidade zero. Em praticamente todas as mensagens o memorizador diz ok: \(L_S(h_S) = 0\) e \(L_{\mathcal D}(h_S) = 1/2\). Aqui \(h_S\) quer dizer “a hipótese montada a partir de \(S\)”: ela devolve \(y_i\) se \(x = x_i\) para algum \(i\) em \([m]\), e 0 caso contrário.
 
 ```python
 import random
@@ -260,7 +260,7 @@ Ele imprime `0.0` e depois `0.49968`: nenhum erro nos exemplos, cara ou coroa em
 
 ## Um impostor contra os seus rótulos
 
-Então em que classes dá para confiar? Não comece pela classe. Comece com **uma** hipótese ruim e veja como ela tenta sobreviver.
+Então em que classes dá para confiar? Antes de pensar na classe, comece com **uma** hipótese ruim e veja como ela tenta sobreviver.
 
 É a \(h_U\) de novo, que erra um quarto das mensagens igualmente prováveis. Ela só continua no páreo enquanto todo rótulo, por sorte, concordar com ela.
 
@@ -316,7 +316,7 @@ Antes de escrever qualquer coisa para a chefe, você tem que dizer o que está s
 
 **Definição (a premissa de realizabilidade).** Existe \(h^\star \in \mathcal H\) com \(L_{(\mathcal D, f)}(h^\star) = 0\).
 
-A estrela só marca “a boa”. Ela traz uma consequência que vem a calhar. Como \(h^\star\) só erra num conjunto de probabilidade zero, e cada uma das suas \(m\) mensagens é sorteada de \(\mathcal D\), a chance de alguma delas cair ali é no máximo \(m \times 0 = 0\). Então, com probabilidade 1, \(h^\star\) não erra nada em \(S\). O menor risco empírico da classe é, portanto, 0, e **toda** hipótese que o ERM possa devolver tem \(L_S(h_S) = 0\). Daqui em diante, \(h_S\) é aquela que ele devolver, seja qual for, e a gente para de repetir “com probabilidade 1”.
+A estrela só marca “a boa”. Essa premissa traz uma consequência que vem a calhar. Como \(h^\star\) só erra num conjunto de probabilidade zero, e cada uma das suas \(m\) mensagens é sorteada de \(\mathcal D\), a chance de alguma delas cair ali é no máximo \(m \times 0 = 0\). Então, com probabilidade 1, \(h^\star\) não erra nada em \(S\). O menor risco empírico da classe é, portanto, 0, e **toda** hipótese que o ERM possa devolver tem \(L_S(h_S) = 0\). Daqui em diante, \(h_S\) é a hipótese que o ERM devolver, seja qual for, e a gente para de repetir “com probabilidade 1”.
 
 **Segunda: os exemplos são sorteios honestos.** Se os usuários só rotulassem mensagens de amigos, \(S\) não diria nada sobre spam.
 
@@ -324,7 +324,7 @@ A estrela só marca “a boa”. Ela traz uma consequência que vem a calhar. Co
 
 Independente quer dizer que as chances se multiplicam. No mundinho, sortear 1010 duas vezes seguidas tem chance \(1/16 \times 1/16 = 1/256\). Ou seja, \(\mathcal D^m\) não é um número elevado a uma potência: ele dá a chance de uma lista inteira de \(m\) mensagens, o produto das chances de cada uma.
 
-Agora a parte desconfortável. \(S\) é aleatória, então \(h_S\) também é, e não tem truque que garanta que vai sair uma boa. Imagine uma semana em que 90% das mensagens são spam, e as únicas duas que os usuários se dão ao trabalho de rotular são das boas. “Nunca é spam” casa perfeitamente com as duas, vai para produção e deixa passar nove spams em cada dez mensagens. A chance de uma semana assim é \(0.1^2 = 0.01\). Pequena, e não é zero.
+Agora a parte desconfortável. \(S\) é aleatória, então \(h_S\) também é, e não tem truque que garanta que vai sair uma boa. Imagine uma semana em que 90% das mensagens são spam, e as únicas duas que os usuários se dão ao trabalho de rotular são das boas. “Nunca é spam” casa perfeitamente com as duas, vai para produção e deixa passar nove spams em cada dez mensagens. A chance de uma semana assim é \(0.1^2 = 0.01\), que é pequena, mas não é zero.
 
 Por isso uma promessa honesta precisa de dois números, e são eles que você leva para a chefe.
 
@@ -390,7 +390,7 @@ print(len(H_B), in_M, [n for n in H_B if fits(n)])
 :::
 :::
 
-E qual é o tamanho de \(M\)? Vamos ver. O laboratório tem as trinta features, com todas as mensagens igualmente prováveis. Você escolhe \(m\), e ele sorteia mil sequências de treino de cada vez e conta as enganosas.
+E qual é o tamanho de \(M\)? Vamos ver. O laboratório tem as trinta features, com todas as mensagens igualmente prováveis. Você escolhe \(m\), e o laboratório sorteia mil sequências de treino de cada vez e conta as enganosas.
 
 [[lab]]
 
@@ -421,7 +421,7 @@ print(round(one, 4), round(ceiling, 4))
 0.0183 0.1832
 ```
 
-- one: Um teto para a chance de **uma** hipótese ruim sobreviver aos \(m\) rótulos. Ele encolhe exponencialmente.
+- one: Um teto para a chance de **uma** hipótese ruim sobreviver aos \(m\) rótulos. Esse teto encolhe exponencialmente.
   Here: \(e^{-4} = 0.0183\).
 - size: Um teto desses para cada hipótese da classe, todos somados. Conta as boas também, o que só aumenta o total.
   Here: dez deles, 0,1832.
@@ -433,11 +433,11 @@ print(round(one, 4), round(ceiling, 4))
   Here: no máximo 0,1832, cerca de 18%.
 :::
 
-Generoso? Muito. Mas olhe o que ele **não** menciona: \(\mathcal D\). Nem \(f\). Nem qual das vencedoras o ERM pegou. Dá para calcular na sexta sabendo só a sua classe, o seu \(m\) e o seu \(\varepsilon\). O que não dá para calcular é se a verdade está na classe. Essa você vai ter que justificar.
+É muito generoso, mas olhe o que esse teto **não** menciona: nem \(\mathcal D\), nem \(f\), nem qual das vencedoras o ERM pegou. Dá para calcular na sexta sabendo só a sua classe, o seu \(m\) e o seu \(\varepsilon\). O que não dá para calcular é se a verdade está na classe. Essa você vai ter que justificar.
 
 ## O teorema
 
-A chefe não quer um teto para a chance de fracasso. Ela quer saber por quantos rótulos vai pagar. Então vire a conta do avesso: peça que o teto seja no máximo \(\delta\) e resolva para \(m\).
+A chefe não quer um teto para a chance de fracasso, ela quer saber por quantos rótulos vai pagar. Então vire a conta do avesso: peça que o teto seja no máximo \(\delta\) e resolva para \(m\).
 
 **Teorema (a garantia da classe finita).** Pegue uma classe finita \(\mathcal H\), o erro que você topa aceitar, \(\varepsilon > 0\), e a chance de fracasso que você topa correr, \(\delta \in (0, 1)\). Rotule qualquer número inteiro \(m \ge \log(|\mathcal H| / \delta) / \varepsilon\) de mensagens, sorteadas i.i.d. Então, sejam quais forem \(f\) e \(\mathcal D\), desde que algum membro de \(\mathcal H\) tenha risco verdadeiro 0: com probabilidade de pelo menos \(1 - \delta\) no sorteio de \(S\), nenhuma hipótese que o ERM possa devolver tem risco verdadeiro acima de \(\varepsilon\).
 
@@ -470,7 +470,7 @@ print(round(need, 2), m)
   Here: \(10 / 0.01 = 1000\).
 - log: O logaritmo natural espreme uma razão enorme num número pequeno.
   Here: \(\log 1000 \approx 6.91\).
-- eps: O erro que você aceita. Como ele divide, uma meta mais rígida sai mais cara.
+- eps: O erro que você aceita. Como ele fica embaixo da fração, uma meta mais rígida sai mais cara.
   Here: \(6.91 / 0.2 = 34.54\).
 - ge (no code): **Pelo menos** esse tanto. É o bastante, e nada diz que com menos ia falhar.
   Here: 34,54 ou mais.
@@ -617,7 +617,7 @@ print(round(sum((1 - L[c]) ** m for c in H_B), 4),
 
 Ele imprime `9 0.0184` e depois `0.0191 0.1038 0.1832`: a linha de \(m = 20\).
 
-Três coisas para notar. A cota da união sai cara quando \(m\) é pequeno, porque os ovais se sobrepõem muito (com \(m = 5\) ela diz “no máximo 1,58”, o que não diz nada, porque probabilidade nunca passa de 1), e quase nada quando \(m\) é grande. Daí em diante, a maior perda é fingir que toda hipótese ruim tem risco verdadeiro exatamente \(\varepsilon = 0.2\): as de verdade erram pelo menos 25% das vezes e morrem mais depressa. E no \(m = 35\) da própria garantia, a cota diz 0,0091, enquanto a verdade é 0,00025.
+Três coisas para notar. A cota da união sai cara quando \(m\) é pequeno, porque os ovais se sobrepõem muito (com \(m = 5\) a cota diz “no máximo 1,58”, o que não diz nada, porque probabilidade nunca passa de 1), e quase nada quando \(m\) é grande. Daí em diante, a maior perda é fingir que toda hipótese ruim tem risco verdadeiro exatamente \(\varepsilon = 0.2\): as de verdade erram pelo menos 25% das vezes e morrem mais depressa. E no \(m = 35\) da própria garantia, a cota diz 0,0091, enquanto a verdade é 0,00025.
 
 Aqui a cota tem que ser folgada, porque precisa valer também no pior dos mundos: um em que quase toda hipótese é ruim, cada uma com risco verdadeiro só um tiquinho acima de \(\varepsilon\), e em que as mensagens que uma erra quase não se repetem nas outras. Lá, quando \(m\) é grande, é difícil duas sobreviverem juntas, então somar é quase exato, e a exponencial é o único atalho que ainda cobra alguma coisa.
 :::
@@ -655,7 +655,7 @@ De 30 hipóteses para 465, mais de quinze vezes mais, e o preço vai de 161 para
 Só que barato não é o mesmo que seguro. A classe de uma feature é a mais barata de todas, e nesta semana não valeu nada: a regra não estava nela, a realizabilidade falhou, e a garantia não prometeu coisa alguma. Não há pilha de rótulos que salve uma classe que não sabe dizer a verdade. Então primeiro escolha uma classe que você tenha um bom motivo para achar que contém a verdade, e depois a menor das classes assim.
 
 ::: talk
-**Acurácia:** Ela pode me pedir o dobro de rigor, 0,025 em vez de 0,05.
+**Acurácia:** A chefe pode me pedir o dobro de rigor, 0,025 em vez de 0,05.
 
 **Confiança:** Aí ela compra 430 rótulos em vez de 215. Dobrou o rigor, dobrou a conta.
 
@@ -671,15 +671,15 @@ Só que barato não é o mesmo que seguro. A classe de uma feature é a mais bar
 ## Resumindo, e o próximo bug
 
 ::: recap
-- O aprendiz só vê \(S\). A distribuição \(\mathcal D\) e a regra verdadeira \(f\) ficam escondidas, e a nota dele é o risco verdadeiro.
-- O ERM fica com uma hipótese com o menor número de erros em \(S\). Se puder escolher qualquer regra, ele pode fazer overfitting.
+- O aprendiz só vê \(S\). A distribuição \(\mathcal D\) e a regra verdadeira \(f\) ficam escondidas, e a nota do aprendiz é o risco verdadeiro.
+- O ERM fica com uma hipótese com o menor número de erros em \(S\). Se puder escolher qualquer regra, o ERM pode fazer overfitting.
 - Com uma classe finita que contém a verdade e sorteios i.i.d., o ERM só falha em sequências enganosas, e \(m \ge \log(|\mathcal H| / \delta) / \varepsilon\) rótulos tornam essas sequências raras.
 - Acurácia é cara, confiança é barata, e uma classe maior custa só o logaritmo dela.
 :::
 
 Na sexta você entrega à chefe o número 215 e uma frase com “probabilidade” no meio. O filtro vai para o ar, e por um tempo fica tudo quieto.
 
-Aí chega uma reclamação sobre a newsletter semanal. Um usuário marcou como spam. Outro, lendo a mesmíssima mensagem, marcou como ok. Os dois têm razão, cada um do seu jeito. Agora a sua sequência de treino tem uma mensagem duas vezes com dois rótulos diferentes, e **nenhuma** hipótese de nenhuma classe consegue concordar com os dois. A realizabilidade morreu, e o primeiro passo da sua prova morre junto. O que um aprendiz deve devolver quando nada serve, e o que ainda dá para prometer sobre isso? É o que vem a seguir.
+Aí chega uma reclamação sobre a newsletter semanal. Um usuário marcou como spam, só que outro, lendo a mesmíssima mensagem, marcou como ok. Os dois têm razão, cada um do seu jeito. Agora a sua sequência de treino tem uma mensagem duas vezes com dois rótulos diferentes, e **nenhuma** hipótese de nenhuma classe consegue concordar com os dois. A realizabilidade morreu, e o primeiro passo da sua prova morre junto. O que um aprendiz deve devolver quando nada serve, e o que ainda dá para prometer sobre isso? É o que vem a seguir.
 
 ## Ainda com fôlego?
 
@@ -692,10 +692,10 @@ Escreva alguma coisa antes de espiar.
 **1. Classe barata, rótulos honestos.** A sua classe são as trinta hipóteses de uma feature, e a regra do spam é “FREE e remetente desconhecido”. Você compra 161 rótulos, exatamente o que a fórmula pede com \(\varepsilon = 0.05\), \(\delta = 0.01\). O que dá para dizer sobre o risco verdadeiro da hipótese que o ERM devolve? O que a garantia promete, que passo da prova quebra, e como você perceberia isso olhando só para \(S\)?
 
 ::: fold Confira a resposta da pergunta 1
-Ela não promete nada. Com mensagens igualmente prováveis, nenhuma hipótese de uma feature está certa: \(h_F\) e \(h_U\) erram um quarto delas, e as outras 28, metade. Então, seja qual for \(m\), o ERM entrega uma regra que erra pelo menos 25% das mensagens, e a realizabilidade falha. (Outra \(\mathcal D\) muda os números. Só uma bem torta, digamos uma em que remetente desconhecido sempre grita “FREE”, salvaria a \(h_U\).) Quebra o passo 1 da prova, porque ele precisa de \(L_S(h_S) = 0\). E daria para perceber: o menor risco empírico da classe sai maior que 0. Com 161 rótulos isso é praticamente certo, já que cada rótulo contradiz a \(h_F\) com chance \(1/4\), e a \(h_U\) também.
+A garantia não promete nada. Com mensagens igualmente prováveis, nenhuma hipótese de uma feature está certa: \(h_F\) e \(h_U\) erram um quarto delas, e as outras 28, metade. Então, seja qual for \(m\), o ERM entrega uma regra que erra pelo menos 25% das mensagens, e a realizabilidade falha. (Outra \(\mathcal D\) muda os números. Só uma bem torta, digamos uma em que remetente desconhecido sempre grita “FREE”, salvaria a \(h_U\).) Quebra o passo 1 da prova, porque esse passo precisa de \(L_S(h_S) = 0\). E daria para perceber: o menor risco empírico da classe sai maior que 0. Com 161 rótulos isso é praticamente certo, já que cada rótulo contradiz a \(h_F\) com chance \(1/4\), e a \(h_U\) também.
 :::
 
-**2. Usuários prestativos.** A prova multiplica \(m\) chances. Que premissa permite isso, e o que dá errado se os usuários só rotulam mensagens de uma newsletter de que gostam? E ela troca \(|\mathcal H_B|\), o número de hipóteses ruins, por \(|\mathcal H|\): por que não ficar com \(|\mathcal H_B|\)?
+**2. Usuários prestativos.** A prova multiplica \(m\) chances. Que premissa permite isso, e o que dá errado se os usuários só rotulam mensagens de uma newsletter de que gostam? E a prova troca \(|\mathcal H_B|\), o número de hipóteses ruins, por \(|\mathcal H|\): por que não ficar com \(|\mathcal H_B|\)?
 
 ::: fold Confira a resposta da pergunta 2
 A premissa i.i.d. Mensagem escolhida a dedo não é um sorteio novo de \(\mathcal D\), então uma hipótese ruim que acerta em newsletters pode sobreviver muito mais vezes do que \((1 - \varepsilon)^m\) permite, e \(S\) nem precisa se parecer com as suas mensagens. Quanto a \(|\mathcal H_B|\): ele depende de \(\mathcal D\) e de \(f\), que você não conhece. Uma promessa feita para toda \(\mathcal D\) tem que ser escrita com algo que você sabe, e \(|\mathcal H_B| \le |\mathcal H|\).
@@ -709,7 +709,7 @@ A premissa i.i.d. Mensagem escolhida a dedo não é um sorteio novo de \(\mathca
 
 ### Onde o pessoal escorrega
 
-**“A garantia diz 215, então com 200 rótulos o aprendiz falha.”** Não: ela diz que 215 bastam. Abaixo disso, fica calada. No mundo do laboratório, sequências enganosas já eram raras com 30 ou 40 rótulos, enquanto o teto \(465 e^{-0.05 m}\) só cai abaixo de 1 em \(m = 123\). Os 215 compram uma promessa para **qualquer** distribuição, inclusive umas que você nunca ia imaginar.
+**“A garantia diz 215, então com 200 rótulos o aprendiz falha.”** Não: a garantia diz que 215 bastam. Abaixo disso, fica calada. No mundo do laboratório, sequências enganosas já eram raras com 30 ou 40 rótulos, enquanto o teto \(465 e^{-0.05 m}\) só cai abaixo de 1 em \(m = 123\). Os 215 compram uma promessa para **qualquer** distribuição, inclusive umas que você nunca ia imaginar.
 
 **“Então a minha hipótese tem 99% de chance de ser boa.”** Não: os 99% são do procedimento. Pense em todas as sequências de treino que os usuários poderiam ter rotulado: no máximo uma fração \(\delta\) delas leva o ERM a uma hipótese com risco verdadeiro acima de \(\varepsilon\). Quando você já está com uma \(h_S\) na mão, o teorema não tem como dizer se a sua semana foi uma dessas.
 
