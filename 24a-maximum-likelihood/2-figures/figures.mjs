@@ -47,7 +47,7 @@ export default k => {
     const [nx, ny] = [B.X(G.new[0]), B.Y(G.new[1])];
     const right = [
       T(head[1][0], head[1][1], 'generative', 'k-name'),
-      T(head[1][0], head[1][2], 'learn how each kind is produced', 'k-tick'),
+      T(head[1][0], head[1][2], 'learn how each kind is written', 'k-tick'),
       rect(B.x0, B.y0, B.w, B.h, { cls: 'k-frame', fill: 'none' }),
       circle(jx, jy, rad, { cls: 'l24a-cloud', fill: 'none' }),
       circle(kx, ky, rad, { cls: 'l24a-cloud', fill: 'none' }),
@@ -57,16 +57,16 @@ export default k => {
       k.masked(nx, ny + 5, '?', { anchor: 'middle', cls: 'k-name-accent', size: 15 }),
       k.masked(jx + 8, ny - 6, 'from junk?', { anchor: 'start', cls: 'k-num-accent' }),
       k.masked(kx + 8, ny + 18, 'from keep?', { anchor: 'start', cls: 'k-num-accent' }),
-      T(B.X(0.97), B.Y(0.95), 'junk producer', 'k-label', 'end'),
-      T(B.X(0.03), B.Y(0.03) - 4, 'keep producer', 'k-label', 'start'),
+      T(B.X(0.97), B.Y(0.95), 'junk writer', 'k-label', 'end'),
+      T(B.X(0.03), B.Y(0.03) - 4, 'keep writer', 'k-label', 'start'),
     ];
     const ly = ph ? 616 : 324;
     const key = [
       dotAt(ph ? 26 : 26, ly - 4, 'l24a-junk'), T(ph ? 38 : 38, ly, 'junk message', 'k-label'),
       sq(ph ? 156 : 156, ly - 4, 'l24a-keep'), T(ph ? 168 : 168, ly, 'keep message', 'k-label'),
     ];
-    if (!ph) key.push(T(326, ly, 'each producer: a few parameters', 'k-note'));
-    else key.push(T(16, ly + 26, 'each producer: a few parameters', 'k-note'));
+    if (!ph) key.push(T(326, ly, 'each writer: a few parameters', 'k-note'));
+    else key.push(T(16, ly + 26, 'each writer: a few parameters', 'k-note'));
     return [...left, ...right, ...key];
   };
 
@@ -79,7 +79,7 @@ export default k => {
     const lo = Math.exp(-8 / 3) * 1.02, hiNone = 1 - Math.exp(-2);
     const out = [
       axes(P, { zero: false, xTicks: [[0, '0'], [0.25, '0.25'], [0.5, '0.5'], [0.75, '0.75'], [1, '1']], yTicks: [[-8, '−8'], [-6, '−6'], [-4, '−4'], [-2, '−2'], [0, '0']], xTitle: 'θ', grid: true }),
-      T(P.x0 - 40, P.y0 - 14, 'log-likelihood', 'k-tick'),
+      T(P.x0 - 40, P.y0 - 14, 'log of the chance', 'k-tick'),
       curve(P, none, { from: 0, to: hiNone, cls: 'k-curve-soft' }),
       curve(P, main, { from: lo, to: 0.9995, n: 600, cls: 'k-curve' }),
       line(P.X(0.75), P.Y(D.peak) + 8, P.X(0.75), P.y1, { cls: 'l24a-lead' }),
@@ -117,51 +117,80 @@ export default k => {
     if (ph) {
       out.push(T(16, 24, 'true chance of a 1: 0.3', 'k-name'));
       out.push(rect(16, 320, 16, 12, { cls: 'l24a-ent' }), T(40, 330, `entropy ${fmt(D.H, 3)}: nobody beats this`, 'k-label'));
-      out.push(rect(16, 342, 16, 12, { cls: 'l24a-rel' }), T(40, 352, 'relative entropy: wrong θ', 'k-label'));
+      out.push(rect(16, 342, 16, 12, { cls: 'l24a-rel' }), T(40, 352, 'price of a wrong θ', 'k-label'));
     } else {
       const cx = 440;
       out.push(T(16, 26, 'true chance of a 1: 0.3', 'k-name'));
-      out.push(rect(cx, 78, 16, 12, { cls: 'l24a-rel' }), T(cx + 22, 88, 'relative entropy', 'k-label'), T(cx + 22, 106, 'price of a wrong θ', 'k-tick'));
+      out.push(rect(cx, 78, 16, 12, { cls: 'l24a-rel' }), T(cx + 22, 88, 'price of a wrong θ', 'k-label'));
       out.push(T(cx, P.Y(D.H) + 4, `entropy ${fmt(D.H, 3)}`, 'k-label'), T(cx, P.Y(D.H) + 26, 'nobody beats this', 'k-note'));
       out.push(rect(cx, 222, 16, 12, { cls: 'l24a-ent' }), T(cx + 22, 232, 'entropy', 'k-label'));
     }
     return out;
   };
 
-  const zero = L => {
-    const ph = L.phone, Z = DATA.zero, sl = L.slug;
+  const scorecard = L => {
+    const ph = L.phone;
+    const words = ['free', 'prize', 'click', 'invoice', 'meeting', 'lunch', 'winner'];
+    const inMsg = [1, 0, 1, 0, 1, 0, 0];
+    const junk = ['3/4', '1/4', '3/4', '1', '0', '1', '1'];
+    const keep = ['1/4', '1', '1/4', '3/4', '3/4', '1/4', '1'];
+    const xw = ph ? 14 : 72, xi = ph ? 128 : 236, xj = ph ? 206 : 368, xk = ph ? 278 : 500;
+    const y0 = 70, dy = 30, tw = ph ? 56 : 90;
+    const tile = (x, y, v, hot) => rect(x - tw / 2, y - 18, tw, 26, { cls: hot ? 'l24a-veto' : 'l24a-tile' }) + T(x, y, v, hot ? 'k-name-accent' : 'k-num', 'middle');
+    const head = [T(xw, 26, 'word', 'k-tick'), T(xi, 26, 'in it?', 'k-tick', 'middle'),
+      T(xj, 26, ph ? 'junk' : 'junk writer', 'k-name', 'middle'), T(xk, 26, ph ? 'keep' : 'keep writer', 'k-name', 'middle'),
+      line(xw, 40, xk + tw / 2, 40, { cls: 'k-axis' })];
+    const names = words.map((w, i) => {
+      const y = y0 + i * dy;
+      return T(xw, y, w, inMsg[i] ? 'k-name' : 'k-label') + T(xi, y, inMsg[i] ? 'yes' : 'no', inMsg[i] ? 'k-label' : 'k-tick', 'middle');
+    });
+    const col = (x, vals) => vals.map((v, i) => tile(x, y0 + i * dy, v, v === '0'));
+    const yl = y0 + 6 * dy + 22, yp = yl + 30;
+    return [...head, ...names,
+      step(1, 'seven factors for the junk writer', ...col(xj, junk)),
+      step(2, 'one of them is 0, so the product is 0', line(xj - tw / 2, yl, xj + tw / 2, yl, { cls: 'k-axis' }), T(xj, yp, '0', 'k-name-accent', 'middle')),
+      step(3, 'the keep writer has no zero here', ...col(xk, keep), line(xk - tw / 2, yl, xk + tw / 2, yl, { cls: 'k-axis' }), T(xk, yp, '9/1024', 'k-name', 'middle')),
+      T(xw, yp, 'multiply', 'k-label')];
+  };
+
+  const neverSeen = L => {
+    const ph = L.phone, Z = DATA.zero;
     const th = Z.theta;
-    const A = ph ? k.plot({ x: 52, y: 120, w: 248, h: 150, xs: [0, 600], ys: [0, 1] })
-      : k.plot({ x: 56, y: 116, w: 220, h: 150, xs: [0, 600], ys: [0, 1] });
-    const B = ph ? k.plot({ x: 52, y: 424, w: 248, h: 150, xs: [-4, 0], ys: [0, 11] })
-      : k.plot({ x: 360, y: 116, w: 220, h: 150, xs: [-4, 0], ys: [0, 11] });
-    const hb = ph ? [16, 344] : [326, 24];
-    const left = [
-      T(16, 24, 'never seeing a rare word', 'k-name'),
-      M(16, 44, ['θ', ['*', 'sup'], ' = 0.002'], 'k-tick'),
-      line(16, 64, 40, 64, { cls: 'k-curve k-legend-line' }),
-      M(48, 68, ['chance all 0: (1 − θ', ['*', 'sup'], ')', ['m', 'sup']], 'k-label'),
-      line(16, 86, 40, 86, { cls: 'k-curve-soft k-legend-line' }),
-      M(48, 90, ['lower bound e', ['−2θ*m', 'sup']], 'k-label'),
-      axes(A, { zero: false, xTicks: [[0, '0'], [200, '200'], [400, '400'], [600, '600']], yTicks: [[0, '0'], [0.5, '0.5'], [1, '1']], xTitle: 'm' }),
+    const A = ph ? k.plot({ x: 44, y: 92, w: 256, h: 160, xs: [0, 600], ys: [0, 1] })
+      : k.plot({ x: 56, y: 88, w: 500, h: 160, xs: [0, 600], ys: [0, 1] });
+    return [
+      line(16, 24, 40, 24, { cls: 'k-curve k-legend-line' }),
+      M(48, 28, ['chance all m lack the word: (1 − θ', ['*', 'sup'], ')', ['m', 'sup']], 'k-label'),
+      line(16, 48, 40, 48, { cls: 'k-curve-soft k-legend-line' }),
+      M(48, 52, ['the easier floor: e', ['−2θ*m', 'sup']], 'k-label'),
+      axes(A, { zero: false, xTicks: [[0, '0'], [200, '200'], [400, '400'], [600, '600']], yTicks: [[0, '0'], [0.5, '0.5'], [1, '1']], xTitle: 'm, labelled junk messages' }),
       line(A.x0, A.Y(0.5), A.x1, A.Y(0.5), { cls: 'k-guide' }),
       curve(A, m => Math.exp(-2 * th * m), { cls: 'k-curve-soft' }),
       curve(A, m => (1 - th) ** m, { cls: 'k-curve' }),
       line(A.X(Z.threshold), A.Y(1), A.X(Z.threshold), A.y1, { cls: 'l24a-lead' }),
       dotAt(A.X(Z.threshold), A.Y(Z.at173), 'l24a-peak'),
-      k.masked(A.X(Z.threshold) + 8, A.Y(0.08), `m = ${Z.threshold}`, { anchor: 'start', cls: 'k-num-accent' }),
-      k.masked(A.x1, A.Y(0.5) - 6, '1/2', { anchor: 'end', cls: 'k-tick' }),
+      k.masked(A.X(Z.threshold) + 8, A.Y(0.85), `m = ${Z.threshold}: chance ${Z.at173}`, { anchor: 'start', cls: 'k-num-accent' }),
+      k.masked(A.x1, A.Y(0.5) - 6, 'one half', { anchor: 'end', cls: 'k-tick' }),
     ];
-    const right = [
-      T(hb[0], hb[1], 'the loss of a probability q', 'k-name'),
-      T(hb[0], hb[1] + 20, 'log loss −log q, in nats', 'k-tick'),
-      axes(B, { zero: false, xTicks: [[-4, '0.0001'], [-2, '0.01'], [0, '1']], yTicks: [[0, '0'], [5, '5'], [10, '10']], xTitle: 'q (log scale)' }),
-      line(B.X(-4), B.Y(Z.loss_min_q[1]), B.X(0), B.Y(0), { cls: 'k-curve' }),
-      arrow(sl, [[B.X(-4) + 14, B.Y(Z.loss_min_q[1]) - 4], [B.X(-4) + 14, B.y0 - 34]], { tone: 'accent' }),
-      k.masked(B.X(-4) + 24, B.y0 - 22, 'q = 0: loss ∞', { anchor: 'start', cls: 'k-num-accent' }),
-      T(B.x1, B.Y(8.4), 'a zero is a veto', 'k-note', 'end'),
+  };
+
+  const veto = L => {
+    const ph = L.phone, sl = L.slug;
+    const B = ph ? k.plot({ x: 44, y: 96, w: 256, h: 180, xs: [0, 1], ys: [0, 8] })
+      : k.plot({ x: 72, y: 96, w: 480, h: 180, xs: [0, 1], ys: [0, 8] });
+    const lo = Math.exp(-8);
+    const at = (q, dx, dy, s, cls) => [dotAt(B.X(q), B.Y(-Math.log(q)), 'l24a-dot'), k.masked(B.X(q) + dx, B.Y(-Math.log(q)) + dy, s, { anchor: 'start', cls })];
+    return [
+      T(16, 24, 'surprise, in nats: −log q', 'k-name'),
+      axes(B, { zero: false, xTicks: [[0, '0'], [0.25, '0.25'], [0.5, '0.5'], [0.75, '0.75'], [1, '1']], yTicks: [[0, '0'], [2, '2'], [4, '4'], [6, '6'], [8, '8']], xTitle: 'q, the probability you gave' }),
+      curve(B, q => -Math.log(q), { from: lo, to: 0.02, n: 200, cls: 'k-curve' }),
+      curve(B, q => -Math.log(q), { from: 0.02, to: 1, n: 300, cls: 'k-curve' }),
+      arrow(sl, [[B.X(0) + 3, B.y0 + 2], [B.X(0) + 3, B.y0 - 34]], { tone: 'accent' }),
+      k.masked(B.X(0) + 14, B.y0 - 22, 'toward q = 0: no top', { anchor: 'start', cls: 'k-num-accent' }),
+      ...at(0.01, 8, -4, '0.01 costs 4.6', 'k-num'),
+      ...at(0.1, 8, -6, '0.1 costs 2.3', 'k-num'),
+      ...at(0.75, -48, -12, '0.75 costs 0.29', 'k-num'),
     ];
-    return [...left, ...right];
   };
 
   const pseudocounts = L => {
@@ -304,6 +333,8 @@ export default k => {
     '.k-fig .l24a-mle { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); }',
     '.k-fig .l24a-one { fill: var(--ink); }',
     '.k-fig .l24a-five { fill: var(--ink-soft); }',
+    '.k-fig .l24a-tile { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); }',
+    '.k-fig .l24a-veto { fill: var(--paper); stroke: var(--accent); stroke-width: var(--line-mark); }',
     '.k-fig .l24a-jump { stroke: var(--ink); stroke-width: var(--line-hair); stroke-dasharray: 2 3; }',
   ].join(' ');
 
@@ -312,24 +343,32 @@ export default k => {
     eyebrow: 'Lesson 24a · maximum likelihood', css, body: (kk, L) => body(L),
   });
 
-  const LK = DATA.likelihood, LL = DATA.logloss, Z = DATA.zero, B = DATA.bayes;
+  const LK = DATA.likelihood, LL = DATA.logloss, Z = DATA.zero;
   return [
     fig('generative', [340, 668], 'Draw a boundary, or learn the producers',
-      'Two square panels with the same scatter of junk messages, filled dots up and to the right, and keep messages, hollow squares down and to the left. Left, discriminative: one thick diagonal boundary line between them and nothing else. Right, generative: a dashed circle around each kind marks its producer, labelled junk producer and keep producer; a new message marked with a question mark sits between them, with one arrow to each producer labelled from junk? and from keep?. A note says each producer is described by a few parameters.',
-      'The discriminative learner keeps only a boundary. The generative learner describes how each kind of message is produced, then asks which producer more likely wrote the new one.',
+      'Two square panels with the same scatter of junk messages, filled dots up and to the right, and keep messages, hollow squares down and to the left. Left, discriminative: one thick diagonal boundary line between them and nothing else. Right, generative: a dashed circle around each kind marks its writer, labelled junk writer and keep writer; a new message marked with a question mark sits between them, with one arrow to each writer labelled from junk? and from keep?. A note says each writer is described by a few parameters.',
+      'The discriminative learner keeps only a boundary. The generative learner describes how each kind of message is written, then asks which writer more likely wrote the new one.',
       generative),
     fig('likelihood', [312, 332], 'The likelihood peaks at three quarters',
-      `Log-likelihood against θ from 0 to 1. A solid curve for “prize”, 3 of 4 junk messages, passes through dots at θ = 0.25, 0.5, 0.75 and 0.9 with values ${LK.table.map(r => fmt(r[2], 3)).join(', ')}; its highest point, ${fmt(LK.peak, 3)} at θ = 3/4, is marked. A dashed curve for a word with no hits in 4 messages is highest at θ = 0, where it equals 0, and falls from there.`,
-      'Among the four values tried, and over the whole range, the log-likelihood of the pattern 1, 0, 1, 1 is highest at θ = 3/4, the counted fraction. A word with no hits has its highest point at θ = 0: the most likely world never says the word.',
+      `Logarithm of the chance of the data against θ from 0 to 1. A solid curve for “prize”, 3 of 4 junk messages, passes through dots at θ = 0.25, 0.5, 0.75 and 0.9 with values ${LK.table.map(r => fmt(r[2], 3)).join(', ')}; its highest point, ${fmt(LK.peak, 3)} at θ = 3/4, is marked. A dashed curve for a word with no hits in 4 messages is highest at θ = 0, where it equals 0, and falls from there.`,
+      'Among the four values tried, and over the whole range, the logarithm of the chance of 1, 0, 1, 1 is highest at θ = 3/4, the counted fraction. A word with no hits has its highest point at θ = 0: the most likely world never says the word.',
       likelihood),
     fig('logloss', [316, 364], 'Entropy is the floor',
       `Three stacked bars of expected log loss when the true chance of a 1 is ${LL.p}. Each bar has a bottom segment equal to the entropy, ${fmt(LL.H, 3)} nats, and a top segment equal to the relative entropy: ${LL.rows.map(r => `θ = ${r.theta} gives ${fmt(r.risk, 3)}, of which ${fmt(r.D, 3)} relative entropy`).join('; ')}. A dashed line at ${fmt(LL.H, 3)} runs across all bars: nobody beats this. The middle bar, θ = 0.3, is the truth and has no top segment.`,
-      'Every parameter pays the entropy, the surprise the data carries by itself. A wrong parameter pays its relative entropy on top, and only the true parameter pays nothing extra.',
+      'Every parameter pays the entropy, the surprise the data carries by itself. A wrong parameter pays an extra price on top, and only the true parameter pays nothing extra.',
       logloss),
-    fig('zero', [304, 628], 'A zero is a veto',
-      `Left, for a word with θ* = ${Z.theta}, the chance that m messages all lack it, (1 − θ*) to the m, as a solid curve, and its lower bound e to the −2θ*m as a dashed curve, for m from 0 to 600, with a dotted line at 1/2. A marker at m = ${Z.threshold}, where the bound reaches 1/2 and the chance is still ${Z.at173}. Right, the log loss −log q for q from 0.0001 to 1 on a log scale, a straight line falling from ${Z.loss_min_q[1]} to 0; an arrow off the top marks q = 0, where the loss is infinite.`,
-      `For a word in 1 junk message out of 500, every training sequence of up to ${Z.threshold} messages misses it with probability at least one half. And the log loss of a probability of 0 is infinite: a zero is a veto.`,
-      zero),
+    fig('scorecard', [320, 320], 'One zero wipes out the product',
+      'A table for the message free, click, meeting. Each of the seven dictionary words has a row saying whether it is in the message and the factor each writer gives it. Junk writer: 3/4, 1/4, 3/4, 1, 0 for meeting, 1, 1; the product is 0. Keep writer: 1/4, 1, 1/4, 3/4, 3/4, 1/4, 1; the product is 9/1024.',
+      'Seven factors per writer. The junk writer’s coin for “meeting” never shows heads, so its product is 0, whatever the other six say.',
+      scorecard, 3),
+    fig('never-seen', [300, 300], 'A rare word often goes unseen',
+      `For a word with θ* = ${Z.theta}, the chance that m messages all lack it, (1 − θ*) to the m, as a solid curve falling from 1, and its lower bound e to the −2θ*m as a dashed curve just under it, for m from 0 to 600, with a dotted line at one half. A marker at m = ${Z.threshold}, where the bound reaches one half and the chance is still ${Z.at173}.`,
+      `For a word in 1 junk message out of 500, any training sequence of up to ${Z.threshold} messages misses it with probability at least one half.`,
+      neverSeen),
+    fig('veto', [330, 330], 'The surprise of a probability',
+      'The log loss −log q for a probability q, on plain linear axes from 0 to 1. The curve is nearly flat on the right, 0.29 at q = 0.75 and 2.3 at q = 0.1, then climbs steeply near the left edge, 4.6 at q = 0.01, and leaves the top of the picture. An arrow marks that toward q = 0 there is no top.',
+      'Plain axes: across, the probability you gave to what then happened; up, the surprise. It stays modest for most of the way, then shoots up the left wall. At 0 it’s infinite.',
+      veto),
     fig('pseudocounts', [264, 362], 'Pseudo-counts pull toward one half',
       'Two number lines from 0 to 1, with a dotted line at 1/2. Top row, a word in 0 of 4 messages: maximum likelihood at 0, add-one at 1/6, add-5 at 5/14. Bottom row, a word in 3 of 4: maximum likelihood at 3/4, add-one at 4/6, add-5 at 8/14. Arrows point from each maximum likelihood estimate toward 1/2. A note says the pull toward 1/2 is at most α/(m + 2α), with m = 4. In motion, the maximum likelihood estimates appear, then the add-one and add-5 estimates slide in from them toward 1/2.',
       'Each pseudo-count moves the estimate toward one half, and never past it. A word seen 0 times no longer gets 0; the pull is at most α/(m + 2α), which fades as m grows.',

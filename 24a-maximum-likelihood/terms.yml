@@ -1,0 +1,100 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+discriminative:
+  kind: idea
+  tip: "Learning only to give good labels, without describing how the examples arise."
+generative:
+  kind: idea
+  tip: "Learning a description of how the examples arise, then reading labels off that description."
+parameter:
+  also: [parameters]
+  kind: idea
+  tip: "A number that fixes the shape of the model, and that you estimate from data."
+parametric model:
+  also: [parametric models]
+  kind: idea
+  tip: "A family of distributions, each one picked out by a handful of numbers."
+likelihood:
+  kind: idea
+  tip: "The probability a parameter gives to the data you saw, read as a score for that parameter."
+  formal: \(P_\theta[S]\), a function of \(\theta\) with \(S\) held fixed. For measured values, the density of \(S\).
+log-likelihood:
+  kind: idea
+  tip: "The logarithm of the likelihood: it turns a product over the examples into a sum."
+  formal: \(L(S; \theta) = \log P_\theta[S]\).
+maximum likelihood:
+  kind: idea
+  tip: "Choose the parameters under which the data you saw is the most probable."
+maximum likelihood estimator:
+  also: [MLE]
+  kind: idea
+  tip: "The parameter that makes the data you saw most probable."
+  formal: \(\hat\theta \in \operatorname{argmax}_\theta L(S; \theta)\).
+Bernoulli distribution:
+  also: [Bernoulli]
+  kind: idea
+  tip: "One biased coin: 1 with some probability, otherwise 0."
+density:
+  kind: idea
+  tip: "For measured values: a curve whose area over an interval is the chance of landing there."
+Gaussian:
+  kind: idea
+  tip: "The bell-shaped distribution, set by its centre and its spread."
+log loss:
+  kind: idea
+  tip: "How surprised the model was by what happened: the more probability it gave, the smaller the loss."
+  formal: \(\ell(\theta, x) = -\log P_\theta[x]\).
+nat:
+  also: [nats]
+  kind: idea
+  tip: "The unit of surprise when the logarithm is the natural one."
+entropy:
+  kind: idea
+  tip: "How surprised you are on average by what is drawn, even when you know the true odds."
+  formal: \(H(P) = \sum_x P[x] \log \frac{1}{P[x]}\). The base of the logarithm sets the unit.
+relative entropy:
+  also: [Kullback–Leibler divergence]
+  kind: idea
+  tip: "The extra surprise from believing the wrong distribution. It is never negative."
+  formal: \(D_{\mathrm{RE}}(P\|Q) = \sum_x P[x] \log \frac{P[x]}{Q[x]}\).
+pseudo-count:
+  also: [pseudo-counts]
+  kind: idea
+  tip: "A made-up observation added to the real counts, so that no estimate is exactly 0 or 1."
+add-one smoothing:
+  also: [Laplace’s rule, add-one]
+  kind: idea
+  tip: "Count as if you had also seen one example with the word and one without."
+  formal: \((k + 1)/(m + 2)\).
+prior distribution:
+  also: [prior]
+  kind: idea
+  only: ["24a"]
+  tip: "How plausible you find each value of the parameter before seeing any data."
+posterior:
+  also: [posterior distribution]
+  kind: idea
+  only: ["24a"]
+  tip: "How plausible each value of the parameter is after seeing the data."
+predictive probability:
+  kind: idea
+  tip: "The chance of the next observation, averaged over every parameter still plausible."
+maximum a posteriori:
+  kind: idea
+  tip: "The single parameter that is most plausible after the data."
+naive Bayes:
+  kind: idea
+  tip: "Assume the features are independent once the label is known, then pick the likelier label."
+  formal: \(\mathbb P[X = x \mid Y = y] = \prod_j \mathbb P[X_j = x_j \mid Y = y]\).
+length score:
+  also: [length scores]
+  kind: mail
+  tip: "The natural logarithm of the number of characters in a message."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  tip: "“theta”: a parameter of the model, what you estimate from data."
+"symbol alpha":
+  symbol: "α"
+  kind: symbol
+  only: ["24a"]
+  tip: "“alpha”: how many pretend examples of each kind you add to the counts."

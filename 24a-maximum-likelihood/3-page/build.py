@@ -10,7 +10,7 @@ ACT1 = {"unlock": "act1", "auto": True,
 ok = page.build(
     Path(__file__).resolve().parents[1],
     working=[
-        {"section": "ines-s-filter-by-hand", "from": "With 100 labelled messages of each kind", "through": "It has a name.", **ACT1},
+        {"section": "two-hundred-words", "from": "with 100 labelled messages of each kind", "through": "It has a name.", **ACT1},
     ],
 )
 sys.exit(0 if ok else 1)

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The surprise of a probability</title>
+<style>@font-face { font-family: "Rubik"; src: url("../../site/fonts/rubik-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("../../site/fonts/literata-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("../../site/fonts/literata-latin-opsz-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../site/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --paper: #FBFAF7;
+  --panel: #FFFFFF;
+  --paper-2: #F1EEF4;
+  --ink: #1F1A24;
+  --ink-soft: #635B6C;
+  --rule: #DDD3E4;
+  --accent: #B96F00;
+  --accent-ink: #8A4F00;
+  --accent-soft: #FBF0D3;
+  --input: #2456B3;
+  --input-soft: #DFE7F8;
+  --ok: #2C743C;
+  --ok-soft: #E4F1D3;
+  --brand: #480F7B;
+  --brand-2: #7E23B3;
+  --lilac: #EEE6F5;
+  --lilac-strong: #DED0EA;
+  --magenta: #B61A54;
+  --magenta-2: #C63F75;
+  --yellow: #FAD30B;
+  --brand-fill: #480F7B;
+  --brand-fill-ink: #FAD30B;
+  --link: var(--magenta);
+  --selection: var(--yellow);
+  --selection-ink: #25063C;
+  --tone-romanesco: var(--lilac);
+  --tone-romanesco-ink: var(--brand);
+  --tone-broccoli: #E4F1D3;
+  --tone-broccoli-ink: #2F5208;
+  --tone-cauliflower: #FBF0D3;
+  --tone-cauliflower-ink: #6B4A00;
+  --code-bg: #002B36;
+  --code-text: #D5DEDC;
+  --code-keyword: #B5C334;
+  --code-string: #8FD6B0;
+  --code-number: #4FC4BA;
+  --code-function: #6FBDF5;
+  --code-call: #A9CFF0;
+  --code-builtin: #E0AD1C;
+  --code-comment: #A3B1B1;
+  --code-faded: #6F878E;
+  --code-lit: #1D4A52;
+  --ink-faded: #A59DAD;
+  --lit: #FBE88F;
+  --lit-edge: #B96F00;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 700;
+  --weight-display: 800;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 20px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.4vw, 22px);
+  --text-banner-lead: clamp(20px, 2.4vw, 24px);
+  --text-h2: clamp(25px, 3vw, 30px);
+  --text-h1: clamp(34px, 5vw, 56px);
+  --text-table: 14px;
+  --text-code: 14px;
+  --text-math: 1.02em;
+  --text-math-display: 1.12em;
+
+  --leading-body: 1.75;
+  --leading-ui: 1.5;
+  --leading-caption: 1.5;
+  --leading-code: 1.65;
+  --leading-heading: 1.2;
+  --leading-title: 1.05;
+  --tracking-title: -0.03em;
+  --tracking-heading: -0.02em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-6);
+  --space-block: var(--space-6);
+  --space-section: var(--space-14);
+  --space-heading-after: var(--space-4);
+  --space-header-gap: var(--space-3);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-10);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-panel-x: var(--space-6);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 760px;
+  --layout-breakout: 760px;
+  --layout-side: 240px;
+  --layout-onpage: 232px;
+  --layout-bar: 68px;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --line-hair: 1px;
+  --line-strong: 2px;
+  --line-mark: 4px;
+  --focus-ring: 3px;
+  --shadow-card: 0 1px 2px rgb(72 15 123 / 0.08), 0 8px 24px -12px rgb(72 15 123 / 0.25);
+  --shadow-lift: 0 2px 4px rgb(72 15 123 / 0.1), 0 18px 40px -16px rgb(72 15 123 / 0.35);
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.86em;
+    --space-cell-x: var(--space-3);
+    --space-gutter: var(--space-4);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+    --space-panel-x: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17141B; --panel: #211C28; --paper-2: #2C2634; --ink: #ECE8F0; --ink-soft: #B3ABBD; --rule: #443B50;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #86AAF2; --input-soft: #22345C; --ok: #6CC684; --ok-soft: #1B3320;
+    --brand: #D3AEF5; --brand-2: #B98AE8; --lilac: #2E213F; --lilac-strong: #402E58; --magenta: #F291B8; --magenta-2: #E06C9C; --brand-fill: #3A0D63;
+    --tone-broccoli: #22331A; --tone-broccoli-ink: #C2E39A; --tone-cauliflower: #352B14; --tone-cauliflower-ink: #F2D486;
+    --code-bg: #00222B; --ink-faded: #6B6275; --lit: #5A4A0C; --lit-edge: #F0A73A; --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7); --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.45), 0 18px 40px -16px rgb(0 0 0 / 0.8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17141B; --panel: #211C28; --paper-2: #2C2634; --ink: #ECE8F0; --ink-soft: #B3ABBD; --rule: #443B50;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #86AAF2; --input-soft: #22345C; --ok: #6CC684; --ok-soft: #1B3320;
+  --brand: #D3AEF5; --brand-2: #B98AE8; --lilac: #2E213F; --lilac-strong: #402E58; --magenta: #F291B8; --magenta-2: #E06C9C; --brand-fill: #3A0D63;
+  --tone-broccoli: #22331A; --tone-broccoli-ink: #C2E39A; --tone-cauliflower: #352B14; --tone-cauliflower-ink: #F2D486;
+  --code-bg: #00222B; --ink-faded: #6B6275; --lit: #5A4A0C; --lit-edge: #F0A73A; --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7); --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.45), 0 18px 40px -16px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--selection-ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--brand-2); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--link); text-decoration-thickness: var(--line-hair); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: var(--line-strong); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.85em; font-variant-numeric: tabular-nums; font-variant-ligatures: none; }
+:not(pre) > code { padding: 0.1em 0.4em; border-radius: var(--radius-sm); background: var(--lilac); color: var(--brand); overflow-wrap: anywhere; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; overflow-wrap: break-word; }
+li::marker { color: var(--magenta-2); font-weight: var(--weight-bold); }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--brand); }
+.crumbs a { color: var(--brand); }
+header { display: grid; gap: var(--space-header-gap); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); font-weight: var(--weight-display); color: var(--brand); }
+.question { font-size: var(--text-banner-lead); line-height: var(--leading-ui); color: var(--magenta); }
+
+section { margin-top: var(--space-section); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); color: var(--magenta); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); color: var(--brand-2); }
+section h4 { font-size: var(--text-body); line-height: var(--leading-ui); color: var(--brand-2); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); text-wrap: pretty; }
+.diagram { overflow-x: auto; }
+
+.lab { --paper: var(--panel); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); border-radius: var(--radius-lg); padding: var(--space-lab); background: var(--panel); box-shadow: var(--shadow-card); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-bold) var(--text-ui)/1.25 var(--font-ui); color: var(--brand); background: var(--lilac); border: var(--line-strong) solid transparent; border-radius: var(--radius-sm); padding: var(--space-2) var(--space-4); min-height: var(--space-10); cursor: pointer; }
+button:hover { background: var(--lilac-strong); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); color: var(--ink); }
+button.quiet { background: transparent; border-color: var(--rule); color: var(--ink-soft); font-weight: var(--weight-medium); }
+button.quiet:hover { background: var(--paper-2); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+select, input[type="text"], input[type="number"] { font: inherit; color: var(--ink); background: var(--paper); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); max-width: 100%; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--input); }
+canvas.stage { width: 100%; display: block; background: var(--panel); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; min-height: var(--space-8); accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--brand-fill); color: var(--brand-fill-ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+table.alt th { text-align: left; font-size: var(--text-small); font-weight: var(--weight-bold); color: var(--magenta); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-4); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.k-figure .diagram { --paper: var(--panel); background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-4); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+.k-fig .k-unseen { opacity: 0 !important; }
+.k-fig [data-motion-item] { transition: opacity 0.25s; }
+.k-notes { margin: 0; padding-left: 1.4em; font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.k-stepper { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.k-stepper button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.k-stepper .k-count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--ink-soft); }
+.k-stepper .k-note-line { grid-column: 1 / -1; max-width: none; min-height: 3em; }
+@media (prefers-reduced-motion: reduce) { .k-fig [data-motion-item] { transition: none; } }
+
+body { padding: 40px 16px; }
+.frame { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-veto-style">.k-fig .l24a-sub, .k-fig .l24a-sup { font-size: var(--text-fig); } .k-fig .l24a-up { font-style: normal; } .k-fig .l24a-junk { fill: var(--ink); } .k-fig .l24a-keep { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l24a-boundary { stroke: var(--ink); stroke-width: var(--line-mark); } .k-fig .l24a-cloud { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 5 4; } .k-fig .l24a-dot { fill: var(--ink); } .k-fig .l24a-peak { fill: var(--accent); } .k-fig .l24a-lead { stroke: var(--accent); stroke-width: var(--line-hair); stroke-dasharray: 3 3; } .k-fig .l24a-ent { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l24a-rel { fill: var(--accent); } .k-fig .l24a-floor { stroke: var(--ink); stroke-width: var(--line-strong); stroke-dasharray: 6 4; } .k-fig .l24a-mle { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l24a-one { fill: var(--ink); } .k-fig .l24a-five { fill: var(--ink-soft); } .k-fig .l24a-tile { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); } .k-fig .l24a-veto { fill: var(--paper); stroke: var(--accent); stroke-width: var(--line-mark); } .k-fig .l24a-jump { stroke: var(--ink); stroke-width: var(--line-hair); stroke-dasharray: 2 3; }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 24a · maximum likelihood</p>
+<h1>The surprise of a probability</h1>
+<div class="diagram"><svg class="k-fig k-wide" id="fig-veto" viewBox="0 0 600 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="veto-title veto-desc"><title id="veto-title">The surprise of a probability</title><desc id="veto-desc">The log loss −log q for a probability q, on plain linear axes from 0 to 1. The curve is nearly flat on the right, 0.29 at q = 0.75 and 2.3 at q = 0.1, then climbs steeply near the left edge, 4.6 at q = 0.01, and leaves the top of the picture. An arrow marks that toward q = 0 there is no top.</desc><defs><marker id="veto-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="veto-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="veto-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="veto-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="600" height="330"/><text class="k-name" x="16" y="24" text-anchor="start">surprise, in nats: −log q</text><g ><line class="k-axis" x1="72" y1="276" x2="552" y2="276"/><text class="k-tick" x="64" y="280" text-anchor="end">0</text><text class="k-tick" x="64" y="235" text-anchor="end">2</text><text class="k-tick" x="64" y="190" text-anchor="end">4</text><text class="k-tick" x="64" y="145" text-anchor="end">6</text><text class="k-tick" x="64" y="100" text-anchor="end">8</text><text class="k-tick" x="72" y="294" text-anchor="middle">0</text><text class="k-tick" x="192" y="294" text-anchor="middle">0.25</text><text class="k-tick" x="312" y="294" text-anchor="middle">0.5</text><text class="k-tick" x="432" y="294" text-anchor="middle">0.75</text><text class="k-tick" x="552" y="294" text-anchor="middle">1</text><text class="k-tick" x="552" y="312" text-anchor="end">q, the probability you gave</text></g><path class="k-curve" d="M72.16 96L72.21 101.78L72.26 106.38L72.3 110.2L72.35 113.46L72.4 116.3L72.44 118.83L72.49 121.1L72.54 123.17L72.59 125.06L72.63 126.8L72.68 128.42L72.73 129.93L72.77 131.34L72.82 132.67L72.87 133.93L72.92 135.12L72.96 136.25L73.01 137.33L73.06 138.35L73.1 139.33L73.15 140.28L73.2 141.18L73.25 142.05L73.29 142.88L73.34 143.69L73.39 144.47L73.44 145.22L73.48 145.95L73.53 146.65L73.58 147.34L73.62 148L73.67 148.65L73.72 149.27L73.77 149.88L73.81 150.47L73.86 151.05L73.91 151.62L73.95 152.17L74 152.7L74.05 153.23L74.1 153.74L74.14 154.24L74.19 154.73L74.24 155.21L74.28 155.68L74.33 156.14L74.38 156.59L74.43 157.03L74.47 157.47L74.52 157.89L74.57 158.31L74.62 158.72L74.66 159.12L74.71 159.52L74.76 159.91L74.8 160.29L74.85 160.66L74.9 161.03L74.95 161.4L74.99 161.75L75.04 162.11L75.09 162.45L75.13 162.79L75.18 163.13L75.23 163.46L75.28 163.79L75.32 164.11L75.37 164.43L75.42 164.74L75.46 165.05L75.51 165.35L75.56 165.65L75.61 165.95L75.65 166.24L75.7 166.53L75.75 166.82L75.8 167.1L75.84 167.38L75.89 167.65L75.94 167.92L75.98 168.19L76.03 168.46L76.08 168.72L76.13 168.98L76.17 169.23L76.22 169.48L76.27 169.74L76.31 169.98L76.36 170.23L76.41 170.47L76.46 170.71L76.5 170.95L76.55 171.18L76.6 171.41L76.64 171.64L76.69 171.87L76.74 172.1L76.79 172.32L76.83 172.54L76.88 172.76L76.93 172.97L76.97 173.19L77.02 173.4L77.07 173.61L77.12 173.82L77.16 174.03L77.21 174.23L77.26 174.43L77.31 174.64L77.35 174.83L77.4 175.03L77.45 175.23L77.49 175.42L77.54 175.61L77.59 175.81L77.64 175.99L77.68 176.18L77.73 176.37L77.78 176.55L77.82 176.74L77.87 176.92L77.92 177.1L77.97 177.28L78.01 177.45L78.06 177.63L78.11 177.8L78.15 177.98L78.2 178.15L78.25 178.32L78.3 178.49L78.34 178.66L78.39 178.82L78.44 178.99L78.49 179.15L78.53 179.32L78.58 179.48L78.63 179.64L78.67 179.8L78.72 179.96L78.77 180.12L78.82 180.27L78.86 180.43L78.91 180.58L78.96 180.73L79 180.89L79.05 181.04L79.1 181.19L79.15 181.34L79.19 181.48L79.24 181.63L79.29 181.78L79.33 181.92L79.38 182.07L79.43 182.21L79.48 182.35L79.52 182.5L79.57 182.64L79.62 182.78L79.67 182.91L79.71 183.05L79.76 183.19L79.81 183.33L79.85 183.46L79.9 183.6L79.95 183.73L80 183.86L80.04 184L80.09 184.13L80.14 184.26L80.18 184.39L80.23 184.52L80.28 184.65L80.33 184.78L80.37 184.9L80.42 185.03L80.47 185.15L80.51 185.28L80.56 185.4L80.61 185.53L80.66 185.65L80.7 185.77L80.75 185.89L80.8 186.02L80.84 186.14L80.89 186.26L80.94 186.38L80.99 186.49L81.03 186.61L81.08 186.73L81.13 186.85L81.18 186.96L81.22 187.08L81.27 187.19L81.32 187.31L81.36 187.42L81.41 187.53L81.46 187.65L81.51 187.76L81.55 187.87L81.6 187.98" fill="none"/><path class="k-curve" d="M81.6 187.98L83.17 191.38L84.74 194.34L86.3 196.95L87.87 199.29L89.44 201.41L91.01 203.35L92.58 205.13L94.14 206.79L95.71 208.32L97.28 209.77L98.85 211.12L100.42 212.4L101.98 213.6L103.55 214.75L105.12 215.84L106.69 216.88L108.26 217.88L109.82 218.83L111.39 219.74L112.96 220.62L114.53 221.47L116.1 222.28L117.66 223.07L119.23 223.83L120.8 224.56L122.37 225.28L123.94 225.97L125.5 226.63L127.07 227.28L128.64 227.92L130.21 228.53L131.78 229.13L133.34 229.71L134.91 230.28L136.48 230.83L138.05 231.37L139.62 231.9L141.18 232.42L142.75 232.92L144.32 233.41L145.89 233.9L147.46 234.37L149.02 234.83L150.59 235.29L152.16 235.73L153.73 236.17L155.3 236.59L156.86 237.01L158.43 237.43L160 237.83L161.57 238.23L163.14 238.62L164.7 239L166.27 239.38L167.84 239.75L169.41 240.12L170.98 240.47L172.54 240.83L174.11 241.18L175.68 241.52L177.25 241.86L178.82 242.19L180.38 242.52L181.95 242.84L183.52 243.16L185.09 243.47L186.66 243.78L188.22 244.09L189.79 244.39L191.36 244.69L192.93 244.98L194.5 245.27L196.06 245.56L197.63 245.84L199.2 246.12L200.77 246.4L202.34 246.67L203.9 246.94L205.47 247.2L207.04 247.47L208.61 247.72L210.18 247.98L211.74 248.24L213.31 248.49L214.88 248.73L216.45 248.98L218.02 249.22L219.58 249.46L221.15 249.7L222.72 249.94L224.29 250.17L225.86 250.4L227.42 250.63L228.99 250.85L230.56 251.08L232.13 251.3L233.7 251.52L235.26 251.74L236.83 251.95L238.4 252.16L239.97 252.37L241.54 252.58L243.1 252.79L244.67 253L246.24 253.2L247.81 253.4L249.38 253.6L250.94 253.8L252.51 254L254.08 254.19L255.65 254.38L257.22 254.57L258.78 254.76L260.35 254.95L261.92 255.14L263.49 255.32L265.06 255.51L266.62 255.69L268.19 255.87L269.76 256.05L271.33 256.23L272.9 256.4L274.46 256.58L276.03 256.75L277.6 256.92L279.17 257.09L280.74 257.26L282.3 257.43L283.87 257.6L285.44 257.77L287.01 257.93L288.58 258.09L290.14 258.26L291.71 258.42L293.28 258.58L294.85 258.74L296.42 258.89L297.98 259.05L299.55 259.21L301.12 259.36L302.69 259.51L304.26 259.67L305.82 259.82L307.39 259.97L308.96 260.12L310.53 260.27L312.1 260.41L313.66 260.56L315.23 260.71L316.8 260.85L318.37 260.99L319.94 261.14L321.5 261.28L323.07 261.42L324.64 261.56L326.21 261.7L327.78 261.84L329.34 261.97L330.91 262.11L332.48 262.25L334.05 262.38L335.62 262.52L337.18 262.65L338.75 262.78L340.32 262.91L341.89 263.04L343.46 263.18L345.02 263.3L346.59 263.43L348.16 263.56L349.73 263.69L351.3 263.82L352.86 263.94L354.43 264.07L356 264.19L357.57 264.32L359.14 264.44L360.7 264.56L362.27 264.68L363.84 264.8L365.41 264.93L366.98 265.04L368.54 265.16L370.11 265.28L371.68 265.4L373.25 265.52L374.82 265.64L376.38 265.75L377.95 265.87L379.52 265.98L381.09 266.1L382.66 266.21L384.22 266.32L385.79 266.44L387.36 266.55L388.93 266.66L390.5 266.77L392.06 266.88L393.63 266.99L395.2 267.1L396.77 267.21L398.34 267.32L399.9 267.43L401.47 267.53L403.04 267.64L404.61 267.75L406.18 267.85L407.74 267.96L409.31 268.06L410.88 268.17L412.45 268.27L414.02 268.37L415.58 268.48L417.15 268.58L418.72 268.68L420.29 268.78L421.86 268.88L423.42 268.98L424.99 269.08L426.56 269.18L428.13 269.28L429.7 269.38L431.26 269.48L432.83 269.58L434.4 269.68L435.97 269.77L437.54 269.87L439.1 269.97L440.67 270.06L442.24 270.16L443.81 270.25L445.38 270.35L446.94 270.44L448.51 270.54L450.08 270.63L451.65 270.72L453.22 270.82L454.78 270.91L456.35 271L457.92 271.09L459.49 271.18L461.06 271.27L462.62 271.36L464.19 271.45L465.76 271.54L467.33 271.63L468.9 271.72L470.46 271.81L472.03 271.9L473.6 271.99L475.17 272.08L476.74 272.16L478.3 272.25L479.87 272.34L481.44 272.42L483.01 272.51L484.58 272.59L486.14 272.68L487.71 272.76L489.28 272.85L490.85 272.93L492.42 273.02L493.98 273.1L495.55 273.19L497.12 273.27L498.69 273.35L500.26 273.43L501.82 273.52L503.39 273.6L504.96 273.68L506.53 273.76L508.1 273.84L509.66 273.92L511.23 274L512.8 274.08L514.37 274.16L515.94 274.24L517.5 274.32L519.07 274.4L520.64 274.48L522.21 274.56L523.78 274.64L525.34 274.71L526.91 274.79L528.48 274.87L530.05 274.95L531.62 275.02L533.18 275.1L534.75 275.18L536.32 275.25L537.89 275.33L539.46 275.4L541.02 275.48L542.59 275.55L544.16 275.63L545.73 275.7L547.3 275.78L548.86 275.85L550.43 275.93L552 276" fill="none"/><path class="k-arrow k-accent" d="M75 98L75 62" fill="none" marker-end="url(#veto-arrow-accent)"/><g ><rect class="k-mask" x="82" y="63" width="156.8" height="14"/><text class="k-num-accent" x="86" y="74" text-anchor="start">toward q = 0: no top</text></g><circle class="l24a-dot" cx="76.8" cy="172.38" r="4.5"/><g ><rect class="k-mask" x="80.8" y="157.38" width="112.16" height="14"/><text class="k-num" x="84.8" y="168.38" text-anchor="start">0.01 costs 4.6</text></g><circle class="l24a-dot" cx="120" cy="224.19" r="4.5"/><g ><rect class="k-mask" x="124" y="207.19" width="104.72" height="14"/><text class="k-num" x="128" y="218.19" text-anchor="start">0.1 costs 2.3</text></g><circle class="l24a-dot" cx="432" cy="269.53" r="4.5"/><g ><rect class="k-mask" x="380" y="246.53" width="119.6" height="14"/><text class="k-num" x="384" y="257.53" text-anchor="start">0.75 costs 0.29</text></g></svg></div>
+</div>
+</body>
+</html>

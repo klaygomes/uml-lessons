@@ -1,25 +1,37 @@
 {
   "generative": {
     "title": "Draw a boundary, or learn the producers",
-    "caption": "The discriminative learner keeps only a boundary. The generative learner describes how each kind of message is produced, then asks which producer more likely wrote the new one.",
+    "caption": "The discriminative learner keeps only a boundary. The generative learner describes how each kind of message is written, then asks which writer more likely wrote the new one.",
     "animated": false,
     "phone": true
   },
   "likelihood": {
     "title": "The likelihood peaks at three quarters",
-    "caption": "Among the four values tried, and over the whole range, the log-likelihood of the pattern 1, 0, 1, 1 is highest at θ = 3/4, the counted fraction. A word with no hits has its highest point at θ = 0: the most likely world never says the word.",
+    "caption": "Among the four values tried, and over the whole range, the logarithm of the chance of 1, 0, 1, 1 is highest at θ = 3/4, the counted fraction. A word with no hits has its highest point at θ = 0: the most likely world never says the word.",
     "animated": false,
     "phone": true
   },
   "logloss": {
     "title": "Entropy is the floor",
-    "caption": "Every parameter pays the entropy, the surprise the data carries by itself. A wrong parameter pays its relative entropy on top, and only the true parameter pays nothing extra.",
+    "caption": "Every parameter pays the entropy, the surprise the data carries by itself. A wrong parameter pays an extra price on top, and only the true parameter pays nothing extra.",
     "animated": false,
     "phone": true
   },
-  "zero": {
-    "title": "A zero is a veto",
-    "caption": "For a word in 1 junk message out of 500, every training sequence of up to 173 messages misses it with probability at least one half. And the log loss of a probability of 0 is infinite: a zero is a veto.",
+  "scorecard": {
+    "title": "One zero wipes out the product",
+    "caption": "Seven factors per writer. The junk writer’s coin for “meeting” never shows heads, so its product is 0, whatever the other six say.",
+    "animated": true,
+    "phone": true
+  },
+  "never-seen": {
+    "title": "A rare word often goes unseen",
+    "caption": "For a word in 1 junk message out of 500, any training sequence of up to 173 messages misses it with probability at least one half.",
+    "animated": false,
+    "phone": true
+  },
+  "veto": {
+    "title": "The surprise of a probability",
+    "caption": "Plain axes: across, the probability you gave to what then happened; up, the surprise. It stays modest for most of the way, then shoots up the left wall. At 0 it’s infinite.",
     "animated": false,
     "phone": true
   },
