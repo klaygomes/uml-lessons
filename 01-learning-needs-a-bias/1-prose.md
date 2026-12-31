@@ -74,60 +74,81 @@ That makes two report cards, and you should meet them one at a time.
 
 The first is the one you can fill in today. The **empirical risk** \(L_S(h)\) is the share of the training examples that \(h\) gets wrong. Try it on “unknown sender means junk”, which we’ll call \(h_U\), with examples 6, 7 and 8 only. It’s right on 0100, wrong on 1101, wrong on 0010: \(2/3\). For any \(m\) examples, that count looks like this:
 
-\[ L_S(h) = \frac{1}{m} \left| \{ i \in [m] : h(x_i) \neq y_i \} \right|. \]
+::: formula
+\[ \part{risk}{L_{\part{sample}{S}}(h)} = \part{divide}{\frac{1}{m}} \part{count}{\left| \part{set}{\{ i \in \part{range}{[m]} : \part{wrong}{h(x_i) \neq y_i} \}} \right|}. \]
+
+```python
+h_U = lambda x: x[2]
+bits = ["1111", "0000", "1110", "1011",
+        "0001", "0100", "1101", "0010"]
+<<sample|S = [(tuple(map(int, b)), int(b[0])) for b in bits]>>
+<<set|mistakes = [i <<range|for i, (x, y) in enumerate(S, 1)>> if <<wrong|h_U(x) != y>>]>>
+<<risk|L_S>> = <<count|len(mistakes)>> <<divide|/ len(S)>>
+print(mistakes, L_S)
+```
+
+```text
+[7, 8] 0.25
+```
+
+- wrong: One yes or no question about example \(i\): does the hypothesis’s label for message \(x_i\) differ from the label \(y_i\) your users gave it? “Yes” means a mistake.
+  Here: example 7 is 1101, and it’s junk. \(h_U\) sees a known sender and says keep. Yes, a mistake.
+- range: \([m]\) is shorthand for the list of positions \(\{1, 2, \dots, m\}\): example 1, example 2, up to example \(m\). Watch the start: the math counts from 1, so the code says `enumerate(S, 1)`.
+  Here: \(m = 8\), so go through positions 1 to 8.
+- set: The braces collect every position where the answer is yes. Read the colon as “such that”: the positions \(i\) such that \(h\) gets example \(i\) wrong. A set has no order, and the code keeps a list, which does no harm because no position shows up twice.
+  Here: \(h_U\) is right on examples 1 to 6, then misses 7 (1101: known sender, but junk) and 8 (0010: unknown sender, but keep). The set is \(\{7, 8\}\).
+- count: The vertical bars around a set mean “how many elements it has”. So this is the number of mistakes, `len` in the code.
+  Here: 2.
+- divide: Dividing by \(m\) turns the count into a fraction, so the result is always between 0 and 1. Multiplying by \(\frac1m\) and dividing by `len(S)` are the same thing.
+  Here: \(2/8\).
+- sample: The little \(S\) says which messages are being scored: the training sequence, and nothing else.
+  Here: the eight messages your users labelled, the list `S`.
+- risk: And that’s the empirical risk of \(h\). The math keeps a letter \(h\) for any hypothesis; the code has to pick one, `h_U`.
+  Here: \(L_S(h_U) = 2/8 = 0.25\).
+- all: Find the positions where \(h\) and your user disagree, count them, divide by \(m\).
+  Here: `[7, 8]`, two of eight, 0.25.
+:::
 
 Read it from the inside: find the positions \(i\), from 1 to \(m\), where \(h\) and your user disagree, count them, divide by \(m\). **It’s the fraction of your labelled examples that \(h\) gets wrong.**
 
 The second card is the one your users feel. **The true risk \(L_{\mathcal D}(h)\) is the chance that \(h\) mislabels the next message to arrive**, where \(\mathcal D\) says how often each message arrives. Here all 16 are equally likely, so it’s just “wrong ones out of 16”. The memorizer scores a spotless 0 on the first card and \(4/16 = 0.25\) on the second.
 
-A hypothesis with empirical risk 0, one that agrees with every example, is called **consistent**. The memorizer is consistent. Lot of good that did us.
-
-::: fold Both formulas, symbol by symbol, with Python
-**The empirical risk**, \(L_S(h) = \frac{1}{m} |\{ i \in [m] : h(x_i) \neq y_i \}|\), from the inside out.
-
-- \([m]\) is shorthand for the list of positions \(\{1, 2, \dots, m\}\): example 1, example 2, up to example \(m\).
-- \(h(x_i) \neq y_i\) asks one yes/no question about example \(i\): does the hypothesis’s label for message \(x_i\) differ from the label \(y_i\) your users gave it? “Yes” means a mistake.
-- The braces \(\{ i \in [m] : \dots \}\) collect every position where the answer is yes. Read the colon as “such that”: the set of positions \(i\) such that \(h\) gets example \(i\) wrong.
-- The vertical bars \(|\cdot|\) around a set mean “how many elements it has”. So \(|\{\dots\}|\) is the number of mistakes.
-- Dividing by \(m\) turns that count into a fraction, so \(L_S(h)\) is always between 0 and 1.
-- The subscript \(S\) in \(L_S\) says which messages are being scored: the training sequence and nothing else.
-
-Take all eight examples and \(h_U\). It’s right on examples 1 to 6, then misses example 7 (1101: known sender, but junk) and example 8 (0010: unknown sender, but keep). The set of mistakes is \(\{7, 8\}\), its size is 2, and \(L_S(h_U) = 2/8 = 0.25\).
-
-**The true risk.** As a formula:
-
-\[ L_{\mathcal D}(h) = \mathbb P_{x \sim \mathcal D}\left[ h(x) \neq f(x) \right]. \]
-
-Written in full it’s \(L_{(\mathcal D, f)}(h)\), because it depends on both.
-
-- \(f\) is the true labelling, the rule your users follow in their heads; \(f(x)\) is the label that message \(x\) really deserves.
-- The subscript \((\mathcal D, f)\) records that the score depends on both. When \(f\) is clear from context, as it is throughout this lesson, we shorten it to \(L_{\mathcal D}(h)\).
-- \(x \sim \mathcal D\) reads “\(x\) is drawn from \(\mathcal D\)”: a fresh message arrives at random, with each message as likely as \(\mathcal D\) says.
-- \(\mathbb P[\dots]\) is the probability of the event inside the brackets. Here the event is \(h(x) \neq f(x)\): \(h\) gets that fresh message wrong.
-
-You’ll also meet it under the names generalization error and true error. In our tiny world every message has probability \(1/16\), and \(h_U\) disagrees with the truth on 8 of the 16 messages, so its true risk is \(8/16 = 0.5\).
-
-The two formulas look alike on purpose. One counts mistakes on the messages you happened to label, the other weighs mistakes over every message that could ever arrive. Everything ahead is about when you can trust the first to tell you about the second. Here they are side by side:
+::: formula
+\[ \part{risk}{L_{\part{who}{\mathcal D}}(h)} = \part{prob}{\mathbb P_{\part{draw}{x \sim \mathcal D}}\left[ \part{wrong}{h(x) \neq f(x)} \right]}. \]
 
 ```python
 from itertools import product
 
-f = lambda x: x[0]
+<<who|f = lambda x: x[0]>>
 h_U = lambda x: x[2]
-bits = ["1111", "0000", "1110", "1011",
-        "0001", "0100", "1101", "0010"]
-S = [(tuple(map(int, b)), int(b[0])) for b in bits]
-mistakes = [i for i, (x, y) in enumerate(S, 1) if h_U(x) != y]
-L_S = len(mistakes) / len(S)
-X = list(product([0, 1], repeat=4))
-L_D = sum(h_U(x) != f(x) for x in X) / len(X)
-print(mistakes, L_S, L_D)
+<<who|X = list(product([0, 1], repeat=4))>>
+<<risk|L_D>> = <<prob|sum(<<wrong|h_U(x) != f(x)>> <<draw|for x in X>>) / len(X)>>
+print(L_D)
 ```
 
-It prints `[7, 8] 0.25 0.5`: \(h_U\) looks only a little wrong on the examples, and is in fact wrong on half of all mail.
+```text
+0.5
+```
 
-**The setting on one page.**
+- wrong: The event: \(h\) gets the message \(x\) wrong. \(f\) is the true labelling, the rule your users follow in their heads, so \(f(x)\) is the label that \(x\) really deserves.
+  Here: on 0010, \(h_U\) says junk and the truth says keep. Wrong.
+- draw: \(x \sim \mathcal D\) reads “\(x\) is drawn from \(\mathcal D\)”: a fresh message arrives at random, each one as likely as \(\mathcal D\) says. The code draws nothing: it walks through every possible message instead.
+  Here: all 16 messages, `X`.
+- prob: \(\mathbb P[\dots]\) is the probability of the event inside the brackets. In the code it turns into a count over all 16 messages, divided by 16. That works only because every message here has probability \(1/16\).
+  Here: \(h_U\) disagrees with the truth on 8 of the 16 messages, so \(8/16\).
+- who: The little \(\mathcal D\) says whose mail this is. Written in full it’s \(L_{(\mathcal D, f)}(h)\), because the score depends on both \(\mathcal D\) and \(f\). When \(f\) is clear from context, as it is throughout this lesson, we shorten it to \(L_{\mathcal D}(h)\).
+  Here: `X`, with every message equally likely, and `f`, the F bit.
+- risk: And that’s the true risk. You’ll also meet it under the names generalization error and true error.
+  Here: \(L_{\mathcal D}(h_U) = 8/16 = 0.5\).
+- all: The chance that \(h\) mislabels the next message to arrive.
+  Here: 0.5, a coin toss.
+:::
 
+The two formulas look alike on purpose. One counts mistakes on the messages you happened to label, the other weighs mistakes over every message that could ever arrive. Everything ahead is about when you can trust the first to tell you about the second. And the two programs just caught \(h_U\) out: 0.25 on the examples, which looks only a little wrong, and 0.5 on all mail, which is a coin.
+
+A hypothesis with empirical risk 0, one that agrees with every example, is called **consistent**. The memorizer is consistent. Lot of good that did us.
+
+::: fold The setting on one page
 - The domain set is \(\mathcal X = \{0,1\}^4\), the set of all strings of four bits, with \(|\mathcal X| = 16\) (bars around a set count its elements).
 - The label set is \(\mathcal Y = \{0, 1\}\): keep or junk.
 - The true labelling is \(f(x) = x_F\): the F bit decides.

@@ -222,7 +222,7 @@
 
     const seen = new Map();
     for (const math of document.querySelectorAll('main .katex-html')) {
-      if (math.closest('h1, h2, h3, h4, .lab, .k-guess-options, button, figure, nav')) continue;
+      if (math.closest('h1, h2, h3, h4, .lab, .k-reader, .k-guess-options, button, figure, nav')) continue;
       const named = whole.get(texKey(math.parentElement.querySelector('annotation').textContent));
       const bases = [...math.querySelectorAll(':scope > .katex-base')];
       const tall = Boolean(math.querySelector('.mfrac'));

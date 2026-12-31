@@ -6,6 +6,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reader
+
 LADDER = Path(os.environ.get("LADDER_SKILL", Path.home() / ".claude/skills/klay-learning-ladder"))
 
 MOMENTS = {
@@ -17,7 +20,7 @@ MOMENTS = {
     "guess": "Take a guess",
 }
 CAST = {"romanesco": "Keep in mind", "broccoli": "Not working?", "cauliflower": "This can wait"}
-PLAIN = {"steps"}
+PLAIN = {"steps", "formula"}
 OPTION = re.compile(r"^([-+]) +(.*)$")
 OPENER = re.compile(r"^:::(?!:)\s*(.*?)\s*$")
 SPEAKER = re.compile(r"^\*\*([^*]+?):\*\*")
@@ -142,6 +145,8 @@ def inside(name, lines, answers, slots, fail, key=""):
         return guess(lines, slots, fail, key)
     if name == "steps":
         return steps(lines, slots, fail)
+    if name == "formula":
+        return reader.build(lines, prose().inline, fail)
     if name in ("talk", "questions"):
         pattern = SPEAKER if name == "talk" else QUESTION
         lead, found = turns(lines, pattern)
@@ -175,6 +180,8 @@ def block(name, lines, answers, slots, fail, key=""):
     content = inside(name, lines, answers, slots, fail, key)
     if not re.sub(r"<[^>]+>", "", content).strip() and "<figure" not in content:
         fail(f"the {name} block is empty")
+    if name == "formula":
+        return content
     if name in PLAIN:
         return f'<div class="k-steps">\n{content}\n</div>'
     if name in CAST:

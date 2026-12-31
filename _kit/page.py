@@ -199,7 +199,7 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body + "\n" + terms.symbols(number))
     page = chrome.wrap(page, root, number, entries)
     (here / "3-page.src.html").write_text(page, encoding="utf-8")
-    subprocess.run(["node", str(LADDER / "scripts/math.mjs"), str(here / "3-page.src.html"), str(here / "3-page.html"), "--css", f"{root}/katex/katex.min.css"], check=True)
+    subprocess.run(["node", str(KIT / "math.mjs"), str(here / "3-page.src.html"), str(here / "3-page.html"), "--css", f"{root}/katex/katex.min.css"], check=True)
     for css in ("tokens.css", "lesson.css"):
         text = (KIT.parent / css).read_text(encoding="utf-8").replace('url("site/', f'url("{root}/site/')
         (here / css).write_text(text, encoding="utf-8")

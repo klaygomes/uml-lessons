@@ -115,7 +115,7 @@ def build(folder: Path) -> list[Path]:
             continue
         src = folder / name.replace(".md", ".src.html")
         src.write_text(page(folder, md, render(md)), encoding="utf-8")
-        run = subprocess.run(["node", str(moments.LADDER / "scripts/math.mjs"), str(src), str(out), "--css", "../katex/katex.min.css"],
+        run = subprocess.run(["node", str(KIT / "math.mjs"), str(src), str(out), "--css", "../katex/katex.min.css"],
                              capture_output=True, text=True)
         errors = run.stderr.count("math error")
         if errors:

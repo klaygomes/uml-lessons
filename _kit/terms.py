@@ -9,7 +9,7 @@ import markup
 LABELS = {"idea": "Good to know", "mail": "In the mail room", "symbol": "How to read it"}
 SKIP_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "pre", "code", "a", "button", "figure", "figcaption", "svg",
              "summary", "nav", "th", "script", "style", "label", "output", "select"}
-SKIP_CLASSES = {"k-guess-options", "lab", "moment-label", "mascot-label", "k-ask", "k-predict", "pending", "question"}
+SKIP_CLASSES = {"k-reader", "k-guess-options", "lab", "moment-label", "mascot-label", "k-ask", "k-predict", "pending", "question"}
 BLOCK_TAGS = {"p", "li", "td", "dt", "dd"}
 
 

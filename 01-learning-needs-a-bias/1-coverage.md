@@ -42,10 +42,15 @@ Opening to Fix the bug as before, then Lost?, Recap, The next bug. After it, und
 | 34 | Survivor table and Python replay | moved | fold there |
 | 35-37 | Only the truth left, U survives, two failures | kept | A bias, one example at a time |
 | 38 | Examples were chosen on purpose | moved | How long does a coincidence last? |
-| 39 | Setting: sets, f, D, z_i, S, A(S) | moved | fold in A world small enough |
+| 39 | Setting: sets, f, D, z_i, S, A(S) | moved | fold "The setting on one page" in A world small enough |
 | 39 | S ~ D^m, i.i.d. | moved | How long does a coincidence last? |
 | 40-41 | Both formulas, bold sentence, small number | kept | A world small enough |
-| 40-43 | Symbol-by-symbol readings, L_(D,f), 2/8, 8/16, other names, Python | moved | fold in A world small enough |
+| 40 | [m], h(x_i) ≠ y_i, the braces and "such that", the bars, dividing by m, the subscript S | moved | steps of the empirical-risk formula reader (range, wrong, set, count, divide, sample) |
+| 40 | The run with h_U: misses 7 (1101) and 8 (0010), set {7, 8}, 2/8 = 0.25 | moved | "Here" lines of the same reader |
+| 41-43 | f, x ~ D, P[...], the event h(x) ≠ f(x), 1/16, 8/16 = 0.5 | moved | steps of the true-risk formula reader (wrong, draw, prob) |
+| 41-43 | L_(D,f) and its short form, generalization error and true error | moved | steps "who" and "risk" of that reader |
+| 43 | The two formulas look alike on purpose; h_U is wrong on half of all mail | moved | paragraph after the second reader |
+| 43 | Python, printing [7, 8] 0.25 0.5 | moved | code of the second reader (the first runs its empirical half and prints [7, 8] 0.25) |
 | 44 | Proposition 1 statement | kept | How many explanations fit? |
 | 44-47 | Proof in five steps, what it does not say, brute force | moved | two folds there |
 | 45 | Flip figure | kept | How many explanations fit? |

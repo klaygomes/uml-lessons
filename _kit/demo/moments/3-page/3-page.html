@@ -190,6 +190,42 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 .k-steps .why::before { content: "Why: "; font-weight: var(--weight-bold); }
 @media (max-width: 520px) { .k-steps > ol > li { grid-template-columns: var(--space-5) minmax(0, 1fr); } }
 @media screen { .k-concealed { display: none !important; } }
+.k-reader { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.k-reader .display-math { padding-block: var(--space-2); }
+.k-reader-steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--space-3); max-width: none; font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.k-reader-steps p { max-width: none; }
+.k-reader-steps .here { color: var(--ink-soft); }
+.k-reader-code { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.k-reader pre.k-src { white-space: pre-wrap; overflow-wrap: anywhere; }
+.k-reader-prints { font-family: var(--font-ui); font-size: var(--text-small); color: var(--ink-soft); }
+.k-copy, .k-reader-open { justify-self: start; font-size: var(--text-small); }
+.k-reader-open { justify-self: center; }
+.k-reader-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-3); font-family: var(--font-ui); }
+.k-reader-controls button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.k-reader-controls .k-count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--ink-soft); }
+.k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.k-reader .fp { border-radius: 3px; }
+.k-reader.live .k-reader-math .fp { cursor: pointer; }
+.k-reader.dimmed .k-reader-math .katex { color: var(--ink-faded); }
+.k-reader.dimmed .k-reader-math .katex .fp-lit { color: var(--ink); background: var(--lit); box-shadow: 0 var(--line-strong) 0 0 var(--lit-edge); }
+.k-reader.dimmed pre.k-src, .k-reader.dimmed pre.k-src span { color: var(--code-faded); }
+.k-reader.dimmed pre.k-src .fp-lit { background: var(--code-lit); box-shadow: 0 var(--line-strong) 0 0 var(--yellow); color: var(--code-text); }
+.k-reader.dimmed pre.k-src .fp-lit span:not([class*="c-"]) { color: var(--code-text); }
+.k-reader.dimmed pre.k-src .fp-lit .c-keyword, .k-reader.dimmed pre.k-src .fp-lit.c-keyword { color: var(--code-keyword); }
+.k-reader.dimmed pre.k-src .fp-lit .c-string, .k-reader.dimmed pre.k-src .fp-lit.c-string { color: var(--code-string); }
+.k-reader.dimmed pre.k-src .fp-lit .c-number, .k-reader.dimmed pre.k-src .fp-lit.c-number { color: var(--code-number); }
+.k-reader.dimmed pre.k-src .fp-lit .c-function, .k-reader.dimmed pre.k-src .fp-lit.c-function { color: var(--code-function); }
+.k-reader.dimmed pre.k-src .fp-lit .c-call, .k-reader.dimmed pre.k-src .fp-lit.c-call { color: var(--code-call); }
+.k-reader.dimmed pre.k-src .fp-lit .c-builtin, .k-reader.dimmed pre.k-src .fp-lit.c-builtin { color: var(--code-builtin); }
+.k-reader.dimmed pre.k-src .fp-lit .c-comment, .k-reader.dimmed pre.k-src .fp-lit.c-comment { color: var(--code-comment); }
+@media screen {
+  .k-reader.live:not(.open) .k-reader-steps, .k-reader.live:not(.open) .k-reader-controls { display: none; }
+  .k-reader.live.open .k-reader-open { display: none; }
+  .k-reader.live.open .k-reader-steps { list-style: none; padding: var(--space-4) var(--space-panel-x); gap: 0; background: var(--lilac); border-radius: var(--radius); }
+  .k-reader.live.open .k-reader-steps > li { grid-area: 1 / 1; display: grid; gap: var(--space-2); align-content: start; }
+  .k-reader.live.open .k-reader-steps > li:not(.current) { visibility: hidden; }
+}
+@media print { .k-reader-controls, .k-reader-open, .k-copy { display: none !important; } }
 
 </style>
 <a class="skip" href="#story">Skip to the lesson</a>
@@ -207,7 +243,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 <div class="site">
 <nav class="site-side" id="site-side" aria-label="Lessons"><a class="side-home" href="../../../../index.html">Start here</a><details open><summary>Can this even be learned?</summary><ol><li><a href="../../../../01-learning-needs-a-bias/3-page/3-page.html"><span class="n">1</span><span>Learning needs a bias</span></a></li><li><a href="../../../../02-a-gentle-start/3-page/3-page.html" class="current" aria-current="page"><span class="n">2</span><span>A gentle start</span></a></li><li><a href="../../../../03-a-formal-learning-model/3-page/3-page.html"><span class="n">3</span><span>A formal learning model</span></a></li><li><a href="../../../../04-uniform-convergence/3-page/3-page.html"><span class="n">4</span><span>Uniform convergence</span></a></li><li><a href="../../../../05-no-free-lunch/3-page/3-page.html"><span class="n">5</span><span>No free lunch</span></a></li></ol></details><details><summary>How rich is your class?</summary><ol><li><a href="../../../../06a-vc-dimension/3-page/3-page.html"><span class="n">6a</span><span>The VC dimension</span></a></li><li><a href="../../../../06b-growth-function/3-page/3-page.html"><span class="n">6b</span><span>The growth function</span></a></li><li><a href="../../../../07a-nonuniform-learnability/3-page/3-page.html"><span class="n">7a</span><span>Nonuniform learnability</span></a></li><li><a href="../../../../07b-description-length/3-page/3-page.html"><span class="n">7b</span><span>Description length and Occam&#x27;s razor</span></a></li><li><a href="../../../../08-runtime-of-learning/3-page/3-page.html"><span class="n">8</span><span>The runtime of learning</span></a></li></ol></details><details><summary>Filters you can actually build</summary><ol><li><a href="../../../../09a-halfspaces-perceptron/3-page/3-page.html"><span class="n">9a</span><span>Halfspaces and the Perceptron</span></a></li><li><a href="../../../../09b-linear-regression/3-page/3-page.html"><span class="n">9b</span><span>Linear and logistic regression</span></a></li><li><a href="../../../../10a-adaboost/3-page/3-page.html"><span class="n">10a</span><span>AdaBoost</span></a></li><li><a href="../../../../10b-boosting-generalization/3-page/3-page.html"><span class="n">10b</span><span>Boosting and fresh mail</span></a></li><li><a href="../../../../11-model-selection/3-page/3-page.html"><span class="n">11</span><span>Model selection</span></a></li></ol></details><details><summary>Walking downhill</summary><ol><li><a href="../../../../12a-convexity/3-page/3-page.html"><span class="n">12a</span><span>Convexity</span></a></li><li><a href="../../../../12b-convex-learnability/3-page/3-page.html"><span class="n">12b</span><span>Convex learnability and surrogates</span></a></li><li><a href="../../../../13a-stability/3-page/3-page.html"><span class="n">13a</span><span>Regularization and stability</span></a></li><li><a href="../../../../13b-strong-convexity/3-page/3-page.html"><span class="n">13b</span><span>Strong convexity and the fitting-stability tradeoff</span></a></li><li><a href="../../../../14a-gradient-descent/3-page/3-page.html"><span class="n">14a</span><span>From gradient descent to SGD</span></a></li><li><a href="../../../../14b-sgd-variants/3-page/3-page.html"><span class="n">14b</span><span>SGD variants and faster rates</span></a></li></ol></details><details><summary>Margins, trees, and neurons</summary><ol><li><a href="../../../../15a-hard-svm/3-page/3-page.html"><span class="n">15a</span><span>Hard-SVM and the margin</span></a></li><li><a href="../../../../15b-soft-svm/3-page/3-page.html"><span class="n">15b</span><span>Soft-SVM and support vectors</span></a></li><li><a href="../../../../16-kernel-methods/3-page/3-page.html"><span class="n">16</span><span>Kernel methods</span></a></li><li><a href="../../../../17a-multiclass/3-page/3-page.html"><span class="n">17a</span><span>Multiclass and structured prediction</span></a></li><li><a href="../../../../17b-ranking/3-page/3-page.html"><span class="n">17b</span><span>Ranking</span></a></li><li><a href="../../../../18-decision-trees/3-page/3-page.html"><span class="n">18</span><span>Decision trees</span></a></li><li><a href="../../../../19-nearest-neighbor/3-page/3-page.html"><span class="n">19</span><span>Nearest neighbour</span></a></li><li><a href="../../../../20-neural-networks/3-page/3-page.html"><span class="n">20</span><span>Neural networks</span></a></li></ol></details><details><summary>Live mail, no labels, fewer numbers</summary><ol><li><a href="../../../../21a-online-mistake-bounds/3-page/3-page.html"><span class="n">21a</span><span>Online mistake bounds</span></a></li><li><a href="../../../../21b-online-regret/3-page/3-page.html"><span class="n">21b</span><span>Online regret</span></a></li><li><a href="../../../../22-clustering/3-page/3-page.html"><span class="n">22</span><span>Clustering</span></a></li><li><a href="../../../../23a-pca-random-projections/3-page/3-page.html"><span class="n">23a</span><span>PCA and random projections</span></a></li><li><a href="../../../../23b-compressed-sensing/3-page/3-page.html"><span class="n">23b</span><span>Compressed sensing</span></a></li><li><a href="../../../../24a-maximum-likelihood/3-page/3-page.html"><span class="n">24a</span><span>Generative models and maximum likelihood</span></a></li><li><a href="../../../../24b-discriminant-em/3-page/3-page.html"><span class="n">24b</span><span>Discriminant analysis and EM</span></a></li><li><a href="../../../../25-feature-selection/3-page/3-page.html"><span class="n">25</span><span>Feature selection and generation</span></a></li></ol></details><details><summary>The deep end</summary><ol><li><a href="../../../../26-rademacher-complexity/3-page/3-page.html"><span class="n">26</span><span>Rademacher complexity</span></a></li><li><a href="../../../../27-covering-numbers/3-page/3-page.html"><span class="n">27</span><span>Covering numbers</span></a></li><li><a href="../../../../28-fundamental-theorem-proof/3-page/3-page.html"><span class="n">28</span><span>Proving the fundamental theorem</span></a></li><li><a href="../../../../29-multiclass-learnability/3-page/3-page.html"><span class="n">29</span><span>Multiclass learnability</span></a></li><li><a href="../../../../30-compression-bounds/3-page/3-page.html"><span class="n">30</span><span>Compression bounds</span></a></li><li><a href="../../../../31-pac-bayes/3-page/3-page.html"><span class="n">31</span><span>PAC-Bayes</span></a></li></ol></details></nav>
 <main class="wrap" id="story">
-<nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol><li><a href="#every-moment-in-one-place">Every moment in one place</a></li><li><a href="#statements-proofs-and-output">Statements, proofs, and output</a></li><li><a href="#a-lab-that-waits">A lab that waits</a></li><li><a href="#a-fold-and-a-side-road">A fold and a side road</a></li></ol></details></nav>
+<nav class="toc" aria-label="Contents"><details><summary>On this page</summary><ol><li><a href="#every-moment-in-one-place">Every moment in one place</a></li><li><a href="#statements-proofs-and-output">Statements, proofs, and output</a></li><li><a href="#a-formula-read-with-you">A formula, read with you</a></li><li><a href="#a-lab-that-waits">A lab that waits</a></li><li><a href="#a-fold-and-a-side-road">A fold and a side road</a></li></ol></details></nav>
 <section id="every-moment-in-one-place">
 <h2>Every moment in one place</h2>
 <p>The filter met a new message, and it had no idea what to do. That’s the whole problem, and this page is only here to try the look of things. Ask the <span class="term term-idea" tabindex="0" data-term="learner" data-label="Good to know" data-tip="The algorithm that takes the labelled examples and hands back a hypothesis.">learner</span> to keep its <span class="term term-idea" tabindex="0" data-term="empirical risk" data-label="Good to know" data-tip="The share of the training examples that a hypothesis gets wrong. The score you can actually compute.">empirical risk</span> small, and it will. Ask about the <span class="term term-idea" tabindex="0" data-term="true risk" data-label="Good to know" data-tip="The chance that a hypothesis is wrong on a fresh message. The score you care about, and can’t see.">true risk</span>, and it goes quiet. For example, the <span class="term term-mail" tabindex="0" data-term="memorizer" data-label="In the mail room" data-tip="Version one of the filter: it repeats the label of any message it has seen, and says “keep” to the rest.">memorizer</span> is <span class="term term-idea" tabindex="0" data-term="consistent" data-label="Good to know" data-tip="Wrong on none of the training examples. It sounds better than it is.">consistent</span>, which you can check against every <span class="term term-idea" tabindex="0" data-term="example" data-label="Good to know" data-tip="A message together with its label. It’s what a user hands you with one click.">example</span> in the <span class="term term-idea" tabindex="0" data-term="training sequence" data-label="Good to know" data-tip="The labelled examples the learner gets to see, in order, repeats allowed.">training sequence</span>, as in <a class="lesson-link" href="../../../../01-learning-needs-a-bias/3-page/3-page.html" data-title="Learning needs a bias" data-lead="Why does a filter that is perfect on every labelled message still guess like a coin on new ones?">lesson 1</a>.</p>
@@ -277,6 +313,17 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
   table <span class="c-keyword">←</span> <span class="c-keyword">empty</span> hash map
   <span class="c-keyword">return</span> h(x) = table[x] <span class="c-keyword">if</span> x <span class="c-keyword">in</span> table, <span class="c-keyword">else</span> <span class="c-number">0</span></code></pre>
 </section>
+<section id="a-formula-read-with-you">
+<h2>A formula, read with you</h2>
+<div class="k-reader" data-reader>
+<div class="k-reader-math"><div class="display-math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mo fence="true">∣</mo><mrow><mo stretchy="false">{</mo><mi>x</mi><mo>∈</mo><mi>X</mi><mo>:</mo><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo mathvariant="normal">≠</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo stretchy="false">}</mo></mrow><mo fence="true">∣</mo></mrow><mrow><mi mathvariant="normal">∣</mi><mi>X</mi><mi mathvariant="normal">∣</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\htmlClass{fp fp-share}{\frac{\htmlClass{fp fp-count}{\left| \htmlClass{fp fp-set}{\{ x \in X : \htmlClass{fp fp-wrong}{h(x) \neq f(x)} \}} \right|}}{|X|}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="enclosing fp fp-share"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mord">∣</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="enclosing fp fp-count"><span class="minner"><span class="mopen delimcenter" style="top:0em;">∣</span><span class="enclosing fp fp-set"><span class="mopen">{</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="enclosing fp fp-wrong"><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord katex-vbox"><span class="katex-thinbox"><span class="rlap"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="katex-inner"><span class="mord"><span class="mrel"></span></span></span><span class="katex-fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span><span class="mclose">}</span></span><span class="mclose delimcenter" style="top:0em;">∣</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></span></div></div>
+<ol class="k-reader-steps"><li data-part="wrong"><p>Does <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span> miss this message?</p><p class="here"><b>Here:</b> on “01” it says 1, the truth says 0.</p></li><li data-part="set"><p>Collect every message it misses.</p><p class="here"><b>Here:</b> “01” and “10”.</p></li><li data-part="count"><p>Count them.</p><p class="here"><b>Here:</b> 2.</p></li><li data-part="share"><p>Divide by how many there are.</p><p class="here"><b>Here:</b> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">2/4 = 0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span>.</p></li><li data-part="all"><p>The share of all messages that <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span> gets wrong.</p></li></ol>
+<div class="k-reader-code"><pre class="code k-src" data-lang="python"><code>X = [<span class="c-string">"00"</span>, <span class="c-string">"01"</span>, <span class="c-string">"10"</span>, <span class="c-string">"11"</span>]
+h = <span class="c-keyword">lambda</span> x: x[<span class="c-number">1</span>]
+f = <span class="c-keyword">lambda</span> x: x[<span class="c-number">0</span>]
+<span class="c-builtin">print</span>(<span class="fp fp-share"><span class="fp fp-count"><span class="c-builtin">len</span>(<span class="fp fp-set">[x <span class="c-keyword">for</span> x <span class="c-keyword">in</span> X <span class="c-keyword">if</span> <span class="fp fp-wrong"><span class="c-call">h</span>(x) != <span class="c-call">f</span>(x)</span>]</span>)</span> / <span class="c-builtin">len</span>(X)</span>)</code></pre><p class="k-reader-prints">It prints</p><pre class="output"><code>0.5</code></pre></div>
+</div>
+</section>
 <section id="a-lab-that-waits">
 <h2>A lab that waits</h2>
 <p>The lab keeps its second readout back until you’ve touched it once. Symbols get tips too: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">X</mi></mrow><annotation encoding="application/x-tex">\mathcal X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.1464em;">X</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">H</mi></mrow><annotation encoding="application/x-tex">\mathcal H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.0097em;">H</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi mathvariant="script">D</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">L_{\mathcal D}(h)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathcal mtight" style="margin-right:0.0278em;">D</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span></span></span></span>.</p>
@@ -316,7 +363,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 <footer><span>Kit demo.</span><span>Text, figures, labs, and code: <a href="https://github.com/klaygomes/uml-lessons/blob/main/LICENSE">MIT + No Capture License (MITNC-1.1)</a></span></footer>
 <p class="k-credit">This lesson follows chapter 2 of <a href="https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/">Understanding Machine Learning</a> by Shai Shalev-Shwartz and Shai Ben-David (Cambridge University Press, 2014), told our own way.</p>
 </main>
-<aside class="site-onpage"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#every-moment-in-one-place">Every moment in one place</a></li><li><a href="#statements-proofs-and-output">Statements, proofs, and output</a></li><li><a href="#a-lab-that-waits">A lab that waits</a></li><li><a href="#a-fold-and-a-side-road">A fold and a side road</a></li></ul></nav></aside>
+<aside class="site-onpage"><nav aria-label="On this page"><p>On this page</p><ul><li><a href="#every-moment-in-one-place">Every moment in one place</a></li><li><a href="#statements-proofs-and-output">Statements, proofs, and output</a></li><li><a href="#a-formula-read-with-you">A formula, read with you</a></li><li><a href="#a-lab-that-waits">A lab that waits</a></li><li><a href="#a-fold-and-a-side-road">A fold and a side road</a></li></ul></nav></aside>
 </div>
 <script src="../../../../site/site.js" defer></script>
 
@@ -596,6 +643,85 @@ window.Kit = (() => {
       onSolved: () => held.forEach(node => node.classList.remove('k-concealed')),
     });
   });
+  document.querySelectorAll('[data-reader]').forEach((box, number) => {
+    const make = (tag, props) => Object.assign(document.createElement(tag), props);
+    const list = box.querySelector('.k-reader-steps');
+    const steps = [...list.children];
+    const math = box.querySelector('.k-reader-math');
+    const open = make('button', { type: 'button', className: 'k-reader-open quiet', textContent: 'Read it with me' });
+    const back = make('button', { type: 'button', textContent: 'Back' });
+    const next = make('button', { type: 'button', textContent: 'Next' });
+    const close = make('button', { type: 'button', className: 'quiet', textContent: 'Close' });
+    const count = make('span', { className: 'k-count' });
+    const live = make('p', { className: 'k-sr' });
+    live.setAttribute('aria-live', 'polite');
+    const controls = make('div', { className: 'k-reader-controls' });
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Read the formula step by step');
+    controls.append(back, count, next, close);
+    math.after(open, controls, live);
+    list.id = `reader-steps-${number + 1}`;
+    open.setAttribute('aria-controls', list.id);
+    let at = -1;
+    const light = name => {
+      box.querySelectorAll('.fp-lit').forEach(node => node.classList.remove('fp-lit'));
+      const parts = name && name !== 'all' ? box.querySelectorAll(`.fp-${name}`) : [];
+      parts.forEach(node => node.classList.add('fp-lit'));
+      box.classList.toggle('dimmed', parts.length > 0);
+    };
+    const rest = () => light(at < 0 ? null : steps[at].dataset.part);
+    const show = (to, say = true) => {
+      at = Math.min(Math.max(to, 0), steps.length - 1);
+      steps.forEach((li, i) => li.classList.toggle('current', i === at));
+      count.textContent = `${at + 1} of ${steps.length}`;
+      back.setAttribute('aria-disabled', String(at === 0));
+      next.setAttribute('aria-disabled', String(at === steps.length - 1));
+      if (say) live.textContent = steps[at].textContent;
+      rest();
+    };
+    const set = (opened, to = 0) => {
+      box.classList.toggle('open', opened);
+      open.setAttribute('aria-expanded', String(opened));
+      if (opened) show(to);
+      else { at = -1; live.textContent = ''; rest(); }
+    };
+    open.addEventListener('click', () => { set(true); next.focus({ preventScroll: true }); });
+    close.addEventListener('click', () => { set(false); open.focus({ preventScroll: true }); });
+    back.addEventListener('click', () => show(at - 1));
+    next.addEventListener('click', () => show(at + 1));
+    controls.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+      if (e.key === 'Escape') close.click();
+    });
+    const partAt = node => {
+      const part = node.closest?.('.fp');
+      return part && box.contains(part) ? [...part.classList].find(c => c.startsWith('fp-') && c !== 'fp-lit').slice(3) : null;
+    };
+    box.addEventListener('pointerover', e => {
+      if (e.pointerType !== 'mouse') return;
+      const name = partAt(e.target);
+      if (name) light(name); else rest();
+    });
+    box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); });
+    box.addEventListener('click', e => {
+      if (!e.target.closest('.k-reader-math, pre.k-src')) return;
+      const name = partAt(e.target);
+      const step = steps.findIndex(li => li.dataset.part === name);
+      if (box.classList.contains('open')) { if (step >= 0) show(step); }
+      else if (e.target.closest('.k-reader-math')) set(true, Math.max(step, 0));
+      else light(name);
+    });
+    const source = box.querySelector('pre.k-src');
+    if (source && navigator.clipboard) {
+      const copy = make('button', { type: 'button', className: 'k-copy quiet', textContent: 'Copy the program' });
+      copy.addEventListener('click', () => navigator.clipboard.writeText(`${source.textContent}\n`).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Copy did not work'; }));
+      source.after(copy);
+    }
+    box.classList.add('live');
+    open.setAttribute('aria-expanded', 'false');
+  });
+
   const uncover = () => {
     const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     let node = target?.closest('.k-concealed');

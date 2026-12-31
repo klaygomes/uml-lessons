@@ -34,6 +34,25 @@ async function measure(phone) {
     if (held.some(node => node.classList.contains('k-concealed'))) broken.push(`${box.dataset.guess} does not open on “Just tell me”`);
   }
   document.querySelectorAll('.k-concealed').forEach(node => node.classList.remove('k-concealed'));
+  document.querySelectorAll('details').forEach(d => { d.open = true; });
+  for (const [number, box] of [...document.querySelectorAll('[data-reader]')].entries()) {
+    const name = `formula ${number + 1}`;
+    const open = box.querySelector('.k-reader-open');
+    if (!open) { broken.push(`${name} has no “Read it with me”`); continue; }
+    open.click();
+    const list = box.querySelector('.k-reader-steps');
+    const next = box.querySelectorAll('.k-reader-controls button')[1];
+    const heights = new Set();
+    for (const step of list.children) {
+      heights.add(Math.round(box.getBoundingClientRect().height));
+      const part = step.dataset.part;
+      if (part !== 'all' && !box.querySelector('.katex .fp-lit')) broken.push(`${name}: step ${part} lights nothing in the formula`);
+      if (part !== 'all' && box.querySelector('pre.k-src') && !box.querySelector('pre.k-src .fp-lit')) broken.push(`${name}: step ${part} lights nothing in the code`);
+      next.click();
+    }
+    if (heights.size > 1) broken.push(`${name} changes height between steps: ${[...heights].join(', ')}`);
+    box.querySelectorAll('.k-reader-controls button')[2].click();
+  }
   document.querySelectorAll('details.k-fold, details.k-more, details.k-answer, main > .toc details').forEach(d => { d.open = true; });
   document.querySelectorAll('.k-working-body').forEach(body => { body.hidden = false; });
   await new Promise(done => setTimeout(done, 120));
@@ -84,9 +103,13 @@ async function measure(phone) {
   for (const [term, target] of [...tips].filter(([, e]) => !e.matches('a')).concat(links.slice(0, 2))) {
     if (!target.getClientRects().length) continue;
     target.scrollIntoView({ block: 'center', behavior: 'instant' });
-    if (target.matches('a')) target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+    if (target.matches('a')) {
+      for (let i = 0; i < 100 && !document.querySelector('.tip-pop'); i++) {
+        if (i % 25 === 0) target.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+        await new Promise(done => setTimeout(done, 20));
+      }
+    }
     else target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    for (let i = 0; i < 100 && target.matches('a') && !document.querySelector('.tip-pop'); i++) await new Promise(done => setTimeout(done, 20));
     const pop = document.querySelector('.tip-pop');
     if (!pop) { problems.push(`no tip opens for ${term}`); continue; }
     const r = pop.getBoundingClientRect();

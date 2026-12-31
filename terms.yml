@@ -384,54 +384,6 @@ distribution-free:
   lesson: 1
   only: ["1"]
   tip: "The true risk of h: the chance it’s wrong on a fresh message."
-"formula 6":
-  tex: L_S(h) = \frac{1}{m} \left| \{ i \in [m] : h(x_i) \neq y_i \} \right|
-  kind: symbol
-  lesson: 1
-  only: ["1"]
-  tip: "Count the examples h gets wrong, then divide by how many there are. That’s the empirical risk."
-"formula 7":
-  tex: L_{\mathcal D}(h) = \mathbb P_{x \sim \mathcal D}\left[ h(x) \neq f(x) \right]
-  kind: symbol
-  lesson: 1
-  only: ["1"]
-  tip: "The true risk of h is the chance that, on a message drawn from D, h says something else than the truth."
-"formula 8":
-  tex: L_{(\mathcal D, f)}(h)
-  kind: symbol
-  lesson: 1
-  only: ["1"]
-  tip: "The true risk written in full, naming both the distribution D and the true labelling f."
-"formula 9":
-  tex: h(x_i) \neq y_i
-  kind: symbol
-  lesson: 1
-  only: ["1"]
-  tip: "h gets example i wrong: its answer differs from the label."
-"formula 10":
-  tex: h(x) \neq f(x)
-  kind: symbol
-  lesson: 1
-  only: ["1"]
-  tip: "h gets message x wrong: its answer differs from the true label."
-"formula 11":
-  tex: x_i
-  kind: symbol
-  lesson: 1
-  only: ["1"]
-  tip: "The message of example number i."
-"formula 12":
-  tex: y_i
-  kind: symbol
-  lesson: 1
-  only: ["1"]
-  tip: "The label of example number i."
-"formula 13":
-  tex: \{ i \in [m] : \dots \}
-  kind: symbol
-  lesson: 1
-  only: ["1"]
-  tip: "All the positions i, from 1 to m, for which the condition after the colon holds."
 "formula 14":
   tex: \mathcal X = \{0,1\}^4
   kind: symbol

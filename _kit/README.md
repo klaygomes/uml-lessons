@@ -14,7 +14,7 @@ flowchart LR
   TY[terms.yml] --> BL
 ```
 
-`prose.py` and `math.mjs` come from the klay-learning-ladder skill and are never edited from here.
+`prose.py` comes from the klay-learning-ladder skill and is never edited from here. `math.mjs` is the kit’s copy of the skill’s renderer.
 
 ## Files
 
@@ -28,6 +28,8 @@ flowchart LR
 | `build-figures.mjs` | Writes `NAME.html` (wide) and `NAME.phone.html` (phone) per figure, each a standalone diagram that passes diagram-design's `self_check.py` and `verify-geometry.py`, plus `index.json` with captions. |
 | `page.py` | Builds the page and runs the build checks. |
 | `moments.py` | Turns the `:::` blocks of the lesson text into HTML. |
+| `reader.py` | The `::: formula` block. |
+| `math.mjs` | Renders the math with KaTeX from `LEARNING_LADDER_HOME`. |
 | `blocks.py` | Finds statements, proofs and program output, and links mentions of earlier lessons. |
 | `terms.py` | Marks term mentions from `terms.yml` and lists the symbol tips of a page. |
 | `chrome.py` | Top bar, chapter list, banner, page contents, previous and next, and the closing credit to the book (chapter number from the lesson number). |
@@ -82,7 +84,36 @@ The writer's syntax and when to use each block are in `docs/style.md`. An unknow
 | `::: romanesco`, `broccoli`, `cauliflower` | The cast. |
 | `::: guess` | A question, two to five options as `- label: reaction` with `+` instead of `-` on the right one (the label ends at the first `: `), then optionally a line with `---` and the reveal. A later `::: /guess` in the same section also holds back everything in between. Uses `Kit.ask`, so the shell needs `lab.js` and `page.js`. Without them (plain text, no JavaScript) and in print, all of it shows. |
 | `::: fold Title` | A closed `<details>`. May hold anything, other blocks included, but no `##` heading and no other fold. Opens when a link or a search result points inside it, and prints open. |
+| `::: formula` | A formula read step by step. See below. |
 | `::: steps` | Numbered steps; each step ends with a `Why: ...` line. For proofs; may sit between `*Proof.*` and `\blacksquare`. |
+
+### A formula read step by step
+
+````
+::: formula
+\[ \part{risk}{L_S(h)} = \frac{1}{m} \part{count}{| ... \part{wrong}{h(x_i) \neq y_i} ... |} \]
+
+```python
+<<risk|L_S>> = <<count|len([... if <<wrong|h(x) != y>>])>> / len(S)
+print(L_S)
+```
+
+```text
+0.25
+```
+
+- wrong: One sentence about the piece.
+  Here: the same step on the small example.
+- all: The whole formula in plain words.
+:::
+````
+
+- `\part{name}{...}` names a piece of the formula, `<<name|...>>` the code that does the same job. Both may nest, and one name may mark several places. `all` lights everything.
+- The build stops when a step or a code mark names a part the formula does not have, when a step has no code, when the program fails, or when its output differs from the `text` fence. It runs with `python3 -I`.
+- Code is optional: leave out both fences.
+- The program is shown whole, with only the current piece lit: a program that grows step by step starts in its middle, because the steps go from the inside of the formula out.
+- Pointing at or tapping a piece lights its partner. Without JavaScript, in print and in `1-prose.html` the steps are a plain list.
+- The formula gets no symbol tips. `_kit/math.mjs` is the skill's renderer with KaTeX `trust` limited to `\htmlClass`.
 
 `[text](#figure-NAME)` and `[text](https://...)` become links. Pointing at a figure link shows the figure.
 

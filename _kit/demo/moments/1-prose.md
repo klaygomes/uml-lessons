@@ -124,6 +124,33 @@ Memorize(S):
   return h(x) = table[x] if x in table, else 0
 ```
 
+## A formula, read with you
+
+::: formula
+\[ \part{share}{\frac{\part{count}{\left| \part{set}{\{ x \in X : \part{wrong}{h(x) \neq f(x)} \}} \right|}}{|X|}} \]
+
+```python
+X = ["00", "01", "10", "11"]
+h = lambda x: x[1]
+f = lambda x: x[0]
+print(<<share|<<count|len(<<set|[x for x in X if <<wrong|h(x) != f(x)>>]>>)>> / len(X)>>)
+```
+
+```text
+0.5
+```
+
+- wrong: Does \(h\) miss this message?
+  Here: on “01” it says 1, the truth says 0.
+- set: Collect every message it misses.
+  Here: “01” and “10”.
+- count: Count them.
+  Here: 2.
+- share: Divide by how many there are.
+  Here: \(2/4 = 0.5\).
+- all: The share of all messages that \(h\) gets wrong.
+:::
+
 ## A lab that waits
 
 The lab keeps its second readout back until you’ve touched it once. Symbols get tips too: \(\varepsilon\), \(\delta\), \(m\), \(\mathcal X\), \(\mathcal H\) and \(L_{\mathcal D}(h)\).

@@ -3,6 +3,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reader
+
 BOOK = re.compile(r"(?i)\bthe book\b|\bbook's|\bchapter [0-9]|\bsection [0-9]|\b(theorem|corollary|lemma|definition|exercise) [0-9]")
 
 
@@ -10,6 +13,7 @@ def check(folder):
     src = (Path(folder) / "1-prose.md").read_text(encoding="utf-8")
     fences = re.findall(r"```(\w*)\n(.*?)```", src, re.S)
     failing = []
+    fences = [(lang, reader.unmark(code, sys.exit)[0] if lang == "python" else code) for lang, code in fences]
     for i, (lang, code) in enumerate(fences, 1):
         if lang == "python" and subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, timeout=600).returncode:
             failing.append(i)

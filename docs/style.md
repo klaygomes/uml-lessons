@@ -53,7 +53,7 @@ The owner's own words: "don't forget the playfulness, the adaptation must be fun
 
 The owner finds some lessons, figures, and labs very complex and hard to understand. A new voice alone doesn't fix that. Explaining better comes first, jokes second.
 
-- **Two layers.** The main path is one sitting: about 4,000 to 5,000 words, and complete as a story. It holds the ideas, the smallest cases, each result in a plain bold sentence with its exact statement, the trick of each proof in two or three sentences, and the labs. One click away, in a `::: fold`, sits everything a careful reader wants: full proofs, long derivations, the symbol-by-symbol reading of a formula, simulations, pseudocode with its cost, and the build-it challenge. Folding isn't dropping: what's in a fold is as well written and as complete as the rest. The main path never depends on something that only a fold says.
+- **Two layers.** The main path is one sitting: about 4,000 to 5,000 words, and complete as a story. It holds the ideas, the smallest cases, each result in a plain bold sentence with its exact statement, the trick of each proof in two or three sentences, and the labs. One click away, in a `::: fold`, sits everything a careful reader wants: full proofs, long derivations, simulations, pseudocode with its cost, and the build-it challenge. Folding isn't dropping: what's in a fold is as well written and as complete as the rest. The main path never depends on something that only a fold says.
 - **Say it once.** The same number or claim appears in the text, or in the figure, or in the code. Not in all three, and not again in "What people get wrong" and in the recap.
 - **Every question has an answer on the page**, folded under it (`:::: answer Check your answer`), the concept check included. Somebody learning alone must be able to find out whether they got it. The sheet keeps the longer version for a teacher.
 - **On a phone**, the point of a formula or a line of code is visible without scrolling: break long ones into two lines.
@@ -81,6 +81,7 @@ A moment replaces explanation. It never repeats it. Turn a paragraph into a scen
 | Stop for a second | A question worth a thought, without an answer yet | `::: think` |
 | Recap | Once, near the end: three to five things worth keeping | `::: recap` |
 | Steps | A proof or derivation, one move at a time, each with a `Why:` line. May sit inside a fold | `::: steps`, see `_kit/README.md` |
+| Formula | A display formula with more than about three pieces. The reader walks through it from the inside out, one piece and one sentence at a time, with the same piece of the Python lit beside it. It replaces a symbol-by-symbol fold and a separate program | `::: formula`, see `_kit/README.md`. Every step has a `Here:` line on the story’s small example, and says so where the code does not match the math one to one |
 | Fold | See "Two layers". The title says what the reader finds inside, such as "The full proof, in five steps" | `::: fold Title`. May hold `[[slot]]`, code, tables, and statements |
 
 A lesson has a recap and two to five other moments, where the idea is hard. Vary them, so that neighboring lessons don't have the same shape. The math inside a moment uses the same `\( \)`.
