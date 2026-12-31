@@ -118,14 +118,13 @@
     ]
   },
   "certificate": {
-    "norm": "l1",
-    "B": 4,
+    "norm": "l2",
+    "B": 3,
     "m": 50000,
-    "ramp": 0.03,
-    "complexity": 0.1717,
-    "confidence": 0.0152,
-    "total": 0.2169,
-    "target": 0.15,
+    "ramp": 0.02,
+    "complexity": 0.1342,
+    "confidence": 0.0121,
+    "total": 0.1663,
     "vc": 37.1
   }
 }

@@ -60,14 +60,14 @@ def balls():
 
 def certificate():
     m, delta, d = 50_000, 0.05, 50_000
-    ramp, B = 0.03, 4
-    complexity = 2 * B * 1 * sqrt(2 * log(2 * d) / m)
-    confidence = sqrt(2 * log(16 / delta) / m)
+    ramp, B, R = 0.02, 3, 5
+    complexity = 2 * B * R / sqrt(m)
+    confidence = sqrt(2 * log(2 / delta) / m)
     top = 4 + 2 * sqrt(d * log(2 * e * m / d))
     vc = top / (delta * sqrt(2 * m))
-    return {"norm": "l1", "B": B, "m": m, "ramp": ramp, "complexity": round(complexity, 4),
+    return {"norm": "l2", "B": B, "m": m, "ramp": ramp, "complexity": round(complexity, 4),
             "confidence": round(confidence, 4), "total": round(ramp + complexity + confidence, 4),
-            "target": 0.15, "vc": round(vc, 1)}
+            "vc": round(vc, 1)}
 
 
 out = {"split": split(), "fit_noise": fit_noise(), "bounded_differences": bounded_differences(),

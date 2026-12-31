@@ -163,7 +163,7 @@
 
   function valueAt(cls, d, m) {
     const c = CLASSES[cls];
-    if (c.kind === 'every') return 0.5;
+    if (c.kind === 'every') return 1;
     if (c.kind === 'finite') return toyExact();
     const row = curve(d).find(r => r.m === m);
     return c.B * (c.kind === 'l2' ? row.l2 : row.l1);
@@ -172,8 +172,7 @@
   function fit(cls, d, m, signs) {
     const c = CLASSES[cls];
     if (c.kind === 'every') {
-      const contrib = signs.map(s => (s > 0 ? 1 : 0));
-      return { value: contrib.reduce((t, x) => t + x, 0) / m, contrib, best: 'a 1 under every + sign' };
+      return { value: 1, contrib: signs.map(() => 1), best: 'a verdict that agrees with every coin' };
     }
     if (c.kind === 'finite') {
       const scores = TOY.map(a => a.reduce((t, ai, i) => t + signs[i] * ai, 0));

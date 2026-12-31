@@ -1,0 +1,102 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+Rademacher complexity:
+  kind: idea
+  tip: "How well the best member of a class can follow coin flips on your messages, on average."
+  formal: \(R(A) = \frac1m \mathbb E_\sigma [\sup_{\mathbf a \in A} \sum_i \sigma_i a_i]\), with fair signs \(\sigma_i = \pm 1\).
+random signs:
+  also: [random sign]
+  kind: idea
+  tip: "A coin flip per message, counted as +1 or −1."
+  formal: Also called Rademacher variables.
+loss class:
+  kind: idea
+  tip: "One loss function for each hypothesis: what it pays on any example."
+  formal: \(\mathcal F = \ell \circ \mathcal H = \{z \mapsto \ell(h, z) : h \in \mathcal H\}\).
+loss vector:
+  also: [loss vectors]
+  kind: idea
+  tip: "What one hypothesis pays on each of your examples, in a list."
+  formal: \((f(z_1), \dots, f(z_m))\).
+match:
+  kind: idea
+  only: ["26"]
+  not: ["to match"]
+  tip: "Agreements minus disagreements with the coins, per message. 1 is perfect, 0 is half right."
+representativeness:
+  kind: idea
+  tip: "How well a sample stands in for all the mail: the gap between a hypothesis’s true risk and what it shows on the sample."
+  formal: Here one-sided, \(\sup_{f \in \mathcal F} (L_{\mathcal D}(f) - L_S(f))\).
+symmetrization:
+  kind: idea
+  tip: "The argument that a second sample could have been yours, so coins may decide which example goes where."
+confidence term:
+  kind: idea
+  tip: "What a bound adds to pay for having only one batch of labels."
+data-dependent bound:
+  kind: idea
+  tip: "A bound that measures how rich the class is on the very examples you trained on."
+McDiarmid’s inequality:
+  also: [McDiarmid]
+  kind: idea
+  tip: "A quantity built from many independent draws, none of which can push it far, stays close to its average."
+bounded differences:
+  kind: idea
+  tip: "Changing any one input moves the output only a little."
+  formal: By at most a constant \(c\).
+ramp loss:
+  also: [ramp risk]
+  kind: idea
+  tip: "0 for a message that is safely right, 1 for a wrong one, and a straight ramp between."
+  formal: \(\min\{1, \max\{0, 1 - y\langle \mathbf w, \mathbf x\rangle\}\}\).
+contraction lemma:
+  also: [contraction]
+  kind: idea
+  tip: "Squashing every entry through a function that stretches little cannot make a set follow coins much better."
+convex hull:
+  kind: idea
+  tip: "Everything you can get by mixing members of a set with weights that are never negative and add to 1."
+radius:
+  kind: idea
+  not: ["a radius", "real radius", "of radius"]
+  tip: "A distance that sets a limit, under the conditions its sentence gives."
+norm budget:
+  kind: idea
+  tip: "The cap on the length of the weight vector."
+  formal: \(\|\mathbf w\| \le B\).
+"symbol rademacher of losses":
+  symbol: "R ( cal F ∘ S )"
+  kind: symbol
+  tip: "How well the class’s losses on your messages can follow coin flips."
+"symbol loss vectors":
+  symbol: "cal F ∘ S"
+  kind: symbol
+  tip: "All the loss vectors the class can produce on the examples in S."
+"formula norm infinity":
+  tex: \|\mathbf x\|_\infty
+  kind: symbol
+  tip: "The largest entry of x, ignoring signs."
+"formula signed sum":
+  tex: \mathbf v = \sum_i \sigma_i \mathbf x_i
+  kind: symbol
+  only: ["26"]
+  tip: "The messages added up, each with its coin’s sign."
+"formula cross term":
+  tex: \sigma_i \sigma_j \langle \mathbf x_i, \mathbf x_j \rangle
+  kind: symbol
+  only: ["26"]
+  tip: "The overlap of two messages, with the two coins multiplied: plus or minus with equal chance."
+"formula one push":
+  tex: 2c/m
+  kind: symbol
+  only: ["26"]
+  tip: "The most one changed message can move an average of m losses that lie between minus c and c."
+"formula confidence price":
+  tex: \sqrt{\log(1/\delta)}
+  kind: symbol
+  only: ["26"]
+  tip: "Grows very slowly as the failure chance δ gets smaller."
+"formula ball over root":
+  tex: BR/\sqrt m
+  kind: symbol
+  only: ["26"]
+  tip: "Weight budget times message length, over the root of the number of messages."

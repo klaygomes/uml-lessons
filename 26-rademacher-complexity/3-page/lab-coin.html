@@ -1,0 +1,23 @@
+<style>
+.coin .coin-body:not([hidden]), .coin [data-k="table"]:not([hidden]) { display: grid; gap: var(--space-2); }
+.coin .coin-mail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.coin .coin-msg { display: grid; gap: var(--space-1); justify-items: center; text-align: center; border: var(--line-hair) solid var(--rule); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-2); font-family: var(--font-ui); font-size: var(--text-caption); overflow-wrap: anywhere; }
+.coin .coin-face { font-family: var(--font-mono); font-size: var(--text-h3); font-weight: var(--weight-bold); }
+.coin .coin-msg button { justify-content: center; }
+.coin .coin-table { font-family: var(--font-mono); font-size: var(--text-caption); font-variant-numeric: tabular-nums; border-collapse: collapse; width: 100%; margin: 0; }
+.coin .coin-table th, .coin .coin-table td { text-align: left; padding: var(--space-1) var(--space-2); border-bottom: var(--line-hair) solid var(--rule); }
+.coin .coin-table th { color: var(--ink-soft); font-weight: var(--weight-regular); }
+.coin button.k-primary { background: var(--input); border-color: var(--input); color: var(--paper); font-weight: var(--weight-bold); }
+.coin .coin-sum { font-weight: var(--weight-bold); }
+</style>
+<div class="lab coin" id="lab-coin">
+  <p data-k="ask"></p>
+  <div class="coin-mail" data-k="mail"></div>
+  <div class="row" data-k="picks"></div>
+  <div class="readout" aria-live="polite"><p data-k="say"></p></div>
+  <div data-k="table" hidden></div>
+  <div class="row">
+    <button type="button" class="k-primary" data-k="next" hidden></button>
+    <button type="button" data-k="reset" hidden>Reset</button>
+  </div>
+</div>

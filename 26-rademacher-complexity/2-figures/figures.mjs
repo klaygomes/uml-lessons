@@ -4,7 +4,10 @@ const DATA = JSON.parse(readFileSync(new URL('../data/figures.json', import.meta
 
 export default k => {
   const { g, line, path, rect, circle, text, step, arrow, axes, fmt } = k;
-  const T = (x, y, s, cls = 'k-label', anchor = 'start') => text(x, y, s, { anchor, cls });
+  const T = (x, y, s, cls = 'k-label', anchor = 'start') => {
+    const out = text(x, y, s, { anchor, cls });
+    return /k-math|k-note/.test(cls) ? String(out).replace(/ᵢ/g, '<tspan baseline-shift="sub" font-size="70%">i</tspan>') : out;
+  };
   const r2 = v => Math.round(v * 100) / 100;
   const minus = s => String(s).replace(/-/g, '−');
   const appear = (d, len = 0.8) => ({ k: 'in', d, len });
@@ -58,7 +61,7 @@ export default k => {
       const X = i => x0 + i * cw + cw / 2;
       const out = [T(x0 - 34, y0, title, 'k-name')];
       D.sigma.forEach((s, i) => out.push(signArrow(sl, X(i), y0 + 30, s)));
-      out.push(T(scoreX, y0 + 34, 'score', 'k-tick', 'end'));
+      out.push(T(scoreX, y0 + 34, 'fit', 'k-tick', 'end'));
       rows.forEach(([name, vec, score, best], r) => {
         const y = y0 + 74 + r * 32;
         if (best) out.push(rect(x0 - 46, y - 15, scoreX - x0 + 52, 30, { cls: 'k-row-tint' }));
@@ -73,11 +76,11 @@ export default k => {
     const L1 = ph ? [54, 28, 296] : [58, 34, 280];
     const R1 = ph ? [54, 238, 296] : [362, 34, 584];
     const out = [
-      ...panel(L1[0], L1[1], 'three hypotheses', left, L1[2]),
+      ...panel(L1[0], L1[1], 'three filters', left, L1[2]),
       ...panel(R1[0], R1[1], 'every loss vector', right, R1[2]),
     ];
     const ny = ph ? 368 : 196, nx = ph ? 20 : 328;
-    out.push(T(nx, ny, 'score = (1/m) Σᵢ σᵢ aᵢ', 'k-math'));
+    out.push(T(nx, ny, 'fit = (1/m) Σᵢ σᵢ aᵢ', 'k-math'));
     out.push(T(nx, ny + 24, ph ? 'arrow up: σᵢ = +1; down: σᵢ = −1' : 'arrow up: σᵢ = +1, down: σᵢ = −1', 'k-tick'));
     out.push(T(nx, ny + 44, ph ? 'tinted row: the best fit' : 'tinted row: the class’s best fit', 'k-tick'));
     return out;
@@ -273,10 +276,8 @@ export default k => {
     const out = [];
     segs.forEach(([v, cls]) => { out.push(rect(X(acc), y, X(acc + v) - X(acc), h, { cls })); acc += v; });
     out.push(T(X(C.total) + 8, y + h / 2 + 5, fmt(C.total, 4), 'k-num-accent'));
-    out.push(line(X(C.target), y - 22, X(C.target), y + h + 8, { cls: 'l26-target' }));
-    out.push(k.masked(X(C.target), y - 28, 'target 0.15', { anchor: 'middle', cls: 'k-num' }));
-    out.push(T(ph ? 16 : 16, ph ? y - 46 : y + h / 2 + 5, ph ? 'certificate: ℓ1 budget B = 4' : 'certificate', ph ? 'k-name' : 'k-name'));
-    if (!ph) out.push(T(16, y + h / 2 + 23, 'ℓ1 budget B = 4', 'k-tick'));
+    out.push(T(ph ? 16 : 16, ph ? y - 46 : y + h / 2 + 5, ph ? 'certificate: length ≤ 3' : 'certificate', ph ? 'k-name' : 'k-name'));
+    if (!ph) out.push(T(16, y + h / 2 + 23, 'length ≤ 3', 'k-tick'));
     out.push(rect(x0, vy, x1 - x0 - 14, h, { cls: 'l26-vc' }));
     out.push(path(`M${x1 - 10} ${vy - 4}L${x1 - 18} ${vy + h + 4}M${x1 - 2} ${vy - 4}L${x1 - 10} ${vy + h + 4}`, { cls: 'l26-break' }));
     out.push(T(x1 - 26, vy + h / 2 + 5, `${C.vc}, far off the scale`, 'l26-vc-text', 'end'));
@@ -296,6 +297,38 @@ export default k => {
       out.push(rect(kx, kyy - 11, 16, 14, { cls }), T(kx + 24, kyy + 1, s, 'k-label'));
     });
     if (ph) out.push(T(16, 30, 'm = 50,000 labels', 'k-tick'));
+    return out;
+  };
+
+  const walk = L => {
+    const ph = L.phone, sl = L.slug;
+    const ang = [0, 40, 95, 140], sig = [1, 1, 1, -1];
+    const x = ang.map(a => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]);
+    const u = ph ? 30 : 34;
+    const panel = (cx, cy, title) => [
+      circle(cx, cy, 2 * u, { cls: 'l26-ring' }),
+      circle(cx, cy, 3, { cls: 'l26-dot' }),
+      T(cx, cy - 4 * u - 14, title, 'k-name', 'middle'),
+    ];
+    const A = ph ? [130, 190] : [160, 180], B = ph ? [160, 470] : [440, 180];
+    const out = [...panel(A[0], A[1], 'one flip: + + + −'), ...panel(B[0], B[1], 'all 16 flips')];
+    let px = A[0], py = A[1];
+    x.forEach((v, i) => {
+      const nx = px + sig[i] * v[0] * u, ny = py - sig[i] * v[1] * u;
+      out.push(arrow(sl, [[px, py], [nx, ny]], { cls: 'spoke l26-u' }));
+      out.push(T((px + nx) / 2 + [0, 8, -10, 8][i], (py + ny) / 2 + [20, 14, 2, -8][i], `${sig[i] > 0 ? '+' : '−'}x${sub[i]}`, 'k-label', ['middle', 'start', 'end', 'start'][i]));
+      px = nx; py = ny;
+    });
+    out.push(line(A[0], A[1], px, py, { cls: 'l26-sum' }), circle(px, py, 5.5, { cls: 'l26-best' }));
+    out.push(T(px + 6, py + 18, 'v', 'k-math'));
+    for (let c = 0; c < 16; c++) {
+      let sx = 0, sy = 0;
+      x.forEach((v, i) => { const s = (c >> i) & 1 ? -1 : 1; sx += s * v[0]; sy += s * v[1]; });
+      out.push(circle(B[0] + sx * u, B[1] - sy * u, 4.5, { cls: 'l26-best' }));
+    }
+    out.push(T(A[0], A[1] + 2 * u + 24, 'dashed circle: length √4 = 2', 'k-tick', 'middle'));
+    out.push(T(B[0], B[1] + 4 * u - (ph ? 16 : 26), 'squared lengths average exactly 4', 'k-tick', 'middle'));
+    out.push(T(A[0], A[1] + 2 * u + 46, 'all in a line would reach 4', 'k-tick', 'middle'));
     return out;
   };
 
@@ -327,6 +360,7 @@ export default k => {
     '.k-fig .l26-vc { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-hair); }',
     '.k-fig .l26-vc-text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }',
     '.k-fig .l26-break { stroke: var(--ink-soft); stroke-width: var(--line-strong); }',
+    '.k-fig .l26-sum { stroke: var(--accent); stroke-width: var(--line-strong); }',
   ].join(' ');
 
   const fig = (name, size, title, desc, caption, body, steps = 0) => ({
@@ -341,8 +375,8 @@ export default k => {
       'Writing the split as signs turns the gap between the two halves into a signed sum of the losses. For h₃ it is 2/3: wrong on two of three in the first half, right on all of the second.',
       split),
     fig('fit-noise', [264, 432], 'Fitting one draw of noise',
-      'One sign vector, drawn as arrows over six examples: up, up, up, up, down, down. Left panel, three hypotheses: h₁ (0 0 1 0 0 0) scores 1/6, h₂ (0 1 1 0 1 0) scores 1/6, h₃ (1 0 0 1 0 0) scores 1/3 and is the best fit, in a tinted row. Right panel, every loss vector: the best is 1 1 1 1 0 0, a 1 under every up arrow, scoring 2/3. Below: score = (1/m) Σᵢ σᵢ aᵢ.',
-      'Rich classes fit noise. On this draw the best of three hypotheses scores 1/3, while the class of every loss vector puts a 1 under every up arrow and scores 2/3. R is the average best fit over all draws.',
+      'One sign vector, drawn as arrows over six examples: up, up, up, up, down, down. Left panel, three filters: h₁ (0 0 1 0 0 0) scores 1/6, h₂ (0 1 1 0 1 0) scores 1/6, h₃ (1 0 0 1 0 0) scores 1/3 and is the best fit, in a tinted row. Right panel, every loss vector: the best is 1 1 1 1 0 0, a 1 under every up arrow, scoring 2/3. Below: fit = (1/m) Σᵢ σᵢ aᵢ.',
+      'Rich classes fit noise. On this flip the best of three filters fits 1/3, while the class of every loss vector puts a 1 under every up arrow and fits 2/3. R is the average best fit over all flips.',
       fitNoise),
     fig('ghost', [320, 348], 'Swapping a pair',
       'Two rows of six boxes: the training sequence S, z₁ to z₆, on top, and the ghost sample S′, z′₁ to z′₆, below, each pair joined by a dotted line. Pairs 2 and 5 are swapped: z′₂ and z′₅ sit in the top row, z₂ and z₅ in the bottom row, with curved arrows showing the exchange. Under each pair its sign σⱼ: +1 for the untouched pairs, −1 for the two swapped ones. A note says a swapped pair turns term j, f(z′ⱼ) − f(zⱼ), into f(zⱼ) − f(z′ⱼ), and that the 2m examples keep the same distribution, so the average does not change. In motion: pair 2 swaps, then pair 5, then the signs and the note appear.',
@@ -356,13 +390,17 @@ export default k => {
       'A card with four cells. 1, shift and scale: a cloud of points moved and stretched; moving every vector changes nothing, stretching by −3 multiplies R by 3, 0.1823 becomes 0.5469. 2, mixing: four points and the shape of all their mixes; mixes fit noise no better, 0.1823 stays 0.1823. 3, finite sets: N points around their mean, marked with a cross, inside a dashed circle whose radius is the spread; R is at most spread times the square root of 2 log N, over m; 0.2852 is at most 0.4229 for N = 20. 4, squashing entries: a curve of slope at most 1 applied to every entry; R cannot grow, 0.7270 becomes 0.2802.',
       'Four rules build the complexity of a complicated set from simple pieces: moving adds nothing and stretching multiplies, mixing adds nothing, a finite set grows only like √(log N), and squashing every entry can only lower R.',
       calculus),
+    fig('walk', [330, 640], 'A signed sum is a random walk',
+      'Two panels in the plane. Left, one flip of signs plus, plus, plus, minus on four messages of length 1: the signed arrows are laid tip to tail from a centre dot, and an orange line from the centre to the end is their sum v. A dashed circle of radius 2, the square root of 4, is drawn around the centre; laid all in one line the arrows would reach 4. Right, the end points of the sum for all 16 flips, scattered inside and outside the same circle; their squared distances from the centre average exactly 4.',
+      'Four messages of length 1. Some flips carry the sum far and some bring it home, but its squared length averages exactly 4, the number of messages. So the sum is typically about √m long, not m.',
+      walk),
     fig('balls', [324, 776], 'The best weight vector on each ball',
       `Two panels of the weight plane, w₁ across and w₂ up. Left, the disc ‖w‖₂ ≤ 1; right, the diamond ‖w‖₁ ≤ 1. In both, the vector u = (${B.u[0]}, ${B.u[1]}) is an arrow from the origin, and a dashed line along which the score ⟨w, u⟩ is constant slides away from the origin until it last touches the shape. On the disc it touches at the point along u, with largest score ‖u‖₂ = ${fmt(B.l2)}. On the diamond it touches at the corner (1, 0), with largest score ‖u‖∞ = ${fmt(B.linf)}. In motion: the lines slide out, then the touching points and their scores appear.`,
       `The largest score ⟨w, u⟩ over the disc is reached along u and equals ‖u‖₂; over the diamond it is reached at a corner and equals ‖u‖∞, the largest entry of u.`,
       balls, 2),
     fig('certificate', [282, 384], 'What the certificate is made of',
-      `Two horizontal bars on a scale of certified true risk from 0 to 0.3, at m = 50,000 labels. Top, the certificate for the ℓ1 budget B = 4: training ramp risk ${fmt(C.ramp)}, then the complexity term ${fmt(C.complexity, 4)}, then the confidence term ${fmt(C.confidence, 4)}, adding up to ${fmt(C.total, 4)}, past the dashed target line at 0.15. Bottom, the VC route, a grey bar that runs off the right edge, labelled ${C.vc}, far off the scale.`,
-      `A certificate is three terms stacked: training ramp risk, complexity term and confidence term. For the ℓ1 budget B = 4 they add up to ${fmt(C.total, 4)}, past the 0.15 target; the VC route, ${C.vc}, is off the scale.`,
+      `Two horizontal bars on a scale of certified true risk from 0 to 0.3, at m = 50,000 labels. Top, the certificate for weight vectors of length at most 3: training ramp risk ${fmt(C.ramp)}, then the complexity term ${fmt(C.complexity, 4)}, then the confidence term ${fmt(C.confidence, 4)}, adding up to ${fmt(C.total, 4)}. Bottom, the VC route, a grey bar that runs off the right edge, labelled ${C.vc}, far off the scale.`,
+      `A certificate is three terms stacked: training ramp risk, complexity term and confidence term. For length at most 3, with a training risk of ${fmt(C.ramp)}, they add up to ${fmt(C.total, 4)}. The VC route, ${C.vc}, is off the scale.`,
       certificate),
   ];
 };
