@@ -1,6 +1,21 @@
 # Term tips
 
-`terms.yml` at the root gives a word or a symbol its mark and its tip. Nothing is written in the lesson text.
+A `terms.yml` gives a word or a symbol its mark and its tip. Nothing is written in the lesson text.
+
+| File | Holds | Who edits it |
+|---|---|---|
+| `NN-slug/terms.yml` | What lesson NN introduces or redefines | That lesson's author, and nobody else |
+| `terms.yml` at the root | Entries for the whole course | The lead |
+
+A lesson file has the same format, and `lesson:` may be left out: it is that lesson. An entry is in force from its lesson on, and a later entry for the same thing replaces it from there on. "The same thing" is the same word (the entry's name, whatever the case), the same `symbol:`, or the same `tex:`.
+
+```yaml
+label:
+  kind: mail
+  tip: "Which side of the line the message is on, +1 for junk and -1 for keep."
+```
+
+Put that in `09a-halfspaces-perceptron/terms.yml`, and lessons up to 8 keep their tip, while 9a and after show this one. To stop showing an old tip without a new one, add the entry with `only: ["N"]` naming the lessons where it is true.
 
 ```mermaid
 flowchart TD
@@ -29,7 +44,7 @@ hypothesis class:
 | Key | Meaning |
 |---|---|
 | `kind` | `idea` (a concept), `mail` (a thing from the mail room story), `symbol` |
-| `lesson` | The lesson that introduces it, as in `series.md` |
+| `lesson` | The lesson that introduces it, as in `series.md`. Left out in a lesson’s own file |
 | `formal` | Optional. The exact version, one line, unquoted, math allowed, rendered by the build |
 | `also` | Other spellings. A plain plural with `s` is found anyway |
 | `not` | Phrases to leave alone, such as `"for example"` |

@@ -1,4 +1,5 @@
 """The course plan, its parts, and the terms, read from series.md and terms.yml."""
+import functools
 import json
 import re
 from pathlib import Path
@@ -22,6 +23,14 @@ def folder(number):
     return next(iter(sorted(ROOT.glob(f"{int(digits):02d}{part}-*/"))), None)
 
 
+@functools.lru_cache(maxsize=None)
+def heading(lesson_folder):
+    prose = lesson_folder / "1-prose.md"
+    if not prose.exists():
+        return None
+    return next((line[2:].strip() for line in prose.read_text(encoding="utf-8").splitlines() if line.startswith("# ")), None)
+
+
 def plan():
     text = (ROOT / "series.md").read_text(encoding="utf-8")
     section = text.split("## Course plan", 1)[1].split("\n## ", 1)[0]
@@ -29,7 +38,8 @@ def plan():
     for line in section.splitlines():
         m = re.match(r"\| (\d+[ab]?) \| ([^|]+) \| ([^|]+) \|", line)
         if m:
-            rows.append({"n": m.group(1), "title": m.group(2).strip(), "lead": m.group(3).strip(), "folder": folder(m.group(1))})
+            at = folder(m.group(1))
+            rows.append({"n": m.group(1), "title": (at and heading(at)) or m.group(2).strip(), "lead": m.group(3).strip(), "folder": at})
     return rows
 
 
@@ -57,22 +67,56 @@ def scalar(text):
     return text
 
 
-def terms(path=ROOT / "terms.yml"):
+def read_terms(path, lesson=None):
     found, name = {}, None
+    where = path.relative_to(ROOT)
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if not line.startswith(" "):
             name = scalar(line.rstrip().rstrip(":"))
             if name in found:
-                raise SystemExit(f"{path.name}:{number}: {name} is there twice")
+                raise SystemExit(f"{where}:{number}: {name} is there twice")
             found[name] = {}
         else:
             key, sep, value = line.strip().partition(":")
             if not sep or name is None:
-                raise SystemExit(f"{path.name}:{number}: expected 'key: value'")
+                raise SystemExit(f"{where}:{number}: expected 'key: value'")
             found[name][key] = scalar(value)
     for name, entry in found.items():
+        if lesson:
+            entry.setdefault("lesson", lesson)
         if not {"kind", "tip", "lesson"} <= set(entry):
-            raise SystemExit(f"{path.name}: {name} needs kind, lesson and tip")
+            raise SystemExit(f"{where}: {name} needs kind, lesson and tip")
     return found
+
+
+def identity(name, entry):
+    if "symbol" in entry:
+        return "symbol", entry["symbol"]
+    if "tex" in entry:
+        return "tex", entry["tex"]
+    return "word", name.lower()
+
+
+def terms(number=None):
+    """The entries in force in lesson `number` (all lessons when None): the latest one for each word wins."""
+    rows = plan()
+    rank = {row["n"]: i for i, row in enumerate(rows)}
+    here = rank.get(number, -1) if number else len(rows)
+    sources = [read_terms(ROOT / "terms.yml")]
+    sources += [read_terms(row["folder"] / "terms.yml", row["n"]) for row in rows[:here + 1]
+                if row["folder"] and (row["folder"] / "terms.yml").exists()]
+    latest = {}
+    for found in sources:
+        for name, entry in found.items():
+            at = rank.get(str(entry["lesson"]), len(rows) + 1)
+            key = identity(name, entry)
+            if at <= here and (key not in latest or at >= latest[key][0]):
+                latest[key] = at, name, entry
+    result = {}
+    for _, name, entry in latest.values():
+        if number and number not in entry.get("only", [number]):
+            continue
+        result[f"{name} ({entry['lesson']})" if name in result else name] = entry
+    return result

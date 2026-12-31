@@ -44,12 +44,22 @@ def read(path, cache):
     return cache[path]
 
 
-def term_problems(rows):
-    terms = course.terms()
-    known = {form.lower() for name, e in terms.items() for form in [name, *e.get("also", [])]}
+def all_entries(rows):
+    found = [(name, e, "terms.yml") for name, e in course.read_terms(course.ROOT / "terms.yml").items()]
+    for row in rows:
+        path = row["folder"] and row["folder"] / "terms.yml"
+        if path and path.exists():
+            found += [(name, e, f"{row['folder'].name}/terms.yml") for name, e in course.read_terms(path, row["n"]).items()]
+    return found
+
+
+def term_problems(rows, checked):
+    entries = all_entries(rows if len(checked) > 1 else [r for r in rows if rows.index(r) <= rows.index(checked[0])])
+    known = {form.lower() for name, e, _ in entries for form in [name, *e.get("also", [])]}
     order = {row["n"]: i for i, row in enumerate(rows)}
-    problems = [f"terms.yml: {name} is introduced in unknown lesson {e['lesson']}" for name, e in terms.items() if str(e["lesson"]) not in order]
-    started = {str(e["lesson"]) for e in terms.values()}
+    problems = [f"{where}: {name} is introduced in unknown lesson {e['lesson']}" for name, e, where in entries if str(e["lesson"]) not in order]
+    wanted = {row["n"] for row in checked}
+    started = {str(e["lesson"]) for _, e, _ in entries} & wanted
     table = (course.ROOT / "series.md").read_text(encoding="utf-8").split("## Lessons", 1)[1].split("\n## ", 1)[0]
     for line in table.splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
@@ -59,7 +69,7 @@ def term_problems(rows):
                 if word and not any(word == k or k.startswith(f"{word} ") for k in known):
                     problems.append(f"series.md: lesson {cells[0]} introduces “{word}” and terms.yml has no tip for it")
     notes = []
-    for row in rows:
+    for row in checked:
         prose = row["folder"] and row["folder"] / "1-prose.md"
         if not prose or not prose.exists():
             continue
@@ -70,8 +80,8 @@ def term_problems(rows):
     return problems, notes
 
 
-def link_problems(rows):
-    pages = [course.ROOT / "index.html"]
+def link_problems(rows, whole):
+    pages = [course.ROOT / "index.html", course.ROOT / "credits.html"] if whole else []
     for row in rows:
         if row["folder"]:
             pages += [row["folder"] / "3-page/3-page.html", row["folder"] / "1-prose.html", row["folder"] / "1-sheet.html"]
@@ -101,10 +111,10 @@ def on_the_pages(rows):
     found = json.loads(run.stdout)
     partly = {(f["page"].split("/")[0], f["tex"]): f["tips"] for f in found if f["tex"] is not None and f["tips"] and not f["whole"]}
     notes = [f"note: {page} marks only part of \\({tex}\\): {', '.join(tips)}" for (page, tex), tips in sorted(partly.items())]
-    terms = course.terms()
     for shown in (f for f in found if f["tex"] is None):
         folder = shown["page"].split("/")[0]
         number = course.number_of(folder)
+        terms = course.terms(number)
         inherited = sorted(name for name in shown["tips"] if str(terms[name]["lesson"]) != number)
         if inherited:
             notes.append(f"note: {folder} shows inherited tips, check each is true here: {', '.join(inherited)}")
@@ -113,9 +123,13 @@ def on_the_pages(rows):
 
 def main():
     rows = course.plan()
-    problems, notes = term_problems(rows)
-    problems += link_problems(rows)
-    notes += on_the_pages(rows)
+    asked = {Path(a).resolve().name for a in sys.argv[1:]}
+    checked = [r for r in rows if r["folder"] and (not asked or r["folder"].name in asked)]
+    if asked and len(checked) != len(asked):
+        sys.exit(f"give lesson folders, such as {rows[0]['folder'].name}")
+    problems, notes = term_problems(rows, checked)
+    problems += link_problems(checked, not asked)
+    notes += on_the_pages(checked)
     print("\n".join(notes + problems) or "Terms and links are fine.")
     sys.exit(bool(problems))
 

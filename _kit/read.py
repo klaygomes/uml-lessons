@@ -95,7 +95,7 @@ def page(folder: Path, md: Path, body: str) -> str:
 <header><h1>{html.escape(lesson_title(folder))}</h1><p class="question">{html.escape(DOCS[md.name])} of lesson {html.escape(number)}</p></header>
 {WARNING if sheet else ""}
 {body}
-<footer><span><a href="{other}">{html.escape(other_label)}</a></span>{chrome.LICENSE}</footer>
+<footer><span><a href="{other}">{html.escape(other_label)}</a></span></footer>
 </div>
 </html>
 """
@@ -109,7 +109,7 @@ def build(folder: Path) -> list[Path]:
         if not md.exists():
             continue
         out = folder / name.replace(".md", ".html")
-        sources = [md, course.ROOT / "terms.yml", course.ROOT / "series.md", *KIT.glob("*.py"), *KIT.glob("*.css")]
+        sources = [md, course.ROOT / "terms.yml", course.ROOT / "series.md", *course.ROOT.glob("[0-3]*/terms.yml"), *KIT.glob("*.py"), *KIT.glob("*.css")]
         if out.exists() and out.stat().st_mtime >= max(source.stat().st_mtime for source in sources):
             built.append(out)
             continue

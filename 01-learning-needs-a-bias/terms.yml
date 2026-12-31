@@ -1,0 +1,525 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+feature:
+  kind: mail
+  only: ["1"]
+  tip: "One yes-or-no fact about a message, like whether it has a link."
+  formal: A coordinate of \(x = (x_F, x_L, x_U, x_N) \in \{0,1\}^4\).
+domain set:
+  kind: idea
+  only: ["1"]
+  tip: "Every message that could possibly arrive, including the ones you haven’t seen."
+  formal: Any set \(\mathcal X\) of objects to be labelled, also called the instance space. Here \(\mathcal X = \{0,1\}^4\).
+example:
+  kind: idea
+  not: ["for example", "For example"]
+  only: ["1"]
+  tip: "A message together with the label somebody gave it."
+  formal: \(z = (x, y) \in \mathcal X \times \mathcal Y\), a pair with \(x\) from the domain set and \(y\) from the label set \(\mathcal Y\).
+training sequence:
+  also: [training set]
+  kind: idea
+  only: ["1"]
+  tip: "Everything your users labelled, in the order it came in, without removing duplicates."
+  formal: \(S \in (\mathcal X \times \mathcal Y)^m\): a finite sequence of \(m\) pairs, not a set, so order and repeats count.
+hypothesis:
+  also: [hypotheses]
+  kind: idea
+  only: ["1"]
+  tip: "A rule the filter could use: it gives every message a label, even a message it has never seen."
+  formal: A total function \(h: \mathcal X \to \mathcal Y\), also called a predictor or a classifier.
+learner:
+  kind: idea
+  only: ["1"]
+  tip: "The algorithm that reads your labelled examples and returns a rule."
+  formal: A rule \(A\) that takes a training sequence \(S\) of any length and returns a hypothesis \(A(S)\), possibly using randomness.
+empirical risk:
+  kind: idea
+  only: ["1"]
+  tip: "The share of your labelled examples that the rule gets wrong, so it’s a number you can compute."
+  formal: For \(S = ((x_1, y_1), \dots, (x_m, y_m))\): \(L_S(h) = \frac1m |\{ i \in [m] : h(x_i) \neq y_i \}|\), with \([m] = \{1, \dots, m\}\). Also called training error.
+true risk:
+  kind: idea
+  only: ["1"]
+  tip: "How often the rule is wrong on mail as it really arrives, which you care about and can’t measure directly."
+  formal: \(L_{\mathcal D}(h) = \mathbb P_{x \sim \mathcal D}[h(x) \neq f(x)]\), with \(\mathbb P\) for probability and \(f\) the true labelling.
+consistent:
+  kind: idea
+  only: ["1"]
+  tip: "No mistakes on any of the examples, which by itself says nothing about new mail."
+  formal: \(L_S(h) = 0\), that is, \(h(x_i) = y_i\) for every example \((x_i, y_i)\) in \(S\).
+memorizer:
+  kind: mail
+  tip: "Version one of your filter: it repeats the label of any message it has seen and answers “keep” to everything else."
+  formal: \(A(S)(x) = y_i\) for the last \(i\) with \(x_i = x\), and \(0\) if there is none.
+hypothesis class:
+  also: [hypothesis classes]
+  kind: idea
+  tip: "The set of rules the learner is allowed to pick from, fixed before it sees any example."
+  formal: A set \(\mathcal H\) of functions from \(\mathcal X\) to \(\mathcal Y\), chosen without looking at \(S\).
+inductive bias:
+  kind: idea
+  tip: "What you decide about the answer before seeing any data, for instance by limiting which rules are allowed."
+supervised:
+  also: [supervised learning]
+  kind: idea
+  tip: "The training examples come with their answers."
+unsupervised:
+  also: [unsupervised learning]
+  kind: idea
+  tip: "There are no labels, so the program looks for structure on its own, like groups of similar messages."
+active learner:
+  also: [active learning, active learners]
+  kind: idea
+  tip: "A learner that gets to choose what to ask about, or writes its own messages to be labelled."
+passive learner:
+  also: [passive learning, passive learners]
+  kind: idea
+  tip: "A learner that just takes the examples as they come."
+online learning:
+  also: [online learner]
+  kind: idea
+  tip: "The filter labels each message as it arrives, and only then finds out whether it was right."
+batch learning:
+  also: [batch learner]
+  kind: idea
+  tip: "Collect all the examples first, train once, and then use the result."
+generalization:
+  also: [generalize, generalizes, generalizing]
+  kind: idea
+  tip: "Getting it right on messages the learner never saw."
+bait shyness:
+  kind: idea
+  tip: "A rat tries only a little of a new food, and if that makes it sick it won’t touch it again."
+inductive reasoning:
+  kind: idea
+  tip: "Guessing a general rule from particular cases, which often works and sometimes fails."
+label:
+  kind: mail
+  only: ["1"]
+  tip: "The answer for a message: junk or keep."
+  formal: An element of the label set \(\mathcal Y = \{0, 1\}\).
+consistent-feature:
+  kind: mail
+  only: ["1"]
+  tip: "It drops every feature that disagrees with some example and returns one of the survivors at random."
+  formal: Returns an \(h_j\) drawn uniformly from those with \(L_S(h_j) = 0\), where \(h_j(x) = x_j\), if there is one.
+impostor:
+  kind: mail
+  tip: "A wrong rule that hasn’t been caught yet, because it agrees with every example so far."
+  formal: \(L_S(h) = 0\) although \(L_{\mathcal D}(h) > 0\).
+i.i.d.:
+  kind: idea
+  only: ["1"]
+  tip: "Every message is drawn from the same distribution, and one draw has no influence on another."
+  formal: Independently and identically distributed: the messages \((x_1, \dots, x_m)\) have probability \(\mathcal D(x_1) \cdots \mathcal D(x_m)\), where \(\mathcal D(x)\) is the probability of message \(x\).
+bijection:
+  kind: idea
+  tip: "A one-to-one pairing, so both sides have the same count."
+  formal: A function from \(A\) to \(B\) that is injective (different inputs give different outputs) and surjective (every element of \(B\) is the output of some input).
+union bound:
+  kind: idea
+  tip: "To get a ceiling on the chance that any of several things happens, add up their chances."
+  formal: For any events \(A_1, \dots, A_n\), independent or not: \(\mathbb P[A_1 \text{ or } \dots \text{ or } A_n] \le \sum_i \mathbb P[A_i]\).
+No-Free-Lunch theorem:
+  also: [No-Free-Lunch]
+  kind: idea
+  tip: "If a learner gets fewer examples than half the number of possible messages, there is some world where it has a real chance of doing badly, although another learner would do fine there."
+  formal: Labels 0 and 1, any learner \(A\), any \(m < |\mathcal X|/2\): there are a distribution \(\mathcal D\) and a true labelling such that, with probability at least \(1/7\) over \(m\) independent draws (and the learner’s own randomness), the true risk of \(A(S)\) is at least \(1/8\).
+reinforcement learning:
+  kind: idea
+  tip: "The program gets a score instead of the right answers, often much later, and has to work out which moves earned it."
+anomaly detection:
+  kind: idea
+  tip: "Spotting the odd ones out, often with no labelled examples of what odd looks like."
+clustering:
+  kind: idea
+  tip: "Putting similar items in the same group when nobody has told you what the groups are."
+adversarial teacher:
+  kind: idea
+  tip: "Whoever picks your examples on purpose to make you fail, as spammers do."
+statistical setting:
+  kind: idea
+  tip: "Examples just arrive at random, and nobody is choosing them to help or to trick you."
+  formal: Examples are independent draws from one fixed distribution that the learner does not know.
+distribution-free:
+  kind: idea
+  tip: "The promise holds whatever distribution your mail comes from."
+  formal: A guarantee for every distribution \(\mathcal D\), with a number of examples that does not depend on \(\mathcal D\).
+"symbol message":
+  symbol: "x"
+  kind: symbol
+  only: ["1"]
+  tip: "A message, written as a string of yes/no bits."
+  formal: \(x \in \mathcal X\), the domain set. In the tiny world \(\mathcal X = \{0,1\}^4\).
+"symbol label":
+  symbol: "y"
+  kind: symbol
+  only: ["1"]
+  tip: "The label that goes with the message: 1 for junk, 0 for keep."
+"symbol sequence":
+  symbol: "S"
+  term: training sequence
+  kind: symbol
+  only: ["1"]
+  tip: "Your labelled examples, the list the learner gets as input."
+  formal: \(S \in (\mathcal X \times \mathcal Y)^m\): a finite sequence of \(m\) examples, not a set.
+"symbol truth":
+  symbol: "f"
+  kind: symbol
+  only: ["1"]
+  tip: "The rule your users follow without telling you, which the learner never gets to see."
+  formal: A function \(f: \mathcal X \to \mathcal Y\). The labels in \(S\) are \(y_i = f(x_i)\).
+"symbol hypothesis":
+  symbol: "h"
+  term: hypothesis
+  kind: symbol
+  only: ["1"]
+  tip: "A candidate rule: a message goes in, junk or keep comes out."
+  formal: A total function \(h: \mathcal X \to \mathcal Y\), also called a predictor or a classifier.
+"symbol one feature":
+  symbol: "h_j"
+  kind: symbol
+  only: ["1"]
+  tip: "The rule that copies feature j, so it says junk exactly when that feature is there."
+  formal: \(h_j(x) = x_j\), the projection onto coordinate \(j\).
+"symbol learner":
+  symbol: "A"
+  term: learner
+  kind: symbol
+  only: ["1"]
+  tip: "The learning algorithm itself, before you run it on anything."
+  formal: A rule from training sequences to hypotheses; \(A(S)\) is its output on \(S\).
+"symbol flip":
+  symbol: "φ"
+  kind: symbol
+  only: ["1"]
+  tip: "Take a rule and change its answer on one unseen message, and nothing else."
+  formal: For an unseen message \(x'\): \(\varphi(h)(x') = 1 - h(x')\), and \(\varphi(h)(x) = h(x)\) for every other \(x\).
+"symbol and":
+  symbol: "∧"
+  kind: symbol
+  only: ["1"]
+  tip: "Logical and, so both have to be true."
+  formal: Called conjunction.
+"symbol junk feature":
+  symbol: "j^∗"
+  kind: symbol
+  only: ["1"]
+  tip: "The feature that actually decides what is junk; the star marks it as the true one."
+  formal: The index with \(f(x) = x_{j^*}\) for every message \(x\).
+"symbol x":
+  symbol: "cal X"
+  term: domain set
+  kind: symbol
+  only: ["1"]
+  tip: "The set of all possible messages."
+  formal: Also called the instance space.
+"symbol h class":
+  symbol: "cal H"
+  term: hypothesis class
+  kind: symbol
+  tip: "The rules the learner may choose from."
+  formal: A set of functions from \(\mathcal X\) to \(\mathcal Y\), chosen without looking at \(S\).
+"symbol d":
+  symbol: "cal D"
+  term: true risk
+  kind: symbol
+  only: ["1"]
+  tip: "How often each message shows up in real mail."
+  formal: A probability distribution on \(\mathcal X\): numbers \(\mathcal D(x) \ge 0\), one per message, that add up to 1.
+"symbol m":
+  symbol: "m"
+  term: training sequence
+  kind: symbol
+  only: ["1"]
+  tip: "How many labelled examples the learner gets."
+"symbol sample":
+  symbol: "S ∼ cal D^m"
+  kind: symbol
+  only: ["1"]
+  tip: "The m messages in S are drawn at random from D, independently of each other."
+  formal: \(\mathcal D^m\) is the product distribution: \((x_1, \dots, x_m)\) has probability \(\mathcal D(x_1) \cdots \mathcal D(x_m)\), where \(\mathcal D(x)\) is the probability of \(x\).
+"symbol positions":
+  symbol: "[ m ]"
+  kind: symbol
+  tip: "The positions 1 to m."
+"symbol true label":
+  symbol: "f ( x ) = x_F"
+  kind: symbol
+  only: ["1"]
+  tip: "The true label is just the FREE bit."
+  formal: \(f = h_F\), where \(h_F(x) = x_F\) reads the F coordinate.
+"symbol same bit":
+  symbol: "x_j = x_F"
+  kind: symbol
+  only: ["1"]
+  tip: "Feature j and FREE agree on this message: both are there or both are missing."
+  formal: Equivalently \(h_j(x) = f(x)\), where \(h_j(x) = x_j\): the hypothesis \(h_j\) is right on \(x\).
+"symbol survives":
+  symbol: "L_S ( h_j ) = 0"
+  kind: symbol
+  only: ["1"]
+  tip: "h_j makes no mistake on your examples, so it’s still a suspect."
+  formal: \(h_j(x_i) = y_i\) for every \(i\) from 1 to \(m\): \(h_j\) is consistent with \(S\).
+"symbol one of these rules":
+  symbol: "h_j ∈ { … }"
+  kind: symbol
+  only: ["1"]
+  tip: "h_j is one of the rules listed in the braces."
+"symbol one of these letters":
+  symbol: "j ∈ { … }"
+  kind: symbol
+  only: ["1"]
+  tip: "j is one of the letters listed in the braces."
+"symbol exists j":
+  symbol: "∃ j"
+  kind: symbol
+  only: ["1"]
+  tip: "There is at least one j for which this holds."
+  formal: The existential quantifier.
+"symbol both features":
+  symbol: "h_j ∧ h_k"
+  kind: symbol
+  only: ["1"]
+  tip: "A rule that says junk exactly when h_j and h_k both do."
+  formal: \((h_j \wedge h_k)(x) = x_j x_k\), a conjunction of two features.
+"symbol label set":
+  symbol: "cal Y = { 0 , 1 }"
+  kind: symbol
+  only: ["1"]
+  tip: "There are only two labels, keep (0) and junk (1)."
+"symbol a pair":
+  symbol: "z = ( x , y )"
+  kind: symbol
+  only: ["1"]
+  tip: "One example: the message and its label, kept together."
+  formal: \(z \in \mathcal X \times \mathcal Y\), the set of all pairs of a message and a label.
+"symbol the sequence":
+  symbol: "S = ( … )"
+  kind: symbol
+  only: ["1"]
+  tip: "Everything your users labelled, in the order it came in, without removing duplicates."
+  formal: \(S \in (\mathcal X \times \mathcal Y)^m\): a finite sequence, not a set.
+"symbol returned":
+  symbol: "A ( S )"
+  kind: symbol
+  only: ["1"]
+  tip: "The rule you get back when you run the learner on S."
+  formal: Also written \(h_S\), as a reminder that it depends on \(S\).
+"symbol probability of":
+  symbol: "bb P [ … ]"
+  kind: symbol
+  only: ["1"]
+  tip: "The chance that what’s inside the brackets happens."
+  formal: With finitely many outcomes: the sum of the probabilities of the outcomes in which the statement holds.
+"formula 1":
+  tex: h: \mathcal X \to \mathcal Y
+  kind: symbol
+  only: ["1"]
+  tip: "A function: a message goes in, a label comes out."
+  formal: A total function: each \(x \in \mathcal X\) gets exactly one element of \(\mathcal Y\).
+"formula 2":
+  tex: h: \mathcal X \to \{0,1\}
+  kind: symbol
+  only: ["1"]
+  tip: "The same kind of function, with the two labels written as 0 and 1."
+"formula 3":
+  tex: f(x)
+  kind: symbol
+  only: ["1"]
+  tip: "The right answer for message x: junk or keep."
+  formal: \(f: \mathcal X \to \mathcal Y\), the true labelling. The learner never sees \(f\) itself, only its answers on the examples.
+"formula 4":
+  tex: L_S(h)
+  kind: symbol
+  only: ["1"]
+  tip: "The share of your examples that h gets wrong."
+  formal: For \(S = ((x_1, y_1), \dots, (x_m, y_m))\): \(L_S(h) = \frac1m |\{ i \in [m] : h(x_i) \neq y_i \}|\), with \([m] = \{1, \dots, m\}\).
+"formula 5":
+  tex: L_{\mathcal D}(h)
+  kind: symbol
+  only: ["1"]
+  tip: "How often h is wrong on real mail."
+  formal: \(L_{\mathcal D}(h) = \mathbb P_{x \sim \mathcal D}[h(x) \neq f(x)]\), with \(\mathbb P\) for probability and \(f\) the true labelling.
+"formula 14":
+  tex: \mathcal X = \{0,1\}^4
+  kind: symbol
+  only: ["1"]
+  tip: "All strings of four bits, so 16 different messages."
+  formal: The Cartesian product of four copies of \(\{0,1\}\).
+"formula 15":
+  tex: |\mathcal X| = 16
+  kind: symbol
+  only: ["1"]
+  tip: "There are 16 possible messages."
+"formula 16":
+  tex: |\mathcal X|
+  kind: symbol
+  only: ["1"]
+  tip: "The number of possible messages."
+  formal: The cardinality of the set \(\mathcal X\).
+"formula 17":
+  tex: |\mathcal X| - k
+  kind: symbol
+  only: ["1"]
+  tip: "How many messages are not among the k different ones your users labelled."
+  formal: Here \(k\) counts different messages: a repeat in \(S\) does not count twice.
+"formula 18":
+  tex: 2^{|\mathcal X|-k}
+  kind: symbol
+  only: ["1"]
+  tip: "Two choices for every unseen message, multiplied together."
+  formal: The number of \(h: \mathcal X \to \{0,1\}\) with \(L_S(h) = 0\), where \(k\) is the number of different messages in \(S\), provided equal messages carry equal labels.
+"formula 19":
+  tex: 2^{|\mathcal X|-k-1}
+  kind: symbol
+  only: ["1"]
+  tip: "Half of the rules that still fit."
+  formal: For a message \(x'\) not in \(S\), provided the labels in \(S\) don’t conflict: the number of consistent \(h\) with \(h(x') = 1\), and also the number with \(h(x') = 0\).
+"formula 20":
+  tex: z_i = (x_i, y_i)
+  kind: symbol
+  only: ["1"]
+  tip: "Example number i: its message and its label."
+"formula 21":
+  tex: y_i = f(x_i)
+  kind: symbol
+  only: ["1"]
+  tip: "The label on example i is the true one."
+"formula 22":
+  tex: x'
+  kind: symbol
+  only: ["1"]
+  tip: "“x prime”, some message that isn’t among your examples."
+  formal: \(x' \in \mathcal X\) with \(x' \neq x_i\) for every message \(x_i\) in \(S\).
+"formula 23":
+  tex: h(x') = 1
+  kind: symbol
+  only: ["1"]
+  tip: "h calls that unseen message junk."
+"formula 24":
+  tex: h(x') = 0
+  kind: symbol
+  only: ["1"]
+  tip: "h keeps that unseen message."
+"formula 25":
+  tex: x_j
+  kind: symbol
+  only: ["1"]
+  tip: "Bit j of the message, that is, whether feature j is there."
+  formal: \(x_j \in \{0,1\}\), coordinate \(j\) of \(x\).
+"formula 26":
+  tex: x_F
+  kind: symbol
+  only: ["1"]
+  tip: "The FREE bit: 1 if the subject says “FREE”."
+"formula 27":
+  tex: h_U
+  kind: symbol
+  only: ["1"]
+  tip: "Junk exactly when the sender is unknown."
+  formal: \(h_U(x) = x_U\).
+"formula 28":
+  tex: h_F
+  kind: symbol
+  only: ["1"]
+  tip: "Junk exactly when the subject says “FREE”."
+  formal: \(h_F(x) = x_F\). In the tiny world this is the true labelling \(f\).
+"formula 29":
+  tex: \mathcal H_1
+  kind: symbol
+  only: ["1"]
+  tip: "The four single-feature rules."
+  formal: \(\mathcal H_1 = \{h_F, h_L, h_U, h_N\}\), four functions.
+"formula 30":
+  tex: \mathcal H_1 = \{ h_F, h_L, h_U, h_N \}, \qquad h_j(x) = x_j
+  kind: symbol
+  only: ["1"]
+  tip: "Four rules, one per feature, and each one just copies its bit."
+"formula 31":
+  tex: \mathbb P_{S \sim \mathcal D^m}\left[ L_S(h_j) = 0 \right] = 2^{-m}
+  kind: symbol
+  only: ["1"]
+  tip: "A wrong one-feature rule gets through all m random examples with a chance that halves with each extra one."
+  formal: Holds for \(j \in \{L, U, N\}\), with \(\mathcal D\) uniform on \(\{0,1\}^4\).
+"formula 32":
+  tex: \mathbb P[x_j = x_F] = 1/2
+  kind: symbol
+  only: ["1"]
+  tip: "A wrong feature matches the FREE bit on half of the messages."
+  formal: Holds for \(j \in \{L, U, N\}\), with \(\mathcal D\) uniform on \(\{0,1\}^4\).
+"formula 33":
+  tex: L_{\mathcal D}(h_j) = 1/2
+  kind: symbol
+  only: ["1"]
+  tip: "A wrong one-feature rule h_j is wrong on half of all mail."
+  formal: Holds for \(j \in \{L, U, N\}\), with \(\mathcal D\) uniform on \(\{0,1\}^4\).
+"formula 34":
+  tex: \mathbb P[L_S(h_j) = 0] = (1/2)^m = 2^{-m}
+  kind: symbol
+  only: ["1"]
+  tip: "To survive, a wrong h_j has to be right m times in a row, with chance one half each time."
+  formal: Holds for \(j \in \{L, U, N\}\), with \(\mathcal D\) uniform and \(m\) independent messages.
+"formula 35":
+  tex: b_j = \mathbb 1[x_j = x_F]
+  kind: symbol
+  only: ["1"]
+  tip: "b_j records whether feature j agreed with FREE: 1 for yes, 0 for no."
+  formal: \(\mathbb 1[\cdot]\) is called an indicator.
+"formula 36":
+  tex: \mathbb 1[\text{statement}]
+  kind: symbol
+  only: ["1"]
+  tip: "1 if the statement is true and 0 otherwise, like int(statement) in Python."
+  formal: Called the indicator function of the statement.
+"formula 37":
+  tex: b_j
+  kind: symbol
+  only: ["1"]
+  tip: "Whether h_j got this message right, stored as 1 or 0."
+"formula 38":
+  tex: b_j^{(i)}
+  kind: symbol
+  only: ["1"]
+  tip: "b_j for message number i: 1 if feature j agreed with FREE on it."
+"formula 39":
+  tex: \binom{10}{2} = 10 \cdot 9 / 2
+  kind: symbol
+  only: ["1"]
+  tip: "There are 45 ways to pick 2 features out of 10."
+  formal: The binomial coefficient “\(n\) choose 2” is \(\binom n2 = n(n-1)/2\).
+"formula 40":
+  tex: h_{j^*} \wedge h_k
+  kind: symbol
+  only: ["1"]
+  tip: "A pair that includes the true feature, and says junk exactly when both say junk."
+"formula 41":
+  tex: x_{i,j}
+  kind: symbol
+  only: ["1"]
+  tip: "Feature j of message number i."
+"formula 42":
+  tex: O(md)
+  kind: symbol
+  only: ["1"]
+  tip: "The cost grows at most like the number of examples times the number of features."
+  formal: At most \(c \cdot md\) for some constant \(c\), once \(m\) and \(d\) are large enough.
+"formula 43":
+  tex: O(d)
+  kind: symbol
+  only: ["1"]
+  tip: "The cost grows at most like the number of features."
+"formula 44":
+  tex: O(m \cdot |\mathcal H|)
+  kind: symbol
+  only: ["1"]
+  tip: "The cost grows at most like the number of examples times the number of rules."
+"formula 45":
+  tex: 2^{2^d}
+  kind: symbol
+  only: ["1"]
+  tip: "The number of possible rules, with two choices for each of the 2^d messages."
+"symbol each position":
+  symbol: "i ∈ [ m ]"
+  kind: symbol
+  tip: "i is one of the positions 1 to m."

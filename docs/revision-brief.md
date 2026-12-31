@@ -66,4 +66,4 @@ Read each one against your lesson. A word that changes its meaning needs its own
 | m unlabelled messages, or m points | m, training sequence, example |
 | Epsilon is a distortion or a radius, delta belongs to a random projection | epsilon, delta |
 
-To add an entry, see `docs/terms.instructions.md`.
+Add the entry to your lesson’s own `terms.yml`, never to the root one. See `docs/terms.instructions.md`. Check your lesson with `python3 _kit/check_terms.py NN-slug`.

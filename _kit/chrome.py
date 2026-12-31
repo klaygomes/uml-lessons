@@ -6,8 +6,18 @@ import re
 import course
 
 
-LICENSE = ('<span>Text, figures, labs, and code: <a href="https://github.com/klaygomes/uml-lessons/blob/main/LICENSE">'
-           'MIT + No Capture License (MITNC-1.1)</a></span>')
+SOURCE = "https://github.com/klaygomes/uml-lessons"
+FOOTER = """<footer class="site-footer">
+<p>{name}, a course from <a href="https://www.estacouveflor.com/">Esta couve flor</a>.</p>
+<ul><li><a href="{source}">Source on GitHub</a></li><li><a href="{root}/credits.html">Credits and license</a></li></ul>
+</footer>
+"""
+
+
+def lesson_footer(footer):
+    """The shell's footer without its license and drawing credits, which the credits page holds."""
+    spans = [span for span in re.findall(r"<span\b[^>]*>.*?</span>", footer, re.S) if not re.search(r"LICENSE|Lab drawing", span)]
+    return f'<footer>{"".join(spans)}</footer>\n' if spans else ""
 
 
 BOOK = ('<a href="https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/">Understanding Machine Learning</a> '
@@ -108,11 +118,11 @@ def wrap(page, root, number, entries):
     inner = re.sub(r'[ \t]*<nav class="crumbs".*?</nav>\n?', "", inner, count=1, flags=re.S)
     inner = inner.replace(header.group(0), "", 1)
     footer = inner.rfind("<footer")
-    inner = inner[:footer] + (pager(root, number) if number else "") + inner[footer:]
+    inner = inner[:footer] + (pager(root, number) if number else "") + lesson_footer(inner[footer:])
     if number:
         inner += credit(number)
     built = (topbar(root) + banner(crumbs, title) + '<div class="site">\n' + sidebar(root, number or "")
-             + '\n<main class="wrap" id="story">' + inner + "</main>\n" + on_page(entries) + "\n</div>\n" + scripts(root, bool(number)))
+             + '\n<main class="wrap" id="story">' + inner + "</main>\n" + on_page(entries) + "\n</div>\n" + FOOTER.format(name=course.NAME, source=SOURCE, root=root) + scripts(root, bool(number)))
     page = page[:start] + built + page[end + len("</div>"):]
     at = page.find("<style")
     return page[:at] + head_links(root) + page[at:] if at >= 0 else head_links(root) + page
@@ -120,3 +130,24 @@ def wrap(page, root, number, entries):
 
 def contents(body):
     return re.findall(r'<section id="([^"]+)">\n<h2>(.*?)</h2>', body)
+
+
+def standalone(title, lead, body):
+    """A page that isn't a lesson, such as the credits."""
+    page = f"""<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="lesson.css">
+<style>
+</style>
+<div class="wrap">
+<header><h1>{title}</h1><p class="question">{lead}</p></header>
+{body}
+<footer></footer>
+</div>
+</html>
+"""
+    return wrap(page, ".", None, contents(body))

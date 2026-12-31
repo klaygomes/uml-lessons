@@ -213,3 +213,13 @@ section ol.course { padding: 0; max-width: none; }
 .tip-formal b { font-weight: var(--weight-bold); }
 .tip-formal .katex { color: inherit; }
 .k-statement .k-reader.live.open .k-reader-steps { background: var(--panel); }
+.pager a { align-content: start; }
+.pager b { text-wrap: balance; }
+.site-footer { margin: 0; max-width: none; padding: var(--space-4) max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-4) max(var(--space-gutter), env(safe-area-inset-left, 0px)); border: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-6); background: var(--brand-fill); color: var(--brand-fill-ink); font-size: var(--text-small); }
+.site-footer p { max-width: none; }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+@media print { .site-footer { background: none; color: inherit; } }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > .site { flex: 1 0 auto; }

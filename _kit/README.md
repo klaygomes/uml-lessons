@@ -16,6 +16,44 @@ flowchart LR
 
 `prose.py` comes from the klay-learning-ladder skill and is never edited from here. `math.mjs` is the kit’s copy of the skill’s renderer.
 
+## A new lesson, on one page
+
+Work only inside your lesson's folder. Building it writes nothing outside, so several people can build at once.
+
+```sh
+python3 NN-slug/3-page/build.py
+python3 _kit/read.py NN-slug
+node _kit/check_look.mjs NN-slug
+python3 _kit/check_terms.py NN-slug
+```
+
+The course home, search, credits and the other lessons' cards are the lead's last step: every build, then `python3 _kit/index.py`, then the three checks without a folder.
+
+Voice and limits are in `docs/style.md`; read it first. Blocks go in `1-prose.md`, each closed by `:::` on its own line.
+
+| Block | One line of syntax | Use it when |
+|---|---|---|
+| Guess | `::: guess`, question, `- label: reaction` (`+` on the right one), `---`, reveal | The reader can be wrong for a good reason before seeing the answer. `::: /guess` further down holds back the text between |
+| Pencil | `::: pencil`, task, `:::: answer Check your answer`, `::::` | There is something to work out by hand or in Python |
+| Think | `::: think` | A question worth a moment, with no answer yet |
+| Talk | `::: talk`, paragraphs `**Name:** ...` | Two things get mixed up, or disagree |
+| Questions | `::: questions`, `**The question?**` then the answer | A newcomer would really ask it |
+| Recap | `::: recap`, a short list | Once, near the end |
+| Cast | `::: romanesco`, `broccoli`, `cauliflower` | A reminder, what to check, what can wait. Each once at most |
+| Fold | `::: fold Title` | A proof or derivation a first reading can skip |
+| Steps | `::: steps`, each step ending in `Why: ...` | A proof, one move at a time |
+| Formula with code | `::: formula`, `\[ \part{a}{...} \]`, a python fence with `<<a\|...>>`, a text fence, `- a: sentence` and `Here: ...` | Every display formula with more than about three pieces |
+
+| In figures and labs | One line of syntax | Use it when |
+|---|---|---|
+| Figure step by step | `notes: ['...', ...]` on a figure in `figures.mjs`, one per `k.step` | The animation goes too fast to follow |
+| Controls that wait | `data-after="name"` in `lab.html`, `const show = Kit.hold(root); show('name')` | A readout means nothing before the first move |
+| Code that follows a control | `const code = Kit.code(pre, 'm = {m}'); code({ m })` | A control sets a value a program would contain |
+| Prediction in a lab | `Kit.ask(el, { question, options, right, hints, explain })` | Before the reader touches the main control |
+| Tips | `NN-slug/terms.yml`, see `docs/terms.instructions.md` | A word or a symbol your lesson introduces or changes |
+
+Found by itself, with nothing to write: statements (`**Theorem`, `**Definition` and so on), proofs (`*Proof` up to `\blacksquare`), program output (a bare fence after "It prints"), links for "lesson N", Run buttons on Python, previous and next.
+
 ## Files
 
 | File | Job |
@@ -33,10 +71,11 @@ flowchart LR
 | `blocks.py` | Finds statements, proofs and program output, and links mentions of earlier lessons. |
 | `terms.py` | Marks term mentions from `terms.yml` and lists the symbol tips of a page. |
 | `chrome.py` | Top bar, chapter list, banner, page contents, previous and next, and the closing credit to the book (chapter number from the lesson number). |
-| `course.py` | Reads the course plan and the terms; names the parts of the course. |
+| `course.py` | Reads the course plan, the lessons' titles (their `#` heading) and the terms; names the parts of the course. |
 | `markup.py` | Small HTML token helpers. |
 | `read.py` | Renders `1-prose.md` and `1-sheet.md` to readable pages. |
-| `index.py` | Writes the course home and the search index. Run it after titles or lesson text change. |
+| `index.py` | Writes the course home, the credits page and the search index. The lead runs it last. |
+| `credits.py` | The credits and license page. |
 | `check_look.mjs` | Opens built pages in headless Chrome at 1280 and 390 px, light and dark. |
 | `check_terms.py` | Terms without a tip, tips in the wrong place, broken links; lists mentions of later lessons as notes. |
 | `demo/moments/` | A sample lesson with every block, a stepped figure and a small lab. |

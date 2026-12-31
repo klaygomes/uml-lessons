@@ -14,15 +14,8 @@ SKIP_CLASSES = {"k-reader", "k-guess-options", "lab", "moment-label", "mascot-la
 BLOCK_TAGS = {"p", "li", "td", "dt", "dd"}
 
 
-def order():
-    return {row["n"]: i for i, row in enumerate(course.plan())}
-
-
 def available(number):
-    ranks = order()
-    here = ranks.get(number, -1)
-    return {name: entry for name, entry in course.terms().items()
-            if ranks.get(str(entry["lesson"]), 10 ** 6) <= here and number in entry.get("only", [number])}
+    return course.terms(number) if number else {}
 
 
 def pattern(name, entry):
@@ -108,7 +101,7 @@ def flag_definitions(body, number, entries, defined):
 def formals(number):
     lines = [f'<div data-formal="{html.escape(name)}">{moments.prose().inline(e["formal"])}</div>'
              for name, e in available(number).items() if "formal" in e and str(e["lesson"]) == number]
-    return f'<div class="k-formals" hidden>{"".join(lines)}</div>' if lines else ""
+    return f'<!--formals--><div class="k-formals" hidden>{"".join(lines)}</div><!--/formals-->' if lines else ""
 
 
 def symbols(number):

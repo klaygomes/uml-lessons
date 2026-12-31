@@ -3,6 +3,7 @@ import html
 
 import chrome
 import course
+import credits
 import search
 
 INTRO = """<p>So the mail filter is yours now. It gets every message your users labelled exactly right, and on new mail it might as well toss a coin. Embarrassing? Very. It’s also the best question in machine learning, and you’re going to chase it all the way down.</p>
@@ -45,7 +46,7 @@ def build():
 <div class="wrap">
 <header><h1>{course.NAME}</h1><p class="question">Build a mail filter that learns, and find out why it can.</p></header>
 {body}
-<footer>{chrome.LICENSE}</footer>
+<footer></footer>
 <p class="k-credit">The course follows {chrome.BOOK}</p>
 </div>
 </html>
@@ -55,6 +56,7 @@ def build():
     (course.ROOT / "index.html").write_text(page, encoding="utf-8")
     print(course.ROOT / "index.html")
     print(search.write())
+    credits.build()
 
 
 if __name__ == "__main__":
