@@ -1202,7 +1202,7 @@ window.Kit = (() => {
 </script>
 <script>
 (() => {
-  const WORDS = Object.assign({"step_through": "Step through the figure", "count": "{at} of {total}", "back": "Back", "next": "Next", "replay": "Replay the animation", "replay_label": "Replay the animation: {title}", "figure": "figure", "just_tell": "Just tell me", "read_it": "Read it with me", "close": "Close", "read_label": "Read the formula step by step", "copy_program": "Copy the program", "copied": "Copied", "copy_failed": "Copy did not work", "show_working": "Show the working", "opened": "You have fixed it, so this part is open to read."}, window.UI?.page);
+  const WORDS = Object.assign({"step_through": "Step through the figure", "count": "{at} of {total}", "back": "Back", "next": "Next", "replay": "Replay the animation", "replay_label": "Replay the animation: {title}", "figure": "figure", "just_tell": "Just tell me", "read_it": "Read it with me", "close": "Close", "read_label": "Read the formula step by step", "copy_program": "Copy the program", "copied": "Copied", "copy_failed": "Copy did not work", "show_working": "Show the working", "opened": "You have fixed it, so this part is open to read.", "read_nth": "Read the {nth} formula with me", "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]}, window.UI?.page);
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const shown = fig => getComputedStyle(fig).display !== 'none';
@@ -1297,8 +1297,11 @@ window.Kit = (() => {
     const make = (tag, props) => Object.assign(document.createElement(tag), props);
     const list = box.querySelector('.k-reader-steps');
     const steps = [...list.children];
-    const math = box.querySelector('.k-reader-math');
-    const open = make('button', { type: 'button', className: 'k-reader-open quiet', textContent: WORDS.read_it });
+    const key = box.dataset.reader;
+    const math = key ? document.querySelector(`[data-reader-math="${key}"]`) : box.querySelector('.k-reader-math');
+    const areas = key ? [math, box] : [box];
+    const every = selector => areas.flatMap(area => [...area.querySelectorAll(selector)]);
+    const open = make('button', { type: 'button', className: 'k-reader-open quiet', textContent: box.dataset.order ? fill(WORDS.read_nth, { nth: WORDS.ordinals[box.dataset.order - 1] || box.dataset.order }) : WORDS.read_it });
     const back = make('button', { type: 'button', textContent: WORDS.back });
     const next = make('button', { type: 'button', textContent: WORDS.next });
     const close = make('button', { type: 'button', className: 'quiet', textContent: WORDS.close });
@@ -1309,15 +1312,16 @@ window.Kit = (() => {
     controls.setAttribute('role', 'group');
     controls.setAttribute('aria-label', WORDS.read_label);
     controls.append(back, count, next, close);
-    math.after(open, controls, live);
+    if (key) box.prepend(open, controls, live);
+    else math.after(open, controls, live);
     list.id = `reader-steps-${number + 1}`;
     open.setAttribute('aria-controls', list.id);
     let at = -1;
     const light = name => {
-      box.querySelectorAll('.fp-lit').forEach(node => node.classList.remove('fp-lit'));
-      const parts = name && name !== 'all' ? box.querySelectorAll(`.fp-${name}`) : [];
+      every('.fp-lit').forEach(node => node.classList.remove('fp-lit'));
+      const parts = name && name !== 'all' ? every(`.fp-${name}`) : [];
       parts.forEach(node => node.classList.add('fp-lit'));
-      box.classList.toggle('dimmed', parts.length > 0);
+      areas.forEach(area => area.classList.toggle('dimmed', parts.length > 0));
     };
     const rest = () => light(at < 0 ? null : steps[at].dataset.part);
     const show = (to, say = true) => {
@@ -1346,29 +1350,29 @@ window.Kit = (() => {
     });
     const partAt = node => {
       const part = node.closest?.('.fp');
-      return part && box.contains(part) ? [...part.classList].find(c => c.startsWith('fp-') && c !== 'fp-lit').slice(3) : null;
+      return part && areas.some(area => area.contains(part)) ? [...part.classList].find(c => c.startsWith('fp-') && c !== 'fp-lit').slice(3) : null;
     };
-    box.addEventListener('pointerover', e => {
+    areas.forEach(area => area.addEventListener('pointerover', e => {
       if (e.pointerType !== 'mouse') return;
       const name = partAt(e.target);
       if (name) light(name); else rest();
-    });
-    box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); });
-    box.addEventListener('click', e => {
+    }));
+    areas.forEach(area => area.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); }));
+    areas.forEach(area => area.addEventListener('click', e => {
       if (!e.target.closest('.k-reader-formula, pre.k-src')) return;
       const name = partAt(e.target);
       const step = steps.findIndex(li => li.dataset.part === name);
       if (box.classList.contains('open')) { if (step >= 0) show(step); }
       else if (e.target.closest('.k-reader-formula')) set(true, Math.max(step, 0));
       else light(name);
-    });
+    }));
     const source = box.querySelector('pre.k-src');
     if (source && navigator.clipboard) {
       const copy = make('button', { type: 'button', className: 'k-copy quiet', textContent: WORDS.copy_program });
       copy.addEventListener('click', () => navigator.clipboard.writeText(`${source.textContent}\n`).then(() => { copy.textContent = WORDS.copied; }, () => { copy.textContent = WORDS.copy_failed; }));
       source.after(copy);
     }
-    box.classList.add('live');
+    areas.forEach(area => area.classList.add('live'));
     open.setAttribute('aria-expanded', 'false');
   });
 
