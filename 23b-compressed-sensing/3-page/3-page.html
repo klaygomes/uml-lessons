@@ -206,9 +206,9 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 .k-reader-controls .k-count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--ink-soft); }
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .k-reader .fp { border-radius: 3px; }
-.k-reader.live .k-reader-math .fp { cursor: pointer; }
-.k-reader.dimmed .k-reader-math .katex { color: var(--ink-faded); }
-.k-reader.dimmed .k-reader-math .katex .fp-lit { color: var(--ink); background: var(--lit); box-shadow: 0 var(--line-strong) 0 0 var(--lit-edge); }
+.k-reader.live .k-reader-formula .fp { cursor: pointer; }
+.k-reader.dimmed .k-reader-formula .katex { color: var(--ink-faded); }
+.k-reader.dimmed .k-reader-formula .katex .fp-lit { color: var(--ink); background: var(--lit); box-shadow: 0 var(--line-strong) 0 0 var(--lit-edge); }
 .k-reader.dimmed pre.k-src, .k-reader.dimmed pre.k-src span { color: var(--code-faded); }
 .k-reader.dimmed pre.k-src .fp-lit { background: var(--code-lit); box-shadow: 0 var(--line-strong) 0 0 var(--yellow); color: var(--code-text); }
 .k-reader.dimmed pre.k-src .fp-lit span:not([class*="c-"]) { color: var(--code-text); }
@@ -227,6 +227,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
   .k-reader.live.open .k-reader-steps > li:not(.current) { visibility: hidden; }
 }
 @media print { .k-reader-controls, .k-reader-open, .k-copy { display: none !important; } }
+.k-reader pre.k-src .k-line { display: block; padding-left: 4ch; text-indent: -4ch; }
 
 .katex { line-height: var(--leading-body); }
 .display-math .katex { line-height: var(--leading-caption); }
@@ -1250,7 +1251,7 @@ limit = <span class="c-number">1</span> / (<span class="c-number">1</span> + <sp
 <div class="act2" id="act2-mount">
   <button type="button" class="k-primary" id="start-act2">Fix the bug: certify the compliance desk</button>
 </div>
-<div class="k-working" data-unlock="act2"><p class="k-working-note">This part works out the answer to the lab's questions. It opens once you have solved them.</p>
+<div class="k-working" data-unlock="act2"><p class="k-working-note">This part works out the answer to the lab’s questions. It opens once you have solved them.</p>
 <button type="button" class="k-working-open" disabled>Show the working (opens after the lab)</button>
 <div class="k-working-body" tabindex="-1" hidden>
 <p>Measuring is not certifying. The icosahedron with the program recovers all 30 test messages, but the program’s theorem needs a constant below 0.414, and the icosahedron’s is 0.447. Six lines in three dimensions cannot be spread further apart than the icosahedron spreads them (a known fact, which we do not prove), so no three-number squeeze of six words is certified for the program, however you choose its columns. The sparsest search is certified for it (0.447 is below 1), but the house rules forbid it: it tries every set of words, six here and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mn>50000</mn><mn>60</mn></mfrac><mo fence="true">)</mo></mrow><mo>≈</mo><mn>1.0</mn><mo>×</mo><msup><mn>10</mn><mn>200</mn></msup></mrow><annotation encoding="application/x-tex">\binom{50000}{60} \approx 1.0 \times 10^{200}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.2451em;vertical-align:-0.35em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">60</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">50000</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">200</span></span></span></span></span></span></span></span></span></span></span></span> in the real mail. The four-row matrix has constant 0.408, below the threshold, so the program recovers every one-word message exactly, from four numbers, with a result to point at. The five-row matrix is certified with room to spare, but it is over the storage budget.</p>
@@ -1291,7 +1292,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <ul><li><strong>Problem 1 (how many numbers does sparse recovery need?).</strong> Let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>n</mi><mo separator="true">,</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">W \in \mathbb R^{n,d}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathbb">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span></span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&lt;</mo><mn>2</mn><mi>s</mi><mo>≤</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">n &lt; 2s \le d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">2</span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>. Show that there are two different s-sparse vectors with the same stored numbers <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Wx</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mord mathnormal">x</span></span></span></span>, so that no decoder can recover every s-sparse message from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span>. Check it against the icosahedron matrix, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n = 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>.</li></ul>
 </section>
 
-<script type="application/json" id="symbol-tips">[{"symbol": "cal H", "name": "symbol h class", "tip": "The rules the learner may choose from.", "label": "", "term": "hypothesis class", "new": false}, {"symbol": "[ m ]", "name": "symbol positions", "tip": "The positions 1 to m.", "label": "", "term": "", "new": false}, {"symbol": "i ∈ [ m ]", "name": "symbol each position", "tip": "i is one of the positions 1 to m.", "label": "", "term": "", "new": false}]</script>
+<script type="application/json" id="symbol-tips">[{"symbol": "cal H", "name": "symbol h class", "tip": "The rules the learner may choose from.", "label": "", "term": "hypothesis class", "new": false}, {"symbol": "cal D", "name": "symbol d", "tip": "Where examples come from: how often each one turns up.", "label": "", "term": "joint distribution", "new": false}, {"symbol": "[ m ]", "name": "symbol positions", "tip": "The positions 1 to m.", "label": "", "term": "", "new": false}, {"symbol": "i ∈ [ m ]", "name": "symbol each position", "tip": "i is one of the positions 1 to m.", "label": "", "term": "", "new": false}, {"symbol": "ε", "name": "symbol epsilon", "tip": "The extra error you’re willing to forgive.", "label": "", "term": "accuracy parameter", "new": false}, {"symbol": "m_H", "name": "symbol m h", "tip": "The sample complexity: how many examples this class needs for your ε and δ.", "label": "", "term": "sample complexity", "new": false}, {"symbol": "η ( x )", "name": "symbol eta of x", "tip": "The chance that message x is labelled junk.", "label": "", "term": "", "new": false}, {"symbol": "cal D_x", "name": "symbol d x", "tip": "How often each message arrives.", "label": "", "term": "", "new": false}, {"symbol": "f_D", "name": "symbol f d", "tip": "The Bayes optimal predictor: the more likely label for each message.", "label": "", "term": "", "new": false}, {"symbol": "ℓ", "name": "symbol loss", "tip": "The loss: what one rule costs on one example.", "label": "", "term": "loss function", "new": false}, {"symbol": "Z", "name": "symbol z set", "tip": "The set every example comes from.", "label": "", "term": "", "new": false}, {"tex": "\\mathcal X \\times \\mathcal Y", "name": "symbol pairs", "tip": "Every possible pair of a message and a label.", "label": "", "term": "", "new": false}, {"tex": "L_S(h) = |\\{i \\in [m] : h(x_i) \\ne y_i\\}| / m", "name": "symbol empirical set", "tip": "Count the examples h gets wrong, then divide by how many there are.", "label": "", "term": "", "new": false}, {"tex": "\\eta(x) = \\mathbb P[\\, y = 1 \\mid x \\,].", "name": "formula eta", "tip": "Eta of x is the chance that the label is junk, given that the message is x.", "label": "", "term": "", "new": false}]</script>
 
   <nav class="pager" aria-label="Previous and next lesson"><a class="previous" href="../../23a-pca-random-projections/3-page/3-page.html"><span>Previous: lesson 23a</span><b>PCA and Random Projections</b></a><a class="next" href="../../24a-maximum-likelihood/3-page/3-page.html"><span>Next: lesson 24a</span><b>Generative Models and Maximum Likelihood</b></a></nav>
 <footer><span>Next lesson: a colleague asks why every learner draws a boundary, when you could model how a junk message is written, word by word, and ask which kind of message most likely wrote the new one.</span></footer>
@@ -1310,6 +1311,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <script>
 /* Canvas drawing adapted from the iwrzwr visual archive, Sample Hold Ladder. MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
 window.Kit = (() => {
+  const WORDS = Object.assign({"show_answer": "Show me the answer", "right_before": "The right choice: “", "right_after": "”. ", "right": "Right. ", "not_this": " · not this", "not_quite": "Not quite. ", "try_again": " Try again.", "under": "under 1%", "past": ", past the bar"}, window.UI?.lab);
   const MINUS = '−';
   const fmt = (v, digits = 2) => {
     const s = Math.abs(v).toFixed(digits);
@@ -1428,7 +1430,7 @@ window.Kit = (() => {
   }
 
 
-  function ask(root, { question, options, right, explain, hints = {}, reveal = 'Show me the answer', solved = null, onSolved = () => {}, focusAfter = null, plain = false, labelledBy = null }) {
+  function ask(root, { question, options, right, explain, hints = {}, reveal = WORDS.show_answer, solved = null, onSolved = () => {}, focusAfter = null, plain = false, labelledBy = null }) {
     const copy = x => (x instanceof Node ? x.cloneNode(true) : x);
     root.classList.add('k-ask');
     root.replaceChildren();
@@ -1449,7 +1451,7 @@ window.Kit = (() => {
       buttons.forEach(b => { b.disabled = true; if (b.dataset.value === right) { b.classList.add('k-right'); b.setAttribute('aria-pressed', 'true'); } });
       more.hidden = true;
       fb.classList.remove('k-bad');
-      fb.replaceChildren(...(shown ? ['The right choice: “', copy(labelOf(right)), '”. '] : plain ? [] : ['Right. ']), copy(explain));
+      fb.replaceChildren(...(shown ? [WORDS.right_before, copy(labelOf(right)), WORDS.right_after] : plain ? [] : [WORDS.right]), copy(explain));
       if (silent) return;
       onSolved(shown);
       const next = focusAfter && focusAfter();
@@ -1458,9 +1460,9 @@ window.Kit = (() => {
     function choose(value, b) {
       if (value === right) return finish(false);
       b.disabled = true; b.classList.add('k-wrong');
-      const not = document.createElement('span'); not.className = 'k-not'; not.textContent = ' · not this'; b.append(not);
+      const not = document.createElement('span'); not.className = 'k-not'; not.textContent = WORDS.not_this; b.append(not);
       fb.classList.add('k-bad');
-      fb.replaceChildren(...(plain ? [copy(hints[value] || '')] : ['Not quite. ', copy(hints[value] || ''), ' Try again.']));
+      fb.replaceChildren(...(plain ? [copy(hints[value] || '')] : [WORDS.not_quite, copy(hints[value] || ''), WORDS.try_again]));
       (buttons.find(x => !x.disabled) || more).focus();
     }
     if (solved) finish(solved === 'shown', true);
@@ -1469,7 +1471,7 @@ window.Kit = (() => {
 
   function meter(el, value, { max = 0.4, known = true, text } = {}) {
     el.querySelector('.fill').style.width = known ? `${Math.min(value / max, 1) * 100}%` : '0%';
-    el.querySelector('output').textContent = !known ? '?' : text || `${value > 0 && value < 0.005 ? 'under 1%' : `${Math.round(value * 100)}%`}${value > max ? ', past the bar' : ''}`;
+    el.querySelector('output').textContent = !known ? '?' : text || `${value > 0 && value < 0.005 ? WORDS.under : `${Math.round(value * 100)}%`}${value > max ? WORDS.past : ''}`;
   }
 
   function code(el, lines) {
@@ -1494,6 +1496,8 @@ window.Kit = (() => {
 </script>
 <script>
 (() => {
+  const WORDS = Object.assign({"step_through": "Step through the figure", "count": "{at} of {total}", "back": "Back", "next": "Next", "replay": "Replay the animation", "replay_label": "Replay the animation: {title}", "figure": "figure", "just_tell": "Just tell me", "read_it": "Read it with me", "close": "Close", "read_label": "Read the formula step by step", "copy_program": "Copy the program", "copied": "Copied", "copy_failed": "Copy did not work", "show_working": "Show the working", "opened": "You have fixed it, so this part is open to read."}, window.UI?.page);
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const shown = fig => getComputedStyle(fig).display !== 'none';
   const endOf = fig => Math.max(0, ...fig.getAnimations({ subtree: true }).map(a => Number(a.effect.getComputedTiming().endTime) || 0));
@@ -1517,20 +1521,20 @@ window.Kit = (() => {
     const list = holder.querySelector('.k-notes');
     const notes = [...list.children].map(li => li.innerHTML);
     const make = (tag, props) => Object.assign(document.createElement(tag), props);
-    const back = make('button', { type: 'button', textContent: 'Back' });
-    const next = make('button', { type: 'button', textContent: 'Next' });
+    const back = make('button', { type: 'button', textContent: WORDS.back });
+    const next = make('button', { type: 'button', textContent: WORDS.next });
     const count = make('span', { className: 'k-count' });
     const note = make('p', { className: 'k-note-line' });
     note.setAttribute('aria-live', 'polite');
     const controls = make('div', { className: 'k-stepper' });
     controls.setAttribute('role', 'group');
-    controls.setAttribute('aria-label', 'Step through the figure');
+    controls.setAttribute('aria-label', WORDS.step_through);
     controls.append(back, count, next, note);
     let at = 0;
     const show = () => {
       figs.forEach(fig => fig.querySelectorAll('[data-motion-item]').forEach(item => item.classList.toggle('k-unseen', Number(item.dataset.step) > at + 1)));
       note.innerHTML = notes[at];
-      count.textContent = `${at + 1} of ${notes.length}`;
+      count.textContent = fill(WORDS.count, { at: at + 1, total: notes.length });
       back.setAttribute('aria-disabled', String(at === 0));
       next.setAttribute('aria-disabled', String(at === notes.length - 1));
     };
@@ -1550,8 +1554,8 @@ window.Kit = (() => {
   holders.filter(h => h.dataset.kind !== 'stepped').forEach(holder => {
     const figs = [...holder.querySelectorAll('svg.k-fig[data-motion-root]')];
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'k-replay quiet'; b.textContent = 'Replay the animation';
-    b.setAttribute('aria-label', `Replay the animation: ${figs[0].querySelector('title')?.textContent || 'figure'}`);
+    b.type = 'button'; b.className = 'k-replay quiet'; b.textContent = WORDS.replay;
+    b.setAttribute('aria-label', fill(WORDS.replay_label, { title: figs[0].querySelector('title')?.textContent || WORDS.figure }));
     b.addEventListener('click', () => play(holder));
     holder.append(b);
     if (reduced.matches || !seen) { figs.forEach(fig => fig.classList.add('k-done')); return; }
@@ -1579,7 +1583,7 @@ window.Kit = (() => {
     held.forEach(node => node.classList.add('k-concealed'));
     Kit.ask(root, {
       labelledBy: box.querySelector('.k-guess-q').id, options: Object.entries(labels), right,
-      hints: reactions, explain: reactions[right], plain: true, reveal: 'Just tell me',
+      hints: reactions, explain: reactions[right], plain: true, reveal: WORDS.just_tell,
       onSolved: () => held.forEach(node => node.classList.remove('k-concealed')),
     });
   });
@@ -1588,16 +1592,16 @@ window.Kit = (() => {
     const list = box.querySelector('.k-reader-steps');
     const steps = [...list.children];
     const math = box.querySelector('.k-reader-math');
-    const open = make('button', { type: 'button', className: 'k-reader-open quiet', textContent: 'Read it with me' });
-    const back = make('button', { type: 'button', textContent: 'Back' });
-    const next = make('button', { type: 'button', textContent: 'Next' });
-    const close = make('button', { type: 'button', className: 'quiet', textContent: 'Close' });
+    const open = make('button', { type: 'button', className: 'k-reader-open quiet', textContent: WORDS.read_it });
+    const back = make('button', { type: 'button', textContent: WORDS.back });
+    const next = make('button', { type: 'button', textContent: WORDS.next });
+    const close = make('button', { type: 'button', className: 'quiet', textContent: WORDS.close });
     const count = make('span', { className: 'k-count' });
     const live = make('p', { className: 'k-sr' });
     live.setAttribute('aria-live', 'polite');
     const controls = make('div', { className: 'k-reader-controls' });
     controls.setAttribute('role', 'group');
-    controls.setAttribute('aria-label', 'Read the formula step by step');
+    controls.setAttribute('aria-label', WORDS.read_label);
     controls.append(back, count, next, close);
     math.after(open, controls, live);
     list.id = `reader-steps-${number + 1}`;
@@ -1613,7 +1617,7 @@ window.Kit = (() => {
     const show = (to, say = true) => {
       at = Math.min(Math.max(to, 0), steps.length - 1);
       steps.forEach((li, i) => li.classList.toggle('current', i === at));
-      count.textContent = `${at + 1} of ${steps.length}`;
+      count.textContent = fill(WORDS.count, { at: at + 1, total: steps.length });
       back.setAttribute('aria-disabled', String(at === 0));
       next.setAttribute('aria-disabled', String(at === steps.length - 1));
       if (say) live.textContent = steps[at].textContent;
@@ -1645,17 +1649,17 @@ window.Kit = (() => {
     });
     box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); });
     box.addEventListener('click', e => {
-      if (!e.target.closest('.k-reader-math, pre.k-src')) return;
+      if (!e.target.closest('.k-reader-formula, pre.k-src')) return;
       const name = partAt(e.target);
       const step = steps.findIndex(li => li.dataset.part === name);
       if (box.classList.contains('open')) { if (step >= 0) show(step); }
-      else if (e.target.closest('.k-reader-math')) set(true, Math.max(step, 0));
+      else if (e.target.closest('.k-reader-formula')) set(true, Math.max(step, 0));
       else light(name);
     });
     const source = box.querySelector('pre.k-src');
     if (source && navigator.clipboard) {
-      const copy = make('button', { type: 'button', className: 'k-copy quiet', textContent: 'Copy the program' });
-      copy.addEventListener('click', () => navigator.clipboard.writeText(`${source.textContent}\n`).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Copy did not work'; }));
+      const copy = make('button', { type: 'button', className: 'k-copy quiet', textContent: WORDS.copy_program });
+      copy.addEventListener('click', () => navigator.clipboard.writeText(`${source.textContent}\n`).then(() => { copy.textContent = WORDS.copied; }, () => { copy.textContent = WORDS.copy_failed; }));
       source.after(copy);
     }
     box.classList.add('live');
@@ -1681,8 +1685,8 @@ window.Kit = (() => {
       if (!button) { reveal(); return; }
       if (!button.disabled) return;
       button.disabled = false;
-      button.textContent = 'Show the working';
-      box.querySelector('.k-working-note').textContent = box.dataset.opened || 'You have fixed it, so this part is open to read.';
+      button.textContent = button.dataset.ready || WORDS.show_working;
+      box.querySelector('.k-working-note').textContent = box.dataset.opened || WORDS.opened;
     });
   });
 })();

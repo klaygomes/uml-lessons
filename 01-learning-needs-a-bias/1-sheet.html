@@ -89,9 +89,9 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 .k-reader-controls .k-count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--ink-soft); }
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .k-reader .fp { border-radius: 3px; }
-.k-reader.live .k-reader-math .fp { cursor: pointer; }
-.k-reader.dimmed .k-reader-math .katex { color: var(--ink-faded); }
-.k-reader.dimmed .k-reader-math .katex .fp-lit { color: var(--ink); background: var(--lit); box-shadow: 0 var(--line-strong) 0 0 var(--lit-edge); }
+.k-reader.live .k-reader-formula .fp { cursor: pointer; }
+.k-reader.dimmed .k-reader-formula .katex { color: var(--ink-faded); }
+.k-reader.dimmed .k-reader-formula .katex .fp-lit { color: var(--ink); background: var(--lit); box-shadow: 0 var(--line-strong) 0 0 var(--lit-edge); }
 .k-reader.dimmed pre.k-src, .k-reader.dimmed pre.k-src span { color: var(--code-faded); }
 .k-reader.dimmed pre.k-src .fp-lit { background: var(--code-lit); box-shadow: 0 var(--line-strong) 0 0 var(--yellow); color: var(--code-text); }
 .k-reader.dimmed pre.k-src .fp-lit span:not([class*="c-"]) { color: var(--code-text); }
@@ -110,6 +110,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
   .k-reader.live.open .k-reader-steps > li:not(.current) { visibility: hidden; }
 }
 @media print { .k-reader-controls, .k-reader-open, .k-copy { display: none !important; } }
+.k-reader pre.k-src .k-line { display: block; padding-left: 4ch; text-indent: -4ch; }
 
 </style>
 <a class="skip" href="#story">Skip to the lesson</a>

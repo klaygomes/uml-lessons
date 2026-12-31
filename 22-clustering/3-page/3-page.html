@@ -206,9 +206,9 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 .k-reader-controls .k-count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--ink-soft); }
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .k-reader .fp { border-radius: 3px; }
-.k-reader.live .k-reader-math .fp { cursor: pointer; }
-.k-reader.dimmed .k-reader-math .katex { color: var(--ink-faded); }
-.k-reader.dimmed .k-reader-math .katex .fp-lit { color: var(--ink); background: var(--lit); box-shadow: 0 var(--line-strong) 0 0 var(--lit-edge); }
+.k-reader.live .k-reader-formula .fp { cursor: pointer; }
+.k-reader.dimmed .k-reader-formula .katex { color: var(--ink-faded); }
+.k-reader.dimmed .k-reader-formula .katex .fp-lit { color: var(--ink); background: var(--lit); box-shadow: 0 var(--line-strong) 0 0 var(--lit-edge); }
 .k-reader.dimmed pre.k-src, .k-reader.dimmed pre.k-src span { color: var(--code-faded); }
 .k-reader.dimmed pre.k-src .fp-lit { background: var(--code-lit); box-shadow: 0 var(--line-strong) 0 0 var(--yellow); color: var(--code-text); }
 .k-reader.dimmed pre.k-src .fp-lit span:not([class*="c-"]) { color: var(--code-text); }
@@ -227,6 +227,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
   .k-reader.live.open .k-reader-steps > li:not(.current) { visibility: hidden; }
 }
 @media print { .k-reader-controls, .k-reader-open, .k-copy { display: none !important; } }
+.k-reader pre.k-src .k-line { display: block; padding-left: 4ch; text-indent: -4ch; }
 
 .katex { line-height: var(--leading-body); }
 .display-math .katex { line-height: var(--leading-caption); }
@@ -253,7 +254,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 <h2>Mail with no labels</h2>
 <p>For twenty-one lessons, someone has been clicking. Every filter you built learned from messages a person had labelled junk or keep, folder or no folder, and every guarantee you proved was a statement about how far those labels could be trusted.</p>
 <p>On Monday the labelling team quit. All of them, at once, for better pay somewhere with fewer prize draws. The mail has not stopped. Thousands of messages arrive every day, and not one of them carries a label. The company still wants the same thing it always wanted: sort the mail into its kinds, newsletters with newsletters, invoices with invoices, scams with scams, personal mail with personal mail, so that each kind can be routed to the right desk.</p>
-<p>So you try. You take the scores you already compute for every message, and you ask three different engineers to group the same twelve messages into two kinds. They come back with three different answers. Each one is defended with a perfectly reasonable argument, each one looks sensible on a plot, and when the manager asks “which one is right?”, nobody can say. There is no label to check against. There is no empirical risk to compute. The thing every previous lesson leaned on, a number that says how wrong you are, has simply gone.</p>
+<p>So you try. You take the scores you already compute for every message, and you ask three different engineers to group the same twelve messages into two kinds. They come back with three different answers. Each one is defended with a perfectly reasonable argument, each one looks sensible on a plot, and when the manager asks “which one is right?”, nobody can say. There is no label to check against. There is no <span class="term term-idea" tabindex="0" data-term="empirical risk" data-label="Good to know" data-tip="The average cost of a rule on your labelled examples. When an answer is just right or wrong, it’s the share it gets wrong.">empirical risk</span> to compute. The thing every previous lesson leaned on, a number that says how wrong you are, has simply gone.</p>
 <p>This lesson is about grouping without labels, which is called <strong>clustering</strong>. We will build the main families of clustering algorithms, prove what each one does and does not guarantee, and then prove something uncomfortable: that no clustering method can have all three of a short list of properties that every reasonable person would want. By the end you will be able to answer the manager honestly, which is not the same as answering with one grouping.</p>
 </section>
 <section id="three-answers-to-one-question">
@@ -986,7 +987,7 @@ d3 = {p: alpha * d2[p] <span class="c-keyword">for</span> p <span class="c-keywo
 <ul><li><strong>Problem 1 (k-means can stop where no local minimum is).</strong> Take the messages at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">1, 2, 3, 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span></span></span></span> on one score, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>, and start the centres at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn></mrow><annotation encoding="application/x-tex">4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>. Break ties in the assignment step toward the smaller index <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span> among the nearest centres. Run k-means to its end, then show that the point where it stops is not a local minimum of the cost viewed as a function of the two centres: find centres arbitrarily close to the final ones with strictly lower cost.</li><li><strong>Problem 2 (a fast 2-approximation for the widest cluster).</strong> Given a finite <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">X</mi></mrow><annotation encoding="application/x-tex">\mathcal X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.1464em;">X</span></span></span></span> with a distance function <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> satisfying the triangle inequality, and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>, the <strong>k-diameter</strong> cost of a <span class="term term-idea" tabindex="0" data-term="clustering" data-label="Good to know" data-tip="Putting similar items in the same group when nobody has told you what the groups are.">clustering</span> is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>j</mi></msub><mi mathvariant="normal">diam</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>C</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max_j \operatorname{diam}(C_j)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop"><span class="mop">max</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mord mathrm">diam</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">diam</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>C</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mrow><mi>max</mi><mo>⁡</mo></mrow><mrow><mi>x</mi><mo separator="true">,</mo><msup><mi>x</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>∈</mo><msub><mi>C</mi><mi>j</mi></msub></mrow></msub><mi>d</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><msup><mi>x</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{diam}(C_j) = \max_{x, x&#x27; \in C_j} d(x, x&#x27;)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mop"><span class="mord mathrm">diam</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0992em;vertical-align:-0.3473em;"></span><span class="mop"><span class="mop">max</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="mpunct mtight">,</span><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6828em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mrel mtight">∈</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0715em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3473em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> (0 for a cluster with fewer than two elements). Minimizing it is NP-hard. Consider the <strong>farthest-first</strong> algorithm: pick any <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><mi mathvariant="script">X</mi></mrow><annotation encoding="application/x-tex">x \in \mathcal X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathcal" style="margin-right:0.1464em;">X</span></span></span></span> as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\mu_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>; for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>2</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j = 2, \dots, k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>, let <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mu_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> be a message whose distance to its nearest already-chosen centre is largest; then put each message in the cluster of its nearest centre. Prove that its k-diameter cost is at most twice the smallest possible.</li><li><strong>Problem 3 (single linkage under three stopping rules).</strong> For single linkage with (a) a fixed number of clusters <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k \ge 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> and (b) a fixed distance upper bound <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r &gt; 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>, find which of scale invariance, richness and consistency hold, with proofs or counterexamples. Then (c) show that for each pair of the three properties there is a stopping rule for single linkage under which both properties of the pair hold.</li></ul>
 </section>
 
-<script type="application/json" id="symbol-tips">[{"symbol": "cal H", "name": "symbol h class", "tip": "The rules the learner may choose from.", "label": "", "term": "hypothesis class", "new": false}, {"symbol": "[ m ]", "name": "symbol positions", "tip": "The positions 1 to m.", "label": "", "term": "", "new": false}, {"symbol": "i ∈ [ m ]", "name": "symbol each position", "tip": "i is one of the positions 1 to m.", "label": "", "term": "", "new": false}]</script>
+<script type="application/json" id="symbol-tips">[{"symbol": "cal H", "name": "symbol h class", "tip": "The rules the learner may choose from.", "label": "", "term": "hypothesis class", "new": false}, {"symbol": "cal D", "name": "symbol d", "tip": "Where examples come from: how often each one turns up.", "label": "", "term": "joint distribution", "new": false}, {"symbol": "[ m ]", "name": "symbol positions", "tip": "The positions 1 to m.", "label": "", "term": "", "new": false}, {"symbol": "i ∈ [ m ]", "name": "symbol each position", "tip": "i is one of the positions 1 to m.", "label": "", "term": "", "new": false}, {"symbol": "ε", "name": "symbol epsilon", "tip": "The extra error you’re willing to forgive.", "label": "", "term": "accuracy parameter", "new": false}, {"symbol": "m_H", "name": "symbol m h", "tip": "The sample complexity: how many examples this class needs for your ε and δ.", "label": "", "term": "sample complexity", "new": false}, {"symbol": "η ( x )", "name": "symbol eta of x", "tip": "The chance that message x is labelled junk.", "label": "", "term": "", "new": false}, {"symbol": "cal D_x", "name": "symbol d x", "tip": "How often each message arrives.", "label": "", "term": "", "new": false}, {"symbol": "f_D", "name": "symbol f d", "tip": "The Bayes optimal predictor: the more likely label for each message.", "label": "", "term": "", "new": false}, {"symbol": "ℓ", "name": "symbol loss", "tip": "The loss: what one rule costs on one example.", "label": "", "term": "loss function", "new": false}, {"symbol": "Z", "name": "symbol z set", "tip": "The set every example comes from.", "label": "", "term": "", "new": false}, {"tex": "\\mathcal X \\times \\mathcal Y", "name": "symbol pairs", "tip": "Every possible pair of a message and a label.", "label": "", "term": "", "new": false}, {"tex": "L_S(h) = |\\{i \\in [m] : h(x_i) \\ne y_i\\}| / m", "name": "symbol empirical set", "tip": "Count the examples h gets wrong, then divide by how many there are.", "label": "", "term": "", "new": false}, {"tex": "\\eta(x) = \\mathbb P[\\, y = 1 \\mid x \\,].", "name": "formula eta", "tip": "Eta of x is the chance that the label is junk, given that the message is x.", "label": "", "term": "", "new": false}]</script>
 
   <nav class="pager" aria-label="Previous and next lesson"><a class="previous" href="../../21b-online-regret/3-page/3-page.html"><span>Previous: lesson 21b</span><b>Online Regret</b></a><a class="next" href="../../23a-pca-random-projections/3-page/3-page.html"><span>Next: lesson 23a</span><b>PCA and Random Projections</b></a></nav>
 <footer><span>Next lesson: every message now comes with the count of every word in a 50,000-word dictionary, and every method here slows to a crawl and turns noisy. Can each message be squeezed into a handful of numbers without losing what makes messages different?</span></footer>
@@ -1005,6 +1006,7 @@ d3 = {p: alpha * d2[p] <span class="c-keyword">for</span> p <span class="c-keywo
 <script>
 /* Canvas drawing adapted from the iwrzwr visual archive, Sample Hold Ladder. MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
 window.Kit = (() => {
+  const WORDS = Object.assign({"show_answer": "Show me the answer", "right_before": "The right choice: “", "right_after": "”. ", "right": "Right. ", "not_this": " · not this", "not_quite": "Not quite. ", "try_again": " Try again.", "under": "under 1%", "past": ", past the bar"}, window.UI?.lab);
   const MINUS = '−';
   const fmt = (v, digits = 2) => {
     const s = Math.abs(v).toFixed(digits);
@@ -1123,7 +1125,7 @@ window.Kit = (() => {
   }
 
 
-  function ask(root, { question, options, right, explain, hints = {}, reveal = 'Show me the answer', solved = null, onSolved = () => {}, focusAfter = null, plain = false, labelledBy = null }) {
+  function ask(root, { question, options, right, explain, hints = {}, reveal = WORDS.show_answer, solved = null, onSolved = () => {}, focusAfter = null, plain = false, labelledBy = null }) {
     const copy = x => (x instanceof Node ? x.cloneNode(true) : x);
     root.classList.add('k-ask');
     root.replaceChildren();
@@ -1144,7 +1146,7 @@ window.Kit = (() => {
       buttons.forEach(b => { b.disabled = true; if (b.dataset.value === right) { b.classList.add('k-right'); b.setAttribute('aria-pressed', 'true'); } });
       more.hidden = true;
       fb.classList.remove('k-bad');
-      fb.replaceChildren(...(shown ? ['The right choice: “', copy(labelOf(right)), '”. '] : plain ? [] : ['Right. ']), copy(explain));
+      fb.replaceChildren(...(shown ? [WORDS.right_before, copy(labelOf(right)), WORDS.right_after] : plain ? [] : [WORDS.right]), copy(explain));
       if (silent) return;
       onSolved(shown);
       const next = focusAfter && focusAfter();
@@ -1153,9 +1155,9 @@ window.Kit = (() => {
     function choose(value, b) {
       if (value === right) return finish(false);
       b.disabled = true; b.classList.add('k-wrong');
-      const not = document.createElement('span'); not.className = 'k-not'; not.textContent = ' · not this'; b.append(not);
+      const not = document.createElement('span'); not.className = 'k-not'; not.textContent = WORDS.not_this; b.append(not);
       fb.classList.add('k-bad');
-      fb.replaceChildren(...(plain ? [copy(hints[value] || '')] : ['Not quite. ', copy(hints[value] || ''), ' Try again.']));
+      fb.replaceChildren(...(plain ? [copy(hints[value] || '')] : [WORDS.not_quite, copy(hints[value] || ''), WORDS.try_again]));
       (buttons.find(x => !x.disabled) || more).focus();
     }
     if (solved) finish(solved === 'shown', true);
@@ -1164,7 +1166,7 @@ window.Kit = (() => {
 
   function meter(el, value, { max = 0.4, known = true, text } = {}) {
     el.querySelector('.fill').style.width = known ? `${Math.min(value / max, 1) * 100}%` : '0%';
-    el.querySelector('output').textContent = !known ? '?' : text || `${value > 0 && value < 0.005 ? 'under 1%' : `${Math.round(value * 100)}%`}${value > max ? ', past the bar' : ''}`;
+    el.querySelector('output').textContent = !known ? '?' : text || `${value > 0 && value < 0.005 ? WORDS.under : `${Math.round(value * 100)}%`}${value > max ? WORDS.past : ''}`;
   }
 
   function code(el, lines) {
@@ -1189,6 +1191,8 @@ window.Kit = (() => {
 </script>
 <script>
 (() => {
+  const WORDS = Object.assign({"step_through": "Step through the figure", "count": "{at} of {total}", "back": "Back", "next": "Next", "replay": "Replay the animation", "replay_label": "Replay the animation: {title}", "figure": "figure", "just_tell": "Just tell me", "read_it": "Read it with me", "close": "Close", "read_label": "Read the formula step by step", "copy_program": "Copy the program", "copied": "Copied", "copy_failed": "Copy did not work", "show_working": "Show the working", "opened": "You have fixed it, so this part is open to read."}, window.UI?.page);
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const shown = fig => getComputedStyle(fig).display !== 'none';
   const endOf = fig => Math.max(0, ...fig.getAnimations({ subtree: true }).map(a => Number(a.effect.getComputedTiming().endTime) || 0));
@@ -1212,20 +1216,20 @@ window.Kit = (() => {
     const list = holder.querySelector('.k-notes');
     const notes = [...list.children].map(li => li.innerHTML);
     const make = (tag, props) => Object.assign(document.createElement(tag), props);
-    const back = make('button', { type: 'button', textContent: 'Back' });
-    const next = make('button', { type: 'button', textContent: 'Next' });
+    const back = make('button', { type: 'button', textContent: WORDS.back });
+    const next = make('button', { type: 'button', textContent: WORDS.next });
     const count = make('span', { className: 'k-count' });
     const note = make('p', { className: 'k-note-line' });
     note.setAttribute('aria-live', 'polite');
     const controls = make('div', { className: 'k-stepper' });
     controls.setAttribute('role', 'group');
-    controls.setAttribute('aria-label', 'Step through the figure');
+    controls.setAttribute('aria-label', WORDS.step_through);
     controls.append(back, count, next, note);
     let at = 0;
     const show = () => {
       figs.forEach(fig => fig.querySelectorAll('[data-motion-item]').forEach(item => item.classList.toggle('k-unseen', Number(item.dataset.step) > at + 1)));
       note.innerHTML = notes[at];
-      count.textContent = `${at + 1} of ${notes.length}`;
+      count.textContent = fill(WORDS.count, { at: at + 1, total: notes.length });
       back.setAttribute('aria-disabled', String(at === 0));
       next.setAttribute('aria-disabled', String(at === notes.length - 1));
     };
@@ -1245,8 +1249,8 @@ window.Kit = (() => {
   holders.filter(h => h.dataset.kind !== 'stepped').forEach(holder => {
     const figs = [...holder.querySelectorAll('svg.k-fig[data-motion-root]')];
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'k-replay quiet'; b.textContent = 'Replay the animation';
-    b.setAttribute('aria-label', `Replay the animation: ${figs[0].querySelector('title')?.textContent || 'figure'}`);
+    b.type = 'button'; b.className = 'k-replay quiet'; b.textContent = WORDS.replay;
+    b.setAttribute('aria-label', fill(WORDS.replay_label, { title: figs[0].querySelector('title')?.textContent || WORDS.figure }));
     b.addEventListener('click', () => play(holder));
     holder.append(b);
     if (reduced.matches || !seen) { figs.forEach(fig => fig.classList.add('k-done')); return; }
@@ -1274,7 +1278,7 @@ window.Kit = (() => {
     held.forEach(node => node.classList.add('k-concealed'));
     Kit.ask(root, {
       labelledBy: box.querySelector('.k-guess-q').id, options: Object.entries(labels), right,
-      hints: reactions, explain: reactions[right], plain: true, reveal: 'Just tell me',
+      hints: reactions, explain: reactions[right], plain: true, reveal: WORDS.just_tell,
       onSolved: () => held.forEach(node => node.classList.remove('k-concealed')),
     });
   });
@@ -1283,16 +1287,16 @@ window.Kit = (() => {
     const list = box.querySelector('.k-reader-steps');
     const steps = [...list.children];
     const math = box.querySelector('.k-reader-math');
-    const open = make('button', { type: 'button', className: 'k-reader-open quiet', textContent: 'Read it with me' });
-    const back = make('button', { type: 'button', textContent: 'Back' });
-    const next = make('button', { type: 'button', textContent: 'Next' });
-    const close = make('button', { type: 'button', className: 'quiet', textContent: 'Close' });
+    const open = make('button', { type: 'button', className: 'k-reader-open quiet', textContent: WORDS.read_it });
+    const back = make('button', { type: 'button', textContent: WORDS.back });
+    const next = make('button', { type: 'button', textContent: WORDS.next });
+    const close = make('button', { type: 'button', className: 'quiet', textContent: WORDS.close });
     const count = make('span', { className: 'k-count' });
     const live = make('p', { className: 'k-sr' });
     live.setAttribute('aria-live', 'polite');
     const controls = make('div', { className: 'k-reader-controls' });
     controls.setAttribute('role', 'group');
-    controls.setAttribute('aria-label', 'Read the formula step by step');
+    controls.setAttribute('aria-label', WORDS.read_label);
     controls.append(back, count, next, close);
     math.after(open, controls, live);
     list.id = `reader-steps-${number + 1}`;
@@ -1308,7 +1312,7 @@ window.Kit = (() => {
     const show = (to, say = true) => {
       at = Math.min(Math.max(to, 0), steps.length - 1);
       steps.forEach((li, i) => li.classList.toggle('current', i === at));
-      count.textContent = `${at + 1} of ${steps.length}`;
+      count.textContent = fill(WORDS.count, { at: at + 1, total: steps.length });
       back.setAttribute('aria-disabled', String(at === 0));
       next.setAttribute('aria-disabled', String(at === steps.length - 1));
       if (say) live.textContent = steps[at].textContent;
@@ -1340,17 +1344,17 @@ window.Kit = (() => {
     });
     box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); });
     box.addEventListener('click', e => {
-      if (!e.target.closest('.k-reader-math, pre.k-src')) return;
+      if (!e.target.closest('.k-reader-formula, pre.k-src')) return;
       const name = partAt(e.target);
       const step = steps.findIndex(li => li.dataset.part === name);
       if (box.classList.contains('open')) { if (step >= 0) show(step); }
-      else if (e.target.closest('.k-reader-math')) set(true, Math.max(step, 0));
+      else if (e.target.closest('.k-reader-formula')) set(true, Math.max(step, 0));
       else light(name);
     });
     const source = box.querySelector('pre.k-src');
     if (source && navigator.clipboard) {
-      const copy = make('button', { type: 'button', className: 'k-copy quiet', textContent: 'Copy the program' });
-      copy.addEventListener('click', () => navigator.clipboard.writeText(`${source.textContent}\n`).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Copy did not work'; }));
+      const copy = make('button', { type: 'button', className: 'k-copy quiet', textContent: WORDS.copy_program });
+      copy.addEventListener('click', () => navigator.clipboard.writeText(`${source.textContent}\n`).then(() => { copy.textContent = WORDS.copied; }, () => { copy.textContent = WORDS.copy_failed; }));
       source.after(copy);
     }
     box.classList.add('live');
@@ -1376,8 +1380,8 @@ window.Kit = (() => {
       if (!button) { reveal(); return; }
       if (!button.disabled) return;
       button.disabled = false;
-      button.textContent = 'Show the working';
-      box.querySelector('.k-working-note').textContent = box.dataset.opened || 'You have fixed it, so this part is open to read.';
+      button.textContent = button.dataset.ready || WORDS.show_working;
+      box.querySelector('.k-working-note').textContent = box.dataset.opened || WORDS.opened;
     });
   });
 })();
