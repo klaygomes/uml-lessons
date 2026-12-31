@@ -24,7 +24,7 @@ table.worked { font-family: var(--font-mono); font-size: var(--text-table); font
 table.worked td { white-space: normal; }
 table.worked td .katex { white-space: nowrap; }
 table.worked th { white-space: normal; vertical-align: bottom; line-height: var(--leading-heading); }
-table.worked td:first-child, table.worked th:first-child { font-family: var(--font-ui); white-space: normal; color: var(--ink-soft); width: 1%; }
+table.worked td:first-child { font-family: var(--font-ui); color: var(--ink-soft); }
 
 .lab h3 { font-size: var(--text-h3); }
 .lab .readout { min-height: 5em; align-content: start; }
@@ -119,6 +119,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 .k-part-tip { display: grid; gap: var(--space-2); }
 .k-part-tip p { margin: 0; }
 .table { --under: var(--paper); background: linear-gradient(to right, var(--under) 30%, transparent) 0 0 / 40px 100%, linear-gradient(to left, var(--under) 30%, transparent) 100% 0 / 40px 100%, radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 28%, transparent), transparent) 0 0 / 14px 100%, radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 28%, transparent), transparent) 100% 0 / 14px 100%; background-repeat: no-repeat; background-attachment: local, local, scroll, scroll; }
+@media (max-width: 520px) { table.worked th { font-size: inherit; } }
 
 </style>
 <a class="skip" href="#story">Skip to the lesson</a>
@@ -809,7 +810,7 @@ True [-0.9, 1.36, -0.93]</code></pre>
 </div>
 <p>On your filter that means the logistic risk, step <span class="k-glue"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">1/\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span></span>,</span> and a stop when the <span class="term term-idea" tabindex="0" data-term="certified risk" data-label="Good to know" data-tip="A number you can compute from where you stand that proves how little the best weights in the ball could beat you by.">certificate</span> is small. The search for the fewest mistakes on 300 messages could have run <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>29</mn></msup></mrow><annotation encoding="application/x-tex">10^{29}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">29</span></span></span></span></span></span></span></span></span></span></span></span> years. On the ten messages, walking down a bowl took 87 steps and came with a proof about the bowl, not about mistakes.</p>
 <p>You send the report to operations feeling pretty good about yourself.</p>
-<p>The reply is back within the hour. “<strong>Certified on which mail?</strong> Your proof is about the ten messages you trained on. We need a promise about next month’s mail, from the 3,000 labels we can pay for. And by the way, <strong>we count mistakes</strong>, not points on your bowl.”</p>
+<p>The reply is back within the hour. “<strong>Certified on which mail?</strong> Your proof is about the ten messages you trained on. We need a promise about next month’s mail, from the 3,000 labels we can pay for. And by the way, <strong>we count mistakes</strong>, not points on your bowl.”</p>
 <p>A colleague reading over your shoulder shrugs. “It’s convex. Of course it learns. Just add labels.”</p>
 <p>Is that true? Does walking to the bottom of a bowl on <em>these</em> messages say anything about the next ones? That’s the next lesson, and your colleague is in for a surprise.</p>
 </section>

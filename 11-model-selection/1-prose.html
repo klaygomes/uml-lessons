@@ -24,7 +24,7 @@ table.worked { font-family: var(--font-mono); font-size: var(--text-table); font
 table.worked td { white-space: normal; }
 table.worked td .katex { white-space: nowrap; }
 table.worked th { white-space: normal; vertical-align: bottom; line-height: var(--leading-heading); }
-table.worked td:first-child, table.worked th:first-child { font-family: var(--font-ui); white-space: normal; color: var(--ink-soft); width: 1%; }
+table.worked td:first-child { font-family: var(--font-ui); color: var(--ink-soft); }
 
 .lab h3 { font-size: var(--text-h3); }
 .lab .readout { min-height: 5em; align-content: start; }
@@ -119,6 +119,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 .k-part-tip { display: grid; gap: var(--space-2); }
 .k-part-tip p { margin: 0; }
 .table { --under: var(--paper); background: linear-gradient(to right, var(--under) 30%, transparent) 0 0 / 40px 100%, linear-gradient(to left, var(--under) 30%, transparent) 100% 0 / 40px 100%, radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 28%, transparent), transparent) 0 0 / 14px 100%, radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 28%, transparent), transparent) 100% 0 / 14px 100%; background-repeat: no-repeat; background-attachment: local, local, scroll, scroll; }
+@media (max-width: 520px) { table.worked th { font-size: inherit; } }
 
 </style>
 <a class="skip" href="#story">Skip to the lesson</a>
@@ -782,7 +783,7 @@ V = <span class="c-call">draw</span>(<span class="c-number">2000</span>)
 </section>
 <section id="odds-and-ends">
 <h2>Odds and ends</h2>
-<details class="k-fold" id="fold-budgeting-2-500-labels-for-a-list-of-candidates-fixed-in-advance"><summary>Budgeting 2,500 labels for a list of candidates fixed in advance</summary>
+<details class="k-fold" id="fold-budgeting-2-500-labels-for-a-list-of-candidates-fixed-in-advance"><summary>Budgeting 2,500 labels for a list of candidates fixed in advance</summary>
 <div class="k-fold-body">
 <p>Say the report must be within 0.05 of the truth, and the chosen filter within 0.1 of the best <span class="term term-idea" tabindex="0" data-term="candidates" data-label="Good to know" data-tip="The filters you compare before picking one, for example one for each number of rounds.">candidate</span> (a selection <span class="term term-idea" tabindex="0" data-term="margin" data-label="Good to know" data-tip="How far a measured error may be from the true risk, except on an unlucky draw.">margin</span> of 0.05), with a separate <span class="term term-idea" tabindex="0" data-term="validation set" data-label="Good to know" data-tip="Fresh labelled messages, kept out of training, that you use to measure or compare filters.">validation set</span> and <span class="term term-mail" tabindex="0" data-term="test set" data-label="In the mail room" data-tip="Labelled messages kept away from the learner, to check a filter on mail it did not train on.">test set</span>.</p>
 <pre class="code" data-lang="python"><code><span class="c-keyword">from</span> math <span class="c-keyword">import</span> ceil, log
