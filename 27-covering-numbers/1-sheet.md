@@ -1,87 +1,70 @@
 # Covering Numbers
 
-Objective: after this, you can define an \(r\)-cover and the covering number \(N(r, A)\) of a set of score vectors, build a grid cover of a flat set and prove its size, prove the shift-and-stretch and Lipschitz-loss properties of covering numbers, turn one cover into a Rademacher bound with Massart's lemma, prove the chaining bound step by step, derive its infinite-chain corollary and the flat-class example, and choose the chain's depth by the rule the bound itself implies.
+Objective: after this, you can define an \(r\)-cover and the covering number \(N(r, A)\) of a set of score vectors, build a grid cover of a flat set and prove its size, prove the shift-and-stretch and Lipschitz-loss properties, turn one cover into a Rademacher bound with Massart's lemma, prove the chaining bound, derive the infinite chain and the flat-class formula, and choose the depth of a chain by the rule the bound implies.
 
-Book: Chapter 27 (PDF pp. 388 to 391): Definition 27.1 (covering), Example 27.1 (subspace), Lemma 27.2 (shift and scale), Lemma 27.3 (Lipschitz contraction for covering numbers), Lemma 27.4 (chaining, attributed to Dudley), Lemma 27.5 (infinite chain), Example 27.2 (subspace Rademacher bound), Section 27.3 (bibliographic remarks: Dudley 1987, Anthony and Bartlett 1999). Uses Chapter 26: definition of \(R(A)\) (eq. 26.5, p. 376), Lemma 26.6 (p. 379), Massart Lemma 26.8 and its proof (pp. 380 to 381), contraction Lemma 26.9 (p. 381), Theorem 26.5 (p. 378). The chapter has no exercises (book/map.md).
+Book: Chapter 27 (PDF pp. 388 to 391): Definition 27.1, Example 27.1, Lemmas 27.2 to 27.5, Example 27.2, Section 27.3 (Dudley 1987; Anthony and Bartlett 1999). Uses Chapter 26: \(R(A)\), Theorem 26.5, Massart (Lemma 26.8), contraction (Lemma 26.9). The chapter has no exercises.
 
-Bug: the board wants a Rademacher certificate for a two-feature score filter (scores \(w_1\psi_1 + w_2\psi_2 \in [-1,1]\); the features are \(\psi\), not \(\phi\), so lesson 26's \(\phi\) stays the per-message loss function); the exact value is an average over \(2^m\) sign vectors of a supremum over infinitely many score functions, and Massart's lemma only handles finite sets.
-Fix: act 2: choose the label count (budget 12,000) and build dyadic grid covers at radii \(c2^{-k}\) from \(c = \sqrt m\); certify a gap \(2R + \sqrt{2\log(2/\delta)/m} \le 0.25\) at \(\delta = 0.05\) with the chaining bound on verified covers, at a depth justified by the refinement rule.
+## Sections
 
-Key words: score (the filter's real output on a message; not "rating", "probability"), score vector (not "evaluation vector", "pattern"), score set \(A\) (not "evaluation set"; the book's \(A\)), radius \(r\) (not "resolution", "precision"), representative (a member of a cover; not "centre", "prototype"), cover / \(r\)-cover (not "net"; "\(\varepsilon\)-net" never used, since \(\varepsilon\) is accuracy), covering number \(N(r, A)\), one-scale bound (one cover plus Massart), flat set / subspace of dimension \(d\), grid cover, level (one radius of the chain, \(c2^{-k}\)), link (\(b^{(k)} - b^{(k-1)}\)), chain / chaining, depth \(M\), Rademacher complexity \(R(A)\), random signs \(\sigma\), Massart's lemma, ramp loss, \(\rho\)-Lipschitz, certificate (a proved bound; never a measured estimate), measured Rademacher complexity (the lab's Monte Carlo estimate; never called a bound). log is the natural logarithm throughout.
+1. Can a handful stand in?
+2. Cover a line first
+3. Now cover a square (lab 1)
+4. Give it a name
+5. A flat set fits in a grid
+6. One cover, one bound
+7. The first filter gets signed
+8. Then the curve arrives
+9. Take the road trip
+10. Which tool, how many hops? (lab 2)
+11. What you've got, The next bug
+12. Still not tired? Who wins where, how deep to drive, the infinite chain, code, misconceptions, concept check, problems
 
-Terms:
-- Euclidean norm \(\|a - a'\|\): straight-line distance between score vectors.
-- \(r\)-cover: \(A'\) with every \(a \in A\) within \(r\) of some \(a' \in A'\); representatives need not lie in \(A\).
-- covering number \(N(r, A)\): size of the smallest \(r\)-cover; non-increasing in \(r\); equals 1 once \(r \ge c\).
-- \(\rho\)-Lipschitz: \(|\varphi(t) - \varphi(t')| \le \rho |t - t'|\).
-- Rademacher complexity \(R(A) = \frac1m \mathbb E_\sigma \sup_{a\in A} \langle\sigma, a\rangle\) (lesson 26).
-- chaining: telescoping \(a^*\) through nearest representatives at radii \(c, c/2, \dots, c2^{-M}\).
+Bug: the board wants a Rademacher certificate for filters with infinitely many settings, and Massart needs a finite list. First filter: two features \(\psi_1, \psi_2\) with scores in \([-1, 1]\) (\(\varphi\) stays the per-message loss). Second: any curve from the payment score in \([0, 1]\) to \([-1, 1]\) that moves at most 2 per unit.
+Fix: one cover signs the two-feature filter (lab 2: 3,000 labels, gap at most 0.25, radius \(c/2^k\) with \(k\) from 6 to 10). Chaining signs the curve (lab 2: 5,000,000 clicks, gap at most 0.03, 8 hops or more); no single radius does.
 
-Misconception: "a cover's representatives must be members of the class". Why wrong: the definition allows any vectors of \(\mathbb R^m\); the grid points and the clump example's \((0,0)\) are not score vectors.
-Second misconception: "chaining always gives a smaller number than a single cover". Why wrong: at every practical \(m\) in this lesson the one-scale bound is smaller (normalized 4.33 to 8.14 versus 11.02); chaining wins only on dependence on \(m\).
-Third misconception: "the measured Rademacher complexity certifies the filter". Why wrong: it is a random estimate (0.0126 at \(m = 9{,}900\)), not a bound.
+Key words: score, score vector, score set \(A\), radius \(r\), representative (not "centre", "prototype"), cover / \(r\)-cover (not "net"), covering number \(N(r, A)\), flat set / subspace of dimension \(d\), grid, chaining, level, link (hop), depth \(M\), coin flips / random signs \(\sigma\), certificate (a proved bound, never an estimate). \(\log\) is the natural logarithm.
 
-Worked examples (all by scripts in the session scratchpad, `lesson27/s/*.py`, outputs pasted into the prose):
-1. Clumps, \(m = 2\): \(A\) = six score vectors, representatives \((0.8, 0.85), (-0.85,-0.75), (0,0)\); distances 0.11, 0.11, 0.16, 0.16, 0.22, 0.22; \(N(0.5, A) = 3\) by the triangle-inequality argument (top-right clump at least 1.204 from the rest; \((-0.9,-0.9)\) and \((-0.2,0.1)\) 1.22 apart). Exact \(R(A) = 0.513\); Massart 1.205. Shift by \((0.3,-0.1)\), stretch 0.5: worst distance 0.224 to 0.112. Ramp loss with labels \((+1,-1)\): loss distances 0.1, 0.1, 0.15, 0.15, 0.224, 0.0.
-2. Disc, \(c = \sqrt 2\), \(d = 2\), \(r = 0.6\): grid of 16 points, rounded bound 44, worst sampled distance 0.498.
-3. Ten-message world (features on messages 1 to 5 and 6 to 10, \(c = \sqrt{10}\)): score set taken as the whole disc of radius \(c\) in the slice (it contains the filter's score vectors, so its bound serves); exact \(R = 0.404\) for the disc over 1,024 sign vectors (the filter's own square, \(|w_i| \le 1\), gives 0.375; not in the prose); best fit for a \(\sigma\) with half-sums \(3, -3\) is 6; best one-scale bound 1.233 at \(r = 0.32\); one chain for \(\sigma = (1,1,-1,1,1,-1,-1,1,-1,-1)\): links 2.98, 0.75, 0.37, 0.24, 0.10 against limits 4.74, 2.37, 1.19, 0.59, 0.30; last gap 0.046 versus 0.099.
-4. \(m = 10{,}000\), \(c = 100\), grid sizes 9, 36, 144, 529, 2116, 8281, 33124, 131769: chaining bound 0.5445 (M = 1), 0.3229 (2), 0.1615 (4), 0.1132 (8), 0.1102 (16). Best depth: 1 at \(m = 100\), 7 at 400, 19 at 1,000, 199 at 10,000. Corollary constants \(d = 2\): \(\alpha = 1.442\), \(\beta = 1.414\), \(6(\alpha + 2\beta) = 25.62\), so 0.2562 at \(m = 10{,}000\). Normalized one-scale versus chained: 4.33/11.02 (\(10^2\)), 5.26 (\(10^4\)), 6.12 (\(10^6\)), 8.14 (\(10^{12}\)).
+## Numbers
 
-Derivation:
-- Flat-set proposition: midpoint grid with \(n = \lceil c\sqrt d / r\rceil\) per coordinate, error \(\le c/n\) per coordinate, total \(\le \sqrt d\,c/n \le r\); \(\lceil t\rceil \le 2t\) for \(t \ge 1\) gives the book's \((2c\sqrt d/r)^d\).
-- Shift and stretch, Lipschitz-loss lemma: transform the cover with the set.
-- Massart (uncentered form) reproved: Jensen, independence, \(\cosh t \le e^{t^2/2}\), \(\lambda = \sqrt{2\log N}/L\).
-- One-scale bound: \(R(A) \le r/\sqrt m + (c + r)\sqrt{2\log N(r,A)}/m\) by Cauchy–Schwarz plus Massart on the pruned cover.
-- Chaining bound: nine steps (center; covers \(B_0 = \{0\}, B_k\); \(\eta\)-maximizer; links \(\le 3c2^{-k}\); \(|\hat B_k| \le N^2\); telescope; Cauchy–Schwarz on the last rounding; Massart per level; add and let \(\eta \to 0\)).
-- Depth rule: \(f(M) - f(M-1) = \frac{c2^{-M}}{\sqrt m}(6\sqrt{\log N_M}/\sqrt m - 1)\), so refine while \(6\sqrt{\log N_M} \le \sqrt m\).
-- Corollary: \(\sum 2^{-k} = 1\), \(\sum k2^{-k} = 2\). Flat example: \(\alpha = \sqrt{d\log(2\sqrt d)}\), \(\beta = \sqrt d\).
+- Line: 2, 4, 10 stand-ins for \(r = 0.5, 0.25, 0.1\).
+- Square \([-1,1]^2\): neat grids of 4, 16, 64 at \(r = 0.8, 0.4, 0.2\). At \(r = 0.4\) no cover has fewer than 8 (area).
+- Six clump vectors: \(N(0.5, A) = 3\), \(R(A) = 0.513\), Massart 1.205; shift and half stretch take the worst distance from 0.224 to 0.112.
+- Disc, \(c = \sqrt 2\), \(r = 0.6\): 16 grid points, rounder bound 44.
+- One cover, \(m = 10{,}000\): 0.531, 0.161, 0.059, 0.055 at \(c/2, c/8, c/64, c/1024\). At 12,000 labels and \(c/64\) the gap is 0.1348.
+- Ten-message world: exact \(R = 0.404\) for the disc; best one-cover bound with grid counts 1.233 at \(r = 0.32\). Links 2.98, 0.75, 0.37, 0.24, 0.10 against limits 4.74, 2.37, 1.19, 0.59, 0.30.
+- Chaining, two knobs, \(m = 10{,}000\): 0.1132 (\(M = 8\)), 0.1102 (\(M = 16\)). For a gap of 0.25 one cover needs about 2,600 labels, the chain about 9,800.
+- Staircases: 135, 19,683, 243,931,419 within 1/2, 1/4, 1/8.
+- Lab 2, two knobs at 3,000 labels: one cover passes for \(k = 6\) to 10 (best 0.2331 at 7); the chain levels off near 0.452. Curve at 5,000,000: best one cover 0.0384 (\(k = 7\)); chain 0.0352 at 7 hops, 0.0278 at 8.
+- Endless chain for the curve: \(C \approx 22.4\) in \(R \le C/\sqrt m\).
+- Best depth, two knobs: 1 at \(m = 100\), 7 at 400, 19 at 1,000, 199 at 10,000.
+- Flat class, \(d = 2\): \(25.62/\sqrt m\); the formula needs 46,600 labels for the gap of 0.25.
+- Times \(\sqrt m\), one cover against the endless chain. Two knobs: 4.33, 5.26, 6.12, 8.14 against 11.02 at \(10^2, 10^4, 10^6, 10^{12}\). Curve: 15.5, 22.2, 31.9, 67.2 against 22.4 at \(10^4, 10^5, 10^6, 10^8\).
 
-Algorithms: GridCover (\(O(d\,n^d)\) time and space; size alone \(O(1)\); nearest grid point \(O(d)\) by rounding), CoveringRadius (\(O(|A||B|d)\), \(O(|A|d)\) for a grid; a test on a sample, not a proof), ChainingBound and BestDepth (\(O(M)\)). Build-it challenge: `grid_cover`, `covering_radius`, `chaining_bound`, `best_M`; asserts run against the reference `lesson27/ref.py` (prints `ok [9, 36, 144, 529, 2116, 8281, 33124, 131769]`). In the prose the stub fence fails by design.
+## Answers
 
-Figures:
-As built (figures builder, 2026-11-28, `1fa6a9d`), differing from the notes below: grid and chain animate (2 and 4 steps). cover labels the distance once per clump (0.11, 0.16, 0.22; largest 0.22 within 0.5) and avoids “cover” and “radius” (defined after the slot). grid: c = √2, n = ⌈c√d/r⌉ = 4 at r = 0.6, each move ≤ c/n = 0.354, together ≤ √d·c/n = 0.5 (checked by the lead); the example vector (0.68, 0.04) is the builder’s pick. chain drops the level sizes (1, 9, 36, 144; they answer act 1’s ×4) and the charge column (defined after the slot), shows link lengths against limits (2.98 ≤ 4.74, 0.75 ≤ 2.37, 0.37 ≤ 1.19; last rounding 0.19 ≤ c/8 = 0.40) and adds a zoom panel. Numbers from `data/figures.py` (standard library; rerun by the lead, identical). For the page: act 1’s answer at prose lines 136 and 340; act 2’s worked out at lines 576 to 595 (9,900 labels, gap 0.2488; the closed formula needs 46,600) with the depth rule at line 403.
-- [[diagram:cover]] (still): the plane of two messages' scores with the six clump vectors as dots, the three representatives as hollow diamonds, a dashed circle of radius 0.5 around each, and a thin segment from each vector to its representative labelled with the distance (0.11, 0.16, 0.22). A side note: \((0,0)\) is not a score vector. Tool: diagram-design.
-- [[diagram:grid]] (still): the disc of radius \(c = \sqrt 2\), the \(4 \times 4\) midpoint grid at \(r = 0.6\), cell boundaries faint, one score vector rounded coordinate by coordinate to its grid point, with the per-coordinate error \(c/n\) and the total \(\sqrt d\,c/n \le r\) marked. Tool: diagram-design.
-- [[diagram:chain]] (still, optional build-up): nested halving grids (levels 0 to 3) over the disc, \(a^*\) on the rim, the chain \(0 \to b^{(1)} \to b^{(2)} \to b^{(3)} \to a^*\) drawn as arrows getting shorter, each link labelled with its limit \(3c2^{-k}\); a side panel listing the level sizes 1, 9, 36, 144 and the charge \(2^{-k}\sqrt{\log N_k}\). Data from `s/12.py`. Tool: diagram-design.
-- No anatomy figure: chaining is a proof device, not a machine.
+Lesson's own concept check and problems (the chapter has none); all answers are on the page, folded.
 
-Lab:
-- World: a two-feature score filter, score set = disc of radius \(c = \sqrt m\) in the slice's two coordinates (drawn at a fixed screen size; \(c\) shown as a label).
-- [[lab]] act 1, explore. Prediction first (locked until answered): "You halve the radius of a grid cover of a disc. About how many times more representatives do you need?" Options: 2, 4, 8, it depends on \(m\). Answer: about 4 (\(d = 2\)); \(m\) does not enter. Controls: radius slider (from \(c\) down to \(c/64\)), toggles for the grid, the circles of radius \(r\) around representatives, and a random sign vector; readouts: grid size \(\lceil c\sqrt2/r\rceil^2\), the rounded bound \((2c\sqrt2/r)^2\), and the volume lower bound \((c/r)^2\); "Draw a chain" shows \(0 \to b^{(1)} \to \dots \to a^*\) for the current sign vector with link lengths beside their limits \(3c2^{-k}\). Regions: \(r \ge c\): one representative (the origin); \(r = c/2\): 9; \(r = c/8\): 144.
-- [[lab-act2]] act 2, certify. Controls: labels \(m\) (100 to 12,000, budget 12,000), add or remove a level, and for each level a radius field prefilled with \(c2^{-k}\) and a grid-size field. The lab verifies each level: the grid's true covering radius \(\sqrt d\,c/n\) must be at most the level's radius \(c2^{-k}\), and the first level must start from the single point at radius \(c\); invalid levels are shown in amber and excluded. Readouts: chaining bound from the valid covers, the gap \(2R + \sqrt{2\log 40/m}\), the depth rule's verdict per level, and the measured \(R\) (Monte Carlo, labelled "estimate, not a certificate"). Success only when every level is valid, the chain is at least as deep as needed for the gap, \(m \le 12{,}000\), and the certified gap is at most 0.25. The measured estimate never counts.
-- As built (page builder, 2026-11-28, `f87f6fe`): both acts adapt the iwrzwr Slice Loupe study (Selective Memory: a window on an overview magnified in a detail panel). Act 1 prediction reworded (lines 136 and 340 give the scaling): at c/8 the grid has 12 per axis (144); halving to c/16 gives ⌈16√2⌉ = 23 per axis, 529 representatives, 3.67 times (checked by the lead); r = c is the origin alone. Act 2 prediction reworded: tightening δ from 0.05 to 0.001 needs about 10% more labels (10,764 against 9,805 exactly). Act 2 queues (ε, δ, budget, fewest m, depth): password-reset 0.28, 0.01, 10,000, 8,160, 163; invoices 0.22, 0.05, 15,000, 12,661, 253; security-alerts 0.30, 0.001, 9,000, 7,475, 149; newsletters 0.26, 0.1, 11,000, 8,869, 177; travel 0.24, 0.02, 13,000, 10,914, 218; support 0.27, 0.005, 10,000, 8,920, 178; success needs chaining on ⌈2ᵏ√2⌉ grids, M exactly the refinement rule’s depth, gap ≤ ε and m within 2% of the fewest; three signatures per queue; the certified gap shows only after signing; the closed formula needs 33,788 to 60,163 labels per queue. Measured R (seed 27): 0.0396 at m = 1,000, 0.0126 at 9,900. `data/lab_data.py` computes every lab number; `3-page/check.mjs` 72 of 72 (rerun by the lead). Nothing is locked.
-- Feedback that names the mistake without the answer: measured only ("this is an estimate of what you were asked to bound; certify it"); closed formula ("\(25.62/\sqrt m\) rounds every level up; the covers you built are smaller"); too shallow ("level \(k+1\) still passes the refinement test: \(6\sqrt{\log N} \le \sqrt m\)"); radius below what the grid achieves ("this grid's points are up to \(\sqrt d\,c/n\) from some score vectors"); too few labels.
-- Numbers (scripts `s/10.py` and one-off checks): with grid sizes at the best depth, the smallest certifying \(m\) is 9,900 (bound 0.1107, gap 0.2488); at \(m = 12{,}000\): depth 6 gap 0.2514 (fails), depth 7 gap 0.2385, depth 8 0.2322, best depth 0.226; closed formula needs 46,600 labels; measured \(R \approx 0.0126\) at \(m = 9{,}900\) and \(0.0398\) at \(m = 1{,}000\) (2,000 sign vectors each, disc in the slice); the measured "gap" at \(m = 1{,}000\) is 0.166 and would pass, but is refused. Best depth at 9,900 is 197, at 12,000 it is 239. Default state (\(m = 1{,}000\), one level) must fail (gap 1.37).
+1. \(N(r, A) \le N\), equality for small \(r\); the chain gives \(6c\sqrt{\log N}/m\), Massart \(c\sqrt{2 \log N}/m\).
+2. The link depends on \(\sigma\); Massart needs a set fixed before it. \(6 = 3 \cdot 2\).
+3. \(C \approx 32.37\), \(m \ge 104{,}772\).
 
-Concept check, answers (never shown to the learner; critique against these):
-1. \(A\) itself is a cover at every radius, so \(N(r,A) \le N\), with equality once \(r\) is below half the smallest distance between members. As \(M \to \infty\) the chaining bound is at most \(\frac{6c}{m}\sqrt{\log N}\sum_k 2^{-k} = 6c\sqrt{\log N}/m\), while Massart gives \(c\sqrt{2\log N}/m\) (using \(\max\|a\| \le c\) after centering), smaller by a factor \(6/\sqrt 2 \approx 4.24\). No contradiction: both are upper bounds; chaining pays constants to handle sets where Massart cannot be applied at all.
-2. Massart's lemma bounds the expected maximum over a fixed finite set; the link \(b^{(k)} - b^{(k-1)}\) depends on \(\sigma\), so its expected inner product can't be bounded by its length alone except through Cauchy–Schwarz, which costs \(\sqrt m\) per level and destroys the bound. Placing every possible link in \(\hat B_k\), fixed before \(\sigma\) is drawn, lets Massart bound the expected max. The 6 is \(3\) (link length \(c2^{-k} + c2^{-(k-1)} = 3c2^{-k}\)) times \(\sqrt{2\log N^2}/\sqrt{\log N} = 2\) (pairs of representatives).
-3. \(\alpha = \sqrt{3\log(2\sqrt3)} = 1.931\), \(\beta = \sqrt3 = 1.732\), \(C = 6(\alpha + 2\beta) = 32.37\); \(32.37/\sqrt m \le 0.1\) needs \(m \ge 104{,}772\).
+Problems: (1) \(N(r, A) \ge (c/r)^d\) by volume; 64 against the grid's 144 at \(r = c/8\). (2) Chaining the losses gives \(R \le 6.572/\sqrt m\), gap 0.145 at 12,000. (3) \(d = 1\): constant 17.00, 21,559 labels; with true counts 6.73 and 4,187.
 
-Problems written for this lesson (the chapter has no exercises; marked as the lesson's own), hint ladders:
-1. Volume lower bound \(N(r, A) \ge (c/r)^d\) for the full disc.
-   - Hint 1: the union of the \(N\) balls of radius \(r\) around the representatives must contain the disc; project the representatives onto the subspace first (projection never increases distance).
-   - Hint 2: compare \(d\)-dimensional volumes: \(N \cdot r^d V_d \ge c^d V_d\), where \(V_d\) is the unit ball's volume.
-   - Hint 3: for \(d = 2\) the upper bound \(\lceil c\sqrt2/r\rceil^2\) is about twice the lower bound \((c/r)^2\) (plus ceiling effects); at \(r = c/8\): 144 versus 64.
-2. Chain the loss vectors directly.
-   - Hint 1: ramp-loss vectors lie in \([0,1]^m\), within \(\sqrt m/2\) of the vector of all \(1/2\); so use \(c' = \sqrt m / 2\).
-   - Hint 2: the Lipschitz lemma with \(\rho = 1\) gives \(N(c'2^{-k}, \varphi\circ A) \le N(c'2^{-k}, A) \le \lceil 2^{k+1}\sqrt2\rceil^2\) (radius in units of \(A\)'s \(c = \sqrt m\)).
-   - Hint 3: the infinite chain gives \(R \le (3/\sqrt m)\sum_k 2^{-k}\sqrt{\log\lceil 2^{k+1}\sqrt2\rceil^2} = 6.572/\sqrt m\); gap at 12,000 is 0.1448, versus 0.226 from chaining the scores (the loss set is half as wide). Expected answer: 0.145.
-3. One-feature filter.
-   - Hint 1: \(\alpha = \sqrt{\log 2} = 0.833\), \(\beta = 1\), constant 16.995.
-   - Hint 2: gap \((2 \cdot 16.995 + \sqrt{2\log 40})/\sqrt m \le 0.25\) needs \(m \ge 21{,}559\).
-   - Hint 3: a segment of length \(2c\) has \(N(r) = \lceil c/r\rceil\), so \(N(c2^{-k}) = 2^k\); the chained constant is \(6\sum_k 2^{-k}\sqrt{k\log 2} = 6.73\), and the gap needs only \(m \ge 4{,}187\).
+Build-it item 4 (\(d = 3\)): the formula predicts 32.37; the grid counts settle at about 14.4.
 
-Next bug: lesson 6a stated the fundamental theorem (finite VC dimension if and only if learnable, with rates) and promised a proof; with uniform convergence, Rademacher complexity, Massart and covers in hand, prove both directions with the exact rates (lesson 28, Chapter 28).
+Build-it question 5: \(2^k\) points per axis do not cover at radius \(c2^{-k}\) when \(d = 2\): half a cell per coordinate gives \(\sqrt 2\, c 2^{-k}\).
 
-Assumptions:
-- Every claim about Chapter 27 was checked by the writer against the PDF (pp. 388 to 391) and Chapter 26's Massart and contraction lemmas (pp. 376 to 381) on 2026-11-20. Book check against PDF pp. 376 to 381 and 388 to 391 done 2026-11-21: every definition, lemma, constant and snippet output in the prose verified (scripts in the session scratchpad, `check27/`); verdicts below.
-- Book slip, Lemma 27.2 (p. 388), **confirmed**: printed as \(N(r, \{ca + a_0\}) \le N(cr, A)\), which fails for \(c > 1\) (segment \([0,1]\), \(c = 2\), \(r = 0.5\): left side 2, right side 1). It holds for \(c \le 1\). The prose states the correct form \(N(sr, sA + a_0) \le N(r, A)\), the same shape as Lemma 27.3. Only \(s = 1\) (shift) is used in the chaining proof, where both forms agree.
-- Book slip, Example 27.1 (p. 388), **confirmed** for the derivation: the final bound \((2c\sqrt d/r)^d\) is still true whenever \(r \le 2c\sqrt d\), but the printed count does not prove it. The grid \(\{-c, -c+\epsilon, \dots, c\}\) has \(2c/\epsilon + 1\) points per coordinate, not \(2c/\epsilon\), and the stated \(\epsilon = r/\sqrt d\) with error \(\le \epsilon\) per coordinate gives \((2c\sqrt d/r + 1)^d\). The prose uses cell midpoints (error \(\le\) half a cell), giving \(\lceil c\sqrt d/r\rceil^d \le (2c\sqrt d/r)^d\) for \(r \le c\sqrt d\); for \(r > 2c\sqrt d\) the book's bound drops below 1 and is false as stated (harmless: the chain uses \(r \le c/2\)).
-- Massart's lemma is applied in the chaining proof (book p. 390) with \(\max\|a\|\), not the centered \(\max\|a - \bar a\|\) of Lemma 26.8 (p. 380). **A choice**, not a book error: the book's proof of 26.8 (pp. 380 to 381), run without its WLOG shift, gives the uncentered form, so the book's step is right but cites the lemma in a form it does not state. The prose reproves the uncentered form so the constant 6 is justified (the centered form could cost a factor 2, since the mean of \(\hat B_k\) need not be 0).
-- Chaining lemma stated for any \(c\) with \(A\) in a ball of radius \(c\) around some \(\bar a\) (the book takes the minimizing \(c\)); the proof only uses that \(\{\bar a\}\) is a \(c\)-cover. A valid choice, and the one the book's own Example 27.2 needs, since it uses \(c = \max\|a\|\) around 0 rather than the minimizing \(c\).
-- Checked correct against the PDF: Definition 27.1; Lemma 27.3 (same statement and proof); Lemma 27.4 (bound and constant 6, links \(\le 3c2^{-k}\), \(\hat B_k\), \(|\hat B_k| \le N^2\)); Lemma 27.5 (\(\sum 2^{-k} = 1\), \(\sum k2^{-k} = 2\)); Example 27.2 (\(\alpha = \sqrt{d\log(2\sqrt d)}\), \(\beta = \sqrt d\), order \(c\sqrt{d\log d}/m\)); Lemma 26.9 contraction and Theorem 26.5 part 1 (\(2\,\mathbb E_{S'}R + c\sqrt{2\log(2/\delta)/m}\), \(c = 1\) for the ramp loss). The flat-set proposition's \(\lceil c\sqrt d/r\rceil^d\) is sharper than Example 27.1 and valid (midpoint grid, error half a cell). The \(\eta\)-maximizer replaces the book's "close enough to the supremum".
-- Not in the book, the writer's own (marked as derived in the prose): the one-scale bound \(R(A) \le r/\sqrt m + (c+r)\sqrt{2\log N(r,A)}/m\); the depth rule \(6\sqrt{\log N_M} \le \sqrt m\); the remark that any built cover's size may replace \(N\); the comparison of one-scale and chained bounds across \(m\); the story's flat two-feature filter with scores in \([-1,1]\) and the use of Theorem 26.5 with the ramp loss and contraction for the act-2 gap.
-- Outside the book, teacher's note only (not in the prose): for a flat set the direct argument \(R(A) \le \frac{c}{m}\mathbb E\|P\sigma\| \le c\sqrt d/m\) (projection \(P\), Jensen, \(\mathbb E\|P\sigma\|^2 = d\)) beats both covering bounds (normalized \(\sqrt2 \approx 1.41\) versus 11.02); the exact values in the prose's ten-message world (0.404) and the lab's measured 0.0126 agree with it. If the learner asks why chaining is needed for a flat class, this is the honest answer: chaining's value is generality (any set you can cover, including loss sets and nonparametric classes).
-- Problems 1 to 3 are written for this lesson because the chapter has none; the volume argument in problem 1 is standard and outside the book.
-- Lesson 26 terms checked 2026-11-21: it uses "Rademacher complexity", "Massart's lemma" in the centered form (mean \(\bar a\), \(N \ge 2\)), proved by shifting to the mean first, "contraction lemma", score vectors, and the ramp loss from lesson 15b; the prose's recap matches. The features \(\psi_1, \psi_2\) are attributed to "last month's feature work" (lesson 25) without naming them.
+## Notes for a teacher
+
+- Misconceptions: representatives need not belong to the class; chaining is not always smaller than one cover; a sampled estimate of \(R\) is not a certificate.
+- For a flat set the direct argument \(R(A) \le \frac cm \mathbb E\|P\sigma\| \le c\sqrt d/m\) beats both covering bounds.
+- For the curve class too there is a shortcut: a curve is its start plus an integral of ramps, so \(R \le (1 + 2\sqrt{2\log(2m+2)})/\sqrt m\), a gap of about 0.012 at 5,000,000. Chaining beats the one-cover bound, not every argument. What it removes is the logarithm of \(m\).
+- A promise about clicks is about agreeing with clicks: the labels define the distribution.
+
+## Differences from the book
+
+- Lemma 27.2 is printed as \(N(r, \{ca + a_0\}) \le N(cr, A)\), which fails for \(c > 1\) (segment \([0,1]\), \(c = 2\), \(r = 0.5\): 2 against 1). The lesson states \(N(sr, sA + a_0) \le N(r, A)\).
+- Example 27.1: the printed grid has one point per axis more than counted. The lesson uses cell midpoints, which gives \(\lceil c\sqrt d/r\rceil^d \le (2c\sqrt d/r)^d\) for \(r \le c\sqrt d\).
+- The chaining proof applies Massart with \(\max\|a\|\), not the centered form of Lemma 26.8. The lesson reproves that form.
+- The chaining bound is stated for any \(c\) and center that work, not only the minimizing ones.
+- Not in the book: the one-cover bound, the depth rule, using the size of a built cover, the comparisons, the curve class and its staircase count, the problems and the story.

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const DATA = JSON.parse(readFileSync(new URL('../data/figures.json', import.meta.url), 'utf8'));
 
 export default k => {
-  const { g, line, path, rect, circle, text, step, axes, fmt } = k;
+  const { g, line, path, rect, circle, text, step, axes, fmt, arrow: hop } = k;
   const T = (x, y, s, cls = 'k-label', anchor = 'start') => text(x, y, s, { anchor, cls });
   const r2 = v => Math.round(v * 100) / 100;
   const dotAt = (x, y, r = 4.5) => circle(x, y, r, { cls: 'l27-dot' });
@@ -175,7 +175,64 @@ export default k => {
     return [...base, ...key.flat(), ...steps];
   };
 
+  const trip = L => {
+    const ph = L.phone, T0 = DATA.trip, sl = L.slug;
+    const x0 = ph ? 20 : 170, w = ph ? 280 : 400, top = ph ? 62 : 58, gap = ph ? 78 : 58;
+    const X = v => x0 + (v + 1) / 2 * w;
+    const names = ['start', 'city', 'town', 'street', 'house'];
+    const radius = ['r = 1', 'r = 1/2', 'r = 1/4', 'r = 1/8', 'r = 1/16'];
+    const rowY = i => top + i * gap;
+    const signed = v => (v < 0 ? '−' : '+') + String(Math.abs(v));
+    const rowText = i => ph
+      ? [T(x0, rowY(i) - 30, `${names[i]}, ${radius[i]}`, 'k-label')]
+      : [T(20, rowY(i), names[i], 'k-label'), T(20, rowY(i) + 18, radius[i], 'k-tick')];
+    const base = [
+      T(X(-1), rowY(4) + 30, '−1', 'k-tick', 'middle'), T(X(0), rowY(4) + 30, '0', 'k-tick', 'middle'), T(X(1), rowY(4) + 30, '1', 'k-tick', 'middle'),
+      line(X(T0.target), top - 22, X(T0.target), rowY(4) + 8, { cls: 'l27-target' }),
+      T(X(T0.target), top - 30, 'a* = 0.7', 'k-num-accent', 'middle'),
+      ...rowText(0), line(X(-1), rowY(0), X(1), rowY(0), { cls: 'k-grid' }), dotAt(X(0), rowY(0), 6),
+    ];
+    const steps = T0.levels.map((v, i) => {
+      const k = i + 1, y = rowY(k), from = i ? T0.levels[i - 1].b : 0;
+      const parts = [
+        ...rowText(k),
+        line(X(-1), y, X(1), y, { cls: 'k-grid' }),
+        ...v.axis.map(a => diamond(X(a), y, k < 4 ? 5 : 3.5, 'l27-rep')),
+        line(X(from), y - 16, X(from), y - 6, { cls: 'l27-link' }),
+        hop(sl, [[X(from), y - 11], [X(v.b) + (v.link > 0 ? -1 : 1), y - 11]], { cls: 'spoke l27-chain' }),
+        dotAt(X(v.b), y, k < 4 ? 6 : 4.5),
+        T(Math.min(X(from), X(v.b)) - 8, y - 9, signed(v.link), 'k-num', 'end'),
+      ];
+      return step(k, `${names[k]}: ${signed(v.link)} to ${v.b}`, g({ anim: appear(0.2) }, parts));
+    });
+    return [...base, ...steps];
+  };
+
+  const stair = L => {
+    const ph = L.phone, S = DATA.stair;
+    const P = ph ? k.plot({ x: 40, y: 34, w: 264, h: 230, xs: [0, 1], ys: [-1.15, 1.15] })
+      : k.plot({ x: 60, y: 34, w: 340, h: 260, xs: [0, 1], ys: [-1.15, 1.15] });
+    const rows = [-1, -0.5, 0, 0.5, 1];
+    const minus = v => (v < 0 ? '−' + -v : String(v));
+    const out = [
+      ...rows.map(v => line(P.x0, P.Y(v), P.x1, P.Y(v), { cls: 'k-grid' })),
+      ...rows.map(v => T(P.x0 - 6, P.Y(v) + 4, minus(v), 'k-tick', 'end')),
+      ...[0, 0.25, 0.5, 0.75, 1].map(v => T(P.X(v), P.Y(-1.15) + 18, String(v), 'k-tick', 'middle')),
+      T(P.x1, P.Y(-1.15) + 36, 'payment score', 'k-tick', 'end'),
+      T(P.x0 - 30, P.y0 - 12, 'the filter’s score', 'k-tick'),
+      path(S.curve.map(([x, y], i) => `${i ? 'L' : 'M'}${r2(P.X(x))} ${r2(P.Y(y))}`).join(''), { cls: 'l27-disc' }),
+      ...S.steps.map((v, i) => line(P.X(i / 4) + 1, P.Y(v), P.X((i + 1) / 4) - 1, P.Y(v), { cls: 'l27-move' })),
+      ...S.steps.map((v, i) => T(P.X((i + 0.5) / 4), P.Y(v) + (i === 3 ? 20 : -10), i === 0 ? 'start' : v > S.steps[i - 1] ? 'up' : v < S.steps[i - 1] ? 'down' : 'stay', 'k-num-accent', 'middle')),
+    ];
+    const nx = ph ? 24 : 424, ny = ph ? 330 : 90;
+    out.push(line(nx, ny - 4, nx + 18, ny - 4, { cls: 'l27-disc' }), T(nx + 26, ny, 'the curve', 'k-label'),
+      line(nx, ny + 22, nx + 18, ny + 22, { cls: 'l27-move' }), T(nx + 26, ny + 26, 'its staircase', 'k-label'),
+      T(nx, ny + 66, '5 heights to start', 'k-num'), T(nx, ny + 88, '3 choices, 3 times', 'k-num'), T(nx, ny + 110, '5 · 27 = 135', 'k-num-accent'));
+    return out;
+  };
+
   const css = [
+    '.k-fig .l27-target { stroke: var(--accent); stroke-width: var(--line-hair); stroke-dasharray: 3 3; }',
     '.k-fig .l27-dot { fill: var(--ink); }',
     '.k-fig .l27-rep { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); }',
     '.k-fig .l27-rep-fine { fill: var(--ink-soft); }',
@@ -196,13 +253,22 @@ export default k => {
     '.k-fig .l27-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }',
   ].join(' ');
 
-  const fig = (name, size, title, desc, caption, body, steps = 0) => ({
+  const fig = (name, size, title, desc, caption, body, steps = 0, notes) => ({
+    ...(notes ? { notes } : {}),
     name, w: 600, h: size[0], phone: { w: 320, h: size[1] }, title, desc, caption, steps,
     eyebrow: 'Lesson 27 · covering numbers', css, body: (kk, L) => body(L),
   });
 
   const C = DATA.cover, G = DATA.grid, H = DATA.chain, lv = H.levels;
   return [
+    fig('stair', [350, 460], 'A curve and its staircase',
+      'A curve of the filter’s score, from −1 to 1, over the payment score from 0 to 1. It rises without jumps. A dotted staircase of four flat pieces stays within 0.5 of it: −0.5, then 0, then 0.5, then 0.5 again, marked start, up, up, stay. With 5 heights to start and 3 choices for each of the 3 later pieces there are 5 times 27, or 135, staircases.',
+      'A curve that can’t jump is followed by a staircase that goes down, stays or goes up at each step, so the staircases can be counted.',
+      stair),
+    fig('trip', [350, 440], 'A trip to 0.7 in four hops',
+      'Five number lines from −1 to 1, one under the other, with the target a* = 0.7 marked on all of them by a dashed line. The first line is the start, at 0. The next four carry finer and finer representatives: 2, then 4, then 8, then 16. On each line an arrow hops from the previous stop to the representative nearest 0.7: +0.5 to 0.5, +0.25 to 0.75, −0.125 to 0.625, +0.0625 to 0.6875.',
+      'Each row has twice as many stops as the one above, and each hop is at most half as long as the one before.',
+      trip, 4, ['City: two stops to choose from. The nearest to 0.7 is 0.5.', 'Town: four stops. Hop 0.25 to 0.75.', 'Street: eight stops. Hop back to 0.625.', 'House: sixteen stops. 0.6875, only 0.0125 short.']),
     fig('cover', [350, 580], 'Three representatives for six score vectors',
       'The plane of two messages’ scores, both from −1.4 to 1.4. Six score vectors are dots in three clumps: (0.9, 0.8) and (0.7, 0.9) top right, (−0.8, −0.6) and (−0.9, −0.9) bottom left, (0.1, −0.2) and (−0.2, 0.1) in the middle. Three representatives are hollow diamonds, (0.8, 0.85), (−0.85, −0.75) and (0, 0), each inside a dashed circle of radius 0.5. A thin segment joins each vector to its nearest representative; the distances are 0.11 in the top-right clump, 0.16 in the bottom-left clump and 0.22 in the middle. A note says every distance is within 0.5, the largest is 0.22, and the representative (0, 0) is not a score vector.',
       'Each score vector is joined to its nearest representative, and every one of those distances is within 0.5. The middle representative, (0, 0), is not one of the six score vectors, and it does not need to be.',

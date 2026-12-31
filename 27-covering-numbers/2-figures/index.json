@@ -1,4 +1,22 @@
 {
+  "stair": {
+    "title": "A curve and its staircase",
+    "caption": "A curve that can’t jump is followed by a staircase that goes down, stays or goes up at each step, so the staircases can be counted.",
+    "animated": false,
+    "phone": true
+  },
+  "trip": {
+    "title": "A trip to 0.7 in four hops",
+    "caption": "Each row has twice as many stops as the one above, and each hop is at most half as long as the one before.",
+    "animated": true,
+    "phone": true,
+    "notes": [
+      "City: two stops to choose from. The nearest to 0.7 is 0.5.",
+      "Town: four stops. Hop 0.25 to 0.75.",
+      "Street: eight stops. Hop back to 0.625.",
+      "House: sixteen stops. 0.6875, only 0.0125 short."
+    ]
+  },
   "cover": {
     "title": "Three representatives for six score vectors",
     "caption": "Each score vector is joined to its nearest representative, and every one of those distances is within 0.5. The middle representative, (0, 0), is not one of the six score vectors, and it does not need to be.",

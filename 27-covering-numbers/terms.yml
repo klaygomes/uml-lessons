@@ -1,0 +1,163 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+score vector:
+  also: [score vectors]
+  kind: idea
+  tip: "The scores one setting gives your messages, in a list."
+  formal: \((s(x_1), \dots, s(x_m)) \in \mathbb R^m\).
+score set:
+  kind: idea
+  only: ["27"]
+  tip: "All the score vectors the class can produce on your messages."
+representative:
+  also: [representatives]
+  kind: idea
+  only: ["27"]
+  tip: "A stand-in point that looks after everything near it. It need not come from the class."
+cover:
+  also: [r-cover]
+  kind: idea
+  only: ["27", "28", "29"]
+  not: ["cover the", "to cover", "you cover", "can cover", "must cover"]
+  tip: "A set of representatives with every member of the set within distance r of one of them."
+covering number:
+  also: [covering numbers]
+  kind: idea
+  tip: "The fewest representatives that put every member of the set within r of one."
+  formal: \(N(r, A)\), the size of the smallest \(r\)-cover.
+radius:
+  kind: idea
+  only: ["27"]
+  not: ["a radius"]
+  tip: "How far a representative reaches: everything this close to it is covered."
+subspace:
+  kind: idea
+  tip: "A flat piece through zero, like a line or a plane, inside a bigger space."
+dimension:
+  kind: idea
+  only: ["27"]
+  tip: "The number of separate directions in a flat piece: 2 for a sheet."
+chaining:
+  kind: idea
+  tip: "Reaching a point through finer and finer covers, one short hop at a time."
+link:
+  also: [links]
+  kind: idea
+  only: ["27"]
+  not: ["a link to"]
+  tip: "One hop of the chain: from the stop at one level to the stop at the next, finer one."
+depth:
+  kind: idea
+  only: ["27"]
+  tip: "How many levels the chain goes down."
+"formula covering number":
+  tex: N(r, A)
+  kind: symbol
+  tip: "The fewest representatives that cover A at radius r."
+"formula rademacher":
+  tex: R(A)
+  kind: symbol
+  tip: "How well the best member of A follows coin flips, on average, per message."
+ε-representative:
+  kind: idea
+  tip: "A training sequence on which no hypothesis in the class is off from its true risk by more than ε."
+  formal: \(|L_S(h) - L_{\mathcal D}(h)| \le \varepsilon\) for every \(h \in \mathcal H\).
+"formula radius c":
+  tex: c
+  kind: symbol
+  only: ["27"]
+  tip: "A bound on how far every score vector is from the center of the trip; with the center at zero, on its length."
+"formula root m":
+  tex: c = \sqrt m
+  kind: symbol
+  only: ["27"]
+  tip: "Every score vector has length at most the square root of the number of messages."
+"formula sigma":
+  tex: \sigma
+  kind: symbol
+  only: ["27"]
+  tip: "The coin flips, one +1 or −1 for each message."
+"formula signed sum":
+  tex: \langle \sigma, a \rangle
+  kind: symbol
+  only: ["27"]
+  tip: "The signed sum: each score times its coin flip, added up."
+"formula best vector":
+  tex: a^*
+  kind: symbol
+  only: ["27"]
+  tip: "The score vector that follows this coin flip best."
+"formula stop":
+  tex: b^{(k)}
+  kind: symbol
+  only: ["27"]
+  tip: "The stop at level k: the representative nearest to a*."
+"formula link formula":
+  tex: b^{(k)} - b^{(k-1)}
+  kind: symbol
+  only: ["27"]
+  tip: "One hop: from the stop at level k−1 to the stop at level k."
+"formula list size":
+  tex: N_k
+  kind: symbol
+  only: ["27"]
+  tip: "How many representatives the list at level k has."
+"formula pairs":
+  tex: N_k^2
+  kind: symbol
+  only: ["27"]
+  tip: "Every pair of a stop at level k and one at level k−1: at most this many hops."
+"formula level radius":
+  tex: c/2^k
+  kind: symbol
+  only: ["27"]
+  tip: "The radius at level k: c cut in half k times."
+"formula link limit":
+  tex: 3c/2^k
+  kind: symbol
+  only: ["27"]
+  tip: "The longest a hop at level k can be: the two radii added, c/2^k and twice that."
+"formula pair price":
+  tex: \sqrt{2 \log (N_k^2)}
+  kind: symbol
+  only: ["27"]
+  tip: "Massart’s price for a list of that many hops."
+"formula toll":
+  tex: 6c\, 2^{-k} \sqrt{\log N_k} / m
+  kind: symbol
+  only: ["27"]
+  tip: "What level k adds to the bound."
+"formula last error":
+  tex: c\,2^{-M}/\sqrt m
+  kind: symbol
+  only: ["27"]
+  tip: "What the last rounding adds to the bound."
+"formula center":
+  tex: \bar a
+  kind: symbol
+  only: ["27"]
+  tip: "A point that every score vector is within c of; the trip starts there."
+"formula feature one":
+  tex: \psi_1
+  kind: symbol
+  only: ["27"]
+  tip: "The first number read off each message."
+"formula feature two":
+  tex: \psi_2
+  kind: symbol
+  only: ["27"]
+  tip: "The second number read off each message."
+"formula dim":
+  tex: d
+  kind: symbol
+  only: ["27"]
+  tip: "The number of separate directions the score vectors spread in."
+"formula depth M":
+  tex: M
+  kind: symbol
+  only: ["27"]
+  tip: "The number of levels the chain goes down."
+"formula radius r":
+  tex: r
+  kind: symbol
+  only: ["27"]
+  tip: "How far a representative reaches."

@@ -60,7 +60,33 @@ def chain():
     return {"c": c, "sigma": sigma, "a_star": a_star, "levels": levels, "gap": gap, "gap_limit": c / 8}
 
 
-out = {"cover": cover(), "grid": grid(), "chain": chain()}
+def trip():
+    target, stops = 0.7, [0.0]
+    levels = []
+    for k in range(1, 5):
+        axis, _ = grid_axis(1.0, 2 ** k)
+        b = nearest(target, 1.0, 2 ** k)
+        assert abs(target - b) <= 2 ** -k and abs(b - stops[-1]) <= 3 * 2 ** -k
+        levels.append({"k": k, "axis": axis, "b": b, "link": b - stops[-1]})
+        stops.append(b)
+    return {"target": target, "levels": levels, "gap": target - stops[-1]}
+
+
+def stair():
+    mids, heights = [0.125, 0.375, 0.625, 0.875], [-0.6, -0.2, 0.3, 0.55]
+    curve = [(0.0, -0.8)] + list(zip(mids, heights)) + [(1.0, 0.6)]
+    assert all(abs(b[1] - a[1]) <= 2 * (b[0] - a[0]) + 1e-9 for a, b in zip(curve, curve[1:]))
+    steps = [math.floor(h / 0.5 + 0.5) * 0.5 for h in heights]
+    assert all(abs(b - a) <= 0.5 for a, b in zip(steps, steps[1:]))
+    for i, level in enumerate(steps):
+        for j in range(101):
+            x = i / 4 + j / 400
+            (x0, y0), (x1, y1) = next((a, b) for a, b in zip(curve, curve[1:]) if a[0] <= x <= b[0])
+            assert abs(y0 + (y1 - y0) * (x - x0) / (x1 - x0) - level) <= 0.5 + 1e-9
+    return {"curve": curve, "steps": steps}
+
+
+out = {"cover": cover(), "grid": grid(), "chain": chain(), "trip": trip(), "stair": stair()}
 Path(__file__).with_name("figures.json").write_text(json.dumps(out, indent=1) + "\n")
 print([round(t, 2) for t in out["cover"]["dist"]])
 g = out["grid"]
@@ -69,3 +95,5 @@ ch = out["chain"]
 print([round(t, 3) for t in ch["a_star"]])
 print([(L["n"] ** 2, [round(t, 3) for t in L["b"]], round(L["link"], 2), round(L["limit"], 2)) for L in ch["levels"]])
 print(round(ch["gap"], 3), round(ch["gap_limit"], 3))
+print([(L["b"], L["link"]) for L in out["trip"]["levels"]], round(out["trip"]["gap"], 4))
+print(out["stair"]["steps"])
