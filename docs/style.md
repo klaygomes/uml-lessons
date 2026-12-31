@@ -30,6 +30,17 @@ It should feel like the sibling of the STM32 course (https://www.estacouveflor.c
 
 Read only the paragraphs, top to bottom, and ask of each: does somebody say this to somebody? Three plain statements in a row are the warning sign.
 
+## It has to be fun to read
+
+The owner's own words: "don't forget the playfulness, the adaptation must be fun to read." Correct and clear is only half of the job.
+
+- The fun is in the story, not sprinkled on top: animals that argue, spammers who fight back, a manager with a budget, a hypothesis that's proud of its record. The reader wants to know what happens next.
+- Give every abstract thing somebody to be. Impostors get caught, survivors stand around, a bound is a promise from someone careful.
+- Something happens on every screen: a guess, a surprise, a quarrel, a small win, a wrong turn. If a screen holds only explanation, it isn't finished.
+- The middle and the end are as lively as the beginning. That's where lessons usually turn into lectures, folds included.
+- After a correction, read the passage again. A fix that's right but dry gets told once more, with the joke back in and the condition still there.
+- Fun never means forced: no puns for their own sake, no exclamation mark as a joke, no wink at the reader every second line, nothing that makes the math less exact.
+
 ## Make the hard parts easy to enter
 
 The owner finds some lessons, figures, and labs very complex and hard to understand. A new voice alone doesn't fix that. Explaining better comes first, jokes second.
