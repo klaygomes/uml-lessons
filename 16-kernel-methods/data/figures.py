@@ -8,9 +8,9 @@ def dot(a, b):
 
 
 def lift():
-    xs = list(range(-10, 11))
-    w, b = (0, 1), 5
-    pts = [{"x": x, "h": x * x, "y": 1 if abs(x) > 2 else -1} for x in xs]
+    xs = list(range(-12, 12))
+    w, b = (0, 1), 42
+    pts = [{"x": x, "h": x * x, "y": 1 if abs(x) > 6 else -1} for x in xs]
     scores = [dot(w, (p["x"], p["h"])) - b for p in pts]
     assert all((s > 0) == (p["y"] > 0) for s, p in zip(scores, pts))
     return {"points": pts, "b": b, "gap": min(abs(s) for s in scores),
@@ -50,20 +50,11 @@ def kernel_trick():
             "dim": f"{dim:.1e}", "tb": round(8 * dim / 1e12)}
 
 
-def prior():
-    lines = [("winner", "claim", "lunch"), ("winner", "claim", "report"), ("winner", "verify", "lunch")]
-    labels = [1, 1, -1]
-    sets = [set(x) for x in lines]
-    gauss = lambda a, b: math.exp(-len(a ^ b) / 2)
-    pair = [int({"winner", "claim"} <= s) for s in sets]
+def signature():
     x = "free"
     subs = {x[i:j] for i in range(len(x)) for j in range(i + 1, len(x) + 1)}
     rows = ["e", "f", "r", "fe", "ee", "fre", "pri", "free"]
-    return {"lines": [list(x) for x in lines], "labels": labels,
-            "k_ab": round(gauss(sets[0], sets[1]), 2), "k_ac": round(gauss(sets[0], sets[2]), 2),
-            "diff_ab": len(sets[0] ^ sets[1]), "diff_ac": len(sets[0] ^ sets[2]),
-            "pair": pair, "string": x,
-            "rows": [[v, int(v in subs)] for v in rows], "count": len(subs)}
+    return {"string": x, "rows": [[v, int(v in subs)] for v in rows], "count": len(subs)}
 
 
 def gram():
@@ -77,6 +68,6 @@ def gram():
 
 
 out = {"lift": lift(), "representer": representer(), "kernel_trick": kernel_trick(),
-       "prior": prior(), "gram": gram()}
+       "signature": signature(), "gram": gram()}
 Path(__file__).with_name("figures.json").write_text(json.dumps(out, indent=1) + "\n")
 print(json.dumps(out))

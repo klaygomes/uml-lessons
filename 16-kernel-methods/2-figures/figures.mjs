@@ -33,49 +33,43 @@ export default k => {
   const lift = L => {
     const ph = L.phone, sl = L.slug;
     const x0 = ph ? 44 : 64, w = ph ? 260 : 496;
-    const X = v => x0 + (v + 10.5) / 21 * w;
-    const base = ph ? 290 : 290, lo = 12, gap = 14, up = 1.2;
-    const Y = v => (v <= 10 ? base - v * lo : base - 10 * lo - gap - (v - 10) * up);
-    const top = Y(100), lineY = base + 56;
+    const X = v => x0 + (v + 12.5) / 24 * w;
+    const base = 330, lo = 4.4, gap = 14, up = 0.5, cut = 49;
+    const Y = v => (v <= cut ? base - v * lo : base - cut * lo - gap - (v - cut) * up);
+    const top = Y(144), lineY = base + 56;
     const branch = (a, b) => {
       const pts = Array.from({ length: 61 }, (_, i) => a + (b - a) * i / 60);
       return path(pts.map((t, i) => `${i ? 'L' : 'M'}${r2(X(t))} ${r2(Y(t * t))}`).join(''), { cls: 'k-curve-soft' });
     };
-    const r10 = Math.sqrt(10);
     const mark = p => (p.y > 0 ? pos : neg);
-    const shown = [-3, -2, 2, 3];
-    const yt = [[0, '0'], [4, '4'], [9, '9'], [25, '25'], [100, '100']];
-    const brk = base - 10 * lo - gap / 2;
+    const shown = [-7, -6, 6, 7];
+    const yt = [[0, '0'], [36, '36'], [49, '49'], [144, '144']];
+    const brk = base - cut * lo - gap / 2;
     const ky = lineY + 60;
     return [
-      rich(x0 - 40, top - 22, ph ? ['height x', { sup: '2' }] : ['height: the second coordinate x', { sup: '2' }], 'k-tick', 'start'),
-      line(x0, base, x0, base - 10 * lo - 3, { cls: 'k-axis' }),
-      line(x0, base - 10 * lo - gap + 3, x0, top, { cls: 'k-axis' }),
+      rich(x0 - 40, top - 20, ph ? ['height x', { sup: '2' }] : ['height: the second coordinate x', { sup: '2' }], 'k-tick', 'start'),
+      line(x0, base, x0, base - cut * lo - 3, { cls: 'k-axis' }),
+      line(x0, base - cut * lo - gap + 3, x0, top, { cls: 'k-axis' }),
       line(x0 - 6, brk + 1, x0 + 6, brk - 5, { cls: 'k-axis' }),
       line(x0 - 6, brk + 7, x0 + 6, brk + 1, { cls: 'k-axis' }),
       line(x0, base, x0 + w, base, { cls: 'k-axis' }),
       yt.map(([v, s]) => text(x0 - 10, Y(v) + 4, s, { anchor: 'end', cls: 'k-tick' })),
-      branch(-r10, r10), branch(-10.3, -r10 - 0.05), branch(r10 + 0.05, 10.3),
+      branch(-7, 7), branch(-12, -7.05), branch(7.05, 11),
       line(x0, lineY, x0 + w, lineY, { cls: 'k-axis' }),
-      [-10, -5, 0, 5, 10].map(v => g({}, line(X(v), lineY, X(v), lineY + 5, { cls: 'k-axis' }),
+      [-12, -6, 0, 6, 11].map(v => g({}, line(X(v), lineY, X(v), lineY + 5, { cls: 'k-axis' }),
         text(X(v), lineY + 20, k.fmt(v, 0), { cls: 'k-tick' }))),
-      text(x0 + w, lineY + 38, ph ? 'x on the line' : 'x, a point on the line', { anchor: 'end', cls: 'k-tick' }),
-      step(1, 'the 21 points on the line: positives on both sides of the five negatives',
+      text(x0 + w, lineY + 38, ph ? 'hours from noon' : 'x, hours from noon when the message was sent', { anchor: 'end', cls: 'k-tick' }),
+      step(1, 'the 24 messages on a line: night ones at both ends, daytime ones in the middle',
         g(fade(0.2), LF.points.map(p => mark(p)(X(p.x), lineY)))),
       step(2, 'each point rises to its height x squared on the parabola',
         g({}, LF.points.map(p => g({ anim: { k: 'move', dy: lineY - Y(p.h), d: 1.2, len: 1.4 } }, mark(p)(X(p.x), Y(p.h))))),
         g(fade(2.4), shown.map(x => arrow(sl, [[X(x), lineY - 8], [X(x), Y(x * x) + 8]], { cls: 'k-arrow l16-up' })))),
-      step(3, 'the horizontal line at height 5 splits them: 0 mistakes',
+      step(3, 'the level line at height 42 splits them: 0 mistakes',
         g(fade(3.4),
           line(x0, Y(LF.b), x0 + w, Y(LF.b), { cls: 'l16-sep' }),
-          plate(x0 + w - 4, Y(LF.b) - 10, ph ? ['x² = 5: 0 mistakes'] : ['height 5: 0 mistakes'], 'k-num', 'end'))),
-      ph
-        ? g({}, pos(x0 - 30, ky - 4), text(x0 - 18, ky, '+1, |x| > 2', { anchor: 'start', cls: 'k-label' }),
-          neg(x0 + 110, ky - 4), text(x0 + 122, ky, '−1, |x| ≤ 2', { anchor: 'start', cls: 'k-label' }))
-        : g({}, pos(x0 + 6, ky - 4), text(x0 + 18, ky, '+1, |x| > 2', { anchor: 'start', cls: 'k-label' }),
-          neg(x0 + 146, ky - 4), text(x0 + 158, ky, '−1, |x| ≤ 2', { anchor: 'start', cls: 'k-label' }),
-          line(x0 + 282, ky - 4, x0 + 308, ky - 4, { cls: 'k-curve-soft k-legend-line' }),
-          text(x0 + 318, ky, 'the parabola (x, x²)', { anchor: 'start', cls: 'k-label' })),
+          plate((X(-4) + X(4)) / 2, Y(LF.b) - 10, ['height 42: 0 mistakes'], 'k-num', 'middle'))),
+      g({}, pos(x0 - (ph ? 30 : -6), ky - 4), text(x0 - (ph ? 18 : -18), ky, 'night, +1', { anchor: 'start', cls: 'k-label' }),
+        neg(x0 + (ph ? 110 : 146), ky - 4), text(x0 + (ph ? 122 : 158), ky, 'daytime, −1', { anchor: 'start', cls: 'k-label' })),
     ];
   };
 
@@ -100,26 +94,26 @@ export default k => {
           text(plane[0][0] + 4, plane[0][1] + 18, 'M, the span', { anchor: 'start', cls: 'k-label' }),
           arrow(sl, [O, short(O, T1)], { cls: 'k-arrow spoke l16-vec' }),
           arrow(sl, [O, short(O, T2)], { cls: 'k-arrow spoke l16-vec' }),
-          rich(T1[0] - 4, T1[1] - 12, ['ψ(x', { sub: '1' }, ')'], 'k-num', 'middle'),
-          rich(T2[0] - 6, T2[1] - 4, ['ψ(x', { sub: '2' }, ')'], 'k-num', 'end'))),
+          rich(T1[0] - 4, T1[1] - 12, ['ψ(x₁)'], 'k-num', 'middle'),
+          rich(T2[0] - 6, T2[1] - 4, ['ψ(x₂)'], 'k-num', 'end'))),
       step(2, 'an optimal w star that leaves the plane',
         g(fade(1.4),
           arrow(sl, [O, short(O, TS)], { cls: 'k-arrow spoke l16-star' }),
           plate(TS[0] - 10, TS[1] + 2, V('w', '⋆'), 'k-num', 'end'))),
-      step(3, 'strip off u, the part perpendicular to the plane: w lies in the plane',
+      step(3, 'strip off r, the part perpendicular to the plane: w lies in the plane',
         g(fade(2.6),
           line(TW[0], TW[1], TS[0], TS[1] + 4, { cls: 'l16-u' }),
-          plate(TW[0] + 10, (TW[1] + TS[1]) / 2 + 4, V('u'), 'k-num', 'start'),
+          plate(TW[0] + 10, (TW[1] + TS[1]) / 2 + 4, V('r'), 'k-num', 'start'),
           corner,
           arrow(sl, [O, short(O, TW)], { tone: 'accent', cls: 'k-arrow spoke l16-w' }),
           plate(TW[0] - 10, TW[1] + 20, V('w'), 'k-num-accent', 'end'))),
-      step(4, 'same scores on the training vectors, and the squared length drops by the squared length of u',
+      step(4, 'same scores on the training vectors, and the squared length drops by the squared length of r',
         g(fade(3.8),
-          rich(tx, ty, ph ? ['scores on ψ(x', { sub: '1' }, '), ψ(x', { sub: '2' }, '):'] : ['scores on ψ(x', { sub: '1' }, '), ψ(x', { sub: '2' }, ')'], 'k-label'),
+          rich(tx, ty, ['scores on ψ(x₁), ψ(x₂)'], 'k-label'),
           rich(tx, ty + dy, [...V('w', '⋆'), `: ${RP.scores_star.join(', ')}`], 'k-num'),
           rich(tx, ty + 2 * dy, [...V('w'), `: ${RP.scores.join(', ')}`, '   unchanged'], 'k-num-accent'),
           rich(tx, ty + 3.6 * dy, ['squared lengths'], 'k-label'),
-          rich(tx, ty + 4.6 * dy, ['‖', ...V('w', '⋆'), '‖', { sup: '2' }, ' = ‖', ...V('w'), '‖', { sup: '2' }, ' + ‖', ...V('u'), '‖', { sup: '2' }], 'k-num'),
+          rich(tx, ty + 4.6 * dy, ['‖', ...V('w', '⋆'), '‖', { sup: '2' }, ' = ‖', ...V('w'), '‖', { sup: '2' }, ' + ‖', ...V('r'), '‖', { sup: '2' }], 'k-num'),
           rich(tx, ty + 5.6 * dy, [`${RP.norms[0]} = ${RP.norms[1]} + ${RP.norms[2]}`], 'k-num-accent'))),
     ];
   };
@@ -130,11 +124,11 @@ export default k => {
     const A = (pts, o = {}) => arrow(sl, pts, { cls: 'k-arrow', ...o });
     const top = ['new message', [['ψ(x) = (1, 1, 1)']]];
     const left = ['feature-space route', [
-      [...V('w'), ' = 2ψ', { sub: '1' }, ' − ψ', { sub: '2' }, ' = (2, −1, 3)'],
+      [...V('w'), ' = 2ψ₁ − ψ₂ = (2, −1, 3)'],
       ['⟨', ...V('w'), ', ψ(x)⟩ = 2 − 1 + 3']]];
     const right = ['kernel route', [
       [...V('α'), ' = (2, −1)'],
-      ['K(x', { sub: '1' }, ', x) = 3,  K(x', { sub: '2' }, ', x) = 2'],
+      ['K(x₁, x) = 3,  K(x₂, x) = 2'],
       ['2 · 3 − 1 · 2']]];
     const bottom = ['score 4', [['same number']]];
     const notes = [
@@ -177,29 +171,13 @@ export default k => {
     ];
   };
 
-  const PR = DATA.prior;
-  const prior = L => {
-    const ph = L.phone;
-    const lines = PR.lines.map(l => l.join(' '));
-    const order = [1, 0, 2];
-    const bx = 16, bw = 200, bh = 48, by = [44, 140, 236];
-    const cx = ph ? 268 : 280;
-    const left = [
-      text(bx, 24, 'subject lines', { anchor: 'start', cls: 'k-tick' }),
-      text(cx, 24, ph ? 'winner·claim' : 'winner·claim', { cls: 'k-tick' }),
-      line(bx + bw / 2, by[0] + bh, bx + bw / 2, by[1], { cls: 'l16-edge' }),
-      line(bx + bw / 2, by[1] + bh, bx + bw / 2, by[2], { cls: 'l16-edge' }),
-      plate(bx + bw / 2 + 12, by[0] + bh + 28, ['Gaussian, σ = 1: K ≈ ', String(PR.k_ab)], 'k-num', 'start'),
-      plate(bx + bw / 2 + 12, by[1] + bh + 28, ['Gaussian, σ = 1: K ≈ ', String(PR.k_ac)], 'k-num', 'start'),
-      order.map((j, r) => g({},
-        node(bx, by[r], bw, bh, lines[j], [[PR.labels[j] > 0 ? 'junk' : 'keep']]),
-        text(cx, by[r] + 29, String(PR.pair[j]), { cls: PR.pair[j] ? 'k-num' : 'k-num-accent' }))),
-    ];
-    const rx = ph ? 16 : 352, ry = ph ? 336 : 0;
-    const rowH = 24, r0 = ry + 52, vx = rx + 20, valx = rx + 176;
+  const PR = DATA.signature;
+
+  const signature = L => {
+    const rx = L.phone ? 40 : 180, rowH = 24, r0 = 52, vx = rx + 20, valx = rx + 176;
     const sig = PR.rows.findIndex(([v]) => v === PR.string);
-    const right = [
-      rich(rx, ry + 24, ['ψ(free): one row per string v'], 'k-tick'),
+    return [
+      rich(rx, 24, ['ψ(free): one row per string v'], 'k-tick'),
       text(vx, r0 - 4, 'v', { anchor: 'start', cls: 'k-tick' }),
       text(valx, r0 - 4, 'entry', { anchor: 'middle', cls: 'k-tick' }),
       rect(rx + 8, r0 + 6 + sig * rowH, 224, rowH, { cls: 'k-row-tint' }),
@@ -211,7 +189,24 @@ export default k => {
       text(rx, r0 + 30 + PR.rows.length * rowH, 'weight 2 on row free,', { anchor: 'start', cls: 'k-label' }),
       text(rx, r0 + 50 + PR.rows.length * rowH, 'bias term −1: score 2 − 1 = 1', { anchor: 'start', cls: 'k-label' }),
     ];
-    return [left, right];
+  };
+
+  const square = L => {
+    const ph = L.phone, u = ph ? 36 : 50, x0 = ph ? 70 : 170, y0 = 62;
+    const parts = [1, 3, 2], at = i => parts.slice(0, i).reduce((a, b) => a + b, 0) * u;
+    const names = ['1', 'x₁x′₁ = 3', 'x₂x′₂ = 2'];
+    return [
+      text(x0 + 3 * u, 20, ph ? 'a side of 1 + 3 + 2 = 6' : 'each side is 1 + 3 + 2 = 6, that is 1 + ⟨x, x′⟩', { cls: 'k-label' }),
+      text(x0 + u / 2, y0 - 10, '1', { cls: 'k-num' }),
+      text(x0 + at(1) + 1.5 * u, y0 - 10, '3', { cls: 'k-num' }),
+      text(x0 + at(2) + u, y0 - 10, '2', { cls: 'k-num' }),
+      parts.map((h, i) => g({},
+        text(x0 - 8, y0 + at(i) + h * u / 2 + 5, ph ? String(h) : names[i], { anchor: 'end', cls: 'k-num' }),
+        parts.map((w, j) => g({},
+          rect(x0 + at(j), y0 + at(i), w * u, h * u, { cls: 'l16-cell' }),
+          text(x0 + at(j) + w * u / 2, y0 + at(i) + h * u / 2 + 6, String(h * w), { cls: 'l16-val' }))))),
+      text(x0 + 3 * u, y0 + 6 * u + 28, 'nine tiles, 36 in all', { cls: 'k-note' }),
+    ];
   };
 
   const GR = DATA.gram;
@@ -265,7 +260,7 @@ export default k => {
       avg: ['running average', [[...V('ᾱ'), ' ← ', ...V('ᾱ'), ' + ', ...V('α'), ' / T']]],
       pick: ['pick a message', [['i at random from [m]']]],
       test: ['test on row i of G', [['y', { sub: 'i' }, ' Σ', { sub: 'j' }, ' α', { sub: 'j' }, ' K(x', { sub: 'j' }, ', x', { sub: 'i' }, ') < 1?']]],
-      upd: ['update one coefficient', [['β', { sub: 'i' }, ' ← β', { sub: 'i' }, ' + y', { sub: 'i' }]]],
+      upd: ['update β', [['β', { sub: 'i' }, ' ← β', { sub: 'i' }, ' + y', { sub: 'i' }]]],
       out: ['output', [[...V('ᾱ'), ', the average of ', ...V('α')]]],
     };
     const ghost = (x, y, w, h, lines) => g({ cls: 'k-muted' },
@@ -355,29 +350,33 @@ export default k => {
   });
 
   return [
-    fig('lift', [420, 420], 'Lifting the line onto a parabola',
-      'Bottom, the 21 points from −10 to 10 on a line: the sixteen with |x| > 2 are filled, the five in the middle are hollow, so the filled points sit on both sides. Each point then rises to the height x squared, landing on the parabola (x, x²); dashed arrows show the rise for x = −3, −2, 2 and 3. The height axis is broken above 10, so the middle points, at heights 0, 1 and 4, stay readable. A horizontal line at height 5 separates them: every filled point is at height 9 or more, every hollow one at 4 or less, so the rule makes 0 mistakes.',
-      'Send each point x to ψ(x) = (x, x²). On the line no threshold splits the points; on the parabola the line at height 5, w = (0, 1) and b = 5, splits them with 0 mistakes. The height axis is broken above 10.',
+    fig('lift', [470, 470], 'Lifting the line onto a parabola',
+      'Bottom, 24 messages on a line by the hour they were sent, counted from noon, from minus 12 to 11: those more than 6 hours from noon are filled, the daytime ones hollow, so the filled points sit at both ends. Each point then rises to the height x squared, landing on a parabola; dashed arrows show the rise for x = −7, −6, 6 and 7. The height axis is broken above 49. A level line at height 42 separates them: every filled point is at height 49 or more, every hollow one at 36 or less.',
+      'Send each hour x to ψ(x) = (x, x²). No single cut splits the points on the line. On the parabola the level line at height 42 does, with 0 mistakes.',
       lift, 3),
     fig('representer', [290, 360], 'The part no training message sees',
-      'A plane M, the span of the two embedded training messages ψ(x1) and ψ(x2), drawn in perspective with both vectors in it. An optimal weight vector w star rises out of the plane. Directly below its tip, in the plane, is w; the dotted segment from w up to w star is u, at a right angle to the plane. Beside the drawing: the scores on ψ(x1) and ψ(x2) are 8 and 2 for w star and still 8 and 2 for w, and the squared lengths satisfy 20 = 14 + 6.',
-      'Removing u, the part perpendicular to the span, changes no training score and shortens the vector: Pythagoras, 20 = 14 + 6. The shorter w lies in the span.',
+      'A plane M, the span of the two embedded training messages ψ(x1) and ψ(x2), drawn in perspective with both vectors in it. An optimal weight vector w star rises out of the plane. Directly below its tip, in the plane, is w; the dotted segment from w up to w star is r, at a right angle to the plane. Beside the drawing: the scores on ψ(x1) and ψ(x2) are 8 and 2 for w star and still 8 and 2 for w, and the squared lengths satisfy 20 = 14 + 6.',
+      'Removing r, the part perpendicular to the span, changes no training score and shortens the vector: Pythagoras, 20 = 14 + 6. The shorter w lies in the span.',
       representer, 4),
     fig('kernel-trick', [392, 540], 'Two routes to one score',
       'A new embedded message ψ(x) = (1, 1, 1) is scored two ways. The feature-space route builds w = 2ψ1 − ψ2 = (2, −1, 3) and takes ⟨w, ψ(x)⟩ = 2 − 1 + 3. The kernel route keeps α = (2, −1), computes K(x1, x) = 3 and K(x2, x) = 2, and takes 2 · 3 − 1 · 2. Both arrive at the score 4. Below: for the mail with triples, w has 2.1 × 10^13 coordinates, 167 TB, while the kernel route never touches a coordinate of ψ.',
       'Both routes give 4. The kernel route needs only the coefficients and kernel values, never the coordinates of w, which for the mail with triples would fill 167 TB.',
       kernelTrick, 4),
-    fig('prior', [300, 660], 'What each kernel calls similar',
-      'Left, three subject lines stacked: winner claim report (junk), winner claim lunch (junk) and winner verify lunch (keep). The middle one is joined to each of the others by an edge, and both edges carry the same Gaussian kernel value, about 0.37 with σ = 1, because each pair differs in one word. A column beside them gives the winner·claim pair coordinate: 1, 1 and 0, which splits junk from keep. Right, the substring embedding of the string free as a column of 0s and 1s, one row per string v: e 1, f 1, r 1, fe 0, ee 1, fre 1, pri 0, free 1. The free row is highlighted: weight 2 on it with bias term −1 gives the score 2 − 1 = 1.',
-      'The Gaussian kernel finds the middle line equally close to a junk line and a keep line; the pair coordinate tells them apart. Right: a few rows of the substring embedding, where a signature is one row.',
-      prior),
+    fig('square', [412, 320], 'The square of 1 + 3 + 2, in nine tiles',
+      'A square whose sides are cut into pieces of length 1, 3 and 2: the constant, x1 times x1 prime, and x2 times x2 prime. The cuts make nine rectangles with areas 1, 3, 2, then 3, 9, 6, then 2, 6, 4. Their total is 36, the square of 6.',
+      'Route two is the area of the whole square, (1 + 3 + 2)². Route one adds the nine tiles. Each tile is one coordinate of ψ(x) times the same coordinate of ψ(x′).',
+      square),
+    fig('signature', [300, 310], 'A signature is one row',
+      'The substring embedding of the string free as a column of 0s and 1s, one row per string v: e 1, f 1, r 1, fe 0, ee 1, fre 1, pri 0, free 1. The free row is highlighted: weight 2 on it with bias term −1 gives the score 2 − 1 = 1.',
+      'A few rows of the substring embedding. A signature filter puts all its weight on one row.',
+      signature),
     fig('gram', [300, 500], 'One α is enough to rule out a kernel',
       'Two Gram matrices on the points 1 and 2, each multiplied entry by entry by α_i α_j with α = (1, −1). The product kernel has G = [[1, 2], [2, 4]]; its terms +1, −2, −2, +4 sum to 1, and the test passes. The maximum has G = [[1, 2], [2, 2]]; its terms +1, −2, −2, +2 sum to −1, and the test fails. One α with a negative sum rules a kernel out; passing needs every α.',
       'Weight each entry of G by αᵢαⱼ and add. The maximum fails at α = (1, −1), so no embedding has it as an inner product. A pass at one α proves nothing.',
       gram),
     fig('kernel-sgd', [392, 556], 'Soft-SVM with kernels as a loop',
       'A loop of five boxes. Coefficients: α is β over λt. Running average: add α over T to ᾱ. Pick a message: i at random from [m]. Test, reading row i of the Gram matrix: is y_i times the sum over j of α_j K(x_j, x_i) below 1? If yes, update one coefficient: β_i grows by y_i. Either way the loop returns for step t + 1, and after T steps the output is ᾱ. Below, faint and dashed, the feature-space loop it stands for: θ grows by y_i ψ(x_i), and θ equals the sum over j of β_j ψ(x_j) at every step.',
-      'The loop stores m numbers in β and reads one row of the Gram matrix per step. The faint loop below is never built: adding y_i to β_i is adding y_i ψ(x_i) to θ.',
+      'The loop stores m numbers in β and reads one row of the Gram matrix per step. The faint loop below is never built: adding yᵢ to βᵢ is adding yᵢψ(xᵢ) to θ.',
       kernelSgd, 7),
   ];
 };

@@ -1,179 +1,210 @@
 # Kernel Methods
 
-## The junk that hides in pairs
+## A billion features you never write down
 
-The filter still runs the way lesson 15b shipped it. Every message becomes a vector of yes/no word features over the 50,000-word vocabulary, the labels are \(+1\) for junk and \(-1\) for keep, and soft-SVM finds a halfspace with a large margin. It weighs the evidence word by word, it does not care how large the vocabulary is, and the margin bound told you, before shipping, roughly how many labels it needed.
+Monday morning, and the phishing has changed. “You are a winner, claim your reward.” “Verify your password today.” [Lesson 15b](../../15b-soft-svm/3-page/3-page.html)’s soft-SVM filter, the one with the certificate, waves almost all of it into the inbox.
 
-But the data team’s finding from the end of lesson 15b, that junk is often marked by combinations of words, has stopped being a curiosity. A wave of phishing arrives, and the filter lets almost all of it through.
+Read the words one at a time and you can see why. Facilities announces the “winner” of the office bake-off every month. People “claim” expenses all the time. IT asks you to “verify” your laptop, and the helpdesk resets passwords daily. No single word is suspicious. What marks the junk is a **pair**: “winner” together with “claim”, or “verify” together with “password”.
 
-The new messages say things like “You are a winner, claim your reward” or “Verify your password today”. Look at the words one at a time and none of them is suspicious. The facilities team announces the “winner” of the office bake-off every month. People “claim” expenses all the time. IT asks staff to “verify” their laptops, and the helpdesk resets “password”s daily. What marks the junk is not any single word but a **combination**: “winner” together with “claim”, or “verify” together with “password”.
+So what? A halfspace adds up evidence, so surely it can add up two words. Here are four messages, all of which mention lunch. A 1 means the word appears.
 
-So what? A halfspace adds up evidence; surely it can add up two words. Let’s try. Take a vocabulary of five words, winner, claim, verify, password and lunch, and four messages that all mention lunch.
+| word | A | B | C | D |
+|---|---|---|---|---|
+| winner | 1 | 0 | 1 | 0 |
+| claim | 1 | 0 | 0 | 1 |
+| verify | 0 | 1 | 1 | 0 |
+| password | 0 | 1 | 0 | 1 |
+| lunch | 1 | 1 | 1 | 1 |
+| **label** | junk | junk | keep | keep |
 
-| message | winner | claim | verify | password | lunch | label |
-|---|---|---|---|---|---|---|
-| A | 1 | 1 | 0 | 0 | 1 | junk |
-| B | 0 | 0 | 1 | 1 | 1 | junk |
-| C | 1 | 0 | 1 | 0 | 1 | keep |
-| D | 0 | 1 | 0 | 1 | 1 | keep |
+Lesson 9a’s halfspace gives each word a weight, adds a bias term, and calls a message junk when the total score is above zero. You want A and B above zero, C and D at zero or below. Give “winner” a big weight and C becomes junk. Give “claim” a big weight and D does.
 
-Recall lesson 9a’s halfspace: a weight vector \(\mathbf w\) with one weight per word, a bias term \(b\), and the score \(\langle \mathbf w, \mathbf x \rangle + b\), where the inner product \(\langle \mathbf w, \mathbf x \rangle = \sum_j w_j x_j\) multiplies each weight by its word’s count and adds. The message is called junk when the score is positive. Before you read on, try to find \(\mathbf w\) and \(b\) with \(\langle \mathbf w, \mathbf x \rangle + b > 0\) on A and B and \(\le 0\) on C and D. Give winner a big weight and C becomes junk. Give claim a big weight and D does. You will run out of ideas quickly, and for a good reason.
+::: guess
+Before you try a hundredth set of weights, do one small sum on paper. Add the two junk columns, A and B, word by word. Then add the two keep columns, C and D. How do the two lists compare?
 
-Add the two junk vectors, and add the two keep vectors:
+- The junk list has more in it: Count again, word by word. Each word shows up as often on one side as on the other.
++ They’re identical: Yes. 1, 1, 1, 1, 2 on both sides.
+- It depends on the weights: The sums use only the table. No weight has entered yet.
+
+---
+
+Both sums are 1, 1, 1, 1, 2. **The same list.** Now take any weights. The score of A plus the score of B is computed from the junk list (plus twice the bias term). The score of C plus the score of D is computed from the keep list (plus twice the bias term). Same list in, same number out. A halfspace that got all four right would need that one number to be above zero, and also at zero or below.
 
 ```python
-words = ["winner", "claim", "verify", "password", "lunch"]
-
-def vec(*ws):
-    return [1 if w in ws else 0 for w in words]
-
-junk = [vec("winner", "claim", "lunch"),
-        vec("verify", "password", "lunch")]
-keep = [vec("winner", "verify", "lunch"),
-        vec("claim", "password", "lunch")]
-print([sum(col) for col in zip(*junk)])
-print([sum(col) for col in zip(*keep)])
+junk = [[1, 1, 0, 0, 1], [0, 0, 1, 1, 1]]
+keep = [[1, 0, 1, 0, 1], [0, 1, 0, 1, 1]]
+for rows in (junk, keep):
+    print([sum(column) for column in zip(*rows)])
 ```
 
-It prints `[1, 1, 1, 1, 2]` twice. The two pairs have the same sum. Now suppose some halfspace separated them. Adding its two inequalities on the junk messages gives \(\langle \mathbf w, \mathbf x_A + \mathbf x_B \rangle + 2b > 0\), and adding its two inequalities on the keep messages gives \(\langle \mathbf w, \mathbf x_C + \mathbf x_D \rangle + 2b \le 0\). The left-hand sides are the same number, because \(\mathbf x_A + \mathbf x_B = \mathbf x_C + \mathbf x_D\). A number cannot be both positive and at most zero, so no halfspace on these features separates the four messages. It is not that soft-SVM is searching badly: the hypothesis class itself cannot express the rule. In the language of lesson 5, the approximation error (the error of the best hypothesis in the class) is the problem, and no number of labels fixes that.
+It prints `[1, 1, 1, 1, 2]` twice.
+:::
 
-Your colleague has the obvious fix. If junk is marked by pairs of words, give the filter pairs of words as features: one new coordinate for every pair, equal to 1 when both words appear. And since next month’s junk might be marked by three words, why not triples too? Then a halfspace over the new coordinates can say “winner and claim” directly.
+So no halfspace on single words gets these four right. Soft-SVM isn’t searching badly, and more labels won’t help: the class simply can’t say the rule. That’s the approximation error of [lesson 5](../../05-no-free-lunch/3-page/3-page.html), at its most stubborn.
 
-It is a good idea, and it is the idea of this whole lesson. But count the coordinates first. With a vocabulary of \(n = 50{,}000\) words, the number of products of at most \(k\) words, including the empty product (a constant), is \(\binom{n+k}{k}\). Read \(\binom{n+k}{k}\) as “\(n + k\) choose \(k\)”, the number of ways to pick \(k\) things out of \(n + k\); a product of at most \(k\) words is \(k\) slots, each filled by a word or left blank, order ignored. So: **the number of word products of size at most \(k\) is \(n + k\) choose \(k\).** With the five words of the table and \(k = 2\), that is \(\binom{7}{2} = 21\): the constant, 5 single words, 5 squares and 10 pairs. The snippet mirrors it with `comb(n + k, k)` and charges 8 bytes per weight:
+::: /guess
+
+Your colleague has the obvious fix. If junk is marked by pairs, give the filter pairs: one new yes/no feature for every two words. Then a halfspace can say “winner and claim” directly. And if next month’s junk uses three words, add triples.
+
+It’s a good idea. Now count. With a vocabulary of 50,000 words, the number of products of at most \(k\) words (counting the empty product, a constant) is \(\binom{50{,}000 + k}{k}\), read “50,000 plus \(k\), choose \(k\)”.
 
 ```python
 from math import comb
 
-n = 50_000
 for k in (2, 3):
-    dim = comb(n + k, k)
-    print(k, f"{dim:.3e}", f"{8 * dim / 1e9:,.1f} GB")
+    features = comb(50_000 + k, k)
+    size = 8 * features / 1e9
+    print(k, f"{features:.3e}", f"{size:,.1f} GB")
 ```
 
-It prints `2 1.250e+09 10.0 GB` and `3 2.084e+13 166,686.7 GB`. With pairs, the weight vector alone has the 1.25 billion coordinates the data team warned about, 10 gigabytes that every SGD step would have to touch. With triples it has 21 trillion, about 167 terabytes: the team cannot even store it.
+It prints `2 1.250e+09 10.0 GB` and `3 2.084e+13 166,686.7 GB`. With pairs, the weight vector alone has 1.25 billion entries: 10 gigabytes that every training step would have to touch. With triples it has 21 trillion, about 167 terabytes. You can’t even store it.
 
-So here is the bug. The features that would make the junk separable are too many to write down. The fix is one of the most elegant ideas in the subject: use those features, and never build them.
+**Can a filter use features that it never builds?** It sounds like asking to eat a cake you never baked. By the end of this lesson your filter does exactly that, and you’ll have checked the trick yourself, with nine multiplications.
 
-## Lifting points so a line can split them
+## Bend the line
 
-Let’s start smaller than mail, on the real line, where you can see everything. Take the 21 points \(-10, -9, \dots, 9, 10\), and label a point \(+1\) when \(|x| > 2\) and \(-1\) otherwise. The positive points sit on both sides, the negative ones in the middle. A halfspace on the line is a threshold, “positive to the right of \(t\)” or “positive to the left of \(t\)”, so no halfspace gets this right.
+Let’s shrink the problem until you can see all of it. Forget words for a minute. In this mail room, junk likes the night. So describe each message by one number, \(x\): the hour it was sent, counted from noon, from \(-12\) (midnight) to \(11\) (11 p.m.). A message is junk, \(+1\), when \(|x| > 6\): before 6 in the morning or after 6 in the evening. Otherwise it’s keep, \(-1\).
 
-Now send every point \(x\) to the pair \(\psi(x) = (x, x^2)\) in the plane. The points land on a parabola. The middle points, with \(|x| \le 2\), have \(x^2 \le 4\), and the outer ones have \(x^2 \ge 9\). A horizontal line between heights 4 and 9 splits them: take \(\mathbf w = (0, 1)\) and \(b = 5\), and predict \(h(x) = \operatorname{sign}(\langle \mathbf w, \psi(x) \rangle - b)\). Here \(\operatorname{sign}(s)\) is \(+1\) when \(s > 0\) and \(-1\) otherwise, and \(\langle \mathbf w, \psi(x) \rangle = 0 \cdot x + 1 \cdot x^2\) is just the height \(x^2\). In plain words: **a point is positive when its height on the parabola is above 5.** At \(x = 3\) the height is 9 and the score \(9 - 5 = 4\), positive; at \(x = 2\) the score is \(4 - 5 = -1\), negative. In the snippet, `h` is this formula term by term.
+The junk sits at both ends of the line, with the daytime mail in the middle. A halfspace on a line is a single cut: “\(+1\) to the right of \(t\)”, or to the left. Find a good one. When you’ve had enough, press Lift.
 
-[[diagram:lift]]
+[[lab]]
+
+Here’s what Lift does. Each hour \(x\) becomes the pair \(\psi(x) = (x, x^2)\) (read “psi of x”), a point in the plane, and all of them land on a parabola. The daytime points have \(x^2 \le 36\) and the night ones \(x^2 \ge 49\), so a level line between those heights passes cleanly between them. Put it at 42.
+
+The rule in the plane is an ordinary halfspace. Its weight vector is \(\mathbf w = (0, 1)\), which means “look only at the height”, and it subtracts 42:
+
+::: formula
+\[ \part{rule}{h(x)} = \part{sign}{\operatorname{sign}} \big( \part{inner}{\langle \mathbf w, \part{lift}{\psi(x)} \rangle} - \part{cut}{42} \big) \]
 
 ```python
-xs = range(-10, 11)
-label = {x: 1 if abs(x) > 2 else -1 for x in xs}
-
-def psi(x):
-    return (x, x * x)
-
-w, b = (0, 1), 5
+<<lift|psi = lambda x: (x, x * x)>>
+w, cut = (0, 1), <<cut|42>>
 
 def h(x):
-    score = sum(wi * pi for wi, pi in zip(w, psi(x))) - b
-    return 1 if score > 0 else -1
+    score = <<inner|sum(a * b for a, b in zip(w, psi(x)))>>
+    <<sign|return 1 if score - cut > 0 else -1>>
 
-print(all(h(x) == label[x] for x in xs))
-print(min(abs(psi(x)[1] - b) for x in xs))
+hours = range(-12, 12)
+print(<<rule|all(h(x) == (1 if abs(x) > 6 else -1) for x in hours)>>)
 ```
 
-It prints `True` and `1`: every point is labelled correctly, and none sits closer than 1 to the line \(x^2 = 5\). The classifier is linear in the plane and quite nonlinear on the line.
+```text
+True
+```
 
-That move has a name. A map \(\psi: \mathcal X \to \mathcal F\) (read the arrow as “takes a point of \(\mathcal X\), returns a point of \(\mathcal F\)”) from the domain set, lesson 1’s set of all possible inputs, into a vector space is an **embedding**, and its range \(\mathcal F\) is the **feature space**. Each coordinate of \(\psi(x)\) is a new feature computed from the message, such as “winner and claim both appear”. The paradigm has four steps.
+- lift: The new coordinates of the point: the number itself, and its square.
+  Here: \(\psi(8) = (8, 64)\), a message sent at 8 p.m.
+- inner: The inner product: multiply matching entries and add. With \(\mathbf w = (0, 1)\) it’s simply the height.
+  Here: \(0 \cdot 8 + 1 \cdot 64 = 64\).
+- cut: The height of the separating line.
+  Here: 42.
+- sign: \(+1\) above the line, \(-1\) otherwise.
+  Here: \(64 - 42 = 22\), so \(+1\). At \(x = 5\) it’s \(25 - 42 = -17\).
+- rule: One rule on the original numbers: lift, then ask the halfspace.
+  Here: right on all 24 hours.
+- all: **A message is junk when its height on the parabola is above 42.**
+  Here: `True`.
+:::
 
-1. Given the domain set \(\mathcal X\) and the task, choose an embedding \(\psi: \mathcal X \to \mathcal F\). Usually \(\mathcal F = \mathbb R^n\) for some \(n\), but we will soon need spaces of infinite dimension too.
-2. Given the training sequence \(S = ((x_1, y_1), \dots, (x_m, y_m))\), form the **image sequence** \(\hat S = ((\psi(x_1), y_1), \dots, (\psi(x_m), y_m))\).
-3. Train a halfspace \(h\) on \(\hat S\).
-4. Predict the label of a new \(x\) as \(h(\psi(x))\).
+It’s a straight cut in the plane and two cuts on the line. Nothing about the messages changed, only how we describe them.
 
-Does learning in the feature space measure the right thing? Yes, and it is worth one line of care. A distribution \(\mathcal D\) over \(\mathcal X \times \mathcal Y\) induces an **image distribution** \(\mathcal D_\psi\) over \(\mathcal F \times \mathcal Y\): draw \((x, y) \sim \mathcal D\) and output \((\psi(x), y)\). Formally \(\mathcal D_\psi(A) = \mathcal D(\{(x, y) : (\psi(x), y) \in A\})\) for every (measurable) set \(A\). Then for every hypothesis \(h\) on the feature space,
+That move has a name. A map \(\psi\) that takes each input and returns a list of numbers (or, more generally, a vector) is an **embedding**, and the space where those vectors live is the **feature space**. Each coordinate of \(\psi(x)\) is a new feature computed from the input, such as “winner and claim both appear”.
 
-\[ L_{\mathcal D_\psi}(h) = \mathbb P_{(x, y) \sim \mathcal D}\left[ h(\psi(x)) \ne y \right] = L_{\mathcal D}(h \circ \psi), \]
+In the mail room you use it like this. Pick a \(\psi\) that suits what you know about the junk, from \(\mathcal X\), everything that can arrive, into a vector space \(\mathcal F\). Run your training mail through it, labels untouched: \(S = ((x_1, y_1), \dots, (x_m, y_m))\) turns into the **image sequence** \(\hat S = ((\psi(x_1), y_1), \dots, (\psi(x_m), y_m))\). Train a halfspace on that. And when new mail shows up, send it through \(\psi\) first, then ask the halfspace. Usually \(\mathcal F = \mathbb R^n\), though we’ll soon want infinitely many dimensions.
 
-because both sides are the probability of the same event, just described in two spaces. Read it from the inside out.
+Nothing is lost in translation: **the halfspace’s error rate in feature space is exactly the filter’s error rate on messages.**
 
-- In \(\mathcal D_\psi(A)\), the braces \(\{(x, y) : \dots\}\) collect the pairs such that their image lands in \(A\), so a set of feature-space pairs gets the probability its original pairs had.
-- \((x, y) \sim \mathcal D\) reads “a message and its label drawn from \(\mathcal D\)”, and \(\mathbb P[\dots]\) is the probability of the event in the brackets: embed the message, let \(h\) label it, and get it wrong.
-- \(L_{\mathcal D_\psi}(h)\) is lesson 1’s true risk, scored in feature space; \(h \circ \psi\), “\(h\) after \(\psi\)”, is the filter that embeds first and then applies \(h\), and \(L_{\mathcal D}(h \circ \psi)\) is its true risk on messages.
+::: fold Why the error rate survives the trip, with the exact statement
+A distribution \(\mathcal D\) over pairs of an input and a label induces an **image distribution** \(\mathcal D_\psi\) over feature vectors and labels: draw \((x, y) \sim \mathcal D\) and hand over \((\psi(x), y)\). Formally, \(\mathcal D_\psi(A) = \mathcal D(\{(x, y) : (\psi(x), y) \in A\})\) for every (measurable) set \(A\): a set of feature-space pairs gets the probability that its original pairs had.
 
-In plain words: **the halfspace’s error rate in feature space is the filter’s error rate on messages.** Make the 21 points of the line equally likely and lower the line to height 3. Then \(x = \pm 2\), at height 4, are called positive and are wrong, and both sides equal \(2/21\). The snippet builds \(\mathcal D_\psi\) by pushing each probability to its image, then scores both sides:
+**Claim (the true risk is preserved).** For every hypothesis \(h\) on the feature space,
+
+::: formula
+\[ \part{left}{L_{\mathcal D_\psi}(h)} = \part{prob}{\mathbb P_{(x, y) \sim \mathcal D}} \big[ \part{wrong}{h(\psi(x)) \ne y} \big] = \part{right}{L_{\mathcal D}(h \circ \psi)}. \]
 
 ```python
 from fractions import Fraction
 
-xs = range(-10, 11)
-D = {(x, 1 if abs(x) > 2 else -1): Fraction(1, 21) for x in xs}
+hours = range(-12, 12)
+D = {(x, 1 if abs(x) > 6 else -1): Fraction(1, 24) for x in hours}
 psi = lambda x: (x, x * x)
-h = lambda z: 1 if z[1] - 3 > 0 else -1
-D_psi = {}
-for (x, y), p in D.items():
-    D_psi[(psi(x), y)] = D_psi.get((psi(x), y), 0) + p
-lhs = sum(p for (z, y), p in D_psi.items() if h(z) != y)
-rhs = sum(p for (x, y), p in D.items() if h(psi(x)) != y)
-print(lhs, rhs)
+h = lambda z: 1 if z[1] - 30 > 0 else -1
+
+D_psi = {(psi(x), y): p for (x, y), p in D.items()}
+left = <<left|sum(p for (z, y), p in D_psi.items() if h(z) != y)>>
+right = <<right|<<prob|sum(p for (x, y), p in D.items()
+            if <<wrong|h(psi(x)) != y>>)>>>>
+print(left, right)
 ```
 
-It prints `2/21 2/21`. Nothing is lost in translation.
+```text
+1/12 1/12
+```
 
-You have seen one embedding before. In lesson 9b, polynomial regression was least squares on \(\psi(x) = (1, x, x^2, \dots, x^k)\): a polynomial of degree \(k\) in \(x\) is a linear function of \(\psi(x)\). The same works with many variables. A polynomial of degree \(k\) from \(\mathbb R^n\) to \(\mathbb R\) is a weighted sum of monomials, products of at most \(k\) of the coordinates:
+- wrong: The event “embed the input, let \(h\) label it, and get it wrong”.
+  Here: with the line lowered to height 30, it happens at \(x = \pm 6\), which sit at height 36.
+- prob: The probability of that event when the pair is drawn from \(\mathcal D\).
+  Here: two hours out of 24 equally likely ones.
+- left: The true risk of \(h\), scored in the feature space.
+  Here: \(1/12\).
+- right: The true risk of \(h \circ \psi\) (“\(h\) after \(\psi\)”), the filter that embeds first.
+  Here: \(1/12\).
+- all: **Both sides are the probability of one event, described in two spaces.**
+  Here: `1/12 1/12`.
+:::
 
-\[ p(\mathbf x) = \sum_{r=0}^{k} \; \sum_{J \in [n]^r} w_J \prod_{i=1}^{r} x_{J_i}. \]
+That’s also the whole proof: by the definition of \(\mathcal D_\psi\), the pairs where \(h(z) \ne y\) have the probability of the pairs where \(h(\psi(x)) \ne y\). (The program can use a plain dictionary because this \(\psi\) sends no two points to the same place.)
+:::
 
-Read it from the inside out.
+::: fold The lift, drawn once more
+[[diagram:lift]]
+:::
 
-- \([n]\) is the list of positions \(\{1, \dots, n\}\), and \([n]^r\) is the set of all lists \(J = (J_1, \dots, J_r)\) of \(r\) positions, repeats allowed; for \(r = 0\) it holds only the empty list.
-- \(x_{J_i}\) is the coordinate at the \(i\)-th position of \(J\), and the big pi \(\prod_{i=1}^{r}\) multiplies the \(r\) of them; the empty product is 1, the constant term.
-- \(w_J\) is the weight of that monomial, and the two sums add the weighted monomials over every length \(r\) from 0 to \(k\) and every list of that length.
+## Pairs do the job
 
-In plain words: **a polynomial of degree \(k\) is a weighted sum of products of at most \(k\) coordinates.** With two words, winner (1) and claim (2), \(k = 2\), weight \(-1\) on the empty list and 1 on each of \((1, 2)\) and \((2, 1)\), you get \(p(\mathbf x) = 2 x_1 x_2 - 1\): 1 on a message with both words, \(-1\) on the other three kinds. The two sums are the two `for` clauses, and `prod` is the big pi:
+Before we worry about cost, let’s make sure pairs really catch the phishing. Number the words: winner is 1, claim 2, verify 3, password 4, and \(x_j\) is 1 when word \(j\) appears, 0 when it doesn’t. To keep things countable, the team cuts every subject line down to exactly three key words. Junk is now precisely a line with \(x_1 = x_2 = 1\) or \(x_3 = x_4 = 1\).
+
+For the embedding, glue on a constant \(x_0 = 1\) and make one coordinate \(x_a x_b\) for every ordered pair of positions \((a, b)\). Coordinate \((0, 0)\) is the constant 1, coordinate \((0, j)\) is just \(x_j\), and coordinate \((1, 2)\) is “winner and claim”.
+
+Now you can write a working filter by hand. Put weight 1 on the coordinates \((1, 2), (2, 1), (3, 4), (4, 3)\), weight \(-1\) on \((0, 0)\), and 0 everywhere else. Call this weight vector \(\mathbf u\). Its score is short:
+
+::: formula
+\[ \part{score}{\langle \mathbf u, \psi(\mathbf x) \rangle} = \part{pair-a}{2 x_1 x_2} + \part{pair-b}{2 x_3 x_4} - \part{base}{1} \]
 
 ```python
-from itertools import product
-from math import prod
+def score(x1, x2, x3, x4):
+    return <<score|(<<pair-a|2 * x1 * x2>>
+            + <<pair-b|2 * x3 * x4>> - <<base|1>>)>>
 
-n, k = 2, 2
-w = {(): -1, (1, 2): 1, (2, 1): 1}
-
-def p(x):
-    return sum(w.get(J, 0) * prod(x[j - 1] for j in J)
-               for r in range(k + 1)
-               for J in product(range(1, n + 1), repeat=r))
-
-print([p(x) for x in [(1, 1), (1, 0), (0, 1), (0, 0)]])
+# a junk line, then a keep line
+print(score(1, 1, 0, 0), score(1, 0, 1, 0))
 ```
 
-It prints `[1, -1, -1, -1]`. Give \(\psi(\mathbf x)\) one coordinate for each index tuple \(J\), equal to the monomial \(\prod_i x_{J_i}\), and then \(p(\mathbf x) = \langle \mathbf w, \psi(\mathbf x) \rangle\). Halfspaces over this \(\psi\) are exactly the polynomial threshold rules of degree \(k\), and that includes “junk when winner and claim both appear”.
+```text
+1 -1
+```
 
-So the plan is sound in principle. In practice it raises two problems, and they are the same two that lesson 15a opened with.
+- pair-a: “Winner and claim”. It sits in two coordinates, \((1, 2)\) and \((2, 1)\), hence the 2.
+  Here: 2 for “winner claim lunch”, 0 for “winner verify lunch”.
+- pair-b: The same for “verify and password”.
+  Here: 0 in both lines.
+- base: The weight on the constant, which starts everybody at \(-1\).
+  Here: 1.
+- score: Positive for junk, negative for keep.
+  Here: \(1\) and \(-1\).
+- all: **The score is 1 when a junk pair is present, and \(-1\) otherwise.** (A line has only three words, so it can’t hold both pairs.)
+  Here: `1 -1`.
+:::
 
-The first is **statistical**. Halfspaces in \(\mathbb R^n\) have VC dimension \(n + 1\) (lesson 6a’s largest number of points a class labels in every possible way, computed for halfspaces in lesson 9a), so a feature space with trillions of coordinates seems to demand trillions of labels. Lesson 15b already answered this one: a large margin, or equivalently a small norm \(\|\mathbf w\| = \sqrt{\sum_j w_j^2}\), the length of the weight vector, gives a sample complexity that does not depend on the dimension at all. We will put numbers on it near the end of this lesson.
+So the label times the score is at least 1 on every possible line: each one is on its correct side with room to spare, the condition lesson 9a used to certify a separator. And the sum of the squared weights is \(\|\mathbf u\|^2 = 4 \cdot 1 + 1 = 5\). **Remember that 5.** It comes back with interest.
 
-The second is **computational**: computing in the feature space is too expensive, and even writing down \(\mathbf w\) can be impossible. That is the bug from the opening, and the rest of this lesson takes it apart.
-
-## A worked example: pairs make the mail separable
-
-Before we fight the cost, let’s make sure pairs really do the job. Go back to the mail. Number the words so that winner is 1, claim is 2, verify is 3 and password is 4, and write \(x_j \in \{0, 1\}\) for “word \(j\) appears”. Let the subject line of every message carry exactly three words from a vocabulary of \(d\) words. (The team’s preprocessor reduces each subject line to its three key words; that keeps the numbers small enough to check by hand, and nothing below depends on \(d\).) The junk rule is
-
-\[ y = +1 \iff (x_1 = 1 \text{ and } x_2 = 1) \text{ or } (x_3 = 1 \text{ and } x_4 = 1). \]
-
-Here \(\iff\) reads “exactly when”, and each bracket asks whether both words of a pair appear: **junk exactly when winner and claim both appear, or verify and password both do.** “winner claim lunch” is junk; “winner verify lunch” is keep. The function `y` in the snippet below is this rule.
-
-Use the degree-2 embedding. Prepend a constant \(x_0 = 1\), and give \(\psi(\mathbf x)\) one coordinate for each ordered pair \(J = (J_1, J_2) \in \{0, 1, \dots, d\}^2\), equal to \(x_{J_1} x_{J_2}\). So the coordinate \((0, 0)\) is the constant 1, the coordinates \((0, j)\) and \((j, 0)\) are \(x_j\), and the coordinate \((1, 2)\) is \(x_1 x_2\), “winner and claim”.
-
-Now write down a weight vector \(\mathbf u\) by hand: put 1 on the four coordinates \((1, 2), (2, 1), (3, 4), (4, 3)\), put \(-1\) on \((0, 0)\), and 0 everywhere else. Then
-
-\[ \langle \mathbf u, \psi(\mathbf x) \rangle = 2 x_1 x_2 + 2 x_3 x_4 - 1. \]
-
-Each pair product sits in two coordinates, \((1, 2)\) and \((2, 1)\), which is where the 2s come from, and the \(-1\) is the weight on the constant. In plain words: **the score is 1 or 3 when a junk pair is present and \(-1\) otherwise.** For “winner claim lunch”, \(x_1 x_2 = 1\) and \(x_3 x_4 = 0\), so the score is \(2 - 1 = 1\). On a junk message at least one product is 1, so the score is at least 1. On a keep message both products are 0, so the score is exactly \(-1\). Every message gets \(y \langle \mathbf u, \psi(\mathbf x) \rangle \ge 1\): the label times the score is at least 1, so the message is on its correct side with score to spare. That is lesson 9a’s rescaled separability condition.
-
-Here is the check over all 56 three-word subject lines from an 8-word vocabulary, building \(\psi\) explicitly:
+::: fold Check all 56 subject lines from an eight-word vocabulary
+This builds \(\psi\) coordinate by coordinate, the honest slow way.
 
 ```python
 import itertools, math
 
-d, s, k = 8, 3, 2
+d, per_line, k = 8, 3, 2
 coords = list(itertools.product(range(d + 1), repeat=k))
 u = {J: 0 for J in coords}
 u[(0, 0)] = -1
@@ -187,173 +218,143 @@ def score(x):
 def y(x):
     return 1 if (x[0] and x[1]) or (x[2] and x[3]) else -1
 
-msgs = [tuple(int(i in c) for i in range(d))
-        for c in itertools.combinations(range(d), s)]
-print(len(msgs), min(y(x) * score(x) for x in msgs))
-print(sum(v * v for v in u.values()), (1 + s) ** k)
+lines = [tuple(int(i in c) for i in range(d))
+         for c in itertools.combinations(range(d), per_line)]
+print(len(lines), min(y(x) * score(x) for x in lines))
+print(sum(v * v for v in u.values()), len(coords))
 ```
 
-Here `score` builds \(\langle \mathbf u, \psi(\mathbf x) \rangle\) coordinate by coordinate, and the last line prints \(\|\mathbf u\|^2\), the sum of the squared weights. It prints `56 1` and `5 16`. All 56 messages are on the right side with \(y \langle \mathbf u, \psi(\mathbf x) \rangle \ge 1\), and \(\|\mathbf u\|^2 = 5\). Remember the 5. (The 16 will matter later, too.) Notice also what the vector \(\mathbf u\) did not need: weights on the 81 coordinates of this small example, or on the 2.5 billion of a 50,000-word vocabulary. Only five of its coordinates are nonzero. The learner, however, does not know which five, and that is where the cost comes from.
+It prints `56 1` and `5 81`. All 56 lines have \(y \langle \mathbf u, \psi(\mathbf x) \rangle \ge 1\), \(\|\mathbf u\|^2 = 5\), and only 5 of the 81 coordinates carry any weight. With 50,000 words there would be \(50{,}001^2\), about 2.5 billion, coordinates, and still only 5 that matter.
+:::
 
-## Where the weight vector lives
+::: fold Any degree: polynomials are halfspaces in disguise
+You’ve met an embedding before. In [lesson 9b](../../09b-linear-regression/3-page/3-page.html), polynomial regression was least squares on \(\psi(x) = (1, x, x^2, \dots, x^k)\). With many variables, a **polynomial of degree \(k\)** is a weighted sum of **monomials**, products of at most \(k\) of the coordinates:
 
-Here is a question that sounds idle and turns out to be the key. When soft-SVM finishes, where is its weight vector? It lives in the feature space, which may have trillions of dimensions. But is it anywhere in particular?
-
-Think about the training sequence. The learner only ever sees \(m\) vectors, \(\psi(x_1), \dots, \psi(x_m)\). A direction in feature space that is perpendicular to all of them is invisible to the training data: moving \(\mathbf w\) along it changes no score \(\langle \mathbf w, \psi(x_i) \rangle\). It only makes \(\mathbf w\) longer. And soft-SVM dislikes long vectors. So you would expect it never to bother with such directions, and to keep \(\mathbf w\) inside the span of the training vectors. That hunch is a theorem.
-
-First, the setting. Lesson 15b’s learners all minimize something of the form
-
-\[ \min_{\mathbf w} \; f\big(\langle \mathbf w, \psi(x_1) \rangle, \dots, \langle \mathbf w, \psi(x_m) \rangle\big) + R(\|\mathbf w\|), \]
-
-where \(f: \mathbb R^m \to \mathbb R\) is any function at all and \(R: \mathbb R_+ \to \mathbb R\) is **nondecreasing**: \(a \le a'\) implies \(R(a) \le R(a')\). Read it from the inside out.
-
-- \(\langle \mathbf w, \psi(x_i) \rangle\) is the score of training message \(i\) in feature space, one for each of the \(m\) examples.
-- \(f\) takes those \(m\) scores (it may also look at the labels, which are fixed) and returns one number, the data term; that is what \(f: \mathbb R^m \to \mathbb R\) says.
-- \(R\) turns the length \(\|\mathbf w\|\) into a penalty, the regularizer of lesson 13a; \(\mathbb R_+\), the nonnegative numbers, is where lengths live.
-- \(\min_{\mathbf w}\) asks for the smallest total over all weight vectors, and an optimal solution is a \(\mathbf w\) that attains it.
-
-In plain words: **score the training messages, add a penalty that grows with the length of \(\mathbf w\), and make the total as small as possible.** Soft-SVM for homogeneous halfspaces is the case \(R(a) = \lambda a^2\) and \(f(a_1, \dots, a_m) = \frac{1}{m} \sum_i \max\{0, 1 - y_i a_i\}\), the average hinge loss of lessons 12b and 15b, which charges nothing when the label times the score is at least 1 and charges the shortfall otherwise. On the line, with \(\psi(x) = (1, x, x^2)\), the eleven points \(-5, \dots, 5\) and \(\lambda = 0.1\), the weight vector \((-5, 0, 1)\) scores \(x^2 - 5\) and clears every point by at least 1, so \(f = 0\), but \(R = 0.1 \times 26 = 2.6\). Halve it to \((-2.5, 0, 0.5)\): the points \(\pm 2\) now score \(-0.5\) and pay 0.5 each, so \(f = 1/11\), while \(R\) drops to 0.65. The shorter vector wins:
+::: formula
+\[ \part{value}{p(\mathbf x)} = \part{lengths}{\sum_{r=0}^{k}} \; \part{lists}{\sum_{J \in [n]^r}} \part{weight}{w_J} \part{mono}{\prod_{i=1}^{r} x_{J_i}} \]
 
 ```python
-S = [(x, 1 if abs(x) > 2 else -1) for x in range(-5, 6)]
-psi = lambda x: (1, x, x * x)
-dot = lambda a, b: sum(i * j for i, j in zip(a, b))
-lam = 0.1
+from itertools import product
+from math import prod
 
-def objective(w):
-    a = [dot(w, psi(x)) for x, _ in S]
-    hinge = [max(0, 1 - y * ai) for (_, y), ai in zip(S, a)]
-    f, R = sum(hinge) / len(S), lam * dot(w, w)
-    return round(f, 4), round(R, 4), round(f + R, 4)
+n, k = 2, 2
+w = {(): -1, (1, 2): 1, (2, 1): 1}
 
-print(objective((-5, 0, 1)), objective((-2.5, 0, 0.5)))
+def p(x):
+    return sum(<<weight|w.get(J, 0)>> * <<mono|prod(x[j - 1] for j in J)>>
+               <<lengths|for r in range(k + 1)>>
+               <<lists|for J in product(range(1, n + 1), repeat=r)>>)
+
+print(<<value|[p(x) for x in [(1, 1), (1, 0), (0, 1), (0, 0)]]>>)
 ```
 
-It prints `(0.0, 2.6, 2.6) (0.0909, 0.65, 0.7409)`: data term, penalty and total for each. Hard-SVM is the case \(R(a) = a^2\) and \(f(a_1, \dots, a_m) = 0\) if there is a \(b\) with \(y_i(a_i + b) \ge 1\) for every \(i\), and \(f = \infty\) otherwise.
+```text
+[1, -1, -1, -1]
+```
 
-We also need the space to have a geometry. A **Hilbert space** is a vector space with an inner product \(\langle \cdot, \cdot \rangle\) (symmetric, linear in each argument, and \(\langle \mathbf v, \mathbf v \rangle > 0\) for \(\mathbf v \ne 0\)) that is also **complete**: every Cauchy sequence (one whose terms eventually stay as close to each other as you like) converges to a point of the space. The norm is \(\|\mathbf v\| = \sqrt{\langle \mathbf v, \mathbf v \rangle}\), the length; in \(\mathbb R^3\), \(\|(1, 0, 2)\| = \sqrt{1 + 0 + 4} = \sqrt 5\). Every \(\mathbb R^n\) with the usual dot product is a Hilbert space, and so are some spaces of infinite dimension that we will meet shortly. The one fact we need from the geometry is the orthogonal decomposition onto a finite-dimensional subspace, and we will prove it inline.
+- mono: One monomial. \(J\) is a list of positions, and the big pi \(\prod\) multiplies the coordinates at those positions. The empty product is 1.
+  Here: for \(J = (1, 2)\) it’s \(x_1 x_2\).
+- weight: The weight of that monomial.
+  Here: 1 on \((1, 2)\) and \((2, 1)\), \(-1\) on the empty list, 0 elsewhere.
+- lists: \([n]^r\) is all lists of \(r\) positions from \(1\) to \(n\), repeats allowed.
+  Here: for \(r = 2\): \((1,1), (1,2), (2,1), (2,2)\).
+- lengths: Do it for every length from 0 up to the degree.
+  Here: 0, 1 and 2.
+- value: The value of the polynomial at \(\mathbf x\).
+  Here: \(2 x_1 x_2 - 1\).
+- all: **A polynomial is a weighted sum of products of at most \(k\) coordinates.**
+  Here: `[1, -1, -1, -1]`: 1 only when both words appear.
+:::
 
-**Representer theorem.** Let \(\psi\) map \(\mathcal X\) into a Hilbert space, and suppose the problem above has an optimal solution. Then it has an optimal solution of the form \(\mathbf w = \sum_{i=1}^m \alpha_i \psi(x_i)\) for some \(\boldsymbol\alpha \in \mathbb R^m\), a list of \(m\) coefficients, one per training message. In plain words: **some best weight vector is a weighted sum of the embedded training messages.** In the \(\mathbb R^3\) example after the proof, it is \(2\psi_1 - \psi_2\), so \(\boldsymbol\alpha = (2, -1)\).
+Give \(\psi(\mathbf x)\) one coordinate for each list \(J\), equal to \(\prod_i x_{J_i}\), and then \(p(\mathbf x) = \langle \mathbf w, \psi(\mathbf x) \rangle\). So halfspaces over this \(\psi\) are exactly the polynomial threshold rules of degree \(k\).
+:::
 
-*Proof.* Let \(\mathbf w^\star\) be an optimal solution, and let \(M\) be the span of \(\psi(x_1), \dots, \psi(x_m)\), the set of all their weighted sums, a subspace of dimension \(r \le m\).
+So the plan works on paper. It has two bills. The **statistical** one: halfspaces in \(\mathbb R^n\) have VC dimension \(n + 1\), so trillions of coordinates seem to demand trillions of labels. Lesson 15b already paid that one: with a large margin (a short weight vector), the number of labels needed doesn’t depend on the dimension. We’ll put numbers on it soon. The **computational** one is still open: \(\mathbf u\) used only five coordinates, but the learner doesn’t know which five, and it can’t hold a billion weights to find out.
 
-Step one splits \(\mathbf w^\star\) into a part inside \(M\) and a part perpendicular to it. Run Gram–Schmidt on \(\psi(x_1), \dots, \psi(x_m)\), dropping any vector that depends on the earlier ones; this standard procedure gives an **orthonormal basis** \(\mathbf e_1, \dots, \mathbf e_r\) of \(M\), vectors of length 1, each perpendicular to the others, whose weighted sums are exactly \(M\). Set \(\mathbf p = \sum_{k=1}^r \langle \mathbf w^\star, \mathbf e_k \rangle \mathbf e_k\), the shadow of \(\mathbf w^\star\) on \(M\) (along each basis direction, step as far as \(\mathbf w^\star\) reaches along it), and \(\mathbf u = \mathbf w^\star - \mathbf p\). Then for each \(k\), \(\langle \mathbf u, \mathbf e_k \rangle = \langle \mathbf w^\star, \mathbf e_k \rangle - \langle \mathbf w^\star, \mathbf e_k \rangle = 0\), so \(\mathbf u\) is perpendicular to every basis vector, hence to every vector in \(M\), and in particular \(\langle \mathbf u, \psi(x_i) \rangle = 0\) for all \(i\). And \(\mathbf p \in M\), so \(\mathbf p = \sum_{i} \alpha_i \psi(x_i)\) for some coefficients \(\alpha_i\). We have written
+## The same number, twice
 
-\[ \mathbf w^\star = \sum_{i=1}^m \alpha_i \psi(x_i) + \mathbf u, \qquad \langle \mathbf u, \psi(x_i) \rangle = 0 \text{ for all } i. \]
+The computer’s bill comes first. Before asking how a learner could *find* weights up there, ask something smaller: what does it cost just to compare two messages in feature space, with the inner product of their two long lists?
 
-In plain words: **the best weight vector is a part built from the training messages plus a part \(\mathbf u\) that no training message can see.** In the \(\mathbb R^3\) example below, the first part is \(2\psi_1 - \psi_2\) and \(\mathbf u\) is a cross product.
+Find out by hand. Describe a message by two word counts: how often “winner” appears, and how often “claim” does. One message says “winner” once and “claim” twice, \(\mathbf x = (1, 2)\). Another says “winner” three times and “claim” once, \(\mathbf x' = (3, 1)\). Use the degree-2 embedding from before: glue a 1 in front, then take every ordered product of two entries. That’s \(3 \times 3 = 9\) coordinates.
 
-Step two compares \(\mathbf w = \mathbf w^\star - \mathbf u = \mathbf p\) with \(\mathbf w^\star\). The regularizer first. Since \(\langle \mathbf p, \mathbf u \rangle = 0\),
+**Route one, the long way.** For \(\mathbf x\), the list is \((1, 1, 2)\). Fill a \(3 \times 3\) multiplication table with it: that’s \(\psi(\mathbf x)\). Do the same for \(\mathbf x'\), from \((1, 3, 1)\). Then multiply the two tables cell by cell and add the nine products.
 
-\[ \|\mathbf w^\star\|^2 = \langle \mathbf p + \mathbf u, \mathbf p + \mathbf u \rangle = \|\mathbf p\|^2 + 2 \langle \mathbf p, \mathbf u \rangle + \|\mathbf u\|^2 = \|\mathbf w\|^2 + \|\mathbf u\|^2, \]
+**Route two, the short way.** Take the ordinary inner product of the two messages, \(1 \cdot 3 + 2 \cdot 1\). Add 1. Square it.
 
-expanding the inner product of a sum term by term and dropping the cross term, which is 0. In plain words: **removing a perpendicular part lowers the squared length by exactly that part’s squared length** (the \(20 = 14 + 6\) printed below). So \(\|\mathbf w\| \le \|\mathbf w^\star\|\), and because \(R\) is nondecreasing, \(R(\|\mathbf w\|) \le R(\|\mathbf w^\star\|)\).
+::: guess
+Work out both on paper before you pick. How does route two’s number compare with route one’s?
 
-Step three handles the data term. For every \(i\), by linearity of the inner product,
+- Smaller: route two never looks at most of the nine coordinates: It never visits them, true. Count again before you conclude it missed them.
+- Close, but not equal: one of them is an approximation: Neither route rounds or drops anything. Check your two sums.
++ It’s the same number: Yes. 36, both ways.
 
-\[ \langle \mathbf w, \psi(x_i) \rangle = \langle \mathbf w^\star - \mathbf u, \psi(x_i) \rangle = \langle \mathbf w^\star, \psi(x_i) \rangle - 0, \]
+---
 
-so **removing \(\mathbf u\) changes no training score** (the `[8, 2]` printed twice below): the \(m\) arguments of \(f\) are exactly the same at \(\mathbf w\) and at \(\mathbf w^\star\), and so is the value of \(f\).
+\(\psi(\mathbf x)\), row by row: \(1, 1, 2, \; 1, 1, 2, \; 2, 2, 4\). \(\psi(\mathbf x')\): \(1, 3, 1, \; 3, 9, 3, \; 1, 3, 1\). Cell by cell: \(1, 3, 2, \; 3, 9, 6, \; 2, 6, 4\), which add up to **36**. Route two: \(\langle \mathbf x, \mathbf x' \rangle = 5\), and \((1 + 5)^2 =\) **36**.
+:::
 
-Adding the two parts, the objective at \(\mathbf w\) is at most the objective at \(\mathbf w^\star\). Since \(\mathbf w^\star\) is optimal, the objective at \(\mathbf w\) cannot be smaller either, so \(\mathbf w\) is also optimal, and it has the promised form. \(\blacksquare\)
+Route one visited a nine-dimensional space. Route two never went there: one small inner product, one addition, one squaring.
 
-[[diagram:representer]]
+**Why does it work?** Write route two as a sum before squaring it: \(1 + x_1 x'_1 + x_2 x'_2 = 1 + 3 + 2\). Squaring means multiplying that by itself, so every one of the three terms meets every one of the three. That’s nine products, and here is what one of them is. Take the second term times the third:
 
-Notice the two places the proof leaned on its assumptions. The data term must see \(\mathbf w\) only through the numbers \(\langle \mathbf w, \psi(x_i) \rangle\), or removing \(\mathbf u\) might change it. And \(R\) must not reward length, or removing \(\mathbf u\) might cost something. If \(R\) is strictly increasing, the argument says more: any optimal solution with \(\mathbf u \ne 0\) could be strictly improved, so every optimal solution lies in the span.
+\[ (x_1 x'_1)(x_2 x'_2) = (x_1 x_2)(x'_1 x'_2) \]
+Tip: The same four numbers, multiplied in another order: on the left, two terms of the short sum; on the right, one cell of the first table times the same cell of the second.
 
-Small enough to watch? In \(\mathbb R^3\), take two training vectors \(\psi_1 = (1, 0, 2)\) and \(\psi_2 = (0, 1, 1)\). Their cross product is perpendicular to both, so it plays \(\mathbf u\). Build \(\mathbf w^\star = 2\psi_1 - \psi_2 + \mathbf u\) and strip \(\mathbf u\) off:
+With numbers, \(3 \cdot 2 = 6\) on the left and \(2 \cdot 3 = 6\) on the right. Every one of the nine works the same way. **Squaring the short sum is the long sum, already added up.**
+
+[[diagram:square]]
+
+Nothing there depended on the numbers, or on there being two words. It’s called the **polynomial kernel of degree \(k\)**, and a **kernel** is exactly this: the inner product of two inputs after embedding them, \(K(\mathbf x, \mathbf x') = \langle \psi(\mathbf x), \psi(\mathbf x') \rangle\).
+
+::: formula
+\[ \part{kernel}{K(\mathbf x, \mathbf x')} = \part{power}{\big(} \part{one}{1} + \part{inner}{\langle \mathbf x, \mathbf x' \rangle} \part{power}{\big)^k} \]
 
 ```python
-def dot(a, b):
-    return sum(i * j for i, j in zip(a, b))
+def K(x, xp, k):
+    inner = <<inner|sum(a * b for a, b in zip(x, xp))>>
+    return <<power|(<<one|1>> + inner) ** k>>
 
-def cross(a, b):
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
-            a[0] * b[1] - a[1] * b[0])
-
-psi1, psi2 = (1, 0, 2), (0, 1, 1)
-u = cross(psi1, psi2)
-w_star = [2 * a - b + c for a, b, c in zip(psi1, psi2, u)]
-w = [a - c for a, c in zip(w_star, u)]
-print([dot(w_star, p) for p in (psi1, psi2)])
-print([dot(w, p) for p in (psi1, psi2)])
-print(dot(w_star, w_star), dot(w, w), dot(u, u))
+print(<<kernel|K((1, 2), (3, 1), 2)>>)
 ```
 
-It prints `[8, 2]` twice, then `20 14 6`. The scores on the training vectors did not move, the squared norm fell from 20 to 14, and the 6 that disappeared is exactly \(\|\mathbf u\|^2\), Pythagoras at work.
-
-## The kernel trick
-
-The representer theorem lets us stop searching over \(\mathbf w\), a vector with trillions of coordinates, and search over \(\boldsymbol\alpha\), a vector with \(m\) coordinates. Let’s rewrite everything in terms of \(\boldsymbol\alpha\) and see what the computer actually needs.
-
-Write \(\mathbf w = \sum_{j=1}^m \alpha_j \psi(x_j)\). Then, by linearity, each score is
-
-\[ \langle \mathbf w, \psi(x_i) \rangle = \Big\langle \sum_j \alpha_j \psi(x_j), \psi(x_i) \Big\rangle = \sum_{j=1}^m \alpha_j \langle \psi(x_j), \psi(x_i) \rangle, \]
-
-because the inner product passes through a weighted sum. In plain words: **the score of message \(i\) is a weighted sum of its inner products with the training messages.** The squared norm is
-
-\[ \|\mathbf w\|^2 = \Big\langle \sum_i \alpha_i \psi(x_i), \sum_j \alpha_j \psi(x_j) \Big\rangle = \sum_{i,j=1}^m \alpha_i \alpha_j \langle \psi(x_i), \psi(x_j) \rangle. \]
-
-Here \(\sum_{i,j=1}^m\) runs over every pair of positions: **the squared length is a weighted sum over all pairs of training messages.** Look at what survived. Neither formula mentions a coordinate of \(\psi\). Both use only inner products between pairs of embedded messages. That function deserves a name. Given an embedding \(\psi\) into a Hilbert space, its **kernel** is
-
-\[ K(x, x') = \langle \psi(x), \psi(x') \rangle. \]
-
-You can read \(K\) as a similarity between messages: large when their embeddings point the same way. And for a training sequence, the \(m \times m\) matrix of all these similarities, \(G_{i,j} = K(x_i, x_j)\) in row \(i\) and column \(j\), is the **Gram matrix**.
-
-With this notation, the general problem becomes a problem over \(\mathbb R^m\):
-
-\[ \min_{\boldsymbol\alpha \in \mathbb R^m} \; f\Big( \sum_{j} \alpha_j K(x_j, x_1), \dots, \sum_j \alpha_j K(x_j, x_m) \Big) + R\Big( \sqrt{\textstyle\sum_{i,j} \alpha_i \alpha_j K(x_j, x_i)} \Big). \]
-
-It is the old objective with each score replaced by its kernel sum and the length by the square root of the double sum, and \(\min_{\boldsymbol\alpha \in \mathbb R^m}\) now searches over \(m\) numbers: **the same problem, written with coefficients and kernel values instead of a weight vector.** To solve it, you never touch the feature space. You need the Gram matrix and nothing else. For soft-SVM in particular, \(\sum_j \alpha_j K(x_j, x_i)\) is the \(i\)-th entry of the vector \(G\boldsymbol\alpha\) (row \(i\) of \(G\) times \(\boldsymbol\alpha\), entry by entry, added up), and \(\sum_{i,j} \alpha_i \alpha_j G_{i,j} = \boldsymbol\alpha^\top G \boldsymbol\alpha\), where \(^\top\), the transpose, lays the column \(\boldsymbol\alpha\) on its side, so the problem reads
-
-\[ \min_{\boldsymbol\alpha \in \mathbb R^m} \; \lambda\, \boldsymbol\alpha^\top G \boldsymbol\alpha + \frac{1}{m} \sum_{i=1}^m \max\{0, 1 - y_i (G\boldsymbol\alpha)_i\}. \]
-
-In plain words: **soft-SVM’s penalty and hinge losses, all read off the Gram matrix.** The \(\mathbb R^3\) example below pushes numbers through it. This can be written as a quadratic program (a quadratic objective under linear constraints) and solved efficiently, and later in this lesson you will build an even simpler solver. Once \(\boldsymbol\alpha\) is learned, predicting the label of a new message also needs only the kernel:
-
-\[ \langle \mathbf w, \psi(x) \rangle = \sum_{j=1}^m \alpha_j \langle \psi(x_j), \psi(x) \rangle = \sum_{j=1}^m \alpha_j K(x_j, x). \]
-
-In plain words: **a new message is scored by its weighted similarity to the training messages.** Go back to the \(\mathbb R^3\) example, where \(\mathbf w = 2\psi_1 - \psi_2\), so \(\boldsymbol\alpha = (2, -1)\), and give \(\psi_1\) the label \(+1\) and \(\psi_2\) the label \(-1\). The Gram matrix has rows \((5, 2)\) and \((2, 2)\); \(G\boldsymbol\alpha = (8, 2)\), the scores from before; and \(\boldsymbol\alpha^\top G \boldsymbol\alpha = 14\), the squared norm from before, with no coordinate of \(\mathbf w\) in sight. With \(\lambda = 0.1\) the hinge losses are 0 and 3, so the soft-SVM objective is \(1.4 + 1.5 = 2.9\). A new embedded message \((1, 1, 1)\) scores \(2 \cdot 3 - 1 \cdot 2 = 4\):
-
-```python
-def dot(a, b):
-    return sum(i * j for i, j in zip(a, b))
-
-psis, ys, alpha = [(1, 0, 2), (0, 1, 1)], [1, -1], [2, -1]
-G = [[dot(p, q) for q in psis] for p in psis]
-Ga = [sum(a * g for a, g in zip(alpha, row)) for row in G]
-aGa = sum(alpha[i] * alpha[j] * G[i][j]
-          for i in range(2) for j in range(2))
-hinge = [max(0, 1 - y * s) for y, s in zip(ys, Ga)]
-print(G, Ga, aGa, round(0.1 * aGa + sum(hinge) / 2, 4))
-psi_new = (1, 1, 1)
-print(sum(a * dot(p, psi_new) for a, p in zip(alpha, psis)))
+```text
+36
 ```
 
-It prints `[[5, 2], [2, 2]] [8, 2] 14 2.9` and then `4`, which is also \(\langle (2, -1, 3), (1, 1, 1) \rangle\) computed the long way.
+- inner: The ordinary inner product of the two inputs.
+  Here: \(3 + 2 = 5\). For word lists of 0s and 1s it counts the shared words.
+- one: The glued constant. It’s what brings in the lower degrees: the single words and the constant.
+  Here: \(1 + 5 = 6\).
+- power: Raise to the degree.
+  Here: \(6^2 = 36\).
+- kernel: The inner product in the feature space.
+  Here: 36, the nine products of route one.
+- all: **Add 1 to the inner product and raise it to the power \(k\).**
+  Here: `36`.
+:::
 
-That is the **kernel trick**: run a halfspace learner in the feature space using only kernel values, never the embedded vectors. The weight vector is stored implicitly, as \(m\) coefficients plus the \(m\) training messages. The trick pays off exactly when the feature space is huge but \(K\) is cheap to compute. Is that ever the case? Constantly.
+Its feature space has \((n + 1)^k\) coordinates for inputs of \(n\) numbers, and it costs \(O(n)\) to compute (in [lesson 8](../../08-runtime-of-learning/3-page/3-page.html)’s big-O: time in proportion to \(n\)). For the mail with 50,000 words and triples, one side is more than the 167 terabytes of the opening (this embedding repeats products, so about 1,000). The other side is counting the words that two subject lines share.
 
-[[diagram:kernel-trick]]
+::: fold The proof for every degree
+*Proof.* Set \(x_0 = x'_0 = 1\), so that \(1 + \langle \mathbf x, \mathbf x' \rangle = \sum_{j=0}^n x_j x'_j\).
 
-## Polynomial kernels
+::: steps
+**Write the power as \(k\) copies of the sum.** \((1 + \langle \mathbf x, \mathbf x' \rangle)^k = \big( \sum_{j=0}^n x_j x'_j \big) \cdots \big( \sum_{j=0}^n x_j x'_j \big)\).
+Why: that is what a \(k\)-th power means.
 
-The **polynomial kernel of degree \(k\)** is
+**Multiply out.** Each term picks one index from each factor, that is, a list \(J = (J_1, \dots, J_k) \in \{0, \dots, n\}^k\), and contributes the product of its picks: \(\sum_J \prod_{i=1}^k x_{J_i} x'_{J_i}\).
+Why: one term per list of picks. With \(n = 1\), \(k = 2\) the lists are \((0,0), (0,1), (1,0), (1,1)\).
 
-\[ K(\mathbf x, \mathbf x') = (1 + \langle \mathbf x, \mathbf x' \rangle)^k. \]
+**Regroup.** \(\sum_J \big( \prod_{i=1}^k x_{J_i} \big) \big( \prod_{i=1}^k x'_{J_i} \big)\).
+Why: multiplication can be done in any order, so the \(\mathbf x\) factors go together.
 
-Here \(\langle \mathbf x, \mathbf x' \rangle\) is the ordinary inner product of the two input vectors and \(k\) a whole-number power: **add 1 to the inner product and raise the result to the power \(k\).** For subject lines as 0/1 word vectors, the inner product counts shared words: “winner claim lunch” and “winner claim report” share 2, so the degree-2 kernel is \((1 + 2)^2 = 9\). Computing it costs one inner product in \(\mathbb R^n\), then a power: \(O(n)\) time, in lesson 8’s big-O notation, which names a growth rate (here, in proportion to \(n\)) and hides the constant. The claim is that it is the inner product of an embedding into all monomials of degree at most \(k\). Let’s prove it.
+**Name the embedding.** Let \(\psi(\mathbf x)\) have one coordinate per list \(J\), equal to \(\prod_{i=1}^k x_{J_i}\). The sum is then exactly \(\langle \psi(\mathbf x), \psi(\mathbf x') \rangle\). \(\blacksquare\)
+Why: it is coordinate times coordinate, added up.
+:::
 
-*Proof.* Set \(x_0 = x'_0 = 1\), so that \(1 + \langle \mathbf x, \mathbf x' \rangle = \sum_{j=0}^n x_j x'_j\). The power is a product of \(k\) copies of this sum:
+Because \(x_0 = 1\), a list that contains zeros gives a monomial of lower degree. So \(\psi\) holds every monomial of degree at most \(k\) (several times over), and halfspaces over \(\psi\) are the polynomial threshold rules of degree \(k\).
 
-\[ (1 + \langle \mathbf x, \mathbf x' \rangle)^k = \Big( \sum_{j=0}^n x_j x'_j \Big) \cdots \Big( \sum_{j=0}^n x_j x'_j \Big). \]
-
-Multiply out. Each term of the expansion picks one index from each of the \(k\) factors, that is, a tuple \(J = (J_1, \dots, J_k) \in \{0, 1, \dots, n\}^k\), and contributes the product of what it picked:
-
-\[ = \sum_{J \in \{0, \dots, n\}^k} \prod_{i=1}^k x_{J_i} x'_{J_i} = \sum_{J \in \{0, \dots, n\}^k} \Big( \prod_{i=1}^k x_{J_i} \Big) \Big( \prod_{i=1}^k x'_{J_i} \Big). \]
-
-Here \(\{0, \dots, n\}^k\) is the set of all lists of \(k\) indices, and \(\prod_{i=1}^k\) multiplies over the \(k\) picks: **multiplying out gives one term per list of picks.** With \(n = 1\) and \(k = 2\) the lists are \((0,0), (0,1), (1,0), (1,1)\), and \((1 + x_1 x'_1)^2 = 1 + x_1 x'_1 + x_1 x'_1 + (x_1 x'_1)^2\). The last step only regroups the factors of \(\mathbf x\) and of \(\mathbf x'\). Now define \(\psi: \mathbb R^n \to \mathbb R^{(n+1)^k}\) with one coordinate per tuple \(J\), equal to \(\prod_{i=1}^k x_{J_i}\). The sum is exactly \(\langle \psi(\mathbf x), \psi(\mathbf x') \rangle\). \(\blacksquare\)
-
-Because \(x_0 = 1\), a tuple that contains some zeros produces a monomial of lower degree, so \(\psi\) contains every monomial of degree at most \(k\) (several times, in different orders). A halfspace over \(\psi\) is therefore a polynomial threshold rule of degree \(k\) on the original space. The kernel costs \(O(n)\); the feature space has \((n+1)^k\) coordinates. The snippet’s `psi` builds one coordinate per list with `itertools.product` and multiplies its entries with `math.prod`, and `K` is the kernel formula as written:
+A check with three inputs, both routes side by side:
 
 ```python
 import itertools, math, random
@@ -375,23 +376,426 @@ for k in (2, 3):
           round(K(x, xp, k), 6))
 ```
 
-It prints `2 16 0.503674 0.503674` and `3 64 0.357457 0.357457`. For three input coordinates, the explicit embedding has 16 and then 64 coordinates, and the two computations agree to every printed digit. For the mail, with 50,000 words and \(k = 3\), the explicit route is the 167 terabytes from the opening, and the kernel is still one count of shared words.
+It prints `2 16 0.503674 0.503674` and `3 64 0.357457 0.357457`.
+:::
 
-## The Gaussian kernel
+::: talk
+**Feature Map:** Look at me. A coordinate for winner and claim. A coordinate for verify and password. You can point at any of them.
 
-Here is a stranger one. On the real line, consider the embedding with one coordinate for every integer \(n \ge 0\):
+**Kernel:** You can point at them. Can you store them?
 
-\[ \psi(x)_n = \frac{1}{\sqrt{n!}} e^{-x^2/2} x^n. \]
+**Feature Map:** Without me you’re a number out of nowhere. You’re *defined* as my inner product.
 
-Here \(n!\), “\(n\) factorial”, is \(1 \cdot 2 \cdots n\) (with \(0! = 1\)), \(e^{-x^2/2}\) is the exponential function at \(-x^2/2\), a factor shared by every coordinate, and \(x^n\) is the \(n\)-th power: **coordinate \(n\) is \(x^n\), shrunk by \(\sqrt{n!}\) and by the common factor \(e^{-x^2/2}\).** At \(x = 0.7\), coordinate 0 is \(e^{-0.245} \approx 0.783\) and coordinate 1 is 0.7 times that, about 0.548. That is infinitely many coordinates. Can you even take an inner product? Let’s try:
+**Kernel:** Agreed. Without an embedding behind me, I’m no kernel at all.
 
-\[ \langle \psi(x), \psi(x') \rangle = \sum_{n=0}^\infty \frac{1}{\sqrt{n!}} e^{-x^2/2} x^n \cdot \frac{1}{\sqrt{n!}} e^{-x'^2/2} x'^n = e^{-\frac{x^2 + x'^2}{2}} \sum_{n=0}^\infty \frac{(x x')^n}{n!}. \]
+**Feature Map:** So admit you need me.
 
-The sum \(\sum_{n=0}^\infty\) runs over every coordinate, without end. The first step multiplies matching coordinates and pulls the two exponentials, which do not depend on \(n\), out of the sum. The remaining sum is the power series of the exponential function, a fact from calculus, so it equals \(e^{x x'}\). Combining exponents, \(-\frac{x^2 + x'^2}{2} + x x' = -\frac{x^2 - 2 x x' + x'^2}{2} = -\frac{(x - x')^2}{2}\), so
+**Kernel:** I need you to exist. I don’t need you to show up.
+:::
 
-\[ \langle \psi(x), \psi(x') \rangle = e^{-\frac{(x - x')^2}{2}}. \]
+::: /guess
 
-An infinite-dimensional inner product that costs one subtraction and one exponential. In the snippet, `psi` builds the first coordinates term by term, and the partial sums close in on the closed form:
+## Can the learner stay down there?
+
+You can compare two messages without going up. But a learner has to *find* a weight vector, and the weight vector lives up there, with its billion coordinates. This is the hardest stretch of the lesson. It comes down to three short moves.
+
+Make it tiny. Two made-up training messages whose lists after embedding are \(\psi_1 = (1, 0, 2)\) and \(\psi_2 = (0, 1, 1)\). Somebody offers you two weight vectors, \(\mathbf w^\star = (0, -2, 4)\) and \(\mathbf w = (2, -1, 3)\).
+
+::: guess
+Score both messages with each vector, and compare the squared lengths, \(\|\mathbf w^\star\|^2\) and \(\|\mathbf w\|^2\). Which would soft-SVM rather have?
+
+- The first one: its numbers are bigger, so it’s surer: Bigger entries, yes. Now look at what it says about the two messages it has seen.
++ The second one: Yes. It says the same things and costs less.
+- No telling without more messages: For choosing between these two, the training messages are all soft-SVM ever looks at.
+
+---
+
+Both score 8 and 2. The squared lengths are \(0 + 4 + 16 = 20\) and \(4 + 1 + 9 = 14\). Same answers on every training message, and \(\mathbf w\) is shorter. Soft-SVM charges for length, so it takes \(\mathbf w\) over \(\mathbf w^\star\).
+:::
+
+Where did the difference go? \(\mathbf w^\star - \mathbf w = (-2, -1, 1)\), and that vector is perpendicular to both \(\psi_1\) and \(\psi_2\): its inner product with each is 0. Call it \(\mathbf r\), the rest. The training data can’t see it. It changes no score, and it only adds length. What’s left, \(\mathbf w\), happens to be \(2\psi_1 - \psi_2\): a mix of the training vectors.
+
+[[diagram:representer]]
+
+That’s no accident:
+
+1. Split any best weight vector into a part made from the training vectors and a part perpendicular to all of them.
+2. The perpendicular part changes no training score.
+3. It only makes the vector longer. So throw it away, and you’ve lost nothing.
+
+The moves used two things about the learner: it looks at the weights only through the training scores, and a longer vector never makes it happier. Soft-SVM is like that. So, for every such learner, when a best weight vector exists, **some best weight vector is a weighted sum of the embedded training messages**:
+
+\[ \mathbf w = \sum_{i=1}^m \alpha_i \psi(x_i) \]
+Tip: The weight vector is a mix of the embedded training messages, with one number \(\alpha_i\) (“alpha i”) saying how much of message \(i\) goes in.
+
+In the tiny example \(\boldsymbol\alpha = (2, -1)\). This is the **representer theorem**.
+
+::: fold The representer theorem, its exact statement and proof
+::: formula
+\[ \part{min}{\min_{\mathbf w}} \; \part{data}{f} \big( \part{scores}{\langle \mathbf w, \psi(x_1) \rangle, \dots, \langle \mathbf w, \psi(x_m) \rangle} \big) + \part{penalty}{R(\part{length}{\|\mathbf w\|})} \]
+
+```python
+psis, ys = [(1, 0, 2), (0, 1, 1)], [1, -1]
+
+def objective(w):
+    scores = <<scores|[sum(a * b for a, b in zip(w, p)) for p in psis]>>
+    f = <<data|sum(max(0, 1 - y * s) for y, s in zip(ys, scores)) / 2>>
+    R = <<penalty|0.1 * <<length|sum(a * a for a in w)>>>>
+    return round(f + R, 4)
+
+print(<<min|min(objective((0, -2, 4)), objective((2, -1, 3)))>>)
+```
+
+```text
+2.9
+```
+
+- scores: One score per training message. This is all the data term ever learns about \(\mathbf w\).
+  Here: 8 and 2, for both of the vectors above.
+- data: \(f\) is any function at all of those \(m\) numbers (it may use the labels, which are fixed). It may even be \(\infty\).
+  Here: the average hinge loss with labels \(+1\) and \(-1\): \((0 + 3)/2\).
+- length: The length of \(\mathbf w\). (The program uses its square, \(\|\mathbf w\|^2\).)
+  Here: \(\|\mathbf w\|^2 = 14\) for the short one, 20 for the long one.
+- penalty: \(R\) is any function that never goes down when the length goes up: **nondecreasing**.
+  Here: \(0.1 \|\mathbf w\|^2\), which is 1.4 or 2.
+- min: The smallest total over all weight vectors.
+  Here: the program only compares our two. The short one wins, \(1.5 + 1.4 = 2.9\) against \(3.5\).
+- all: **Score the training messages, add a penalty for length, and make the total as small as possible.**
+  Here: `2.9`.
+:::
+
+Soft-SVM is the case \(R(a) = \lambda a^2\) with \(f\) the average hinge loss (the hinge charges a message for how far its label times score falls short of 1).
+
+**Theorem (representer theorem).** Let \(\psi\) map \(\mathcal X\) into a Hilbert space, let \(f: \mathbb R^m \to \mathbb R \cup \{\infty\}\) be any function and \(R: \mathbb R_+ \to \mathbb R\) nondecreasing, and suppose the problem above has an optimal solution. Then it has an optimal solution of the form \(\mathbf w = \sum_{i=1}^m \alpha_i \psi(x_i)\) for some \(\boldsymbol\alpha \in \mathbb R^m\).
+
+The hard-SVM case fits the form too: \(R(a) = a^2\), and \(f(a_1, \dots, a_m) = 0\) if some \(b\) has \(y_i(a_i + b) \ge 1\) for every \(i\), and \(\infty\) otherwise.
+
+A **Hilbert space** is a vector space with an inner product \(\langle \cdot, \cdot \rangle\) (symmetric, linear in each argument, and \(\langle \mathbf v, \mathbf v \rangle > 0\) for \(\mathbf v \ne 0\)) that is **complete**, meaning every Cauchy sequence (one whose terms eventually stay as close to each other as you like) converges to a point of the space. The norm is \(\|\mathbf v\| = \sqrt{\langle \mathbf v, \mathbf v \rangle}\); in \(\mathbb R^3\), \(\|(1, 0, 2)\| = \sqrt 5\).
+
+*Proof.* Let \(\mathbf w^\star\) be an optimal solution, and \(M\) the **span** of \(\psi(x_1), \dots, \psi(x_m)\): the set of all their weighted sums, a subspace of some dimension \(s \le m\).
+
+::: steps
+**Split.** Run Gram–Schmidt on \(\psi(x_1), \dots, \psi(x_m)\), dropping any vector that depends on the earlier ones. It gives an **orthonormal basis** \(\mathbf e_1, \dots, \mathbf e_s\) of \(M\): vectors of length 1, perpendicular to each other, whose weighted sums are exactly \(M\). Set \(\mathbf p = \sum_{k=1}^s \langle \mathbf w^\star, \mathbf e_k \rangle \mathbf e_k\), the shadow of \(\mathbf w^\star\) on \(M\), and \(\mathbf r = \mathbf w^\star - \mathbf p\). For each \(k\), \(\langle \mathbf r, \mathbf e_k \rangle = \langle \mathbf w^\star, \mathbf e_k \rangle - \langle \mathbf w^\star, \mathbf e_k \rangle = 0\). So \(\mathbf r\) is perpendicular to everything in \(M\), and \(\mathbf p\) lies in \(M\): \(\mathbf p = \sum_i \alpha_i \psi(x_i)\) for some coefficients \(\alpha_i\). That is, \(\mathbf w^\star = \sum_i \alpha_i \psi(x_i) + \mathbf r\) with \(\langle \mathbf r, \psi(x_i) \rangle = 0\) for all \(i\).
+Why: only a finite-dimensional subspace is involved, so the projection can be built by hand.
+
+**The penalty doesn’t go up.** Let \(\mathbf w = \mathbf p\). Then \(\|\mathbf w^\star\|^2 = \langle \mathbf p + \mathbf r, \mathbf p + \mathbf r \rangle = \|\mathbf p\|^2 + 2 \langle \mathbf p, \mathbf r \rangle + \|\mathbf r\|^2 = \|\mathbf w\|^2 + \|\mathbf r\|^2\). So \(\|\mathbf w\| \le \|\mathbf w^\star\|\), and \(R(\|\mathbf w\|) \le R(\|\mathbf w^\star\|)\).
+Why: \(\mathbf p\) and \(\mathbf r\) are perpendicular, so the cross term is 0 (Pythagoras: \(20 = 14 + 6\)), and \(R\) is nondecreasing.
+
+**The data term doesn’t change.** For every \(i\), \(\langle \mathbf w, \psi(x_i) \rangle = \langle \mathbf w^\star - \mathbf r, \psi(x_i) \rangle = \langle \mathbf w^\star, \psi(x_i) \rangle - 0\).
+Why: the inner product is linear and \(\mathbf r\) is perpendicular to every \(\psi(x_i)\). So \(f\) receives exactly the same \(m\) numbers.
+
+**Conclude.** The objective at \(\mathbf w\) is at most the objective at \(\mathbf w^\star\). Since \(\mathbf w^\star\) is optimal, it can’t be smaller either. So \(\mathbf w = \sum_i \alpha_i \psi(x_i)\) is optimal too. \(\blacksquare\)
+Why: a penalty that didn’t go up plus a data term that didn’t move.
+:::
+
+If \(R\) is *strictly* increasing, the same argument says more: a solution with \(\mathbf r \ne 0\) could be strictly improved, so **every** optimal solution lies in the span.
+
+The tiny example, with \(\mathbf r\) built as a cross product, which is perpendicular to both training vectors:
+
+```python
+def dot(a, b):
+    return sum(i * j for i, j in zip(a, b))
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
+            a[0] * b[1] - a[1] * b[0])
+
+psi1, psi2 = (1, 0, 2), (0, 1, 1)
+r = cross(psi1, psi2)
+w_star = [2 * a - b + c for a, b, c in zip(psi1, psi2, r)]
+w = [a - c for a, c in zip(w_star, r)]
+print(r, w_star, w)
+print([dot(w_star, p) for p in (psi1, psi2)])
+print([dot(w, p) for p in (psi1, psi2)])
+print(dot(w_star, w_star), dot(w, w), dot(r, r))
+```
+
+It prints `(-2, -1, 1) [0, -2, 4] [2, -1, 3]`, then `[8, 2]` twice, then `20 14 6`.
+
+And the whole objective on the night mail, with \(\psi(x) = (1, x, x^2)\), the 24 hours and \(\lambda = 0.001\). The weight vector \((-42.5, 0, 1)\) scores \(x^2 - 42.5\) and clears every hour by far more than 1, so it pays no hinge loss. Shrink it to a tenth, and the four hours nearest the line start paying. The shorter vector wins anyway:
+
+```python
+S = [(x, 1 if abs(x) > 6 else -1) for x in range(-12, 12)]
+psi = lambda x: (1, x, x * x)
+dot = lambda a, b: sum(i * j for i, j in zip(a, b))
+lam = 0.001
+
+def objective(w):
+    a = [dot(w, psi(x)) for x, _ in S]
+    hinge = [max(0, 1 - y * ai) for (_, y), ai in zip(S, a)]
+    f, R = sum(hinge) / len(S), lam * dot(w, w)
+    return round(f, 4), round(R, 4), round(f + R, 4)
+
+print(objective((-42.5, 0, 1)), objective((-4.25, 0, 0.1)))
+```
+
+It prints `(0.0, 1.8073, 1.8073) (0.0583, 0.0181, 0.0764)`: data term, penalty and total for each.
+:::
+
+::: /guess
+
+## Comparisons are all it needs
+
+So stop searching for \(\mathbf w\), with its billion coordinates, and search for \(\boldsymbol\alpha\), with its \(m\). Let’s rewrite everything and see what a computer then needs. Put \(\mathbf w = \sum_j \alpha_j \psi(x_j)\) into the score of training message \(i\). The inner product passes through a weighted sum, so:
+
+::: formula
+\[ \part{score}{\langle \mathbf w, \psi(x_i) \rangle} = \part{sum}{\sum_{j=1}^m} \part{alpha}{\alpha_j} \part{pair}{\langle \psi(x_j), \psi(x_i) \rangle} \]
+
+```python
+def dot(a, b):
+    return sum(p * q for p, q in zip(a, b))
+
+psis, alpha = [(1, 0, 2), (0, 1, 1)], [2, -1]
+i = 0
+print(<<score|<<sum|sum(<<alpha|alpha[j]>> * <<pair|dot(psis[j], psis[i])>>
+          for j in range(2))>>>>)
+```
+
+```text
+8
+```
+
+- pair: The inner product of two embedded training messages.
+  Here: \(\langle \psi_1, \psi_1 \rangle = 5\) and \(\langle \psi_2, \psi_1 \rangle = 2\).
+- alpha: The coefficient of message \(j\).
+  Here: 2 and \(-1\).
+- sum: Add over all \(m\) training messages.
+  Here: \(2 \cdot 5 - 1 \cdot 2\).
+- score: The same score that \(\mathbf w\) gives.
+  Here: 8, as before.
+- all: **A score is a weighted sum of inner products with the training messages.**
+  Here: `8`.
+:::
+
+The squared length, which the penalty needs, goes the same way:
+
+::: formula
+\[ \part{norm}{\|\mathbf w\|^2} = \part{sum}{\sum_{i,j=1}^m} \part{weights}{\alpha_i \alpha_j} \part{pair}{\langle \psi(x_i), \psi(x_j) \rangle} \]
+
+```python
+def dot(a, b):
+    return sum(p * q for p, q in zip(a, b))
+
+psis, alpha = [(1, 0, 2), (0, 1, 1)], [2, -1]
+print(<<norm|<<sum|sum(<<weights|alpha[i] * alpha[j]>> * <<pair|dot(psis[i], psis[j])>>
+          for i in range(2) for j in range(2))>>>>)
+```
+
+```text
+14
+```
+
+- pair: Again, only inner products between embedded training messages.
+  Here: 5, 2, 2 and 2.
+- weights: The two coefficients that go with that pair.
+  Here: \(4, -2, -2, 1\).
+- sum: \(\sum_{i,j=1}^m\) runs over every pair of positions, including \(i = j\).
+  Here: \(20 - 4 - 4 + 2\).
+- norm: The squared length of \(\mathbf w\).
+  Here: 14, with no coordinate of \(\mathbf w\) in sight.
+- all: **The squared length is a weighted sum over all pairs of training messages.**
+  Here: `14`.
+:::
+
+Look at what survived. **Neither formula mentions a coordinate of \(\psi\).** Both use only inner products between pairs of embedded messages, and that’s the kernel, the thing you can compute by the short route. The \(m \times m\) table of its values on the training messages, \(G_{i,j} = K(x_i, x_j)\), is the **Gram matrix**. In the tiny example it has rows \((5, 2)\) and \((2, 2)\).
+
+Classifying a new message needs nothing more either. Its score is its similarity to each training message, weighted and added up:
+
+\[ \langle \mathbf w, \psi(x) \rangle = \sum_{j=1}^m \alpha_j K(x_j, x) \]
+Tip: To score a new message \(x\), compare it with each training message \(x_j\), multiply by that message’s coefficient, and add.
+
+Say the new message lands at \(\psi(x) = (1, 1, 1)\):
+
+[[diagram:kernel-trick]]
+
+And training? Soft-SVM, \(\min_{\mathbf w} \lambda \|\mathbf w\|^2 + \text{average hinge loss}\), turns into a problem about \(m\) numbers. Row \(i\) of \(G\boldsymbol\alpha\) is exactly the score of message \(i\), and \(\boldsymbol\alpha^\top G \boldsymbol\alpha\) (the double sum above) is the squared length:
+
+::: formula
+\[ \part{min}{\min_{\boldsymbol\alpha \in \mathbb R^m}} \; \part{pen}{\lambda \, \boldsymbol\alpha^\top G \boldsymbol\alpha} + \part{avg}{\frac{1}{m} \sum_{i=1}^m} \part{hinge}{\max\{0, 1 - y_i \part{row}{(G \boldsymbol\alpha)_i}\}} \]
+
+```python
+G, ys, lam = [[5, 2], [2, 2]], [1, -1], 0.1
+
+def objective(alpha):
+    Ga = <<row|[sum(g * a for g, a in zip(line, alpha)) for line in G]>>
+    pen = <<pen|lam * sum(a * s for a, s in zip(alpha, Ga))>>
+    hinge = <<hinge|[max(0, 1 - y * s) for y, s in zip(ys, Ga)]>>
+    return round(pen + <<avg|sum(hinge) / len(ys)>>, 4)
+
+print(<<min|objective([2, -1])>>)
+```
+
+```text
+2.9
+```
+
+- row: \((G\boldsymbol\alpha)_i\) is row \(i\) of \(G\) times \(\boldsymbol\alpha\): the score of message \(i\).
+  Here: 8 and 2.
+- hinge: How far the label times the score falls short of 1.
+  Here: 0 and 3.
+- avg: The average over the training messages.
+  Here: 1.5.
+- pen: The penalty, \(\lambda\) times the squared length.
+  Here: \(0.1 \cdot 14 = 1.4\).
+- min: Try all \(\boldsymbol\alpha\) and keep the best. A quadratic-programming solver can.
+  Here: the program only scores one, \(\boldsymbol\alpha = (2, -1)\).
+- all: **The same soft-SVM, with every ingredient read off the Gram matrix.**
+  Here: \(1.4 + 1.5 =\) `2.9`.
+:::
+
+The representer theorem says some best \(\mathbf w\) has this form, so searching over \(\boldsymbol\alpha\) loses nothing.
+
+::: fold The same rewriting for any f and R
+::: formula
+\[ \part{min}{\min_{\boldsymbol\alpha \in \mathbb R^m}} \; \part{data}{f} \Big( \part{scores}{\sum_{j} \alpha_j K(x_j, x_1), \dots, \sum_j \alpha_j K(x_j, x_m)} \Big) + \part{penalty}{R} \Big( \part{length}{\sqrt{\textstyle\sum_{i,j} \alpha_i \alpha_j K(x_j, x_i)}} \Big) \]
+
+```python
+import math
+
+G, ys = [[5, 2], [2, 2]], [1, -1]
+f = lambda s: sum(max(0, 1 - y * v) for y, v in zip(ys, s)) / 2
+R = lambda a: 0.1 * a * a
+
+def total(alpha):
+    scores = <<scores|[sum(alpha[j] * G[j][i] for j in range(2))
+              for i in range(2)]>>
+    length = <<length|math.sqrt(sum(alpha[i] * alpha[j] * G[j][i]
+                  for i in range(2) for j in range(2)))>>
+    return <<data|f(scores)>> + <<penalty|R(length)>>
+
+print(<<min|round(total([2, -1]), 4)>>)
+```
+
+```text
+2.9
+```
+
+- scores: The \(m\) scores, each written with kernel values.
+  Here: 8 and 2.
+- data: The data term, unchanged.
+  Here: 1.5.
+- length: \(\|\mathbf w\|\), written with kernel values.
+  Here: \(\sqrt{14}\).
+- penalty: The penalty, unchanged.
+  Here: \(0.1 \cdot 14\).
+- min: Now the search is over \(\mathbb R^m\).
+  Here: one candidate.
+- all: **The old problem, written with coefficients and kernel values.** To solve it you need the Gram matrix and nothing else about \(\psi\).
+  Here: `2.9`.
+:::
+:::
+
+So the learner runs on kernel values alone, and you know how to get those without going up. That’s the **kernel trick**: run a halfspace learner in the feature space without ever building it. The weight vector is stored implicitly, as \(m\) coefficients and the \(m\) training messages. The price moves to \(m\): with 10,000 training messages the Gram matrix has 100 million cells, and classifying one new message may touch all 10,000.
+
+## Watch it catch the phishing
+
+Back to A, B, C and D, the four that no halfspace on words can separate, and the degree-2 kernel. Each has three words, so the kernel is \((1 + \text{shared words})^2\).
+
+::: pencil
+Give the junk messages A and B the coefficient \(\alpha = +1\), and the keep messages C and D the coefficient \(\alpha = -1\). Nothing was trained: each message just votes for its own label, weighted by similarity. Compute the score \(\sum_j \alpha_j K(x_j, x)\) of each of the four.
+
+Then do it once more with the plain kernel \(1 + \text{shared words}\).
+
+:::: answer Check your answer
+Shared words: each message shares 3 with itself, A and B share only “lunch”, so do C and D, and every junk-keep pair shares 2.
+
+| | A | B | C | D | score with \(\alpha = (1, 1, -1, -1)\) |
+|---|---|---|---|---|---|
+| A | 16 | 4 | 9 | 9 | \(16 + 4 - 9 - 9 = 2\) |
+| B | 4 | 16 | 9 | 9 | \(4 + 16 - 9 - 9 = 2\) |
+| C | 9 | 9 | 16 | 4 | \(9 + 9 - 16 - 4 = -2\) |
+| D | 9 | 9 | 4 | 16 | \(9 + 9 - 4 - 16 = -2\) |
+
+**All four right**, with room to spare.
+
+With \(1 + \text{shared}\) the rows are \((4, 2, 3, 3), (2, 4, 3, 3), (3, 3, 4, 2), (3, 3, 2, 4)\), and every score is exactly **0**. That’s your column sum from the opening, seen from the other side.
+::::
+:::
+
+That table of sixteen numbers is the Gram matrix, and those four coefficients are a halfspace in a space you never wrote down.
+
+## A kernel is a bet
+
+Choosing a kernel is choosing an embedding, so it’s choosing a hypothesis class: an inductive bias, lesson 1’s word for what you believe before seeing data. The polynomial kernel believes that **combinations** of words matter.
+
+Here’s a very different bet, the **Gaussian kernel**, with a scale \(\sigma > 0\) (“sigma”) that you choose:
+
+::: formula
+\[ \part{kernel}{K(\mathbf x, \mathbf x')} = \part{exp}{\exp} \Big( - \frac{\part{dist}{\|\mathbf x - \mathbf x'\|^2}}{\part{scale}{2 \sigma}} \Big) \]
+
+```python
+import math
+
+def K(a, b, sigma):
+    dist = <<dist|len(a ^ b)>>
+    return <<exp|math.exp(-dist / <<scale|(2 * sigma)>>)>>
+
+x = {"winner", "claim", "lunch"}
+print(<<kernel|round(K(x, {"winner", "claim", "report"}, 1), 4)>>)
+```
+
+```text
+0.3679
+```
+
+- dist: The squared distance. For word sets it counts the words in one line but not the other (Python’s `a ^ b`).
+  Here: “lunch” and “report”, so 2.
+- scale: What counts as close. Big \(\sigma\), generous; small \(\sigma\), picky.
+  Here: \(2 \cdot 1\).
+- exp: \(\exp(a)\) is \(e^a\). It turns distance 0 into 1 and large distances into almost 0.
+  Here: \(e^{-1} \approx 0.3679\).
+- kernel: The similarity of the two lines.
+  Here: 0.3679.
+- all: **1 for identical messages, falling off exponentially with their squared distance.**
+  Here: `0.3679`.
+:::
+
+(It’s also called the **RBF** kernel, for radial basis function. Many books divide by \(2\sigma^2\) instead, which only renames the scale.) Its bet is that **nearby** messages deserve the same label.
+
+Is that a good bet for pair-marked junk? Take three subject lines: {winner, claim, lunch}, {winner, claim, report} and {winner, verify, lunch}. To this kernel the first is exactly as close to the second, which is junk, as to the third, which is keep. So it is to degree 2: both neighbors share two words. One pair of similarities never decides. What counts is whether all of them together, with good coefficients, give a short separator. That has a number, and you’re about to compute it.
+
+::: fold How nearness comes from a feature space: infinitely many coordinates
+On the real line with \(\sigma = 1\), take one coordinate for every whole number \(n \ge 0\):
+
+\[ \psi(x)_n = \frac{1}{\sqrt{n!}} \, e^{-x^2/2} \, x^n. \]
+Tip: Coordinate number \(n\) of the list for the number \(x\): its \(n\)-th power, scaled down.
+
+Here \(n!\) (“\(n\) factorial”) is \(1 \cdot 2 \cdots n\), with \(0! = 1\). At \(x = 0.7\), coordinate 0 is \(e^{-0.245} \approx 0.783\) and coordinate 1 is 0.7 times that, about 0.548. There are infinitely many coordinates. Can you even take an inner product?
+
+::: formula
+\[ \part{inner}{\langle \psi(x), \psi(x') \rangle} = \part{front}{e^{-\frac{x^2 + x'^2}{2}}} \part{series}{\sum_{n=0}^\infty} \part{term}{\frac{(x x')^n}{n!}} = \part{closed}{e^{-\frac{(x - x')^2}{2}}} \]
+
+```python
+import math
+
+x, xp = 0.7, -0.4
+front = <<front|math.exp(-(x * x + xp * xp) / 2)>>
+series = <<series|sum(<<term|(x * xp) ** n / math.factorial(n)>>
+             for n in range(20))>>
+<<inner|print(round(front * series, 8))>>
+print(round(<<closed|math.exp(-(x - xp) ** 2 / 2)>>, 8))
+```
+
+```text
+0.54607443
+0.54607443
+```
+
+- term: Coordinate \(n\) of one times coordinate \(n\) of the other, without the shared factor.
+  Here: for \(n = 1\) it’s \(x x' = -0.28\).
+- front: The factor \(e^{-x^2/2}\) doesn’t depend on \(n\), so it comes out of the sum, from both vectors.
+  Here: \(e^{-0.325}\).
+- series: The sum over every coordinate, without end. It’s the power series of the exponential, a fact from calculus, and equals \(e^{x x'}\).
+  Here: 20 terms are far more than enough.
+- inner: The inner product of two infinite lists.
+  Here: 0.54607443.
+- closed: Add the exponents: \(-\frac{x^2 + x'^2}{2} + x x' = -\frac{(x - x')^2}{2}\).
+  Here: the same 0.54607443.
+- all: **An infinite-dimensional inner product that costs one subtraction and one exponential.**
+  Here: two equal lines.
+:::
+
+Built coordinate by coordinate, the partial sums close in fast:
 
 ```python
 import math
@@ -404,16 +808,15 @@ x, xp = 0.7, -0.4
 for terms in (2, 5, 10, 20):
     s = sum(a * b for a, b in zip(psi(x, terms), psi(xp, terms)))
     print(terms, round(s, 8))
-print(round(math.exp(-(x - xp) ** 2 / 2), 8))
 ```
 
-It prints `2 0.52021969`, `5 0.54608432`, `10 0.54607443`, `20 0.54607443`, and then the closed form `0.54607443`. Ten coordinates already match to eight digits.
+It prints `2 0.52021969`, `5 0.54608432`, `10 0.54607443` and `20 0.54607443`.
 
-More generally, for a scale \(\sigma > 0\), the **Gaussian kernel** is
+With many input numbers, the same computation gives an embedding with a coordinate \(\frac{1}{\sqrt{n!}} e^{-\|\mathbf x\|^2/2} \prod_{i=1}^n x_{J_i}\) for every \(n\) and every list \(J\) of \(n\) positions. So a halfspace over it can express **any** polynomial threshold rule. For another \(\sigma\), divide the inputs by \(\sqrt\sigma\) first.
 
-\[ K(\mathbf x, \mathbf x') = e^{-\frac{\|\mathbf x - \mathbf x'\|^2}{2\sigma}}. \]
+Wait. All polynomial threshold rules together have infinite VC dimension. Doesn’t lesson 6a forbid learning with them? No. What sets the price for a large-margin learner is how long the lists are and how short a separator can be, and neither of those counts coordinates. When the mail has a short separator here, few labels are enough. When it hasn’t, the bound asks for more than you’ll ever have. A short separator is something you hope for, or know about. The kernel doesn’t promise it.
 
-(It is also called the RBF kernel, for radial basis function. Watch the convention: we divide by \(2\sigma\); many references divide by \(2\sigma^2\), which only renames the parameter.) Here \(\|\mathbf x - \mathbf x'\|^2\) is the squared distance between the two inputs and \(\sigma > 0\) a scale you choose. Read it as a similarity: **it is 1 for identical messages and decays exponentially with their squared distance, so \(\sigma\) sets what “close” means.** For subject lines as 0/1 vectors, the squared distance counts the words in one line but not the other, the symmetric difference, written \(a \triangle b\) (Python’s `a ^ b`). “winner claim lunch” and “winner claim report” differ in two words, so with \(\sigma = 1\) the kernel is \(e^{-1} \approx 0.37\):
+How the set of words changes the verdict with \(\sigma\):
 
 ```python
 import math
@@ -428,23 +831,19 @@ for other in ({"winner", "claim", "report"},
           [round(K(x, other, s), 4) for s in (0.25, 1, 4)])
 ```
 
-It prints `2 [0.0183, 0.3679, 0.7788]` and `6 [0.0, 0.0498, 0.4724]`. A small \(\sigma\) calls even a one-word swap far; a large one calls even disjoint lines fairly close. The same computation in many variables gives an embedding with a coordinate \(\frac{1}{\sqrt{n!}} e^{-\|\mathbf x\|^2/2} \prod_{i=1}^n x_{J_i}\) for every \(n\) and every monomial, so a halfspace over it can express any polynomial predictor at all.
+It prints `2 [0.0183, 0.3679, 0.7788]` and `6 [0.0, 0.0498, 0.4724]`. A small \(\sigma\) calls even a one-word swap far; a large one calls even lines with nothing in common fairly close.
+:::
 
-Wait. The class of all polynomial threshold rules has infinite VC dimension. Shouldn’t lesson 6a forbid learning with it? There is no contradiction, and the reason is the thread running through lessons 15a to 16: the sample complexity of a large-margin learner depends on the margin in the feature space, not on its dimension. If the data happen to be separable with a large margin in this feature space, few labels suffice. If not, the margin can be arbitrarily small, and the bound says nothing. Large margins are the luck you hope for, not something the kernel promises.
+::: fold A kernel for strings, which aren’t vectors at all
+Suppose a phishing kit leaves the same run of characters in every link it builds. A filter for that **signature** \(v\) is one line: junk, \(+1\), when \(v\) occurs somewhere inside the text \(x\), and keep, \(-1\), when it doesn’t. Call that rule \(h_v\). You don’t know which \(v\) the kit uses, only that it has at most \(d\) characters, so the class holds one \(h_v\) for each such string.
 
-Now it is your turn to play. In the lab below you can lift the points of the line onto the parabola, switch kernels on a small mail world, and watch both the Gram matrix and the number of coefficients the learner keeps.
+Can a halfspace say these rules? Give the text one coordinate for every string of at most \(d\) characters, set to 1 if that string occurs in the text and 0 if not. Call the list \(\psi(x)\). Now \(h_v\) is weight 2 on the coordinate of \(v\), 0 on all others, and bias term \(-1\): the score is \(2 - 1 = 1\) when \(v\) is there and \(0 - 1 = -1\) when it isn’t.
 
-[[lab]]
+[[diagram:signature]]
 
-## Kernels are prior knowledge
+A string of length at most \(d\) has at most \(d + (d-1) + \dots + 1 = d(d+1)/2\) nonempty substrings, plus the empty one. A 0/1 vector’s squared length counts its 1s, so \(\|\psi(x)\| \le \sqrt{d(d+1)/2 + 1} = O(d)\). Short weights and short vectors: by lesson 15b’s margin bound, the number of labels needed is polynomial in \(d\).
 
-Choosing an embedding is choosing a hypothesis class, so it is choosing an inductive bias, the idea from lesson 1. Every kernel says something about which messages should get the same label.
-
-If you believe the positive examples are the ones inside some ellipse, use all monomials of degree at most 2, or simply the degree-2 polynomial kernel: an ellipse is a degree-2 threshold rule. If you believe junk is marked by pairs of words, the same kernel says it. The Gaussian kernel says something different: messages that are close should get the same label. On subject lines, “close” means “share most of their words”. Is that a good belief about pair-marked junk? Look at three subject lines: \(\{\)winner, claim, lunch\(\}\), \(\{\)winner, claim, report\(\}\) and \(\{\)winner, verify, lunch\(\}\). The first differs from each of the other two in exactly one word, so the Gaussian kernel finds it equally similar to both. But the second is junk like the first, and the third is keep. The kernel’s idea of similarity is blind to the very distinction that matters. You will see what that costs, in labels, in the lab at the end of this lesson.
-
-Here is a cleaner example, from a different domain. To spot a virus, look for a **signature**, a short string of characters whose presence in a file means trouble. Let \(\mathcal X_d\) be the strings of length at most \(d\) over an alphabet \(\Sigma\), and let the class be \(\mathcal H = \{h_v : v \in \mathcal X_d\}\), the set of all \(h_v\) with \(v\) a string of length at most \(d\), where \(h_v(x) = 1\) if \(v\) is a substring of \(x\) and \(-1\) otherwise. Embed each string \(x\) as a vector \(\psi(x) \in \{0, 1\}^{|\mathcal X_d|}\), a list of 0s and 1s with one entry for each of the \(|\mathcal X_d|\) possible strings \(v\), equal to 1 when \(v\) is a substring of \(x\). Each \(h_v\) is then a halfspace over \(\psi\) with a short weight vector: put weight 2 on coordinate \(v\), 0 elsewhere, and use the bias term \(-1\). The score is \(2 - 1 = 1\) when \(v\) is a substring of \(x\) and \(0 - 1 = -1\) when it is not, so every string sits at distance at least 1 from the boundary in the rescaled sense of lesson 9a, with a weight vector of norm 2 whatever \(d\) is. A string of length \(d\) has \(d\) substrings starting at its first letter, \(d - 1\) at its second, and so on, at most \(d + (d - 1) + \dots + 1 = d(d+1)/2\) nonempty ones in all, plus the empty string, which every string contains. The squared norm of a 0/1 vector counts its 1s, so \(\|\psi(x)\| \le \sqrt{d(d+1)/2 + 1} = O(d)\): **the embedded string is never longer than about \(d\).** The margin bound of lesson 15b then gives a sample complexity polynomial in \(d\).
-
-But the dimension \(|\mathcal X_d|\) is exponential in \(d\), so running SVM on \(\psi\) directly is hopeless. The kernel, though, is just “how many substrings do these two strings share?”, which takes polynomial time in \(d\):
+The feature space, though, is exponential in \(d\). The kernel saves you: it just asks how many substrings two strings share, which takes polynomial time.
 
 ```python
 def subs(x):
@@ -463,81 +862,255 @@ print(K(a, a), len(a) * (len(a) + 1) // 2)
 print(f"{sum(26 ** n for n in range(1, 11)):.2e}")
 ```
 
-It prints `22 22`, `42 45` and then `1.47e+14`. The two strings share 22 nonempty substrings, and the explicit inner product agrees. \(K(a, a) = \|\psi(a)\|^2\) is 42, under the 45 that nine letters allow, because some substrings, such as “e”, repeat. (The snippet leaves out the empty string, which would add 1 to every kernel value.) (The snippet only builds the coordinates that these two strings use; the full feature space for 26 letters and \(d = 10\) has about \(1.47 \times 10^{14}\) of them, the second number.) Notice what else happened: strings are not vectors at all, yet we are learning halfspaces over them. Embeddings let you use the whole machinery of halfspaces on domains that have no coordinates of their own.
+It prints `22 22`, `42 45` and then `1.47e+14`. The two strings share 22 nonempty substrings, and the explicit inner product agrees. \(K(a, a) = \|\psi(a)\|^2\) is 42, under the 45 that nine letters allow, because some substrings, such as “e”, repeat. (The program leaves out the empty string, which would add 1 to every value.) The last number is the size of the feature space for 26 letters and \(d = 10\), without the empty string. So the machinery of halfspaces works on things that have no coordinates of their own.
+:::
 
-[[diagram:prior]]
+Other bets are possible. If you believe the junk is what falls inside some oval region of two scores, the degree-2 polynomial kernel says that: an ellipse is a degree-2 threshold rule.
 
-## Which functions are kernels?
+## What does each kernel cost?
 
-So far we started from an embedding and computed its kernel. In practice you often go the other way: you dream up a similarity function \(K: \mathcal X \times \mathcal X \to \mathbb R\) that encodes your prior knowledge, and you want to know whether some embedding stands behind it. If none does, the whole derivation above, which needed \(K(x, x') = \langle \psi(x), \psi(x') \rangle\), collapses. Is there a test you can run on \(K\) alone?
+The trick paid the computer’s bill. Now for the labels. A feature space with a billion coordinates, and a budget of thousands of labels: is that safe?
 
-There is, and it is about Gram matrices. A symmetric \(m \times m\) matrix \(G\) is **positive semidefinite** when \(\boldsymbol\alpha^\top G \boldsymbol\alpha = \sum_{i,j} \alpha_i \alpha_j G_{i,j} \ge 0\) for every \(\boldsymbol\alpha \in \mathbb R^m\). A symmetric function \(K\) is positive semidefinite when every Gram matrix it produces is: for every \(m\) and every \(x_1, \dots, x_m \in \mathcal X\), the matrix \(G_{i,j} = K(x_i, x_j)\) is positive semidefinite. The quadratic form \(\boldsymbol\alpha^\top G \boldsymbol\alpha\) is the double sum we met as \(\|\mathbf w\|^2\): pick a weight \(\alpha_i\) per point and add \(\alpha_i \alpha_j G_{i,j}\) over all pairs. In plain words: **no choice of weights makes the double sum negative.** The function `quad` in the snippet below is this sum, term by term.
+Two things set the price, in plain words first. \(\rho\) (“rho”) is how long a message’s list can get in feature space: \(\|\psi(x)\| \le \rho\) for every message, the **radius**. \(B\) is how long a weight vector has to be to get every message right with room to spare: *some* \(\mathbf u\) of length \(B\) has \(y \langle \mathbf u, \psi(x) \rangle \ge 1\) on all of them. Both lengths small means few labels are enough. (The bound also has a knob, \(\lambda\), for how much soft-SVM dislikes a long vector. We’ll pick its best value.)
 
-**Characterization of kernels.** A symmetric function \(K: \mathcal X \times \mathcal X \to \mathbb R\) is the inner product of some embedding into a Hilbert space if and only if it is positive semidefinite.
+[Lesson 15b](../../15b-soft-svm/3-page/3-page.html)’s soft-SVM bound holds in feature space without changing a word, because it never mentions the dimension. Run soft-SVM with the right \(\lambda\) on \(m\) labels, and its expected error rate on fresh mail is at most
 
-Before the proof, let’s see the test bite. On the points 1 and 2 of the real line, try the product \(K(x, x') = x x'\), which is plainly an inner product in \(\mathbb R^1\), and the maximum \(K(x, x') = \max\{x, x'\}\), which looks like a harmless similarity:
+::: formula
+\[ \part{risk}{\mathbb E_{S \sim \mathcal D^m} \big[ L^{0-1}_{\mathcal D}(A(S)) \big]} \le \sqrt{\frac{\part{eight}{8} \, \part{radius}{\rho^2} \, \part{norm}{B^2}}{\part{m}{m}}} \]
 
 ```python
-import random
+import math
 
-def quad(G, a):
-    n = len(a)
-    return sum(a[i] * G[i][j] * a[j]
-               for i in range(n) for j in range(n))
-
-pts = [1, 2]
-for name, K in (("product", lambda p, q: p * q), ("max", max)):
-    G = [[K(p, q) for q in pts] for p in pts]
-    print(name, G, quad(G, [1, -1]))
-
-rng = random.Random(0)
-xs = [[rng.uniform(-1, 1) for _ in range(3)] for _ in range(6)]
-G = [[(1 + sum(a * b for a, b in zip(p, q))) ** 2 for q in xs]
-     for p in xs]
-worst = min(quad(G, [rng.gauss(0, 1) for _ in xs])
-            for _ in range(10_000))
-print(worst >= 0)
+<<radius|rho2 = 16>>
+<<norm|B2 = 5>>
+<<m|m = 10_000>>
+<<risk|bound>> = math.sqrt(<<eight|8>> * rho2 * B2 / m)
+print(round(bound, 4))
 ```
 
-It prints `product [[1, 2], [2, 4]] 1`, then `max [[1, 2], [2, 2]] -1`, then `True`. The maximum fails on just two points: \(\boldsymbol\alpha = (1, -1)\) gives \(1 - 2 - 2 + 2 = -1 < 0\), so by the theorem no embedding has \(\max\) as its inner product, however clever. The degree-2 polynomial kernel, on six random points in \(\mathbb R^3\), survives 10,000 random \(\boldsymbol\alpha\) (a spot check, not a proof; the proof is the polynomial-kernel computation above together with the easy direction below).
+```text
+0.253
+```
+
+- radius: The largest squared length of an embedded message, \(\max_x K(x, x)\). You get it from the kernel.
+  Here: \((1 + 3)^2 = 16\) for three-word lines and degree 2.
+- norm: The squared length of a separator you can write down.
+  Here: the 5 of your hand-built \(\mathbf u\).
+- m: The number of labels.
+  Here: 10,000.
+- eight: It comes from the best choice of \(\lambda\): two equal terms, each with a 2 in it, under one root (the fold below does the sum).
+  Here: 8.
+- risk: \(A(S)\) is what soft-SVM returns on the training sequence \(S\); \(L^{0-1}_{\mathcal D}\) is its true risk, the chance it mislabels a fresh message; \(\mathbb E\) averages over the training sequences you might have drawn.
+  Here: a ceiling on that average.
+- all: **On average, the error on new mail is at most \(\sqrt{8\rho^2B^2/m}\).** No dimension anywhere.
+  Here: `0.253`.
+:::
+
+Read the fine print. It’s a ceiling, on an average over training sequences, for the exact soft-SVM answer (your training run only approximates that), and it’s a loose one. But you can compute it **before training**. Ask for an expected error of at most \(\varepsilon\) (“epsilon”), solve for \(m\), and you get the price:
+
+\[ m \ge \frac{8 \rho^2 B^2}{\varepsilon^2} \]
+Tip: This many labels are enough to certify an expected error of \(\varepsilon\): eight, times the radius squared, times the separator’s length squared, divided by the error squared.
+
+**That’s what a kernel costs.** \(\rho\) comes with the kernel. \(B\) depends on how short a separator the kernel allows, and this is where what you know about the mail pays off: you know junk is pairs, so you can write a separator down.
+
+As in lesson 9a, a separator with margin 1 everywhere is a **certificate**. You don’t need the best one, only one you can check, and \(\mathbf u\) is one. Compare that with counting dimensions: over pairs of 50,000 words the VC route wants labels in proportion to 1.25 billion, while the certificate doesn’t mention the vocabulary at all.
+
+::: fold Where the bound comes from, and the best λ
+Lesson 15b proved this for soft-SVM, \(\min_{\mathbf w} \lambda \|\mathbf w\|^2 + L^{\text{hinge}}_S(\mathbf w)\), and every comparison vector \(\mathbf u\). Apply it on the image sequence:
+
+::: formula
+\[ \part{risk}{\mathbb E \big[ L^{0-1}_{\mathcal D}(A(S)) \big]} \le \part{hinge}{L^{\text{hinge}}_{\mathcal D}(\mathbf u)} + \part{pen}{\lambda \|\mathbf u\|^2} + \part{over}{\frac{2 \rho^2}{\lambda m}} \]
+
+```python
+rho2, B2, m, lam = 16, 5, 10_000, 0.025
+<<hinge|hinge = 0.0>>
+pen = <<pen|lam * B2>>
+over = <<over|2 * rho2 / (lam * m)>>
+print(<<risk|round(hinge + pen + over, 4)>>)
+```
+
+```text
+0.253
+```
+
+- hinge: The comparison vector’s expected hinge loss on fresh mail.
+  Here: 0, because \(\mathbf u\) clears every message by 1.
+- pen: Its penalty.
+  Here: \(0.025 \cdot 5 = 0.125\).
+- over: The most the learner can overfit on average.
+  Here: \(32 / 250 = 0.128\).
+- risk: The filter’s expected true risk.
+  Here: at most 0.253.
+- all: **On average, no worse than any comparison vector’s hinge loss, plus its penalty, plus a term that shrinks with more labels.**
+  Here: `0.253`.
+:::
+
+With \(\|\mathbf u\| \le B\) and no hinge loss, the right side is at most \(\lambda B^2 + \frac{2\rho^2}{\lambda m}\). Which \(\lambda\) is best? For positive \(a\) and \(c\), \(a + c \ge 2\sqrt{ac}\), because \(a + c - 2\sqrt{ac} = (\sqrt a - \sqrt c)^2 \ge 0\), with equality when \(a = c\). Here \(ac = \lambda B^2 \cdot \frac{2\rho^2}{\lambda m} = \frac{2 \rho^2 B^2}{m}\), whatever \(\lambda\) is. So the two terms are equal, and the sum smallest, at \(\lambda = \sqrt{2\rho^2/(B^2 m)}\), where it is \(2\sqrt{2\rho^2B^2/m} = \sqrt{8\rho^2B^2/m}\). In the program, the best \(\lambda\) is \(\sqrt{32/50{,}000} \approx 0.0253\).
+
+To read both quantities through the kernel: \(\rho^2 = \max_x K(x, x)\), and a separator written as \(\mathbf u = \sum_i \gamma_i \psi(z_i)\) has \(B^2 = \sum_{i,j} \gamma_i \gamma_j K(z_i, z_j)\).
+
+One more caveat. The bound is about the exact soft-SVM solution. An SGD run approximates it, with an optimization error that shrinks as the number of steps grows (lesson 14b). That gap isn’t part of the certificate.
+:::
+
+## Fix the bug
+
+Time to ship. The filter reads three-word subject lines from a vocabulary of 1,000 words, and junk is winner with claim, or verify with password. You have an archive of 20,000 labels and you pick two things: a kernel, and how many labels to pay for. You have several kernels on the shelf, at different prices. A month ships when the bound certifies that month’s target \(\varepsilon\) without overpaying, and the measured error agrees. The target changes from month to month, so bring the price rule, not a number.
+
+[[lab-act2]]
+
+## Recap and the next bug
+
+::: recap
+1. An **embedding** \(\psi\) lifts inputs into a **feature space**, where a halfspace can say nonlinear things, such as “winner and claim”. The true risk is preserved.
+2. **Representer theorem:** if the objective sees \(\mathbf w\) only through the training scores, plus a nondecreasing penalty on \(\|\mathbf w\|\), some best \(\mathbf w\) is \(\sum_i \alpha_i \psi(x_i)\). The perpendicular part is dead weight.
+3. **Kernel trick:** so learning and prediction need only \(K(x, x') = \langle \psi(x), \psi(x') \rangle\), and \((1 + \langle \mathbf x, \mathbf x' \rangle)^k\) computes it without visiting the feature space.
+4. A kernel is a **bet** about which messages are alike, and it has a **price**: \(8\rho^2B^2/\varepsilon^2\) labels, where \(B\) is the separator you can write down in it.
+5. The margin bound \(\sqrt{8\rho^2B^2/m}\) doesn’t care about the dimension.
+:::
+
+Your filter catches the pair phishing again, and the certificate is pinned above your desk. Then the product team walks over with a survey. Users are grateful, they say, but junk or keep isn’t what they want. They want their mail in **folders**: work, personal, promotions and junk. And inside the inbox, the important messages first. A yes/no filter has two answers, and folders need four. What can halfspaces and kernels do with more than two? That’s next.
+
+## Still not tired?
+
+### Play with seven kernels
+
+Twelve training lines, all 56 possible three-word lines from eight words, and a kernel of your choice. You can watch the Gram matrix change and see which lines each kernel gets wrong.
+
+[[lab-kernels]]
+
+### Can you make up your own kernel?
+
+So far we started from an embedding and worked out its kernel. In practice you’d like to go the other way: dream up a similarity that encodes what you know, and use it. If no embedding stands behind it, though, everything above collapses.
+
+::: guess
+On the numbers 1 and 2, you propose \(K(x, x') = \max\{x, x'\}\) as a similarity. Is there an embedding whose inner product it is?
+
+- Yes, any similarity will do: The derivation used \(K(x, x') = \langle \psi(x), \psi(x') \rangle\), and inner products have rules. Not every table of numbers obeys them.
++ No, and two points are enough to prove it: Right. Watch.
+- Only in infinite dimensions: More dimensions don’t help here. The failure is visible in the two-by-two table itself.
+
+---
+
+The Gram matrix of max on 1 and 2 has rows \((1, 2)\) and \((2, 2)\). Weigh the points by \(\boldsymbol\alpha = (1, -1)\) and take the double sum that would be \(\|\mathbf w\|^2\): \(1 - 2 - 2 + 2 = -1\). A squared length of \(-1\). No embedding can do that.
+:::
+
+The test has a name. A symmetric function \(K\) is **positive semidefinite** when, for every choice of points \(x_1, \dots, x_m\) and every \(\boldsymbol\alpha \in \mathbb R^m\),
+
+::: formula
+\[ \part{quad}{\boldsymbol\alpha^\top G \boldsymbol\alpha} = \part{sum}{\sum_{i,j}} \part{term}{\alpha_i \alpha_j G_{i,j}} \ge \part{zero}{0}, \qquad \part{gram}{G_{i,j} = K(x_i, x_j)}. \]
+
+```python
+def quad(K, points, alpha):
+    G = <<gram|[[K(p, q) for q in points] for p in points]>>
+    n = len(points)
+    return <<quad|<<sum|sum(<<term|alpha[i] * alpha[j] * G[i][j]>>
+               for i in range(n) for j in range(n))>>>>
+
+product = lambda p, q: p * q
+for K in (product, max):
+    value = quad(K, [1, 2], [1, -1])
+    print(value, value >= <<zero|0>>)
+```
+
+```text
+1 True
+-1 False
+```
+
+- gram: The Gram matrix of the chosen points.
+  Here: rows \((1, 2), (2, 4)\) for the product, \((1, 2), (2, 2)\) for max.
+- term: One entry of \(G\), weighted by the two coefficients of its row and column.
+  Here: for max: \(1, -2, -2, 2\).
+- sum: Add over all pairs.
+  Here: \(-1\) for max.
+- quad: The same thing in matrix shorthand.
+  Here: it’s what \(\|\mathbf w\|^2\) was.
+- zero: It must never be negative.
+  Here: max fails.
+- all: **No choice of points and weights makes the double sum negative.**
+  Here: `1 True`, then `-1 False`. One failure rules a kernel out. Passing at one \(\boldsymbol\alpha\) proves nothing.
+:::
+
+**Theorem (characterization of kernels).** A symmetric function \(K: \mathcal X \times \mathcal X \to \mathbb R\) is the inner product of some embedding into a Hilbert space if and only if it is positive semidefinite.
+
+You may see this called **Mercer’s condition**, after the mathematician who studied it in 1909.
 
 [[diagram:gram]]
 
-*Proof, the easy direction.* Suppose \(K(x, x') = \langle \psi(x), \psi(x') \rangle\). Then \(K\) is symmetric because the inner product is. Fix points \(x_1, \dots, x_m\) and any \(\boldsymbol\alpha\). Using bilinearity to pull the sums inside,
+::: /guess
 
-\[ \boldsymbol\alpha^\top G \boldsymbol\alpha = \sum_{i,j} \alpha_i \alpha_j \langle \psi(x_i), \psi(x_j) \rangle = \Big\langle \sum_i \alpha_i \psi(x_i), \sum_j \alpha_j \psi(x_j) \Big\rangle = \Big\| \sum_i \alpha_i \psi(x_i) \Big\|^2 \ge 0. \]
+::: fold The proof, both directions
+*Proof, the easy direction.* Suppose \(K(x, x') = \langle \psi(x), \psi(x') \rangle\). Then \(K\) is symmetric because the inner product is. For any points and any \(\boldsymbol\alpha\), pull the sums inside:
 
-In plain words: **the double sum is the squared length of a vector, and squared lengths are never negative.** For the product kernel on 1 and 2 with \(\boldsymbol\alpha = (1, -1)\), the vector is \(1 - 2 = -1\), and its square is the `1` printed above.
+\[ \boldsymbol\alpha^\top G \boldsymbol\alpha = \sum_{i,j} \alpha_i \alpha_j \langle \psi(x_i), \psi(x_j) \rangle = \Big\| \sum_i \alpha_i \psi(x_i) \Big\|^2 \ge 0. \]
+Tip: The double sum is the squared length of one vector, the \(\alpha\)-weighted sum of the embedded points, so it can’t be negative.
 
-*Proof, the interesting direction.* Now suppose \(K\) is symmetric and positive semidefinite. We have to invent a space and an embedding. The idea is bold: let each point be represented by its own row of similarities. For \(x \in \mathcal X\), let \(\psi(x)\) be the function \(K(\cdot, x)\) (the dot marks the empty slot), which sends \(x'\) to \(K(x', x)\). These are elements of the vector space of all functions from \(\mathcal X\) to \(\mathbb R\). Let \(V\) be the set of their finite linear combinations, functions of the form \(f = \sum_i \alpha_i K(\cdot, x_i)\).
+The double sum is the squared length of a vector. For the product kernel on 1 and 2 with \(\boldsymbol\alpha = (1, -1)\), the vector is \(1 - 2 = -1\), and its square is the 1 above.
 
-On \(V\), define
+*Proof, the interesting direction.* Now \(K\) is symmetric and positive semidefinite, and we have to invent a space. The idea is bold: **represent each point by its own row of similarities.** Let \(\psi(x)\) be the function \(K(\cdot, x)\) (the dot is an empty slot), which sends \(x'\) to \(K(x', x)\). Let \(V\) be the set of finite weighted sums \(f = \sum_i \alpha_i K(\cdot, x_i)\), and define on \(V\)
 
-\[ \Big\langle \sum_i \alpha_i K(\cdot, x_i), \; \sum_j \beta_j K(\cdot, x'_j) \Big\rangle = \sum_{i,j} \alpha_i \beta_j K(x_i, x'_j). \]
+::: formula
+\[ \Big\langle \part{f}{\sum_i \alpha_i K(\cdot, x_i)}, \; \part{g}{\sum_j \beta_j K(\cdot, x'_j)} \Big\rangle = \part{double}{\sum_{i,j}} \part{coef}{\alpha_i \beta_j} \part{value}{K(x_i, x'_j)}. \]
 
-In plain words: **the inner product of two combinations is the kernel summed over every pair of their points, weighted by both coefficients.** The function `inner` in the snippet at the end of this proof is this formula term by term. We must check four things: that this is well defined, symmetric, bilinear, and positive definite.
+```python
+import math
 
-*Well defined.* A function in \(V\) can have many representations as a combination, so we must check that the formula does not depend on which one we pick. Write \(f = \sum_i \alpha_i K(\cdot, x_i)\) and \(g = \sum_j \beta_j K(\cdot, x'_j)\). Then \(f(x'_j) = \sum_i \alpha_i K(x'_j, x_i) = \sum_i \alpha_i K(x_i, x'_j)\), using symmetry, so the formula equals \(\sum_j \beta_j f(x'_j)\). That expression depends on \(f\) only through its values, not through the \(\alpha_i\) and \(x_i\). By the same computation with the roles swapped, the formula also equals \(\sum_i \alpha_i g(x_i)\), which depends on \(g\) only through its values. So the number is the same for every pair of representations.
+K = lambda x, xp: math.exp(-(x - xp) ** 2 / 2)
+<<f|alpha, xs = [1.0, -2.0, 0.5], [0.0, 1.0, 2.5]>>
+<<g|beta, xps = [1.0], [1.7]>>
 
-*Symmetric and bilinear.* Swapping \(f\) and \(g\) swaps the order inside \(K(x_i, x'_j)\), and \(K\) is symmetric. Linearity in each argument is immediate from the formula.
+total = <<double|sum(<<coef|a * b>> * <<value|K(x, xp)>>
+            for a, x in zip(alpha, xs)
+            for b, xp in zip(beta, xps))>>
+print(round(total, 10))
+```
 
-*Positive definite.* For \(f = \sum_i \alpha_i K(\cdot, x_i)\), \(\langle f, f \rangle = \sum_{i,j} \alpha_i \alpha_j K(x_i, x_j) = \boldsymbol\alpha^\top G \boldsymbol\alpha \ge 0\), by the assumption on \(K\). It remains to show that \(\langle f, f \rangle = 0\) forces \(f = 0\). Two small facts do it. The first is the **reproducing property**: taking \(g = K(\cdot, x)\), a single term with coefficient 1, the formula gives
+```text
+-0.9665884814
+```
 
-\[ \langle f, K(\cdot, x) \rangle = \sum_i \alpha_i K(x_i, x) = f(x). \]
+- f: A function in \(V\): a weighted sum of similarity bumps.
+  Here: three Gaussian bumps at 0, 1 and 2.5.
+- g: A second one.
+  Here: the single bump \(K(\cdot, 1.7)\).
+- value: The kernel between one center of each.
+  Here: \(K(0, 1.7), K(1, 1.7), K(2.5, 1.7)\).
+- coef: The product of their coefficients.
+  Here: \(1, -2, 0.5\).
+- double: Sum over every pair.
+  Here: three terms.
+- all: **The inner product of two combinations is the kernel summed over every pair of their points, weighted by both coefficients.**
+  Here: `-0.9665884814`.
+:::
 
-In plain words: **to evaluate \(f\) at \(x\), take its inner product with \(K(\cdot, x)\).** The second is the Cauchy–Schwarz inequality \(|\langle f, g \rangle| \le \sqrt{\langle f, f \rangle} \sqrt{\langle g, g \rangle}\), which holds for any symmetric bilinear form with \(\langle h, h \rangle \ge 0\). (For every real \(t\), \(0 \le \langle f + t g, f + t g \rangle = \langle f, f \rangle + 2t \langle f, g \rangle + t^2 \langle g, g \rangle\). If \(\langle g, g \rangle > 0\), a quadratic in \(t\) that never goes negative has discriminant \(4\langle f, g \rangle^2 - 4 \langle f, f \rangle \langle g, g \rangle \le 0\). If \(\langle g, g \rangle = 0\), the expression is linear in \(t\) and stays nonnegative for all \(t\) only if \(\langle f, g \rangle = 0\).) Put them together:
+We must check that this is well defined, symmetric, bilinear and positive definite.
 
-\[ |f(x)| = |\langle f, K(\cdot, x) \rangle| \le \sqrt{\langle f, f \rangle} \sqrt{K(x, x)}. \]
+::: steps
+**Well defined.** A function can be written as a combination in many ways. Using symmetry, \(f(x'_j) = \sum_i \alpha_i K(x'_j, x_i) = \sum_i \alpha_i K(x_i, x'_j)\), so the formula equals \(\sum_j \beta_j f(x'_j)\). With the roles swapped it also equals \(\sum_i \alpha_i g(x_i)\).
+Why: the first form depends on \(f\) only through its values, the second on \(g\) only through its values. So no choice of representation matters.
 
-So **a function of length 0 is 0 everywhere.** If \(\langle f, f \rangle = 0\), then \(f(x) = 0\) for every \(x\), so \(f\) is the zero function.
+**Symmetric and bilinear.** Swapping \(f\) and \(g\) swaps the arguments of \(K\), and each side is linear.
+Why: \(K\) is symmetric, and the formula is linear in the \(\alpha_i\) and in the \(\beta_j\).
 
-So \(V\) is an inner product space, and by construction
+**Reproducing property.** Take \(g = K(\cdot, x)\), one term with coefficient 1: \(\langle f, K(\cdot, x) \rangle = \sum_i \alpha_i K(x_i, x) = f(x)\).
+Why: that is the definition. **To evaluate \(f\) at \(x\), take its inner product with \(K(\cdot, x)\).**
 
-\[ \langle \psi(x), \psi(x') \rangle = \langle K(\cdot, x), K(\cdot, x') \rangle = K(x, x'). \]
+**Never negative.** \(\langle f, f \rangle = \boldsymbol\alpha^\top G \boldsymbol\alpha \ge 0\).
+Why: this is where positive semidefiniteness is used.
 
-To be a Hilbert space in the strict sense, \(V\) must also be complete. The standard completion adds the limits of its Cauchy sequences, extends the inner product to them, and changes none of the values above. And nothing this lesson does needs more: the representer theorem only ever projects onto the span of \(m\) training vectors, where completeness is automatic. \(\blacksquare\)
+**Cauchy–Schwarz holds.** \(|\langle f, g \rangle| \le \sqrt{\langle f, f \rangle} \sqrt{\langle g, g \rangle}\).
+Why: for every real \(t\), \(0 \le \langle f + tg, f + tg \rangle = \langle f, f \rangle + 2t \langle f, g \rangle + t^2 \langle g, g \rangle\). If \(\langle g, g \rangle > 0\), a quadratic that never goes negative has discriminant \(4 \langle f, g \rangle^2 - 4 \langle f, f \rangle \langle g, g \rangle \le 0\). If \(\langle g, g \rangle = 0\), the expression is linear in \(t\) and stays nonnegative only if \(\langle f, g \rangle = 0\).
 
-The reproducing property is worth seeing in numbers, because it is the whole trick in one line: evaluating a function in \(V\) is taking an inner product with \(K(\cdot, x)\). Here \(f = K(\cdot, 0) - 2K(\cdot, 1) + 0.5 K(\cdot, 2.5)\) for the Gaussian kernel with \(\sigma = 1\):
+**Positive definite.** \(|f(x)| = |\langle f, K(\cdot, x) \rangle| \le \sqrt{\langle f, f \rangle} \sqrt{K(x, x)}\). So \(\langle f, f \rangle = 0\) forces \(f(x) = 0\) for every \(x\).
+Why: the reproducing property, then Cauchy–Schwarz. A function of length 0 is the zero function.
+
+**Read off the kernel.** \(\langle \psi(x), \psi(x') \rangle = \langle K(\cdot, x), K(\cdot, x') \rangle = K(x, x')\). \(\blacksquare\)
+Why: one term each, coefficient 1.
+:::
+
+To be a Hilbert space in the strict sense, \(V\) must also be complete. The standard completion adds the limits of its Cauchy sequences, extends the inner product to them, and changes none of the values above. Nothing in this lesson needs more: the representer theorem only ever projects onto the span of \(m\) training vectors, where completeness is automatic.
+
+The reproducing property in numbers, with the same \(f\), and the Cauchy–Schwarz bound:
 
 ```python
 import math
@@ -561,15 +1134,37 @@ norm_f = math.sqrt(inner(alpha, centers, alpha, centers))
 print(abs(f(x)) <= norm_f * math.sqrt(K(x, x)))
 ```
 
-It prints `-0.9665884814 -0.9665884814` and `True`: the value of \(f\) at 1.7 equals its inner product with \(K(\cdot, 1.7)\), and the Cauchy–Schwarz bound from the proof holds.
+It prints `-0.9665884814 -0.9665884814` and `True`.
+:::
 
-## Soft-SVM with kernels, trained by SGD
+::: fold A spot check of the degree-2 kernel
+Six random points in \(\mathbb R^3\), 10,000 random \(\boldsymbol\alpha\). It’s a spot check, not a proof; the proof is the polynomial expansion together with the easy direction.
 
-We could hand the \(\boldsymbol\alpha\) form of soft-SVM to a quadratic-programming solver. There is a simpler road, and it reuses something you already built. In lesson 15b you solved soft-SVM in the form
+```python
+import random
 
-\[ \min_{\mathbf w} \; \frac{\lambda}{2} \|\mathbf w\|^2 + \frac{1}{m} \sum_{i=1}^m \max\{0, 1 - y_i \langle \mathbf w, \mathbf x_i \rangle\} \]
+rng = random.Random(0)
+xs = [[rng.uniform(-1, 1) for _ in range(3)] for _ in range(6)]
+G = [[(1 + sum(a * b for a, b in zip(p, q))) ** 2 for q in xs]
+     for p in xs]
 
-with SGD, lesson 14a’s stochastic gradient descent, which steps against the slope of one random example’s loss at a time. The \(\frac{\lambda}{2}\) is a convenience of SGD: it is the \(\lambda \|\mathbf w\|^2\) form with \(\lambda\) halved, so the two line vectors from the representer section now cost \(1.3\) and \(0.0909 + 0.325 = 0.4159\). The algorithm had this shape, where \([m]\) is the positions \(1, \dots, m\):
+def quad(a):
+    return sum(a[i] * G[i][j] * a[j]
+               for i in range(6) for j in range(6))
+
+print(min(quad([rng.gauss(0, 1) for _ in xs])
+          for _ in range(10_000)) >= 0)
+```
+
+It prints `True`.
+:::
+
+### Training without ever seeing w
+
+A quadratic-programming solver can find \(\boldsymbol\alpha\). There’s a simpler road, and you built it already: lesson 15b’s SGD for soft-SVM. Look at the only thing it ever adds to its running vector \(\boldsymbol\theta\): a training message, times \(\pm 1\). So in feature space, \(\boldsymbol\theta\) is always a mix of \(\psi(x_1), \dots, \psi(x_m)\), and \(m\) numbers can store it. The representer theorem promised a solution in the span; SGD never even leaves it.
+
+::: fold The kernel version of SGD, the proof that nothing changes, and its cost
+Lesson 15b solved \(\min_{\mathbf w} \frac{\lambda}{2} \|\mathbf w\|^2 + \frac1m \sum_i \max\{0, 1 - y_i \langle \mathbf w, \mathbf x_i \rangle\}\). The \(\lambda/2\) is a convenience of SGD: it is our \(\lambda \|\mathbf w\|^2\) form with \(\lambda\) halved (so the two night-mail vectors of the representer fold cost \(0.9036\) and \(0.0674\) here). The algorithm, with \([m]\) the positions \(1, \dots, m\):
 
 ```
 SGD-SoftSVM(S, λ, T):
@@ -582,9 +1177,7 @@ SGD-SoftSVM(S, λ, T):
   return w̄ = (1/T) Σ_t w⁽ᵗ⁾
 ```
 
-Look at the only thing that ever gets added to \(\boldsymbol\theta\): a training vector, times \(\pm 1\). Run it on the image sequence, with \(\psi(x_i)\) in place of \(\mathbf x_i\), and \(\boldsymbol\theta\) is always a combination of \(\psi(x_1), \dots, \psi(x_m)\), so it can be stored as \(m\) coefficients. The representer theorem promised that a solution lives in the span; SGD never even leaves it.
-
-So keep two vectors in \(\mathbb R^m\), where a superscript \((t)\) marks the value at step \(t\): \(\boldsymbol\beta^{(t)}\), the coefficients of \(\boldsymbol\theta^{(t)} = \sum_j \beta_j^{(t)} \psi(x_j)\), and \(\boldsymbol\alpha^{(t)}\), the coefficients of \(\mathbf w^{(t)} = \sum_j \alpha_j^{(t)} \psi(x_j)\).
+The kernel version keeps two vectors in \(\mathbb R^m\) (the superscript \((t)\) marks the value at step \(t\)): \(\boldsymbol\beta^{(t)}\), the coefficients of \(\boldsymbol\theta^{(t)}\), and \(\boldsymbol\alpha^{(t)}\), the coefficients of \(\mathbf w^{(t)}\).
 
 ```
 KernelSGD-SoftSVM(S, K, λ, T):
@@ -598,65 +1191,72 @@ KernelSGD-SoftSVM(S, K, λ, T):
   return ᾱ      (predict on x by the sign of Σ_j ᾱ_j K(x_j, x))
 ```
 
-Every other coordinate of \(\boldsymbol\beta\) stays as it was. The output stands for \(\bar{\mathbf w} = \sum_j \bar\alpha_j \psi(x_j)\), with \(\bar{\boldsymbol\alpha} = \frac1T \sum_{t=1}^T \boldsymbol\alpha^{(t)}\), the bar marking an average over the \(T\) steps.
-
 [[diagram:kernel-sgd]]
 
-**Kernel SGD computes the same hypothesis.** Run SGD-SoftSVM on the image sequence and KernelSGD-SoftSVM on \(S\) with the kernel of \(\psi\), using the same random choices of \(i\). Then the outputs are equal: \(\hat{\mathbf w} = \bar{\mathbf w}\), where \(\hat{\mathbf w}\) is the output of SGD-SoftSVM and \(\bar{\mathbf w} = \sum_j \bar\alpha_j \psi(x_j)\).
+**Claim (kernel SGD computes the same hypothesis).** Run SGD-SoftSVM on the image sequence and KernelSGD-SoftSVM on \(S\) with the kernel of \(\psi\), using the same random choices of \(i\). Then the output \(\hat{\mathbf w}\) of the first equals \(\bar{\mathbf w} = \sum_j \bar\alpha_j \psi(x_j)\).
 
-*Proof.* We show by induction on \(t\) that \(\boldsymbol\theta^{(t)} = \sum_j \beta_j^{(t)} \psi(x_j)\) for every \(t\).
+*Proof.* By induction on \(t\), \(\boldsymbol\theta^{(t)} = \sum_j \beta_j^{(t)} \psi(x_j)\).
 
-For \(t = 1\), both sides are 0.
+::: steps
+**Start.** For \(t = 1\) both sides are 0.
+Why: both start empty.
 
-Suppose it holds at step \(t\). The two algorithms set \(\mathbf w^{(t)} = \boldsymbol\theta^{(t)}/(\lambda t)\) and \(\boldsymbol\alpha^{(t)} = \boldsymbol\beta^{(t)}/(\lambda t)\), so dividing the hypothesis by \(\lambda t\) gives \(\mathbf w^{(t)} = \sum_j \alpha_j^{(t)} \psi(x_j)\). Both pick the same \(i\). The feature-space test computes
+**Same weights.** Suppose it holds at step \(t\). Dividing by \(\lambda t\) gives \(\mathbf w^{(t)} = \sum_j \alpha_j^{(t)} \psi(x_j)\).
+Why: the two algorithms set \(\mathbf w^{(t)} = \boldsymbol\theta^{(t)}/(\lambda t)\) and \(\boldsymbol\alpha^{(t)} = \boldsymbol\beta^{(t)}/(\lambda t)\).
 
-\[ y_i \langle \mathbf w^{(t)}, \psi(x_i) \rangle = y_i \Big\langle \sum_j \alpha_j^{(t)} \psi(x_j), \psi(x_i) \Big\rangle = y_i \sum_{j=1}^m \alpha_j^{(t)} K(x_j, x_i), \]
+**Same test.** Both pick the same \(i\), and \(y_i \langle \mathbf w^{(t)}, \psi(x_i) \rangle = y_i \sum_j \alpha_j^{(t)} K(x_j, x_i)\). So both take the same branch.
+Why: the inner product passes through the sum, as in the kernel trick.
 
-which is exactly the kernel test, by the same pass-through-the-sum step as in the kernel trick: **the two tests compute the same number**, so both algorithms take the same branch. If neither updates, both sides of the claim are unchanged. If both update,
+**Same update.** If neither updates, nothing changes. If both do, \(\boldsymbol\theta^{(t+1)} = \sum_j \beta_j^{(t)} \psi(x_j) + y_i \psi(x_i) = \sum_j \beta_j^{(t+1)} \psi(x_j)\).
+Why: \(\boldsymbol\beta^{(t+1)}\) differs from \(\boldsymbol\beta^{(t)}\) only by \(y_i\) in coordinate \(i\).
 
-\[ \boldsymbol\theta^{(t+1)} = \boldsymbol\theta^{(t)} + y_i \psi(x_i) = \sum_{j} \beta_j^{(t)} \psi(x_j) + y_i \psi(x_i) = \sum_j \beta_j^{(t+1)} \psi(x_j), \]
+**Average.** \(\hat{\mathbf w} = \frac1T \sum_t \mathbf w^{(t)} = \sum_j \bar\alpha_j \psi(x_j) = \bar{\mathbf w}\). \(\blacksquare\)
+Why: averaging is linear, with \(\bar{\boldsymbol\alpha} = \frac1T \sum_t \boldsymbol\alpha^{(t)}\).
+:::
 
-since \(\boldsymbol\beta^{(t+1)}\) differs from \(\boldsymbol\beta^{(t)}\) only by \(y_i\) in coordinate \(i\): **adding \(y_i \psi(x_i)\) to \(\boldsymbol\theta\) is adding \(y_i\) to coefficient \(i\).** That completes the induction. It follows that \(\mathbf w^{(t)} = \sum_j \alpha_j^{(t)} \psi(x_j)\) for every \(t\), and averaging over \(t\), by linearity, \(\hat{\mathbf w} = \frac1T \sum_t \mathbf w^{(t)} = \sum_j \bar\alpha_j \psi(x_j) = \bar{\mathbf w}\). \(\blacksquare\)
-
-Let’s watch the two runs side by side on the line example, with \(\psi(x) = (1, x, x^2)\) and the kernel \(K(x, x') = \langle \psi(x), \psi(x') \rangle\). One detail matters: the comparison \(< 1\) is a knife edge, and floating-point rounding can push the two runs to different sides of it when a score lands exactly on 1. Exact fractions remove that doubt. In the snippet, `theta` follows the feature-space test and `beta` the kernel test, side by side.
+The two runs side by side on A, B, C and D, with the degree-2 kernel on one side and its 36 explicit coordinates on the other. One detail matters: the test \(< 1\) is a knife edge, and floating-point rounding can push the two runs to different sides when a score lands exactly on 1. Exact fractions remove that doubt.
 
 ```python
-import random
+import itertools, random
 from fractions import Fraction
 
-S = [(x, 1 if abs(x) > 2 else -1) for x in range(-5, 6)]
-psi = lambda x: (1, x, x * x)
+# A, B, C, D over winner, claim, verify, password, lunch
+X = [(1, 1, 0, 0, 1), (0, 0, 1, 1, 1),
+     (1, 0, 1, 0, 1), (0, 1, 0, 1, 1)]
+ys = [1, 1, -1, -1]
 dot = lambda a, b: sum(i * j for i, j in zip(a, b))
-K = lambda x, xp: dot(psi(x), psi(xp))
-lam, T, m, rng = Fraction(1, 10), 10_000, len(S), random.Random(0)
-theta, beta, ws, alphas = [0, 0, 0], [0] * m, [], []
+pairs = lambda z: itertools.product(z, repeat=2)
+psi = lambda x: [a * b for a, b in pairs((1,) + x)]
+K = lambda x, xp: (1 + dot(x, xp)) ** 2
+lam, T, m, rng = Fraction(1, 10), 500, len(X), random.Random(0)
+theta, beta, ws, alphas = [0] * 36, [0] * m, [], []
 for t in range(1, T + 1):
     i = rng.randrange(m)
-    x, y = S[i]
+    x, y = X[i], ys[i]
     ws.append([v / (lam * t) for v in theta])
     alphas.append([v / (lam * t) for v in beta])
     if y * dot(ws[-1], psi(x)) < 1:
         theta = [p + y * q for p, q in zip(theta, psi(x))]
-    a = alphas[-1]
-    if y * sum(a[j] * K(S[j][0], x) for j in range(m)) < 1:
+    if y * sum(a * K(xj, x) for a, xj in zip(alphas[-1], X)) < 1:
         beta[i] += y
 wbar = [sum(c) / T for c in zip(*ws)]
 abar = [sum(c) / T for c in zip(*alphas)]
-back = [sum(abar[j] * psi(S[j][0])[c] for j in range(m))
-        for c in range(3)]
-print(wbar == back, [round(float(v), 4) for v in wbar])
+back = [sum(a * psi(xj)[c] for a, xj in zip(abar, X))
+        for c in range(36)]
+print(wbar == back)
+print([round(float(dot(wbar, psi(x))), 2) for x in X])
 ```
 
-It prints `True [-1.3161, -0.0179, 0.2995]`: after 10,000 steps, the explicit average weight vector and the one rebuilt from \(\bar{\boldsymbol\alpha}\) are exactly equal, as fractions. Read the weights as a rule: \(0.2995 x^2 - 0.0179 x - 1.3161 > 0\) holds roughly when \(x^2 > 4.4\), so it is positive for \(|x| \ge 3\) and negative for \(|x| \le 2\). The learner found the parabola. (Patience is part of the deal: the average carries SGD’s noisy early steps, and with only 300 steps the same run still mislabels three of the eleven points.)
+It prints `True` and `[0.95, 0.64, -1.23, -1.54]`. The explicit average weight vector and the one rebuilt from \(\bar{\boldsymbol\alpha}\) are exactly equal, and its four scores have the right signs: A and B junk, C and D keep.
 
-**Cost.** Let \(c_K\) be the time to evaluate the kernel once: \(O(n)\) for the polynomial and Gaussian kernels on \(\mathbb R^n\), and \(O(s)\) for subject lines of \(s\) words stored as sets.
+**Cost.** Let \(c_K\) be the time of one kernel call: \(O(n)\) for the polynomial and Gaussian kernels on \(\mathbb R^n\), \(O(s)\) for lines of \(s\) words stored as sets.
 
-- *Time per step.* The test needs \(\sum_j \alpha_j K(x_j, x_i)\). Only the coordinates with \(\beta_j \ne 0\) contribute, and at step \(t\) at most \(\min(t, m)\) of them are nonzero, so the test costs \(O(\min(t, m)\, c_K)\). Updating \(\bar{\boldsymbol\alpha}\) the naive way costs \(O(m)\) per step. Since \(\bar\alpha_j = \frac{1}{\lambda T} \sum_t \beta_j^{(t)}/t\) and \(\beta_j\) changes only when example \(j\) is updated, you can instead settle coordinate \(j\) lazily at each of its updates, adding its old value times a difference of harmonic numbers (\(H_n = 1 + \frac12 + \dots + \frac1n\)), \(\sum_{t'=t_0}^{t-1} 1/t'\), which is \(O(1)\) per update plus \(O(m)\) at the end. All of \(T\) steps: \(O(T \min(T, m)\, c_K)\).
-- *With a cached Gram matrix.* Precompute all \(m^2\) kernel values in \(O(m^2 c_K)\) time and \(O(m^2)\) space; then each test is \(O(m)\). For \(m = 16{,}000\) messages, the Gram matrix has 256 million entries, about 2 GB at 8 bytes each. Caching is a trade, not a free lunch.
-- *Space without the cache.* \(O(m)\) for \(\boldsymbol\beta\) and \(\bar{\boldsymbol\alpha}\), plus the training messages themselves.
-- *Prediction.* \(O(r\, c_K)\) per new message, where \(r\) is the number of nonzero \(\bar\alpha_j\), at most \(m\).
+- **A step.** Only coordinates with \(\beta_j \ne 0\) matter, at most \(\min(t, m)\) of them at step \(t\), so the test costs \(O(\min(t, m)\, c_K)\). Updating \(\bar{\boldsymbol\alpha}\) naively costs \(O(m)\). Or settle each coordinate only when it changes: since \(\bar\alpha_j = \frac{1}{\lambda T} \sum_t \beta_j^{(t)}/t\), add its old value times a difference of harmonic numbers (\(H_n = 1 + \frac12 + \dots + \frac1n\)), \(O(1)\) per update plus \(O(m)\) at the end. All \(T\) steps: \(O(T \min(T, m)\, c_K)\).
+- **With a cached Gram matrix:** \(O(m^2 c_K)\) time and \(O(m^2)\) space up front, then \(O(m)\) per test. For \(m = 16{,}000\) that’s 256 million entries, about 2 GB at 8 bytes each.
+- **Without it:** \(O(m)\) space for \(\boldsymbol\beta\) and \(\bar{\boldsymbol\alpha}\), plus the messages.
+- **Prediction:** \(O(r\, c_K)\), where \(r \le m\) counts the nonzero \(\bar\alpha_j\).
 
-The lazy formula is easier to trust with numbers. Since \(\alpha_j^{(t)} = \beta_j^{(t)}/(\lambda t)\), averaging gives \(\bar\alpha_j = \frac{1}{\lambda T} \sum_{t=1}^T \beta_j^{(t)}/t\): **the average coefficient is the history of \(\beta_j\), each step divided by its step number.** Follow one coordinate for \(T = 6\) steps with \(\lambda = 0.1\), where \(\beta_j\) is 0 at step 1, 1 at steps 2 to 4 and 2 at steps 5 and 6. Grouping the steps where it held still gives \(1 \cdot (\frac12 + \frac13 + \frac14) + 2 \cdot (\frac15 + \frac16)\), two differences of harmonic numbers:
+The lazy average with numbers: one coordinate, \(T = 6\), \(\lambda = 0.1\), \(\beta_j\) equal to 0 at step 1, 1 at steps 2 to 4, and 2 at steps 5 and 6.
 
 ```python
 from fractions import Fraction as F
@@ -671,9 +1271,11 @@ print(direct, lazy)
 
 It prints `109/36 109/36`.
 
-Compare with SGD on explicit features of dimension \(D\): \(O(D)\) per step and \(O(D)\) space. The kernel version wins whenever \(D\) is much larger than \(m\), which for triples of 50,000 words means always. It does have one cost the explicit version lacks: prediction grows with the number of training messages the hypothesis keeps.
+Against SGD on explicit features of dimension \(D\) (\(O(D)\) per step and in space), the kernel wins whenever \(D\) is much larger than \(m\). The price it keeps: prediction grows with the number of training messages the hypothesis uses.
+:::
 
-**Build it yourself.** Using only the Python standard library, with subject lines as sets of word indices (0 winner, 1 claim, 2 verify, 3 password, 4 lunch, 5 meeting, 6 invoice, 7 report):
+::: fold Build it yourself: the whole kernel filter in Python
+Subject lines are sets of word numbers: 0 winner, 1 claim, 2 verify, 3 password, 4 lunch, 5 meeting, 6 invoice, 7 report.
 
 ```python
 import itertools
@@ -715,116 +1317,169 @@ if __name__ == "__main__":
     assert sum(unseen) == 3
 ```
 
-1. Implement the six functions. `poly_kernel` is \((1 + |a \cap b|)^k\) and `gaussian_kernel` is \(e^{-|a \triangle b|/(2\sigma)}\), the set forms of the two kernels from earlier. `kernel_sgd_svm` follows KernelSGD-SoftSVM exactly: at each step, first compute \(\boldsymbol\alpha\) and add \(\boldsymbol\alpha/T\) to \(\bar{\boldsymbol\alpha}\), then draw `i = rng.randrange(m)`, then test and update. Return \(\bar{\boldsymbol\alpha}\) as a list. `predict` returns \(+1\) when \(\sum_j \bar\alpha_j K(x_j, x) > 0\) and \(-1\) otherwise.
-2. The odd \(\lambda = 0.0137\) is on purpose. With a round value such as 0.1, some step lands exactly on the boundary \(y_i \sum_j \alpha_j K(x_j, x_i) = 1\), and the order in which your code adds floating-point numbers decides the branch. Try 0.1 and see whether your `sum(a2)` still matches.
-3. Why must `train_mistakes(a1, S, K1)` be at least 1, whatever the learner does? Find the four messages in `S` that make it so.
-4. Train with the Gaussian kernel for \(\sigma \in \{0.25, 1, 4\}\) and count mistakes on `ALL`. Which \(\sigma\) does worst, and why, in terms of what “close” means?
-5. Replace the cached Gram matrix by kernel evaluations only for the nonzero \(\beta_j\), and time both versions for \(m = 2{,}000\) random subject lines.
+::: pencil
+1. Write the six functions. `poly_kernel` is \((1 + |a \cap b|)^k\) and `gaussian_kernel` is \(e^{-|a \triangle b|/(2\sigma)}\), where \(\triangle\) is the symmetric difference. `kernel_sgd_svm` follows KernelSGD-SoftSVM exactly: at each step, compute \(\boldsymbol\alpha\), add \(\boldsymbol\alpha/T\) to \(\bar{\boldsymbol\alpha}\), then draw `i = rng.randrange(m)`, then test and update. It returns \(\bar{\boldsymbol\alpha}\) as a list. `predict` returns \(+1\) when the score is above 0 and \(-1\) otherwise.
+2. The odd \(\lambda = 0.0137\) is on purpose. Try 0.1 and see whether your `sum(a2)` still comes out the same.
+3. Why must `train_mistakes(a1, S, K1)` be at least 1, whatever the learner does?
+4. Train with the Gaussian kernel for \(\sigma \in \{0.25, 1, 4\}\) and count mistakes on `ALL`. Which \(\sigma\) does worst, and why?
+5. Without the cached Gram matrix, evaluate kernels only for the nonzero \(\beta_j\). For \(m = 2{,}000\) lines and \(T = m\), which version makes fewer kernel calls?
 
-## How many labels? Margins in feature space
-
-The kernel trick solved the computational half of the bug. Now the statistical half: is it reasonable to learn in a feature space with over a billion coordinates from a budget of labels you can afford? Lesson 15b gave the tool, and it transfers to kernels without a change.
-
-Recall it. Let every message satisfy \(\|\psi(x)\| \le \rho\), so \(\rho\) is lesson 15b’s radius, and let \(A(S)\) be the solution of soft-SVM, \(\min_{\mathbf w} \lambda \|\mathbf w\|^2 + L^{\text{hinge}}_S(\mathbf w)\), on the image sequence. Then for every vector \(\mathbf u\) in the feature space,
-
-\[ \mathop{\mathbb E}_{S \sim \mathcal D^m}\big[ L^{0-1}_{\mathcal D}(A(S)) \big] \le L^{\text{hinge}}_{\mathcal D}(\mathbf u) + \lambda \|\mathbf u\|^2 + \frac{2\rho^2}{\lambda m}. \]
-
-Read it from the inside out.
-
-- \(A(S)\) is the hypothesis soft-SVM returns on the training sequence \(S\), and \(L^{0-1}_{\mathcal D}(A(S))\) is its true risk with the 0-1 loss: the probability it mislabels a fresh message.
-- Under \(\mathbb E\), “the average value of”, \(S \sim \mathcal D^m\) says the training sequence is \(m\) examples drawn i.i.d. from \(\mathcal D\), so the average runs over lucky and unlucky archives alike.
-- On the right, \(L^{\text{hinge}}_{\mathcal D}(\mathbf u)\) is the expected hinge loss of a comparison vector \(\mathbf u\), \(\lambda \|\mathbf u\|^2\) its penalty, and \(\frac{2\rho^2}{\lambda m}\) a price that falls as the number of labels \(m\) grows.
-
-In plain words: **on average, the filter’s error rate is at most any comparison vector’s hinge loss, plus its penalty, plus a term that shrinks with more labels.** Suppose a separator \(\mathbf u\) with norm \(B\) has \(y \langle \mathbf u, \psi(x) \rangle \ge 1\) on every message. Every hinge loss of \(\mathbf u\) is then \(\max\{0, 1 - y\langle \mathbf u, \psi(x) \rangle\} = 0\), so
-
-\[ \mathop{\mathbb E}\big[ L^{0-1}_{\mathcal D}(A(S)) \big] \le \lambda B^2 + \frac{2\rho^2}{\lambda m}. \]
-
-Which \(\lambda\) makes the right side smallest? For positive numbers \(a\) and \(b\), \(a + b \ge 2\sqrt{ab}\), because \(a + b - 2\sqrt{ab} = (\sqrt a - \sqrt b)^2 \ge 0\), with equality when \(a = b\). Here \(ab = \lambda B^2 \cdot \frac{2\rho^2}{\lambda m} = \frac{2\rho^2 B^2}{m}\), whatever \(\lambda\) is, so the right side is at least \(2\sqrt{2\rho^2 B^2/m}\), and setting \(\lambda B^2 = \frac{2\rho^2}{\lambda m}\), that is \(\lambda = \sqrt{2\rho^2/(B^2 m)}\), achieves it:
-
-\[ \mathop{\mathbb E}\big[ L^{0-1}_{\mathcal D}(A(S)) \big] \le \sqrt{\frac{8 \rho^2 B^2}{m}}. \]
-
-In plain words: **the expected error shrinks like one over the square root of the number of labels, at a rate set by \(\rho B\).** No dimension anywhere. To guarantee an expected true risk of at most \(\varepsilon\), the error rate you are willing to accept, solve \(\sqrt{8\rho^2B^2/m} \le \varepsilon\) for \(m\): it is enough that \(m \ge 8\rho^2 B^2/\varepsilon^2\). And both quantities can be read through the kernel: \(\rho^2 = \max_x K(x, x)\), the largest squared length \(\|\psi(x)\|^2\) over all messages, and a separator written as \(\mathbf u = \sum_i \gamma_i \psi(z_i)\) has \(B^2 = \sum_{i,j} \gamma_i \gamma_j K(z_i, z_j)\). As in lesson 9a, any separator with margin 1 everywhere is a **certificate**: its norm bounds the labels you need. You never need the best one, just one you can check.
-
-Now the mail. For the degree-2 polynomial kernel on three-word subject lines, \(K(x, x) = (1 + 3)^2 = 16\), so \(\rho = 4\); that was the 16 printed earlier. And the hand-built \(\mathbf u\) is a certificate with \(B^2 = 5\). Push them through: with \(m = 16{,}000\), the best \(\lambda\) is \(\sqrt{2 \cdot 16/(5 \cdot 16{,}000)} = 0.02\), the two terms \(\lambda B^2\) and \(2\rho^2/(\lambda m)\) are both 0.1, and their sum is the bound 0.2:
+:::: answer Check your answer
+**1.** One way to write them:
 
 ```python
 import math
 
-rho, B, m = 4, math.sqrt(5), 16_000
-lam = math.sqrt(2 * rho ** 2 / (B ** 2 * m))
-terms = [lam * B ** 2, 2 * rho ** 2 / (lam * m)]
-print(round(lam, 4), [round(t, 4) for t in terms],
-      round(sum(terms), 4),
-      round(math.sqrt(8 * rho ** 2 * B ** 2 / m), 4))
+def poly_kernel(a, b, k):
+    return (1 + len(a & b)) ** k
+
+def gaussian_kernel(a, b, sigma):
+    return math.exp(-len(a ^ b) / (2 * sigma))
+
+def gram(xs, K):
+    return [[K(a, b) for b in xs] for a in xs]
+
+def kernel_sgd_svm(S, K, lam, T, rng):
+    m = len(S)
+    G = gram([x for x, _ in S], K)
+    beta, abar = [0] * m, [0.0] * m
+    for t in range(1, T + 1):
+        alpha = [b / (lam * t) for b in beta]
+        abar = [a + al / T for a, al in zip(abar, alpha)]
+        i = rng.randrange(m)
+        y = S[i][1]
+        if y * sum(alpha[j] * G[j][i] for j in range(m)) < 1:
+            beta[i] += y
+    return abar
+
+def predict(alpha, S, K, x):
+    score = sum(a * K(xj, x) for a, (xj, _) in zip(alpha, S))
+    return 1 if score > 0 else -1
+
+def train_mistakes(alpha, S, K):
+    return sum(predict(alpha, S, K, x) != y for x, y in S)
 ```
 
-It prints `0.02 [0.1, 0.1] 0.2 0.2`. What about degree \(k\)? On 0/1 vectors a word times itself is itself, so the monomial \(x_1 x_2\) appears in every coordinate whose index tuple uses exactly the indices 1 and 2, padded with zeros or repeats. Counting the \(k\)-tuples over \(\{0, 1, 2\}\) that contain both a 1 and a 2 by inclusion and exclusion gives \(c_k = 3^k - 2 \cdot 2^k + 1\): all \(3^k\) lists, minus the \(2^k\) that miss 1 and the \(2^k\) that miss 2, plus the all-zeros list, which was taken away twice. For \(k = 2\), \(9 - 8 + 1 = 2\): the lists \((1, 2)\) and \((2, 1)\). The snippet’s `c` is this count. Spread a weight of \(2/c_k\) over those coordinates, the same for \(x_3 x_4\), and put \(-1\) on the all-zero tuple: the score is still \(2x_1x_2 + 2x_3x_4 - 1\), and the squared norm is \(1 + 2 \cdot c_k (2/c_k)^2 = 1 + 8/c_k\). Meanwhile \(\rho^2 = (1 + 3)^k\) grows. The labels needed for \(\varepsilon = 0.2\):
+**2.** With a round \(\lambda\) some step lands exactly on \(y_i \sum_j \alpha_j K(x_j, x_i) = 1\), and then the order in which floating-point numbers are added decides the branch. Two correct programs can disagree.
+
+**3.** The four lines \{0, 1, 4\}, \{2, 3, 4\}, \{0, 2, 4\} and \{1, 3, 4\} are in `S`. They are A, B, C and D, with equal column sums, so no halfspace on single words gets all four.
+
+**4.** All three fit the training lines, and \(\sigma = 4\) does worst on all 56 (9 wrong, against 3 for each of the others): when every line looks fairly close to every other, the pair that matters counts for little.
+
+**5.** The cached version, as written, computes all \(m^2 = 4{,}000{,}000\) values first. On demand, step \(t\) makes at most \(\min(t, m)\) calls, about 2,000,000 in total at most. So on demand makes fewer calls here; with many more steps than messages, the cache wins.
+::::
+:::
+:::
+
+::: fold The certificates for degrees 3 and 4
+On 0/1 vectors a word times itself is itself, so the monomial \(x_1 x_2\) appears in every coordinate whose list uses the indices 1 and 2, padded with zeros or repeats. Counting the \(k\)-lists over \(\{0, 1, 2\}\) that contain both a 1 and a 2 gives \(c_k = 3^k - 2 \cdot 2^k + 1\): all \(3^k\) lists, minus the \(2^k\) that miss 1 and the \(2^k\) that miss 2, plus the all-zero list, which was taken away twice. For \(k = 2\) that’s \(9 - 8 + 1 = 2\).
+
+Spread a weight of \(2/c_k\) over those coordinates, the same for \(x_3 x_4\), and put \(-1\) on the all-zero list. The score is still \(2x_1x_2 + 2x_3x_4 - 1\), and the squared length is \(1 + 2 c_k (2/c_k)^2 = 1 + 8/c_k\). Meanwhile \(\rho^2 = (1 + 3)^k\) grows.
+
+With margin 1 everywhere, each of these is a certificate, and the labels it asks for at \(\varepsilon = 0.2\) are \(8 (\rho B)^2 / \varepsilon^2\):
 
 ```python
 import math
-
-s, eps = 3, 0.2
-
-def labels(rho_B):
-    return math.ceil(8 * rho_B ** 2 / eps ** 2)
 
 for k in (2, 3, 4):
     c = 3 ** k - 2 * 2 ** k + 1
     B = math.sqrt(1 + 8 / c)
-    rho = (1 + s) ** (k / 2)
-    print(k, c, round(B, 3), round(rho * B, 3), labels(rho * B))
+    rho = (1 + 3) ** (k / 2)
+    labels = math.ceil(8 * (rho * B) ** 2 / 0.2 ** 2)
+    print(k, c, round(B, 3), round(rho * B, 3), labels)
 ```
 
-It prints `2 2 2.236 8.944 16000`, `3 12 1.291 10.328 21334` and `4 50 1.077 17.233 59392`. Degree 2 certifies an expected true risk of at most 0.2 with 16,000 labels. Higher degrees have smaller certificates \(B\) but a larger radius \(\rho\), and the product grows. A richer kernel is not a free upgrade.
+It prints `2 2 2.236 8.944 16000`, `3 12 1.291 10.328 21334` and `4 50 1.077 17.233 59392`. Higher degrees have shorter certificates and a longer radius, and the product \(\rho B\) grows. **A richer kernel is not a free upgrade.** And the vocabulary appears nowhere: 16,000 labels certify degree 2 for 1,000 words, 50,000 words or a million.
+:::
 
-Two things about these numbers. First, compare them with counting dimensions. Halfspaces over pairs of a 50,000-word vocabulary live in a space of about \(1.25 \times 10^9\) dimensions, so a guarantee that grows with the VC dimension, like those of lesson 6a, needs labels in proportion to that. The margin certificate does not mention the vocabulary at all: 16,000 labels for 1,000 words, 50,000 words or a million. Second, the guarantee is an upper bound in expectation, and a loose one. The filter will usually do far better than 0.2; what the bound gives you is a promise you can make before you train, the kind operations asked for in lesson 9a.
+::: fold Where the lab’s Gaussian certificates come from
+The Gaussian kernel is built on distances, and your rule is built on pairs. On three-word lines the two meet. Two lines that share \(c\) words differ in \(6 - 2c\) words, so with \(q = e^{-1/\sigma}\) and \(t = e^{1/\sigma} - 1\):
 
-One honest caveat. The bound is about the exact soft-SVM solution, and KernelSGD-SoftSVM approximates it, with an optimization error that lesson 14a showed shrinks as the number of steps \(T\) grows. In the lab, \(T\) is large enough for that gap to be small, but it is not part of the certificate.
+\[ K(x, x') = e^{-\frac{6 - 2c}{2\sigma}} = q^3 (1 + t)^c = q^3 \sum_{T} t^{|T|} \]
+Tip: The kernel depends only on the number of shared words, and \((1 + t)^c\) multiplies out to one term for every set \(T\) of words the two lines share, the empty set included.
 
-## Fix the bug
+So one feature map has a coordinate \(\sqrt{q^3 t^{|T|}}\) for every set \(T\) of words, switched on when the line holds all of \(T\). Your rule needs three of those coordinates: the empty set and the two junk pairs. To score \(-1, +2, +2\) through them, its weights are \(-1/\sqrt{q^3}\) and twice \(2/\sqrt{q^3 t^2}\), so
 
-Time to ship. In the lab below, the filter reads three-word subject lines from a vocabulary of 1,000 words, and this month’s junk is marked by winner with claim, or verify with password. The archive holds 20,000 labelled subject lines, which is your label budget. You choose a kernel (linear, polynomial of degree 2, 3 or 4, or Gaussian with \(\sigma\) = 2, 8, 32 or 128) and how many labels to use. The lab sets \(\lambda\) from the bound, runs KernelSGD-SoftSVM with \(T = m\) and twice that \(\lambda\) (its \(\lambda/2\) convention), and measures the error on 10,000 fresh lines.
+\[ B^2 = q^{-3} \Big( 1 + \frac{8}{t^2} \Big), \qquad \rho^2 = K(x, x) = 1. \]
+Tip: The squared length of your rule in this kernel’s space: a narrow Gaussian makes \(q^{-3}\) huge, a wide one makes \(t\) tiny.
 
-A month ships when the margin bound certifies the month’s target \(\varepsilon\) with a certificate the lab can check, using no more than 5% over the fewest labels that certificate needs, and the measured error agrees: operations pays for every label. This month’s target is 0.2; later months ask for others, so you will need the rule, not only the table. You get three checks a month, and the filter ships after two months in a row. A filter that happens to do well without a certificate does not count: next month’s junk will not ask whether you were lucky.
+```python
+import math
 
-Before you train, work out each kernel’s label count from the table above, and ask what the linear kernel can possibly certify. For the Gaussian kernel, think about the three subject lines from “Kernels are prior knowledge” before you trust it.
+for sigma in (0.5, 1.5, 4, 32):
+    q, t = math.exp(-1 / sigma), math.expm1(1 / sigma)
+    B2 = q ** -3 * (1 + 8 / t ** 2)
+    labels = math.ceil(8 * B2 / 0.2 ** 2)
+    print(sigma, round(math.sqrt(B2), 2), labels)
+```
 
-[[lab-act2]]
+It prints `0.5 21.97 96499`, `1.5 8.56 14641`, `4 14.56 42412` and `32 93.38 1744146`. The last number on each row is the labels needed at \(\varepsilon = 0.2\). At \(\sigma = 1.5\) the Gaussian is **cheaper** than degree 2’s 16,000. Too narrow or too wide and the same kernel is ruinous. These are prices for your rule; a shorter separator might lower any of them.
+:::
 
-## What people get wrong
+### Questions you might still have
 
-**“The kernel trick makes the feature space small.”** The feature space is exactly as large as before, possibly infinite. What shrinks is what you store and compute: \(m\) coefficients and \(m\) training messages instead of a weight vector, and kernel values instead of coordinates. The price moves to \(m\): the Gram matrix has \(m^2\) entries and each prediction touches up to \(m\) training messages.
+::: questions
+**Does the kernel trick make the feature space smaller?** No. It’s exactly as large as before, possibly infinite. What shrinks is what you store and compute: \(m\) coefficients, \(m\) messages and kernel values. The bill moves to \(m\): the Gram matrix has \(m^2\) entries and a prediction may touch all \(m\) messages.
 
-**“Any similarity function is a kernel.”** Only the positive semidefinite ones. \(\max\{x, x'\}\) looks like a perfectly reasonable similarity and fails on two points. Plug a non-kernel into soft-SVM and the “norm” \(\boldsymbol\alpha^\top G \boldsymbol\alpha\) can go negative; the objective is then no longer the problem you meant, and every guarantee you derived for it is gone.
+**Isn’t any similarity function a kernel?** Only the positive semidefinite ones. Feed soft-SVM something like max and the “squared length” \(\boldsymbol\alpha^\top G \boldsymbol\alpha\) can go negative. Then you’re no longer solving the problem you meant, and the guarantees are gone.
 
-**“A Gaussian kernel can separate anything, so it is the safe default.”** With a small enough \(\sigma\), the Gram matrix of distinct messages is close to the identity and any labelling is separable. That is exactly the memorizer of lesson 1 in a new coat: separable with a norm that grows with the number of messages, so the margin bound needs more labels than there are messages (the first concept-check question asks you to show it). The kernel is prior knowledge, and the wrong prior costs labels.
+**A Gaussian with a tiny σ can separate anything. Isn’t it the safe default?** With a tiny enough \(\sigma\) the Gram matrix of different messages is nearly the identity, and any labelling is separable. That’s lesson 1’s memorizer in a new coat. The first concept-check question has you count what it costs.
 
-**“The representer theorem says the solution uses only a few training messages.”** It says the solution is a combination of the training messages, possibly all \(m\) of them. Which coefficients are zero depends on the loss; for hard-SVM, lesson 15b’s support vectors are the ones that remain.
+**Didn’t boosting already handle a huge set of features?** [Lesson 10a](../../10a-adaboost/3-page/3-page.html) did it with a weak learner that hands over one good coordinate at a time. A kernel does it by never needing coordinates at all.
 
-## Recap and the next bug
+**So the solution uses only a few training messages?** The theorem says it’s a mix of the training messages, possibly all \(m\). Which coefficients are zero depends on the loss. For hard-SVM, lesson 15b’s support vectors are the ones that remain.
+:::
 
-1. An **embedding** \(\psi\) sends messages into a **feature space** where a halfspace can express nonlinear rules, such as “winner and claim both appear”. The true risk is preserved: \(L_{\mathcal D_\psi}(h) = L_{\mathcal D}(h \circ \psi)\).
-2. The **representer theorem**: whenever the objective sees \(\mathbf w\) only through \(\langle \mathbf w, \psi(x_i) \rangle\) plus a nondecreasing function of \(\|\mathbf w\|\), some optimal \(\mathbf w\) is a combination \(\sum_i \alpha_i \psi(x_i)\) of the training vectors.
-3. The **kernel trick**: rewritten in \(\boldsymbol\alpha\), learning and prediction need only the **kernel** \(K(x, x') = \langle \psi(x), \psi(x') \rangle\), through the **Gram matrix**. The polynomial kernel \((1 + \langle \mathbf x, \mathbf x' \rangle)^k\) costs \(O(n)\) for a space of \((n+1)^k\) coordinates; the Gaussian kernel costs \(O(n)\) for an infinite one.
-4. A kernel is **prior knowledge**: the polynomial kernel believes in combinations of words, the Gaussian kernel in nearness, the substring kernel in signatures.
-5. A symmetric \(K\) is a kernel exactly when every Gram matrix is **positive semidefinite**.
-6. **KernelSGD-SoftSVM** stores \(\boldsymbol\beta \in \mathbb R^m\) instead of \(\boldsymbol\theta\) and computes exactly the same hypothesis as SGD in the feature space. In lesson 10a, boosting handled a huge feature space with a weak learner that hands it one good coordinate at a time; kernels handle it by never needing coordinates at all.
-7. The margin bound \(\sqrt{8 \rho^2 B^2/m}\) does not depend on the dimension, and any separator with margin 1 is a certificate for it.
+### Concept check
 
-Your filter is catching the pair-marked junk again, and the certificate is pinned above your desk. Then the product team walks over with a survey. Users are grateful, they say, but junk or keep is not what they actually want. They want their mail sorted into folders: work, personal, promotions and junk. And within the inbox, they want the important messages first. A single yes/no filter cannot do either: it has two answers, and folders need four, while an ordering needs a score for every message that is right relative to the others. Can the halfspaces, margins and kernels you have built answer questions with more than two answers? That is the next lesson: multiclass, ranking and complex prediction problems.
+Write your answers down first, reasons included.
 
-## Concept check
+**1.** Take the Gaussian kernel on all three-word subject lines of a 1,000-word vocabulary, and let \(\sigma \to 0\). What does the Gram matrix of \(N\) different lines tend to? Show that in the limit any labelling of them is separable, and find the shortest separator with \(y \langle \mathbf w, \psi(x) \rangle \ge 1\). If the \(N\) lines are the whole domain, how many labels does the margin bound ask for at \(\varepsilon = 0.2\)? Which learner from lesson 1 have you rebuilt?
 
-Write your answers down before moving on, with your reasoning, not just the answer.
+::: fold Answer to question 1
+\(K(x, x')\) tends to 1 when \(x = x'\) and to 0 otherwise, so \(G\) tends to the identity. With \(\boldsymbol\alpha = \mathbf y\) (the labels) we get \(G\boldsymbol\alpha = \mathbf y\), so every label times score is 1: separable, whatever the labels. By the representer theorem (hard-SVM is covered) a shortest separator is \(\sum_i \alpha_i \psi(x_i)\), with squared length \(\sum_i \alpha_i^2\) under the constraints \(y_i \alpha_i \ge 1\). The smallest is at \(\boldsymbol\alpha = \mathbf y\): \(B^2 = N\), \(B = \sqrt N\), and \(\rho = 1\). The bound asks for \(m \ge 8N/0.04 = 200N\) labels. With \(N = 166{,}167{,}000\) possible lines, that’s 33,233,400,000, two hundred times the number of lines. It’s the memorizer: lookup, no generalization.
+:::
 
-1. Take the Gaussian kernel on the three-word subject lines of a 1,000-word vocabulary, and let \(\sigma \to 0\). What does the Gram matrix of \(N\) distinct subject lines tend to? Show that, in the limit, any labelling of them is separable, and find the smallest norm \(B\) of a separator with \(y \langle \mathbf w, \psi(x) \rangle \ge 1\) on all of them. If the \(N\) lines are the whole domain, how many labels does the margin bound then need for \(\varepsilon = 0.2\), and how does that compare with \(N\)? Which learner from lesson 1 have you rebuilt?
-2. In the proof of the representer theorem, point to the exact step that uses “\(R\) is nondecreasing” and the exact step that uses “the data term sees \(\mathbf w\) only through \(\langle \mathbf w, \psi(x_i) \rangle\)”. Then give a small example in \(\mathbb R^2\) with one training vector, \(\psi(x_1) = (1, 0)\), where \(R\) is not nondecreasing and no optimal solution lies in the span of \(\psi(x_1)\).
-3. A colleague proposes \(K(\mathbf x, \mathbf x') = \|\mathbf x - \mathbf x'\|^2\) as a kernel: “it measures how different two messages are, that’s a similarity in reverse”. Compute its Gram matrix on \(\mathbf x_1 = (0, 0)\) and \(\mathbf x_2 = (1, 0)\), find an \(\boldsymbol\alpha\) with \(\boldsymbol\alpha^\top G \boldsymbol\alpha < 0\), and say what that means for any embedding your colleague hopes to find.
+**2.** In the representer proof, which step uses “\(R\) is nondecreasing”, and which uses “the data term sees \(\mathbf w\) only through the training scores”? Then give an example in \(\mathbb R^2\), with one training vector \(\psi(x_1) = (1, 0)\), where \(R\) is not nondecreasing and no optimal solution lies in the span.
 
-## Problems
+::: fold Answer to question 2
+The second step turns \(\|\mathbf w\| \le \|\mathbf w^\star\|\) into \(R(\|\mathbf w\|) \le R(\|\mathbf w^\star\|)\): that needs \(R\) nondecreasing. The third step says \(f\) gets the same numbers: that needs \(f\) to see only the scores. Example: \(R(a) = (a - 1)^2\) and \(f(a_1) = a_1^2\). The objective \(\langle \mathbf w, (1, 0) \rangle^2 + (\|\mathbf w\| - 1)^2\) is 0 exactly at \(\mathbf w = (0, \pm 1)\), perpendicular to the training vector. Every vector in the span, \((a, 0)\), costs \(a^2 + (|a| - 1)^2 \ge 1/2\).
+:::
 
-These are this lesson’s own problems, to work on after the concept check. Hints are available on request; try each one for a while first.
+**3.** A colleague proposes \(K(\mathbf x, \mathbf x') = \|\mathbf x - \mathbf x'\|^2\) as a kernel, “a similarity in reverse”. Compute its Gram matrix on \((0, 0)\) and \((1, 0)\), find an \(\boldsymbol\alpha\) with \(\boldsymbol\alpha^\top G \boldsymbol\alpha < 0\), and say what that means.
 
-1. **A kernel Perceptron.** Rewrite the Perceptron of lesson 9a so that it touches the messages only through a kernel \(K\). What does it store, what does each update cost, and how does it predict?
-2. **The minimum is a kernel.** Let \(N\) be a positive integer, and for \(x, x' \in \{1, \dots, N\}\) let \(K(x, x') = \min\{x, x'\}\). Prove that \(K\) is a valid kernel by finding an explicit embedding \(\psi: \{1, \dots, N\} \to \mathbb R^n\), for some \(n\), with \(K(x, x') = \langle \psi(x), \psi(x') \rangle\). (Contrast it with \(\max\), which you saw fail.)
-3. **The nearest average.** A simple learner labels a new message by whichever class has the closer average in feature space. With \(\mathbf c_{+} = \frac{1}{m_+} \sum_{i : y_i = +1} \psi(x_i)\) and \(\mathbf c_{-}\) defined the same way (both classes nonempty), it predicts \(+1\) when \(\|\psi(x) - \mathbf c_+\| < \|\psi(x) - \mathbf c_-\|\) and \(-1\) otherwise (a tie goes to \(-1\), matching \(\operatorname{sign}(0) = -1\)). Show that this is the halfspace \(\operatorname{sign}(\langle \mathbf w, \psi(x) \rangle + b)\) with \(\mathbf w = \mathbf c_+ - \mathbf c_-\) and \(b = \frac12 (\|\mathbf c_-\|^2 - \|\mathbf c_+\|^2)\), and then compute it using only the kernel.
+::: fold Answer to question 3
+\(G\) has rows \((0, 1)\) and \((1, 0)\). With \(\boldsymbol\alpha = (1, -1)\) the double sum is \(0 - 1 - 1 + 0 = -2\). Not positive semidefinite, so no embedding into any Hilbert space has this as its inner product. You can also see it directly: \(K(\mathbf x_1, \mathbf x_1) = 0\) would force \(\psi(\mathbf x_1) = 0\), and then \(K(\mathbf x_1, \mathbf x_2)\) would be 0, not 1. The right way to turn distance into similarity is the Gaussian kernel.
+:::
+
+### Three problems
+
+**1. The Perceptron goes up.** The team wants lesson 9a’s Perceptron to hunt pairs and triples, and it may only call a function `K(a, b)` on two messages. Which numbers does it keep, what happens on a mistake, and how does it label new mail?
+
+::: fold A hint for problem 1
+Write the weight vector after \(t\) updates as a sum of the things that were added to it.
+:::
+
+::: fold A solution for problem 1
+Every update adds \(y_i \psi(x_i)\), so \(\mathbf w = \sum_j \alpha_j \psi(x_j)\) with whole numbers \(\alpha_j\): store those \(m\) numbers, all 0 at the start. The test for message \(i\) is \(y_i \sum_j \alpha_j K(x_j, x_i) \le 0\), and on a mistake \(\alpha_i\) grows by \(y_i\). A test costs at most \(m\) kernel calls, the update itself \(O(1)\). Predict with the sign of \(\sum_j \alpha_j K(x_j, x)\). By induction on the number of updates it does exactly what the Perceptron does on the image sequence, so lesson 9a’s mistake bound holds in feature space, with \(R^2 = \max_i K(x_i, x_i)\).
+:::
+
+**2. Counting links.** A message can carry from 1 to \(N\) links. A colleague scores how alike two messages are by the *smaller* of their two link counts, \(\min\{x, x'\}\). Is that a kernel? Settle it by finding a list of numbers for each count whose inner products give exactly these values. (Compare with max, which you saw fail.)
+
+::: fold A hint for problem 2
+How many whole numbers \(j \ge 1\) satisfy both \(j \le x\) and \(j \le x'\)?
+:::
+
+::: fold A solution for problem 2
+Let \(\psi(x) \in \mathbb R^N\) have coordinate \(j\) equal to 1 when \(j \le x\) and 0 otherwise. Then \(\langle \psi(x), \psi(x') \rangle\) counts the \(j\) that satisfy both, which is \(\min\{x, x'\}\). The maximum would count the \(j\) that satisfy *either*, a union, and a union isn’t an inner product.
+:::
+
+**3. Which pile is closer?** Here’s a learner with no training loop at all. In feature space, take the average of the junk messages, \(\mathbf c_+\), and the average of the keep messages, \(\mathbf c_-\) (you have at least one of each). Call a new message junk when it lands strictly closer to \(\mathbf c_+\). Show that this is a halfspace, find its weight vector and bias term, and compute its verdict using only the kernel.
+
+::: fold A hint for problem 3
+Expand both squared distances. One term appears on both sides.
+:::
+
+::: fold A solution for problem 3
+\(\|\psi(x) - \mathbf c_+\|^2 < \|\psi(x) - \mathbf c_-\|^2\) expands, after \(\|\psi(x)\|^2\) cancels, to \(2 \langle \psi(x), \mathbf c_+ - \mathbf c_- \rangle + \|\mathbf c_-\|^2 - \|\mathbf c_+\|^2 > 0\). Halve it: \(\langle \mathbf w, \psi(x) \rangle + b > 0\). A tie gives 0, and \(\operatorname{sign}(0) = -1\) matches the rule. With the kernel, \(\langle \mathbf w, \psi(x) \rangle = \frac{1}{m_+} \sum_{y_i = +1} K(x_i, x) - \frac{1}{m_-} \sum_{y_i = -1} K(x_i, x)\), and \(\|\mathbf c_+\|^2 = \frac{1}{m_+^2} \sum_{y_i = y_j = +1} K(x_i, x_j)\), the same for \(\mathbf c_-\). So \(b\) costs \(O(m^2)\) kernel calls once, and each prediction \(O(m)\).
+:::

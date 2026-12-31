@@ -1,13 +1,13 @@
 {
   "lift": {
     "title": "Lifting the line onto a parabola",
-    "caption": "Send each point x to ψ(x) = (x, x²). On the line no threshold splits the points; on the parabola the line at height 5, w = (0, 1) and b = 5, splits them with 0 mistakes. The height axis is broken above 10.",
+    "caption": "Send each hour x to ψ(x) = (x, x²). No single cut splits the points on the line. On the parabola the level line at height 42 does, with 0 mistakes.",
     "animated": true,
     "phone": true
   },
   "representer": {
     "title": "The part no training message sees",
-    "caption": "Removing u, the part perpendicular to the span, changes no training score and shortens the vector: Pythagoras, 20 = 14 + 6. The shorter w lies in the span.",
+    "caption": "Removing r, the part perpendicular to the span, changes no training score and shortens the vector: Pythagoras, 20 = 14 + 6. The shorter w lies in the span.",
     "animated": true,
     "phone": true
   },
@@ -17,9 +17,15 @@
     "animated": true,
     "phone": true
   },
-  "prior": {
-    "title": "What each kernel calls similar",
-    "caption": "The Gaussian kernel finds the middle line equally close to a junk line and a keep line; the pair coordinate tells them apart. Right: a few rows of the substring embedding, where a signature is one row.",
+  "square": {
+    "title": "The square of 1 + 3 + 2, in nine tiles",
+    "caption": "Route two is the area of the whole square, (1 + 3 + 2)². Route one adds the nine tiles. Each tile is one coordinate of ψ(x) times the same coordinate of ψ(x′).",
+    "animated": false,
+    "phone": true
+  },
+  "signature": {
+    "title": "A signature is one row",
+    "caption": "A few rows of the substring embedding. A signature filter puts all its weight on one row.",
     "animated": false,
     "phone": true
   },
@@ -31,7 +37,7 @@
   },
   "kernel-sgd": {
     "title": "Soft-SVM with kernels as a loop",
-    "caption": "The loop stores m numbers in β and reads one row of the Gram matrix per step. The faint loop below is never built: adding y_i to β_i is adding y_i ψ(x_i) to θ.",
+    "caption": "The loop stores m numbers in β and reads one row of the Gram matrix per step. The faint loop below is never built: adding yᵢ to βᵢ is adding yᵢψ(xᵢ) to θ.",
     "animated": true,
     "phone": true
   }

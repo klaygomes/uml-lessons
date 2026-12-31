@@ -1,0 +1,114 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+embedding:
+  also: [embeddings]
+  kind: idea
+  tip: "A function that turns each input into a list of new features."
+  formal: A map \(\psi: \mathcal X \to \mathcal F\) into a vector space. Kernels need \(\mathcal F\) to be a Hilbert space.
+feature space:
+  also: [feature spaces]
+  kind: idea
+  tip: "Where the new lists of features live."
+  formal: The space \(\mathcal F\) that the embedding \(\psi\) maps into.
+image sequence:
+  kind: idea
+  tip: "The training sequence with every input replaced by its embedding. The labels stay."
+span:
+  kind: idea
+  not: ["life span", "time span"]
+  tip: "Everything you can build by scaling some vectors and adding them up."
+Hilbert space:
+  also: [Hilbert spaces]
+  kind: idea
+  tip: "A vector space with lengths and right angles, where limits don’t fall out of it."
+  formal: An inner product space that is complete: every Cauchy sequence converges in it.
+representer theorem:
+  kind: idea
+  tip: "Some best weight vector is a weighted sum of the embedded training messages."
+kernel:
+  also: [kernels]
+  kind: idea
+  tip: "The inner product of two inputs after embedding them, often computed without doing the embedding."
+  formal: \(K(x, x') = \langle \psi(x), \psi(x') \rangle\).
+kernel trick:
+  kind: idea
+  tip: "Run the learner in the feature space using only kernel values, never the new features themselves."
+Gram matrix:
+  also: [Gram matrices]
+  kind: idea
+  tip: "The table of kernel values between every pair of training messages."
+  formal: \(G_{i,j} = K(x_i, x_j)\).
+polynomial kernel:
+  also: [polynomial kernels]
+  kind: idea
+  tip: "Take the ordinary inner product, add 1, raise to a power."
+  formal: \((1 + \langle \mathbf x, \mathbf x' \rangle)^k\), for a whole number \(k\).
+Gaussian kernel:
+  kind: idea
+  tip: "A similarity that is 1 for identical inputs and fades as they get farther apart."
+  formal: \(\exp(-\|\mathbf x - \mathbf x'\|^2 / (2 \sigma))\), with \(\sigma > 0\). Also called RBF.
+positive semidefinite:
+  kind: idea
+  tip: "A symmetric table of numbers that never gives a negative result when the same weights are put on its rows and columns."
+  formal: \(\boldsymbol\alpha^\top G \boldsymbol\alpha \ge 0\) for every \(\boldsymbol\alpha\). A function is, when all its Gram matrices are.
+soft-SVM:
+  kind: idea
+  tip: "The learner that trades room against mistakes: it keeps the weights short and the average hinge loss small."
+  formal: \(\min_{\mathbf w} \lambda \|\mathbf w\|^2 + L^{\text{hinge}}_S(\mathbf w)\).
+support vectors:
+  also: [support vector]
+  kind: idea
+  tip: "The training messages that end up holding the separator in place."
+radius:
+  kind: idea
+  not: ["a radius", "real radius", "of radius"]
+  tip: "No message is longer than this: how far the mail reaches."
+  formal: A number \(\rho\) with \(\|\psi(x)\| \le \rho\) for every input, or \(\|\mathbf x\| \le \rho\) without an embedding.
+certificate:
+  also: [certified, certify, certifies]
+  kind: idea
+  tip: "A check that comes with a proof: when it passes, a promise about the filter’s error follows, on average or except on rare unlucky draws."
+weight vector:
+  also: [weight vectors]
+  kind: idea
+  tip: "The list of all the weights, one for each feature."
+polynomial thresholds:
+  also: [polynomial threshold]
+  kind: idea
+  tip: "A rule that says junk where a polynomial of the input numbers is above zero."
+  formal: \(x \mapsto \operatorname{sign}(p(x))\) for a polynomial \(p\).
+"formula choose":
+  tex: \binom{50{,}000 + k}{k}
+  kind: symbol
+  only: ["16"]
+  tip: "“50,000 plus k, choose k”: the number of ways to pick k words with repeats, where a pick may also stay blank."
+"symbol psi":
+  symbol: "ψ"
+  kind: symbol
+  tip: "“Psi”: the embedding, which turns an input into a new list of features."
+"symbol alpha":
+  symbol: "α"
+  kind: symbol
+  only: ["16"]
+  tip: "“Alpha”: one number per training message, saying how much of it goes into the weight vector."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["16"]
+  tip: "“Rho”: the radius in feature space. No embedded message is longer."
+"symbol K":
+  symbol: "K"
+  term: kernel
+  kind: symbol
+  only: ["16"]
+  tip: "The kernel: two inputs go in, their inner product in feature space comes out."
+"symbol G":
+  symbol: "G"
+  term: Gram matrix
+  kind: symbol
+  only: ["16"]
+  tip: "The Gram matrix: kernel values between all pairs of training messages."
+"symbol B":
+  symbol: "B"
+  kind: symbol
+  only: ["16"]
+  tip: "The length of a weight vector that gets every message right with label times score at least 1."

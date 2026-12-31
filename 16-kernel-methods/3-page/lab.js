@@ -1,4 +1,4 @@
-/* Folded strip adapted from the iwrzwr visual archive, Folding Topology (Calibration Desk). MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
+/* Lift animation adapted from the iwrzwr visual archive, Folding Topology (Calibration Desk). MIT License, Copyright (c) 2026 Kagan Yaldizkaya. */
 (() => {
   const K = window.Kit, MINUS = K.MINUS, DATA = window.LAB_DATA;
   const root = document.documentElement;
@@ -12,9 +12,10 @@
     const e = Math.floor(Math.log10(v)), m = v / 10 ** e;
     return `${m.toFixed(2)} × 10${String(e).split('').map(d => SUP[d]).join('')}`;
   };
+  const len = v => (v < 1000 ? v.toFixed(3) : sci(v));
   const list = names => (names.length < 2 ? names[0] || '' : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
-  const XS = Array.from({ length: 21 }, (_, i) => i - 10);
-  const YX = x => (Math.abs(x) > 2 ? 1 : -1);
+  const XS = Array.from({ length: 24 }, (_, i) => i - 12);
+  const YX = x => (Math.abs(x) > 6 ? 1 : -1);
   const LETTERS = 'ABCDEFGHIJKL';
   const WORDS = DATA.words;
   const LINES = DATA.lines.map(([ws, y, sIndex], i) => ({ name: LETTERS[i], ws, set: new Set(ws), y, sIndex }));
@@ -34,9 +35,8 @@
   ];
   const KERNELS2 = [
     { id: 'linear', label: 'linear' }, { id: 'poly2', label: 'degree 2' }, { id: 'poly3', label: 'degree 3' }, { id: 'poly4', label: 'degree 4' },
-    { id: 'g2', label: 'Gaussian σ = 2' }, { id: 'g8', label: 'Gaussian σ = 8' }, { id: 'g32', label: 'Gaussian σ = 32' }, { id: 'g128', label: 'Gaussian σ = 128' },
+    { id: 'g05', label: 'Gaussian σ = 0.5' }, { id: 'g15', label: 'Gaussian σ = 1.5' }, { id: 'g4', label: 'Gaussian σ = 4' }, { id: 'g32', label: 'Gaussian σ = 32' },
   ].map(k => ({ ...k, ...DATA.act2[k.id] }));
-  const kernelName = k => (k.kind === 'poly' ? (k.par === 1 ? 'the linear kernel' : `the degree-${k.par} kernel`) : `the Gaussian kernel with σ = ${k.par}`);
   const levelsOf = k => [0, 1, 2, 3].map(c => (k.kind === 'poly' ? (1 + c) ** k.par : Math.exp(-(6 - 2 * c) / (2 * k.par))));
   const sup = n => String(n).split('').map(d => SUP[d]).join('');
   const fmtK = v => {
@@ -144,113 +144,157 @@
     s.pen.line(p, color, 2);
   }
 
-  function mount(host, mode) {
-    host.replaceChildren(document.getElementById('kernel-lab').content.cloneNode(true));
-    const uid = `${host.id}-`, $ = k => host.querySelector(`[data-k="${k}"]`);
-    host.querySelectorAll('[data-k]').forEach(el => { el.id = uid + el.dataset.k; });
-    host.querySelectorAll('[data-for]').forEach(el => { el.htmlFor = uid + el.dataset.for; });
-    const explore = mode === 'explore';
-    const KS = explore ? KERNELS1 : KERNELS2;
-    const st = explore
-      ? { predicted: false, lifted: false, side: 1, t: 0, b: 2, kernel: 'linear', pinned: null, anim: null }
-      : { predicted: false, kernel: 'linear', m: 1000, ci: 0, tries: 0, checks: [], last: null, streak: 0, solved: false, done: false, out: false, passes: [] };
-    const kNow = () => KS.find(k => k.id === st.kernel);
-    const caseNow = () => DATA.cases[st.ci % DATA.cases.length];
-    const E = () => Math.round(caseNow() * 100);
-
-    const buttons = KS.map(k => {
+  const parts = root => {
+    const host = document.getElementById(root);
+    const $ = k => host.querySelector(`[data-k="${k}"]`);
+    return { host, $ };
+  };
+  const kernelButtons = (box, list, pick) => {
+    const buttons = list.map(k => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = k.label; b.dataset.id = k.id; b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => { st.kernel = k.id; render(); });
+      b.addEventListener('click', () => pick(k.id));
       return b;
     });
-    $('kernels').append(...buttons);
-    $('lines-ol').append(...LINES.map(l => { const li = document.createElement('li'); li.textContent = `${l.name} ${text(l.ws)} (${l.y > 0 ? 'junk' : 'keep'})`; return li; }));
+    box.append(...buttons);
+    return buttons;
+  };
+  const signed = x => (x < 0 ? `${MINUS}${-x}` : String(x));
 
-    function lineMistakes(lifted, side, t, b) {
-      const wrong = XS.filter(x => (lifted ? (x * x - b > 0 ? 1 : -1) : (side > 0 ? (x > t ? 1 : -1) : (x < t ? 1 : -1))) !== YX(x));
-      const gap = lifted ? Math.min(...XS.map(x => Math.abs(x * x - b))) : null;
-      return { wrong, gap };
-    }
-    const hMap = (P, h) => (h <= 12 ? P.bottom - (h / 12) * 0.6 * P.span : P.bottom - 0.68 * P.span - ((h - 12) / 88) * 0.32 * P.span);
+  function mountLine() {
+    const { host, $ } = parts('lab-line');
+    let told = false;
+    const START = { lifted: false, side: 1, t: 0, b: 20, anim: null };
+    const st = { ...START };
+    const codeT = K.code($('code'), 'label = +1 if x {op} {t} else -1');
+    const codeB = () => K.code($('code'), ['height = x * x', 'label = +1 if height - {b} > 0 else -1']);
+    const wrongOf = (lifted, side, t, b) => XS.filter(x => (lifted ? (x * x - b > 0 ? 1 : -1) : (side > 0 ? (x > t ? 1 : -1) : (x < t ? 1 : -1))) !== YX(x));
+    const hMap = (P, h) => (h <= 60 ? P.bottom - (h / 60) * 0.7 * P.span : P.bottom - 0.76 * P.span - ((h - 60) / 84) * 0.24 * P.span);
 
-    function drawLine(s) {
+    function draw(s) {
       const { pen, c, w, h } = s, fig = size('--text-fig');
       const P = { left: 44, right: w - 18, top: 22, bottom: h - 40 };
       P.span = P.bottom - P.top;
-      const X = x => P.left + (x + 10.8) / 21.6 * (P.right - P.left);
+      const X = x => P.left + (x + 12.8) / 24.6 * (P.right - P.left);
       const lift = st.anim ? st.anim.u : (st.lifted ? 1 : 0);
-      const progress = x => ease(clamp(lift * 1.6 - Math.abs(x) / 10 * 0.6));
+      const progress = x => ease(clamp(lift * 1.6 - Math.abs(x) / 12 * 0.6));
+      const moving = st.anim && st.anim.u < 1;
+      const baseY = P.bottom - 14;
       pen.line([[P.left, P.bottom], [P.right, P.bottom]], c.rule, 1);
-      [-10, -5, 0, 5, 10].forEach(v => { pen.line([[X(v), P.bottom], [X(v), P.bottom + 4]], c.soft, 1); label(s, v < 0 ? `${MINUS}${-v}` : String(v), X(v), P.bottom + 18, { color: c.soft, size: fig }); });
-      label(s, 'x →', P.right, P.bottom + 34, { color: c.soft, size: fig, align: 'right' });
+      [-12, -6, 0, 6, 11].forEach(v => { pen.line([[X(v), P.bottom], [X(v), P.bottom + 4]], c.soft, 1); label(s, signed(v), X(v), P.bottom + 18, { color: c.soft, size: fig }); });
+      label(s, 'hours from noon →', P.right, P.bottom + 34, { color: c.soft, size: fig, align: 'right' });
       if (lift > 0) {
         pen.line([[P.left, P.top], [P.left, P.bottom]], c.rule, 1);
-        [[0, '0'], [4, '4'], [9, '9'], [12, '12'], [100, '100']].forEach(([v, t]) => label(s, t, P.left - 6, hMap(P, v) + 4, { color: c.soft, size: fig, align: 'right', min: 2 }));
-        const yb = (hMap(P, 12) + hMap(P, 13)) / 2;
+        [[0, '0'], [36, '36'], [49, '49'], [144, '144']].forEach(([v, t]) => label(s, t, P.left - 6, hMap(P, v) + 4, { color: c.soft, size: fig, align: 'right', min: 2 }));
+        const yb = (hMap(P, 60) + hMap(P, 61)) / 2;
         pen.line([[P.left - 5, yb + 3], [P.left + 5, yb - 1]], c.soft, 1.5);
         pen.line([[P.left - 5, yb + 7], [P.left + 5, yb + 3]], c.soft, 1.5);
         label(s, 'height x²', P.left + 8, P.top - 6, { color: c.soft, size: fig, align: 'left' });
       }
-      const pts = XS.map(x => [X(x), hMap(P, x * x * progress(x))]);
-      const moving = st.anim && st.anim.u < 1;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i + 1], up = [[a[0], a[1] - 4], [b[0], b[1] - 4]], lo = [[b[0], b[1] + 4], [a[0], a[1] + 4]];
-        const face = [...up, ...lo, up[0]], alpha = i % 2 ? 0.45 : 0.85;
-        s.ctx.globalAlpha = 0.5; s.ctx.fillStyle = c.paper2; s.ctx.beginPath(); face.forEach(([p, q], j) => (j ? s.ctx.lineTo(p, q) : s.ctx.moveTo(p, q))); s.ctx.fill(); s.ctx.globalAlpha = 1;
-        pen.line(face, c.soft, 1, [], alpha);
-        if (i % 2 === 0) pen.line([up[0], lo[0]], c.soft, 1, [], alpha * 0.3);
-        const xa = XS[i], xb = XS[i + 1], pa = progress(xa), pb = progress(xb);
-        if (moving && ((pa > 0.02 && pa < 0.98) || (pb > 0.02 && pb < 0.98))) pen.line([[b[0], b[1] - 4], [b[0], b[1] + 4]], c.accent, 2);
-      }
-      const R = lineMistakes(st.lifted && !moving, st.side, st.t, st.b), bad = new Set(R.wrong);
-      if (st.pinned && st.pinned.line) {
-        const q = st.pinned.line;
-        if (q.lifted && lift >= 1) pen.line([[P.left, hMap(P, q.b)], [P.right, hMap(P, q.b)]], c.input, 2, [6, 4], 0.9);
-        if (!q.lifted && lift <= 0) pen.line([[X(q.t), P.top + 6], [X(q.t), P.bottom]], c.input, 2, [6, 4], 0.9);
-      }
-      if (st.predicted && !moving) {
+      const wrong = new Set(moving ? [] : wrongOf(st.lifted, st.side, st.t, st.b));
+      if (!moving) {
         if (st.lifted) {
           const y = hMap(P, st.b);
           pen.line([[P.left, y], [P.right, y]], c.input, 2.5);
-          label(s, `b = ${st.b.toFixed(2)}`, P.right, y - 8, { color: c.input, size: fig, align: 'right', weight: 600 });
+          label(s, `b = ${st.b}`, P.right, y - 8, { color: c.input, size: fig, align: 'right', weight: 600 });
         } else {
-          const x = X(st.t);
-          pen.line([[x, P.top + 6], [x, P.bottom]], c.input, 2.5);
-          const tip = x + st.side * 30;
-          pen.line([[x, P.top + 16], [tip, P.top + 16]], c.input, 2);
-          pen.line([[tip - st.side * 6, P.top + 11], [tip, P.top + 16], [tip - st.side * 6, P.top + 21]], c.input, 2);
-          label(s, '+1 side', tip + st.side * 6, P.top + 20, { color: c.input, size: fig, align: st.side > 0 ? 'left' : 'right', weight: 600 });
+          const x = X(st.t), tip = x + st.side * 30, top = baseY - 54;
+          pen.line([[x, top], [x, baseY + 16]], c.input, 2.5);
+          pen.line([[x, top + 8], [tip, top + 8]], c.input, 2);
+          pen.line([[tip - st.side * 6, top + 3], [tip, top + 8], [tip - st.side * 6, top + 13]], c.input, 2);
+          label(s, '+1 side', tip + st.side * 6, top + 12, { color: c.input, size: fig, align: st.side > 0 ? 'left' : 'right', weight: 600 });
         }
       }
-      XS.forEach((x, i) => {
-        const [px, py] = pts[i];
+      XS.forEach(x => {
+        const px = X(x), py = baseY + (hMap(P, x * x) - baseY) * progress(x);
         point(s, px, py, YX(x) > 0, c.ink, 4.5);
-        if (st.predicted && !moving && bad.has(x)) pen.ring(px, py, 9, c.accent, 2);
+        if (wrong.has(x)) pen.ring(px, py, 8, c.accent, 2);
       });
-      if (!st.predicted) label(s, 'locked until you predict', (P.left + P.right) / 2, P.top + 30, { color: c.soft, size: fig });
     }
+
+    const canvas = $('line');
+    const stage = K.stage(canvas, draw, { height: w => (st.lifted ? (w < 560 ? 300 : 270) : 130) });
+    const loop = K.loop(host, dt => {
+      if (!st.anim) { loop.stop(); return; }
+      st.anim.u = clamp(st.anim.u + dt / 1.4);
+      stage.redraw();
+      if (st.anim.u >= 1) { st.anim = null; loop.stop(); render(); }
+    });
+
+    function why() {
+      const wrong = wrongOf(st.lifted, st.side, st.t, st.b), n = wrong.length;
+      if (!st.lifted) {
+        const all = st.side > 0 ? st.t < -12 : st.t > 11, none = st.side > 0 ? st.t >= 11 : st.t <= -12;
+        if (all) return 'Every message is called junk, so all 13 daytime ones are wrong.';
+        if (none) return 'Every message is called keep, so all 11 night ones slip through.';
+        return `${n} mistakes. A cut has only one +1 side. To catch all the night mail at both ends, it has to call the whole day junk too. No single cut does better than 5 mistakes.`;
+      }
+      const b = st.b, hours = list(wrong.map(signed));
+      if (b < 36) return `The line is below height 36, so daytime messages at x = ${hours} sit above it and are called junk.`;
+      if (b === 36) return `Exactly at height 36: x = ${MINUS}6 and 6 sit on the line. Their score is 0, which counts as ${MINUS}1 and happens to be right, but they have no room at all.`;
+      if (b < 49) return `0 mistakes. One straight line in the plane does what no single cut on the number line could. The closest point is ${Math.min(...XS.map(x => Math.abs(x * x - b))).toFixed(0)} from the line.`;
+      if (b === 49) return `Exactly at height 49: x = ${MINUS}7 and 7 sit on the line. Their score is 0, which counts as ${MINUS}1, so both are wrong.`;
+      return `The line is above height 49, so night messages at x = ${hours} fall below it and are called keep.`;
+    }
+    function render() {
+      const n = wrongOf(st.lifted, st.side, st.t, st.b).length;
+      $('t-box').hidden = st.lifted; $('b-box').hidden = !st.lifted; $('side').hidden = st.lifted;
+      $('lift').setAttribute('aria-pressed', String(st.lifted));
+      $('lift').disabled = st.lifted;
+      $('side').textContent = `Call +1: ${st.side > 0 ? 'right' : 'left'} of t`;
+      $('t-out').textContent = K.fmt(st.t, 1); $('b-out').textContent = String(st.b);
+      if (st.lifted) codeB()({ b: st.b });
+      else codeT({ op: st.side > 0 ? '>' : '<', t: st.t.toFixed(1) });
+      $('result').replaceChildren(div(['mistakes: ', ['span', `${n} of 24`, n ? 'changed' : 'k-pass']]));
+      $('why').textContent = why();
+      canvas.setAttribute('aria-label', `The 24 messages ${st.lifted ? `on the parabola, with the level line at height ${st.b}` : `on the line, with the cut at ${K.fmt(st.t, 1)}`}: ${n} mistakes.`);
+      stage.resize();
+      if (st.lifted && !n && !told) { told = true; document.dispatchEvent(new CustomEvent('k:solved', { detail: 'line' })); }
+    }
+    $('lift').addEventListener('click', () => {
+      st.lifted = true;
+      if (!K.reduced.matches) { st.anim = { u: 0 }; loop.start(); }
+      render(); $('b').focus();
+    });
+    $('side').addEventListener('click', () => { st.side = -st.side; render(); });
+    $('t').addEventListener('input', () => { st.t = Number($('t').value) / 2; render(); });
+    $('b').addEventListener('input', () => { st.b = Number($('b').value); render(); });
+    $('reset').addEventListener('click', () => {
+      Object.assign(st, START); $('t').value = '0'; $('b').value = '20';
+      render(); $('t').focus();
+    });
+    render();
+  }
+
+  function mountKernels() {
+    const { host, $ } = parts('lab-kernels');
+    const show = K.hold(host);
+    const st = { kernel: 'linear' };
+    const kNow = () => KERNELS1.find(k => k.id === st.kernel);
+    const buttons = kernelButtons($('kernels'), KERNELS1, id => { st.kernel = id; render(); });
+    $('lines-ol').append(...LINES.map(l => { const li = document.createElement('li'); li.textContent = `${l.name} ${text(l.ws)} (${l.y > 0 ? 'junk' : 'keep'})`; return li; }));
+    const code = K.code($('code'), '# a, b: sets of words\ndef K(a, b):\n    return {body}');
 
     function gramOf(k) { const L = levelsOf(k); return LINES.map(a => LINES.map(b => L[shared(a.set, b.set)])); }
 
-    function drawMail(s) {
+    function draw(s) {
       const { pen, c, w } = s, fig = size('--text-fig'), micro = size('--text-micro');
       const k = kNow(), G = gramOf(k), top = Math.max(...G.map(r => Math.max(...r))), res = DATA.act1[k.id];
       const { wide, cs } = mailLayout(w);
       const gx = wide ? 40 : Math.round((w - 12 * cs) / 2 + 10), gy = 46;
-      label(s, `Gram matrix G, 12 × 12`, wide ? 8 : gx - 26, 18, { color: c.ink, size: micro, font: 'ui', weight: 600, align: 'left' });
+      label(s, 'Gram matrix G, 12 × 12', wide ? 8 : gx - 26, 18, { color: c.ink, size: micro, font: 'ui', weight: 600, align: 'left' });
       LINES.forEach((l, i) => {
         label(s, l.name, gx - 8, gy + i * cs + cs / 2 + 4, { color: c.soft, size: fig, align: 'right', min: 2 });
         label(s, l.name, gx + i * cs + cs / 2, gy - 6, { color: c.soft, size: fig });
         G[i].forEach((v, j) => pen.rect(gx + j * cs + 0.5, gy + i * cs + 0.5, cs - 1, cs - 1, c.ink, 0.06 + 0.88 * v / top));
       });
-      if (k.id === 'linear' && st.predicted) {
+      if (k.id === 'linear') {
         s.ctx.strokeStyle = c.accent; s.ctx.lineWidth = 2; s.ctx.strokeRect(gx - 1, gy - 1, 4 * cs + 2, 4 * cs + 2);
         label(s, 'A, B, C, D: equal sums', gx, gy + 12 * cs + 18, { color: c.accentInk, size: fig, align: 'left', weight: 600 });
       }
       const ox = wide ? gx + 12 * cs + 48 : 8, oy = wide ? 46 : gy + 12 * cs + 50, avail = w - ox - 12;
       const junkCols = wide ? 12 : 6, keepCols = wide ? 22 : 11, sp = Math.min(wide ? 19 : 28, avail / keepCols), r = 5;
-      const wrong = new Set(st.predicted ? res.wrong : []), pinned = st.pinned && st.pinned.kernel ? new Set(DATA.act1[st.pinned.kernel].wrong) : null;
+      const wrong = new Set(res.wrong);
       const groups = [{ title: '12 junk lines', items: ALL.map((a, i) => i).filter(i => ALL[i].y > 0), cols: junkCols }, { title: '44 keep lines', items: ALL.map((a, i) => i).filter(i => ALL[i].y < 0), cols: keepCols }];
       let y = oy;
       groups.forEach(g => {
@@ -259,15 +303,65 @@
           const px = ox + sp / 2 + (n % g.cols) * sp, py = y + 8 + Math.floor(n / g.cols) * 26;
           point(s, px, py, ALL[idx].y > 0, c.ink, r);
           if (TRAINED.has(idx)) pen.line([[px - 5, py + 10], [px + 5, py + 10]], c.soft, 2);
-          if (pinned && pinned.has(idx)) pen.line(Array.from({ length: 25 }, (_, q) => [px + 11 * Math.cos(q / 24 * Math.PI * 2), py + 11 * Math.sin(q / 24 * Math.PI * 2)]), c.input, 1.5, [3, 3]);
           if (wrong.has(idx)) pen.ring(px, py, 8, c.accent, 2);
         });
         y += 8 + Math.ceil(g.items.length / g.cols) * 26 + 30;
       });
-      if (!st.predicted) label(s, 'mistakes locked until you predict', ox, y - 16, { color: c.soft, size: fig, align: 'left' });
     }
+    const canvas = $('mail');
+    const stage = K.stage(canvas, draw, { height: w => (mailLayout(w).wide ? 300 : mailLayout(w).cs * 12 + 334) });
 
-    function drawFix(s) {
+    function why() {
+      const k = kNow(), res = DATA.act1[k.id], wr = res.wrong.map(i => ALL[i]);
+      const missed = wr.filter(a => a.y > 0).length, flagged = wr.length - missed;
+      const named = wr.length <= 4 ? `: ${list(wr.map(a => `${text(a.ws)} (a ${a.y > 0 ? 'junk' : 'keep'} line)`))}` : '';
+      const tail = `On all 56 lines it gets ${wr.length} wrong${named}: ${missed} junk missed and ${flagged} keep flagged.`;
+      if (k.id === 'linear') return `The linear kernel, 1 + shared words, is a halfspace on single words. A, B, C and D have equal sums, so at least one of them must be wrong. This run ends with ${res.train}, ${list(LINES.filter(l => res.wrong.includes(DATA.all.findIndex(a => a.join() === l.ws.join()))).map(l => l.name))}. ${tail} Weights on single words see winner with verify the way they see winner with claim.`;
+      if (k.kind === 'poly') return `Degree ${k.par}: a feature space of ${dimOf(k)} coordinates, where a pair such as winner and claim has its own. Training ends with 0 mistakes on the twelve. ${tail} With twelve training lines, several kernels can tie or nearly tie here. What separates them is the number of labels each can certify.`;
+      const L = levelsOf(k);
+      return `Gaussian, σ = ${k.par}: a line one word away scores ${fmtK(L[2])}, a line with nothing in common ${fmtK(L[0])}. ${k.par < 1 ? 'Every other line looks far, so the Gram matrix is nearly the identity.' : k.par > 1 ? 'Every line looks fairly close to every other, so the pair that matters counts for little.' : 'Lines that share two words look close, lines that share none look far.'} Training ends with 0 mistakes on the twelve. ${tail}${k.par > 1 ? '' : ' With twelve training lines, a tie in this count says little. What separates kernels is the number of labels each can certify.'}`;
+    }
+    function render() {
+      const k = kNow(), res = DATA.act1[k.id];
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === st.kernel)));
+      code({ body: k.kind === 'poly' ? `(1 + len(a & b)) ** ${k.par}` : `math.exp(-len(a ^ b) / (2 * ${k.par}))` });
+      $('result').replaceChildren(
+        div([`${k.label} · numbers the learner keeps: 12 coefficients, ${res.nonzero} of them nonzero, plus the 12 lines`]),
+        div(['wrong on the 56 lines: ', ['span', String(res.wrong.length), res.wrong.length > 3 ? 'changed' : '']]));
+      $('why').textContent = why();
+      canvas.setAttribute('aria-label', `Gram matrix of the twelve training lines for ${k.label}, and the 56 possible lines, ${res.wrong.length} of them mislabelled.`);
+      stage.resize();
+    }
+    $('reset').addEventListener('click', () => { st.kernel = 'linear'; render(); buttons[0].focus(); });
+    const q = document.createElement('div');
+    $('ask').replaceChildren(q);
+    K.ask(q, {
+      question: 'Predict first. A filter with weights on single words is trained on twelve subject lines, A, B, C and D among them, so it must get at least one of those wrong. On all 56 possible three-word lines (12 junk, 44 keep), how many does it mislabel? Calling every line keep would mislabel exactly 12.',
+      options: [['fewer', 'fewer than 12: it beats calling everything keep'], ['twelve', 'exactly 12'], ['more', 'more than 12: worse than calling everything keep'], ['forced', 'only 1 or 2, the ones A to D force']],
+      right: 'more',
+      hints: {
+        fewer: 'That needs it to catch junk by its single words. A line with winner and verify looks the same kind of thing to it as one with winner and claim.',
+        twelve: 'Think about the unseen lines that carry two trigger words that are not a pair.',
+        forced: 'That means it is right on all 44 lines it never saw. Lines like claim verify meeting carry two trigger words and no pair.',
+      },
+      explain: 'Worse: 16 of 56. It misses 5 of the 12 junk lines and flags 11 of the 44 keep lines. Now switch kernels and watch the count.',
+      onSolved: () => { show('go'); render(); },
+      focusAfter: () => buttons[0],
+    });
+  }
+
+  function mountFix() {
+    const { host, $ } = parts('lab-fix');
+    const show = K.hold(host);
+    const st = { kernel: 'linear', m: 1000, ci: 0, tries: 0, checks: [], last: null, streak: 0, done: false, out: false, passes: [] };
+    const kNow = () => KERNELS2.find(k => k.id === st.kernel);
+    const caseNow = () => DATA.cases[st.ci % DATA.cases.length];
+    const E = () => Math.round(caseNow() * 100);
+    const cheapest = () => Math.min(...KERNELS2.map(k => needed(k, E())));
+    let before = null;
+    const buttons = kernelButtons($('kernels'), KERNELS2, id => { st.kernel = id; render(); });
+    const code = K.code($('code'), ['kernel = "{kernel}"', 'm = {m}    # labels', 'T = m        # training steps', '{lam}']);
+    function draw(s) {
       const { pen, c, w, h } = s, fig = size('--text-fig');
       const P = { left: 52, right: w - 20, top: 72, bottom: h - 44 };
       const X = m => P.left + (P.right - P.left) * m / DATA.budget, Y = v => P.bottom - (P.bottom - P.top) * clamp(v, 0, 1);
@@ -277,15 +371,14 @@
       label(s, 'labels m →', P.right, P.bottom + 34, { color: c.soft, size: fig, align: 'right' });
       [0, 0.5, 1].forEach(v => label(s, v ? String(v) : '0', P.left - 6, Y(v) + 4, { color: c.soft, size: fig, align: 'right', min: 2 }));
       label(s, 'bound or error', 8, 14, { color: c.soft, size: fig, align: 'left' });
-      label(s, 'past 1', 8, P.top - 17, { color: c.soft, size: fig, align: 'left' });
+      label(s, 'past 1', P.right, P.top + 2, { color: c.soft, size: fig, align: 'right' });
       pen.line([[P.left, P.top - 12], [P.right, P.top - 12]], c.rule, 1, [2, 4]);
       const eps = caseNow();
       pen.line([[P.left, Y(eps)], [P.right, Y(eps)]], c.soft, 2, [7, 5]);
       label(s, `target ε = ${eps}`, P.right, Y(eps) + 16, { color: c.soft, size: fig, align: 'right' });
-      if (!st.predicted) { label(s, 'locked until you predict', (P.left + P.right) / 2, P.top + 30, { color: c.soft, size: fig }); return; }
       const won = st.done && st.last && st.last.pass;
       if (won) {
-        const k = KS.find(q => q.id === st.last.kernel), pts = [];
+        const k = KERNELS2.find(q => q.id === st.last.kernel), pts = [];
         for (let m = 600; m <= DATA.budget; m += 100) pts.push([X(m), Y(boundOf(k, m))]);
         pen.line(pts, c.ok, 1.5, [5, 4]);
         const n = needed(k, E());
@@ -295,112 +388,29 @@
       st.checks.forEach((q, i) => {
         const x = X(q.m), latest = i === st.checks.length - 1, color = q.pass ? c.ok : c.accent;
         pen.dot(x, Y(q.err), 4.5, c.ink);
-        if (q.bound === null) label(s, 'no certificate', x, 40, { color: c.accentInk, size: fig, weight: latest ? 600 : 400 });
-        else if (q.bound > 1) { diamond(s, x, 34, color); label(s, `${sci(q.need)} needed`, x, 58, { color: q.pass ? c.ok : c.accentInk, size: fig, weight: latest ? 600 : 400 }); }
+        if (q.bound === null) { if (latest) label(s, 'no certificate', x, 40, { color: c.accentInk, size: fig, weight: 600 }); }
+        else if (q.bound > 1) { diamond(s, x, 34, color); if (latest) label(s, `${sci(q.need)} needed`, x, 54, { color: c.accentInk, size: fig, weight: 600 }); }
         else diamond(s, x, Y(q.bound), color, q.pass);
         pen.line([[x, P.bottom - 3], [x, P.bottom + 3]], c.ink, 1.5);
       });
     }
 
-    const lineCanvas = $('line'), mailCanvas = $('mail');
-    const lineStage = explore ? K.stage(lineCanvas, drawLine, { height: w => (w < 560 ? 300 : 270) }) : null;
-    const mailStage = K.stage(mailCanvas, s => (explore ? drawMail(s) : drawFix(s)), {
-      height: w => (explore ? (mailLayout(w).wide ? 300 : mailLayout(w).cs * 12 + 334) : (w < 560 ? 330 : 300)),
-    });
-    const loop = explore ? K.loop(host, dt => {
-      if (!st.anim) { loop.stop(); return; }
-      st.anim.u = clamp(st.anim.u + st.anim.dir * dt / 1.4);
-      lineStage.redraw();
-      if ((st.anim.dir > 0 && st.anim.u >= 1) || (st.anim.dir < 0 && st.anim.u <= 0)) { st.anim = null; loop.stop(); render(); }
-    }) : null;
-    function animateLift(dir) {
-      if (K.reduced.matches) { st.anim = null; return; }
-      st.anim = { u: dir > 0 ? 0 : 1, dir }; loop.start();
-    }
-
-    function lineWhy() {
-      if (!st.predicted) return 'Answer the question above to open the lab.';
-      const R = lineMistakes(st.lifted, st.side, st.t, st.b), n = R.wrong.length;
-      if (!st.lifted) {
-        const all = st.side > 0 ? st.t < -10 : st.t > 10, none = st.side > 0 ? st.t >= 10 : st.t <= -10;
-        if (all) return `Every point is on the +1 side, so the 5 middle points are wrong. That is the best any threshold does: the +1 points sit on both sides of the middle, and a threshold has only one +1 side. Now lift the line.`;
-        if (none) return `Every point is on the −1 side, so all 16 outer points are wrong.`;
-        return `${n} mistakes: whichever way the threshold faces, it calls one whole end of the line −1, and both ends hold +1 points. No threshold beats 5 mistakes. Lift the line to give the rule a second coordinate.`;
-      }
-      const b = st.b;
-      if (b < 4) return `Below height 4: ${list(R.wrong.map(x => (x < 0 ? `${MINUS}${-x}` : String(x))))} sit above the line, so they are called +1 and are wrong.`;
-      if (b === 4) return `Exactly at height 4: x = ${MINUS}2 and 2 sit on the line. Their score is 0, which counts as ${MINUS}1 and happens to be right, but they have no room at all.`;
-      if (b < 9) return `Between heights 4 and 9 every point is on its own side: 0 mistakes, and the closest point sits ${R.gap.toFixed(2)} from the line. The rule is linear in the plane and quite nonlinear on the line.`;
-      if (b === 9) return `Exactly at height 9: x = ${MINUS}3 and 3 sit on the line. Their score is 0, which counts as ${MINUS}1, so both are wrong.`;
-      return `Above height 9: x = ${MINUS}3 and 3, at height 9, fall below the line and are called ${MINUS}1.`;
-    }
-    function lineRender() {
-      const on = st.predicted, R = lineMistakes(st.lifted, st.side, st.t, st.b);
-      ['lift', 'side', 't', 'b'].forEach(k => { $(k).disabled = !on; });
-      $('side').disabled = !on || st.lifted;
-      $('lift').setAttribute('aria-pressed', String(st.lifted));
-      $('t-box').hidden = st.lifted; $('b-box').hidden = !st.lifted;
-      $('side').textContent = `Positive side: ${st.side > 0 ? 'right' : 'left'} of t`;
-      $('t-out').textContent = K.fmt(st.t, 1); $('b-out').textContent = st.b.toFixed(2);
-      $('key-strip').hidden = !st.lifted; $('key-linepin').hidden = !(st.pinned && st.pinned.line);
-      const rule = st.lifted ? `+1 when x² ${MINUS} ${st.b.toFixed(2)} > 0, w = (0, 1)` : `+1 when x ${st.side > 0 ? '>' : '<'} ${K.fmt(st.t, 1)}`;
-      $('line-result').replaceChildren(on ? div([`${rule} · mistakes: `, ['span', `${R.wrong.length} of 21`, R.wrong.length ? 'changed' : 'k-pass'], st.lifted && !R.wrong.length ? ` · closest point ${R.gap.toFixed(2)} from the line` : '']) : div(['locked until you predict']));
-      $('line-why').textContent = lineWhy();
-      lineCanvas.setAttribute('aria-label', `The 21 points ${st.lifted ? `on the parabola, with the line at height ${st.b.toFixed(2)}` : `on the line, with the threshold at ${K.fmt(st.t, 1)}`}: ${R.wrong.length} mistakes.`);
-    }
-
-    function mailWhy() {
-      if (!st.predicted) return '';
-      const k = kNow(), res = DATA.act1[k.id], wr = res.wrong.map(i => ALL[i]);
-      const missed = wr.filter(a => a.y > 0).length, flagged = wr.length - missed;
-      const named = wr.length <= 4 ? `: ${list(wr.map(a => `${text(a.ws)} (a ${a.y > 0 ? 'junk' : 'keep'} line)`))}` : '';
-      const tail = `${wr.length} of 56 wrong${named}, ${missed} junk missed and ${flagged} keep flagged.`;
-      if (k.id === 'linear') return `The linear kernel, 1 + shared words, is a halfspace on single words. A, B, C and D have equal sums, so training ends with ${res.train} of them wrong, ${list(LINES.filter(l => res.wrong.includes(DATA.all.findIndex(a => a.join() === l.ws.join()))).map(l => l.name))}, and on all 56 lines it gets ${tail} Weights on single words see winner with verify the way they see winner with claim.`;
-      if (k.kind === 'poly') return `Degree ${k.par}: each line has ${dimOf(k)} coordinates, one per list of ${k.par} picks from the 8 words and the constant, and a pair such as winner and claim gets its own. Training ends with 0 mistakes; ${tail} The learner still keeps only 12 coefficients, ${res.nonzero} of them nonzero.`;
-      const L = levelsOf(k);
-      return `Gaussian, σ = ${k.par}: a line one word away scores ${fmtK(L[2])}, a line with nothing in common ${fmtK(L[0])}. ${k.par < 1 ? 'Every other line looks far, so the Gram matrix is nearly the identity and each training line labels only itself and its close neighbours.' : k.par > 1 ? 'Every line looks fairly close to every other, so nearness in words drowns the pair that matters.' : 'Lines that share two words look close, lines that share none look far.'} Training ends with 0 mistakes; ${tail}`;
-    }
-    function mailRender() {
-      const on = st.predicted, k = kNow(), res = DATA.act1[k.id], L = levelsOf(k);
-      buttons.forEach(b => { b.disabled = !on; b.setAttribute('aria-pressed', String(b.dataset.id === st.kernel)); });
-      $('kernel-note').textContent = 'Twelve training lines over eight words (winner, claim, verify, password, lunch, meeting, invoice, report), A to L, five junk and seven keep; A, B, C and D are the four messages from the opening. Pick a kernel: the lab trains KernelSGD-SoftSVM on the twelve with λ = 0.0137, T = 2,000 and seed 0, then labels all 56 possible three-word lines.';
-      $('key-mailpin').hidden = !(st.pinned && st.pinned.kernel);
-      const lines = [];
-      if (!on) lines.push(div(['locked until you predict']));
-      else {
-        lines.push(div([`${KS.find(q => q.id === st.kernel).label} · coordinates per line: ${dimOf(k)} · numbers the learner keeps: 12 coefficients, ${res.nonzero} nonzero, plus the 12 lines`]));
-        lines.push(div([`Gram entries for 3, 2, 1, 0 shared words: ${[3, 2, 1, 0].map(c => fmtK(L[c])).join(', ')} · training mistakes: ${res.train} · wrong on the 56 lines: `, ['span', String(res.wrong.length), res.wrong.length > 3 ? 'changed' : ''], '']));
-      }
-      $('result').replaceChildren(...lines);
-      $('why').textContent = mailWhy();
-      $('compare').hidden = !st.pinned;
-      if (st.pinned) {
-        const p = st.pinned, pk = KS.find(q => q.id === p.kernel), pr = DATA.act1[p.kernel], pl = lineMistakes(p.line.lifted, p.line.side, p.line.t, p.line.b);
-        const nowl = lineMistakes(st.lifted, st.side, st.t, st.b);
-        const ruleOf = q => (q.lifted ? `height b = ${q.b.toFixed(2)}` : `threshold ${K.fmt(q.t, 1)}, +1 ${q.side > 0 ? 'right' : 'left'}`);
-        const same = p.kernel === st.kernel ? ' Same kernel as the pin.' : pr.wrong.length < res.wrong.length ? ' The pinned kernel mislabels fewer lines.' : pr.wrong.length > res.wrong.length ? ' This kernel mislabels fewer lines than the pinned one.' : ' Same count, different lines.';
-        $('compare').textContent = `Pinned: ${ruleOf(p.line)} (${pl.wrong.length} mistakes) and ${pk.label} (${pr.wrong.length} of 56 wrong). Now: ${ruleOf(st)} (${nowl.wrong.length}) and ${k.label} (${res.wrong.length} of 56).${same}`;
-      }
-      mailCanvas.setAttribute('aria-label', `Gram matrix of the twelve training lines for ${k.label}, and the 56 possible lines${on ? `, ${res.wrong.length} of them mislabelled` : ''}.`);
-    }
-
-    function fixWhy() {
+    function why() {
       const q = st.last, eps = caseNow();
-      if (!st.predicted) return 'Answer the question above to open the controls.';
       if (!q) return `Pick a kernel and a label count, then press Train and check. ${CHECKS} checks this month.`;
-      const k = KS.find(z => z.id === q.kernel);
+      const k = KERNELS2.find(z => z.id === q.kernel);
+      const also = 'Either way, the measured error is not a promise for next month.';
+      const tooDear = q.need > SLACK * cheapest();
       let why;
-      if (q.pass) why = `Certified: with ρ = ${k.rho} and B = ${k.B.toFixed(3)}, the bound at ${num(q.m)} labels is ${q.bound.toFixed(3)} ≤ ${eps}, within 5% of the fewest labels it needs, and the measured error is ${pct(q.err)}.`;
-      else if (k.B === null) why = `No halfspace on single words separates A, B, C and D: their sums are equal. Worse, every comparison vector pays an average hinge loss of at least ${DATA.linearFloor} on this mail, so the bound stays above ${DATA.linearFloor} at any number of labels. The measured error, ${pct(q.err)}, comes with no promise for next month.`;
-      else if (k.kind === 'gauss') why = `Measured error ${pct(q.err)}, but the best certificate the lab knows for this kernel, B = ${sci(k.B)} with ρ = 1, needs ${sci(q.need)} labels at ε = ${eps}, more than the ${num(DATA.possible)} possible lines. Nearness in words does not line up with pairs, so no small separator is known, and a low error without a certificate is luck.`;
-      else if (q.need > DATA.budget) why = `Smaller B, larger ρ: ρB = ${(k.rho * k.B).toFixed(3)} for degree ${k.par}, which needs more labels than the budget of ${num(DATA.budget)} at ε = ${eps}.`;
-      else if (!q.cert) why = `The bound certifies ${q.bound.toFixed(3)} at ${num(q.m)} labels, above ε = ${eps}. The certificate is ρ = ${k.rho}, B = ${k.B.toFixed(3)}: you need m ≥ 8ρ²B²/ε².`;
-      else if (k.par !== 2) why = `Certified at ${q.bound.toFixed(3)} with ${num(q.m)} labels, but ρB = ${(k.rho * k.B).toFixed(3)} for degree ${k.par}. Operations pays for every label, and a kernel with a smaller ρB certifies the same ε with fewer.`;
-      else if (q.m > SLACK * q.need) why = `Certified at ${q.bound.toFixed(3)} ≤ ${eps}, but ${num(q.m)} labels is more than the certificate asks for. Operations pays for every label: ship with the fewest that certify, within 5%.`;
-      else why = `The certificate holds, but the measured error ${pct(q.err)} is above ε = ${eps}. Try again.`;
-      if (q.pass && st.solved && st.streak === STREAK) why += ` That is ${STREAK} months in a row.`;
-      else if (q.pass && st.solved) why += ` ${st.streak} months in a row. Press Try another month for more.`;
-      else if (q.pass) why += ` ${st.streak} of ${STREAK} months in a row. Press Next month.`;
+      if (q.pass) why = `Certified: with ρ = ${k.rho} and B = ${k.B.toFixed(3)}, the bound at ${num(q.m)} labels is ${q.bound.toFixed(3)} ≤ ${eps}, you paid at most 5% over the cheapest certificate here, and the measured error is ${pct(q.err)}.`;
+      else if (k.B === null) why = `No halfspace on single words separates winner with claim and verify with password from the look-alikes. Worse, every comparison vector pays an average hinge loss of at least ${DATA.linearFloor} on this mail, and even the best one gives a bound of about 0.49 at ${num(DATA.budget)} labels, far above ε = ${eps}. ${also}`;
+      else if (q.need > DATA.budget) why = `This kernel’s certificate needs ${sci(q.need)} labels at ε = ${eps} (8ρ²B²/ε² with ρ = ${k.rho}, B = ${len(k.B)}), and your budget is ${num(DATA.budget)}. ${also}`;
+      else if (!q.cert) why = `The bound certifies ${q.bound.toFixed(4)} at ${num(q.m)} labels, above ε = ${eps}. You need m ≥ 8ρ²B²/ε² with ρ = ${k.rho}, B = ${k.B.toFixed(3)}.${tooDear ? ' And before you buy more: another kernel here is more than 5% cheaper.' : ''}`;
+      else if (tooDear) why = `Certified at ${q.bound.toFixed(3)} ≤ ${eps}, but this kernel’s certificate starts at ${num(q.need)} labels, and another kernel’s here is more than 5% cheaper. Operations pays for every label.`;
+      else if (q.m > SLACK * cheapest()) why = `Certified at ${q.bound.toFixed(3)} ≤ ${eps}, and this kernel is cheap enough, but ${num(q.m)} labels is more than you need to pay. Its certificate starts at ${num(q.need)}.`;
+      else why = `The certificate holds, but the measured error ${pct(q.err)} is above ε = ${eps}, so nothing ships.`;
+      if (q.pass && st.streak === 1) why += ` 1 of ${STREAK} months in a row. Press Next month.`;
+      else if (q.pass) why += ` ${st.streak} months in a row. Press Try another month for more.`;
       else if (st.out) why += ` That was check ${CHECKS} of ${CHECKS}: this month ships nothing, and the streak starts again. Press Start again with the next month.`;
       else why += ` Check ${st.tries} of ${CHECKS}.`;
       return why;
@@ -420,122 +430,78 @@
       };
       counting = requestAnimationFrame(step);
     }
-    const BEFORE = { through: null };
-    function fixRender() {
-      const on = st.predicted, k = kNow(), eps = caseNow();
-      $('task-text').textContent = `This month’s target: an expected true risk certified at most ε = ${eps}. The archive holds ${num(DATA.budget)} labelled subject lines, your budget. Pick a kernel and a label count m; the lab sets λ from the bound, trains KernelSGD-SoftSVM with T = m, and measures the error on ${num(DATA.test)} fresh lines. A month ships when the margin bound certifies ε with no more than 5% over the fewest labels its certificate needs, and the measured error agrees. ${CHECKS} checks a month; two months in a row and the filter ships.`;
-      $('streak').textContent = `Month ${st.ci + 1}, ε = ${eps} · checks left: ${CHECKS - st.tries} of ${CHECKS} · months in a row: ${st.solved ? st.streak : `${st.streak} of ${STREAK}`}`;
-      buttons.forEach(b => { b.disabled = !on || st.done; b.setAttribute('aria-pressed', String(b.dataset.id === st.kernel)); });
-      $('m').disabled = !on || st.done; $('train').disabled = !on || st.done;
+    function render() {
+      const k = kNow(), eps = caseNow();
+      $('task').textContent = `This month’s target: an expected error certified at most ε = ${eps}. The archive holds ${num(DATA.budget)} labelled subject lines. Pick a kernel and a label count m. The lab sets λ from the bound, trains kernel SGD with T = m, and measures the error on ${num(DATA.test)} fresh lines. A month ships when the margin bound certifies ε, you pay at most 5% more labels than the cheapest certificate any kernel here gets, and the measured error is below ε too. Every certificate comes from one rule, your 2x₁x₂ + 2x₃x₄ − 1, written in that kernel’s space (linear has none). A shorter separator may exist, and nobody has to find the best one. ${CHECKS} checks a month. Two months in a row ship the filter.`;
+      $('streak').textContent = `Month ${st.ci + 1}, ε = ${eps} · checks left: ${CHECKS - st.tries} of ${CHECKS} · months in a row: ${st.streak}, you need ${STREAK}`;
+      buttons.forEach(b => { b.disabled = st.done; b.setAttribute('aria-pressed', String(b.dataset.id === st.kernel)); });
+      $('m').disabled = st.done; $('train').disabled = st.done;
       $('m-out').textContent = num(st.m);
       $('another').hidden = !st.done;
-      $('another').textContent = st.solved ? 'Try another month' : st.out ? 'Start again with the next month' : 'Next month';
-      const cert = k.B === null ? `no separator exists; ρ = ${k.rho}` : `ρ = ${k.rho}, B = ${k.kind === 'gauss' ? sci(k.B) : k.B.toFixed(3)}${k.kind === 'gauss' ? ' (the separator 2x₁x₂ + 2x₃x₄ − 1 in this kernel’s space)' : ''}`;
-      $('kernel-note').textContent = `The world: three-word subject lines from ${num(DATA.d)} words; junk when winner and claim both appear, or verify and password. ${on ? `Certificate for ${k.label}: ${cert}.` : ''}`;
+      $('another').textContent = st.out ? 'Start again with the next month' : st.streak >= STREAK ? 'Try another month' : 'Next month';
+      const cert = k.B === null ? `no separator exists. ρ = ${k.rho}` : `ρ = ${k.rho}, B = ${len(k.B)}`;
+      $('note').textContent = `The mail: three-word subject lines from ${num(DATA.d)} words. Certificate for ${k.label}: ${cert}.`;
+      const kname = k.kind === 'poly' ? `polynomial, degree ${k.par}` : `gaussian, sigma ${k.par}`;
+      const Btext = k.B === null ? '' : len(k.B);
+      code({ kernel: kname, m: num(st.m).replace(',', '_'), lam: k.B === null ? '# no certificate, so no best lam from the bound' : `lam = sqrt(2 * ${k.rho}**2 / (${Btext}**2 * m))` });
       const lines = [];
-      if (!on) lines.push(div(['locked until you predict']));
-      else if (!st.last) lines.push(div([`${k.label}, m = ${num(st.m)} · not checked yet: ${CHECKS - st.tries} checks left this month`]));
+      if (!st.last) lines.push(div([`${k.label}, m = ${num(st.m)} · not checked yet`]));
       else {
         const q = st.last;
-        lines.push(div([`last check: ${q.label}, m = ${num(q.m)}, λ = ${small(q.lam / 2)} (SGD runs with 2λ) · bound: `, ['span', q.bound === null ? 'none' : q.bound > 1 ? `${sci(q.need)} labels needed` : q.bound.toFixed(3), q.pass ? 'k-pass' : 'changed']]));
+        lines.push(div([`last check: ${q.label}, m = ${num(q.m)}, λ = ${small(q.lam / 2)} · bound: `, ['span', q.bound === null ? 'none' : q.bound > 1 ? `${sci(q.need)} labels needed` : q.bound.toFixed(3), q.pass ? 'k-pass' : 'changed']]));
         lines.push(div([`measured error on ${num(DATA.test)} fresh lines: ${pct(q.err)} (${num(q.wrong)} wrong) · junk let into the inbox: ${num(q.through)}`]));
       }
       $('result').replaceChildren(...lines);
-      $('why').textContent = fixWhy();
-      $('win').hidden = !st.solved;
-      if (st.solved) {
-        $('win-rounds').textContent = st.passes.slice(-STREAK).map(z => `Month ${z.month}, ε = ${z.eps}: degree 2 with ${num(z.m)} labels, bound ${z.bound.toFixed(3)}, measured error ${pct(z.err)}`).join('. ') + '.';
-        countDown($('win-now'), BEFORE.through, st.passes[st.passes.length - 1].through, st.passes.length);
-        $('win-story').textContent = `Before, the linear filter on 1,000 labels let ${num(BEFORE.through)} of these phishing lines into the inbox. The new filter stores one coefficient per training line and never builds a single pair coordinate, and the certificate pinned above the desk says, before anyone trains, that it will hold.`;
+      $('why').textContent = why();
+      const won = st.streak >= STREAK && st.done && !st.out;
+      $('win').hidden = !won;
+      if (won) {
+        if (before === null) before = measure(KERNELS2[0], 1000).through;
+        $('win-rounds').textContent = st.passes.slice(-STREAK).map(z => `Month ${z.month}, ε = ${z.eps}: ${z.label} with ${num(z.m)} labels, bound ${z.bound.toFixed(3)}, measured error ${pct(z.err)}`).join('. ') + '.';
+        countDown($('win-now'), before, st.passes[st.passes.length - 1].through, st.passes.length);
+        $('win-story').textContent = `For comparison, the linear filter on 1,000 labels lets ${num(before)} of these phishing lines into the inbox. The new filter keeps one coefficient per training line and never builds a single pair coordinate, and its certificate could be computed before anyone trained. It is a promise about the exact soft-SVM answer, on average over training sequences. Your training run approximates that answer.`;
       }
-      mailCanvas.setAttribute('aria-label', `Month ${st.ci + 1}: bound and measured error for each check against the target ε = ${eps}.`);
+      canvas.setAttribute('aria-label', `Month ${st.ci + 1}: bound and measured error for each check against the target ε = ${eps}.`);
+      stage.resize();
     }
-
-    function render() {
-      if (explore) { lineRender(); mailRender(); lineStage.resize(); } else fixRender();
-      mailStage.resize();
-    }
-
-    if (explore) {
-      ['task', 'm-box', 'train-row', 'key-fix', 'another'].forEach(k => { $(k).hidden = true; });
-      const q = document.createElement('div');
-      $('ask').replaceChildren(q); $('ask').className = 'k-predict';
-      K.ask(q, {
-        question: 'Predict first. The twelve training lines include A, B, C and D from the opening, so the linear kernel must get at least one of them wrong. Trained on the twelve, how many of all 56 possible three-word lines does the linear filter mislabel? A filter that calls every line keep mislabels exactly the 12 junk lines.',
-        options: [['fewer', 'fewer than 12: it beats calling everything keep'], ['twelve', 'exactly 12'], ['more', 'more than 12: worse than calling everything keep'], ['forced', 'only 1 or 2, the mistakes A to D force']],
-        right: 'more',
-        hints: {
-          fewer: 'Fewer than 12 means it catches junk by its words. A line with winner and verify has the same kind of single words as one with winner and claim: which way do weights on single words push each?',
-          twelve: 'Exactly 12 would tie with calling everything keep. Think about the unseen lines that carry two trigger words that are not a pair.',
-          forced: 'Only 1 or 2 means it is right on all 44 lines it never saw. Lines like claim verify meeting carry two trigger words but no pair.',
-        },
-        explain: 'Worse: 16 of 56. It misses 5 of the 12 junk lines and flags 11 of the 44 keep lines as junk. Weights on single words see winner with verify the way they see winner with claim. Switch kernels to watch the count fall, and lift the line above.',
-        onSolved: () => { st.predicted = true; render(); },
-        focusAfter: () => $('lift'),
-      });
-      $('lift').addEventListener('click', () => { st.lifted = !st.lifted; animateLift(st.lifted ? 1 : -1); render(); });
-      $('side').addEventListener('click', () => { st.side = -st.side; render(); });
-      $('t').addEventListener('input', () => { st.t = Number($('t').value) / 2; render(); });
-      $('b').addEventListener('input', () => { st.b = Number($('b').value) / 4; render(); });
-      $('pin').addEventListener('click', () => { st.pinned = { kernel: st.kernel, line: { lifted: st.lifted, side: st.side, t: st.t, b: st.b } }; render(); });
-      $('reset').addEventListener('click', () => {
-        Object.assign(st, { lifted: false, side: 1, t: 0, b: 2, kernel: 'linear', pinned: null, anim: null });
-        $('t').value = '0'; $('b').value = '8';
-        render(); $('reset').focus();
-      });
-    } else {
-      ['line-part', 'key-mail', 'lines-list', 'pin', 'jump', 'reset'].forEach(k => { $(k).hidden = true; });
-      ['task', 'm-box', 'train-row', 'key-fix'].forEach(k => { $(k).hidden = false; });
-      $('kernel-head').textContent = 'Kernels on 1,000 words';
-      BEFORE.through = measure(KS[0], 1000).through;
-      const q = document.createElement('div');
-      $('ask').replaceChildren(q); $('ask').className = 'k-predict';
-      const g = KS.find(z => z.id === 'g128');
-      K.ask(q, {
-        question: `One prediction before you train. The Gaussian kernel can separate this junk: the separator 2x₁x₂ + 2x₃x₄ − 1 lives in its feature space too, with ρ = 1, but with a large norm B. Of σ = 2, 8, 32 and 128, the largest σ gives the smallest B. At ε = 0.2, how many labels does that best Gaussian certificate need?`,
-        options: [['under', 'fewer than 20,000: inside the budget'], ['mid', 'between 20,000 and a million'], ['big', `between a million and ${num(DATA.possible)}, the number of possible subject lines`], ['more', `more than ${num(DATA.possible)}: more labels than there are subject lines`]],
-        right: 'more',
-        hints: {
-          under: 'With ρ = 1 the labels needed are 8B²/0.04 = 200B². Fewer than 20,000 would need B below 10.',
-          mid: 'The labels needed are 200B², so this range means B between 10 and about 71.',
-          big: 'The labels needed are 200B², so this range means B between about 71 and 912.',
-        },
-        explain: `More: σ = 128 gives B = ${g.B.toFixed(1)}, so 200B² = ${num(needed(g, 20))} labels, more than the ${num(DATA.possible)} possible lines. Smaller σ is far worse: σ = 2 needs ${sci(needed(KS.find(z => z.id === 'g2'), 20))}. Now the month: start from the linear kernel at 1,000 labels, the filter that lets the phishing through.`,
-        onSolved: () => { st.predicted = true; render(); },
-        focusAfter: () => buttons[0],
-      });
-      $('m').value = String(st.m / 100);
-      $('m').addEventListener('input', () => { st.m = Number($('m').value) * 100; render(); });
-      $('train').addEventListener('click', () => {
-        if (!st.predicted || st.done) return;
-        const k = kNow(), m = st.m, eps = caseNow(), r = measure(k, m), need = needed(k, E()), cert = certifies(k, m, E());
-        const pass = k.id === 'poly2' && cert && m <= SLACK * need && r.err < eps;
-        const q = { kernel: k.id, label: k.label, m, bound: boundOf(k, m), need, cert, pass, ...r };
-        st.last = q; st.checks.push(q); st.tries += 1;
-        if (pass) {
-          st.done = true; st.streak += 1; st.passes.push({ month: st.ci + 1, eps, m, bound: q.bound, err: q.err, through: q.through });
-          if (st.streak >= STREAK) st.solved = true;
-        } else if (st.tries >= CHECKS) { st.done = true; st.out = true; st.streak = 0; st.passes = []; }
-        render();
-        if (st.solved && st.streak === STREAK && pass) document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
-        if (st.done) $('another').focus();
-      });
-      $('another').addEventListener('click', () => {
-        if (!st.done) return;
-        Object.assign(st, { ci: st.ci + 1, tries: 0, checks: [], last: null, done: false, out: false });
-        render(); buttons.find(b => b.dataset.id === st.kernel).focus();
-      });
-    }
-    render();
-    return { host };
+    const canvas = $('mail');
+    const stage = K.stage(canvas, draw, { height: w => (w < 560 ? 330 : 300) });
+    $('m').addEventListener('input', () => { st.m = Number($('m').value) * 100; render(); });
+    $('train').addEventListener('click', () => {
+      if (st.done) return;
+      const k = kNow(), m = st.m, eps = caseNow(), r = measure(k, m), need = needed(k, E()), cert = certifies(k, m, E());
+      const pass = cert && m <= SLACK * cheapest() && r.err < eps;
+      const q = { kernel: k.id, label: k.label, m, bound: boundOf(k, m), need, cert, pass, ...r };
+      st.last = q; st.checks.push(q); st.tries += 1;
+      if (pass) {
+        st.done = true; st.streak += 1; st.passes.push({ label: k.label, month: st.ci + 1, eps, m, bound: q.bound, err: q.err, through: q.through });
+      } else if (st.tries >= CHECKS) { st.done = true; st.out = true; st.streak = 0; st.passes = []; }
+      render();
+      if (pass && st.streak === STREAK) document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
+      if (st.done) $('another').focus();
+    });
+    $('another').addEventListener('click', () => {
+      if (!st.done) return;
+      Object.assign(st, { ci: st.ci + 1, tries: 0, checks: [], last: null, done: false, out: false });
+      render(); buttons.find(b => b.dataset.id === st.kernel).focus();
+    });
+    const q = document.createElement('div');
+    $('ask').replaceChildren(q);
+    K.ask(q, {
+      question: `Predict first. Your hand rule 2x₁x₂ + 2x₃x₄ − 1 certifies degree 2 at ε = 0.2 with 16,000 labels (ρ² = 16, B² = 5). The same rule can be written in a Gaussian kernel’s space too, at a price that depends on the width σ. Of the four widths here (0.5, 1.5, 4 and 32), what does the cheapest one cost?`,
+      options: [['none', 'more than 20,000 labels: no Gaussian fits the budget'], ['dearer', 'between 16,000 and 20,000: it fits, but costs more than degree 2'], ['cheaper', 'less than 16,000: cheaper than degree 2']],
+      right: 'cheaper',
+      hints: {
+        none: 'A Gaussian only sees how near two lines are. On three-word lines, though, nearness is a count of shared words, which is all your rule needs.',
+        dearer: 'Degree 2 was built for pairs, true. But the price is 8ρ²B²/ε², and a Gaussian has ρ = 1 where degree 2 has ρ = 4.',
+      },
+      explain: 'Yes: one width beats degree 2. Another costs more than a hundred times as much. The lab shows ρ and B for whichever kernel you pick, so compare prices before you buy. You start on the linear kernel at 1,000 labels.',
+      onSolved: () => { show('go'); render(); },
+      focusAfter: () => buttons[0],
+    });
   }
 
-  mount(document.getElementById('lab'), 'explore');
-  document.getElementById('start-act2').addEventListener('click', () => {
-    const m = document.getElementById('act2-mount'), host = document.createElement('div');
-    host.className = 'lab'; host.id = 'lab2';
-    m.replaceWith(host);
-    mount(host, 'fix');
-    host.querySelector('.k-ask button').focus();
-  });
+  mountLine();
+  mountKernels();
+  mountFix();
 })();

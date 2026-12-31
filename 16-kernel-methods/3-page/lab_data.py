@@ -16,7 +16,7 @@ LAM, STEPS = 0.0137, 2000
 ACT1 = [("linear", "poly", 1), ("poly2", "poly", 2), ("poly3", "poly", 3), ("poly4", "poly", 4),
         ("g025", "gauss", 0.25), ("g1", "gauss", 1), ("g4", "gauss", 4)]
 ACT2 = [("linear", "poly", 1), ("poly2", "poly", 2), ("poly3", "poly", 3), ("poly4", "poly", 4),
-        ("g2", "gauss", 2), ("g8", "gauss", 8), ("g32", "gauss", 32), ("g128", "gauss", 128)]
+        ("g05", "gauss", 0.5), ("g15", "gauss", 1.5), ("g4", "gauss", 4), ("g32", "gauss", 32)]
 D, BUDGET, TEST, ARCHIVE_SEED, TEST_SEED, DRAW_SEED = 1000, 20000, 10000, 16, 1616, 7
 CASES = [0.2, 0.25, 0.3, 0.22, 0.35]
 MASK = 0xFFFFFFFF
@@ -84,9 +84,10 @@ def certificate(kind, par):
             return {"rho": 2, "B": None, "u2": 41}
         c = 3 ** par - 2 * 2 ** par + 1
         return {"rho": 2 ** par, "B": math.sqrt(1 + 8 / c), "c": c}
-    q = math.exp(-1 / (2 * par))
-    a2, b2 = (1 + q) / 2, (1 - q) / 2
-    return {"rho": 1, "B": math.sqrt(4 * 0.25 / (a2 ** (D - 1) * b2) + 2 * 0.25 / (a2 ** (D - 2) * b2 ** 2))}
+    q, t = math.exp(-1 / par), math.expm1(1 / par)
+    for c in range(4):
+        assert math.isclose(math.exp(-(6 - 2 * c) / (2 * par)), q ** 3 * (1 + t) ** c)
+    return {"rho": 1, "B": math.sqrt(q ** -3 * (1 + 8 / t ** 2))}
 
 
 def needed(cert, eps):
@@ -195,15 +196,16 @@ def main():
     certs = {name: certificate(kind, par) for name, kind, par in ACT2}
     table = {name: [needed(c, e) if c["B"] else None for e in CASES] for name, c in certs.items()}
     assert table["poly2"][:2] == [16000, 10240] and table["poly3"][0] == 21334 and table["poly4"][0] == 59392
-    assert f"{table['g128'][0]:.3g}" == "1.85e+08" and table["g128"][0] > math.comb(D, 3)
+    assert table["g15"] == [14641, 9370, 6507, 12100, 4781]
+    cheapest = [min(table[n][i] for n in table if table[n][i]) for i in range(len(CASES))]
+    assert cheapest == table["g15"] and table["poly2"][0] > 1.05 * cheapest[0]
     data = {
         "words": WORDS, "lines": [[sorted(S[i][0]), S[i][1], i] for i in SHOWN],
         "all": [sorted(x) for x in ALL], "allY": [label(x) for x in ALL], "act1": a1,
         "act2": {name: {"kind": kind, "par": par, **certs[name]} for name, kind, par in ACT2},
         "linearFloor": floor, "cases": CASES, "d": D, "budget": BUDGET, "test": TEST,
         "seeds": {"archive": ARCHIVE_SEED, "test": TEST_SEED, "draw": DRAW_SEED},
-        "possible": math.comb(D, 3),
-    }
+            }
     Path(__file__).with_name("lab-data.js").write_text("window.LAB_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")
     for name in a1:
         print(name, a1[name]["train"], len(a1[name]["wrong"]), a1[name]["nonzero"], a1[name]["sum"])
@@ -213,7 +215,7 @@ def main():
         arch, test = world(ARCHIVE_SEED, BUDGET), world(TEST_SEED, TEST)
         print("junk share", sum(y > 0 for *_, y in arch) / BUDGET, sum(y > 0 for *_, y in test))
         for name, kind, par in ACT2:
-            print(name, [(m, *measured(arch, test, kind, par, m)) for m in (1000, 5300, 16000, 20000)])
+            print(name, [(m, *measured(arch, test, kind, par, m)) for m in (1000, 4800, 6600, 9400, 12100, 14700, 20000)])
 
 
 if __name__ == "__main__":
