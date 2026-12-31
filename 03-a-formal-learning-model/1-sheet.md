@@ -67,7 +67,7 @@ Problems (on the page with a hint and a full solution):
 
 Next bug: the lab kept its promise by simulation, because it knew \(\mathcal D\). Then the Monday dashboard: the team ships the top row, it says 18% wrong, and production disagrees. Why does the winner flatter? (Lesson 4, uniform convergence: Chapter 4, Lemma 4.2, Hoeffding, finite classes are agnostic PAC learnable.)
 
-Checks (every number in the prose, with its source; scripts in `/private/tmp/claude-502/-Users-cleiton-loiola-personal/10412219-6ffb-4586-aa42-9a1b7eaa0636/scratchpad/lesson3/`, outputs `check.out`, `budget.out`, `ex4.out`):
+Checks (every number in the prose, with its source; scripts, not kept in this repository, outputs `check.out`, `budget.out`, `ex4.out`):
 - Book map for every prose claim (PDF page = printed page), for the book-check agents:
   - "The learner that gave up", "What the last learner promised": Corollary 2.3 and the realizable proof, pp. 38 to 41; accuracy and confidence parameters, pp. 38 to 39 and 43; PAC learnability (the prose's "Definition (PAC learnability)") is Definition 3.1, p. 43; why \(\varepsilon, \delta > 0\) and the one-point training sequence, pp. 43 to 44.
   - "Sample complexity": minimal function, p. 44; "the finite-class guarantee" is Corollary 3.2, p. 44 (ceiling verified on the rendered page); infinite learnable classes and the VC dimension pointer, p. 44, with the circles class from Exercise 3, p. 51.

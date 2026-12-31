@@ -29,6 +29,22 @@ Read `docs/style.md`, your lesson's row and its neighbors in `docs/story.md`, th
 
 Write your report to `{REPORT}` (what changed in the structure, mistakes in the old text, doubts about the math, what you need from the kit) and answer with at most ten lines.
 
+### What checkers keep finding
+
+Go through this list before you hand over. Each line cost an earlier lesson a correction round.
+
+- A lab message that is false in some state, or that calls something wrong or unproved when it is only not promised.
+- "The smallest that works" for a number that is only the smallest a loose bound can certify, or a loose count told as if it were the thing itself.
+- A condition dropped on the main path ("NP-hard" without "when no halfspace separates the data"), or an average told as if it were certain.
+- A lab whose best play contradicts the lesson, or that turns into copying numbers from the text.
+- An answer in sight before the guess, or the winning setting in sight before the win.
+- Several new formulas or programs in a row, with the picture that explains them at the end. The picture goes first.
+- The idea that joins the steps of a proof hidden in a fold. After the main path, a reader can retell the whole argument to a friend.
+- A name or a letter (w°, B′) used on the main path and explained only in a closed fold.
+- A tip inherited from an earlier lesson that is wrong here, or an `only` that hides an earlier tip from every later lesson (`docs/terms.instructions.md`).
+- An old claim left in `1-sheet.md`. Read it line by line at the end. It is public, so no local file paths.
+- A statement still nearly word for word from the book.
+
 ## The mathematician
 
 You haven't seen the lesson before and have no expectation about the result. Don't read `1-coverage.md`, git history of the new text, or other reviews.

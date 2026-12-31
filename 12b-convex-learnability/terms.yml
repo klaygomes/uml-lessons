@@ -1,0 +1,106 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+excess risk:
+  kind: idea
+  tip: "How much worse you do on fresh examples than the best rule in the class."
+  formal: \(L_{\mathcal D}(\hat h) - \min_{h \in \mathcal H} L_{\mathcal D}(h)\).
+deterministic:
+  kind: idea
+  tip: "Same input, same output, every time: no coin flips."
+adversary:
+  kind: idea
+  only: ["12b"]
+  tip: "Whoever builds the world your learner is tested on, and builds it to make the learner fail."
+convex-Lipschitz-bounded:
+  kind: idea
+  tip: "Weights kept in a ball, and on every example a loss that is bowl-shaped and never steeper than a fixed limit."
+  formal: \(\mathcal H\) convex with \(\|\mathbf w\| \le B\); every \(\ell(\cdot, z)\) convex and \(\rho\)-Lipschitz.
+convex-smooth-bounded:
+  kind: idea
+  tip: "Weights kept in a ball, and on every example a loss that is bowl-shaped, never negative, with a slope that changes at a limited speed."
+  formal: \(\mathcal H\) convex with \(\|\mathbf w\| \le B\); every \(\ell(\cdot, z)\) convex, nonnegative and \(\beta\)-smooth. Learnable when also \(\ell(\mathbf 0, z) \le 1\).
+convex surrogate loss:
+  also: [convex surrogate, convex surrogate losses, surrogate, surrogates]
+  kind: idea
+  tip: "A bowl-shaped loss you minimize in place of the one you care about, never smaller than it."
+  formal: Convex in the weights, and at least the original loss on every hypothesis and example.
+base-2 logistic loss:
+  also: [base-2 logistic]
+  kind: idea
+  tip: "The logistic loss divided by log 2, so that it costs exactly 1 at a score of zero."
+  formal: \(\log_2(1 + e^{-z})\), with \(z = y \langle \mathbf w, \mathbf x \rangle\).
+square surrogate:
+  kind: idea
+  tip: "The squared distance of the signed score from 1."
+  formal: \((1 - z)^2\), with \(z = y \langle \mathbf w, \mathbf x \rangle\).
+stochastic gradient descent:
+  kind: idea
+  tip: "Walking downhill one example at a time: each step uses the slope of the loss on a single example."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["12b", "13a", "13b", "14a", "14b"]
+  tip: "“Rho”: how steep the loss is allowed to be."
+  formal: A Lipschitz constant of \(\ell(\cdot, z)\), for every \(z\).
+"symbol big b":
+  symbol: "B"
+  kind: symbol
+  only: ["12b", "13a", "13b", "14a", "14b"]
+  tip: "How long the weight vector is allowed to be."
+  formal: \(\|\mathbf w\| \le B\) for every \(\mathbf w \in \mathcal H\).
+"symbol mu":
+  symbol: "μ"
+  kind: symbol
+  only: ["12b"]
+  tip: "“Mu”: the tiny chance of the rare message."
+  formal: \(\mu = \log(100/99)/(2m)\).
+"symbol w hat":
+  tex: \hat w
+  kind: symbol
+  only: ["12b"]
+  tip: "“w hat”: the weight the learner answers with."
+"symbol w bar":
+  tex: \bar{\mathbf w}
+  kind: symbol
+  only: ["12b", "13a", "13b", "14a", "14b"]
+  tip: "“w bar”: the weights the learner returns, an average over its steps."
+"symbol world one":
+  tex: \mathcal D_1
+  kind: symbol
+  only: ["12b"]
+  tip: "World 1: now and then the rare message, otherwise the everyday one."
+"symbol world two":
+  tex: \mathcal D_2
+  kind: symbol
+  only: ["12b"]
+  tip: "World 2: the everyday message, every time."
+"symbol z one":
+  tex: z_1
+  kind: symbol
+  only: ["12b"]
+  tip: "The rare example."
+"symbol z two":
+  tex: z_2
+  kind: symbol
+  only: ["12b"]
+  tip: "The everyday example."
+"symbol expectation s":
+  tex: \mathbb E_S
+  kind: symbol
+  tip: "The average over all the training sequences you might have drawn."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  tip: "“Epsilon”: how much slack you allow, how far off still counts as good enough."
+"symbol delta":
+  symbol: "δ"
+  kind: symbol
+  tip: "“Delta”: the chance you accept of the promise failing."
+stand-in:
+  kind: idea
+  only: ["12b"]
+  tip: "A loss you minimize in place of the one you are judged on."
+optimization error:
+  kind: idea
+  only: ["12b"]
+  tip: "How much higher the best stand-in risk is than the best mistake rate. It is what the stand-in adds to your ceiling, not always to your mistakes."
+  formal: \(\min_{\mathcal H} L^{\text{surrogate}}_{\mathcal D} - \min_{\mathcal H} L^{0-1}_{\mathcal D}\).
