@@ -1,0 +1,41 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+certified risk:
+  also: [certificate]
+  kind: idea
+  only: ["10b"]
+  tip: "A ceiling on the true risk that you can compute from your own labels: the empirical risk plus the gap."
+  formal: With probability at least \(1 - \delta\) over \(m\) i.i.d. messages from the source of the fresh mail, the true risk is at most this, for all votes of \(T \le 100\) stumps at once.
+gap:
+  kind: idea
+  only: ["10b"]
+  tip: "At most this much, with 95% confidence, a vote’s empirical risk flatters it. Our price for a number of rounds."
+threshold:
+  also: [thresholds]
+  kind: idea
+  tip: "The cut-off a number is compared with: one answer above it, the other below."
+labelling:
+  also: [labellings]
+  kind: idea
+  tip: "One way of labelling a set of messages: a label for each of them."
+  formal: For \(m\) points and labels \(\pm 1\), a list in \(\{-1, +1\}^m\).
+piecewise constant:
+  kind: idea
+  tip: "A rule on a line that gives one label to each stretch: before the first cut, between cuts, and after the last."
+integral image:
+  kind: idea
+  tip: "A table that stores, at each pixel, the sum of everything above and to the left of it."
+"symbol lbt":
+  symbol: "L ( B , T )"
+  kind: symbol
+  tip: "“L of B and T”: every vote of T hypotheses from the class B."
+"symbol psi":
+  symbol: "ψ"
+  kind: symbol
+  only: ["10b"]
+  tip: "“psi”: the list of the T base rules’ answers on one input."
+vote:
+  also: [votes]
+  kind: idea
+  only: ["10b"]
+  tip: "How loudly one stump counts in the final decision. AdaBoost picks it from the stump’s accuracy, but a vote of stumps may use any number."
+  formal: \(w_t\), any real number. Also the whole rule \(\operatorname{sign}(\sum_t w_t h_t)\).

@@ -1,0 +1,80 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+decision stump:
+  also: [decision stumps, stump, stumps]
+  kind: idea
+  tip: "A rule that looks at one feature, compares it with a threshold, and answers."
+  formal: \(h_{j,\theta,b}(x) = b \cdot \operatorname{sign}(x_j - \theta)\), where \(\operatorname{sign}(u)\) is \(+1\) if \(u > 0\) and \(-1\) otherwise.
+weight:
+  also: [weights]
+  kind: idea
+  tip: "A number that says how strongly one thing counts, such as a word in a score or a message in a round of boosting."
+weighted risk:
+  also: [weighted risks]
+  kind: idea
+  tip: "The total weight of the examples a rule gets wrong."
+  formal: \(L_D(h) = \sum_i D_i \mathbb 1[h(x_i) \neq y_i]\).
+AdaBoost:
+  kind: idea
+  tip: "Train a weak rule, make its mistakes heavier, train another, and let them all vote."
+vote:
+  also: [votes]
+  kind: idea
+  only: ["10a", "10b"]
+  tip: "How loudly one stump counts, bigger for a more accurate stump. The vote is also the final decision: all of them added up."
+  formal: \(w_t = \tfrac12\log(1/\varepsilon_t - 1)\).
+edge:
+  kind: idea
+  only: ["10a", "10b"]
+  tip: "By how much a rule beats a coin."
+  formal: \(\gamma\) such that the risk is at most \(\tfrac12 - \gamma\).
+weak learner:
+  also: [weak learners]
+  kind: idea
+  tip: "A learner that only promises to beat a coin by a fixed margin, on any weighting of the data."
+  formal: A \(\gamma\)-weak learner returns, with probability at least \(1 - \delta\), a hypothesis with true risk at most \(\tfrac12 - \gamma\) on every task that the class can solve perfectly.
+strong learning:
+  kind: idea
+  tip: "PAC learning: you name the accuracy and the confidence, and with enough examples the learner reaches that accuracy with at least that confidence."
+base class:
+  kind: idea
+  tip: "The simple set of rules the weak learner picks from, such as all stumps."
+three-piece hypothesis:
+  also: [three-piece hypotheses]
+  kind: idea
+  only: ["10a"]
+  tip: "Two cuts on a line: one label outside them, the other between them."
+"symbol gamma":
+  symbol: "γ"
+  term: edge
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“Gamma”: the edge, how far below a half the weighted risk of every round stays."
+"symbol eps t":
+  symbol: "ε_t"
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“Epsilon sub t”: the weighted risk of round t’s stump."
+"symbol w t":
+  symbol: "w_t"
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“w sub t”: the vote of round t’s stump."
+"symbol Z t":
+  symbol: "Z_t"
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“Z sub t”: the average penalty after t rounds. It is never below the share of mistakes."
+"symbol h s":
+  symbol: "h_s"
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“h sub s”: the final vote that AdaBoost returns."
+update:
+  also: [updates]
+  kind: idea
+  tip: "A step that changes numbers you already have, such as weights, instead of computing them from scratch."
+signed score:
+  also: [signed scores]
+  kind: idea
+  tip: "The score times the label. Above zero means the message is on its correct side."
+  formal: \(y f_t(x)\), where \(f_t(x)\) is the running total of the voted stumps.

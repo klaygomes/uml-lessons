@@ -65,6 +65,19 @@ export default k => {
     ];
   };
 
+  const messages = L => {
+    const ph = L.phone;
+    const P = ph ? sq([-0.5, 4.5], [-0.5, 4.5], 44, 40, 50) : sq([-0.5, 4.5], [-0.5, 4.5], 52, 40, 52);
+    const tx = ph ? 24 : 352, ty = ph ? P.y1 + 66 : 130;
+    return [
+      grid(P),
+      text(P.x1, P.y1 + 38, '“free” count', { anchor: 'end', cls: 'k-tick' }),
+      text(P.x0, P.y0 - 14, '“click” count', { anchor: 'start', cls: 'k-tick' }),
+      MSG.map(([n, a, b]) => g({}, (isJunk(n) ? junk : keep)(P.X(a), P.Y(b)), text(P.X(a) + 9, P.Y(b) - 8, String(n), { anchor: 'start', cls: 'k-num' }))),
+      keyRow(tx, ty),
+    ];
+  };
+
   const weak = L => {
     const ph = L.phone, sl = L.slug;
     const P = ph ? plot({ x: 24, y: 0, w: 272, h: 10, xs: [0, 0.6], ys: [0, 1] }) : plot({ x: 40, y: 0, w: 520, h: 10, xs: [0, 0.6], ys: [0, 1] });
@@ -93,8 +106,8 @@ export default k => {
       [[0, '0'], [weakAt, '1/2 − γ'], [half, '1/2']].map(([v, s]) => [line(P.X(v), ax, P.X(v), ax + 5, { cls: 'k-axis' }), text(P.X(v), ax + 20, s, { cls: 'k-tick' })]),
       text(P.X(half), ax + 38, 'a coin', { cls: 'k-tick' }),
       text(P.x1, ax + 58, 'true risk', { anchor: 'end', cls: 'k-tick' }),
-      text(P.x0, ax + 88, ph ? 'the team’s stump: γ = 0.125,' : 'the team’s stump: γ = 0.125, so 1/2 − γ = 0.375', { anchor: 'start', cls: 'k-note' }),
-      ph ? text(P.x0, ax + 110, 'so 1/2 − γ = 0.375', { anchor: 'start', cls: 'k-note' }) : '',
+      text(P.x0, ax + 88, ph ? 'the team’s stump, on the mail' : 'the team’s stump, on the mail as it is: 0.375', { anchor: 'start', cls: 'k-note' }),
+      ph ? text(P.x0, ax + 110, 'as it is: 0.375', { anchor: 'start', cls: 'k-note' }) : '',
     ];
   };
 
@@ -146,6 +159,40 @@ export default k => {
         text(x0 + 34, r0 + 3 * rowGap + 18, 'three-piece hypothesis disagree', { anchor: 'start', cls: 'k-label' })]
         : text(x0 + 34, r0 + 3 * rowGap, 'where the stump and the three-piece hypothesis disagree', { anchor: 'start', cls: 'k-label' }),
       text(x0, r0 + 3 * rowGap + (ph ? 48 : 30), 'a sliver can be made as thin as you like', { anchor: 'start', cls: 'k-note' }),
+    ];
+  };
+
+  const desk = L => {
+    const ph = L.phone, sl = L.slug;
+    const x0 = ph ? 16 : 40, x1 = ph ? 304 : 560, X = h => x0 + (x1 - x0) * h / 24;
+    const cuts = [0, 8, 19, 24], truth = ['junk', 'keep', 'junk'], mass = ['0.40', '0.35', '0.25'];
+    const mid = i => (X(cuts[i]) + X(cuts[i + 1])) / 2;
+    const piece = y => [line(x0, y, x1, y, { cls: 'k-line' }), [8, 19].map(h => line(X(h), y - 8, X(h), y + 8, { cls: 'k-line' }))];
+    const rows = [
+      { bad: 0, says: [[0, 19, 'keep'], [19, 24, 'junk']], at: 19, name: 'cut at closing time' },
+      { bad: 2, says: [[0, 8, 'junk'], [8, 24, 'keep']], at: 8, name: 'cut at opening time' },
+      { bad: 1, says: [[0, 24, 'junk']], at: null, name: 'cut before the first message: all junk' },
+    ];
+    const top = 66, r0 = 206, gap = 74;
+    return [
+      text(x0, 22, 'the truth, by hour sent', { anchor: 'start', cls: 'k-name' }),
+      truth.map((s, i) => text(mid(i), top - 14, s, { cls: 'k-num' })),
+      piece(top),
+      [[0, '0'], [8, 'opens'], [19, 'closes'], [24, '24']].map(([h, s]) => text(X(h), top + 24, s, { cls: 'k-tick', anchor: h === 0 ? 'start' : h === 24 ? 'end' : 'middle' })),
+      mass.map((s, i) => text(mid(i), top + 50, s, { cls: i === 2 ? 'k-num-accent' : 'k-num' })),
+      text(x0, top + 74, 'share of the weight in each piece', { anchor: 'start', cls: 'k-tick' }),
+      text(x0, r0 - 36, 'three stumps, one per piece', { anchor: 'start', cls: 'k-name' }),
+      rows.map((r, i) => {
+        const y = r0 + i * gap;
+        return g({},
+          rect(X(cuts[r.bad]), y - 7, X(cuts[r.bad + 1]) - X(cuts[r.bad]), 14, { cls: 'l10a-hatch', fill: `url(#${sl}-hatch)` }),
+          piece(y),
+          r.at === null ? '' : line(X(r.at), y - 16, X(r.at), y + 16, { cls: 'l10a-edge' }),
+          r.says.map(([a, b, s]) => (ph && a === 19 ? text(x1, y - 20, `says ${s}`, { anchor: 'end', cls: 'k-num' }) : text((X(a) + X(b)) / 2, y - 12, `says ${s}`, { cls: 'k-num' }))),
+          text(x0, y + 30, r.name, { anchor: 'start', cls: 'k-label' }));
+      }),
+      rect(x0, r0 + 3 * gap - 14, 26, 14, { cls: 'l10a-hatch', fill: `url(#${sl}-hatch)` }),
+      text(x0 + 34, r0 + 3 * gap - 2, 'where that stump is wrong', { anchor: 'start', cls: 'k-label' }),
     ];
   };
 
@@ -354,18 +401,26 @@ export default k => {
   });
 
   return [
+    fig('messages', [348, 390], 'The ten messages',
+      'Ten numbered dots on a grid, the count of “free” across and the count of “click” up. Junk, filled: 6 at (1, 4), 7 at (2, 4), 8 at (3, 4), 9 at (4, 0), 10 at (4, 1). Keep, hollow: 1 at (0, 0), 2 at (0, 1), 3 at (0, 3), 4 at (1, 1), 5 at (2, 0).',
+      'The ten messages: junk is filled, keep is hollow.',
+      messages),
     fig('stump', [348, 640], 'One stump on ten messages',
       'The ten messages on a grid, the count of “free” across and the count of “click” up, junk filled and keep hollow, numbered 1 to 10. A vertical line at free = 0.5 is the stump; the side to its right, where it says junk, is tinted. Messages 4 and 5 are keep but sit on the junk side; they are circled. Beside the grid the same stump is drawn as a test: free > 0.5? yes leads to junk, no leads to keep.',
       'The stump junk if free > 0.5 cuts straight across one axis. It is wrong on messages 4 and 5, which are keep.',
       stump),
     fig('weak', [298, 352], 'Weak and strong learners',
-      'A true-risk axis from 0 to 0.6. A coin sits at one half. Top row, the strong learner: its true risk lands at most at any epsilon you name, with probability at least 1 minus delta, drawn near 0 with an arrow saying as small as you like. Bottom row, the weak learner: its true risk lands at most at one half minus gamma, with probability at least 1 minus delta; the gap gamma between one half minus gamma and one half is marked as the edge. For the team’s stump gamma is 0.125, so one half minus gamma is 0.375.',
+      'A true-risk axis from 0 to 0.6. A coin sits at one half. Top row, the strong learner: its true risk lands at most at any epsilon you name, with probability at least 1 minus delta, drawn near 0 with an arrow saying as small as you like. Bottom row, the weak learner: its true risk lands at most at one half minus gamma, with probability at least 1 minus delta; the gap gamma between one half minus gamma and one half is marked as the edge. The team’s stump has true risk 0.375 on the mail as it arrives.',
       'A strong learner reaches any accuracy you name; a weak learner only promises to beat a coin by its edge γ. Both promises hold with probability at least 1 − δ.',
       weak),
     fig('three-piece', [518, 658], 'Three pieces, three stumps',
       'Top: the chance that a point lands in each of the three pieces of the line, cut at theta 1 and theta 2, drawn as bars of 0.25, 0.45 and 0.30, with a dashed line at one third; the lightest piece, the left one, is below it. The three-piece hypothesis says plus b on the outer pieces and minus b on the middle one. Below, three stumps. The stump b times sign of x minus theta 2 disagrees with it only on the left piece. A stump with its threshold far to the left disagrees on the middle piece and a thin sliver at the left end. A stump minus b times sign of x minus theta, with theta just below theta 1, disagrees on the right piece and a thin sliver just below theta 1. Each disagreement is hatched.',
       'For each piece, one stump is wrong on that piece alone, or that piece plus a sliver as thin as you like. The lightest piece weighs at most 1/3.',
       threePiece),
+    fig('desk', [430, 430], 'One stump for each piece of the day',
+      'An hour line from 0 to 24 cut at the opening and closing of the window: junk, keep, junk, with example weight shares 0.40, 0.35 and 0.25. Below it, three stumps. A cut at closing time that says keep before and junk after is wrong only on the first piece. A cut at opening time that says junk before and keep after is wrong only on the last piece. A cut before the first message, which says junk to everything, is wrong only on the middle piece.',
+      'Three stumps, each wrong on one piece only. The lightest piece holds at most a third of the weight, so its stump has weighted risk at most 1/3.',
+      desk),
     fig('sweep', [312, 650], 'Sweeping one threshold',
       'The ten messages sorted by their count of “free”, junk filled and keep hollow, each dot’s area its round 2 weight, 1/16 or 1/4. A threshold theta moves from −1 through 0.5, 1.5, 2.5 and 3.5 to 5. Under each threshold is F, the weighted risk of junk if free is above theta: 0.6875, 0.5, 0.3125, 0.125, 0.1875, 0.3125. Between neighbouring thresholds is the change, the sum of y i times D i over the messages the threshold passes: −0.1875 three times, then +0.0625, then +0.125. The smallest F, 0.125 at theta 2.5, is circled.',
       'Each step of the threshold changes F by the signed weights of the messages it passes: down for keep, up for junk. One pass finds the smallest F, 0.125 at θ = 2.5.',

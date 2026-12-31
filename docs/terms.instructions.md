@@ -15,7 +15,7 @@ label:
   tip: "Which side of the line the message is on, +1 for junk and -1 for keep."
 ```
 
-Put that in `09a-halfspaces-perceptron/terms.yml`, and lessons up to 8 keep their tip, while 9a and after show this one. To stop showing an old tip without a new one, add the entry with `only: ["N"]` naming the lessons where it is true.
+Put that in `09a-halfspaces-perceptron/terms.yml`, and lessons up to 8 keep their tip, while 9a and after show this one. To stop showing an old tip without a new one, add the entry with `only: ["N"]` naming the lessons where it is true. This also works when you don't want it to: an entry limited to your lesson hides the earlier tip for the same word in every later lesson. If your meaning is a short detour, choose another word, or write a tip that's true from here on.
 
 ```mermaid
 flowchart TD

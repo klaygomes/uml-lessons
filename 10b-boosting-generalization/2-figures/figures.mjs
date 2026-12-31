@@ -131,7 +131,7 @@ export default k => {
       text(P.x1, P.y1 + 38, 'rounds T', { anchor: 'end', cls: 'k-tick' }),
       text(P.x0 - 8, P.y0 - 14, 'risk', { anchor: 'end', cls: 'k-tick' }),
       text(P.X(main[1] + 0.5) - 6, P.y0 + 16, `T = ${main[0]} to ${main[1]}`, { anchor: 'end', cls: 'k-num-ok' }),
-      rest.length ? text(restMid, P.y0 + (ph ? 34 : 16), restT.join(', '), { cls: 'k-num-ok' }) : '',
+      rest.length ? text(restMid, P.y0 + 34, `and ${restT.join(', ')}`, { cls: 'k-num-ok' }) : '',
       line(P.x0, P.Y(0.2), P.x1, P.Y(0.2), { cls: 'l10b-promise' }),
       path(poly(P, TS.map(T => [T, gapOf(T)])), { cls: 'l10b-gap' }),
       path(poly(P, clipTop(ZT)), { cls: 'l10b-zline' }),
@@ -142,6 +142,37 @@ export default k => {
       k.masked(P.X(LOW[0] + 2), P.Y(0.075), ph ? `lowest: ${f3(LOW[1])} at ${LOW[0]}` : `lowest certified: ${f3(LOW[1])} at T = ${LOW[0]}`, { anchor: 'start', cls: 'k-num-accent' }),
       legend,
     ];
+  };
+
+  const ROWS3 = ['+++', '−−−', '++−', '+−−', '−++', '−−+', '−+−', '+−+'];
+  const changesOf = r => (r[0] !== r[1] ? 1 : 0) + (r[1] !== r[2] ? 1 : 0);
+  const draws = (r, T) => { const c = changesOf(r); return c < T || (c === T && (T % 2 === 1 || r[0] === '−')); };
+  const reach = L => {
+    const ph = L.phone;
+    const col = t => (ph ? 140 + t * 64 : 280 + t * 120);
+    const dotX = i => (ph ? 24 + i * 30 : 56 + i * 40);
+    const top = ph ? 72 : 70, pitch = 30;
+    const dot = (x, y, junk) => k.circle(x, y, 7, { cls: junk ? 'l10b-junk' : 'l10b-keep' });
+    const out = [];
+    out.push(text(dotX(1), 24, 'messages', { cls: 'k-label' }));
+    [0, 1, 2].forEach(i => out.push(text(dotX(i), 46, String(i + 1), { cls: 'k-tick' })));
+    out.push(text(col(1), 24, 'stumps in the vote', { cls: 'k-label' }));
+    [1, 2, 3].forEach(T => out.push(text(col(T - 1), 46, String(T), { cls: 'k-name' })));
+    ROWS3.forEach((r, j) => {
+      const y = top + j * pitch + (j >= 6 ? 8 : 0);
+      [...r].forEach((s, i) => out.push(dot(dotX(i), y - 4, s === '+')));
+      [1, 2, 3].forEach(T => out.push(draws(r, T)
+        ? text(col(T - 1), y, 'yes', { cls: 'k-num' })
+        : text(col(T - 1), y, 'no', { cls: 'k-num-accent' })));
+    });
+    out.push(line(12, top + 6 * pitch - 14, (ph ? 308 : 588), top + 6 * pitch - 14, { cls: 'k-guide' }));
+    const foot = top + 8 * pitch + 20;
+    out.push(line(12, foot - 22, (ph ? 308 : 588), foot - 22, { cls: 'k-axis' }));
+    out.push(text(dotX(1), foot, 'drawn', { cls: 'k-label' }));
+    [1, 2, 3].forEach(T => out.push(text(col(T - 1), foot, `${ROWS3.filter(r => draws(r, T)).length} of 8`, { cls: 'k-num' })));
+    out.push(g({}, dot(ph ? 40 : 56, foot + 28, true), text((ph ? 40 : 56) + 14, foot + 32, 'junk', { anchor: 'start', cls: 'k-label' })));
+    out.push(g({}, dot(ph ? 120 : 140, foot + 28, false), text((ph ? 120 : 140) + 14, foot + 32, 'keep', { anchor: 'start', cls: 'k-label' })));
+    return out;
   };
 
   const MASKS = [
@@ -205,6 +236,8 @@ export default k => {
   };
 
   const css = [
+    '.k-fig .l10b-junk { fill: var(--ink); stroke: var(--ink); stroke-width: var(--line-strong); }',
+    '.k-fig .l10b-keep { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); }',
     '.k-fig .l10b-sub { font-size: var(--text-fig); }',
     '.k-fig .l10b-stump { stroke: var(--ink); stroke-width: var(--line-strong); fill: none; }',
     '.k-fig .l10b-zline { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 7 5; fill: none; }',
@@ -229,6 +262,10 @@ export default k => {
   });
 
   return [
+    fig('reach', [372, 374], 'One, two and three stumps on three messages',
+      'The eight labellings of three messages on a line, against votes of one, two and three stumps. One stump draws the six with at most one change of label. Two stumps also draw keep, junk, keep, but not junk, keep, junk. Three stumps draw all eight.',
+      'Each row is one labelling. One more stump, one more row drawn: 6, then 7, then all 8.',
+      reach),
     fig('staircase', [452, 556], 'Four stumps, one alternating vote',
       'Four stumps on the line with cuts θ1 < θ2 < θ3. Stump 1 uses θ0 = minus infinity, so it always says +1, with vote 0.5; stumps 2, 3 and 4 switch from −1 to +1 at θ1, θ2 and θ3, with votes 1, −1 and 1. Their voted sum, the score, is −0.5, 1.5, −0.5 and 1.5 on the four pieces, so its sign is −1, +1, −1, +1.',
       'With votes 0.5, 1, −1, 1, every cut a point passes swings the score by 2, up or down in turn. The score never reaches 0, and its sign alternates on the four pieces.',
@@ -239,7 +276,7 @@ export default k => {
       tradeoff),
     fig('haar', [464, 870], 'Four masks and a rectangle',
       'The four mask types: A, two halves side by side; B, two stacked halves; C, three vertical strips, the centre added and the two outer ones subtracted; D, four quarters, one diagonal pair added and the other subtracted. Added regions are plain and marked +, subtracted regions are lined and marked −. Below, a 24 by 24 pixel grid with a rectangle R, and mask B stretched to fill it: g is the sum of the pixels in the + half minus the sum in the − half.',
-      'A feature g is a mask type and a rectangle R: stretch the mask over R, add the pixels under +, subtract the pixels under −.',
+      'Each number g is a mask type and a rectangle R: stretch the mask over R, add the pixels under +, subtract the pixels under −.',
       haar),
   ];
 };

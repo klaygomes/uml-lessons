@@ -62,100 +62,45 @@
   .lab .k-train-row { gap: var(--space-3); }
   .lab .k-train-row button { min-height: calc(var(--space-10) + var(--space-1)); }
 }
+
+.lab .k-chips { display: grid; gap: var(--space-2); }
+.lab .k-chips > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.lab .k-chips span { font-size: var(--text-caption); color: var(--ink-soft); min-width: 6.5em; }
+.lab .k-chips button { font-family: var(--font-mono); font-size: var(--text-caption); padding: var(--space-1) var(--space-2); background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.lab .k-chips button.k-out { background: var(--paper); border: var(--line-hair) dashed var(--ink-soft); color: var(--ink-soft); }
+.lab .k-chips button[aria-pressed="true"] { outline: var(--focus-ring) solid var(--input); outline-offset: var(--line-strong); }
+.lab .key .k-out-chip { width: var(--space-4); height: var(--space-3); border: var(--line-hair) dashed var(--ink-soft); }
 </style>
-<template id="vote-lab">
-  <div class="task" data-k="task" hidden><p class="story" data-k="task-text"></p></div>
+<div class="lab" id="lab">
   <div data-k="ask"></div>
-  <div data-k="explore-controls">
-    <div class="k-tabs" role="group" aria-label="What the lab shows">
-      <span>Show:</span>
-      <button type="button" data-k="tab-stairs" aria-pressed="true">Staircases</button>
-      <button type="button" data-k="tab-size" aria-pressed="false">How big the class gets</button>
-    </div>
-    <div data-k="tab1">
-      <p class="note">The messages sit on a line in order, left to right. Each grid tile is one labelling of them, one small square per message: a tall square is junk, a flat dash is keep. Tiles sit farther from the middle line the more sign changes they have, those starting with keep above it and those starting with junk below. A tile is lit when some vote of T stumps draws it.</p>
-      <div class="k-two">
-        <div class="control">
-          <label data-for="n">Messages on the line, n: <output data-k="n-out">4</output></label>
-          <input data-k="n" type="range" min="1" max="6" step="1" value="4">
-          <div class="ends" aria-hidden="true"><span>1</span><span>6</span></div>
-        </div>
-        <div class="control">
-          <label data-for="T">Stumps in the vote, T: <output data-k="T-out">2</output></label>
-          <input data-k="T" type="range" min="1" max="6" step="1" value="2">
-          <div class="ends" aria-hidden="true"><span>1</span><span>6</span></div>
-        </div>
-      </div>
-      <div class="k-points" data-k="points" role="group" aria-label="Labels of the messages, left to right"><span>Labels, left to right:</span></div>
-    </div>
-    <div data-k="tab2" hidden>
-      <p class="note">The proof’s count with base class VC dimension d = 3: at most (em/3)<sup>3T</sup>(em/T)<sup>T</sup> labellings of m points, against the 2<sup>m</sup> a shattered set needs. Both are drawn as logarithms. Where 2<sup>m</sup> overtakes the count, no larger set can be shattered.</p>
+  <div data-after="go">
+    <div data-k="explore-controls">
       <div class="control">
-        <label data-for="T2">Rounds, T: <output data-k="T2-out">10</output></label>
-        <input data-k="T2" type="range" min="3" max="100" step="1" value="10">
-        <div class="ends" aria-hidden="true"><span>3</span><span>100</span></div>
+        <label data-for="T">Stumps in the vote, T: <output data-k="T-out">2</output></label>
+        <input data-k="T" type="range" min="1" max="6" step="1" value="2">
+        <div class="ends" aria-hidden="true"><span>1</span><span>6</span></div>
+      </div>
+      <div class="k-points" data-k="points" role="group" aria-label="Labels of the messages, left to right"><span>Tap to flip a label:</span></div>
+      <div class="control">
+        <label data-for="n">Messages on the line: <output data-k="n-out">4</output></label>
+        <input data-k="n" type="range" min="1" max="6" step="1" value="4">
+        <div class="ends" aria-hidden="true"><span>1</span><span>6</span></div>
       </div>
     </div>
   </div>
-  <div data-k="fix-controls" hidden>
-    <div class="k-train-row">
-      <div class="control">
-        <label data-for="rounds">Rounds, T: <output data-k="rounds-out">100</output></label>
-        <input data-k="rounds" type="range" min="1" max="100" step="1" value="100">
-        <div class="ends" aria-hidden="true"><span>1</span><span>100</span></div>
-      </div>
-      <button type="button" class="k-primary" data-k="train">Train</button>
-    </div>
-    <p class="k-pre" data-k="pre"></p>
-    <div class="k-runs" data-k="runs"></div>
-  </div>
-  <canvas data-k="stage" class="stage" role="img"></canvas>
-  <div class="key" data-k="key1">
+  <div data-after="go"><canvas data-k="stage" class="stage" role="img"></canvas></div>
+  <div data-after="go" class="key">
     <span><i class="k-junk"></i>junk</span>
     <span><i class="k-keep"></i>keep</span>
     <span><i class="k-score"></i>score of the vote</span>
-    <span><i class="k-lit"></i>drawn</span>
-    <span><i class="k-edge"></i>drawn with exactly T changes</span>
-    <span><i class="k-dark"></i>out of reach</span>
-    <span><i class="k-mine"></i>your labelling</span>
-    <span data-k="key-pin1" hidden><i class="k-pin"></i>lit when pinned</span>
   </div>
-  <div class="key" data-k="key2" hidden>
-    <span><i class="k-two-m"></i>log 2<sup>m</sup></span>
-    <span><i class="k-count"></i>log of the count</span>
-    <span><i class="k-cross"></i>largest m with 2<sup>m</sup> ≤ count</span>
-    <span><i class="k-bar"></i>the lemma’s bound</span>
-    <span data-k="key-pin2" hidden><i class="k-pin"></i>pinned</span>
-  </div>
-  <div class="key" data-k="key3" hidden>
-    <span><i class="k-ls"></i>empirical risk</span>
-    <span><i class="k-gap"></i>gap, up to the certified risk</span>
-    <span><i class="k-gapline"></i>gap(T), known before any data</span>
-    <span><i class="k-bar"></i>the promise, 0.20</span>
-    <span><i class="k-dial"></i>your T</span>
-  </div>
-  <div class="k-meter" data-k="meter" hidden>
-    <span>Fresh mail: error on 50,000 fresh messages</span>
-    <div class="bar" aria-hidden="true"><div class="fill"></div></div>
-    <output aria-live="polite">?</output>
-    <div class="scale" aria-hidden="true"><span>0%</span><span>40%</span></div>
-  </div>
-  <div class="k-win" data-k="win" hidden>
-    <p class="k-win-head">Fixed: the legal team signs</p>
-    <p data-k="win-cert"></p>
-    <p data-k="win-best"></p>
-    <p class="k-story" data-k="win-story"></p>
-  </div>
-  <div class="readout" aria-live="polite">
+  <div data-after="go" class="readout" aria-live="polite">
     <div class="result" data-k="result"></div>
     <p data-k="why"></p>
-    <p class="compare" data-k="compare" hidden></p>
   </div>
-  <div class="row">
-    <button type="button" data-k="pin">Pin this</button>
-    <button type="button" class="quiet" data-k="another" hidden>New week of labels</button>
-    <button type="button" data-k="reset">Reset</button>
+  <div data-after="go">
+    <p class="note">Every way to label these messages, left to right, + for junk and − for keep. Filled ones can be drawn by some vote of T stumps, dashed ones can’t. Tap one to try it.</p>
+    <div class="k-chips" data-k="chips"></div>
   </div>
-  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
-</template>
-<div class="lab" id="lab"></div>
+  <div data-after="go" class="row"><button type="button" data-k="reset">Reset</button></div>
+</div>

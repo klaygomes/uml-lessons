@@ -1,4 +1,10 @@
 {
+  "reach": {
+    "title": "One, two and three stumps on three messages",
+    "caption": "Each row is one labelling. One more stump, one more row drawn: 6, then 7, then all 8.",
+    "animated": false,
+    "phone": true
+  },
   "staircase": {
     "title": "Four stumps, one alternating vote",
     "caption": "With votes 0.5, 1, −1, 1, every cut a point passes swings the score by 2, up or down in turn. The score never reaches 0, and its sign alternates on the four pieces.",
@@ -13,7 +19,7 @@
   },
   "haar": {
     "title": "Four masks and a rectangle",
-    "caption": "A feature g is a mask type and a rectangle R: stretch the mask over R, add the pixels under +, subtract the pixels under −.",
+    "caption": "Each number g is a mask type and a rectangle R: stretch the mask over R, add the pixels under +, subtract the pixels under −.",
     "animated": false,
     "phone": true
   }

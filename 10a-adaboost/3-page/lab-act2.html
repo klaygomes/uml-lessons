@@ -1,3 +1,37 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: schedule the desk’s night job</button>
-</div>
+<template id="ab-night">
+  <div data-k="ask"></div>
+  <div data-after="go">
+    <p data-k="who"></p>
+    <div class="k-steprow">
+      <div class="control">
+        <label data-for="rounds">Rounds T in the schedule: <output data-k="rounds-out">3</output></label>
+        <input data-k="rounds" type="range" min="1" max="150" step="1" value="3">
+      </div>
+      <div class="k-nudge"><button type="button" data-k="less" aria-label="One round fewer">−1</button><button type="button" data-k="more" aria-label="One round more">+1</button></div>
+    </div>
+    <pre class="k-code" data-k="code"></pre>
+    <canvas data-k="stage" class="stage" role="img"></canvas>
+    <div class="key">
+      <span><i class="k-junk"></i>junk</span>
+      <span><i class="k-keep"></i>keep</span>
+      <span><i class="k-limit"></i>the theorem’s ceiling, every night</span>
+      <span><i class="k-night"></i>tonight’s vote</span>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="result" data-k="result"></div>
+      <p data-k="why"></p>
+    </div>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="sign">Sign the schedule</button>
+      <button type="button" data-k="night">Another night</button>
+      <button type="button" data-k="reset">Reset</button>
+    </div>
+    <div data-k="second" hidden></div>
+    <div class="k-win" data-k="win" hidden>
+      <p class="k-win-head">Fixed: the night job ships with a promise</p>
+      <p data-k="win-text"></p>
+    </div>
+    <div class="row"><button type="button" data-k="another" hidden>Try another inbox</button></div>
+  </div>
+</template>
+<div class="lab" id="lab2"></div>

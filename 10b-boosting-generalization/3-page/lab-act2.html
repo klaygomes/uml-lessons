@@ -1,3 +1,41 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: sign the tightest promise</button>
+<div class="lab" id="lab2">
+  <div data-k="ask"></div>
+  <div data-after="go">
+    <div data-k="fix-controls">
+      <div class="k-train-row">
+        <div class="control">
+          <label data-for="rounds">Rounds, T: <output data-k="rounds-out">100</output></label>
+          <input data-k="rounds" type="range" min="1" max="100" step="1" value="100">
+          <div class="ends" aria-hidden="true"><span>1</span><span>100</span></div>
+        </div>
+        <button type="button" class="k-primary" data-k="train">Train</button>
+      </div>
+      <p class="k-pre" data-k="pre"></p>
+    </div>
+  </div>
+  <div data-after="go"><canvas data-k="stage" class="stage" role="img"></canvas></div>
+  <div data-after="go" class="key">
+    <span><i class="k-bar"></i>the promise, 0.20</span>
+    <span><i class="k-gapline"></i>gap(T), known before training</span>
+    <span><i class="k-dial"></i>your T</span>
+    <span><i class="k-ls"></i>empirical risk of a run</span>
+    <span><i class="k-gap"></i>plus gap: certified risk</span>
+  </div>
+  <div class="k-win" data-k="win" hidden>
+    <p class="k-win-head">Fixed: the legal team signs</p>
+    <p data-k="win-cert"></p>
+    <p data-k="win-best"></p>
+    <div class="k-meter k-ok" data-k="meter">
+      <span>Error on 50,000 fresh messages</span>
+      <div class="bar" aria-hidden="true"><div class="fill"></div></div>
+      <output aria-live="polite">?</output>
+      <div class="scale" aria-hidden="true"><span>0%</span><span>40%</span></div>
+    </div>
+    <p class="k-story" data-k="win-story"></p>
+  </div>
+  <div data-after="go" class="readout" aria-live="polite">
+    <div class="result" data-k="result"></div>
+    <p data-k="why"></p>
+  </div>
+  <div data-after="go" class="row"><button type="button" data-k="reset">Reset</button></div>
 </div>

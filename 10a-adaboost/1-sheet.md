@@ -6,6 +6,19 @@ Split: first half of the original lesson 10 (`10-boosting/`), up to and includin
 
 Book: Chapter 10, PDF pp. 130 to 137 and 141 to 143 (PDF page = printed page): chapter introduction pp. 130 to 131; 10.1 Weak Learnability (Definition 10.1, Example 10.1) pp. 131 to 133; 10.1.1 Efficient Implementation of ERM for Decision Stumps (Equation 10.1, \(\Theta_j\), the \(F(\theta') = F(\theta) - y_i D_i\) update, pseudocode) pp. 133 to 134; 10.2 AdaBoost (pseudocode, Theorem 10.2 with proof, Equations 10.2 and 10.3, Remark 10.2) pp. 134 to 137; 10.6 Bibliographic Remarks pp. 141 to 142 (history); 10.7 Exercise 3 pp. 142 to 143. Uses Theorem 6.8 (fundamental theorem, p. 73, lower bound and agnostic ERM). Assumes lessons 1 to 9b.
 
+## Retelling (2026-12-31)
+
+Sections of the page: The best rule is not much of a rule; Ten messages and one straight cut; Make the mistakes expensive; Three rounds by hand; Let it loose on the mail; Weak and strong have words; Why the mistakes die out; Fix the bug; What you have now; The next bug; Still not tired? Where this differs from the notes below (lab design, order, concept check), this block holds.
+
+Labs as built: act 1 is a prediction, then one slider (rounds 1 to 100) on the 20,000 messages (seed 607): vote's mistakes and each round's weighted risk. Act 2 is a prediction (T = 3 allows 253), then one slider (T 1 to 150) and Sign: only the smallest T whose ceiling e^(-T/18) allows 0 mistakes is signed (desk 103: the smallest that this bound certifies, not the smallest that works; the exact factor sqrt(8/9) certifies 97, and 235 instead of 249 for a million); then one question (3,000 messages: 145); then Try another inbox (500: 112; 200: 96; 150: 91; 750: 120). Night s of an inbox uses Random(seed + s), seeds 0 (desk), 1000, 2000, 4000, 3000.
+
+Concept check: question 3 now asks for a million messages a night: T > 18 log 1,000,000 = 248.7, so 249.
+
+Sources for the history (not the book): R. E. Schapire, "The boosting approach to machine learning: an overview" (2003), introduction: Kearns and Valiant first posed the weak-to-strong question (Kearns 1988 unpublished; Kearns and Valiant, STOC 1989), Schapire gave the first polynomial-time boosting algorithm (Machine Learning 5, 1990; his PhD was at MIT), Freund and Schapire introduced AdaBoost in 1995 (EuroCOLT; JCSS 55, 1997). Cited from memory of the paper, not reopened in this session.
+
+Rechecked this session in Python: 2,000 desk nights (all perfect at round 3, 41.15% back above 0 at round 4, all perfect from round 5, Z_T < 1/300 first at rounds 21 to 25); the ten messages through round 12.
+
+
 Bug: the only hypotheses the team can train fast are decision stumps over word counts; the best is right 63% of the time on the 20,000 labelled messages (true risk 0.375); the inbox is still full of junk.
 Fix: act 2 of the lab, "the desk's night job". The junk still getting through arrives at odd hours: the support desk's genuine mail comes inside a window of hours that moves every week (opens between 5 and 10, closes between 16 and 22), junk outside, so on the hour alone the truth is a three-piece hypothesis with \(b = +1\). A scheduled AdaBoost run with stumps on the hour trains every night on that day's 300 labelled messages; the learner writes the number of rounds \(T\) into the schedule once and must make it a promise: every night, whatever the window and the mix of hours, the vote is right on all 300 labelled messages. Guarantee: the three-piece region argument gives \(\varepsilon_t \le \tfrac13\) on every weighting of a finite sample, so \(\gamma = \tfrac16\) and \(L_S \le e^{-T/18}\); zero mistakes once \(e^{-T/18} < 1/300\), i.e. \(T \ge 103\). Success only at \(T \ge 103\), never because tonight's run happens to be perfect (it is perfect from round 3, and every simulated night from round 5).
 
