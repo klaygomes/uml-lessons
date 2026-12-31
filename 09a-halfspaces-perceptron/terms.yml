@@ -1,0 +1,235 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+feature:
+  also: [features]
+  kind: idea
+  tip: "One number read off a message, such as how often the word “free” appears in it."
+  formal: A coordinate \(x_j\) of the vector that stands for the message.
+word count:
+  also: [word counts]
+  kind: mail
+  tip: "How many times one word of the vocabulary appears in a message."
+label:
+  also: [labels]
+  kind: mail
+  only: ["9a", "10a", "10b"]
+  tip: "The answer that comes with a message: here junk is +1 and keep is −1."
+  formal: An element of \(\mathcal Y = \{-1, +1\}\).
+example:
+  also: [examples]
+  kind: idea
+  only: ["9a"]
+  tip: "One labelled message: its word counts together with its label, +1 or −1."
+  formal: A pair \((\mathbf x, y)\) with \(\mathbf x \in \mathbb R^d\) and \(y \in \{-1, +1\}\).
+hypothesis:
+  also: [hypotheses]
+  kind: idea
+  only: ["9a", "10a", "10b"]
+  tip: "A rule the filter could use: a message goes in, junk or keep comes out, even for a message it has never seen."
+  formal: A function from the domain to the labels, here \(h: \mathbb R^d \to \{-1, +1\}\).
+single-feature rule:
+  also: [single-feature rules]
+  kind: mail
+  tip: "A rule that reads one feature of the message, compares it with a threshold, and looks at nothing else."
+learner:
+  kind: idea
+  tip: "The program that takes labelled examples in and gives a rule out."
+weight:
+  also: [weights]
+  kind: idea
+  tip: "How strongly one feature pushes the verdict, and in which direction."
+weight vector:
+  kind: idea
+  tip: "The list of all the weights, one for each word."
+  formal: \(\mathbf w \in \mathbb R^d\).
+bias term:
+  kind: idea
+  tip: "A number added to every score, the same for all messages."
+inner product:
+  kind: idea
+  tip: "Multiply the matching entries of two lists, then add up the products."
+  formal: \(\langle \mathbf u, \mathbf v \rangle = \sum_i u_i v_i\).
+score:
+  also: [scores]
+  kind: idea
+  not: ["spam score"]
+  tip: "The number a rule computes for one message before it decides."
+halfspace:
+  also: [halfspaces]
+  kind: idea
+  tip: "A rule that says junk when the weighted score of a message is above zero, and keep otherwise."
+  formal: \(\mathbf x \mapsto \operatorname{sign}(\langle \mathbf w, \mathbf x \rangle + b)\).
+hyperplane:
+  also: [hyperplanes]
+  kind: idea
+  tip: "A flat boundary that cuts the space in two: a line for two words, a plane for three."
+  formal: \(\{\mathbf x : \langle \mathbf w, \mathbf x \rangle + b = 0\}\) with \(\mathbf w \neq \mathbf 0\).
+separable:
+  kind: idea
+  tip: "Some weights give every one of the examples a signed score above zero."
+  formal: There is a \(\mathbf w\) with \(y_i \langle \mathbf w, \mathbf x_i \rangle > 0\) for all \(i\), the constant 1 included in \(\mathbf x_i\).
+signed score:
+  also: [signed scores]
+  kind: idea
+  tip: "The score times the label. Above zero means the message is on its correct side."
+  formal: \(y \langle \mathbf w, \mathbf x \rangle\).
+Perceptron:
+  kind: idea
+  tip: "A learner that starts at zero and, for each mistake, adds a junk message to the weights or subtracts a keep one."
+update:
+  also: [updates]
+  kind: idea
+  tip: "One change of the weights in a learning loop."
+  formal: In the Perceptron, \(\mathbf w^{(t+1)} = \mathbf w^{(t)} + y_i \mathbf x_i\).
+length:
+  kind: idea
+  not: ["any length"]
+  tip: "How long a list of numbers is: square the entries, add, take the square root."
+  formal: \(\|\mathbf x\| = \sqrt{\langle \mathbf x, \mathbf x \rangle}\), also called the norm.
+radius:
+  kind: idea
+  only: ["9a"]
+  not: ["a radius", "real radius", "of radius"]
+  tip: "The length of the longest example, with the 1 glued on: how far the mail reaches."
+  formal: \(R = \max_i \|\mathbf x_i\|\).
+margin:
+  also: [margins]
+  kind: idea
+  only: ["9a"]
+  tip: "How much room a separator leaves: the distance from the closest example to the boundary."
+  formal: \(\gamma_{\mathbf w} = \min_i y_i \langle \mathbf w, \mathbf x_i \rangle / \|\mathbf w\|\), measured with the 1 glued on.
+certificate:
+  also: [certifies, certify]
+  kind: idea
+  tip: "A limit proved before the run: with this line in hand, training can never take more than this many updates."
+  formal: \((R / \gamma_{\mathbf w})^2\) for a separator \(\mathbf w\).
+mistake bound:
+  kind: idea
+  tip: "A ceiling on how many times a learner can be wrong and update, whatever the order of the examples."
+linear program:
+  also: [linear programs]
+  kind: idea
+  tip: "Find unknown numbers that make one weighted sum as large as possible while other weighted sums stay at or above given values."
+  formal: \(\max_{\mathbf w} \langle \mathbf u, \mathbf w \rangle\) subject to \(A \mathbf w \ge \mathbf v\).
+matrix:
+  kind: idea
+  tip: "A table of numbers, in rows and columns."
+feasible:
+  kind: idea
+  only: ["9a"]
+  tip: "Satisfies all the conditions of the linear program."
+Cauchy–Schwarz inequality:
+  also: [Cauchy–Schwarz]
+  kind: idea
+  tip: "Two lists cannot have an inner product larger than their two lengths multiplied."
+  formal: \(\langle \mathbf u, \mathbf v \rangle \le \|\mathbf u\| \|\mathbf v\|\).
+unit vector:
+  kind: idea
+  tip: "A list of numbers of length 1: only its direction matters."
+"symbol x":
+  symbol: "x"
+  kind: symbol
+  only: ["9a"]
+  tip: "One message, or point, as a list of numbers."
+"symbol w":
+  symbol: "w"
+  kind: symbol
+  only: ["9a"]
+  tip: "The list of weights."
+"symbol b":
+  symbol: "b"
+  kind: symbol
+  only: ["9a"]
+  tip: "The bias term."
+"symbol y":
+  symbol: "y"
+  kind: symbol
+  only: ["9a"]
+  tip: "A label: +1 for junk, −1 for keep."
+"symbol d":
+  symbol: "d"
+  kind: symbol
+  only: ["9a"]
+  tip: "How many numbers describe a message: the dimension."
+"symbol m":
+  symbol: "m"
+  kind: symbol
+  only: ["9a"]
+  tip: "The number of examples."
+"symbol t":
+  symbol: "T"
+  kind: symbol
+  only: ["9a"]
+  tip: "The number of updates made."
+"symbol r":
+  symbol: "R"
+  kind: symbol
+  only: ["9a"]
+  tip: "The radius: the length of the longest example."
+"symbol bigb":
+  symbol: "B"
+  kind: symbol
+  only: ["9a"]
+  tip: "The length of the shortest weights that give every example a signed score of at least 1."
+"symbol gamma":
+  symbol: "γ"
+  kind: symbol
+  only: ["9a"]
+  tip: "“gamma”: a margin, the room a separator leaves."
+"formula inner":
+  tex: \langle \mathbf w, \mathbf x \rangle
+  kind: symbol
+  only: ["9a"]
+  tip: "Inner product of weights and message: multiply matching entries, add."
+"formula signed":
+  tex: y \langle \mathbf w, \mathbf x \rangle
+  kind: symbol
+  only: ["9a"]
+  tip: "The signed score: the label times the score."
+"formula wt":
+  tex: \mathbf w^{(t)}
+  kind: symbol
+  only: ["9a"]
+  tip: "The weights at step t. The bracket says it is a counter, not a power."
+"formula wstar":
+  tex: \mathbf w^\star
+  kind: symbol
+  only: ["9a"]
+  tip: "“w star”: some weights known to get every example right. The learner never sees them."
+"formula agreement":
+  tex: \langle \mathbf w^\star, \mathbf w \rangle
+  kind: symbol
+  only: ["9a"]
+  tip: "How much our weights agree with the good ones: their inner product."
+"formula length":
+  tex: \|\mathbf w\|^2
+  kind: symbol
+  only: ["9a"]
+  tip: "The squared length of the weights: each one squared, added up."
+"formula hsd":
+  tex: HS_d
+  kind: symbol
+  tip: "All halfspaces on messages described by d numbers."
+"formula updatebound":
+  tex: (R/\gamma)^2
+  kind: symbol
+  only: ["9a"]
+  tip: "Reach divided by room, squared: the ceiling on the number of updates."
+"formula rbsq":
+  tex: (RB)^2
+  kind: symbol
+  only: ["9a"]
+  tip: "The radius times B, squared: the smallest ceiling the theorem gives."
+shatter:
+  also: [shatters, shattered]
+  kind: idea
+  only: ["9a"]
+  tip: "A class shatters a set of points when it can label them in every possible way."
+VC dimension:
+  kind: idea
+  only: ["9a"]
+  tip: "The size of the largest set of points the class can label in every possible way."
+labelling:
+  also: [labellings]
+  kind: idea
+  only: ["9a"]
+  tip: "One way of labelling a set of points: a label for each of them."

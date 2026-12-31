@@ -1,3 +1,24 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: certify the nightly Perceptron</button>
+<div class="lab" id="lab2">
+  <div data-k="ask"></div>
+  <p data-k="task" data-after="guess"></p>
+  <p class="hs-streak" data-k="streak" data-after="guess" aria-live="polite"></p>
+  <canvas class="stage" data-k="stage" role="img" data-after="guess"></canvas>
+  <div class="hs-key" data-after="guess"><span>● junk</span><span>○ keep</span><span>shaded: junk side</span><span data-k="rings"></span><span>dashed: the gap to your closest message</span></div>
+  <div class="hs-controls" data-after="guess">
+    <div class="control">
+      <label for="hs-turn">Turn the line: <output data-k="turn-out"></output></label>
+      <input id="hs-turn" data-k="turn" type="range" min="-90" max="30" step="1" value="0">
+    </div>
+    <div class="control">
+      <label for="hs-slide">Slide the line: <output data-k="slide-out"></output></label>
+      <input id="hs-slide" data-k="slide" type="range" min="-4" max="4" step="0.05" value="0">
+    </div>
+  </div>
+  <pre data-k="code" data-after="guess"></pre>
+  <p class="hs-say" data-k="say" data-after="guess" aria-live="polite"></p>
+  <div class="row" data-after="guess">
+    <button type="button" class="k-primary" data-k="certify">Certify and train</button>
+    <button type="button" class="k-primary" data-k="next" hidden>Next batch</button>
+    <button type="button" class="quiet" data-k="reset">Start over</button>
+  </div>
 </div>

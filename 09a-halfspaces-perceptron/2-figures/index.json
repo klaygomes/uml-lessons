@@ -7,7 +7,7 @@
   },
   "halfspace": {
     "title": "A line through the origin, then shifted",
-    "caption": "The boundary is perpendicular to w, and the sign of the score says which side a message is on: an acute angle with w gives +1, an obtuse one −1. A bias term moves the same line off the origin without turning it.",
+    "caption": "Without a bias term, the boundary is perpendicular to w, and the sign of the score says which side a message is on: an acute angle with w gives +1, an obtuse one −1. A bias term moves the same line off the origin without turning it.",
     "animated": false,
     "phone": true
   },
@@ -17,9 +17,21 @@
     "animated": true,
     "phone": true
   },
+  "squeeze": {
+    "title": "The line catches the square root",
+    "caption": "The agreement must be at least T and can be at most 3 × √(21T). Past 189 updates it would have to be both, so update 190 never happens.",
+    "animated": false,
+    "phone": true
+  },
+  "stretch": {
+    "title": "A mistake cannot stretch the weights much",
+    "caption": "On a mistake the added arrow leans back, or at worst stands at a right angle. Then the new squared length is at most the two squared lengths added.",
+    "animated": false,
+    "phone": true
+  },
   "margin": {
     "title": "Radius and margin",
-    "caption": "Updates ≤ (R / γ)²: the radius is fixed by the data, so a wider band certifies fewer updates. The widest band gives the theorem’s (RB)².",
+    "caption": "The radius R is fixed by the mail. The wider the empty band around your line, the lower the ceiling it gives.",
     "animated": false,
     "phone": true
   },

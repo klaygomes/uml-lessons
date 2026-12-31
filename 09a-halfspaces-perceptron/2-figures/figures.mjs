@@ -62,31 +62,24 @@ export default k => {
     const weighted = ([a, b]) => 2 * a - 2 * b - 1;
     const at = { A: [9, -7, 'start'], B: [9, 15, 'start'], C: [9, -7, 'start'], D: [9, 15, 'start'],
       E: [14, -9, 'start'], F: [-9, -7, 'end'], G: [14, -9, 'start'], H: [-9, -7, 'end'] };
-    const tx = ph ? 16 : 364, ty = ph ? P.y1 + 72 : 52, mx = tx + 34;
-    const rows = ph ? [0, 34, 52, 82, 116, 134, 152, 182, 216, 234] : [0, 40, 58, 92, 132, 150, 168, 202, 244, 262];
+    const tx = ph ? 16 : 364, ty = ph ? P.y1 + 72 : 96, mx = tx + 34;
     return [
       side(P, weighted),
       grid(P, [0, 1, 2, 3, 4], [0, 1, 2, 3]),
-      rich(P.x1, P.y1 + 38, ['“free” count x', { sub: '1' }], 'k-tick', 'end'),
-      rich(P.x0, P.y0 - 14, ['“meeting” count x', { sub: '2' }], 'k-tick', 'start'),
+      rich(P.x1, P.y1 + 38, ['“free” count'], 'k-tick', 'end'),
+      rich(P.x0, P.y0 - 14, ['“meeting” count'], 'k-tick', 'start'),
       line(P.X(0.5), P.y0, P.X(0.5), P.y1, { cls: 'k-curve-soft' }),
       cut(P, weighted),
       ring(P.X(1), P.Y(2)), ring(P.X(2), P.Y(3)),
       messages(P, at),
-      keyRow(tx, ty + rows[0]),
-      lineMark(tx, ty + rows[1], 'k-curve-soft'),
-      text(mx, ty + rows[1], 'single-feature rule', { anchor: 'start', cls: 'k-label' }),
-      text(mx, ty + rows[2], 'junk when “free” > 0.5', { anchor: 'start', cls: 'k-label' }),
-      ring(tx + 13, ty + rows[3] - 4, 8),
-      text(mx, ty + rows[3], 'its 2 mistakes: E and G', { anchor: 'start', cls: 'k-num-accent' }),
-      lineMark(tx, ty + rows[4], 'k-curve'),
-      text(mx, ty + rows[4], 'weighted rule', { anchor: 'start', cls: 'k-label' }),
-      text(mx, ty + rows[5], '2 free − 2 meeting − 1 > 0', { anchor: 'start', cls: 'k-label' }),
-      text(mx, ty + rows[6], 'zero mistakes', { anchor: 'start', cls: 'k-num' }),
-      rect(tx, ty + rows[7] - 12, 26, 14, { cls: 'l9-side-key' }),
-      text(mx, ty + rows[7], 'where it says junk', { anchor: 'start', cls: 'k-label' }),
-      text(tx, ty + rows[8], 'D and E: same “free” count', { anchor: 'start', cls: 'k-label' }),
-      text(tx, ty + rows[9], 'A and H: same “meeting” count', { anchor: 'start', cls: 'k-label' }),
+      keyRow(tx, ty),
+      lineMark(tx, ty + 40, 'k-curve-soft'),
+      text(mx, ty + 40, 'one word: “free” > 0.5', { anchor: 'start', cls: 'k-label' }),
+      text(mx, ty + 60, 'wrong on E and G', { anchor: 'start', cls: 'k-num-accent' }),
+      lineMark(tx, ty + 100, 'k-curve'),
+      text(mx, ty + 100, 'both words vote', { anchor: 'start', cls: 'k-label' }),
+      text(mx, ty + 120, 'no mistakes', { anchor: 'start', cls: 'k-num' }),
+      text(mx, ty + 140, 'junk on the shaded side', { anchor: 'start', cls: 'k-label' }),
     ];
   };
 
@@ -223,7 +216,7 @@ export default k => {
         line(P.X(0), P.Y(0), P.X(rad[0]), P.Y(rad[1]), { cls: 'k-guide' }),
         text(P.X(rad[0] / 2) - 12, P.Y(rad[1] / 2) + 4, 'R', { cls: 'k-math', anchor: 'end' }),
         arrow(sl, [[P.X(0), P.Y(0)], [P.X(ut[0]), P.Y(ut[1])]], { cls: 'k-arrow l9-w spoke' }),
-        rich(P.X(ut[0]) - 4 * m.u[1] + 4, P.Y(ut[1]) - 14, ['u'], 'k-math', 'start'),
+        rich(P.X(ut[0]) - 4 * m.u[1] + 4, P.Y(ut[1]) - 14, ['w'], 'k-math', 'start'),
         line(P.X(foot[0]), P.Y(foot[1]), P.X(m.who[0]), P.Y(m.who[1]), { cls: 'l9-gap' }),
         PTS.map(([p, y]) => (y > 0 ? junk : keep)(P.X(p[0]), P.Y(p[1]))),
         ring(P.X(m.who[0]), P.Y(m.who[1]), 9),
@@ -234,14 +227,54 @@ export default k => {
     const cy1 = ph ? 196 : 186, cx1 = ph ? 160 : 150, cx2 = ph ? 160 : 450, cy2 = ph ? 196 + 370 : 186;
     const by = ph ? cy2 + R * 1.2 + 82 : cy1 + R * 1.2 + 82;
     return [
-      panel(cx1, cy1, narrow, ['a separator u'], ['band half-width γ', { sub: 'u' }, ': narrow'], ['certifies (R / γ', { sub: 'u' }, ')²: many']),
-      panel(cx2, cy2, widest, ['the widest separator'], ['band half-width γ*: widest'], ['certifies (R / γ*)² = (RB)²']),
+      panel(cx1, cy1, narrow, ['a separator'], ['margin γ: little room'], ['ceiling (R / γ)²: high']),
+      panel(cx2, cy2, widest, ['the widest separator'], ['margin γ: the most room'], ['ceiling (R / γ)²: lowest']),
       ring(ph ? 24 : 32, by - 4, 8),
       text(ph ? 40 : 48, by, 'the closest message sets the margin', { anchor: 'start', cls: 'k-label' }),
       keyRow(ph ? 16 : 360, ph ? by + 26 : by),
-      text(ph ? 16 : 24, by + (ph ? 54 : 30), 'schematic, drawn in the plane;', { anchor: 'start', cls: 'k-note' }),
-      ph ? text(16, by + 74, 'R and the margins are measured', { anchor: 'start', cls: 'k-note' }) : '',
-      text(ph ? 16 : 24, by + (ph ? 94 : 50), ph ? 'with the 1 included' : 'R and the margins are measured with the 1 included', { anchor: 'start', cls: 'k-note' }),
+      text(ph ? 16 : 24, by + (ph ? 54 : 30), 'schematic, drawn in the plane;', { anchor: 'start', cls: 'k-label' }),
+      ph ? text(16, by + 74, 'R and the margins are measured', { anchor: 'start', cls: 'k-label' }) : '',
+      text(ph ? 16 : 24, by + (ph ? 94 : 50), ph ? 'with the 1 included' : 'R and the margins are measured with the 1 included', { anchor: 'start', cls: 'k-label' }),
+    ];
+  };
+
+  const squeeze = L => {
+    const ph = L.phone;
+    const P = ph ? plot({ x: 44, y: 44, w: 256, h: 220, xs: [0, 240], ys: [0, 240] })
+                 : plot({ x: 60, y: 40, w: 420, h: 230, xs: [0, 240], ys: [0, 240] });
+    const pts = f => Array.from({ length: 121 }, (_, i) => i * 2).filter(t => f(t) <= 240)
+      .map((t, i) => `${i ? 'L' : 'M'}${r2(P.X(t))} ${r2(P.Y(f(t)))}`).join('');
+    const ceil = t => 3 * Math.sqrt(21 * t);
+    return [
+      rect(P.x0, P.y0, P.w, P.h, { cls: 'k-frame', fill: 'none' }),
+      [0, 100, 200].map(v => text(P.X(v), P.y1 + 18, String(v), { cls: 'k-tick' })),
+      [100, 200].map(v => text(P.x0 - 8, P.Y(v) + 4, String(v), { anchor: 'end', cls: 'k-tick' })),
+      text(P.x1, P.y1 + 38, 'updates T', { anchor: 'end', cls: 'k-tick' }),
+      text(P.x0, P.y0 - 14, 'agreement with the good weights', { anchor: 'start', cls: 'k-tick' }),
+      path(pts(t => t), { cls: 'k-curve' }),
+      path(pts(ceil), { cls: 'k-curve-soft' }),
+      line(P.X(189), P.Y(189), P.X(189), P.y1, { cls: 'k-guide' }),
+      ring(P.X(189), P.Y(189), 8),
+      text(P.X(189), P.y1 - 8, '189', { anchor: 'middle', cls: 'k-num-accent' }),
+      text(P.X(ph ? 20 : 30), P.Y(ph ? 225 : 215), 'at most 3 × √(21T)', { anchor: 'start', cls: 'k-label' }),
+      text(P.X(ph ? 110 : 100), P.Y(ph ? 62 : 70), 'at least T', { anchor: 'start', cls: 'k-num' }),
+    ];
+  };
+
+  const stretch = L => {
+    const ph = L.phone, sl = L.slug;
+    const k = ph ? 50 : 70, ox = ph ? 24 : 110, oy = ph ? 214 : 250;
+    const O = [ox, oy], T = [ox + 4 * k, oy], N = [ox + 2.8 * k, oy - 2 * k], S = [T[0], oy - Math.hypot(1.2, 2) * k];
+    return [
+      line(T[0], T[1], S[0], S[1], { cls: 'k-guide' }),
+      line(O[0], O[1], S[0], S[1], { cls: 'k-guide' }),
+      arrow(sl, [O, T], { cls: 'k-arrow l9-w spoke' }),
+      arrow(sl, [T, N], { cls: 'k-arrow spoke', tone: 'accent' }),
+      arrow(sl, [O, N], { cls: 'k-arrow l9-w spoke' }),
+      text((O[0] + T[0]) / 2, oy + 22, 'old weights', { cls: 'k-label' }),
+      text(ox + 3.55 * k - 10, oy - 0.75 * k, 'what we add', { anchor: 'end', cls: 'k-num-accent' }),
+      text(O[0] + 0.95 * k, oy - 1.4 * k, 'new weights', { anchor: 'middle', cls: 'k-label' }),
+      text(S[0], S[1] - 12, 'sideways: the worst case', { anchor: ph ? 'end' : 'middle', cls: 'k-label' }),
     ];
   };
 
@@ -314,21 +347,29 @@ export default k => {
   });
 
   return [
-    fig('counts', [330, 570], 'One word is not enough',
+    fig('counts', [320, 450], 'One word is not enough',
       'The eight messages on a grid, the count of “free” across and the count of “meeting” up, junk filled and keep hollow, labelled A to H. A dashed vertical line, junk when “free” is above 0.5, the best single-feature rule, gets E and G wrong; they are circled. D and E share a “free” count of 1, and A and H share a “meeting” count of 0. A solid line, 2 free minus 2 meeting minus 1 equals 0, has the junk messages on its tinted side and the keep messages on the other: zero mistakes.',
       'The best single-feature rule still gets E and G wrong. The weighted rule 2 free − 2 meeting − 1 > 0 puts every junk message on one side of a slanted line and every keep message on the other.',
       counts),
     fig('halfspace', [370, 706], 'A line through the origin, then shifted',
       'Left: the weight vector w = (2, −2) from the origin and the line through the origin perpendicular to it. The side w points into is tinted and labelled +1, junk; the other side −1, keep. Message A at (3, 0) is 45 degrees from w, an acute angle, so it is +1; message E at (1, 2) is 108 degrees from w, an obtuse angle, so it is −1. Right: with the bias term b = −1 the line 2x1 − 2x2 − 1 = 0 is parallel to the old one, shifted off the origin in the direction of w.',
-      'The boundary is perpendicular to w, and the sign of the score says which side a message is on: an acute angle with w gives +1, an obtuse one −1. A bias term moves the same line off the origin without turning it.',
+      'Without a bias term, the boundary is perpendicular to w, and the sign of the score says which side a message is on: an acute angle with w gives +1, an obtuse one −1. A bias term moves the same line off the origin without turning it.',
       halfspace),
     fig('perceptron', [364, 586], 'Three updates',
       'The eight messages on the grid. Each update draws the line where the new weights score zero and circles the message it used. Update 1 adds A, giving w = (1, 3, 0), a vertical line at x1 = −1/3, with 4 messages wrong. Update 2 subtracts E, giving (0, 2, −2), the line x2 = x1, with 1 wrong. Update 3 subtracts H, giving (−1, 2, −2), the line x2 = x1 − 1/2, with 0 wrong.',
       'Each update adds a junk message to w or subtracts a keep message, and the line turns and shifts. After A, E and H, nothing is wrong: the weights are the hand-made rule 2 free − 2 meeting − 1.',
       perceptron, 3),
+    fig('squeeze', [320, 310], 'The line catches the square root',
+      'Two quantities against the number of updates T. The agreement of the weights with the good weights must be at least T, a straight line. It can be at most 3 times the square root of 21 T, a curve that bends over. They cross at T = 189, so there can be no more than 189 updates.',
+      'The agreement must be at least T and can be at most 3 × √(21T). Past 189 updates it would have to be both, so update 190 never happens.',
+      squeeze),
+    fig('stretch', [300, 250], 'A mistake cannot stretch the weights much',
+      'Schematic. The old weights are an arrow. The arrow we add starts at its tip and leans back, against the old weights, so the new weights are short. Dashed: the worst a mistake allows, adding straight sideways, where the new squared length is the old one plus the added one.',
+      'On a mistake the added arrow leans back, or at worst stands at a right angle. Then the new squared length is at most the two squared lengths added.',
+      stretch),
     fig('margin', [456, 890], 'Radius and margin',
-      'Schematic, in the plane. The same eight messages inside a dashed circle of radius R around the origin, junk on one side and keep on the other. Left: a separator u whose band, half-width gamma sub u, is narrow because one message sits close to the line; it certifies (R over gamma sub u) squared updates, many. Right: the widest separator, whose band has half-width gamma star; it certifies (R over gamma star) squared, which is (RB) squared, fewer.',
-      'Updates ≤ (R / γ)²: the radius is fixed by the data, so a wider band certifies fewer updates. The widest band gives the theorem’s (RB)².',
+      'A schematic on made-up points, in the plane: eight messages inside a dashed circle of radius R around the origin, junk on one side and keep on the other. Left: a separator whose band, of half-width the margin gamma, is narrow because one message sits close to the line; its ceiling, (R over gamma) squared, is high. Right: the widest separator, whose band is widest, so its ceiling is the lowest.',
+      'The radius R is fixed by the mail. The wider the empty band around your line, the lower the ceiling it gives.',
       margin),
     fig('vc', [384, 752], 'Two points shattered, three not',
       'Left: e1 and e2 in the plane, with the four labelings (+1, +1), (+1, −1), (−1, +1), (−1, −1), each realized by the homogeneous halfspace with w equal to the labels; filled points are +1, hollow points −1, and the tinted side is +1. Right: the vectors x1 = e1, x2 = e2 and x3 = (1, 1) satisfy x1 + x2 = x3, so I = {1, 2} and J = {3}. The score of x3 is the sum of the other two scores, so the labeling (+1, +1, −1) is impossible: it is crossed out.',
