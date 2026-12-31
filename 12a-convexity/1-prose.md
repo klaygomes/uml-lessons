@@ -1,176 +1,93 @@
 # Convexity
 
-## The search that never comes back
+## Find the bottom, and prove it
 
-Lesson 11 ended with a learning curve that would not come down. Your colleague’s halfspace filter, the one from lesson 9a that weighs word counts, kept a stubborn empirical risk even though the validation numbers said the class was good enough. The diagnosis was uncomfortable: the learner was not really doing ERM, the rule from lesson 2 that returns the hypothesis with the fewest training mistakes. The mail is not separable, so no halfspace gets every example right, and finding the one with the *fewest* mistakes is computationally hard. The code had been running a heuristic and hoping.
+The job started at nine. At lunch it was still running.
 
-So this morning the team tried to do it properly. The plan was honest brute force: the real filter uses 30 words plus the bias term, the users have labelled 300 messages, and lesson 6b tells you that halfspaces cannot produce every possible labelling of those 300 messages, only a limited number of them. Enumerate the labellings a halfspace can produce, count the mistakes of each, keep the best. The job started at nine. At lunch it was still running. Someone did the arithmetic and quietly cancelled it.
+It seemed like such an honest plan. Your teammate’s halfspace filter, the one that weighs word counts (lesson 9a), has a training error that won’t come down, and [lesson 11](../../11-model-selection/3-page/3-page.html) traced it to the learner: it was running a shortcut and hoping. So this morning the team did it properly. Real ERM: try every way a halfspace can split the 300 labelled messages, count the mistakes of each, keep the best.
 
-Here is that arithmetic. Each message is a list of 31 numbers (30 word counts plus a constant 1 for the bias term), a point of \(\mathbb R^{31}\), the space of all lists of 31 real numbers. Homogeneous halfspaces there (no separate offset, since the constant coordinate plays that role) have VC dimension 31: as lesson 9a proved, 31 is the largest number of messages they can label in every possible way. Sauer’s lemma, from lesson 6b, then caps how many labellings they can produce of \(m\) messages when the VC dimension is \(d\): at most \(\sum_{i=0}^{d} \binom{m}{i}\). Read it from the inside out. \(\binom{m}{i}\), “\(m\) choose \(i\)”, is how many ways there are to pick \(i\) messages out of \(m\); the big sigma \(\sum_{i=0}^{d}\) adds those counts for \(i = 0, 1, \dots, d\). So: **the number of labellings is at most the number of ways to pick at most \(d\) of the messages.** With \(m = 300\) and \(d = 31\), the first three terms are already \(1 + 300 + 44{,}850\), and the terms keep growing up to \(i = 31\). Say each labelling costs \(m \cdot d\) operations to score, and the machine does a billion operations a second. The snippet mirrors the sum with `comb(m, i)` inside `sum(...)`.
+Then somebody did the arithmetic. Lesson 6b caps the number of ways, and with 30 words the cap is a number with 43 digits. On a machine doing a billion operations a second, trying them all could take as long as \(5 \times 10^{29}\) years, many billions of times the age of the universe. Operations asks, very politely, whether the report will be ready this week.
+
+::: fold Where the 43 digits come from
+Each message is 30 word counts plus a constant 1 for the bias term, so 31 numbers: a point of \(\mathbb R^{31}\), the space of all lists of 31 real numbers. Homogeneous halfspaces there have VC dimension 31 (lesson 9a): 31 is the most messages they can label in every possible way. [Sauer’s lemma](../../06b-growth-function/3-page/3-page.html) then caps the labellings of \(m\) messages:
+
+::: formula
+\[ \part{all}{\sum_{i=0}^{d} \part{choose}{\binom{m}{i}}} \]
 
 ```python
 from math import comb
 
 m, d = 300, 31
-labelings = sum(comb(m, i) for i in range(d + 1))
-print(len(str(labelings)), f"{labelings:.2e}")
-seconds = labelings * m * d / 1e9
-print(f"{seconds / 3.15e7:.1e}")
+ways = <<all|sum(<<choose|comb(m, i)>> for i in range(d + 1))>>
+seconds = ways * m * d / 1e9
+print(len(str(ways)), f"{ways:.2e}", f"{seconds / 3.15e7:.1e}")
 ```
 
-It prints `43 1.70e+42` and then `5.0e+29`. A 43-digit number of labellings, and about \(5 \times 10^{29}\) years of work. And that is generous, because it pretends we already know how to list the labellings one by one. As lesson 8 warned, the problem is not just slow to brute-force: finding the halfspace with the fewest mistakes on non-separable data is NP-hard, so no clever trick is expected to make it fast.
-
-You remember what lesson 9b did with its ten small example messages, though. It did not count mistakes at all. It minimized the logistic loss, a smooth penalty that grows as a message lands further on the wrong side, and the minimization went smoothly, separable data or not, with a guarantee that the objective was “convex”. That word was used once and promised a whole lesson. This is the lesson.
-
-The idea is simple to say. Counting mistakes is hard because the 0-1 loss, which charges 1 per mistake and 0 otherwise, is a landscape of flat terraces and cliffs. Replace it with a loss shaped like a bowl, one that is never smaller than the 0-1 loss, and minimize that instead. Bowls are easy: walk downhill and you reach the bottom. And because the new loss sits above the old one, a guarantee on the new loss is a guarantee on the mistakes too. By the end of this lesson you will know exactly what “shaped like a bowl” means, and you will run a walk down a bowl that proves, when it stops, that it has reached the bottom. Lesson 12b then asks which bowls can be learned from a finite label budget (not all of them, which is the surprise), and how much the switch costs you.
-
-## Worked example 1: what the 0-1 loss looks like from inside
-
-Let’s use the ten messages from the end of lesson 9b, because you already know them. Each message has two word counts, “free” and “meeting”, and we put a constant 1 in front so the bias term is just the first weight. Labels are \(+1\) for junk and \(-1\) for keep. The last two messages are the ones your users disagreed with themselves about: a second “free trial, book a meeting” at \((2, 1)\) marked keep, and a second “free lunch at the meeting” at \((1, 2)\) marked junk.
-
-| message | \(\mathbf x = (1, \text{free}, \text{meeting})\) | label \(y\) |
-|---|---|---|
-| A | \((1, 3, 0)\) | \(+1\) |
-| B | \((1, 2, 1)\) | \(+1\) |
-| C | \((1, 4, 2)\) | \(+1\) |
-| D | \((1, 1, 0)\) | \(+1\) |
-| E | \((1, 1, 2)\) | \(-1\) |
-| F | \((1, 0, 1)\) | \(-1\) |
-| G | \((1, 2, 3)\) | \(-1\) |
-| H | \((1, 0, 0)\) | \(-1\) |
-| B′ | \((1, 2, 1)\) | \(-1\) |
-| E′ | \((1, 1, 2)\) | \(+1\) |
-
-A reminder from lesson 9a: for a weight vector \(\mathbf w\) (bold letters are vectors), the inner product \(\langle \mathbf w, \mathbf x \rangle = w_1 x_1 + w_2 x_2 + w_3 x_3\) multiplies matching entries and adds them up, and the halfspace says junk when it is positive. Take lesson 9a’s weights \(\mathbf w^\circ = (-1, 2, -2)\) and message B′ at \((1, 2, 1)\): the inner product is \(-1 + 4 - 2 = 1\), so the halfspace says junk, but the label is \(-1\), keep. Multiply by the label and you get \(-1\), a negative number that flags the disagreement. In general, call \(y \langle \mathbf w, \mathbf x \rangle\) the **signed score** of the example: positive when the halfspace agrees with the label, negative when it disagrees. The **0-1 loss** of a halfspace on an example charges 1 for a mistake and 0 otherwise:
-
-\[ \ell^{0-1}(\mathbf w, (\mathbf x, y)) = \mathbb 1[\, y \langle \mathbf w, \mathbf x \rangle \le 0 \,]. \]
-
-- \(\ell\) is the usual letter for a loss; the superscript \(0\text{-}1\) names which loss, and its two arguments are the hypothesis \(\mathbf w\) and the example \((\mathbf x, y)\).
-- Inside, \(y \langle \mathbf w, \mathbf x \rangle\) is the signed score, and \(\le 0\) asks the yes/no question “is it zero or negative?”.
-- \(\mathbb 1[\cdot]\) is the indicator: it turns a yes into 1 and a no into 0.
-
-In plain words: **the loss is 1 when the signed score is not positive, and 0 otherwise**, so a score of exactly zero counts as a mistake. On B′ the score is \(-1\), so the loss is 1:
-
-```python
-w, x, y = (-1, 2, -2), (1, 2, 1), -1
-score = sum(a * b for a, b in zip(w, x))
-z = y * score
-loss = 1 if z <= 0 else 0
-print(score, z, loss)
+```text
+43 1.70e+42 5.0e+29
 ```
 
-It prints `1 -1 1`: the inner product, the signed score, the loss. The empirical risk \(L^{0-1}_S(\mathbf w)\) is, as in every lesson since lesson 1, the average of this loss over the training sequence \(S\), the fraction of mistakes; the function `risk01` in the next snippet is exactly that average. No weight vector can do better than 0.2 here: B and B′ are the same message with opposite labels, so every halfspace gets one of them wrong, and the same goes for E and E′. Lesson 9a’s halfspace \(\mathbf w^\circ = (-1, 2, -2)\) reaches that floor, with exactly those two mistakes.
+- choose: “\(m\) choose \(i\)”: how many ways there are to pick \(i\) messages out of \(m\).
+  Here: the first three terms are \(1\), \(300\) and \(44{,}850\), and they keep growing up to \(i = 31\).
+- all: The big sigma adds those counts for \(i = 0, 1, \dots, d\). **The number of labellings is at most the number of ways to pick at most \(d\) of the messages.**
+  Here: at most \(1.70 \times 10^{42}\) labellings. Scoring one costs about \(m \cdot d\) operations, which gives up to \(5 \times 10^{29}\) years.
+:::
 
-Now picture the empirical risk as a landscape over the weights. Take \(\mathbf w^\circ\) and its mirror image \(-\mathbf w^\circ\), and walk in a straight line from one to the other. Before you read the numbers: \(L^{0-1}_S(-\mathbf w^\circ) = 0.8\), since flipping every weight flips every prediction. Halfway along the line you are at \(\mathbf w = \mathbf 0\). What is the risk there, and how does it compare with the average of 0.2 and 0.8?
+And that’s generous, because it pretends we already know how to list the labellings one by one.
+:::
 
-```python
-S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
-     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1),
-     ((2, 1), -1), ((1, 2), 1)]
-X, Y = [(1,) + x for x, _ in S], [y for _, y in S]
-dot = lambda u, v: sum(a * b for a, b in zip(u, v))
+A faster machine won’t save you. On mail that no straight cut separates, finding the halfspace with the fewest mistakes is NP-hard, so nobody expects a clever shortcut to exist.
 
-def risk01(w):
-    return sum(y * dot(w, x) <= 0 for x, y in zip(X, Y)) / 10
+And yet. In lesson 9b you fitted weights to ten messages by simply walking downhill, and it took no time at all. The difference? You weren’t counting mistakes. You were walking down the **logistic loss**, a soft penalty that grows as a message lands further on the wrong side, and somebody promised you it was “convex”, and that a bowl like that has no false bottoms. That promise got one paragraph. It deserves a lesson.
 
-u, v = (-1, 2, -2), (1, -2, 2)
-for a in (0, 0.25, 0.5, 0.75, 1):
-    w = tuple(a * p + (1 - a) * q for p, q in zip(u, v))
-    chord = a * risk01(u) + (1 - a) * risk01(v)
-    print(a, risk01(w), round(chord, 2))
-```
+So here’s the question. **What shape must a loss have so that walking downhill finds the bottom?** And the harder half: when the walk stops, **how can it prove** that it got there, to somebody who wasn’t watching?
 
-It prints
+## One knob, ten messages
 
-```
-0 0.8 0.8
-0.25 0.8 0.65
-0.5 1.0 0.5
-0.75 0.2 0.35
-1 0.2 0.2
-```
+Take the ten messages of lesson 9b. Each is \(\mathbf x = (1, \text{free}, \text{meeting})\), and the label \(y\) is \(+1\) for junk, \(-1\) for keep. The last two are your troublemakers: B′ has the same counts as B and the opposite label, and so does E′ with E.
 
-The middle column is the risk along the walk; the last column is the straight line between the two end values. At the midpoint the risk jumps to 1.0, twice the straight-line value: at \(\mathbf w = \mathbf 0\) every signed score is 0, and every example counts as a mistake. And for the first half of the walk the risk sits at 0.8 without moving, then drops off a cliff to 0.2.
+| message | \(\mathbf x = (1, \text{free}, \text{meeting})\) | label \(y\) | signed score under \(\mathbf w^\circ\) |
+|---|---|---|---|
+| A | \((1, 3, 0)\) | \(+1\) | 5 |
+| B | \((1, 2, 1)\) | \(+1\) | 1 |
+| C | \((1, 4, 2)\) | \(+1\) | 3 |
+| D | \((1, 1, 0)\) | \(+1\) | 1 |
+| E | \((1, 1, 2)\) | \(-1\) | 3 |
+| F | \((1, 0, 1)\) | \(-1\) | 3 |
+| G | \((1, 2, 3)\) | \(-1\) | 3 |
+| H | \((1, 0, 0)\) | \(-1\) | 1 |
+| B′ | \((1, 2, 1)\) | \(-1\) | \(-1\) |
+| E′ | \((1, 1, 2)\) | \(+1\) | \(-3\) |
+
+The last column uses lesson 9a’s weights \(\mathbf w^\circ = (-1, 2, -2)\). The **signed score** is \(y \langle \mathbf w, \mathbf x \rangle\): multiply matching entries of the weights and the message, add them up, then multiply by the label. Positive means the filter agrees with the user. Zero or negative counts as a mistake. The **0-1 loss** charges 1 for a mistake and 0 otherwise, \(\ell^{0-1}(\mathbf w, (\mathbf x, y)) = \mathbb 1[\, y \langle \mathbf w, \mathbf x \rangle \le 0 \,]\), where \(\mathbb 1[\cdot]\) turns a yes into 1 and a no into 0. Its average over the messages is the **0-1 risk** \(L^{0-1}_S(\mathbf w)\), the share of mistakes, and for \(\mathbf w^\circ\) it’s 0.2. Nobody can beat that here, since B and B′ can’t both be right, and neither can E and E′.
+
+Now put all three weights on a single knob \(t\): the filter is \(\mathbf w = t\,\mathbf w^\circ\). At \(t = 1\) it’s \(\mathbf w^\circ\). At \(t = -1\) it’s the mirror image, which says the opposite about everything. Every signed score is just \(t\) times the number in the last column, so you can do this whole landscape in your head.
+
+::: guess
+At \(t = 1\) the risk is 0.2. At \(t = -1\) it’s 0.8, since every verdict flips. What is it halfway, at \(t = 0\)?
+
+- 0.5, the average of the two: That’s what a nice smooth slide from one end to the other would do. Check the scores at \(t = 0\).
+- 0.8, same as the mirror image: Just left of zero it is 0.8. But what happens to all ten scores exactly at zero?
+- 0.2, the good filter still wins: At \(t = 0\) there is no filter left to win. Every weight is zero.
++ 1.0, worse than both ends: Yes. All ten scores are zero, and a zero counts as a mistake.
+
+---
+
+At \(t = 0\) every weight is zero, every score is zero, and all ten messages count as mistakes: the risk is **1.0**. For every \(t\) below zero it’s 0.8, and for every \(t\) above zero it’s 0.2.
+:::
 
 [[diagram:staircase]]
 
-That flatness is the real problem for any search that only looks nearby. Stand at \(-\mathbf w^\circ\). Its signed scores are \(-5, -1, -3, -1, -3, -3, -3, -1, 1, 3\), all at least 1 in absolute value. The double bars \(\|\mathbf x\|\) are the length (Euclidean norm) of a vector, the square root of the sum of its squared entries: for C, \(\|(1, 4, 2)\| = \sqrt{1 + 16 + 4} = \sqrt{21} \approx 4.58\), and no message is longer. Move the weights by any \(\boldsymbol\Delta\) with \(\|\boldsymbol\Delta\| < 1/\sqrt{21} \approx 0.218\). The Cauchy–Schwarz inequality says an inner product is never bigger in size than the product of the two lengths, \(|\langle \mathbf a, \mathbf b \rangle| \le \|\mathbf a\| \|\mathbf b\|\). So each score changes by \(|\langle \boldsymbol\Delta, \mathbf x \rangle| \le \|\boldsymbol\Delta\| \|\mathbf x\| < 1\), so no score changes sign, and the risk stays exactly 0.8. Every nearby point is equally bad. A search that steps to a better neighbour has nowhere to go, even though 0.2 is available elsewhere. The 0-1 loss gives a searcher no sense of direction.
+Now imagine you’re a program standing at \(t = -1\), trying to improve. You try a little to the right: 0.8. A little to the left: 0.8. As far as you can feel, the world is perfectly flat, and you’re standing on a terrace, content and completely wrong. The 0.2 you want is on the other side of a wall.
 
-The midpoint test above is the right instinct for what a good landscape looks like. Let’s make it a definition.
+::: /guess
 
-## Convex sets and convex functions
+It isn’t only along the knob. Nudge all three weights at once, in any direction, by less than 0.218, and the risk is still exactly 0.8. A spot where nothing nearby is lower is called a **local minimum**. A **global minimum** is a spot where nothing anywhere is lower. The mirror filter is the first and very far from the second.
 
-Start with the space the weights live in. A set is convex when you can walk between any two of its points in a straight line without leaving it.
+::: fold Why nothing within 0.218 of \(-\mathbf w^\circ\) can do better
+The length of a vector, \(\|\mathbf x\|\), is the square root of the sum of its squared entries. For message C, \(\|(1, 4, 2)\| = \sqrt{1 + 16 + 4} = \sqrt{21} \approx 4.58\), and no message is longer. At \(-\mathbf w^\circ\) every signed score is at least 1 in size (look at the last column of the table). Move the weights by \(\boldsymbol\Delta\). The Cauchy–Schwarz inequality says an inner product is never bigger in size than the product of the two lengths, \(|\langle \mathbf a, \mathbf b \rangle| \le \|\mathbf a\| \|\mathbf b\|\). So each score changes by \(|\langle \boldsymbol\Delta, \mathbf x \rangle| \le \|\boldsymbol\Delta\| \, \|\mathbf x\|\), which is below 1 when \(\|\boldsymbol\Delta\| < 1/\sqrt{21} \approx 0.218\). No score changes sign, and the risk stays 0.8.
 
-**Definition (convex set).** A set \(C\) in a vector space is **convex** if for any two vectors \(\mathbf u, \mathbf v \in C\), the line segment between them is contained in \(C\): for every \(\alpha \in [0, 1]\),
-
-\[ \alpha \mathbf u + (1 - \alpha) \mathbf v \in C. \]
-
-- \(\mathbf u, \mathbf v \in C\) reads “\(\mathbf u\) and \(\mathbf v\) are elements of \(C\)”; \(\alpha \in [0, 1]\) says \(\alpha\) is a number between 0 and 1, ends included.
-- \(\alpha \mathbf u\) scales every entry of \(\mathbf u\) by \(\alpha\); \((1 - \alpha)\mathbf v\) scales \(\mathbf v\) by the leftover weight; adding them mixes the two vectors, with weights that sum to 1.
-
-The point \(\alpha \mathbf u + (1 - \alpha) \mathbf v\) is called a **convex combination** of \(\mathbf u\) and \(\mathbf v\). As \(\alpha\) runs from 1 to 0 it slides from \(\mathbf u\) to \(\mathbf v\). In plain words: **every point on the segment between two members is also a member.** The walk of worked example 1 was exactly this, with \(\mathbf u = \mathbf w^\circ\) and \(\mathbf v = -\mathbf w^\circ\): at \(\alpha = 0.25\) it stood at \(0.25(-1, 2, -2) + 0.75(1, -2, 2) = (0.5, -1, 1)\), and the line `w = tuple(a * p + (1 - a) * q ...)` of that snippet computes it.
-
-A disc is convex, and so is a ball \(\{\mathbf w : \|\mathbf w\| \le B\}\) in any dimension: if \(\|\mathbf u\|, \|\mathbf v\| \le B\), the triangle inequality (the length of a sum is at most the sum of the lengths) gives \(\|\alpha \mathbf u + (1 - \alpha)\mathbf v\| \le \alpha B + (1 - \alpha) B = B\). The whole space \(\mathbb R^d\) is convex. A crescent moon or a ring is not: pick two points on opposite sides of the hole, and the segment between them leaves the set.
-
-[[diagram:convex-set]]
-
-**Definition (convex function).** Let \(C\) be a convex set. A function \(f : C \to \mathbb R\) is **convex** if for every \(\mathbf u, \mathbf v \in C\) and \(\alpha \in [0, 1]\),
-
-\[ f(\alpha \mathbf u + (1 - \alpha)\mathbf v) \le \alpha f(\mathbf u) + (1 - \alpha) f(\mathbf v). \]
-
-Read it from the inside out. \(f : C \to \mathbb R\) says \(f\) takes a point of \(C\) and returns one real number. On the left, \(f\) is evaluated at the mixed point, the height of the graph partway along. On the right, the two end heights \(f(\mathbf u)\) and \(f(\mathbf v)\) are mixed with the same weights, the height of the straight segment (the **chord**) joining them at the same spot. In plain words: **between any two points, the graph of \(f\) lies on or below its chord.** That is exactly the test the 0-1 risk failed: at \(\alpha = 1/2\) the left side was 1.0 and the right side 0.5, the middle and last columns of the walk snippet, whose `chord` line is the right side term for term. One counterexample is enough, so \(L^{0-1}_S\) is not convex.
-
-There is a second way to see the same property, through a set. Take \(f(x) = x^2\): the point \((1, 2)\) sits above the graph, since \(1^2 = 1 \le 2\), while \((2, 3)\) sits below it, since \(2^2 = 4 > 3\). The **epigraph** of \(f\) collects everything on or above its graph:
-
-\[ \operatorname{epigraph}(f) = \{ (\mathbf x, \beta) : f(\mathbf x) \le \beta \}. \]
-
-The braces build a set, and the colon reads “such that”: all pairs of an input \(\mathbf x\) and a height \(\beta\) such that the graph at \(\mathbf x\) is no higher than \(\beta\). In plain words: **the epigraph is the region on and above the graph.** For \(x^2\), mixing two of its points halfway, \((1, 2)\) and \((-2, 5)\), lands at \((-0.5, 3.5)\), still inside:
-
-```python
-f = lambda x: x * x
-in_epi = lambda p: f(p[0]) <= p[1]
-p, q, a = (1, 2), (-2, 5), 0.5
-mix = (a * p[0] + (1 - a) * q[0], a * p[1] + (1 - a) * q[1])
-print(in_epi(p), in_epi(q), in_epi((2, 3)))
-print(mix, in_epi(mix))
-```
-
-It prints `True True False` and `(-0.5, 3.5) True`.
-
-**Claim.** \(f\) is convex if and only if its epigraph is a convex set.
-
-*Proof.* Suppose \(f\) is convex, and take two points of the epigraph, \((\mathbf u, a)\) and \((\mathbf v, b)\), so \(f(\mathbf u) \le a\) and \(f(\mathbf v) \le b\). Their convex combination is \((\alpha \mathbf u + (1 - \alpha)\mathbf v, \; \alpha a + (1 - \alpha) b)\), and convexity of \(f\) gives \(f(\alpha \mathbf u + (1 - \alpha)\mathbf v) \le \alpha f(\mathbf u) + (1 - \alpha) f(\mathbf v) \le \alpha a + (1 - \alpha) b\), where the second step uses \(\alpha, 1 - \alpha \ge 0\). So the combination is in the epigraph. Conversely, suppose the epigraph is convex. The points \((\mathbf u, f(\mathbf u))\) and \((\mathbf v, f(\mathbf v))\) are in it, so their combination \((\alpha \mathbf u + (1 - \alpha)\mathbf v, \; \alpha f(\mathbf u) + (1 - \alpha) f(\mathbf v))\) is too, which says precisely that \(f(\alpha \mathbf u + (1 - \alpha)\mathbf v) \le \alpha f(\mathbf u) + (1 - \alpha) f(\mathbf v)\). \(\square\)
-
-So a convex function is one whose region above the graph has no dents, which is the bowl from the opening, made precise.
-
-[[diagram:chord]]
-
-You can test the chord inequality by brute force. The snippet below tries 100,000 random triples \((u, v, \alpha)\) on \([-3, 3]\) for four functions of one variable and prints the worst violation, the largest amount by which the left side ever exceeded the right. The fourth is the 0-1 loss as a function of the signed score, \(\mathbb 1[z \le 0]\).
-
-```python
-import math, random
-
-tests = {"x^2": lambda x: x * x,
-         "softplus": lambda x: math.log(1 + math.exp(x)),
-         "abs": abs,
-         "step": lambda x: 1.0 if x <= 0 else 0.0}
-rng = random.Random(0)
-for name, f in tests.items():
-    worst = 0.0
-    for _ in range(100000):
-        u, v = rng.uniform(-3, 3), rng.uniform(-3, 3)
-        a = rng.random()
-        gap = f(a * u + (1 - a) * v) - (a * f(u) + (1 - a) * f(v))
-        worst = max(worst, gap)
-    print(name, round(worst, 2))
-```
-
-It prints `x^2 0.0`, `softplus 0.0`, `abs 0.0` and `step 0.99`. The first three never violate the chord; the step violates it by almost its full height, when \(u\) is below 0, \(v\) just above it, and the mixed point lands at or below 0 while carrying most of its weight on \(v\): the left side is 1 and the chord barely above 0. (A random test can only find violations; proving convexity takes an argument, which is what the next few sections supply.)
-
-## Every local minimum is global
-
-Here is the property that makes convexity worth all this. Remember the plateau around \(-\mathbf w^\circ\): nothing nearby was lower, and yet 0.2 existed far away. Let \(B(\mathbf u, r) = \{\mathbf v : \|\mathbf v - \mathbf u\| \le r\}\) be the ball of radius \(r\) around \(\mathbf u\): the set of points \(\mathbf v\) such that the distance \(\|\mathbf v - \mathbf u\|\) from \(\mathbf u\) is at most \(r\). We say \(f(\mathbf u)\) is a **local minimum** of \(f\) at \(\mathbf u\) if there is some \(r > 0\) such that \(f(\mathbf v) \ge f(\mathbf u)\) for every \(\mathbf v \in B(\mathbf u, r)\): nothing nearby is lower. A **global minimum** is lower than or equal to every point, near or far. So \(-\mathbf w^\circ\) is a local minimum of the 0-1 risk, with value 0.8, and not a global one. Sample 10,000 points of the ball of radius 0.2 around it and collect the risks:
+The **ball** \(B(\mathbf u, r) = \{\mathbf v : \|\mathbf v - \mathbf u\| \le r\}\) is the set of points \(\mathbf v\) within distance \(r\) of \(\mathbf u\). In symbols, \(\mathbf u\) is a local minimum of \(f\) when there is some \(r > 0\) with \(f(\mathbf v) \ge f(\mathbf u)\) for every \(\mathbf v \in B(\mathbf u, r)\). Here 10,000 random points of a ball of radius 0.2 agree:
 
 ```python
 import math, random
@@ -191,120 +108,248 @@ for _ in range(10000):
 print(seen)
 ```
 
-It prints `{0.8}`: each point is \(\mathbf u\) plus a random direction scaled to a length below \(r\), so it lies in \(B(\mathbf u, r)\), and none of them does better.
+It prints `{0.8}`.
+:::
 
-**Claim.** If \(f\) is convex, every local minimum of \(f\) is a global minimum.
+That’s why the search is hopeless: **the 0-1 loss gives a searcher no sense of direction.** Flat floors and cliffs, and no way to know which cliff to jump off.
 
-*Proof.* Let \(f(\mathbf u)\) be a local minimum with radius \(r\), and let \(\mathbf v\) be any point, possibly far away. Walk a small fraction \(\alpha\) of the way from \(\mathbf u\) towards \(\mathbf v\): the point \(\mathbf u + \alpha(\mathbf v - \mathbf u)\) is at distance \(\alpha \|\mathbf v - \mathbf u\|\) from \(\mathbf u\), so for \(\alpha > 0\) small enough (any \(\alpha \le r / \|\mathbf v - \mathbf u\|\), and at most 1) it is inside \(B(\mathbf u, r)\). Local minimality then gives
+## The stick test
 
-\[ f(\mathbf u) \le f(\mathbf u + \alpha(\mathbf v - \mathbf u)). \]
+What would a friendlier landscape look like? You saw one test in lesson 9b. Pick two points on a graph and join them with a straight stick. On a bowl, the graph never pokes above the stick.
 
-But \(\mathbf u + \alpha(\mathbf v - \mathbf u) = \alpha \mathbf v + (1 - \alpha)\mathbf u\) is a convex combination, so convexity gives
+The terraces fail it at once. Join \(t = -1\) (risk 0.8) to \(t = 1\) (risk 0.2). Halfway, the stick is at 0.5, and the graph is at 1.0, way above it.
 
-\[ f(\mathbf u + \alpha(\mathbf v - \mathbf u)) = f(\alpha \mathbf v + (1 - \alpha)\mathbf u) \le (1 - \alpha) f(\mathbf u) + \alpha f(\mathbf v). \]
+Before turning the stick into a definition, one word about where the weights may live. A set is **convex** when you can walk in a straight line between any two of its points without leaving it.
 
-This is the chord inequality again, with the roles of \(\mathbf u\) and \(\mathbf v\) swapped, so nothing new to read. Chain the two: \(f(\mathbf u) \le (1 - \alpha) f(\mathbf u) + \alpha f(\mathbf v)\). Subtract \((1 - \alpha) f(\mathbf u)\) from both sides to get \(\alpha f(\mathbf u) \le \alpha f(\mathbf v)\), and divide by \(\alpha > 0\): \(f(\mathbf u) \le f(\mathbf v)\). Since \(\mathbf v\) was arbitrary, \(f(\mathbf u)\) is a global minimum. \(\square\)
+[[diagram:convex-set]]
 
-Read that as a promise to a search algorithm: on a convex landscape, the moment you cannot improve locally, you are done globally.
+**Definition (convex set).** A set \(C\) in a vector space is **convex** if for any two vectors \(\mathbf u, \mathbf v \in C\) and every \(\alpha \in [0, 1]\),
 
-## The tangent below the graph
+\[ \alpha \mathbf u + (1 - \alpha) \mathbf v \in C. \]
 
-A second property gives a searcher a sense of direction, and a way to know how far from the bottom it is. Take lesson 9b’s logistic risk on the ten messages, the average of \(\log(1 + \exp(-y\langle \mathbf w, \mathbf x \rangle))\) (here \(\exp(t) = e^t\) and \(\log\) is the natural logarithm, its inverse), and stand at \(\mathbf w = \mathbf 0\), where it equals \(\log 2 \approx 0.6931\). Nudge one weight at a time by a tiny amount and watch how fast the risk changes: nudging the bias weight changes nothing, nudging the “free” weight up lowers the risk at rate 0.3, nudging the “meeting” weight up raises it at rate 0.1. Those three rates, collected into a vector, are the gradient. When \(f\) is differentiable, its **gradient** at \(\mathbf w\) is the vector of partial derivatives,
+Here \(\alpha\) (alpha) is a mixing knob between 0 and 1: at 1 you stand on \(\mathbf u\), at 0 on \(\mathbf v\), at one half in the middle. The mix is called a **convex combination** of the two points. In plain words: **every point on the segment between two members is also a member.** A disc is convex, so is the whole space, and so is the ball \(\{\mathbf w : \|\mathbf w\| \le B\}\) of all weights no longer than \(B\) (the length \(\|\mathbf w\|\) is the square root of the sum of the squared entries). You’ll meet that ball again soon.
 
-\[ \nabla f(\mathbf w) = \left( \frac{\partial f(\mathbf w)}{\partial w_1}, \dots, \frac{\partial f(\mathbf w)}{\partial w_d} \right). \]
+::: fold Why the ball is convex
+Take \(\|\mathbf u\| \le B\) and \(\|\mathbf v\| \le B\). The triangle inequality says the length of a sum is at most the sum of the lengths, so \(\|\alpha \mathbf u + (1 - \alpha)\mathbf v\| \le \alpha B + (1 - \alpha) B = B\). The mix is in the ball.
+:::
 
-- \(\nabla\), “nabla” or “grad”, names the gradient; \(\nabla f(\mathbf w)\) is a vector with one entry per weight.
-- \(\frac{\partial f(\mathbf w)}{\partial w_j}\), the partial derivative with respect to \(w_j\), is the rate at which \(f\) changes when only the \(j\)-th weight moves and the others stay put.
-- The subscripts run from 1 to \(d\), the number of weights.
+Now the stick.
 
-In plain words: **the gradient lists, weight by weight, how steeply \(f\) rises.** The snippet nudges each weight by \(10^{-6}\) and divides the change by the nudge:
+**Definition (convex function).** Let \(C\) be a convex set. A function \(f : C \to \mathbb R\) is **convex** if for every \(\mathbf u, \mathbf v \in C\) and \(\alpha \in [0, 1]\),
+
+::: formula
+\[ \part{graph}{f(\part{mix}{\alpha \mathbf u + (1 - \alpha)\mathbf v})} \le \part{stick}{\alpha f(\mathbf u) + (1 - \alpha) f(\mathbf v)}. \]
 
 ```python
-import math
+f = lambda x: x * x
+u, v, a = -2, 1, 0.25
+point = <<mix|a * u + (1 - a) * v>>
+curve = <<graph|f(point)>>
+stick = <<stick|a * f(u) + (1 - a) * f(v)>>
+print(point, curve, stick, curve <= stick)
+```
 
+```text
+0.25 0.0625 1.75 True
+```
+
+- mix: A spot partway between \(\mathbf u\) and \(\mathbf v\).
+  Here: with \(\alpha = 1/4\), \(u = -2\) and \(v = 1\), the spot is 0.25.
+- graph: The height of the graph at that spot.
+  Here: \(f(0.25) = 0.0625\).
+- stick: The same mix, but of the two end heights. That is the height of the straight stick above the same spot.
+  Here: a quarter of \(f(-2) = 4\) plus three quarters of \(f(1) = 1\) is 1.75.
+- all: **Between any two points, the graph lies on or below the stick** (its proper name is the **chord**).
+  Here: \(0.0625 \le 1.75\). One pair of points is an example, not yet a proof.
+:::
+
+[[diagram:chord]]
+
+One pair of points that breaks it is enough to say “not convex”. The 0-1 risk has its pair, so it’s out.
+
+::: fold The walk along the knob, in code
+The risk at five spots between the mirror filter and \(\mathbf w^\circ\), with the stick beside it. Here \(\alpha = 0\) is \(t = -1\) and \(\alpha = 1\) is \(t = 1\).
+
+```python
 S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
      ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1),
      ((2, 1), -1), ((1, 2), 1)]
 X, Y = [(1,) + x for x, _ in S], [y for _, y in S]
 dot = lambda u, v: sum(a * b for a, b in zip(u, v))
-f = lambda w: sum(math.log(1 + math.exp(-y * dot(w, x)))
-                  for x, y in zip(X, Y)) / 10
-w, h = [0.0, 0.0, 0.0], 1e-6
-grad = []
-for j in range(3):
-    up = [c + h * (k == j) for k, c in enumerate(w)]
-    grad.append(round((f(up) - f(w)) / h, 4))
-print(round(f(w), 4), grad)
-u = (-1, 2, -2)
-diff = [a - b for a, b in zip(u, w)]
-tangent = f(w) + dot(grad, diff)
-print(round(f(u), 4), round(tangent, 4), f(u) >= tangent)
+
+def risk01(w):
+    return sum(y * dot(w, x) <= 0 for x, y in zip(X, Y)) / 10
+
+u, v = (-1, 2, -2), (1, -2, 2)
+for a in (0, 0.25, 0.5, 0.75, 1):
+    w = tuple(a * p + (1 - a) * q for p, q in zip(u, v))
+    stick = a * risk01(u) + (1 - a) * risk01(v)
+    print(a, risk01(w), round(stick, 2))
 ```
 
-Its first line is `0.6931 [0.0, -0.3, 0.1]`; the second line uses the tangent plane, which comes next. The tangent plane at \(\mathbf w\) is the linear function \(\mathbf u \mapsto f(\mathbf w) + \langle \nabla f(\mathbf w), \mathbf u - \mathbf w \rangle\) (the arrow \(\mapsto\) reads “sends \(\mathbf u\) to”): start at the height \(f(\mathbf w)\) and add, for each weight, its rate times how far \(\mathbf u\) moved in it. For a convex function, that tangent lies below the graph everywhere, not just near \(\mathbf w\).
+It prints
 
-**Claim (tangent inequality).** If \(f : \mathbb R^d \to \mathbb R\) is convex and differentiable, then for all \(\mathbf w, \mathbf u\),
+```
+0 0.8 0.8
+0.25 0.8 0.65
+0.5 1.0 0.5
+0.75 0.2 0.35
+1 0.2 0.2
+```
+:::
 
-\[ f(\mathbf u) \ge f(\mathbf w) + \langle \nabla f(\mathbf w), \mathbf u - \mathbf w \rangle. \]
+::: fold The same idea as a region: the epigraph
+The **epigraph** of \(f\) collects everything on or above its graph, \(\operatorname{epigraph}(f) = \{ (\mathbf x, a) : f(\mathbf x) \le a \}\): all pairs of an input \(\mathbf x\) and a height \(a\) such that the graph at \(\mathbf x\) is no higher than \(a\). For \(f(x) = x^2\), the point \((1, 2)\) is in it, since \(1 \le 2\), and \((2, 3)\) isn’t, since \(4 > 3\).
 
-The left side is the true height at \(\mathbf u\); the right side is the tangent plane at \(\mathbf w\) evaluated at \(\mathbf u\). In plain words: **the tangent plane at any point is a floor under the whole graph.** From \(\mathbf w = \mathbf 0\), predict the logistic risk at \(\mathbf u = \mathbf w^\circ = (-1, 2, -2)\): the tangent says \(0.6931 + (0 \cdot (-1) - 0.3 \cdot 2 + 0.1 \cdot (-2)) = -0.1069\), and the real risk is above it (the logistic risk is convex, as a later section proves). The last three lines of the gradient snippet compute both, and print `0.5503 -0.1069 True`.
+[[diagram:epigraph]]
 
-*Proof.* For \(\alpha \in (0, 1]\), convexity with the points \(\mathbf u\) and \(\mathbf w\) gives \(f(\mathbf w + \alpha(\mathbf u - \mathbf w)) \le (1 - \alpha) f(\mathbf w) + \alpha f(\mathbf u)\). Subtract \(f(\mathbf w)\) and divide by \(\alpha\):
+**Claim.** \(f\) is convex if and only if its epigraph is a convex set.
 
-\[ \frac{f(\mathbf w + \alpha(\mathbf u - \mathbf w)) - f(\mathbf w)}{\alpha} \le f(\mathbf u) - f(\mathbf w). \]
+*Proof.* Suppose \(f\) is convex, and take two points of the epigraph, \((\mathbf u, a)\) and \((\mathbf v, b)\), so \(f(\mathbf u) \le a\) and \(f(\mathbf v) \le b\). Their convex combination is \((\alpha \mathbf u + (1 - \alpha)\mathbf v, \; \alpha a + (1 - \alpha) b)\), and convexity of \(f\) gives \(f(\alpha \mathbf u + (1 - \alpha)\mathbf v) \le \alpha f(\mathbf u) + (1 - \alpha) f(\mathbf v) \le \alpha a + (1 - \alpha) b\), where the second step uses \(\alpha, 1 - \alpha \ge 0\). So the combination is in the epigraph. Conversely, suppose the epigraph is convex. The points \((\mathbf u, f(\mathbf u))\) and \((\mathbf v, f(\mathbf v))\) are in it, so their combination \((\alpha \mathbf u + (1 - \alpha)\mathbf v, \; \alpha f(\mathbf u) + (1 - \alpha) f(\mathbf v))\) is too, which says precisely that \(f(\alpha \mathbf u + (1 - \alpha)\mathbf v) \le \alpha f(\mathbf u) + (1 - \alpha) f(\mathbf v)\). \(\square\)
 
-The left side is a rise over a run: how much \(f\) changes when you step a fraction \(\alpha\) of the way towards \(\mathbf u\), divided by \(\alpha\). As \(\alpha \to 0\) (read “as \(\alpha\) shrinks towards 0”), the left side tends to the slope of \(\alpha \mapsto f(\mathbf w + \alpha(\mathbf u - \mathbf w))\) at 0, and the chain rule says that slope is each weight’s rate times how fast that weight moves, \(\langle \nabla f(\mathbf w), \mathbf u - \mathbf w \rangle\). The right side does not depend on \(\alpha\), so the inequality survives the limit. Rearranging gives the claim. \(\square\)
+A two-line check of one mix, halfway between \((1, 2)\) and \((-2, 5)\):
 
-[[diagram:tangent]]
+```python
+f = lambda x: x * x
+in_epi = lambda p: f(p[0]) <= p[1]
+p, q, a = (1, 2), (-2, 5), 0.5
+mix = (a * p[0] + (1 - a) * q[0], a * p[1] + (1 - a) * q[1])
+print(in_epi(p), in_epi(q), in_epi((2, 3)))
+print(mix, in_epi(mix))
+```
 
-Two consequences are worth reading off right away. If \(\nabla f(\mathbf w) = \mathbf 0\), the tangent inequality says \(f(\mathbf u) \ge f(\mathbf w)\) for every \(\mathbf u\): a flat spot of a convex function is a global minimum. And more usefully, if the gradient is merely *small*, you are close to the bottom. We will turn that into a stopping rule with a certificate at the end of this lesson. Lesson 14a extends the tangent inequality to functions with kinks, such as \(|x|\), that have no gradient at some points.
+It prints `True True False` and `(-0.5, 3.5) True`.
+:::
 
-For functions of one variable there is an easy test.
+::: fold Hunt for violations with 100,000 random sticks
+The program tries random triples \((u, v, \alpha)\) on \([-3, 3]\) for four functions and prints the worst violation, the most the graph ever poked above the stick. The third curve, \(\log(1 + e^x)\), is called **softplus**, and you’ll see more of it. The fourth is the 0-1 loss as a function of the signed score.
 
-**Lemma (convexity in one variable).** Let \(f : \mathbb R \to \mathbb R\) be twice differentiable, with first and second derivatives \(f'\) and \(f''\). The following are equivalent:
+```python
+import math, random
 
-1. \(f\) is convex;
-2. \(f'\) is monotonically nondecreasing;
-3. \(f''\) is nonnegative.
+tests = {"x^2": lambda x: x * x,
+         "abs": abs,
+         "softplus": lambda x: math.log(1 + math.exp(x)),
+         "step": lambda x: 1.0 if x <= 0 else 0.0}
+rng = random.Random(0)
+for name, f in tests.items():
+    worst = 0.0
+    for _ in range(100000):
+        u, v = rng.uniform(-3, 3), rng.uniform(-3, 3)
+        a = rng.random()
+        gap = f(a * u + (1 - a) * v) - (a * f(u) + (1 - a) * f(v))
+        worst = max(worst, gap)
+    print(name, round(worst, 2))
+```
 
-*Proof.* (1 ⇒ 2.) Take \(a < c\). The tangent inequality at \(a\), with \(u = c\), gives \(f(c) \ge f(a) + f'(a)(c - a)\); at \(c\), with \(u = a\), it gives \(f(a) \ge f(c) + f'(c)(a - c)\). Add the two and cancel \(f(a) + f(c)\): \(0 \ge f'(a)(c - a) - f'(c)(c - a)\), that is, \((f'(c) - f'(a))(c - a) \ge 0\). Since \(c - a > 0\), \(f'(c) \ge f'(a)\).
+It prints `x^2 0.0`, `abs 0.0`, `softplus 0.0` and `step 0.99`. The step breaks the rule by nearly its full height. A random test can only find violations, though. That the first three never break it takes a proof.
+:::
 
-(2 ⇒ 1.) Take \(u < v\), \(\alpha \in (0, 1)\) and \(x = \alpha u + (1 - \alpha) v\), so \(u < x < v\). The mean value theorem says that between two points a differentiable function somewhere has slope equal to its average slope, so there are points \(\xi_1 \in (u, x)\) and \(\xi_2 \in (x, v)\) with \(f(x) - f(u) = f'(\xi_1)(x - u)\) and \(f(v) - f(x) = f'(\xi_2)(v - x)\). Since \(\xi_1 < \xi_2\) and \(f'\) is nondecreasing, \(f'(\xi_1) \le f'(\xi_2)\). Now \(x - u = (1 - \alpha)(v - u)\) and \(v - x = \alpha(v - u)\), so
+## One valley
 
-\[ \alpha\,(f(x) - f(u)) = \alpha (1 - \alpha)(v - u) f'(\xi_1) \le \alpha(1 - \alpha)(v - u) f'(\xi_2) = (1 - \alpha)(f(v) - f(x)). \]
+Here’s the property that makes all this worth it, and it’s a lovely one. **On a convex function, every local minimum is a global minimum.**
 
-The outer two expressions are the two mean-value equations multiplied by \(\alpha\) and \(1 - \alpha\), and the middle step only swaps the smaller slope for the larger. Expand: \(\alpha f(x) - \alpha f(u) \le (1 - \alpha) f(v) - (1 - \alpha) f(x)\), so \(f(x) \le \alpha f(u) + (1 - \alpha) f(v)\). The cases \(u > v\) and \(\alpha \in \{0, 1\}\) follow by symmetry or are trivial.
+Why? Suppose you’re standing at \(\mathbf u\), and somewhere far away there’s a point \(\mathbf v\) that’s lower. Stretch the stick from you to \(\mathbf v\). The stick runs downhill from the very first inch. The graph has to stay under it. So right next to you, in the direction of \(\mathbf v\), there’s something lower than where you stand, and you weren’t at a local minimum after all.
 
-(2 ⇔ 3.) A differentiable function, here \(f'\), is nondecreasing exactly when its derivative is nonnegative: if \(f'' \ge 0\), the mean value theorem gives \(f'(c) - f'(a) = f''(\xi)(c - a) \ge 0\) for \(a < c\); and if \(f'\) is nondecreasing, every difference quotient \((f'(a + t) - f'(a))/t\) with \(t > 0\) is nonnegative, so their limit \(f''(a)\) is too. \(\square\)
+[[diagram:downhill]]
 
-Two examples. The function \(f(x) = x^2\) has \(f''(x) = 2 > 0\), so it is convex. The **softplus** function \(f(x) = \log(1 + \exp(x))\) has
+Read it as a promise to a searcher: **once you can’t improve by looking around, you’re done.** No hidden deeper valley over the hill. On the terraces the opposite happened, and now you know why: they aren’t convex.
 
-\[ f'(x) = \frac{\exp(x)}{1 + \exp(x)} = \frac{1}{\exp(-x) + 1}, \]
+::: fold The proof, line by line
+**Claim.** If \(f\) is convex, every local minimum of \(f\) is a global minimum.
 
-which is increasing because \(\exp(-x)\) decreases; so softplus is convex. The first fraction is the chain rule (the derivative of \(\log(1 + t)\) is \(1/(1 + t)\), times the derivative \(\exp(x)\) of the inside); the second divides top and bottom by \(\exp(x)\). In plain words: **the slope of softplus climbs from 0 towards 1 as \(x\) grows.** At \(x = 0\) it is \(1/(1 + 1) = 1/2\), and the line `df = lambda x: 1 / (1 + math.exp(-x))` in the next snippet is the second form, term for term. Differentiating once more gives \(\frac{e^{-x}}{(1 + e^{-x})^2} = \frac{1}{1 + e^{-x}} \cdot \frac{1}{e^{x} + 1}\), so the second derivative is \(f'(x) f'(-x)\), the logistic function of lesson 9b times its mirror image. Let’s check all three statements on a grid, and the tangent inequality too.
+*Proof.* Let \(\mathbf u\) be a local minimum with radius \(r\), and let \(\mathbf v\) be any point, possibly far away. Walk a small fraction \(\alpha\) of the way from \(\mathbf u\) towards \(\mathbf v\). The point \(\mathbf u + \alpha(\mathbf v - \mathbf u)\) is at distance \(\alpha \|\mathbf v - \mathbf u\|\) from \(\mathbf u\), so for \(\alpha > 0\) small enough (any \(\alpha \le r / \|\mathbf v - \mathbf u\|\), and at most 1) it is inside \(B(\mathbf u, r)\). Local minimality then gives
+
+\[ f(\mathbf u) \le f(\mathbf u + \alpha(\mathbf v - \mathbf u)). \]
+
+But \(\mathbf u + \alpha(\mathbf v - \mathbf u) = \alpha \mathbf v + (1 - \alpha)\mathbf u\) is a convex combination, so convexity gives
+
+\[ f(\mathbf u + \alpha(\mathbf v - \mathbf u)) \le (1 - \alpha) f(\mathbf u) + \alpha f(\mathbf v). \]
+
+Chain the two: \(f(\mathbf u) \le (1 - \alpha) f(\mathbf u) + \alpha f(\mathbf v)\). Subtract \((1 - \alpha) f(\mathbf u)\) from both sides to get \(\alpha f(\mathbf u) \le \alpha f(\mathbf v)\), and divide by \(\alpha > 0\): \(f(\mathbf u) \le f(\mathbf v)\). Since \(\mathbf v\) was arbitrary, \(\mathbf u\) is a global minimum. \(\square\)
+:::
+
+## Swap the floors for a bowl
+
+So here’s the move. Stop walking on mistakes. Pick a loss that is **convex**, ideally one that is never smaller than the 0-1 loss, and walk on that instead. Push such a bowl down and the mistakes underneath can’t rise above it.
+
+The 0-1 loss charges B′ (signed score \(-1\)) and E′ (signed score \(-3\)) the same 1, though E′ is the far more confident mistake. Here is one bowl that does better. It charges **how far the signed score falls short of 1**, and nothing when it doesn’t. It’s called the **hinge loss**:
+
+::: formula
+\[ \part{loss}{\ell^{\text{hinge}}(\mathbf w, (\mathbf x, y))} = \part{max}{\max\{0, \; \part{short}{1 - \part{signed}{y \langle \mathbf w, \mathbf x \rangle}}\}}. \]
+
+```python
+w, x, y = (-1, 2, -2), (1, 2, 1), -1
+z = <<signed|y * sum(a * b for a, b in zip(w, x))>>
+short = <<short|1 - z>>
+<<loss|cost>> = <<max|max(0, short)>>
+print(z, short, cost)
+```
+
+```text
+-1 2 2
+```
+
+- signed: The signed score of one message.
+  Here: B′ under \(\mathbf w^\circ\) scores \(-1\).
+- short: How far that falls below 1.
+  Here: \(1 - (-1) = 2\).
+- max: A negative shortfall means the message is right with room to spare, and costs nothing.
+  Here: \(\max\{0, 2\} = 2\).
+- loss: \(\ell\) is the usual letter for a loss, and it takes the weights and one labelled message.
+  Here: B′ costs 2.
+- all: **The hinge loss charges how far the signed score falls short of 1.**
+  Here: A, with score 5, pays 0. E′, a confident mistake with score \(-3\), pays 4.
+:::
+
+The hinge asks for more than a right answer: a score of 0.5 is correct and still pays 0.5.
+
+Hold on to a second bowl too, the one you walked in lesson 9b. You’ll need it at the end. It’s the **logistic loss**:
+
+::: formula
+\[ \part{loss}{\ell^{\text{log}}(\mathbf w, (\mathbf x, y))} = \part{log}{\log \big(\part{one}{1 + \part{exp}{\exp(-\part{signed}{y \langle \mathbf w, \mathbf x \rangle})}}\big)}. \]
 
 ```python
 import math
 
-f = lambda x: math.log(1 + math.exp(x))
-df = lambda x: 1 / (1 + math.exp(-x))
-d2f = lambda x: df(x) * df(-x)
-grid = [k / 10 for k in range(-60, 61)]
-print(all(df(a) <= df(b) for a, b in zip(grid, grid[1:])))
-print(round(min(d2f(x) for x in grid), 4),
-      round(max(d2f(x) for x in grid), 4))
-gaps = [f(u) - (f(w) + df(w) * (u - w))
-        for w in grid for u in grid]
-print(round(min(gaps), 6))
+w, x, y = (-1, 2, -2), (1, 2, 1), -1
+z = <<signed|y * sum(a * b for a, b in zip(w, x))>>
+e = <<exp|math.exp(-z)>>
+inside = <<one|1 + e>>
+<<loss|cost>> = <<log|math.log(inside)>>
+print(z, round(e, 3), round(cost, 3))
 ```
 
-It prints `True`, then `0.0025 0.25`, then `0.0`. The derivative never decreases along the grid, the second derivative stays between 0.0025 and 0.25 (it is largest at 0, where it equals \(1/4\); remember that number), and over all 14,641 pairs on the grid the graph is never below a tangent.
+```text
+-1 2.718 1.313
+```
 
-## Building convex losses from simple pieces
+- signed: The signed score again.
+  Here: B′ scores \(-1\).
+- exp: The sign is flipped first, so a message on the wrong side gives a big number.
+  Here: \(e^{1} \approx 2.718\).
+- one: Add 1.
+  Here: 3.718.
+- log: The natural logarithm.
+  Here: 1.313.
+- loss: What this one message costs.
+  Here: B′ costs 1.313.
+- all: **Small when the message is far on the right side, large when it’s far on the wrong side.** The curve \(\log(1 + e^{x})\) is called **softplus**, so this is softplus of *minus* the signed score.
+  Here: A, with score 5, costs 0.007.
+:::
 
-Checking convexity from scratch for every loss would be tedious. Instead we build losses from convex pieces with operations that keep convexity. The first operation is the one every linear learner uses: feed a linear function of the weights into a scalar function.
+One catch: at score 0 it reads 0.69, just under the 1 that a mistake costs, so a proof about this bowl isn’t yet a proof about mistakes (hold that thought until the next lesson).
 
-**Claim (composition with a linear function).** Suppose \(f : \mathbb R^d \to \mathbb R\) can be written as \(f(\mathbf w) = g(\langle \mathbf w, \mathbf x \rangle + y)\) for some \(\mathbf x \in \mathbb R^d\), \(y \in \mathbb R\), and \(g : \mathbb R \to \mathbb R\). If \(g\) is convex, then \(f\) is convex.
+Is the hinge convex? It’s built from convex pieces, and three rules let you check that without ever drawing a stick:
+
+- **Feed a linear function into a convex one**, and the result is convex.
+- **Take the maximum** of convex functions, and it’s convex.
+- **Add them up with weights that aren’t negative**, and it’s convex.
+
+The hinge is the maximum of two straight things, the constant 0 and \(1 - y\langle \mathbf w, \mathbf x\rangle\), so it’s convex. Its average over your messages adds them with weights \(1/10\), so the hinge risk is convex too. The logistic risk passes by the first rule and the third, and so does the **square loss** of lesson 9b.
+
+::: fold The three rules, stated and proved
+**Claim (composition with a linear function).** Take any curve \(g : \mathbb R \to \mathbb R\), any vector \(\mathbf x \in \mathbb R^d\) and any number \(y \in \mathbb R\), and let the weights feed the curve through one inner product: \(f(\mathbf w) = g(\langle \mathbf w, \mathbf x \rangle + y)\). When the curve \(g\) is convex, the function \(f\) of all \(d\) weights is convex too.
 
 *Proof.* Let \(\mathbf w_1, \mathbf w_2 \in \mathbb R^d\) and \(\alpha \in [0, 1]\). The inner product is linear in its first argument, and \(y = \alpha y + (1 - \alpha) y\), so
 
@@ -317,30 +362,13 @@ f(\alpha \mathbf w_1 + (1 - \alpha)\mathbf w_2) &= g(\langle \alpha \mathbf w_1 
 \end{aligned}
 \]
 
-where the first three lines only rewrite the argument of \(g\) (the inner product splits across the mixed weights), and the last step is convexity of \(g\) at the two numbers \(\langle \mathbf w_i, \mathbf x \rangle + y\). The last line is \(\alpha f(\mathbf w_1) + (1 - \alpha) f(\mathbf w_2)\). \(\square\)
+where the first three lines only rewrite the argument of \(g\), and the last step is convexity of \(g\) at the two numbers \(\langle \mathbf w_i, \mathbf x \rangle + y\). The last line is \(\alpha f(\mathbf w_1) + (1 - \alpha) f(\mathbf w_2)\). \(\square\)
 
-Two losses you have met are convex because of this claim. The square loss \(f(\mathbf w) = (\langle \mathbf w, \mathbf x \rangle - y)^2\) is \(g(a) = a^2\) composed with a linear function. The logistic loss \(f(\mathbf w) = \log(1 + \exp(-y \langle \mathbf w, \mathbf x \rangle))\), for \(y \in \{\pm 1\}\), is softplus composed with \(\langle \mathbf w, -y\mathbf x \rangle\). (Lesson 9b made this argument inline; now it has a name.)
+So the logistic loss, for \(y \in \{\pm 1\}\), is convex: it’s softplus after \(\langle \mathbf w, -y\mathbf x \rangle\). (Softplus is shown convex in the next fold.) The square loss \((\langle \mathbf w, \mathbf x \rangle - y)^2\) is convex for the same reason, with \(g(a) = a^2\).
 
-The second pair of operations lets us combine several convex functions.
+**Claim (maxima and nonnegative sums).** For \(i = 1, \dots, r\), let \(f_i : \mathbb R^d \to \mathbb R\) be convex. Then these are convex too: \(g(\mathbf x) = \max_{i \in [r]} f_i(\mathbf x)\), and \(g(\mathbf x) = \sum_{i=1}^r w_i f_i(\mathbf x)\), where \(w_i \ge 0\) for all \(i\).
 
-**Claim (maxima and nonnegative sums).** For \(i = 1, \dots, r\), let \(f_i : \mathbb R^d \to \mathbb R\) be convex. Then these are convex too:
-
-- \(g(\mathbf x) = \max_{i \in [r]} f_i(\mathbf x)\);
-- \(g(\mathbf x) = \sum_{i=1}^r w_i f_i(\mathbf x)\), where \(w_i \ge 0\) for all \(i\).
-
-Here \([r]\) is shorthand for \(\{1, 2, \dots, r\}\), so \(\max_{i \in [r]} f_i(\mathbf x)\) evaluates all \(r\) functions at \(\mathbf x\) and keeps the largest value; \(\sum_{i=1}^r w_i f_i(\mathbf x)\) multiplies each value by its weight \(w_i\) and adds them up. In plain words: **the upper envelope of convex functions is convex, and so is any blend of them with nonnegative weights.** Take \(f_1(x) = x\), \(f_2(x) = -x\), \(f_3(x) = x^2/4\), and weights \(1/2\) each. At \(u = -3\), \(v = 1\), \(\alpha = 1/2\), the maximum has \(g(-1) = 1\) against a chord value of \((3 + 1)/2 = 2\), and the sum has \(0.125\) against \(0.625\):
-
-```python
-fs = [lambda x: x, lambda x: -x, lambda x: x * x / 4]
-g_max = lambda x: max(f(x) for f in fs)
-g_sum = lambda x: sum(0.5 * f(x) for f in fs)
-u, v, a = -3, 1, 0.5
-for g in (g_max, g_sum):
-    left = g(a * u + (1 - a) * v)
-    print(left, a * g(u) + (1 - a) * g(v))
-```
-
-It prints `1.0 2.0` and `0.125 0.625`: both below the chord.
+Here \([r]\) is short for \(\{1, 2, \dots, r\}\): the first \(g\) keeps the largest of the \(r\) values, and the second multiplies each by its weight and adds.
 
 *Proof.* For the maximum,
 
@@ -359,154 +387,380 @@ The first inequality applies convexity of each \(f_i\) inside the maximum. The s
 \begin{aligned}
 g(\alpha \mathbf u + (1 - \alpha)\mathbf v) &= \sum_i w_i f_i(\alpha \mathbf u + (1 - \alpha)\mathbf v) \\
 &\le \sum_i w_i \left[ \alpha f_i(\mathbf u) + (1 - \alpha) f_i(\mathbf v) \right] \\
-&= \alpha \sum_i w_i f_i(\mathbf u) + (1 - \alpha) \sum_i w_i f_i(\mathbf v) = \alpha g(\mathbf u) + (1 - \alpha) g(\mathbf v),
+&= \alpha g(\mathbf u) + (1 - \alpha) g(\mathbf v),
 \end{aligned}
 \]
 
 where the inequality needs \(w_i \ge 0\): multiplying an inequality by a negative weight would flip it. \(\square\)
 
-For example, \(|x| = \max\{x, -x\}\), and both \(x\) and \(-x\) are convex (a linear function meets its own chord with equality), so \(|x|\) is convex. And an empirical risk \(L_S(\mathbf w) = \frac1m \sum_i \ell(\mathbf w, z_i)\), the average loss over the \(m\) examples \(z_1, \dots, z_m\) of \(S\), is a sum with weights \(1/m \ge 0\), so it is convex whenever each \(\ell(\cdot, z_i)\) is.
+For example, \(|x| = \max\{x, -x\}\), and both \(x\) and \(-x\) are convex (a line meets its own stick exactly), so \(|x|\) is convex. An empirical risk \(L_S(\mathbf w) = \frac1m \sum_i \ell(\mathbf w, z_i)\), the average loss over the \(m\) examples \(z_1, \dots, z_m\), is a sum with weights \(1/m\), so it is convex whenever each \(\ell(\cdot, z_i)\) is. (The notation \(\ell(\cdot, z)\) means the loss as a function of the weights alone.)
+:::
 
-Now the loss this lesson is really about. The 0-1 loss charges B′ (signed score \(-1\)) and E′ (signed score \(-3\)) the same 1, though E′ is the more confident mistake. Suppose instead we charge “how far the score falls short of 1”, and nothing when it doesn’t: B′ pays \(1 - (-1) = 2\), E′ pays 4, and message A, with score 5, pays 0. Take the signed score \(z = y \langle \mathbf w, \mathbf x \rangle\) and define the **hinge loss**
+::: fold A test for one variable, and why softplus is convex
+**Lemma (convexity in one variable).** For a curve \(f : \mathbb R \to \mathbb R\) that can be differentiated twice, three sentences say the same thing, so that any one of them gives you the other two: (1) the curve is convex; (2) its slope \(f'\) never goes down as you move right (it is monotonically nondecreasing); (3) its second derivative \(f''\) is nowhere below zero.
 
-\[ \ell^{\text{hinge}}(\mathbf w, (\mathbf x, y)) = \max\{0, \; 1 - y \langle \mathbf w, \mathbf x \rangle\}. \]
+*Proof.* (1 ⇒ 2.) Take \(a < c\). The [tangent inequality](#a-floor-under-your-feet) at \(a\), with \(u = c\), gives \(f(c) \ge f(a) + f'(a)(c - a)\); at \(c\), with \(u = a\), it gives \(f(a) \ge f(c) + f'(c)(a - c)\). Add the two and cancel \(f(a) + f(c)\): \(0 \ge f'(a)(c - a) - f'(c)(c - a)\), that is, \((f'(c) - f'(a))(c - a) \ge 0\). Since \(c - a > 0\), \(f'(c) \ge f'(a)\).
 
-Inside, \(1 - y\langle \mathbf w, \mathbf x \rangle\) is the shortfall of the signed score below 1; \(\max\{0, \cdot\}\) keeps the larger of 0 and that shortfall, so a negative shortfall becomes 0. In plain words: **the hinge loss charges how far the signed score falls short of 1.** It is zero when the signed score is at least 1 (right, with room to spare), and it grows linearly as the score falls below 1, so a confident mistake costs more than a narrow one. On the signed scores of \(\mathbf w^\circ\) for the ten messages, plus a narrow correct score of 0.5:
+(2 ⇒ 1.) Take \(u < v\), \(\alpha \in (0, 1)\) and \(x = \alpha u + (1 - \alpha) v\), so \(u < x < v\). The mean value theorem says that between two points a differentiable function somewhere has slope equal to its average slope, so there are points \(\xi_1 \in (u, x)\) and \(\xi_2 \in (x, v)\) with \(f(x) - f(u) = f'(\xi_1)(x - u)\) and \(f(v) - f(x) = f'(\xi_2)(v - x)\). Since \(\xi_1 < \xi_2\) and \(f'\) is nondecreasing, \(f'(\xi_1) \le f'(\xi_2)\). Now \(x - u = (1 - \alpha)(v - u)\) and \(v - x = \alpha(v - u)\), so
 
-```python
-scores = [5, 1, 3, 1, 3, 3, 3, 1, -1, -3, 0.5]
-print([max(0, 1 - z) for z in scores])
-```
+\[ \alpha\,(f(x) - f(u)) = \alpha (1 - \alpha)(v - u) f'(\xi_1) \le \alpha(1 - \alpha)(v - u) f'(\xi_2) = (1 - \alpha)(f(v) - f(x)). \]
 
-It prints `[0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 0.5]`. Even the narrow correct score pays 0.5: the hinge loss asks for a margin, not just the right side. It is the maximum of two functions of \(\mathbf w\), the constant 0 and \(1 - y\langle \mathbf w, \mathbf x \rangle\), and both are linear plus a constant, hence convex. By the claim on maxima, the hinge loss is convex in \(\mathbf w\), and by the claim on sums, so is its empirical risk. Time to look at the two landscapes yourself.
+Expand: \(\alpha f(x) - \alpha f(u) \le (1 - \alpha) f(v) - (1 - \alpha) f(x)\), so \(f(x) \le \alpha f(u) + (1 - \alpha) f(v)\). The cases \(u > v\) and \(\alpha \in \{0, 1\}\) follow by symmetry or are trivial.
 
-[[lab]]
+(2 ⇔ 3.) A differentiable function, here \(f'\), is nondecreasing exactly when its derivative is nonnegative: if \(f'' \ge 0\), the mean value theorem gives \(f'(c) - f'(a) = f''(\xi)(c - a) \ge 0\) for \(a < c\); and if \(f'\) is nondecreasing, every difference quotient \((f'(a + t) - f'(a))/t\) with \(t > 0\) is nonnegative, so their limit \(f''(a)\) is too. \(\square\)
 
-In the lab you saw the 0-1 risk as terraces and the hinge risk as a bowl, on a slice of weight space where the bias term is fixed at \(-1\). A walker that follows the slope stalls at once on the 0-1 terraces, because the slope is zero everywhere it is defined. On the hinge bowl the same walker slides to the bottom, at hinge risk 0.50, and the halfspace it stops at makes only the two forced mistakes. That is the whole strategy in one picture. But notice what you had to do to know the walker had arrived: you looked at the picture. A program cannot look. The rest of this lesson builds the tools that let a walk *prove* it has reached the bottom: how steep a loss can be, how fast its slope can change, and a certificate that turns a small gradient into a guarantee.
+Two examples. \(f(x) = x^2\) has \(f'' = 2 > 0\), so it’s convex. **Softplus**, \(f(x) = \log(1 + \exp(x))\), has slope
 
-## Lipschitzness: losses that cannot change too fast
+\[ f'(x) = \frac{\exp(x)}{1 + \exp(x)} = \frac{1}{\exp(-x) + 1}. \]
 
-Convexity says the landscape has one valley. It says nothing about how steep the walls are, and steepness turns out to matter for learning. The absolute value \(|x|\) never climbs faster than slope 1: from 3 to \(-1\) the input moves 4 and the output only 2. That cap on the slope is the property we want, measured with the Euclidean norm.
-
-**Definition (Lipschitzness).** Let \(C \subseteq \mathbb R^d\). A function \(f : \mathbb R^d \to \mathbb R^k\) is **\(\rho\)-Lipschitz** over \(C\) if for every \(\mathbf w_1, \mathbf w_2 \in C\),
-
-\[ \| f(\mathbf w_1) - f(\mathbf w_2) \| \le \rho \, \| \mathbf w_1 - \mathbf w_2 \|. \]
-
-\(C \subseteq \mathbb R^d\) says \(C\) is a subset of \(\mathbb R^d\), and \(f : \mathbb R^d \to \mathbb R^k\) allows the output to be a vector of \(k\) numbers, which is why the left side uses the length \(\|\cdot\|\) too (for one number it is just the absolute value). The left side is how far apart the outputs are; the right side is \(\rho\) times how far apart the inputs are. In plain words: **the output never moves more than \(\rho\) times as far as the input.** For \(|x|\) with \(\rho = 1\), the pair \(3, -1\) above gives \(2 \le 1 \cdot 4\). For a differentiable \(f : \mathbb R \to \mathbb R\) there is an easy sufficient condition. The mean value theorem gives \(f(w_1) - f(w_2) = f'(u)(w_1 - w_2)\) for some \(u\) between \(w_1\) and \(w_2\), so if \(|f'| \le \rho\) everywhere, \(f\) is \(\rho\)-Lipschitz.
-
-Four examples, each a small proof.
-
-- **\(|x|\) is 1-Lipschitz over \(\mathbb R\).** By the triangle inequality, \(|x_1| - |x_2| = |x_1 - x_2 + x_2| - |x_2| \le |x_1 - x_2| + |x_2| - |x_2| = |x_1 - x_2|\). Swapping the roles of \(x_1\) and \(x_2\) gives \(|x_2| - |x_1| \le |x_1 - x_2|\), and together \(\big||x_1| - |x_2|\big| \le |x_1 - x_2|\).
-- **Softplus \(\log(1 + \exp(x))\) is 1-Lipschitz over \(\mathbb R\).** Its derivative is \(1/(\exp(-x) + 1)\), which lies strictly between 0 and 1.
-- **\(x^2\) is not \(\rho\)-Lipschitz over \(\mathbb R\) for any \(\rho\).** Take \(x_1 = 0\) and \(x_2 = 1 + \rho\). Then \(f(x_2) - f(x_1) = (1 + \rho)^2 > \rho(1 + \rho) = \rho|x_2 - x_1|\). It is \(\rho\)-Lipschitz on the bounded set \(C = \{x : |x| \le \rho/2\}\), though: there \(|x_1^2 - x_2^2| = |x_1 + x_2|\,|x_1 - x_2| \le 2(\rho/2)|x_1 - x_2| = \rho|x_1 - x_2|\).
-- **A linear function \(f(\mathbf w) = \langle \mathbf v, \mathbf w \rangle + b\) is \(\|\mathbf v\|\)-Lipschitz.** By the Cauchy–Schwarz inequality, \(|f(\mathbf w_1) - f(\mathbf w_2)| = |\langle \mathbf v, \mathbf w_1 - \mathbf w_2 \rangle| \le \|\mathbf v\| \, \|\mathbf w_1 - \mathbf w_2\|\).
-
-[[diagram:lipschitz]]
-
-The snippet measures the steepest chord slope \(|f(a) - f(b)|/|b - a|\) over a fine grid, which is the smallest \(\rho\) that works on that grid: the definition divided through by the input distance, mirrored by `abs(f(a) - f(b)) / (b - a)`. With \(\rho = 3\), it also checks the \(x^2\) counterexample.
+The first fraction is the chain rule (the slope of \(\log(1 + t)\) is \(1/(1 + t)\), times the slope \(\exp(x)\) of the inside); the second divides top and bottom by \(\exp(x)\). The slope climbs from 0 towards 1 as \(x\) grows, so softplus is convex. Differentiating once more, \(f''(x) = f'(x) f'(-x)\), the logistic function of lesson 9b times its mirror image. A grid check of all of it, tangents included:
 
 ```python
 import math
 
-def max_slope(f, lo, hi, n=400):
-    pts = [lo + (hi - lo) * k / n for k in range(n + 1)]
-    return max(abs(f(a) - f(b)) / (b - a)
-               for i, a in enumerate(pts) for b in pts[i + 1:])
-
-rho = 3
-print(round(max_slope(abs, -5, 5), 3))
-print(round(max_slope(lambda x: math.log(1 + math.exp(x)),
-                      -5, 5), 3))
-print(round(max_slope(lambda x: x * x, -rho / 2, rho / 2), 3))
-print((1 + rho) ** 2, rho * (1 + rho))
+f = lambda x: math.log(1 + math.exp(x))
+df = lambda x: 1 / (1 + math.exp(-x))
+d2f = lambda x: df(x) * df(-x)
+grid = [k / 10 for k in range(-60, 61)]
+print(all(df(a) <= df(b) for a, b in zip(grid, grid[1:])))
+print(round(min(d2f(x) for x in grid), 4),
+      round(max(d2f(x) for x in grid), 4))
+gaps = [f(u) - (f(w) + df(w) * (u - w))
+        for w in grid for u in grid]
+print(round(min(gaps), 6))
 ```
 
-It prints `1.0`, `0.993`, `2.993` and `16 12`. The absolute value reaches slope exactly 1; softplus approaches 1 but never reaches it on a bounded interval; \(x^2\) on \([-1.5, 1.5]\) stays under \(\rho = 3\); and over the whole line, \(16 > 12\) shows \(x^2\) outrunning slope 3 between 0 and 4.
+It prints `True`, then `0.0025 0.25`, then `0.0`: the slope never decreases, the second derivative peaks at \(1/4\), and over 14,641 pairs the graph is never below a tangent.
+:::
 
-Lipschitz constants multiply under composition, which is how we get them for losses.
+A problem like this gets a name. In lesson 3 a learning problem was a hypothesis class \(\mathcal H\), a set of examples \(Z\), and a loss \(\ell(h, z) \ge 0\). From here on a hypothesis is its weight vector, so \(\mathcal H \subseteq \mathbb R^d\).
 
-**Claim (composition).** Let \(f(\mathbf x) = g_1(g_2(\mathbf x))\), where \(g_1\) is \(\rho_1\)-Lipschitz and \(g_2\) is \(\rho_2\)-Lipschitz. Then \(f\) is \((\rho_1 \rho_2)\)-Lipschitz. In particular, if \(g_2(\mathbf x) = \langle \mathbf v, \mathbf x \rangle + b\) for some \(\mathbf v \in \mathbb R^d\) and \(b \in \mathbb R\), then \(f\) is \((\rho_1 \|\mathbf v\|)\)-Lipschitz.
+**Definition (convex learning problem).** A learning problem \((\mathcal H, Z, \ell)\) is **convex** if the hypothesis class \(\mathcal H\) is a convex set and, for every \(z \in Z\), the loss \(\ell(\cdot, z)\) is a convex function.
 
-*Proof.* Apply the two Lipschitz conditions one after the other:
+In plain words: **convex weights to choose from, and a bowl for every message.** Then ERM, finding the weights in \(\mathcal H\) with the smallest average loss, is the walk to the bottom of one bowl. Under mild conditions, general-purpose algorithms solve such problems efficiently.
 
-\[ |f(\mathbf w_1) - f(\mathbf w_2)| = |g_1(g_2(\mathbf w_1)) - g_1(g_2(\mathbf w_2))| \le \rho_1 \|g_2(\mathbf w_1) - g_2(\mathbf w_2)\| \le \rho_1 \rho_2 \|\mathbf w_1 - \mathbf w_2\|. \]
+::: fold ERM really is a convex optimization problem
+**Lemma.** Suppose the weights must come from a convex set \(\mathcal H\), and the loss \(\ell(\cdot, z)\) of every example \(z\) is convex. Then looking for the smallest average training loss inside \(\mathcal H\), which is what ERM does, means walking down one bowl over a region with no holes or dents: it is a convex optimization problem.
 
-Each \(\le\) is one Lipschitz condition: first for \(g_1\), whose inputs are the two values of \(g_2\), then for \(g_2\). The special case uses \(\rho_2 = \|\mathbf v\|\) from the linear example. \(\square\)
+*Proof.* ERM returns \(\operatorname{argmin}_{\mathbf w \in \mathcal H} L_S(\mathbf w)\), where \(\operatorname{argmin}\) is the weight vector that reaches the smallest value (\(\min\) would be the value). The average \(L_S(\mathbf w) = \frac1m \sum_{i=1}^m \ell(\mathbf w, z_i)\) is a sum of convex functions with nonnegative weights \(1/m\), so it is convex. The constraint \(\mathbf w \in \mathcal H\) is membership in a convex set. \(\square\)
 
-Apply it to the hinge loss. As a function of the signed score, \(\phi(a) = \max\{0, 1 - a\}\) is 1-Lipschitz: both pieces, \(0\) and \(1 - a\), are 1-Lipschitz, and a maximum of two \(\rho\)-Lipschitz functions is \(\rho\)-Lipschitz, because changing each argument of a maximum by at most \(t\) changes the maximum by at most \(t\). The signed score \(\mathbf w \mapsto y \langle \mathbf w, \mathbf x \rangle = \langle y \mathbf x, \mathbf w \rangle\) is linear with \(\|y \mathbf x\| = \|\mathbf x\|\), since \(|y| = 1\). By the composition claim:
-
-**The hinge loss on an example \((\mathbf x, y)\) is \(\|\mathbf x\|\)-Lipschitz in \(\mathbf w\).** So if every message has \(\|\mathbf x\| \le R\), the hinge loss is \(R\)-Lipschitz on every example.
-
-Let’s test it on two of our messages, the longest, C at \(\sqrt{21}\), and the shortest, H at 1, with 50,000 random pairs of weight vectors each.
+Linear regression with the square loss is one: \(\mathcal H = \mathbb R^d\), examples \(z = (\mathbf x, y)\) in \(\mathbb R^{d+1}\), and \(\ell(\mathbf w, (\mathbf x, y)) = (\langle \mathbf w, \mathbf x \rangle - y)^2\). So are logistic regression and halfspaces with the hinge loss. Here is what `argmin` picks among four candidates (four loose points aren’t a convex set, so this only shows the word):
 
 ```python
-import math, random
-
-X = [(1, 3, 0), (1, 2, 1), (1, 4, 2), (1, 1, 0), (1, 1, 2),
-     (1, 0, 1), (1, 2, 3), (1, 0, 0)]
+S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
+     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1),
+     ((2, 1), -1), ((1, 2), 1)]
+X, Y = [(1,) + x for x, _ in S], [y for _, y in S]
 dot = lambda u, v: sum(a * b for a, b in zip(u, v))
-norm = lambda u: math.sqrt(dot(u, u))
-hinge = lambda w, x, y: max(0, 1 - y * dot(w, x))
-rng = random.Random(2)
-for x in (X[2], X[7]):
-    ratio = 0.0
-    for _ in range(50000):
-        w1, w2 = ([rng.uniform(-2, 2) for _ in x] for _ in "12")
-        d = [a - b for a, b in zip(w1, w2)]
-        ratio = max(ratio, abs(hinge(w1, x, 1) - hinge(w2, x, 1))
-                    / norm(d))
-    print(x, round(ratio, 2), round(norm(x), 2))
+L_S = lambda w: sum(max(0, 1 - y * dot(w, x))
+                    for x, y in zip(X, Y)) / len(S)
+H = [(1, -2, 2), (0, 0, 0), (-1, 1, 0), (-1, 2, -2)]
+print([L_S(w) for w in H], min(H, key=L_S))
 ```
 
-It prints `(1, 4, 2) 4.58 4.58` and `(1, 0, 0) 1.0 1.0`: the steepest observed ratio climbs right up to \(\|\mathbf x\|\) and never past it. For the ten messages, \(R = \sqrt{21} \approx 4.58\).
+It prints `[2.8, 1.0, 0.7, 0.6] (-1, 2, -2)`.
+:::
 
-## Smoothness: gradients that cannot change too fast
+Enough talk. Put the two landscapes side by side and let a walker loose on each.
 
-Lipschitzness bounds how fast the loss changes. Smoothness bounds how fast its *slope* changes. Softplus has slope \(1/2\) at 0 and \(0.7311\) at 1: over a distance of 1 its slope changed by \(0.2311\), and as we will see it never changes faster than \(1/4\) per unit of distance.
+[[lab]]
 
-**Definition (smoothness).** A differentiable function \(f : \mathbb R^d \to \mathbb R\) is **\(\beta\)-smooth** if its gradient is \(\beta\)-Lipschitz: for all \(\mathbf v, \mathbf w\),
+In the lab you saw the 0-1 walker stand still, because on a terrace there is no slope to follow, and the hinge walker slide down to hinge risk 0.50, where its halfspace makes only the two forced mistakes. That’s the whole strategy in one picture. But notice how you knew the walker had arrived: **you looked at the picture.** A program can’t look. It needs a proof.
 
-\[ \|\nabla f(\mathbf v) - \nabla f(\mathbf w)\| \le \beta \|\mathbf v - \mathbf w\|. \]
+## A floor under your feet
 
-It is the Lipschitz definition with the gradient \(\nabla f\) in place of \(f\) and \(\beta\) in place of \(\rho\). In plain words: **the slope never changes more than \(\beta\) times as fast as the point moves.** Softplus’s \(0.2311 \le \frac14 \cdot 1\) is one instance; the first line of the softplus snippet below takes the largest such ratio over a grid.
+::: cauliflower
+This is the steep part: a floor, a ceiling, and what they buy you. Read the pictures and the bold sentences, and leave the folds for a second visit. You’ll still follow everything.
+:::
 
-Why care? Because smoothness puts a ceiling over the function, just as convexity put a floor under it.
+In lesson 9b, a zero **gradient** was your certificate: the list of slopes, one per weight, all zero, so no line was better. But a walker never lands on exactly zero. It gets to 0.001 and wonders. Is that good enough?
+
+The answer starts with something a convex function does for free. Draw the tangent at any point, the straight line (in more dimensions, the flat plane) that touches the graph there and has the same slope.
+
+[[diagram:tangent]]
+
+**Claim (tangent inequality).** If \(f : \mathbb R^d \to \mathbb R\) is convex and differentiable, then for all \(\mathbf w, \mathbf u\),
+
+::: formula
+\[ \part{true}{f(\mathbf u)} \ge \part{floor}{\part{here}{f(\mathbf w)} + \part{climb}{\langle \part{grad}{\nabla f(\mathbf w)}, \part{step}{\mathbf u - \mathbf w} \rangle}}. \]
+
+```python
+import math
+
+dot = lambda u, v: sum(a * b for a, b in zip(u, v))
+w, u = (0, 0, 0), (-1, 2, -2)
+f_w, f_u = math.log(2), 0.5503    # the logistic risk at w and u
+g = <<grad|(0.0, -0.3, 0.1)>>
+step = <<step|[a - b for a, b in zip(u, w)]>>
+climb = <<climb|dot(g, step)>>
+floor = <<floor|<<here|f_w>> + climb>>
+print(round(<<true|f_u>>, 4), round(floor, 4))
+```
+
+```text
+0.5503 -0.1069
+```
+
+- grad: The slopes of \(f\) at \(\mathbf w\), one per weight. \(\nabla\) is read “grad”.
+  Here: this is the logistic risk on the ten messages, at all zeros. Nudging the bias does nothing, “free” lowers the risk at rate 0.3, “meeting” raises it at rate 0.1.
+- step: How far \(\mathbf u\) is from \(\mathbf w\), weight by weight.
+  Here: all the way to \(\mathbf w^\circ\).
+- climb: Each slope times how far that weight moved, added up.
+  Here: \(0 \cdot (-1) - 0.3 \cdot 2 + 0.1 \cdot (-2) = -0.8\).
+- here: The height where you stand.
+  Here: \(\log 2 \approx 0.6931\).
+- floor: The tangent’s height at \(\mathbf u\).
+  Here: \(0.6931 - 0.8 = -0.1069\).
+- true: The real height at \(\mathbf u\).
+  Here: 0.5503, comfortably above.
+- all: **The tangent at any point is a floor under the whole graph.** Not just nearby: everywhere.
+  Here: from one spot you learn that the risk at \(\mathbf w^\circ\) is at least \(-0.1069\). True, and not very exciting yet.
+:::
+
+The real risk at \(\mathbf w^\circ\), 0.55, sits above the floor, \(-0.11\). A weak floor (the risk can’t be negative anyway), but never broken.
+
+::: fold Why the tangent is a floor, and the gradient spelled out
+The trick: slide the stick’s far end back towards \(\mathbf w\) until the stick becomes the tangent.
+
+*Proof.* For \(\alpha \in (0, 1]\), convexity with the points \(\mathbf u\) and \(\mathbf w\) gives \(f(\mathbf w + \alpha(\mathbf u - \mathbf w)) \le (1 - \alpha) f(\mathbf w) + \alpha f(\mathbf u)\). Subtract \(f(\mathbf w)\) and divide by \(\alpha\):
+
+\[ \frac{f(\mathbf w + \alpha(\mathbf u - \mathbf w)) - f(\mathbf w)}{\alpha} \le f(\mathbf u) - f(\mathbf w). \]
+
+The left side is how much \(f\) changes when you step a fraction \(\alpha\) of the way towards \(\mathbf u\), divided by \(\alpha\). As \(\alpha\) shrinks towards 0, it tends to the slope of \(\alpha \mapsto f(\mathbf w + \alpha(\mathbf u - \mathbf w))\) at 0 (the arrow \(\mapsto\) reads “sends \(\alpha\) to”), and the chain rule says that slope is each weight’s rate times how fast that weight moves, \(\langle \nabla f(\mathbf w), \mathbf u - \mathbf w \rangle\). The right side doesn’t depend on \(\alpha\), so the inequality survives the limit. Rearranging gives the claim. \(\square\)
+
+The gradient is the vector of partial derivatives, \(\nabla f(\mathbf w) = \left( \frac{\partial f(\mathbf w)}{\partial w_1}, \dots, \frac{\partial f(\mathbf w)}{\partial w_d} \right)\): entry \(j\) is the rate at which \(f\) changes when only weight \(j\) moves. You can measure it with no calculus, by nudging each weight by a millionth:
+
+```python
+import math
+
+S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
+     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1),
+     ((2, 1), -1), ((1, 2), 1)]
+X, Y = [(1,) + x for x, _ in S], [y for _, y in S]
+dot = lambda u, v: sum(a * b for a, b in zip(u, v))
+f = lambda w: sum(math.log(1 + math.exp(-y * dot(w, x)))
+                  for x, y in zip(X, Y)) / 10
+w, h, grad = [0.0, 0.0, 0.0], 1e-6, []
+for j in range(3):
+    up = [c + h * (k == j) for k, c in enumerate(w)]
+    grad.append(round((f(up) - f(w)) / h, 4))
+print(round(f(w), 4), grad)
+```
+
+It prints `0.6931 [0.0, -0.3, 0.1]`.
+:::
+
+Look at what falls out when the gradient is zero: the floor is flat, at exactly your height. Nothing anywhere is below it. **On a convex function, a flat spot is a global minimum.** That’s lesson 9b’s certificate again, now for every convex, differentiable function. (Functions with kinks, such as \(|x|\), have points with no gradient. They get their turn later on.)
+
+## Nearly flat is nearly there
+
+Now for the walker that stops at *almost* flat. The floor isn’t level any more, but it’s only slightly tilted. How far can it drop?
+
+Only as far as you’re willing to look. Say you compare yourself with every weight vector in the ball of radius \(B\). The farthest one of them can be from you is your own distance back to zero, \(\|\mathbf w\|\), plus \(B\) more. The floor drops at most \(\|\nabla f(\mathbf w)\|\) for each unit you walk, and you walk at most \(\|\mathbf w\| + B\) units. Multiply the two: that is the most it can drop.
+
+[[diagram:certificate]]
+
+**Claim (a certificate of near-optimality).** If \(f\) is convex and differentiable, then for every \(\mathbf w\) and every \(\mathbf u\) with \(\|\mathbf u\| \le B\),
+
+::: formula
+\[ \part{gap}{f(\mathbf w) - f(\mathbf u)} \le \part{cert}{\part{tilt}{\|\nabla f(\mathbf w)\|} \, \part{far}{(\part{len}{\|\mathbf w\|} + B)}}. \]
+
+```python
+import math
+
+norm = lambda u: math.sqrt(sum(a * a for a in u))
+w, B = [-1, -2, 2], 3
+g = [-0.1657, -0.7809, 0.0957]    # the gradient at w
+f_w, f_u = 2.272, 0.5503          # risk at w, and at (-1, 2, -2)
+tilt = <<tilt|norm(g)>>
+far = <<far|<<len|norm(w)>> + B>>
+cert = <<cert|tilt * far>>
+gap = <<gap|f_w - f_u>>
+print(round(tilt, 4), far, round(cert, 4), round(gap, 4))
+```
+
+```text
+0.804 6.0 4.824 1.7217
+```
+
+- tilt: The length of the gradient: the steepest rate at which the floor can fall.
+  Here: at the weights \((-1, -2, 2)\), where the logistic risk is 2.272, it’s 0.804.
+- len: How far you are from zero.
+  Here: \(\sqrt{1 + 4 + 4} = 3\).
+- far: The farthest any competitor in the ball can be from you.
+  Here: \(3 + 3 = 6\).
+- cert: Tilt times distance. This is the **certificate**, and you can compute it knowing nothing about the competitors.
+  Here: \(0.804 \times 6 \approx 4.82\).
+- gap: How much worse you are than one competitor \(\mathbf u\) in the ball.
+  Here: against \(\mathbf w^\circ\), whose length is exactly 3, you’re worse by 1.72. No surprise the certificate covers it.
+- all: **A short gradient proves you’re close to the best in the ball.**
+  Here: a weak promise, 4.82, because you’re far from the bottom. Walk down, the gradient shrinks, and the same promise gets strong.
+:::
+
+Those numbers come from \((-1, -2, 2)\), a deliberately bad filter, where both labs start. This is what the walker was missing: a number it can compute by itself, standing where it is, that says “nobody in the ball is more than this much better than me”.
+
+::: fold The proof, in three lines, and where convexity hides
+*Proof.* The tangent inequality at \(\mathbf w\) gives \(f(\mathbf u) \ge f(\mathbf w) + \langle \nabla f(\mathbf w), \mathbf u - \mathbf w \rangle\). Move the terms around: \(f(\mathbf w) - f(\mathbf u) \le \langle \nabla f(\mathbf w), \mathbf w - \mathbf u \rangle\). By Cauchy–Schwarz the inner product is at most \(\|\nabla f(\mathbf w)\| \, \|\mathbf w - \mathbf u\|\), and by the triangle inequality \(\|\mathbf w - \mathbf u\| \le \|\mathbf w\| + \|\mathbf u\| \le \|\mathbf w\| + B\). \(\square\)
+
+It holds for every \(\mathbf u\) in the ball, so it holds for the best one. And look which step carries the weight: the very first. Without convexity there’s no floor. The formula still produces a number. It just doesn’t mean anything any more.
+
+The same numbers, computed from the ten messages rather than typed in (`grad` is the chain rule on each message):
+
+```python
+import math
+
+S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
+     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1),
+     ((2, 1), -1), ((1, 2), 1)]
+X, Y = [(1,) + x for x, _ in S], [y for _, y in S]
+dot = lambda u, v: sum(a * b for a, b in zip(u, v))
+norm = lambda u: math.sqrt(dot(u, u))
+f = lambda w: sum(math.log(1 + math.exp(-y * dot(w, x)))
+                  for x, y in zip(X, Y)) / 10
+grad = lambda w: [sum(-y * x[j] / (1 + math.exp(y * dot(w, x)))
+                      for x, y in zip(X, Y)) / 10
+                  for j in range(3)]
+B, w, best = 3, [-1, -2, 2], (-1, 2, -2)
+tilt = norm(grad(w))
+far = norm(w) + B
+cert = tilt * far
+gap = f(w) - f(best)
+print(round(f(w), 4), round(tilt, 4), far)
+print(round(cert, 4), round(gap, 4))
+```
+
+It prints `2.272 0.804 6.0` and then `4.8241 1.7217`.
+:::
+
+::: guess
+Your colleague doesn’t walk at all. She types in weights at random until, on a convex risk, \(\|\nabla f(\mathbf w)\|(\|\mathbf w\| + B)\) happens to read below 0.01. Has she proved anything?
+
+- No, a lucky hit isn’t a proof: Luck decided where she landed. Does the claim say anything about how you get to \(\mathbf w\)?
++ Yes, as much as a careful walk would: The claim holds for every \(\mathbf w\), however you found it.
+- Only if she also checks a few neighbors: No neighbors needed. The floor already covers the whole ball.
+
+---
+
+**A certificate is a proof about where you stopped. It doesn’t care how you got there.** Her only problem is that she might be typing for a very long time. Getting there is a separate question, and it’s the next one.
+:::
+
+## A step you can trust
+
+The walk itself is simple: compute the gradient, step against it, repeat. The only question is how long a step. Too short and operations pays for thousands of them. Too long and you leap across the valley and land higher than you started.
+
+Convexity can’t tell you. It promises a floor and says nothing about how sharply the graph bends. For that you need the slope to change at a limited speed.
+
+**Definition (smoothness).** A differentiable function \(f : \mathbb R^d \to \mathbb R\) is **\(\beta\)-smooth** if for all \(\mathbf v, \mathbf w\),
+
+::: formula
+\[ \part{change}{\|\part{gv}{\nabla f(\mathbf v)} - \part{gw}{\nabla f(\mathbf w)}\|} \le \part{limit}{\beta \part{dist}{\|\mathbf v - \mathbf w\|}}. \]
+
+```python
+import math
+
+df = lambda x: 1 / (1 + math.exp(-x))
+v, w, beta = 1.0, 0.0, 0.25
+gv = <<gv|df(v)>>
+gw = <<gw|df(w)>>
+change = <<change|abs(gv - gw)>>
+limit = <<limit|beta * <<dist|abs(v - w)>>>>
+print(round(gv, 4), gw, round(change, 4), limit)
+```
+
+```text
+0.7311 0.5 0.2311 0.25
+```
+
+- gv: The slope at one point.
+  Here: softplus, \(\log(1 + e^x)\), has slope 0.7311 at 1.
+- gw: The slope at another.
+  Here: 0.5 at 0.
+- change: How much the slope changed.
+  Here: 0.2311.
+- dist: How far you moved.
+  Here: 1.
+- limit: \(\beta\) (beta) is the speed limit on the slope.
+  Here: softplus is \(\frac14\)-smooth, so at most 0.25.
+- all: **The slope never changes more than \(\beta\) times as fast as the point moves.**
+  Here: \(0.2311 \le 0.25\).
+:::
+
+And here’s the payoff. Convexity put a floor under the graph. Smoothness puts a **ceiling** over it: the tangent plus a bowl.
 
 **Claim (quadratic upper bound).** If \(f\) is \(\beta\)-smooth, then for all \(\mathbf v, \mathbf w\),
 
-\[ f(\mathbf v) \le f(\mathbf w) + \langle \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle + \frac{\beta}{2} \|\mathbf v - \mathbf w\|^2. \]
+::: formula
+\[ \part{true}{f(\mathbf v)} \le \part{ceil}{\part{tan}{f(\mathbf w) + \langle \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle} + \part{bowl}{\frac{\beta}{2} \|\mathbf v - \mathbf w\|^2}}. \]
 
-The first two terms on the right are the tangent plane at \(\mathbf w\); the third adds a bowl, \(\beta/2\) times the squared distance from \(\mathbf w\). In plain words: **the tangent plus a bowl of curvature \(\beta\) is a ceiling over the graph.** For softplus at \(w = 0\), \(v = 2\): the tangent gives \(0.6931 + 0.5 \cdot 2 = 1.6931\), the bowl adds \(\frac18 \cdot 4 = 0.5\), and the ceiling 2.1931 is above the true \(f(2) = 2.1269\), which is above the tangent floor. The `upper` line of the softplus snippet below is this inequality, term by term.
+```python
+import math
 
-*Proof.* Walk from \(\mathbf w\) to \(\mathbf v\) along the segment and set \(h(t) = f(\mathbf w + t(\mathbf v - \mathbf w))\) for \(t \in [0, 1]\). By the chain rule, \(h'(t) = \langle \nabla f(\mathbf w + t(\mathbf v - \mathbf w)), \mathbf v - \mathbf w \rangle\), which is continuous in \(t\) because the gradient is Lipschitz. The fundamental theorem of calculus gives
+f = lambda x: math.log(1 + math.exp(x))
+df = lambda x: 1 / (1 + math.exp(-x))
+w, beta = 2.0, 0.25
+v = w - df(w) / beta
+tan = <<tan|f(w) + df(w) * (v - w)>>
+bowl = <<bowl|beta / 2 * (v - w) ** 2>>
+ceil = <<ceil|tan + bowl>>
+print(round(v, 4), round(tan, 4), round(bowl, 4))
+print(round(<<true|f(v)>>, 4), round(ceil, 4))
+```
 
-\[ f(\mathbf v) - f(\mathbf w) = h(1) - h(0) = \int_0^1 \langle \nabla f(\mathbf w + t(\mathbf v - \mathbf w)), \mathbf v - \mathbf w \rangle \, dt. \]
+```text
+-1.5232 -0.9763 1.5516
+0.1972 0.5753
+```
 
-The integral sign \(\int_0^1 \dots \, dt\) adds up the quantity inside over every \(t\) from 0 to 1, in infinitely thin slices of width \(dt\). In plain words: **the total change along the segment is the sum of all the small changes along the way.** For \(f(x) = x^2\) from \(w = 1\) to \(v = 3\), the slope along the way is \(h'(t) = 2(1 + 2t) \cdot 2 = 4 + 8t\), and adding it up from 0 to 1 gives \(4 + 4 = 8 = 9 - 1\). Add and subtract \(\nabla f(\mathbf w)\) inside the inner product:
-
-\[ f(\mathbf v) - f(\mathbf w) = \langle \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle + \int_0^1 \langle \nabla f(\mathbf w + t(\mathbf v - \mathbf w)) - \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle \, dt. \]
-
-By Cauchy–Schwarz and then smoothness, the integrand is at most \(\|\nabla f(\mathbf w + t(\mathbf v - \mathbf w)) - \nabla f(\mathbf w)\| \, \|\mathbf v - \mathbf w\| \le \beta t \|\mathbf v - \mathbf w\|^2\), since the two points where the gradient is taken are \(t\|\mathbf v - \mathbf w\|\) apart. Adding up \(\beta t\) from 0 to 1 gives \(\beta/2\) (the area of a triangle of width 1 and height \(\beta\)), so the integral is at most \(\frac\beta2 \|\mathbf v - \mathbf w\|^2\), which is the claim. \(\square\)
-
-Put this next to the tangent inequality. When \(f\) is convex and \(\beta\)-smooth, the difference between \(f\) and its first-order approximation is caught between two bounds:
-
-\[ 0 \le f(\mathbf v) - f(\mathbf w) - \langle \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle \le \frac{\beta}{2}\|\mathbf v - \mathbf w\|^2. \]
-
-The middle is the height of the graph above its tangent: for softplus at \(w = 0\), \(v = 2\), it is \(2.1269 - 1.6931 = 0.4338\), between 0 and the bowl’s 0.5.
-
-The ceiling says something practical about stepping downhill. Choose \(\mathbf v = \mathbf w - \frac{1}{\beta}\nabla f(\mathbf w)\), a step against the gradient of length \(\|\nabla f(\mathbf w)\|/\beta\). Then \(\mathbf v - \mathbf w = -\frac1\beta \nabla f(\mathbf w)\), and the quadratic upper bound becomes
-
-\[ f(\mathbf v) \le f(\mathbf w) - \frac1\beta \|\nabla f(\mathbf w)\|^2 + \frac{\beta}{2} \cdot \frac{1}{\beta^2} \|\nabla f(\mathbf w)\|^2 = f(\mathbf w) - \frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2. \]
-
-Each term is the quadratic upper bound with \(\mathbf v - \mathbf w\) replaced by the step: the inner product of the gradient with \(-\frac1\beta \nabla f(\mathbf w)\) is \(-\frac1\beta\) times the squared length \(\|\nabla f(\mathbf w)\|^2\), and the bowl term shrinks to half that size. Rearranged: \(\frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2 \le f(\mathbf w) - f(\mathbf v)\). In plain words: **one step of size \(1/\beta\) against the gradient is *guaranteed* to lower \(f\) by at least \(\|\nabla f(\mathbf w)\|^2/(2\beta)\).** For softplus at \(w = 2\), the slope is 0.8808, so the guarantee is \(0.8808^2 / (2 \cdot \frac14) = 1.5516\); the last line of the snippet below takes the step and finds an actual drop of 1.9297. If, in addition, \(f(\mathbf v) \ge 0\) for all \(\mathbf v\), the right side is at most \(f(\mathbf w)\), and we get
+- tan: The tangent at \(\mathbf w\), evaluated at \(\mathbf v\): the floor again.
+  Here: softplus from \(w = 2\), looking at \(v = -1.5232\).
+- bowl: \(\beta/2\) times the squared distance.
+  Here: 1.5516.
+- ceil: Floor plus bowl.
+  Here: 0.5753.
+- true: The real height.
+  Here: 0.1972, between floor and ceiling.
+- all: **The tangent plus a bowl of curvature \(\beta\) is a ceiling over the graph.**
+  Here: and this \(v\) is not random. It’s the lowest point of the ceiling.
+:::
 
 [[diagram:sandwich]]
 
+Why is the bottom of the ceiling special? Because wherever the ceiling is low, the function is at least that low. So jump straight to it. The bottom of that bowl is a step of size \(1/\beta\) against the gradient, \(\mathbf v = \mathbf w - \frac1\beta \nabla f(\mathbf w)\), and putting it into the ceiling gives
+
+\[ f(\mathbf v) \le f(\mathbf w) - \frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2. \]
+
+**One step of size \(1/\beta\) against the gradient is *guaranteed* to lower \(f\) by at least \(\|\nabla f(\mathbf w)\|^2/(2\beta)\).** In the figure, the guarantee is a drop of 1.5516, and the real drop is even better, 1.9297. A step of \(1/\beta\) can never go uphill.
+
+::: fold Why the ceiling holds, and the step worked out
+*Proof of the quadratic upper bound.* Walk from \(\mathbf w\) to \(\mathbf v\) along the segment and set \(h(t) = f(\mathbf w + t(\mathbf v - \mathbf w))\) for \(t \in [0, 1]\). By the chain rule, \(h'(t) = \langle \nabla f(\mathbf w + t(\mathbf v - \mathbf w)), \mathbf v - \mathbf w \rangle\), which is continuous in \(t\) because the gradient is Lipschitz. The fundamental theorem of calculus gives
+
+\[ f(\mathbf v) - f(\mathbf w) = h(1) - h(0) = \int_0^1 \langle \nabla f(\mathbf w + t(\mathbf v - \mathbf w)), \mathbf v - \mathbf w \rangle \, dt. \]
+
+The integral sign \(\int_0^1 \dots \, dt\) adds up the quantity inside over every \(t\) from 0 to 1, in infinitely thin slices of width \(dt\): **the total change along the segment is the sum of all the small changes along the way.** For \(f(x) = x^2\) from 1 to 3, \(h'(t) = 4 + 8t\), and adding it up gives \(4 + 4 = 8 = 9 - 1\). Now add and subtract \(\nabla f(\mathbf w)\) inside the inner product:
+
+\[ f(\mathbf v) - f(\mathbf w) = \langle \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle + \int_0^1 \langle \nabla f(\mathbf w + t(\mathbf v - \mathbf w)) - \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle \, dt. \]
+
+By Cauchy–Schwarz and then smoothness, the quantity under the integral is at most \(\beta t \|\mathbf v - \mathbf w\|^2\), since the two points where the gradient is taken are \(t\|\mathbf v - \mathbf w\|\) apart. Adding up \(\beta t\) from 0 to 1 gives \(\beta/2\) (the area of a triangle of width 1 and height \(\beta\)), so the integral is at most \(\frac\beta2 \|\mathbf v - \mathbf w\|^2\). \(\square\)
+
+*The step.* With \(\mathbf v - \mathbf w = -\frac1\beta \nabla f(\mathbf w)\), the bound reads
+
+\[ f(\mathbf v) \le f(\mathbf w) - \frac1\beta \|\nabla f(\mathbf w)\|^2 + \frac{\beta}{2} \cdot \frac{1}{\beta^2} \|\nabla f(\mathbf w)\|^2 = f(\mathbf w) - \frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2. \]
+
+And when \(f\) is convex and \(\beta\)-smooth, floor and ceiling together say
+
+\[ 0 \le f(\mathbf v) - f(\mathbf w) - \langle \nabla f(\mathbf w), \mathbf v - \mathbf w \rangle \le \frac{\beta}{2}\|\mathbf v - \mathbf w\|^2. \]
+
+The middle is the height of the graph above its tangent. For softplus at \(w = 0\), \(v = 2\), it’s \(2.1269 - 1.6931 = 0.4338\), between 0 and the bowl’s 0.5.
+:::
+
+::: fold A bonus: low points are flat points
+Rearranged, the step guarantee says \(\frac{1}{2\beta}\|\nabla f(\mathbf w)\|^2 \le f(\mathbf w) - f(\mathbf v)\). If in addition \(f\) is never negative, the right side is at most \(f(\mathbf w)\), and
+
 \[ \|\nabla f(\mathbf w)\|^2 \le 2\beta f(\mathbf w). \]
 
-A function with this property is called **self-bounded**. The left side is the squared steepness, the right side \(2\beta\) times the height. In plain words: **where its value is small, its gradient must be small too.** For \(x^2\) (2-smooth) at \(w = 3\): \(6^2 = 36\) and \(2 \cdot 2 \cdot 9 = 36\), equality, as the next paragraph explains; the third line of the snippet below checks \(2\beta f - (f')^2 \ge 0\) for softplus. Lessons 13b and 14b lean on it.
+A function with this property is called **self-bounded**: where its value is small, its gradient must be small too. For \(x^2\) (which is 2-smooth) at 3, \(36 = 2 \cdot 2 \cdot 9\), equality. A later lesson leans on this.
 
-Examples. \(f(x) = x^2\) has \(f'(x) = 2x\), which is 2-Lipschitz, so \(x^2\) is 2-smooth, and for it both bounds hold with equality: \(v^2 = w^2 + 2w(v - w) + (v - w)^2\) and \((2w)^2 = 2 \cdot 2 \cdot w^2\). Softplus has second derivative \(f'(x) f'(-x) = 1/((1 + e^{-x})(1 + e^{x}))\), which the convexity grid already showed peaks at \(1/4\). To prove it, expand the bottom: \(2 + e^x + e^{-x} \ge 4\), because \(e^x + e^{-x} - 2 = (e^{x/2} - e^{-x/2})^2 \ge 0\). So \(f'\) is \(\frac14\)-Lipschitz (by the mean value theorem, as for Lipschitz functions), softplus is \(\frac14\)-smooth, and since it is nonnegative it is self-bounded too.
+\(x^2\) is 2-smooth because its slope \(2x\) changes exactly twice as fast as \(x\), and for it floor-plus-bowl holds with equality: \(v^2 = w^2 + 2w(v - w) + (v - w)^2\). Softplus is \(\frac14\)-smooth because its second derivative is \(f'(x) f'(-x) = 1/((1 + e^{-x})(1 + e^{x}))\), and the bottom is \(2 + e^x + e^{-x} \ge 4\), since \(e^x + e^{-x} - 2 = (e^{x/2} - e^{-x/2})^2 \ge 0\). So the slope never changes faster than \(\frac14\) (mean value theorem). Checked on a grid:
 
 ```python
 import math
@@ -526,19 +780,49 @@ v = w - df(w) / beta
 print(round(f(w) - f(v), 4), round(df(w) ** 2 / (2 * beta), 4))
 ```
 
-It prints `0.2499`, `0.0`, `0.0033` and `1.9297 1.5516`: the slope never changes faster than \(\frac14\); the ceiling is never below the function (the gap is 0 only at \(v = w\)); softplus is self-bounded on the grid; and the step from \(w = 2\) beats its guaranteed drop.
+It prints `0.2499`, `0.0`, `0.0033` and `1.9297 1.5516`: speed limit, ceiling, self-boundedness, and the step from 2 beating its guarantee.
+:::
 
-As with convexity and Lipschitzness, smoothness passes through a linear function, with a factor.
+People mix up the two words, so let’s hear from them.
 
-**Claim (smoothness through a linear function).** Let \(f(\mathbf w) = g(\langle \mathbf w, \mathbf x \rangle + b)\), where \(g : \mathbb R \to \mathbb R\) is \(\beta\)-smooth, \(\mathbf x \in \mathbb R^d\) and \(b \in \mathbb R\). Then \(f\) is \((\beta \|\mathbf x\|^2)\)-smooth.
+::: talk
+**Convex:** I’m the floor. Every tangent of mine stays below me. One valley, no tricks.
+
+**Smooth:** I’m the ceiling, and the speed limit on the slope. With me you know how far you can step.
+
+**Convex:** You make it sound as if you don’t need me.
+
+**Smooth:** To go downhill, I don’t. Take the **sigmoid loss**, \(1/(1 + e^{z})\) of the signed score \(z\): a soft version of the 0-1 step, as smooth as anyone could wish.
+
+**Convex:** And it fails my stick test. At \(z = -4\) it’s 0.982, at \(z = 0\) it’s 0.5, so halfway the stick is at 0.741. The curve there is 0.881.
+
+**Smooth:** So a walk on it goes down at every careful step.
+
+**Convex:** Down to *where*? Without me, a flat spot proves nothing.
+:::
+
+Remember the hinge, too. It’s convex and **not** smooth: at signed score 1 it has a kink where the gradient jumps from \(-y\mathbf x\) to \(\mathbf 0\), so no \(\beta\) exists.
+
+So now there are two things, and it pays to keep them apart. The **certificate** is a proof about where you stopped. The **step rule** is a promise made before you set off: this walk goes down. You can have either one without the other, and operations is going to want both.
+
+## How smooth is your filter?
+
+So which \(\beta\) does your filter’s risk have? The recipe has three lines. Here it is on message C, the longest, with \(\|\mathbf x\|^2 = 1 + 16 + 4 = 21\).
+
+1. **The curve alone.** The logistic loss is \(\log(1 + e^{-z})\) of the signed score \(z\), softplus with the sign flipped. Flipping the sign doesn’t change how sharply a curve bends, so it is \(\frac14\)-smooth, like softplus.
+2. **Through a message.** A \(\beta\)-smooth curve of the score becomes \(\beta \|\mathbf x\|^2\)-smooth in the weights. Longer messages bend the landscape harder. For C: \(\frac14 \cdot 21 = 5.25\).
+3. **All the messages.** An average is as smooth as the average of its constants. So work out line 2 for each message and average.
+
+::: fold Both facts, proved
+**Claim (smoothness through a linear function).** Feed a \(\beta\)-smooth curve \(g : \mathbb R \to \mathbb R\) with one inner product plus a constant, \(f(\mathbf w) = g(\langle \mathbf w, \mathbf x \rangle + b)\), with \(\mathbf x \in \mathbb R^d\) and \(b \in \mathbb R\). The resulting function of the weights is smooth as well, and its speed limit is \(\beta\) stretched by the *squared* length of \(\mathbf x\): it is \((\beta \|\mathbf x\|^2)\)-smooth.
 
 *Proof.* By the chain rule, \(\nabla f(\mathbf w) = g'(\langle \mathbf w, \mathbf x \rangle + b)\,\mathbf x\). So for any \(\mathbf v, \mathbf w\),
 
 \[ \|\nabla f(\mathbf v) - \nabla f(\mathbf w)\| = |g'(\langle \mathbf v, \mathbf x \rangle + b) - g'(\langle \mathbf w, \mathbf x \rangle + b)| \, \|\mathbf x\| \le \beta \, |\langle \mathbf v - \mathbf w, \mathbf x \rangle| \, \|\mathbf x\| \le \beta \|\mathbf x\|^2 \|\mathbf v - \mathbf w\|, \]
 
-using the chain-rule formula for both gradients (they share the factor \(\mathbf x\), whose length comes out), the smoothness of \(g\) (its derivative is \(\beta\)-Lipschitz) and then Cauchy–Schwarz. \(\square\)
+using the chain rule for both gradients (they share the factor \(\mathbf x\), whose length comes out), the smoothness of \(g\), and then Cauchy–Schwarz. \(\square\)
 
-In plain words: **through a message \(\mathbf x\), a \(\beta\)-smooth scalar loss becomes \(\beta\|\mathbf x\|^2\)-smooth.** The logistic loss on message C, with \(\|\mathbf x\|^2 = 21\), should then be \(21/4 = 5.25\)-smooth. The snippet draws 50,000 pairs of nearby weight vectors, where the signed score is near 0 and softplus bends hardest, and takes the largest ratio of gradient change to weight change, the definition’s two sides:
+So for \(y \in \{\pm 1\}\) the logistic loss is \((\|\mathbf x\|^2/4)\)-smooth, since \(\|-y\mathbf x\| = \|\mathbf x\|\), and the square loss \((\langle \mathbf w, \mathbf x \rangle - y)^2\) is \((2\|\mathbf x\|^2)\)-smooth. On message C the logistic constant is 5.25. Random pairs of weights get close and never pass it:
 
 ```python
 import math, random
@@ -557,104 +841,36 @@ for _ in range(50000):
 print(round(ratio, 2), dot(x, x) / 4)
 ```
 
-It prints `5.21 5.25`: close to the constant, never past it. The line `grad` is the chain-rule formula \(g'(\cdot)\,y\mathbf x\), with `dg` the slope of \(a \mapsto \log(1 + e^{-a})\).
+It prints `5.21 5.25`.
 
-So, for \(\mathbf x \in \mathbb R^d\) and \(y \in \mathbb R\), the square loss \(f(\mathbf w) = (\langle \mathbf w, \mathbf x \rangle - y)^2\) is \((2\|\mathbf x\|^2)\)-smooth (here \(g(a) = a^2\) and \(b = -y\)), and for \(y \in \{\pm 1\}\) the logistic loss \(f(\mathbf w) = \log(1 + \exp(-y\langle \mathbf w, \mathbf x \rangle))\) is \((\|\mathbf x\|^2/4)\)-smooth (softplus composed with \(\langle \mathbf w, -y\mathbf x \rangle\), and \(\|-y\mathbf x\| = \|\mathbf x\|\)), as the snippet just measured. The hinge loss is not smooth at all: at signed score 1 it has a kink, where its gradient jumps from \(-y\mathbf x\) to \(\mathbf 0\), and no gradient exists there.
-
-## Convex learning problems
-
-Now we can say what kind of learning problem all this is about. Lesson 3 defined a learning problem by three things: a hypothesis class \(\mathcal H\), a set of examples \(Z\), and a loss function \(\ell : \mathcal H \times Z \to \mathbb R_+\), which takes a hypothesis and an example (the \(\times\) pairs them) and returns a nonnegative number (\(\mathbb R_+\)). Until now \(\mathcal H\) was a set of functions from messages to labels. But \(\mathcal H\) can be any set, and for linear learners it is natural to identify each hypothesis with its weight vector. So from here on, \(\mathcal H \subseteq \mathbb R^d\), a hypothesis is written \(\mathbf w\), and the loss is \(\ell(\mathbf w, z)\). For each example \(z\), write \(\ell(\cdot, z)\) for the function \(\mathbf w \mapsto \ell(\mathbf w, z)\).
-
-**Definition (convex learning problem).** A learning problem \((\mathcal H, Z, \ell)\) is **convex** if the hypothesis class \(\mathcal H\) is a convex set and, for every \(z \in Z\), the loss \(\ell(\cdot, z)\) is a convex function.
-
-Linear regression with the square loss is one. Its hypotheses \(\mathbf x \mapsto \langle \mathbf w, \mathbf x \rangle\) are parametrized by \(\mathbf w \in \mathbb R^d\), so take \(\mathcal H = \mathbb R^d\), a convex set; the examples are \(Z = \mathbb R^d \times \mathbb R = \mathbb R^{d+1}\); and \(\ell(\mathbf w, (\mathbf x, y)) = (\langle \mathbf w, \mathbf x \rangle - y)^2\) is convex in \(\mathbf w\), as we just showed. Logistic regression is another, and so is “halfspaces with the hinge loss”.
-
-**Lemma (ERM is a convex optimization problem).** If \(\ell\) is a convex loss and \(\mathcal H\) is a convex set, then the ERM problem over \(\mathcal H\), minimizing the empirical risk over \(\mathcal H\), is a convex optimization problem: minimizing a convex function over a convex set.
-
-*Proof.* Recall from lesson 2 that ERM returns a hypothesis with the smallest empirical risk. In symbols, \(\mathrm{ERM}_{\mathcal H}(S) = \operatorname{argmin}_{\mathbf w \in \mathcal H} L_S(\mathbf w)\): \(\min\) would give the smallest value of \(L_S\) over \(\mathcal H\), while \(\operatorname{argmin}\) gives the argument, the weight vector \(\mathbf w\) that achieves it. In plain words: **ERM picks the weights in the class with the lowest training score.** Among four candidate weight vectors with the 0-1 loss on the ten messages, it picks \(\mathbf w^\circ\):
-
-```python
-S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
-     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1),
-     ((2, 1), -1), ((1, 2), 1)]
-X, Y = [(1,) + x for x, _ in S], [y for _, y in S]
-dot = lambda u, v: sum(a * b for a, b in zip(u, v))
-L_S = lambda w: sum(y * dot(w, x) <= 0
-                    for x, y in zip(X, Y)) / len(S)
-H = [(1, -2, 2), (0, 0, 0), (-1, 1, 0), (-1, 2, -2)]
-print([L_S(w) for w in H], min(H, key=L_S))
-```
-
-It prints `[0.8, 1.0, 0.5, 0.2] (-1, 2, -2)`: `min(H, key=L_S)` is the argmin. For a training sequence \(S = (z_1, \dots, z_m)\), \(L_S(\mathbf w) = \frac1m \sum_{i=1}^m \ell(\mathbf w, z_i)\) is a sum of convex functions with nonnegative weights \(1/m\), so it is convex by the claim on sums. The constraint \(\mathbf w \in \mathcal H\) is membership in a convex set. \(\square\)
-
-Under mild conditions, problems of this shape can be solved efficiently by generic optimization algorithms, and lesson 14a presents a very simple one. Combined with the local-minimum claim, this is why a convex ERM problem is not a search through \(10^{42}\) labellings: any point you cannot improve locally is already the answer.
-
-
-## A certificate for the bottom
-
-The lab left one question open. Your walker on the hinge bowl reached 0.50, and you could see from the heatmap that this was the bottom. A program cannot see a heatmap. When should it stop, and how can it prove to someone who was not watching that the point it stopped at is as good as any other? The 0-1 walker is the warning: its gradient was zero at the very start, and it was nowhere near the best. A zero gradient on a terrace proves nothing.
-
-On a convex function it proves a lot, and the tangent inequality is the reason. Let’s see the idea in numbers before any formula. Take lesson 9b’s logistic risk on the ten messages, the average of \(\log(1 + \exp(-y\langle \mathbf w, \mathbf x \rangle))\) from the tangent section, and stand at act 1’s starting point, \(\mathbf w = (-1, -2, 2)\). The risk there is 2.272, the gradient has length 0.804, and the weights have length 3. Now compare yourself with every weight vector \(\mathbf u\) in the ball of radius 3. None of them is farther from you than \(3 + 3 = 6\). The tangent plane at \(\mathbf w\) is a floor under the whole graph, and that floor falls by at most 0.804 per unit of distance, in whatever direction you walk. So no \(\mathbf u\) in the ball can have a risk more than \(0.804 \times 6 \approx 4.82\) below yours. That is a weak promise at the start. Walk downhill and the gradient shrinks, and the same promise becomes strong.
-
-**Claim (a certificate of near-optimality).** If \(f\) is convex and differentiable, then for every \(\mathbf w\) and every \(\mathbf u\) with \(\|\mathbf u\| \le B\),
-
-\[ f(\mathbf w) - f(\mathbf u) \le \|\nabla f(\mathbf w)\| \, (\|\mathbf w\| + B). \]
-
-- \(\|\mathbf u\| \le B\) says the competitor \(\mathbf u\) lies in the ball of radius \(B\) around \(\mathbf 0\), the convex set \(\{\mathbf u : \|\mathbf u\| \le B\}\) from the section on convex sets.
-- On the left, \(f(\mathbf w) - f(\mathbf u)\) is how much worse you are than that competitor (negative if you are better).
-- On the right, \(\|\nabla f(\mathbf w)\|\) is the length of the gradient, the steepest rate of the tangent floor, and \(\|\mathbf w\| + B\) is the farthest any competitor in the ball can be from you: \(\|\mathbf w\|\) to get back to \(\mathbf 0\), then at most \(B\) more.
-
-In plain words: **a short gradient proves you are close to the best in the ball.** At the starting point, \(0.804 \times (3 + 3) = 4.8241\), the number from above. The line `cert = norm(g) * (norm(w) + B)` of the snippet is the right side, term for term:
-
-```python
-import math
-
-S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
-     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1),
-     ((2, 1), -1), ((1, 2), 1)]
-X, Y = [(1,) + x for x, _ in S], [y for _, y in S]
-dot = lambda u, v: sum(a * b for a, b in zip(u, v))
-norm = lambda u: math.sqrt(dot(u, u))
-f = lambda w: sum(math.log(1 + math.exp(-y * dot(w, x)))
-                  for x, y in zip(X, Y)) / 10
-grad = lambda w: [sum(-y * x[j] / (1 + math.exp(y * dot(w, x)))
-                      for x, y in zip(X, Y)) / 10
-                  for j in range(3)]
-B, w = 3, [-1.0, -2.0, 2.0]
-g = grad(w)
-cert = norm(g) * (norm(w) + B)
-print(round(f(w), 4), round(norm(g), 4), norm(w), round(cert, 4))
-```
-
-It prints `2.272 0.804 3.0 4.8241`: the risk, the gradient length, the weight length and the certificate. The line `grad` is the chain rule applied to each example’s loss: the slope of \(a \mapsto \log(1 + e^{-a})\) at the signed score, which is \(-1/(1 + e^{a})\), times \(y\mathbf x\).
-
-*Proof.* The tangent inequality at \(\mathbf w\) gives \(f(\mathbf u) \ge f(\mathbf w) + \langle \nabla f(\mathbf w), \mathbf u - \mathbf w \rangle\). Move the terms around: \(f(\mathbf w) - f(\mathbf u) \le \langle \nabla f(\mathbf w), \mathbf w - \mathbf u \rangle\). By Cauchy–Schwarz the inner product is at most \(\|\nabla f(\mathbf w)\| \, \|\mathbf w - \mathbf u\|\), and by the triangle inequality \(\|\mathbf w - \mathbf u\| \le \|\mathbf w\| + \|\mathbf u\| \le \|\mathbf w\| + B\). \(\square\)
-
-The claim holds for every \(\mathbf u\) in the ball, so it holds for the best one: \(f(\mathbf w) - \min_{\|\mathbf u\| \le B} f(\mathbf u)\) is at most the same quantity. So a small gradient is not just a hint that you are near the bottom; it is a *proof*. Look at which step of the proof carries the weight: the very first, the tangent inequality, and that needs convexity. Without convexity the formula still produces a number. It just no longer means anything.
-
-Now the walk itself. The smoothness section proved that a step of size \(1/\beta\) against the gradient lowers a \(\beta\)-smooth function by at least \(\|\nabla f\|^2/(2\beta)\). So we need \(\beta\) for the logistic risk. Each example’s loss is \(\|\mathbf x_i\|^2/4\)-smooth, by the claim on smoothness through a linear function, where \(\mathbf x_i\) is the \(i\)-th message. The risk averages ten such losses. How smooth is an average? Message H has \(\|\mathbf x\|^2 = 1\), so its loss is \(1/4\)-smooth, and message C has 21, so its loss is \(21/4\)-smooth. You would guess that the average of the two losses is \((1/4 + 21/4)/2 = 2.75\)-smooth: the average of the constants. The guess is right.
-
-**Claim (smoothness of an average).** If \(f_i\) is \(\beta_i\)-smooth for \(i = 1, \dots, m\), then \(f = \frac1m \sum_i f_i\) is \(\bar\beta\)-smooth with \(\bar\beta = \frac1m \sum_i \beta_i\).
-
-Here \(\bar\beta\) (“beta bar”) is the plain average of the \(m\) constants \(\beta_1, \dots, \beta_m\), just as \(f\) is the plain average of the \(m\) functions. In plain words: **the average of the losses is as smooth as the average of their constants.**
+**Claim (smoothness of an average).** If \(f_i\) is \(\beta_i\)-smooth for \(i = 1, \dots, m\), then \(f = \frac1m \sum_i f_i\) is \(\bar\beta\)-smooth with \(\bar\beta = \frac1m \sum_i \beta_i\) (“beta bar”, the plain average).
 
 *Proof.* The gradient of an average is the average of the gradients, \(\nabla f = \frac1m \sum_i \nabla f_i\). So by the triangle inequality, \(\|\nabla f(\mathbf v) - \nabla f(\mathbf w)\| \le \frac1m \sum_i \|\nabla f_i(\mathbf v) - \nabla f_i(\mathbf w)\| \le \frac1m \sum_i \beta_i \|\mathbf v - \mathbf w\|\), using each \(f_i\)’s smoothness in the last step. \(\square\)
+:::
 
-For our ten messages the squared lengths are listed by the snippet, and their average divided by 4 is \(\beta\):
+::: pencil
+Now run the three lines for the logistic risk on all ten messages. You need \(\|\mathbf x\|^2\) for each one, and one average.
 
-```python
-X = [(1, 3, 0), (1, 2, 1), (1, 4, 2), (1, 1, 0), (1, 1, 2),
-     (1, 0, 1), (1, 2, 3), (1, 0, 0), (1, 2, 1), (1, 1, 2)]
-sq = [sum(c * c for c in x) for x in X]
-beta = sum(sq) / len(X) / 4
-print(sq)
-print(sum(sq) / len(X), beta)
-```
+:::: answer Check your answer
+The squared lengths, A to E′, are 10, 6, 21, 2, 6, 2, 14, 1, 6, 6. Their average is \(74/10 = 7.4\), and a quarter of that is \(\beta = 1.85\). That’s a safe \(\beta\), the one these rules prove, not the smallest one that would do.
+::::
+:::
 
-It prints `[10, 6, 21, 2, 6, 2, 14, 1, 6, 6]` and then `7.4 1.85`. So the logistic risk on the ten messages is 1.85-smooth, and the step is \(1/1.85\).
+That’s the last piece. Step \(1/\beta\) so every step helps, and stop when the certificate is small enough. Each step is one pass over the messages: \(O(md)\) time, and \(O(d)\) space for the weights and the gradient. For the real filter, \(m = 300\) and \(d = 31\), that’s about 19,000 multiply-adds a step: 9,300 for the scores and as many for the gradient. Compare that with \(10^{42}\) labellings. (How *many* steps a given tolerance needs is a question for later on.)
 
-Put the two facts together and you have a walk that cannot fool itself. Start at act 1’s point. Step against the gradient with step \(1/\beta\), check at every step that the risk fell by at least the guaranteed \(\|\nabla f\|^2/(2\beta)\), and stop the moment the certificate drops to 0.01 or below.
+## Fix the bug
 
+Operations is ready to try again, with conditions, of course. They sign a job only if **its step is the one with the biggest promised drop**, chosen before it sets off, **and its certificate** reads 0.01 or less when it stops, within 300 steps. They pay per step. Your walker is ready. The choices are yours.
+
+[[lab-act2]]
+
+Only one setting earns the fix: the **logistic loss with step \(1/\beta\)**, with \(\beta\) the average squared message length over 4. It’s convex, so the certificate means something, and smooth, so every step is promised to help. On the ten messages that takes 87 steps from act 1’s point, and at most 173 from any of a grid of starting points across the slice.
+
+The others fail in instructive ways. The 0-1 loss reads 0 at once, on a terrace, and proves nothing. The hinge loss is convex, but near its bottom the slope jumps instead of shrinking, so in 300 steps of the walker from act 1 its certificate never drops below 0.4271: true, and useless. It has no \(\beta\), so no step was promised either. The sigmoid is the nasty one: with its own constant, \(\beta = 0.7121\), and step \(3/\beta\), the formula reads 0.01 after 181 steps at a point where half the messages are wrong. A small number, and a lie, because there is no floor.
+
+And \(3/\beta\) on the logistic loss? It reached 0.01 in only 27 steps, **and that certificate is as good as any**. But nothing promised the walk would get there: the ceiling allows a step that long to go up. Proof at the end, no promise at the start.
+
+::: fold The winning walk as a program
 ```python
 import math
 
@@ -695,53 +911,182 @@ It prints
 True [-0.9, 1.36, -0.93]
 ```
 
-The columns are the step, the logistic risk, the certificate and the 0-1 risk. The certificate shrinks from 4.17 to 0.01 in 87 steps, and every step delivered its guaranteed decrease (`True`). The walk stops at weights close to lesson 9b’s logistic weights \((-0.92, 1.38, -0.95)\), with a proof that no weight vector in the ball of radius 3 has a logistic risk more than 0.01 lower. As a bonus, the 0-1 risk is 0.2, the floor that the two contradictory pairs force.
+The columns are the step, the logistic risk, the certificate and the 0-1 risk. The certificate shrinks from 4.82 to 0.01 in 87 steps, every step delivered its guaranteed drop (`True`), and the walk stops close to lesson 9b’s weights \((-0.92, 1.38, -0.95)\).
+:::
 
-**Cost.** Each step computes one gradient, a sum over the \(m\) examples of a \(d\)-dimensional vector: \(O(md)\) time, and \(O(d)\) space for \(\mathbf w\) and the gradient beyond the training sequence. For the real filter, \(m = 300\) and \(d = 31\), that is about 9,300 multiply-adds per step. Compare a search through \(1.70 \times 10^{42}\) labellings. How many steps a given tolerance needs in general is lesson 14a’s business; this lesson guarantees that every step helps and that the answer, when it comes, is certified.
-
-## Fix the bug
-
-Back to the mail room. The brute-force job is cancelled for good. In its place, operations will accept a training job that finishes within 300 steps and returns a weight vector with a certificate of 0.01 or less: a proof, by the claim above with \(B = 3\), that no weight vector in the ball does more than 0.01 better on the job’s own training objective.
-
-The lab gives you the ten messages and the walker from act 1. Operations sends jobs, each the ten messages of one inbox, and the walker always starts at act 1’s point. You choose the loss the walker minimizes, its step, and \(\beta\) for that loss on the job’s messages. The loss menu has four entries: the 0-1 loss; the hinge loss; lesson 9b’s logistic loss; and the **sigmoid loss** \(1/(1 + e^{z})\) of the signed score \(z\), a smooth S-shaped curve that falls from 1 to 0 and looks like a softened version of the 0-1 step. The step menu has two: \(1/\beta\), and \(3/\beta\), which looks three times as fast. Operations pays per step, so it wants the longest step the rules of this lesson prove safe, and it accepts a report only when the certificate is a proof, not merely a small number. Each job counts only if your first report on it is accepted; three in a row ships the job.
-
-[[lab-act2]]
-
-Only one setting earns the fix: the logistic loss with step \(1/\beta\). From act 1’s point it needs 87 steps, and from starting points spread over the whole slice at most 173, inside the budget of 300. Every other setting fails for a reason this lesson named. The 0-1 loss reads 0 at once and proves nothing, because its risk is not convex and the certificate’s first step, the tangent inequality, does not hold. The hinge loss is convex but has kinks, so there is no \(\beta\), and near its bottom the slope never gets short: in 300 steps of the act 1 walker the certificate never drops below 0.4271. The step \(3/\beta\) on the logistic loss reached a certificate of 0.01 in only 27 steps, but nothing guaranteed it: the quadratic upper bound promises a decrease for a step of \(1/\beta\), and for \(3/\beta\) it allows an increase. And the sigmoid loss is the nasty one. With its own constant on the ten messages, \(\beta = 0.7121\), and step \(3/\beta\) from act 1’s point, it walks off to weights of length 5.38 and reports a certificate of 0.01 after 181 steps, at a point where half the messages are wrong. The number is small, and it is a lie; the concept check asks you to catch it. On the other inboxes the setting is the same; only \(\beta\), the average squared message length over 4, changes.
-
-## What people get wrong
-
-**“A zero gradient means you have reached the bottom.”** Only on a convex function. On the 0-1 terraces the gradient is zero everywhere it exists, at 0.8 and at 0.2 alike.
-
-**“Smooth means convex.”** Smoothness bounds how fast the slope changes; it says nothing about which way the curve bends. The sigmoid loss \(1/(1 + e^{z})\) is smooth and fails the chord test: at \(z = -4\) and \(z = 0\) its values are 0.982 and 0.5, so the chord’s midpoint is 0.741, but the curve at \(z = -2\) is 0.8808, above it.
-
-**“A bigger step gets there faster, so it is better.”** On the logistic risk, \(3/\beta\) happened to work. The guarantee is for \(1/\beta\), and the quadratic upper bound allows a step of \(3/\beta\) to go up instead of down. Problem 1 lets you watch it happen on the simplest smooth function there is.
-
-**“A random chord test that finds no violation proves convexity.”** A test can only find violations. Convexity is proved by an argument, usually by building the function from convex pieces with the composition, maximum and sum rules.
-
-**“The hinge loss is convex, so the gradient certificate works for it.”** The certificate needs a gradient, and the hinge loss has none at its kink, where the slope jumps. Near its bottom the walker’s slope keeps jumping between pieces instead of shrinking. Lesson 14a handles functions with kinks.
+A walk that stops by itself and hands you its own proof. That’s what you came for.
 
 ## Recap and the next bug
 
-1. A set is **convex** when it contains every segment between its points; a function is **convex** when its graph lies below every chord, equivalently when its epigraph is convex. The 0-1 risk of halfspaces is not convex; its landscape is terraces.
-2. For convex functions, every **local minimum is global**, and the **tangent inequality** \(f(\mathbf u) \ge f(\mathbf w) + \langle \nabla f(\mathbf w), \mathbf u - \mathbf w \rangle\) puts a floor under the whole graph.
-3. Convexity survives composition with a linear function, maxima, and nonnegative sums. So the square, logistic and hinge losses are convex in \(\mathbf w\), and so are their empirical risks.
-4. A **\(\rho\)-Lipschitz** function changes by at most \(\rho\) times the change in its input; a **\(\beta\)-smooth** function has a \(\beta\)-Lipschitz gradient, which gives a quadratic ceiling, a guaranteed decrease of \(\|\nabla f\|^2/(2\beta)\) per step of size \(1/\beta\), and, for nonnegative functions, **self-boundedness**. Through a linear function with message \(\mathbf x\), the constants become \(\rho\|\mathbf x\|\) and \(\beta\|\mathbf x\|^2\); an average of smooth functions is as smooth as the average of their constants.
-5. In a **convex learning problem**, ERM is a convex optimization problem.
-6. For a convex function, the **certificate** \(\|\nabla f(\mathbf w)\|(\|\mathbf w\| + B)\) bounds how far \(f(\mathbf w)\) can be above the best value in the ball of radius \(B\). With step \(1/\beta\), every step helps and the stopping point is proved near-optimal; without convexity, the same number proves nothing.
+::: recap
+- **Convex:** the graph never pokes above the stick. Then every local minimum is global, and every tangent is a floor.
+- **Smooth:** the slope has a speed limit \(\beta\). Then a step of \(1/\beta\) against the gradient never goes up.
+- **Certificate:** on a convex risk, \(\|\nabla f(\mathbf w)\|(\|\mathbf w\| + B)\) proves how good the spot where you stopped is. The step rule promises, beforehand, that you’ll go down.
+- **Without convexity**, the same number proves nothing.
+:::
 
-The job that would have needed \(5 \times 10^{29}\) years now finishes in 87 steps, with a certificate. You send the report to operations, proud of it. The reply comes back within the hour, and it has two questions. “Certified on which mail? Your proof is about the ten messages you trained on. We need a promise about next month’s mail, from the 3,000 labels we can pay for.” And: “We count mistakes, not logistic loss.” A colleague reading over your shoulder shrugs: the loss is convex, so of course it learns; just add labels. Is that true? Does minimizing a convex loss on a finite training sequence actually learn, and how does a bound on a convex loss become a promise about mistakes? That is lesson 12b.
+On your filter that means the logistic risk, step \(1/\beta\), and a stop when the certificate is small. The search for the fewest mistakes on 300 messages could have run \(10^{29}\) years. On the ten messages, walking down a bowl took 87 steps and came with a proof about the bowl, not about mistakes.
 
-## Concept check
+You send the report to operations feeling pretty good about yourself.
 
-Write your answers down before moving on to the next lesson, with your reasoning, not just the answer.
+The reply is back within the hour. “**Certified on which mail?** Your proof is about the ten messages you trained on. We need a promise about next month’s mail, from the 3,000 labels we can pay for. And by the way, **we count mistakes**, not points on your bowl.”
 
-1. In the proof that every local minimum of a convex function is global, point to the exact inequality where convexity is used. Then take the 0-1 risk of the ten messages at \(\mathbf u = -\mathbf w^\circ = (1, -2, 2)\), with value 0.8, and \(\mathbf v = \mathbf w^\circ\), with value 0.2. For a small \(\alpha > 0\), what would convexity force the risk at \(\mathbf u + \alpha(\mathbf v - \mathbf u)\) to be at most, and what is it really?
-2. A walker on the sigmoid loss of the ten messages (\(\beta = 0.7121\)), with step \(3/\beta\) from act 1’s point, reported a certificate of 0.01 at sigmoid risk 0.5011, with weights of length 5.38. Say which step of the certificate’s proof fails, and why. Then find a weight vector in the ball of radius 3 whose sigmoid risk on the ten messages beats the reported point by more than 0.01, and compute that risk. Does it matter that the reported weights lie outside the ball?
-3. On the logistic risk of the ten messages (\(\beta = 1.85\)), the walker stands at a point with gradient length 0.02 and weight length 1.8. With \(B = 3\), at most how far above the best risk in the ball can it be? And at least how much will its next step of size \(1/\beta\) lower the risk?
+A colleague reading over your shoulder shrugs. “It’s convex. Of course it learns. Just add labels.”
 
-## Problems
+Is that true? Does walking to the bottom of a bowl on *these* messages say anything about the next ones? That’s the next lesson, and your colleague is in for a surprise.
 
-Once the concept check is done, try this one. Hints come one at a time in the chat, and no full solutions.
+## Still not tired?
 
-- **Problem 1 (how big a step is safe?).** This problem was written for this lesson. (a) Let \(f\) be \(\beta\)-smooth and \(0 < \eta \le 1/\beta\). Use the quadratic upper bound to show that the step \(\mathbf v = \mathbf w - \eta \nabla f(\mathbf w)\) satisfies \(f(\mathbf v) \le f(\mathbf w) - \frac\eta2 \|\nabla f(\mathbf w)\|^2\). (b) Take \(f(x) = x^2\), which is 2-smooth, and run the step \(x \leftarrow x - \eta f'(x)\) from \(x = 1\) with \(\eta = 1/\beta\), \(\eta = 2/\beta\) and \(\eta = 3/\beta\). Describe what happens in each case, and explain why the lab of this lesson awards the fix to step \(1/\beta\) and not to \(3/\beta\), even on a run where \(3/\beta\) reached a small certificate first.
+### The other speed limit: Lipschitz
+
+Smoothness limits how fast the slope changes. There’s an older cousin that limits how fast the *value* changes. You don’t need it for the fix, but the promise about next month’s mail will.
+
+**Definition (Lipschitzness).** Let \(C \subseteq \mathbb R^d\). A function \(f : \mathbb R^d \to \mathbb R^k\) is **\(\rho\)-Lipschitz** over \(C\) if for every \(\mathbf w_1, \mathbf w_2 \in C\),
+
+::: formula
+\[ \part{out}{\| f(\mathbf w_1) - f(\mathbf w_2) \|} \le \part{limit}{\rho \, \part{in}{\| \mathbf w_1 - \mathbf w_2 \|}}. \]
+
+```python
+short = lambda a: max(0, 1 - a)
+rho, w1, w2 = 1, 3, -1
+out = <<out|abs(short(w1) - short(w2))>>
+limit = <<limit|rho * <<in|abs(w1 - w2)>>>>
+print(out, limit, out <= limit)
+```
+
+```text
+2 4 True
+```
+
+- out: How far apart the two outputs are. The output may be a list of \(k\) numbers, hence a length.
+  Here: the shortfall \(\max\{0, 1 - a\}\) at the scores 3 and \(-1\) gives 0 and 2.
+- in: How far apart the two inputs are.
+  Here: 4.
+- limit: \(\rho\) (rho) is the speed limit.
+  Here: \(1 \cdot 4\).
+- all: **The output never moves more than \(\rho\) times as far as the input.**
+  Here: \(2 \le 4\).
+:::
+
+[[diagram:lipschitz]]
+
+For a differentiable \(f : \mathbb R \to \mathbb R\) there’s an easy sufficient test. The mean value theorem gives \(f(w_1) - f(w_2) = f'(u)(w_1 - w_2)\) for some \(u\) in between, so if \(|f'| \le \rho\) everywhere, \(f\) is \(\rho\)-Lipschitz. And the fact your filter cares about: **the hinge loss on a message \(\mathbf x\) is \(\|\mathbf x\|\)-Lipschitz in \(\mathbf w\).** So if no message is longer than \(R\), the hinge loss is \(R\)-Lipschitz on every one of them. For the ten messages, \(R = \sqrt{21} \approx 4.58\).
+
+::: fold Four examples, the composition rule, and the hinge
+- **A linear function \(f(\mathbf w) = \langle \mathbf v, \mathbf w \rangle + b\) is \(\|\mathbf v\|\)-Lipschitz.** By Cauchy–Schwarz, \(|f(\mathbf w_1) - f(\mathbf w_2)| = |\langle \mathbf v, \mathbf w_1 - \mathbf w_2 \rangle| \le \|\mathbf v\| \, \|\mathbf w_1 - \mathbf w_2\|\).
+- **The shortfall \(\phi(a) = \max\{0, 1 - a\}\) is 1-Lipschitz over \(\mathbb R\).** Both pieces, \(0\) and \(1 - a\), are, and changing each argument of a maximum by at most \(t\) changes the maximum by at most \(t\).
+- **The cube \(x^3\) is not \(\rho\)-Lipschitz over \(\mathbb R\) for any \(\rho > 0\).** Take \(x_1 = \sqrt\rho\) and \(x_2 = \sqrt\rho + 1\). Then \(x_2^3 - x_1^3 = 3\rho + 3\sqrt\rho + 1 > \rho = \rho |x_2 - x_1|\). It *is* \(\rho\)-Lipschitz on the bounded set \(\{x : |x| \le \sqrt{\rho/3}\}\): there \(|x_1^3 - x_2^3| = |x_1^2 + x_1 x_2 + x_2^2| \, |x_1 - x_2| \le \rho |x_1 - x_2|\).
+- **Softplus is 1-Lipschitz over \(\mathbb R\).** Its slope \(1/(\exp(-x) + 1)\) lies strictly between 0 and 1.
+
+The steepest slope between any two points of a fine grid is the smallest \(\rho\) that works there:
+
+```python
+import math
+
+def max_slope(f, lo, hi, n=400):
+    pts = [lo + (hi - lo) * k / n for k in range(n + 1)]
+    return max(abs(f(a) - f(b)) / (b - a)
+               for i, a in enumerate(pts) for b in pts[i + 1:])
+
+rho = 3
+print(round(max_slope(lambda a: max(0, 1 - a), -5, 5), 3))
+print(round(max_slope(lambda x: x ** 3, -1, 1), 3))
+print(round(max_slope(lambda x: math.log(1 + math.exp(x)),
+                      -5, 5), 3))
+x1, x2 = math.sqrt(rho), math.sqrt(rho) + 1
+print(round(x2 ** 3 - x1 ** 3, 3), rho * (x2 - x1))
+```
+
+It prints `1.0`, `2.985`, `0.993` and `15.196 3.0`.
+
+**Claim (composition).** Chain two functions, \(f(\mathbf x) = g_1(g_2(\mathbf x))\): first \(g_2\), which is \(\rho_2\)-Lipschitz, then \(g_1\), which is \(\rho_1\)-Lipschitz. The two speed limits multiply, and \(f\) is \((\rho_1 \rho_2)\)-Lipschitz. When the first step is an inner product plus a constant, \(g_2(\mathbf x) = \langle \mathbf v, \mathbf x \rangle + b\) with \(\mathbf v \in \mathbb R^d\) and \(b \in \mathbb R\), this makes \(f\) \((\rho_1 \|\mathbf v\|)\)-Lipschitz.
+
+*Proof.* Apply the two conditions one after the other:
+
+\[ |f(\mathbf w_1) - f(\mathbf w_2)| = |g_1(g_2(\mathbf w_1)) - g_1(g_2(\mathbf w_2))| \le \rho_1 \|g_2(\mathbf w_1) - g_2(\mathbf w_2)\| \le \rho_1 \rho_2 \|\mathbf w_1 - \mathbf w_2\|. \]
+
+The special case uses \(\rho_2 = \|\mathbf v\|\) from the linear example. \(\square\)
+
+*The hinge.* As a function of the signed score it is the shortfall \(\phi\) from the examples, which is 1-Lipschitz. The signed score \(\mathbf w \mapsto \langle y \mathbf x, \mathbf w \rangle\) is linear with \(\|y \mathbf x\| = \|\mathbf x\|\). By composition, the hinge loss is \(\|\mathbf x\|\)-Lipschitz. On the longest message and the shortest, with random pairs of weights:
+
+```python
+import math, random
+
+X = [(1, 3, 0), (1, 2, 1), (1, 4, 2), (1, 1, 0), (1, 1, 2),
+     (1, 0, 1), (1, 2, 3), (1, 0, 0)]
+dot = lambda u, v: sum(a * b for a, b in zip(u, v))
+norm = lambda u: math.sqrt(dot(u, u))
+hinge = lambda w, x, y: max(0, 1 - y * dot(w, x))
+rng = random.Random(2)
+for x in (X[2], X[7]):
+    ratio = 0.0
+    for _ in range(50000):
+        w1, w2 = ([rng.uniform(-2, 2) for _ in x] for _ in "12")
+        d = [a - b for a, b in zip(w1, w2)]
+        ratio = max(ratio, abs(hinge(w1, x, 1) - hinge(w2, x, 1))
+                    / norm(d))
+    print(x, round(ratio, 2), round(norm(x), 2))
+```
+
+It prints `(1, 4, 2) 4.58 4.58` and `(1, 0, 0) 1.0 1.0`.
+:::
+
+### What people get wrong
+
+**“A zero gradient means you’ve reached the bottom.”** Only on a convex function. On the terraces the gradient is zero wherever it exists, at 0.8 and at 0.2 alike.
+
+**“Smooth means convex.”** Smoothness limits how fast the slope changes. It says nothing about which way the curve bends.
+
+**“A bigger step gets there faster, so it’s better.”** It can. It can also go up. Problem 1 lets you watch that happen.
+
+**“My random stick test found nothing, so it’s convex.”** A test can only find violations. To prove convexity, build the function from convex pieces with the three rules.
+
+**“The hinge is convex, so the certificate will do for it.”** Away from the kinks it’s true, but useless: near the bottom the slope keeps jumping instead of shrinking, so the number never gets small.
+
+### Concept check
+
+Write your answers down, with your reasoning, before you open them.
+
+1. Open the proof under “One valley” if you haven’t. Which of its inequalities uses convexity? Then take the 0-1 risk along the knob, with \(\mathbf u = -\mathbf w^\circ\) (risk 0.8) and \(\mathbf v = \mathbf w^\circ\) (risk 0.2). For a small \(\alpha > 0\), what would convexity force the risk at \(\mathbf u + \alpha(\mathbf v - \mathbf u)\) to be at most, and what is it really?
+2. A walker on the sigmoid loss of the ten messages, with step \(3/\beta\), stopped where the certificate formula reads 0.01, at sigmoid risk 0.5011, with weights of length 5.38. Which step of the certificate’s proof fails? Find a weight vector in the ball of radius 3 that beats that point by more than 0.01. Does it matter that the walker’s weights lie outside the ball? And the logistic walk with step \(3/\beta\), which also stopped below 0.01: is its number a certificate?
+3. On the logistic risk of the ten messages (\(\beta = 1.85\)), the walker stands where the gradient has length 0.02 and the weights length 1.8. With \(B = 3\), at most how far above the best risk in the ball can it be? And at least how much will its next step of size \(1/\beta\) lower the risk?
+
+::: fold Check your answer to question 1
+The one that bounds the graph by the stick, \(f(\alpha \mathbf v + (1 - \alpha)\mathbf u) \le (1 - \alpha) f(\mathbf u) + \alpha f(\mathbf v)\). Convexity would force the risk to be at most \((1 - \alpha) \cdot 0.8 + \alpha \cdot 0.2 = 0.8 - 0.6\alpha\), below 0.8. It is exactly 0.8 for every \(\alpha < 1/2\).
+:::
+
+::: fold Check your answer to question 2
+The very first step, the tangent inequality: the sigmoid loss isn’t convex, so there is no floor. \(\mathbf w^\circ = (-1, 2, -2)\) has length exactly 3, and its sigmoid risk is 0.2687, far more than 0.01 below 0.5011. Where the walker’s weights are doesn’t matter: the claim allows any \(\mathbf w\), and only the competitor \(\mathbf u\) has to be in the ball. For the same reason the logistic walk’s number is a certificate, a perfectly good one: that risk is convex, and the claim never asks how the walker got there. What the walk lacked was a promise made in advance.
+
+```python
+import math
+
+S = [((3, 0), 1), ((2, 1), 1), ((4, 2), 1), ((1, 0), 1),
+     ((1, 2), -1), ((0, 1), -1), ((2, 3), -1), ((0, 0), -1),
+     ((2, 1), -1), ((1, 2), 1)]
+w = (-1, 2, -2)
+score = lambda x, y: y * (w[0] + w[1] * x[0] + w[2] * x[1])
+print(round(sum(1 / (1 + math.exp(score(x, y)))
+                for x, y in S) / 10, 4))
+```
+
+It prints `0.2687`.
+:::
+
+::: fold Check your answer to question 3
+At most \(0.02 \times (1.8 + 3) = 0.096\) above the best in the ball. The next step lowers the risk by at least \(0.02^2 / (2 \cdot 1.85) \approx 0.000108\).
+:::
+
+### A problem to chew on
+
+**Problem 1 (how big a step is safe?).** (a) Let \(f\) be \(\beta\)-smooth and \(0 < \eta \le 1/\beta\). Use the quadratic upper bound to show that the step \(\mathbf v = \mathbf w - \eta \nabla f(\mathbf w)\) satisfies \(f(\mathbf v) \le f(\mathbf w) - \frac\eta2 \|\nabla f(\mathbf w)\|^2\). (b) Take \(f(x) = x^2\), which is 2-smooth, and run \(x \leftarrow x - \eta f'(x)\) from \(x = 1\) with \(\eta = 1/\beta\), \(2/\beta\) and \(3/\beta\). What happens in each case? Then say why operations signs a step of \(1/\beta\) and not \(3/\beta\), even on a run where \(3/\beta\) ended with a good certificate first.
+
+::: fold A first hint
+In (a), put \(\mathbf v - \mathbf w = -\eta \nabla f(\mathbf w)\) into the ceiling and collect the two multiples of \(\|\nabla f(\mathbf w)\|^2\). In (b), write each update as “\(x\) becomes something times \(x\)”.
+:::
+
+::: fold Check your answer
+(a) The ceiling gives \(f(\mathbf v) \le f(\mathbf w) - \eta \|\nabla f(\mathbf w)\|^2 + \frac{\beta}{2}\eta^2 \|\nabla f(\mathbf w)\|^2 = f(\mathbf w) - \eta (1 - \frac{\beta\eta}{2}) \|\nabla f(\mathbf w)\|^2\), and \(\beta \eta \le 1\) makes the bracket at least one half.
+
+(b) With \(\eta = 0.5\), \(x\) becomes \(x - x = 0\): one step to the bottom. With \(\eta = 1\), \(x\) becomes \(-x\): it bounces between 1 and \(-1\) forever. With \(\eta = 1.5\), \(x\) becomes \(-2x\): 1, \(-2\), 4, \(-8\), off to infinity. The certificate at the end of a \(3/\beta\) run is as good as any. What’s missing is the promise. By part (a)’s own algebra the ceiling promises a drop for every step below \(2/\beta\), and the biggest promised drop is at \(1/\beta\). From \(2/\beta\) on nothing is promised, and \(3/\beta\) is out there.
+:::

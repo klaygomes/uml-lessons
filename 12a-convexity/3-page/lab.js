@@ -338,7 +338,8 @@
       }
     }
 
-    const stage = K.stage(canvas, s => (explore ? drawExplore(s) : drawFix(s)), { height: heightFor });
+    const stage = K.stage(canvas, s => { if (s.w > 100) (explore ? drawExplore(s) : drawFix(s)); }, { height: heightFor });
+    const reveal = (names, on) => names.forEach(n => { host.querySelector(n).hidden = !on; });
     const loop = K.loop(host, dt => {
       if (explore) {
         const a = st.anim; a.u = Math.min(1, a.u + dt / 2.6);
@@ -358,11 +359,18 @@
     function exploreWhy() {
       if (!st.predicted) return 'Answer the question above to open the lab. Until then the walkers stay at the start.';
       const t = st.t, p = st.path[t], h = h1(p), z = z1(p), z0 = z1(st.start), parts = [];
-      const zoLine = `The 0-1 walker has not moved: on a terrace the slope is zero, so every step it takes has length zero, and it stays at 0-1 risk ${z0}.`;
+      const onEdge = X10.some(x => Math.abs(dot(slice(st.start), x)) < 1e-9);
+      const zoLine = onEdge
+        ? `The 0-1 walker has not moved: it started exactly on the edge of a cliff, where there is no slope to follow. It stays at 0-1 risk ${z0}.`
+        : `The 0-1 walker has not moved: on a terrace the slope is zero, so every step it takes has length zero, and it stays at 0-1 risk ${z0}.`;
+      const h0 = h1(st.start);
       if (t === 0) parts.push(`Both walkers stand at the start, hinge risk ${f(h, 3)} and 0-1 risk ${z0}. Move the slider or press Walk.`);
+      else if (h0 < 0.502) parts.push(`This start is already at the bottom of the bowl, hinge risk ${f(h0, 3)}. The hinge walker can only jiggle around it: hinge risk ${f(h, 3)} after ${t.toLocaleString('en-US')} step${t > 1 ? 's' : ''}, 0-1 risk ${z}.`);
+      else if (h > h0) parts.push(`The hinge walker has stepped across the valley: hinge risk ${f(h, 3)}, higher than the ${f(h0, 3)} it started from. Its steps shrink as it goes, so give it more of them.`);
       else if (t < 10) parts.push(`The hinge walker heads downhill at once, because some messages have signed scores below 1 and each of them pulls on the weights. Hinge risk ${f(h, 3)} after ${t} step${t > 1 ? 's' : ''}.`);
       else if (t < 100) parts.push(`The hinge risk is down to ${f(h, 3)}. Its path is drawn dashed on the 0-1 map too, and the halfspace it stands at now has 0-1 risk ${z}.`);
-      else if (t < TMAX) parts.push(`Near the bottom the steps are short, 0.5/√${t} = ${f(0.5 / Math.sqrt(t), 3)}, and the slope jumps each time a signed score crosses 1, so the walker zigzags across those kinks. Hinge risk ${f(h, 4)}, 0-1 risk ${z}.`);
+      else if (t < TMAX && h >= 0.56) parts.push(`Still on the way down: hinge risk ${f(h, 3)} after ${t.toLocaleString('en-US')} steps, 0-1 risk ${z}.`);
+      else if (t < TMAX) parts.push(`Near the bottom now, where the steps are short (the factor 0.5/√${t} is ${f(0.5 / Math.sqrt(t), 3)}) and the slope jumps each time a signed score crosses 1, so the walker zigzags across those kinks. Hinge risk ${f(h, 4)}, 0-1 risk ${z}.`);
       else parts.push(`The end of the slider, 2,000 steps: the hinge walker sits at ${pt(p[0], p[1])}, hinge risk ${f(h, 4)}, and its halfspace has 0-1 risk ${z}${Math.abs(z - 0.2) < 1e-9 ? ': only the two forced mistakes' : ''}.`);
       if (t > 0) parts.push(zoLine);
       return parts.join(' ');
@@ -378,6 +386,9 @@
 
     function exploreRender() {
       const on = st.predicted;
+      reveal(['[data-k="explore-controls"]', '[data-k="stage"]', '[data-k="key-ex"]', '.readout', ':scope > .row', '[data-k="jump"]'], on);
+      if (st.t > 0) st.walked = true;
+      reveal(['[data-k="chord"]', '[data-k="pin"]'], Boolean(st.walked));
       $('walk').disabled = !on || Boolean(st.anim);
       $('steps').disabled = !on; $('steps').value = String(st.ix);
       renderSteps();
@@ -415,17 +426,27 @@
 
     function judge(r) {
       const jb = job(), F = r.final;
-      if (r.loss === 'zo') return { pass: false, head: 'not a proof: the 0-1 loss is not convex', why: `The certificate reads 0 at the start, where the 0-1 risk is ${F.zo}, because the slope of a terrace is zero. But its proof starts from the tangent inequality, which needs a convex loss, and the 0-1 risk is not convex. This zero proves nothing.` };
-      if (r.loss === 'hinge') return { pass: false, head: 'not a proof: no gradient at the kinks', why: `No β: the hinge loss has a kink where its slope jumps, so near the bottom the slope never gets short. Best certificate in 300 steps: ${f(r.best, 4)}, at step ${r.bestAt}.` };
-      const got = r.reached ? `certificate ${f(F.cert, 4)} at step ${r.reached}` : `in 300 steps the certificate only got down to ${f(Math.min(...r.certs.filter(Number.isFinite)), 4)}`;
-      if (r.loss === 'sigmoid') return { pass: false, head: 'not a proof: the sigmoid loss is not convex', why: `${got[0].toUpperCase()}${got.slice(1)}, but this loss fails the chord test, so the tangent inequality does not hold and the number is not a proof.` };
-      if (r.mult === 3) return { pass: false, head: 'not a proof: nothing guaranteed a step of 3/β', why: `${got[0].toUpperCase()}${got.slice(1)}. For a step of 3/β the quadratic upper bound allows the risk to rise, so nothing guaranteed each step would go down: ${r.reached ? 'this run was lucky, not proved' : 'and the walk did not even finish'}.` };
-      if (r.beta < jb.beta - 1e-9) {
-        const how = r.dropFail ? `At step ${r.dropFail} the risk fell less than the promised ‖∇f‖²/(2β)` : 'Every step happened to go down by the promised amount this time, but nothing guaranteed it';
-        return { pass: false, head: `not a proof: β = ${st.betaText} is not proved`, why: `β = ${st.betaText} is smaller than what the lesson’s rules prove for the logistic risk on these messages, so the quadratic upper bound is not proved with it, and a step of 1/${st.betaText} is not guaranteed to go down. ${how}: not a proof.` };
+      const up = t => t[0].toUpperCase() + t.slice(1);
+      if (r.loss === 'zo') return { pass: false, head: 'the 0-1 loss is not convex', why: `The formula reads 0 at the start, where the 0-1 risk is ${F.zo}, because the slope of a terrace is zero. But the certificate’s proof starts from the tangent inequality, which needs a convex loss, and the 0-1 risk is not convex. This zero proves nothing.` };
+      if (r.loss === 'hinge') return { pass: false, head: 'no certificate of 0.01: the slope stays long', why: `The hinge risk has a gradient wherever the walker stands off its kinks, so the certificate there is true, only weak: the best in 300 steps was ${f(r.best, 4)}, at step ${r.bestAt}. Near the bottom the slope jumps instead of shrinking. And there is no β, so no step was promised either.` };
+      const low = f(Math.min(...r.certs.filter(Number.isFinite)), 4);
+      if (r.loss === 'sigmoid') {
+        const got = r.reached ? `the formula reads ${f(F.cert, 4)} at step ${r.reached}` : `in 300 steps the formula’s lowest reading was ${low}`;
+        return { pass: false, head: 'the sigmoid loss is not convex', why: `${up(got)}, but this loss fails the chord test, so the tangent inequality does not hold and the number is not a certificate.` };
       }
-      if (!r.reached) return { pass: false, head: 'no certificate within 300 steps', why: `With β = ${st.betaText} every step is safe but short: ${got}, above 0.01.` };
-      if (r.beta > jb.beta + 0.01 + 1e-9) return { pass: false, head: 'a proof, but not the cheapest', why: `A proof, ${got}. But the lesson’s rules prove the logistic risk on these messages smoother than β = ${st.betaText}, so a longer step is just as safe, and operations pays per step.` };
+      const got = r.reached ? `The certificate reads ${f(F.cert, 4)} at step ${r.reached}` : `In 300 steps the certificate only got down to ${low}, a true bound but above 0.01`;
+      const stepOnly = r.reached ? 'The certificate is a good proof about where you stopped: it doesn’t care how you got there.' : `${got}.`;
+      if (r.mult === 3) {
+        if (r.beta <= 1.5 * jb.beta + 1e-9) return { pass: false, head: r.reached ? 'certified, but nothing promised this walk would arrive' : 'nothing promised this step', why: `${stepOnly} But for a step of 3/β with β = ${st.betaText}, the lesson’s rules don’t promise that the risk goes down${r.reached ? ', so nobody could have promised you’d arrive' : ''}.` };
+        return { pass: false, head: 'operations asked for 1/β', why: `${got}. This step, 3/β with β = ${st.betaText}, happens to be one the rules promise goes downhill, but operations asked for 1/β with the β of these messages.` };
+      }
+      if (r.beta < jb.beta - 1e-9) {
+        const none = r.beta <= jb.beta / 2 + 1e-9 ? ' They don’t even promise that the step goes down.' : '';
+        const seen = r.dropFail ? ` At step ${r.dropFail} the risk fell less than that.` : ' Every step did drop that much, but you only know that afterwards.';
+        return { pass: false, head: `β = ${st.betaText} is not proved`, why: `β = ${st.betaText} is smaller than what the lesson’s rules prove for these messages, so the lesson can’t promise the drop of ‖∇f‖²/(2β) with it.${none}${seen} ${got}.${r.reached ? ' The final certificate still holds; the promise about the steps doesn’t.' : ''}` };
+      }
+      if (!r.reached) return { pass: false, head: 'no certificate of 0.01 within 300 steps', why: `With β = ${st.betaText} every step is promised to go down, but the steps are short. ${got}.` };
+      if (r.beta > jb.beta + 0.01 + 1e-9) return { pass: false, head: 'certified, but a shorter step than needed', why: `${got}, and every step was promised. But the lesson’s rules give these messages a smaller β than ${st.betaText}, so a longer step has a bigger guaranteed drop, and operations pays per step.` };
       return { pass: true, head: `certified in ${r.reached} steps`, why: `Certified: no weight vector in the ball of radius 3 has a logistic risk more than 0.01 below ${f(F.risk, 4)}, and every step met its guaranteed drop. ${r.reached} steps of the 300 allowed.` };
     }
 
@@ -463,7 +484,7 @@
     function messages() {
       const jb = job(), t = document.createElement('table'), cap = document.createElement('p');
       cap.className = 'note'; cap.textContent = `${jb.name[0].toUpperCase()}${jb.name.slice(1)}: ten messages, x = (1, free, meeting), label +1 junk and −1 keep.`;
-      [['free', jb.m.map(r => r[0])], ['meeting', jb.m.map(r => r[1])], ['label', jb.y.map(y => (y > 0 ? '+1' : `${MINUS}1`))]].forEach(([name, vals]) => {
+      [['free', jb.m.map(r => r[0])], ['meeting', jb.m.map(r => r[1])], ['label', jb.y.map(y => (y > 0 ? '+1' : `${MINUS}1`))], ['‖x‖²', jb.m.map(([a, b]) => 1 + a * a + b * b)]].forEach(([name, vals]) => {
         const tr = document.createElement('tr'), th = document.createElement('th'); th.scope = 'row'; th.textContent = name; tr.append(th);
         vals.forEach(v => { const td = document.createElement('td'); td.textContent = String(v); tr.append(td); });
         t.append(tr);
@@ -474,7 +495,8 @@
     const STREAK = 3;
     function fixRender() {
       const jb = job(), on = st.predicted, done = Boolean(st.verdict && st.verdict.pass);
-      $('task-text').textContent = 'Operations will accept a training job that starts at act 1’s point (−1, −2, 2), stops within 300 steps, and returns weights with a certificate ‖∇f(w)‖(‖w‖ + 3) of 0.01 or less that is a proof. It pays per step, so the walker must take the longest step the lesson’s rules prove safe for the job’s messages. Every “Walk and report” is sent to operations. Each job counts only if its first report is accepted; three jobs in a row, and the training job ships.';
+      reveal(['[data-k="task"]', '[data-k="fix-controls"]', '[data-k="stage"]', '[data-k="key-fix"]', '.readout', ':scope > .row'], on);
+      $('task-text').textContent = 'Operations signs a training job that starts at act 1’s point (−1, −2, 2) only if two things hold. Before it sets off, its step is the one the lesson’s rules give the biggest guaranteed drop for the job’s messages (it pays per step). When it stops, within 300 steps, its certificate ‖∇f(w)‖(‖w‖ + 3) is a real one and reads 0.01 or less. Every “Walk and report” is sent to operations. Each job counts only if its first report is accepted; three jobs in a row, and the training job ships.';
       $('streak').textContent = st.solved ? `Accepted in a row: ${STREAK} of ${STREAK}.` : `Job: ${jb.name} · accepted in a row: ${st.streak} of ${STREAK}`;
       host.querySelectorAll('[data-loss]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.loss === st.loss)); b.disabled = !on || done; });
       const smooth = needsBeta();
@@ -492,7 +514,7 @@
         lines.push(div([r.loss === 'zo' ? '0-1 loss: no slope, the walker cannot move' : r.loss === 'hinge' ? 'hinge loss: step 0.5/√t, as in act 1' : `${LOSS[r.loss]} loss · step ${r.mult === 1 ? '1/β' : '3/β'} with β = ${st.betaText}`]));
         lines.push(div([`step ${F.t}: ${LOSS[r.loss]} risk ${f(F.risk, r.loss === 'zo' ? 1 : 4)} · gradient length ${f(F.grad, 4)} · ‖w‖ = ${f(norm(F.w), 3)}`]));
         lines.push(div([`certificate ${f(F.cert, 4)} · 0-1 risk ${f(F.zo, 1)}`]));
-        if (st.u >= 1) lines.push(div([['span', st.verdict.pass ? `accepted: ${st.verdict.head}` : `rejected: ${st.verdict.head}`, st.verdict.pass ? 'k-pass' : 'changed']]));
+        if (st.u >= 1) lines.push(div([['span', st.verdict.pass ? `signed: ${st.verdict.head}` : `not signed: ${st.verdict.head}`, st.verdict.pass ? 'k-pass' : 'changed']]));
       } else lines.push(div([on ? 'no report yet for this job' : 'locked until you predict']));
       $('result').replaceChildren(...lines);
       let why;
@@ -511,7 +533,7 @@
         const last = st.passes.slice(-STREAK);
         $('win-jobs').textContent = `Three jobs in a row, each accepted on its first report: ${last.map(p => `${p.job.name} in ${p.steps} steps`).join(', ')}.`;
         countDown($('win-now'), BUDGET, last[last.length - 1].steps, st.passes.length);
-        $('win-story').textContent = 'The brute-force search would have run for about 5 × 10²⁹ years and proved nothing on the way. Each of these walks stopped by itself, with a proof that no weight vector in the ball does more than 0.01 better on its own training objective.';
+        $('win-story').textContent = 'The search for the fewest mistakes on 300 messages could have run for 5 × 10²⁹ years. Each of these walks went down a bowl on ten messages instead, stopped by itself, and came with a proof about the bowl, not about mistakes.';
         document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
       }
       canvas.setAttribute('aria-label', r ? `${jb.name}: the ${LOSS[r.loss]} walker stopped at step ${r.final.t} with certificate ${f(r.final.cert, 4)}.` : `${jb.name}: no report yet.`);
@@ -525,15 +547,15 @@
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'Predict first. Both walkers start at (−2, 2) on this slice, where the hinge risk is 2.8. The walker on the hinge surface keeps stepping against the slope until it settles at the bottom of the bowl. What is the hinge risk there?',
+        question: 'Predict first. Hold the bias weight at −1 and move only the “free” and “meeting” weights: that is our slice. At (−2, 2) the average hinge loss is 2.8. B and B′ are the same message with opposite labels, and so are E and E′. A walker goes down the bowl until it can’t. How low does the average of all ten get?',
         options: [['0.6', '0.6'], ['0.5', '0.5'], ['0.4', '0.4'], ['0.2', '0.2']],
         right: '0.5',
         hints: {
-          '0.6': '0.6 is the hinge risk of lesson 9a’s w°, from the snippet above: it pays 2 on B′ and 4 on E′. The bottom is the lowest hinge risk over all weights, and w° is only one of them.',
+          '0.6': '0.6 is the hinge risk of lesson 9a’s w°: it pays 2 on B′ and 4 on E′. The bottom is the lowest hinge risk over all weights, and w° is only one of them.',
           '0.4': '0.4 is what the two contradictory pairs force on their own: whatever the score s of B, the pair B, B′ pays max{0, 1 − s} + max{0, 1 + s}, at least 2, and so do E and E′. Reaching exactly 0.4 needs every other message to keep a signed score of at least 1 at the same time.',
           '0.2': '0.2 counts mistakes, the 0-1 floor. The hinge charges a confident mistake more than 1. What does a contradictory pair such as B and B′ pay at the least, whatever the weights?',
         },
-        explain: 'The two contradictory pairs force at least 0.4, but the other six messages cannot all keep a signed score of at least 1 while B and E both stay between −1 and 1, so the bottom is 0.50: at (1.5, −1.0) on this slice, and no choice of all three weights goes lower. Its halfspace makes only the two forced mistakes. Press Walk to watch both walkers.',
+        explain: 'The two contradictory pairs force at least 0.4, but the other six messages cannot all keep a signed score of at least 1 while B and E both stay between −1 and 1, so the bottom is above 0.4. Working it out gives 0.50: at (1.5, −1.0) on this slice, and no choice of all three weights goes lower. Its halfspace makes only the two forced mistakes. Press Walk to watch both walkers.',
         onSolved: () => { st.predicted = true; render(); document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' })); },
         focusAfter: () => $('walk'),
       });
@@ -564,7 +586,7 @@
       const q = document.createElement('div');
       $('ask').replaceChildren(q); $('ask').className = 'k-predict';
       K.ask(q, {
-        question: 'One prediction before your first report. Suppose you pick the logistic loss but the step 3/β, three times as long. Put v − w = −(3/β)∇f(w) into the quadratic upper bound. What does it promise about the risk after the step?',
+        question: 'One prediction before your first report. Suppose your loss is β-smooth and you take the step 3/β, three times as long as 1/β. Put v − w = −(3/β)∇f(w) into the quadratic upper bound. What does it promise about the risk after the step?',
         options: [
           ['x3', 'f(v) ≤ f(w) − (3/(2β))‖∇f(w)‖²: three times the drop of step 1/β'],
           ['same', 'f(v) ≤ f(w) − (1/(2β))‖∇f(w)‖²: the same drop as step 1/β'],
@@ -577,7 +599,7 @@
           same: '−(1/(2β))‖∇f(w)‖² is what the step 1/β gives. With 3/β the first-order term is three times as large and the bowl term nine times. Add them.',
           none: 'The quadratic upper bound holds for every pair v and w, so it promises something for any step. Substitute v − w = −(3/β)∇f(w) and add the terms.',
         },
-        explain: 'The first-order term is −(3/β)‖∇f(w)‖² and the bowl is (β/2)(3/β)²‖∇f(w)‖² = (4.5/β)‖∇f(w)‖², so the ceiling sits (1.5/β)‖∇f(w)‖² above f(w). It permits a rise, so a walk with step 3/β that goes down every step was lucky, not proved. Now choose the loss, the step and β for the first job.',
+        explain: 'The first-order term is −(3/β)‖∇f(w)‖² and the bowl is (β/2)(3/β)²‖∇f(w)‖² = (4.5/β)‖∇f(w)‖², so the ceiling sits (1.5/β)‖∇f(w)‖² above f(w). It permits a rise, so nothing promises that a walk with step 3/β gets down. If it does, you find that out afterwards. Now choose the loss, the step and β.',
         onSolved: () => { st.predicted = true; render(); },
         focusAfter: () => host.querySelector('[data-loss="zo"]'),
       });
@@ -587,7 +609,7 @@
       $('beta').addEventListener('input', () => { st.typed = $('beta').value; st.bad = false; clear(); render(); });
       $('beta').addEventListener('keydown', e => { if (e.key === 'Enter') report(); });
       $('run').addEventListener('click', report);
-      const load = () => { Object.assign(st, { loss: 'zo', mult: 1, typed: '', bad: false, failed: false }); clear(); messages(); };
+      const load = () => { Object.assign(st, { typed: '', bad: false, failed: false }); clear(); messages(); };
       $('advance').addEventListener('click', () => { st.seq++; load(); render(); host.querySelector('[data-loss="zo"]').focus(); });
       $('another').addEventListener('click', () => { st.seq = STREAK * (Math.floor(st.seq / STREAK) + 1); Object.assign(st, { streak: 0, solved: false, passes: [] }); load(); render(); host.querySelector('[data-loss="zo"]').focus(); });
       $('reset').addEventListener('click', () => { Object.assign(st, { loss: 'zo', mult: 1, typed: '', bad: false }); clear(); render(); $('reset').focus(); });

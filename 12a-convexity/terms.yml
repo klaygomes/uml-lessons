@@ -1,0 +1,103 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+convex:
+  kind: idea
+  tip: "Bowl-shaped: a straight stick between two points of the graph never goes below the graph."
+convex set:
+  also: [convex sets]
+  kind: idea
+  tip: "A region where you can walk straight from any point to any other without stepping outside."
+convex function:
+  also: [convex functions]
+  kind: idea
+  tip: "A function whose graph stays on or below the straight stick between any two of its points."
+  formal: \(f(\alpha u + (1 - \alpha) v) \le \alpha f(u) + (1 - \alpha) f(v)\) on a convex set.
+convex combination:
+  kind: idea
+  tip: "A mix of two points whose two shares are not negative and add up to 1."
+chord:
+  also: [chords]
+  kind: idea
+  tip: "The straight stick between two points of a graph."
+epigraph:
+  kind: idea
+  tip: "Everything on or above the graph of a function."
+local minimum:
+  kind: idea
+  tip: "A point where nothing close by is lower. Something far away may be."
+global minimum:
+  kind: idea
+  tip: "A point where nothing anywhere is lower."
+hinge loss:
+  also: [hinge risk]
+  kind: idea
+  tip: "How far the signed score falls short of 1, and zero when it doesn’t."
+  formal: \(\max\{0, 1 - y \langle w, x \rangle\}\), where \(y\) is the label, +1 or −1.
+softplus:
+  kind: idea
+  tip: "The smooth curve log(1 + e to the x): nearly flat on the left, nearly a straight line on the right."
+sigmoid loss:
+  kind: idea
+  only: ["12a"]
+  tip: "A soft version of the 0-1 step: near 1 for a confident mistake, near 0 for a confident right answer. It is not convex."
+  formal: \(1 / (1 + e^{z})\), where \(z\) is the signed score.
+tangent:
+  also: [tangents]
+  kind: idea
+  tip: "The straight line, or flat plane, that touches a graph at one point with the same slope."
+tangent inequality:
+  kind: idea
+  tip: "For a convex function, every tangent stays on or below the whole graph."
+certified risk:
+  also: [certificate, certify, certifies, certified]
+  kind: idea
+  only: ["12a"]
+  tip: "A number you can compute from where you stand that proves how little the best weights in the ball could beat you by."
+  formal: \(\|\nabla f(w)\| (\|w\| + B)\), for convex differentiable \(f\).
+ball:
+  kind: idea
+  only: ["12a"]
+  tip: "All the points within a given distance of a center. Here, usually all weight vectors no longer than B."
+smooth:
+  also: [smoothness]
+  kind: idea
+  tip: "The slope has a speed limit: it can’t change much over a short distance."
+  formal: \(\beta\)-smooth: \(\|\nabla f(v) - \nabla f(w)\| \le \beta \|v - w\|\) for all \(v, w\).
+quadratic upper bound:
+  kind: idea
+  tip: "The ceiling over a smooth function: its tangent plus a bowl."
+self-bounded:
+  kind: idea
+  tip: "For a smooth loss that is never negative: where the value is small, the gradient has to be small too."
+Lipschitz:
+  also: [Lipschitzness]
+  kind: idea
+  tip: "The value has a speed limit: the output never moves more than a fixed number of times as far as the input."
+convex learning problem:
+  kind: idea
+  tip: "The weights to choose from form a convex set, and the loss on every example is a bowl."
+"symbol alpha":
+  symbol: "α"
+  kind: symbol
+  only: ["12a"]
+  tip: "“Alpha”: how far along the way between two points, from 0 to 1."
+"symbol beta":
+  symbol: "β"
+  kind: symbol
+  only: ["12a"]
+  tip: "“Beta”: the speed limit on the slope, the smoothness constant."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["12a"]
+  tip: "“Rho”: the speed limit on the value, the Lipschitz constant."
+fundamental theorem of calculus:
+  kind: idea
+  tip: "The total change of a function is what you get by adding up its slope all along the way."
+empirical risk:
+  kind: idea
+  tip: "The average loss of the rule over your labelled examples. With the 0-1 loss, it is the share it gets wrong."
+halfspace:
+  also: [halfspaces]
+  kind: idea
+  only: ["12a"]
+  tip: "A rule that takes the sign of a weighted sum of the counts. Here a score of exactly zero counts as a mistake."

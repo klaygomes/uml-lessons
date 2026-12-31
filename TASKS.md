@@ -16,7 +16,7 @@ Decided by the owner on 2026-12-31: lesson 1 is approved, do all the others the 
 - [x] Page frame and credits page; terms in a file per lesson
 - [x] `docs/story.md`
 - [x] Lessons 2 to 5 (2026-12-31)
-- [ ] Lessons 6a to 10b
+- [x] Lessons 6a to 10b (2026-12-31)
 - [ ] Lessons 11 to 15b
 - [ ] Lessons 16 to 20
 - [ ] Lessons 21a to 25

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How far can the floor fall?</title>
+<style>@font-face { font-family: "Rubik"; src: url("../../site/fonts/rubik-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("../../site/fonts/literata-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("../../site/fonts/literata-latin-opsz-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../site/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --paper: #FBFAF7;
+  --panel: #FFFFFF;
+  --paper-2: #F1EEF4;
+  --ink: #1F1A24;
+  --ink-soft: #635B6C;
+  --rule: #DDD3E4;
+  --accent: #B96F00;
+  --accent-ink: #8A4F00;
+  --accent-soft: #FBF0D3;
+  --input: #2456B3;
+  --input-soft: #DFE7F8;
+  --ok: #2C743C;
+  --ok-soft: #E4F1D3;
+  --brand: #480F7B;
+  --brand-2: #7E23B3;
+  --lilac: #EEE6F5;
+  --lilac-strong: #DED0EA;
+  --magenta: #B61A54;
+  --magenta-2: #C63F75;
+  --yellow: #FAD30B;
+  --brand-fill: #480F7B;
+  --brand-fill-ink: #FAD30B;
+  --link: var(--magenta);
+  --selection: var(--yellow);
+  --selection-ink: #25063C;
+  --tone-romanesco: var(--lilac);
+  --tone-romanesco-ink: var(--brand);
+  --tone-broccoli: #E4F1D3;
+  --tone-broccoli-ink: #2F5208;
+  --tone-cauliflower: #FBF0D3;
+  --tone-cauliflower-ink: #6B4A00;
+  --code-bg: #002B36;
+  --code-text: #D5DEDC;
+  --code-keyword: #B5C334;
+  --code-string: #8FD6B0;
+  --code-number: #4FC4BA;
+  --code-function: #6FBDF5;
+  --code-call: #A9CFF0;
+  --code-builtin: #E0AD1C;
+  --code-comment: #A3B1B1;
+  --code-faded: #6F878E;
+  --code-lit: #1D4A52;
+  --ink-faded: #A59DAD;
+  --lit: #FBE88F;
+  --lit-edge: #B96F00;
+
+  --font-body: "Literata", Georgia, serif;
+  --font-title: "Rubik", system-ui, sans-serif;
+  --font-ui: "Rubik", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-math: "Literata", "STIX Two Math", serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-title: 700;
+  --weight-display: 800;
+
+  --text-fig: 12px;
+  --text-fig-tick: 12.5px;
+  --text-fig-name: 15px;
+  --text-fig-note: 17px;
+  --text-fig-math: 18px;
+  --text-micro: 13px;
+  --text-small: 14.5px;
+  --text-caption: 15px;
+  --text-ui: 16px;
+  --text-body: 18px;
+  --text-h3: 20px;
+  --text-result: 19px;
+  --text-lead: clamp(20px, 2.4vw, 22px);
+  --text-banner-lead: clamp(20px, 2.4vw, 24px);
+  --text-h2: clamp(25px, 3vw, 30px);
+  --text-h1: clamp(34px, 5vw, 56px);
+  --text-table: 14px;
+  --text-code: 14px;
+  --text-math: 1.02em;
+  --text-math-display: 1.12em;
+
+  --leading-body: 1.75;
+  --leading-ui: 1.5;
+  --leading-caption: 1.5;
+  --leading-code: 1.65;
+  --leading-heading: 1.2;
+  --leading-title: 1.05;
+  --tracking-title: -0.03em;
+  --tracking-heading: -0.02em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+  --space-20: 80px;
+
+  --space-gutter: var(--space-6);
+  --space-block: var(--space-6);
+  --space-section: var(--space-14);
+  --space-heading-after: var(--space-4);
+  --space-header-gap: var(--space-3);
+  --space-header-top: var(--space-10);
+  --space-header-after: var(--space-10);
+  --space-page-bottom: var(--space-20);
+  --space-list: var(--space-2);
+  --space-lab: var(--space-5);
+  --space-panel-x: var(--space-6);
+  --space-control: var(--space-3);
+  --space-cell-x: var(--space-5);
+  --space-cell-y: var(--space-2);
+
+  --layout-measure: 760px;
+  --layout-breakout: 760px;
+  --layout-side: 240px;
+  --layout-onpage: 232px;
+  --layout-bar: 68px;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --line-hair: 1px;
+  --line-strong: 2px;
+  --line-mark: 4px;
+  --focus-ring: 3px;
+  --shadow-card: 0 1px 2px rgb(72 15 123 / 0.08), 0 8px 24px -12px rgb(72 15 123 / 0.25);
+  --shadow-lift: 0 2px 4px rgb(72 15 123 / 0.1), 0 18px 40px -16px rgb(72 15 123 / 0.35);
+  --motion-step: 650ms;
+
+  --measure: var(--layout-measure);
+  --column: var(--layout-breakout);
+  --block-gap: var(--space-block);
+  --section-gap: var(--space-section);
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-body: 17px;
+    --text-table: 12.5px;
+    --text-math-display: 0.86em;
+    --space-cell-x: var(--space-3);
+    --space-gutter: var(--space-4);
+    --space-header-top: var(--space-6);
+    --space-lab: var(--space-4);
+    --space-panel-x: var(--space-4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17141B; --panel: #211C28; --paper-2: #2C2634; --ink: #ECE8F0; --ink-soft: #B3ABBD; --rule: #443B50;
+    --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #86AAF2; --input-soft: #22345C; --ok: #6CC684; --ok-soft: #1B3320;
+    --brand: #D3AEF5; --brand-2: #B98AE8; --lilac: #2E213F; --lilac-strong: #402E58; --magenta: #F291B8; --magenta-2: #E06C9C; --brand-fill: #3A0D63;
+    --tone-broccoli: #22331A; --tone-broccoli-ink: #C2E39A; --tone-cauliflower: #352B14; --tone-cauliflower-ink: #F2D486;
+    --code-bg: #00222B; --ink-faded: #6B6275; --lit: #5A4A0C; --lit-edge: #F0A73A; --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7); --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.45), 0 18px 40px -16px rgb(0 0 0 / 0.8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17141B; --panel: #211C28; --paper-2: #2C2634; --ink: #ECE8F0; --ink-soft: #B3ABBD; --rule: #443B50;
+  --accent: #F0A73A; --accent-ink: #F4BD68; --accent-soft: #3B2C12; --input: #86AAF2; --input-soft: #22345C; --ok: #6CC684; --ok-soft: #1B3320;
+  --brand: #D3AEF5; --brand-2: #B98AE8; --lilac: #2E213F; --lilac-strong: #402E58; --magenta: #F291B8; --magenta-2: #E06C9C; --brand-fill: #3A0D63;
+  --tone-broccoli: #22331A; --tone-broccoli-ink: #C2E39A; --tone-cauliflower: #352B14; --tone-cauliflower-ink: #F2D486;
+  --code-bg: #00222B; --ink-faded: #6B6275; --lit: #5A4A0C; --lit-edge: #F0A73A; --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7); --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.45), 0 18px 40px -16px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-6); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-optical-sizing: auto; text-rendering: optimizeLegibility; font-feature-settings: "kern", "liga"; }
+::selection { background: var(--selection); color: var(--selection-ink); }
+:focus-visible { outline: var(--focus-ring) solid var(--brand-2); outline-offset: var(--space-1); border-radius: 2px; }
+input, textarea { caret-color: var(--input); }
+a { color: var(--link); text-decoration-thickness: var(--line-hair); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: var(--line-strong); }
+strong, b { font-weight: var(--weight-bold); }
+code, .num { font-family: var(--font-mono); font-size: 0.85em; font-variant-numeric: tabular-nums; font-variant-ligatures: none; }
+:not(pre) > code { padding: 0.1em 0.4em; border-radius: var(--radius-sm); background: var(--lilac); color: var(--brand); overflow-wrap: anywhere; }
+p { margin: 0; max-width: var(--measure); }
+p, li { text-wrap: pretty; hanging-punctuation: first; overflow-wrap: break-word; }
+li::marker { color: var(--magenta-2); font-weight: var(--weight-bold); }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; font-family: var(--font-title); font-weight: var(--weight-title); }
+
+.wrap { max-width: calc(var(--measure) + 2 * var(--space-gutter)); margin: 0 auto; padding: 0 max(var(--space-gutter), env(safe-area-inset-right, 0px)) var(--space-page-bottom) max(var(--space-gutter), env(safe-area-inset-left, 0px)); }
+
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--brand); }
+.crumbs a { color: var(--brand); }
+header { display: grid; gap: var(--space-header-gap); }
+h1 { font-size: var(--text-h1); line-height: var(--leading-title); letter-spacing: var(--tracking-title); font-weight: var(--weight-display); color: var(--brand); }
+.question { font-size: var(--text-banner-lead); line-height: var(--leading-ui); color: var(--magenta); }
+
+section { margin-top: var(--space-section); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-block); }
+section > *, figure > * { min-width: 0; }
+section > h2 { font-size: var(--text-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); color: var(--magenta); margin-bottom: calc(var(--space-heading-after) - var(--space-block)); }
+section h3 { font-size: var(--text-h3); line-height: var(--leading-ui); color: var(--brand-2); }
+section h4 { font-size: var(--text-body); line-height: var(--leading-ui); color: var(--brand-2); }
+section ul, section ol { margin: 0; padding-left: 1.3em; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-list); max-width: var(--measure); }
+
+figure { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+figcaption { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--ink-soft); max-width: var(--measure); text-wrap: pretty; }
+.diagram { overflow-x: auto; }
+
+.lab { --paper: var(--panel); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); border-radius: var(--radius-lg); padding: var(--space-lab); background: var(--panel); box-shadow: var(--shadow-card); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.lab p { max-width: none; }
+.ask { display: grid; gap: var(--space-2); }
+.ask p { font-weight: var(--weight-bold); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button { font: var(--weight-bold) var(--text-ui)/1.25 var(--font-ui); color: var(--brand); background: var(--lilac); border: var(--line-strong) solid transparent; border-radius: var(--radius-sm); padding: var(--space-2) var(--space-4); min-height: var(--space-10); cursor: pointer; }
+button:hover { background: var(--lilac-strong); }
+button[aria-pressed="true"] { background: var(--input-soft); border-color: var(--input); color: var(--ink); }
+button.quiet { background: transparent; border-color: var(--rule); color: var(--ink-soft); font-weight: var(--weight-medium); }
+button.quiet:hover { background: var(--paper-2); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+select, input[type="text"], input[type="number"] { font: inherit; color: var(--ink); background: var(--paper); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); max-width: 100%; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--input); }
+canvas.stage { width: 100%; display: block; background: var(--panel); border-block: var(--line-hair) solid var(--rule); }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-caption); color: var(--ink-soft); }
+.control { display: grid; gap: var(--space-1); }
+.control label { font-weight: var(--weight-bold); }
+.control output { font-family: var(--font-mono); color: var(--input); }
+input[type="range"] { width: 100%; min-height: var(--space-8); accent-color: var(--input); }
+.readout { display: grid; gap: var(--space-1); }
+.readout .result { font-family: var(--font-mono); font-size: var(--text-result); font-variant-numeric: tabular-nums; }
+.readout .result .changed { color: var(--accent-ink); }
+.readout .compare { color: var(--ink-soft); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: var(--space-3); }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: var(--space-8) 1fr; gap: var(--space-3); }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: var(--text-caption); width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--brand-fill); color: var(--brand-fill-ink); display: grid; place-items: center; }
+
+.table { overflow-x: auto; max-width: 100%; }
+table.alt { border-collapse: collapse; width: 100%; font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+table.alt th { text-align: left; font-size: var(--text-small); font-weight: var(--weight-bold); color: var(--magenta); }
+table.alt th, table.alt td { padding: var(--space-cell-y) var(--space-cell-x) var(--space-cell-y) 0; border-bottom: var(--line-hair) solid var(--rule); vertical-align: top; }
+table.alt td:last-child, table.alt th:last-child { padding-right: 0; }
+table.alt .changed { color: var(--accent-ink); font-weight: var(--weight-bold); }
+
+.myth { border-left: var(--line-mark) solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-2); }
+.myth b { color: var(--accent-ink); }
+
+footer { margin-top: var(--space-section); border-top: var(--line-hair) solid var(--rule); padding-top: var(--space-4); max-width: var(--measure); font-family: var(--font-ui); font-size: var(--text-small); line-height: var(--leading-caption); color: var(--ink-soft); display: grid; gap: var(--space-1); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } html { scroll-behavior: auto; } }
+
+.k-fig { display: block; width: 100%; height: auto; --k-step: var(--motion-step); }
+.k-fig.k-narrow { display: none; max-width: 440px; margin: 0 auto; }
+@container k-fig (max-width: 600px) {
+  .k-fig.k-wide { display: none; }
+  .k-fig.k-narrow { display: block; }
+}
+.k-fig .k-bg { fill: var(--paper); }
+.k-fig .k-axis { stroke: var(--ink-soft); stroke-width: 1; }
+.k-fig .k-grid { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-frame { stroke: var(--rule); stroke-width: 1; }
+.k-fig .k-line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.k-fig .k-guide { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+.k-fig .k-band { fill: var(--input-soft); }
+.k-fig .k-edge { stroke: var(--input); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.k-fig .k-curve { stroke: var(--ink); stroke-width: 2; fill: none; }
+.k-fig .k-curve-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+.k-fig .k-curve-faint { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; opacity: 0.35; }
+.k-fig .k-curve-accent { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+.k-fig .k-curve-input { stroke: var(--input); stroke-width: 2; fill: none; }
+.k-fig .k-fill { fill: var(--paper-2); }
+.k-fig .k-stem { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-stem-dot { fill: var(--ink); }
+.k-fig .k-stem-soft { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-stem-soft-dot { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.k-fig .k-stem-accent { stroke: var(--accent); stroke-width: 2.5; }
+.k-fig .k-stem-accent-dot { fill: var(--accent); }
+.k-fig .k-stem-input { stroke: var(--input); stroke-width: 2; }
+.k-fig .k-stem-input-dot { fill: var(--input); }
+.k-fig .k-hollow { fill: var(--paper); stroke-width: 1.5; }
+.k-fig .k-stem-dot.k-hollow { stroke: var(--ink); }
+.k-fig .k-bar { fill: var(--ink); }
+.k-fig .k-bar-soft { fill: var(--ink-soft); }
+.k-fig .k-ring-missing { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.k-fig .k-row-tint { fill: var(--paper-2); }
+.k-fig .k-muted { opacity: 0.55; }
+.k-fig .k-bar-accent { fill: var(--accent); }
+.k-fig .k-bar-hatch { stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-hatch-bg { fill: var(--accent-soft); }
+.k-fig .k-hatch { stroke: var(--accent); stroke-width: 2; }
+.k-fig .k-arrow { stroke: var(--ink-soft); stroke-width: 1.5; fill: none; }
+.k-fig .k-arrow.k-accent { stroke: var(--accent); }
+.k-fig .k-arrow.k-input { stroke: var(--input); }
+.k-fig .k-head { fill: var(--ink-soft); }
+.k-fig .k-head-accent { fill: var(--accent); }
+.k-fig .k-head-input { fill: var(--input); }
+.k-fig .k-vec { stroke: var(--ink); stroke-width: 2; }
+.k-fig .k-wheel { stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-stop { fill: var(--ink-soft); }
+.k-fig .k-dot { fill: var(--accent); }
+.k-fig .k-spoke-line { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.k-fig .k-mask { fill: var(--paper); }
+.k-fig .k-mask-box { fill: var(--paper); }
+.k-fig .k-box { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.5; }
+.k-fig .k-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.k-fig .k-box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+.k-fig .k-name-ok { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ok); }
+.k-fig .k-num-ok { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ok); font-weight: var(--weight-medium); }
+.k-fig .k-mark-ok { stroke: var(--input); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-fig .k-mark-bad { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.k-fig text { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-label { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink-soft); }
+.k-fig .k-tick { font-family: var(--font-mono); font-size: var(--text-fig-tick); fill: var(--ink-soft); }
+.k-fig .k-num { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.k-fig .k-num-accent { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--accent-ink); font-weight: var(--weight-medium); }
+.k-fig .k-num-input { font-family: var(--font-mono); font-size: var(--text-fig); fill: var(--input); font-weight: var(--weight-medium); }
+.k-fig .k-name { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--ink); }
+.k-fig .k-name-accent { font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-fig-name); fill: var(--accent-ink); }
+.k-fig .k-note { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--ink-soft); }
+.k-fig .k-note-accent { font-family: var(--font-body); font-style: italic; font-size: var(--text-fig-note); fill: var(--accent-ink); }
+.k-fig .k-math { font-family: var(--font-math); font-style: italic; font-size: var(--text-fig-math); fill: var(--ink); }
+
+.k-fig [class*="k-a-"] {
+  animation-duration: calc(var(--len, 1) * var(--k-step));
+  animation-delay: calc(var(--d, 0) * var(--k-step));
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.k-fig .k-a-in { animation-name: k-in; }
+.k-fig .k-a-fade { animation-name: k-fade; }
+.k-fig .k-a-flash { animation-name: k-flash; animation-timing-function: linear; }
+.k-fig .k-a-move { animation-name: k-move; }
+.k-fig .k-a-scale { animation-name: k-scale; transform-box: view-box; }
+.k-fig .k-a-turn { animation-name: k-turn; transform-box: view-box; animation-timing-function: steps(var(--steps), jump-none); }
+.k-fig .k-a-draw { animation-name: k-draw; stroke-dasharray: 1; animation-timing-function: ease-in-out; }
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-fade { from { opacity: var(--o0, 1); } }
+@keyframes k-flash { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes k-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@keyframes k-scale { from { transform: scale(var(--sx, 1), var(--sy, 1)); } }
+@keyframes k-turn { from { transform: rotate(var(--r0, 0deg)); } }
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.k-fig.k-wait [class*="k-a-"] { animation-play-state: paused; }
+.k-fig.k-reset [class*="k-a-"], .k-fig.k-done [class*="k-a-"] { animation-name: none; }
+@media (prefers-reduced-motion: reduce) {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+@media print {
+  .k-fig [class*="k-a-"] { animation: none !important; }
+}
+.diagram { container: k-fig / inline-size; }
+.k-figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.k-figure .diagram { --paper: var(--panel); background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-4); }
+.k-replay { justify-self: start; font-size: var(--text-small); padding: var(--space-2) var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .k-replay { display: none; } }
+.k-fig .k-ghost { opacity: 0; }
+.k-fig .k-faint { opacity: 0.4; }
+.k-fig .k-legend-line { stroke-width: 2; }
+.k-fig .k-unseen { opacity: 0 !important; }
+.k-fig [data-motion-item] { transition: opacity 0.25s; }
+.k-notes { margin: 0; padding-left: 1.4em; font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.k-stepper { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); font-family: var(--font-ui); font-size: var(--text-ui); line-height: var(--leading-ui); }
+.k-stepper button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.k-stepper .k-count { font-family: var(--font-mono); font-size: var(--text-small); color: var(--ink-soft); }
+.k-stepper .k-note-line { grid-column: 1 / -1; max-width: none; min-height: 3em; }
+@media (prefers-reduced-motion: reduce) { .k-fig [data-motion-item] { transition: none; } }
+
+body { padding: 40px 16px; }
+.frame { max-width: 360px; margin: 0 auto; display: grid; gap: 16px; }
+.frame .k-fig { display: block; max-width: none; }
+.frame h1 { font-size: 30px; }</style>
+<style id="fig-certificate-style">.k-fig .l12a-sub { font-size: var(--text-fig); } .k-fig .l12a-dot { fill: var(--ink); } .k-fig .l12a-dot-accent { fill: var(--accent); } .k-fig .l12a-hollow { fill: var(--paper); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12a-sq { fill: var(--paper); stroke: var(--ink-soft); stroke-width: var(--line-strong); } .k-fig .l12a-risk { stroke: var(--ink); stroke-width: var(--line-mark); fill: none; } .k-fig .l12a-gap { stroke: var(--accent); stroke-width: var(--line-mark); } .k-fig .l12a-bracket { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12a-disc { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 4 3; } .k-fig .l12a-set { fill: var(--paper-2); stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12a-seg { stroke: var(--ink); stroke-width: var(--line-strong); } .k-fig .l12a-seg-out { stroke: var(--accent); stroke-width: var(--line-mark); stroke-dasharray: 2 4; stroke-linecap: round; } .k-fig .l12a-epi { fill: var(--paper-2); } .k-fig .l12a-cone { fill: var(--paper-2); } .k-fig .l12a-cone-edge { stroke: var(--ink-soft); stroke-width: var(--line-hair); stroke-dasharray: 5 4; fill: none; } .k-fig .l12a-band { fill: var(--rule); opacity: 0.6; } .k-fig .l12a-ceil { stroke: var(--ink-soft); stroke-width: var(--line-strong); stroke-dasharray: 1 4; stroke-linecap: round; fill: none; }</style>
+</head>
+<body>
+<div class="frame">
+<p class="topic">Lesson 12a · convexity</p>
+<h1>How far can the floor fall?</h1>
+<div class="diagram"><svg class="k-fig k-narrow" id="fig-certificate-phone" viewBox="0 0 320 610" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="certificate-phone-title certificate-phone-desc"><title id="certificate-phone-title">How far can the floor fall?</title><desc id="certificate-phone-desc">Two copies of the same convex function with a tangent at a point w. Far from the bottom, at w equal 3, the tangent is steep and falls 3.0 below the height at w by the left end of the ball at minus 3. Nearly flat, at w equal 1.2, the tangent falls only 0.21 by the same end.</desc><defs><marker id="certificate-phone-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head" points="0 0, 8 3, 0 6"/></marker><marker id="certificate-phone-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-accent" points="0 0, 8 3, 0 6"/></marker><marker id="certificate-phone-arrow-input" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="k-head-input" points="0 0, 8 3, 0 6"/></marker><pattern id="certificate-phone-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="k-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="k-hatch"/></pattern></defs><rect class="k-bg" width="320" height="610"/><text class="k-name" x="30" y="32" text-anchor="start">far from the bottom</text>,<line class="k-grid" x1="30" y1="208.92" x2="300" y2="208.92"/>,<line class="k-grid" x1="30" y1="143.54" x2="300" y2="143.54"/>,<line class="k-grid" x1="30" y1="78.15" x2="300" y2="78.15"/>,<text class="k-tick" x="22" y="212.92" text-anchor="end">−2</text>,<text class="k-tick" x="22" y="147.54" text-anchor="end">0</text>,<text class="k-tick" x="22" y="82.15" text-anchor="end">2</text>,<line class="k-axis" x1="30" y1="222" x2="300" y2="222"/>,<text class="k-tick" x="52.5" y="240" text-anchor="middle">−3</text>,<text class="k-tick" x="165" y="240" text-anchor="middle">0</text>,<text class="k-tick" x="277.5" y="240" text-anchor="middle">3</text>,<path class="k-curve" d="M37.5 48.08L38.78 49.29L40.05 50.5L41.33 51.7L42.6 52.89L43.88 54.07L45.15 55.24L46.43 56.4L47.7 57.56L48.98 58.7L50.25 59.83L51.53 60.95L52.8 62.07L54.08 63.17L55.35 64.27L56.63 65.35L57.9 66.43L59.18 67.5L60.45 68.55L61.73 69.6L63 70.64L64.28 71.67L65.55 72.69L66.83 73.7L68.1 74.7L69.38 75.69L70.65 76.67L71.93 77.65L73.2 78.61L74.48 79.56L75.75 80.51L77.03 81.44L78.3 82.37L79.58 83.28L80.85 84.19L82.13 85.08L83.4 85.97L84.68 86.85L85.95 87.72L87.23 88.58L88.5 89.43L89.78 90.27L91.05 91.1L92.33 91.92L93.6 92.73L94.88 93.53L96.15 94.32L97.43 95.11L98.7 95.88L99.98 96.65L101.25 97.4L102.53 98.15L103.8 98.88L105.07 99.61L106.35 100.33L107.63 101.03L108.9 101.73L110.17 102.42L111.45 103.1L112.73 103.77L114 104.43L115.28 105.08L116.55 105.72L117.83 106.36L119.1 106.98L120.38 107.59L121.65 108.2L122.93 108.79L124.2 109.38L125.48 109.95L126.75 110.52L128.03 111.07L129.3 111.62L130.57 112.16L131.85 112.69L133.13 113.21L134.4 113.72L135.68 114.22L136.95 114.71L138.22 115.19L139.5 115.66L140.77 116.12L142.05 116.57L143.32 117.02L144.6 117.45L145.88 117.87L147.15 118.29L148.43 118.69L149.7 119.09L150.98 119.48L152.25 119.85L153.53 120.22L154.8 120.58L156.07 120.93L157.35 121.27L158.63 121.6L159.9 121.92L161.18 122.23L162.45 122.53L163.73 122.82L165 123.11L166.27 123.38L167.55 123.64L168.83 123.9L170.1 124.14L171.38 124.38L172.65 124.6L173.93 124.82L175.2 125.03L176.48 125.22L177.75 125.41L179.02 125.59L180.3 125.76L181.58 125.92L182.85 126.07L184.13 126.21L185.4 126.34L186.68 126.46L187.95 126.58L189.22 126.68L190.5 126.77L191.77 126.86L193.05 126.93L194.33 127L195.6 127.05L196.88 127.1L198.15 127.14L199.43 127.16L200.7 127.18L201.97 127.19L203.25 127.19L204.53 127.18L205.8 127.16L207.08 127.13L208.35 127.09L209.63 127.04L210.9 126.99L212.18 126.92L213.45 126.84L214.73 126.76L216 126.66L217.27 126.56L218.55 126.44L219.83 126.32L221.1 126.19L222.38 126.04L223.65 125.89L224.93 125.73L226.2 125.56L227.48 125.38L228.75 125.19L230.02 124.99L231.3 124.78L232.57 124.56L233.85 124.34L235.13 124.1L236.4 123.85L237.68 123.6L238.95 123.33L240.23 123.06L241.5 122.77L242.78 122.48L244.05 122.18L245.32 121.86L246.6 121.54L247.88 121.21L249.15 120.87L250.43 120.52L251.7 120.16L252.98 119.79L254.25 119.41L255.53 119.02L256.8 118.62L258.08 118.22L259.35 117.8L260.63 117.37L261.9 116.94L263.18 116.49L264.45 116.04L265.73 115.58L267 115.1L268.27 114.62L269.55 114.13L270.83 113.63L272.1 113.12L273.38 112.59L274.65 112.06L275.92 111.53L277.2 110.98L278.48 110.42L279.75 109.85L281.02 109.27L282.3 108.69L283.58 108.09L284.85 107.49L286.13 106.87L287.4 106.25L288.67 105.61L289.95 104.97L291.23 104.32L292.5 103.65" fill="none"/>,<line class="k-curve-soft" x1="52.5" y1="208.92" x2="292.5" y2="104.31"/>,<line class="k-guide" x1="52.5" y1="110.85" x2="277.5" y2="110.85"/>,<line class="l12a-gap" x1="52.5" y1="110.85" x2="52.5" y2="208.92"/>,<circle class="l12a-dot" cx="277.5" cy="110.85" r="5"/>,<g ><rect class="k-mask" x="269.78" y="86.85" width="15.44" height="17"/><text x="277.5" y="98.85" text-anchor="middle" class="k-num">w</text></g>,<g ><rect class="k-mask" x="56.5" y="160.96" width="119.6" height="17"/><text x="60.5" y="172.96" text-anchor="start" class="k-num-accent">floor drops 3.0</text></g><text class="k-name" x="30" y="282" text-anchor="start">nearly flat</text>,<line class="k-grid" x1="30" y1="458.92" x2="300" y2="458.92"/>,<line class="k-grid" x1="30" y1="393.54" x2="300" y2="393.54"/>,<line class="k-grid" x1="30" y1="328.15" x2="300" y2="328.15"/>,<text class="k-tick" x="22" y="462.92" text-anchor="end">−2</text>,<text class="k-tick" x="22" y="397.54" text-anchor="end">0</text>,<text class="k-tick" x="22" y="332.15" text-anchor="end">2</text>,<line class="k-axis" x1="30" y1="472" x2="300" y2="472"/>,<text class="k-tick" x="52.5" y="490" text-anchor="middle">−3</text>,<text class="k-tick" x="165" y="490" text-anchor="middle">0</text>,<text class="k-tick" x="277.5" y="490" text-anchor="middle">3</text>,<path class="k-curve" d="M37.5 298.08L38.78 299.29L40.05 300.5L41.33 301.7L42.6 302.89L43.88 304.07L45.15 305.24L46.43 306.4L47.7 307.56L48.98 308.7L50.25 309.83L51.53 310.95L52.8 312.07L54.08 313.17L55.35 314.27L56.63 315.35L57.9 316.43L59.18 317.5L60.45 318.55L61.73 319.6L63 320.64L64.28 321.67L65.55 322.69L66.83 323.7L68.1 324.7L69.38 325.69L70.65 326.67L71.93 327.65L73.2 328.61L74.48 329.56L75.75 330.51L77.03 331.44L78.3 332.37L79.58 333.28L80.85 334.19L82.13 335.08L83.4 335.97L84.68 336.85L85.95 337.72L87.23 338.58L88.5 339.43L89.78 340.27L91.05 341.1L92.33 341.92L93.6 342.73L94.88 343.53L96.15 344.32L97.43 345.11L98.7 345.88L99.98 346.65L101.25 347.4L102.53 348.15L103.8 348.88L105.07 349.61L106.35 350.33L107.63 351.03L108.9 351.73L110.17 352.42L111.45 353.1L112.73 353.77L114 354.43L115.28 355.08L116.55 355.72L117.83 356.36L119.1 356.98L120.38 357.59L121.65 358.2L122.93 358.79L124.2 359.38L125.48 359.95L126.75 360.52L128.03 361.07L129.3 361.62L130.57 362.16L131.85 362.69L133.13 363.21L134.4 363.72L135.68 364.22L136.95 364.71L138.22 365.19L139.5 365.66L140.77 366.12L142.05 366.57L143.32 367.02L144.6 367.45L145.88 367.87L147.15 368.29L148.43 368.69L149.7 369.09L150.98 369.48L152.25 369.85L153.53 370.22L154.8 370.58L156.07 370.93L157.35 371.27L158.63 371.6L159.9 371.92L161.18 372.23L162.45 372.53L163.73 372.82L165 373.11L166.27 373.38L167.55 373.64L168.83 373.9L170.1 374.14L171.38 374.38L172.65 374.6L173.93 374.82L175.2 375.03L176.48 375.22L177.75 375.41L179.02 375.59L180.3 375.76L181.58 375.92L182.85 376.07L184.13 376.21L185.4 376.34L186.68 376.46L187.95 376.58L189.22 376.68L190.5 376.77L191.77 376.86L193.05 376.93L194.33 377L195.6 377.05L196.88 377.1L198.15 377.14L199.43 377.16L200.7 377.18L201.97 377.19L203.25 377.19L204.53 377.18L205.8 377.16L207.08 377.13L208.35 377.09L209.63 377.04L210.9 376.99L212.18 376.92L213.45 376.84L214.73 376.76L216 376.66L217.27 376.56L218.55 376.44L219.83 376.32L221.1 376.19L222.38 376.04L223.65 375.89L224.93 375.73L226.2 375.56L227.48 375.38L228.75 375.19L230.02 374.99L231.3 374.78L232.57 374.56L233.85 374.34L235.13 374.1L236.4 373.85L237.68 373.6L238.95 373.33L240.23 373.06L241.5 372.77L242.78 372.48L244.05 372.18L245.32 371.86L246.6 371.54L247.88 371.21L249.15 370.87L250.43 370.52L251.7 370.16L252.98 369.79L254.25 369.41L255.53 369.02L256.8 368.62L258.08 368.22L259.35 367.8L260.63 367.37L261.9 366.94L263.18 366.49L264.45 366.04L265.73 365.58L267 365.1L268.27 364.62L269.55 364.13L270.83 363.63L272.1 363.12L273.38 362.59L274.65 362.06L275.92 361.53L277.2 360.98L278.48 360.42L279.75 359.85L281.02 359.27L282.3 358.69L283.58 358.09L284.85 357.49L286.13 356.87L287.4 356.25L288.67 355.61L289.95 354.97L291.23 354.32L292.5 353.65" fill="none"/>,<line class="k-curve-soft" x1="52.5" y1="383.89" x2="292.5" y2="373.43"/>,<line class="k-guide" x1="52.5" y1="377.03" x2="210" y2="377.03"/>,<line class="l12a-gap" x1="52.5" y1="377.03" x2="52.5" y2="383.89"/>,<circle class="l12a-dot" cx="210" cy="377.03" r="5"/>,<g ><rect class="k-mask" x="202.28" y="353.03" width="15.44" height="17"/><text x="210" y="365.03" text-anchor="middle" class="k-num">w</text></g>,<g ><rect class="k-mask" x="56.5" y="410.96" width="127.04" height="17"/><text x="60.5" y="422.96" text-anchor="start" class="k-num-accent">floor drops 0.21</text></g><g ><line class="k-curve" x1="12" y1="524" x2="40" y2="524"/><text x="50" y="528" text-anchor="start" class="k-label">the function</text></g>,<g ><line class="k-curve-soft" x1="12" y1="546" x2="40" y2="546"/><text x="50" y="550" text-anchor="start" class="k-label">the floor: tangent at w</text></g><text class="k-tick" x="12" y="576" text-anchor="start">the ball: weights from −3 to 3</text></svg></div>
+</div>
+</body>
+</html>

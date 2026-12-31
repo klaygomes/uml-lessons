@@ -1,7 +1,7 @@
 {
   "staircase": {
-    "title": "The 0-1 risk on a straight walk",
-    "caption": "Along the walk the risk sits on two flat terraces with a spike between them. At the midpoint it is 1.0, twice the chord’s 0.5, and every point near −w° has risk 0.8.",
+    "title": "Terraces and a cliff",
+    "caption": "Two flat terraces and a spike between them. At t = 0 the risk is 1.0, twice the height of the stick.",
     "animated": false,
     "phone": true
   },
@@ -12,8 +12,26 @@
     "phone": true
   },
   "chord": {
-    "title": "Below the chord, and an epigraph with a dent",
-    "caption": "A convex graph lies on or below every chord. A function with two dips has an epigraph with a dent, and a segment between two of its points leaves it.",
+    "title": "The graph stays under the stick",
+    "caption": "The stick from u to v never dips under the graph of x².",
+    "animated": false,
+    "phone": true
+  },
+  "epigraph": {
+    "title": "An epigraph with a dent",
+    "caption": "This function has two dips, so its epigraph has a dent: a segment between two of its points leaves it.",
+    "animated": false,
+    "phone": true
+  },
+  "downhill": {
+    "title": "Why a lower point far away means a lower point nearby",
+    "caption": "The stick to a lower point runs downhill at once, and a convex graph stays under it.",
+    "animated": false,
+    "phone": true
+  },
+  "certificate": {
+    "title": "How far can the floor fall?",
+    "caption": "Nothing in the ball can be lower than the floor. A steep floor allows a big gap, 3.0. A nearly flat one allows 0.21. The real gaps here are smaller still: 0.5 and 0.005.",
     "animated": false,
     "phone": true
   },
@@ -25,7 +43,7 @@
   },
   "lipschitz": {
     "title": "Cones of slope ρ",
-    "caption": "A ρ-Lipschitz graph never leaves the cone of slope ±ρ through any of its points. |x| and softplus fit the ρ = 1 cone; x² escapes the ρ = 3 cone, 16 against 12 at x = 4.",
+    "caption": "A ρ-Lipschitz graph never leaves the cone of slope ±ρ through any of its points. The shortfall and softplus fit the ρ = 1 cone; x³ escapes the ρ = 3 cone, 8 against 6 at x = 2.",
     "animated": false,
     "phone": true
   },

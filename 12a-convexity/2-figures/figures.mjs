@@ -37,41 +37,31 @@ export default k => {
 
   const staircase = L => {
     const ph = L.phone;
-    const P = ph ? plot({ x: 44, y: 44, w: 256, h: 200, xs: [0, 1], ys: [0, 1.1] })
-      : plot({ x: 56, y: 44, w: 340, h: 210, xs: [0, 1], ys: [0, 1.1] });
+    const P = ph ? plot({ x: 44, y: 44, w: 256, h: 210, xs: [-1, 1], ys: [0, 1.1] })
+      : plot({ x: 56, y: 44, w: 500, h: 220, xs: [-1, 1], ys: [0, 1.1] });
     const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1].map(v => [v, v.toFixed(1)]);
-    const xt = [[0, '0'], [0.25, '0.25'], [0.5, '0.5'], [0.75, '0.75'], [1, '1']];
-    const m = P.X(0.5);
-    const cx = ph ? 160 : 500, cy = ph ? P.y1 + 166 : 132, R = ph ? 44 : 52;
-    const ky = ph ? cy + R + 60 : P.y1 + 84;
+    const xt = [[-1, '−1'], [-0.5, '−0.5'], [0, '0'], [0.5, '0.5'], [1, '1']];
+    const m = P.X(0);
+    const ky = P.y1 + 66;
     return [
       yAxis(P, ticks),
       xAxis(P, xt),
       text(P.x0 - 40, P.y0 - 18, '0-1 risk', { anchor: 'start', cls: 'k-tick' }),
-      text(P.x1, P.y1 + 36, 'α along the walk', { anchor: 'end', cls: 'k-tick' }),
-      rich(P.X(0), P.y1 + 54, ['−w°'], 'k-num', 'middle'),
-      rich(P.X(1), P.y1 + 54, ['w°'], 'k-num', 'middle'),
-      line(P.X(0), P.Y(0.8), P.X(1), P.Y(0.2), { cls: 'k-curve-soft' }),
-      line(P.X(0), P.Y(0.8), m - 4, P.Y(0.8), { cls: 'l12a-risk' }),
+      text(P.x1, P.y1 + 36, 'knob t', { anchor: 'end', cls: 'k-tick' }),
+      line(P.X(-1), P.Y(0.8), P.X(1), P.Y(0.2), { cls: 'k-curve-soft' }),
+      line(P.X(-1), P.Y(0.8), m - 4, P.Y(0.8), { cls: 'l12a-risk' }),
       line(m + 4, P.Y(0.2), P.X(1), P.Y(0.2), { cls: 'l12a-risk' }),
       line(m, P.Y(0.5) - 5, m, P.Y(1.0) + 5, { cls: 'l12a-gap' }),
       hollow(m, P.Y(0.8)), hollow(m, P.Y(0.2)),
-      dot(P.X(0), P.Y(0.8)), dot(P.X(1), P.Y(0.2)),
+      dot(P.X(-1), P.Y(0.8)), dot(P.X(1), P.Y(0.2)),
       circle(m, P.Y(1.0), 5, { cls: 'l12a-dot-accent' }),
       square(m, P.Y(0.5)),
-      plate(m + 12, P.Y(1.0) + 4, ['risk 1.0 at w = 0'], 'k-num-accent'),
-      plate(m - 12, P.Y(0.5) + 4, ['chord 0.5'], 'k-num', 'end'),
-      circle(cx, cy, R, { cls: 'l12a-disc' }),
-      dot(cx, cy, 3.5),
-      rich(cx, cy - 10, ['−w°'], 'k-num', 'middle'),
-      line(cx, cy, cx + R, cy, { cls: 'k-guide' }),
-      text(cx, cy - R - 28, 'around −w°: risk 0.8', { cls: 'k-label' }),
-      text(cx, cy - R - 12, 'everywhere in here', { cls: 'k-label' }),
-      text(cx, cy + R + 22, 'radius 0.218', { cls: 'k-tick' }),
+      plate(m + 12, P.Y(1.0) + 4, ['1.0 at t = 0'], 'k-num-accent'),
+      plate(m - 12, P.Y(0.5) + 4, ['stick: 0.5'], 'k-num', 'end'),
       keyRow([
-        [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'l12a-risk' }), dot(x + 14, y - 4, 3)], ['0-1 risk on the walk']],
-        [keyLine('k-curve-soft'), ['chord from 0.8 to 0.2']],
-      ], ph ? 12 : P.x0 - 40, ky, ph ? 0 : 280, 22, ph ? 1 : 2),
+        [(x, y) => [line(x, y - 4, x + 28, y - 4, { cls: 'l12a-risk' }), dot(x + 14, y - 4, 3)], ['0-1 risk']],
+        [keyLine('k-curve-soft'), ['stick from 0.8 to 0.2']],
+      ], ph ? 12 : P.x0, ky, ph ? 0 : 200, 22, ph ? 1 : 2),
     ];
   };
 
@@ -116,30 +106,35 @@ export default k => {
   };
 
   const chord = L => {
-    const ph = L.phone, sl = L.slug;
-    const A = ph ? plot({ x: 24, y: 52, w: 272, h: 170, xs: [-2.5, 1.8], ys: [-0.4, 5] })
-      : plot({ x: 24, y: 52, w: 260, h: 190, xs: [-2.5, 1.8], ys: [-0.4, 5] });
-    const B = ph ? plot({ x: 24, y: 420, w: 272, h: 170, xs: [-1.8, 1.8], ys: [-0.3, 2.6] })
-      : plot({ x: 316, y: 52, w: 260, h: 190, xs: [-1.8, 1.8], ys: [-0.3, 2.6] });
+    const ph = L.phone;
+    const A = ph ? plot({ x: 24, y: 52, w: 272, h: 190, xs: [-2.5, 1.8], ys: [-0.4, 5] })
+      : plot({ x: 60, y: 52, w: 480, h: 210, xs: [-2.5, 1.8], ys: [-0.4, 5] });
     const f = x => x * x;
     const u = -2, v = 1, a = 0.25, mx = a * u + (1 - a) * v;
     const ch = a * f(u) + (1 - a) * f(v);
-    const left = [
-      text(A.x0, A.y0 - 28, 'convex: graph below every chord', { anchor: 'start', cls: 'k-name' }),
+    return [
       line(A.x0, A.Y(0), A.x1, A.Y(0), { cls: 'k-axis' }),
-      path(poly(A, samp(f, -2.4, 1.8)), { cls: 'k-curve' }),
+      path(poly(A, samp(f, -2.3, 1.8)), { cls: 'k-curve' }),
       line(A.X(u), A.Y(f(u)), A.X(v), A.Y(f(v)), { cls: 'k-curve-soft' }),
       line(A.X(mx), A.Y(f(mx)) - 6, A.X(mx), A.Y(ch) + 6, { cls: 'k-guide' }),
       [u, v].map(t => line(A.X(t), A.Y(0), A.X(t), A.Y(f(t)), { cls: 'k-guide' })),
       dot(A.X(u), A.Y(f(u))), dot(A.X(v), A.Y(f(v))),
       dot(A.X(mx), A.Y(f(mx))), square(A.X(mx), A.Y(ch)),
-      text(A.X(u), A.Y(0) + 18, 'u', { cls: 'k-math' }),
-      text(A.X(v) + 4, A.Y(0) + 18, 'v', { cls: 'k-math' }),
-      plate(A.X(mx) + 8, A.Y(0) + 34, ['αu + (1 − α)v'], 'k-num', 'middle'),
-      dot(A.x0 + 8, A.y1 + 66), rich(A.x0 + 20, A.y1 + 70, ['f(αu + (1 − α)v), on the graph'], 'k-num', 'start'),
-      square(A.x0 + 8, A.y1 + 88), rich(A.x0 + 20, A.y1 + 92, ['≤ ', 'αf(u) + (1 − α)f(v), on the chord'], 'k-num', 'start'),
-      text(A.x1, A.y0 - 6, 'α = 1/4', { anchor: 'end', cls: 'k-tick' }),
+      text(A.X(u), A.Y(0) + 18, 'u = −2', { cls: 'k-tick' }),
+      text(A.X(v) + 6, A.Y(0) + 18, 'v = 1', { cls: 'k-tick' }),
+      plate(A.X(mx) + 10, A.Y(ch) - 8, ['stick 1.75'], 'k-num', 'start'),
+      plate(A.X(mx), A.Y(0) + 36, ['graph 0.0625'], 'k-num', 'middle'),
+      keyRow([
+        [keyLine('k-curve'), ['the graph of x², ', 'never above']],
+        [keyLine('k-curve-soft'), ['the stick']],
+      ], ph ? 12 : A.x0, A.y1 + 68, ph ? 0 : 280, 22, ph ? 1 : 2),
     ];
+  };
+
+  const epigraph = L => {
+    const ph = L.phone, sl = L.slug;
+    const B = ph ? plot({ x: 24, y: 40, w: 272, h: 190, xs: [-1.8, 1.8], ys: [-0.3, 2.6] })
+      : plot({ x: 110, y: 40, w: 380, h: 210, xs: [-1.8, 1.8], ys: [-0.3, 2.6] });
     const fw = x => (x * x - 1) * (x * x - 1);
     const p = [-1.2, 0.6], q = [1.3, 0.8];
     const segY = x => p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]);
@@ -147,19 +142,73 @@ export default k => {
     const o0 = xs[0], o1 = xs[xs.length - 1];
     const top = B.ys[1];
     const epi = `M${r2(B.X(-1.8))} ${r2(B.Y(top))}` + samp(fw, -1.8, 1.8).filter(([, y]) => y <= top + 1).map(([x, y]) => `L${r2(B.X(x))} ${r2(B.Y(Math.min(y, top)))}`).join('') + `L${r2(B.X(1.8))} ${r2(B.Y(top))}Z`;
-    const right = [
+    return [
       clip(`${sl}-clipB`, B),
-      text(B.x0, B.y0 - 28, 'not convex: the epigraph has a dent', { anchor: 'start', cls: 'k-name' }),
       g({ 'clip-path': `url(#${sl}-clipB)` }, path(epi, { cls: 'l12a-epi' }), path(poly(B, samp(fw, -1.8, 1.8)), { cls: 'k-curve' })),
       line(B.x0, B.Y(0), B.x1, B.Y(0), { cls: 'k-axis' }),
       line(B.X(p[0]), B.Y(p[1]), B.X(q[0]), B.Y(q[1]), { cls: 'l12a-seg' }),
       line(B.X(o0), B.Y(segY(o0)), B.X(o1), B.Y(segY(o1)), { cls: 'l12a-seg-out' }),
       dot(B.X(p[0]), B.Y(p[1])), dot(B.X(q[0]), B.Y(q[1])),
-      plate(B.X(0), B.Y(2.15), ['epigraph: on and above'], 'k-label', 'middle'),
-      plate(B.X(0), B.Y(2.15) + 16, ['the graph'], 'k-label', 'middle'),
-      plate(B.X(0), B.Y(0) + 22, ['dotted part: leaves the epigraph'], 'k-num-accent', 'middle'),
+      plate(B.X(0), B.Y(2.15), ['shaded: on and above the graph'], 'k-label', 'middle'),
+      plate(B.X(0), B.Y(0) + 22, ['dotted: the stick leaves it'], 'k-num-accent', 'middle'),
     ];
-    return [left, right];
+  };
+
+  const downhill = L => {
+    const ph = L.phone;
+    const P = ph ? plot({ x: 20, y: 40, w: 280, h: 220, xs: [-1, 6], ys: [0, 4.8] })
+      : plot({ x: 40, y: 30, w: 520, h: 230, xs: [-1, 6], ys: [0, 4.8] });
+    const f = x => (x - 3) * (x - 3) / 4 + 0.5;
+    const u = 0, v = 5, a = 0.14;
+    const sx = u + a * (v - u), sy = f(u) + a * (f(v) - f(u));
+    return [
+      rect(P.X(-0.9), P.y0, P.X(0.9) - P.X(-0.9), P.h, { cls: 'l12a-band' }),
+      line(P.x0, P.y1, P.x1, P.y1, { cls: 'k-axis' }),
+      path(poly(P, samp(f, -0.9, 6)), { cls: 'k-curve' }),
+      line(P.X(u), P.Y(f(u)), P.X(v), P.Y(f(v)), { cls: 'k-curve-soft' }),
+      line(P.X(sx), P.Y(sy) + 5, P.X(sx), P.Y(f(sx)) - 6, { cls: 'k-guide' }),
+      dot(P.X(u), P.Y(f(u)), 5), square(P.X(sx), P.Y(sy)), dot(P.X(v), P.Y(f(v)), 5),
+      circle(P.X(sx), P.Y(f(sx)), 5, { cls: 'l12a-dot-accent' }),
+      plate(P.X(u) + 8, P.Y(f(u)) - 10, ['you, u'], 'k-num', 'start'),
+      plate(P.X(v), P.Y(f(v)) - 14, [ph ? 'lower, v' : 'lower, far away: v'], 'k-num', 'middle'),
+      plate(P.X(sx) + 8, P.Y(f(sx)) + 16, ['already lower'], 'k-num-accent', 'start'),
+      plate(P.X(0), P.y1 + 18, ['next to you'], 'k-label', 'middle'),
+      keyRow([
+        [keyLine('k-curve'), ['a convex function']],
+        [keyLine('k-curve-soft'), ['the stick from u to v']],
+      ], ph ? 12 : P.x0, P.y1 + 48, ph ? 0 : 260, 22, ph ? 1 : 2),
+    ];
+  };
+
+  const certificate = L => {
+    const ph = L.phone;
+    const f = x => (x - 1) * (x - 1) / 8 + 0.5, df = x => (x - 1) / 4;
+    const panel = (i, w, name, drop) => {
+      const P = ph ? plot({ x: 30, y: 52 + i * 250, w: 270, h: 170, xs: [-3.6, 3.6], ys: [-2.4, 2.8] })
+        : plot({ x: 40 + i * 290, y: 52, w: 240, h: 210, xs: [-3.6, 3.6], ys: [-2.4, 2.8] });
+      const tan = x => f(w) + df(w) * (x - w);
+      return [
+        text(P.x0, P.y0 - 20, name, { anchor: 'start', cls: 'k-name' }),
+        yAxis(P, [[-2, '−2'], [0, '0'], [2, '2']]),
+        xAxis(P, [[-3, '−3'], [0, '0'], [3, '3']]),
+        path(poly(P, samp(f, -3.4, 3.4)), { cls: 'k-curve' }),
+        line(P.X(-3), P.Y(tan(-3)), P.X(3.4), P.Y(tan(3.4)), { cls: 'k-curve-soft' }),
+        line(P.X(-3), P.Y(f(w)), P.X(w), P.Y(f(w)), { cls: 'k-guide' }),
+        line(P.X(-3), P.Y(f(w)), P.X(-3), P.Y(tan(-3)), { cls: 'l12a-gap' }),
+        dot(P.X(w), P.Y(f(w)), 5),
+        plate(P.X(w), P.Y(f(w)) - 12, ['w'], 'k-num', 'middle'),
+        plate(P.X(-3) + 8, P.Y(-0.9), [drop], 'k-num-accent', 'start'),
+      ];
+    };
+    return [
+      panel(0, 3, 'far from the bottom', 'floor drops 3.0'),
+      panel(1, 1.2, 'nearly flat', 'floor drops 0.21'),
+      keyRow([
+        [keyLine('k-curve'), ['the function']],
+        [keyLine('k-curve-soft'), ['the floor: tangent at w']],
+      ], ph ? 12 : 40, ph ? 52 + 250 + 170 + 56 : 316, ph ? 0 : 260, 22, ph ? 1 : 2),
+      text(ph ? 12 : 40, ph ? 52 + 250 + 170 + 104 : 340, 'the ball: weights from −3 to 3', { anchor: 'start', cls: 'k-tick' }),
+    ];
   };
 
   const tangent = L => {
@@ -188,8 +237,8 @@ export default k => {
       line(B.x0, B.Y(0), B.x1, B.Y(0), { cls: 'k-curve-soft' }),
       dot(B.X(0), B.Y(0)),
       text(B.X(0), B.y1 + 18, '0', { cls: 'k-tick' }),
-      plate(B.X(0), B.Y(0) + 46, ['zero gradient:'], 'k-num-accent', 'middle'),
-      plate(B.X(0), B.Y(0) + 62, ['global minimum'], 'k-num-accent', 'middle'),
+      plate(B.X(0), B.y1 + 42, ['zero gradient:'], 'k-num-accent', 'middle'),
+      plate(B.X(0), B.y1 + 58, ['global minimum'], 'k-num-accent', 'middle'),
       keyRow([
         [keyLine('k-curve'), ['the function']],
         [keyLine('k-curve-soft'), ['its tangent']],
@@ -199,10 +248,11 @@ export default k => {
 
   const lipschitz = L => {
     const ph = L.phone, sl = L.slug;
+    const hinge = a => Math.max(0, 1 - a);
     const spec = [
-      { name: ['|x|, ρ = 1'], fn: Math.abs, xs: [-3, 3], ys: [-3, 3.2], apex: 0, rho: 1, yt: [[-2, '−2'], [0, '0'], [2, '2']], xt: [[-2, '−2'], [0, '0'], [2, '2']] },
+      { name: ['max(0, 1 − a), ρ = 1'], fn: hinge, xs: [-2, 4], ys: [-2.4, 4], apex: 1, rho: 1, yt: [[-2, '−2'], [0, '0'], [2, '2']], xt: [[-1, '−1'], [1, '1'], [3, '3']] },
+      { name: ['x', { sup: '3' }, ', ρ = 3'], fn: x => x * x * x, xs: [-1.6, 2.3], ys: [-9, 11], apex: 0, rho: 3, yt: [[-5, '−5'], [0, '0'], [5, '5']], xt: [[-1, '−1'], [1, '1'], [2, '2']] },
       { name: ['softplus, ρ = 1'], fn: sp, xs: [-3, 3], ys: [-2.6, 3.6], apex: 0, rho: 1, yt: [[-2, '−2'], [0, '0'], [2, '2']], xt: [[-2, '−2'], [0, '0'], [2, '2']] },
-      { name: ['x', { sup: '2' }, ', ρ = 3'], fn: x => x * x, xs: [-2, 4.6], ys: [-14, 18], apex: 0, rho: 3, yt: [[-10, '−10'], [0, '0'], [10, '10']], xt: [[-1.5, '−1.5'], [1.5, '1.5'], [4, '4']] },
     ];
     const panels = spec.map((S, i) => {
       const P = ph ? plot({ x: 48, y: 52 + i * 220, w: 248, h: 140, xs: S.xs, ys: S.ys })
@@ -212,15 +262,15 @@ export default k => {
         + `M${r2(P.X(x0))} ${r2(P.Y(y0))}L${r2(P.X(x0 - far))} ${r2(P.Y(y0 + S.rho * far))}L${r2(P.X(x0 - far))} ${r2(P.Y(y0 - S.rho * far))}Z`;
       const edges = [1, -1].map(sg => path(`M${r2(P.X(x0 - far))} ${r2(P.Y(y0 - sg * S.rho * far))}L${r2(P.X(x0 + far))} ${r2(P.Y(y0 + sg * S.rho * far))}`, { cls: 'l12a-cone-edge' }));
       const id = `${sl}-clip${i}`;
-      const extra = i === 2 ? [
-        rect(P.X(-1.5), P.y0, P.X(1.5) - P.X(-1.5), P.h, { cls: 'l12a-band' }),
+      const extra = i === 1 ? [
+        rect(P.X(-1), P.y0, P.X(1) - P.X(-1), P.h, { cls: 'l12a-band' }),
       ] : [];
-      const marks = i === 2 ? [
-        line(P.X(4), P.Y(12), P.X(4), P.Y(16), { cls: 'l12a-gap' }),
-        circle(P.X(4), P.Y(16), 5, { cls: 'l12a-dot-accent' }),
-        square(P.X(4), P.Y(12)),
-        plate(P.X(4) - 10, P.Y(16) + 2, ['16'], 'k-num-accent', 'end'),
-        plate(P.X(4) - 10, P.Y(12) + 10, ['12'], 'k-num', 'end'),
+      const marks = i === 1 ? [
+        line(P.X(2), P.Y(6), P.X(2), P.Y(8), { cls: 'l12a-gap' }),
+        circle(P.X(2), P.Y(8), 5, { cls: 'l12a-dot-accent' }),
+        square(P.X(2), P.Y(6)),
+        plate(P.X(2) - 10, P.Y(8) - 4, ['8'], 'k-num-accent', 'end'),
+        plate(P.X(2) - 10, P.Y(6) + 12, ['6'], 'k-num', 'end'),
       ] : [];
       return g({},
         clip(id, P),
@@ -237,9 +287,9 @@ export default k => {
       panels,
       keyRow([
         [(x, y) => [rect(x + 2, y - 11, 24, 14, { cls: 'l12a-cone' }), line(x + 2, y - 11, x + 26, y - 11, { cls: 'l12a-cone-edge' })], ['cone of slope ±ρ through the dot']],
-        [(x, y) => [rect(x + 2, y - 11, 24, 14, { cls: 'l12a-band' })], ['x', { sup: '2' }, ' is 3-Lipschitz on |x| ≤ 1.5']],
+        [(x, y) => [rect(x + 2, y - 11, 24, 14, { cls: 'l12a-band' })], ['x', { sup: '3' }, ' is 3-Lipschitz on |x| ≤ 1']],
       ], ph ? 12 : 44, ky, 0, 22, 1),
-      rich(ph ? 12 : 44, ky + 48, ['x', { sup: '2' }, ' at 4: 16, past the cone’s 12'], 'k-num-accent', 'start'),
+      rich(ph ? 12 : 44, ky + 48, ['x', { sup: '3' }, ' at 2: 8, past the cone’s 6'], 'k-num-accent', 'start'),
     ];
   };
 
@@ -313,25 +363,37 @@ export default k => {
   });
 
   return [
-    fig('staircase', [380, 560], 'The 0-1 risk on a straight walk',
-      'The 0-1 empirical risk of the ten messages along the straight walk from minus w circle at alpha 0 to w circle at alpha 1. It stays flat at 0.8 for alpha below one half, jumps to 1.0 at alpha one half where w is zero, and stays flat at 0.2 after. The dashed chord runs from 0.8 down to 0.2 and is at 0.5 in the middle, half the risk there. A disc of radius 0.218 around minus w circle has risk 0.8 everywhere inside it.',
-      'Along the walk the risk sits on two flat terraces with a spike between them. At the midpoint it is 1.0, twice the chord’s 0.5, and every point near −w° has risk 0.8.',
+    fig('staircase', [380, 410], 'Terraces and a cliff',
+      'The 0-1 risk of the ten messages as one knob t turns from minus 1 to 1. It is flat at 0.8 for every negative t, 1.0 exactly at t equal 0, and flat at 0.2 for every positive t. A dashed straight stick from 0.8 to 0.2 is at 0.5 in the middle, half the risk there.',
+      'Two flat terraces and a spike between them. At t = 0 the risk is 1.0, twice the height of the stick.',
       staircase),
     fig('convex-set', [340, 520], 'Convex and not convex',
       'Four shapes. A disc and a triangle each hold a segment between two of their points entirely inside, so they are convex; the disc is the set of w with norm at most B. A crescent and a ring each have two points whose segment crosses the gap, so they are not convex.',
       'Every segment between two points of a convex set stays inside it. In the crescent and the ring, a segment between two members crosses the hole.',
       convexSet),
-    fig('chord', [360, 640], 'Below the chord, and an epigraph with a dent',
-      'Left, the convex function u squared with points u and v, the chord between them dashed, and at the mixed point alpha u plus one minus alpha v, with alpha one quarter, the graph value below the chord value. Right, a function with two dips: its epigraph, the region on and above the graph, is shaded, and the segment between two points of the epigraph passes under the hump, leaving the shaded region.',
-      'A convex graph lies on or below every chord. A function with two dips has an epigraph with a dent, and a segment between two of its points leaves it.',
+    fig('chord', [360, 340], 'The graph stays under the stick',
+      'The function x squared with points u equal minus 2 and v equal 1 and the straight stick between their points on the graph. A quarter of the way, at 0.25, the graph is at 0.0625 and the stick at 1.75.',
+      'The stick from u to v never dips under the graph of x².',
       chord),
+    fig('epigraph', [290, 270], 'An epigraph with a dent',
+      'A function with two dips. Its epigraph, the region on and above the graph, is shaded, and the segment between two points of the epigraph passes under the hump, leaving the shaded region.',
+      'This function has two dips, so its epigraph has a dent: a segment between two of its points leaves it.',
+      epigraph),
+    fig('downhill', [340, 350], 'Why a lower point far away means a lower point nearby',
+      'A bowl shaped function. You stand at u on the left. A lower point v is far to the right. The straight stick from u to v runs downhill from the start, and the graph lies under it, so a point right next to u is already lower than u.',
+      'The stick to a lower point runs downhill at once, and a convex graph stays under it.',
+      downhill),
+    fig('certificate', [360, 610], 'How far can the floor fall?',
+      'Two copies of the same convex function with a tangent at a point w. Far from the bottom, at w equal 3, the tangent is steep and falls 3.0 below the height at w by the left end of the ball at minus 3. Nearly flat, at w equal 1.2, the tangent falls only 0.21 by the same end.',
+      'Nothing in the ball can be lower than the floor. A steep floor allows a big gap, 3.0. A nearly flat one allows 0.21. The real gaps here are smaller still: 0.5 and 0.005.',
+      certificate),
     fig('tangent', [370, 640], 'The tangent is a floor',
       'The function log of one plus exp of u from minus 4 to 4, with its tangent at w equal 1, f of w plus the gradient times u minus w, drawn across the whole range and below the graph everywhere. Beside it, u squared with its flat tangent at its bottom: zero gradient there, and that point is the global minimum.',
       'The tangent at one point stays under the whole graph of a convex function, not just near the point. Where the tangent is flat, nothing is lower.',
       tangent),
     fig('lipschitz', [390, 790], 'Cones of slope ρ',
-      'Three panels. The absolute value with the cone of slopes plus and minus 1 through the origin: the graph runs along the cone’s edges. Softplus with the cone of slope plus and minus 1 through its point at 0: the graph stays inside. x squared with the cone of slope plus and minus 3 through the origin: at x equal 4 the graph is at 16, above the cone’s 12; on the shaded strip from minus 1.5 to 1.5, x squared is 3-Lipschitz.',
-      'A ρ-Lipschitz graph never leaves the cone of slope ±ρ through any of its points. |x| and softplus fit the ρ = 1 cone; x² escapes the ρ = 3 cone, 16 against 12 at x = 4.',
+      'Three panels. The shortfall max of 0 and 1 minus a with the cone of slopes plus and minus 1 through its kink at 1: the graph never leaves it. x cubed with the cone of slope plus and minus 3 through the origin: at x equal 2 the graph is at 8, above the cone’s 6; on the shaded strip from minus 1 to 1, x cubed is 3-Lipschitz. Softplus with the cone of slope plus and minus 1 through its point at 0: the graph stays inside.',
+      'A ρ-Lipschitz graph never leaves the cone of slope ±ρ through any of its points. The shortfall and softplus fit the ρ = 1 cone; x³ escapes the ρ = 3 cone, 8 against 6 at x = 2.',
       lipschitz),
     fig('sandwich', [400, 470], 'Floor below, ceiling above',
       'Softplus with beta one quarter around w equal 2: its tangent at w below the graph, and the tangent plus one eighth of the squared distance above it. A step of four times the slope 0.8808 to the left lands at v equal minus 1.523, the bottom of the ceiling. The ceiling guarantees a drop of 1.5516 from f of w; the function actually drops by 1.9297.',

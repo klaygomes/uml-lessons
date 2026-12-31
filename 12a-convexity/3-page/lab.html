@@ -1,5 +1,6 @@
 <style>
 .lab [data-k="explore-controls"]:not([hidden]), .lab [data-k="fix-controls"]:not([hidden]) { display: grid; gap: var(--space-3); }
+.lab [hidden] { display: none !important; }
 .lab .k-steprow { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3) var(--space-5); align-items: end; }
 .lab .k-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .lab .k-group > span { font-weight: var(--weight-bold); margin-right: var(--space-1); }
@@ -66,7 +67,7 @@
   </div>
   <div data-k="ask"></div>
   <div data-k="explore-controls">
-    <p class="note">Both maps are the same slice of weight space: the bias weight is fixed at −1, the free weight runs across and the meeting weight up, each from −3 to 3. The stronger the shading, the higher the risk. One walker follows the slope of each surface, stepping 0.5/√t at its step t; on the hinge surface the slope comes from the messages whose signed score is below 1. Click a map to move the start.</p>
+    <p class="note">Two maps of the same weights: bias fixed at −1, “free” weight across, “meeting” weight up. Darker is worse. Each walker follows the slope under its feet, and step number t is 0.5/√t times that slope. Click a map to move the start.</p>
     <div class="k-steprow">
       <button type="button" class="k-primary" data-k="walk">Walk</button>
       <div class="control">
@@ -104,7 +105,7 @@
     <span><i class="k-trail"></i>the hinge walker’s trail</span>
     <span><i class="k-level"></i>the same trail on the 0-1 map</span>
     <span><i class="k-head"></i>where it stands now</span>
-    <span><i class="k-edge"></i>terrace edge: one score is 0</span>
+    <span><i class="k-edge"></i>terrace border: one score is 0</span>
     <span><i class="k-contour"></i>hinge level line</span>
     <span data-k="key-chord" hidden><i class="k-seg"></i>segment A to B · <i class="k-chord"></i>its chord in the charts</span>
     <span data-k="key-pin" hidden><i class="k-pin"></i>pinned walk</span>
@@ -133,6 +134,6 @@
     <button type="button" class="quiet" data-k="another" hidden>Try another</button>
     <button type="button" data-k="reset">Reset</button>
   </div>
-  <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+  <p class="jump" data-k="jump"><a href="#a-floor-under-your-feet">Next: how the walker proves it has arrived.</a></p>
 </template>
 <div class="lab" id="lab"></div>
