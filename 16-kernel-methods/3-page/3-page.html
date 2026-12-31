@@ -188,7 +188,7 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 .k-steps > ol > li::before { content: counter(k-step); grid-column: 1; grid-row: 1; font-family: var(--font-ui); font-weight: var(--weight-bold); font-size: var(--text-ui); color: var(--brand); }
 .k-steps li > div { grid-column: 2; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .k-steps .why { grid-column: 2; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-ui); color: var(--ink-soft); }
-.k-steps .why::before { content: "Why: "; font-weight: var(--weight-bold); }
+.k-steps .why b { font-weight: var(--weight-bold); }
 @media (max-width: 520px) { .k-steps > ol > li { grid-template-columns: var(--space-5) minmax(0, 1fr); } }
 @media screen { .k-concealed { display: none !important; } }
 .k-reader { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
@@ -700,7 +700,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </div>
   <div data-k="ask"></div>
   <div data-k="line-part">
-    <h3>The line, lifted</h3>
+    <h3 id="the-line-lifted">The line, lifted</h3>
     <p class="note">The 21 points −10 to 10 from earlier: filled points are +1 (|x| &gt; 2), rings are −1. On the line a rule is a threshold. Lift the line by ψ(x) = (x, x²) and the rule becomes a level height b on the parabola, with w = (0, 1).</p>
     <div class="row">
       <button type="button" class="k-toggle" data-k="lift" aria-pressed="false">Lift by ψ(x) = (x, x²)</button>
