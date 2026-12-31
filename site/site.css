@@ -92,6 +92,7 @@
 .k-statement > p:first-child > strong:first-child { font-family: var(--font-ui); color: var(--brand); }
 .k-statement ul, .k-statement ol { padding-left: 1.3em; }
 .k-statement :not(pre) > code { background: var(--panel); }
+.k-statement button:not(:hover) { background: var(--panel); }
 .k-proof { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-block); padding-left: var(--space-panel-x); border-left: var(--line-strong) solid var(--lilac-strong); }
 .k-proof > p:first-child > em:first-child, .k-proof-start > em:first-child { font-family: var(--font-ui); font-style: normal; font-weight: var(--weight-bold); color: var(--brand); }
 
