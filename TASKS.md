@@ -6,18 +6,22 @@ To resume: read **Session handoff** near the end first (every skill, tool, refer
 
 ## Revision in the style of the STM32 course (since 2026-12-31, branch `course-style`)
 
-Rules: `docs/style.md`. Task text for one lesson: `docs/revision-brief.md`. Nothing goes to `main` before the owner has approved lesson 1.
+Rules: `docs/style.md`. Story of the whole series: `docs/story.md`. How one lesson is made: `docs/revision-brief.md`.
 
-- [x] Shared look, moments, folds, tips, search, start page (`_kit/`, `site/`, `terms.yml`)
-- [x] License MITNC-1.1
-- [x] Lesson 1, the pilot: rewritten, three rounds of checks by mathematicians and newcomers
-- [x] Tips that cover a whole expression, such as S ~ D^m (owner, 2026-12-31)
-- [x] Formula reader, "Read it with me": from the inside out, one part lit, next to the Python that does the same; replaces the symbol-by-symbol folds
-- [x] Python in the page (Pyodide): a Run button on every program, and "Build it yourself" with friendly results. Tested 2026-12-31: 685 of 686 programs print the same as python3
-- [ ] The owner approves lesson 1
-- [ ] Lessons 2 to 31: rewrite, math check against the old text and the book (also for sentences too close to the book), newcomer check, terms
-- [ ] Old figures with cut or overlapping text: lesson 3 `ladder`, lesson 4 `representative`, lesson 24b `lda` on phones
-- [ ] 23 lessons name later lessons by number (`_kit/check_terms.py` lists them)
+Decided by the owner on 2026-12-31: lesson 1 is approved, do all the others the same way; then translate the course to Brazilian Portuguese; the page frame of the STM32 course (real titles on the previous and next cards, purple footer with a credits page); the credit line for the book stays; the license MITNC-1.1 stays, selling included. The owner sees lessons 2 to 5 as soon as they're done, but the work doesn't wait for that. Publish as you go (owner, 2026-12-31): every finished lesson goes to `main`, which is the live site.
+
+- [x] Shared look, moments, folds, tips with a formal line, formula reader, Python in the page, search, start page
+- [x] License, credit line
+- [x] Lesson 1
+- [ ] Page frame and credits page; terms in a file per lesson
+- [ ] `docs/story.md`
+- [ ] Lessons 2 to 5
+- [ ] Lessons 6a to 10b
+- [ ] Lessons 11 to 15b
+- [ ] Lessons 16 to 20
+- [ ] Lessons 21a to 25
+- [ ] Lessons 26 to 31
+- [ ] Portuguese edition (rules for the language: `/Users/cleiton/translation-project/book-pt/STYLE.md`)
 
 ## To do next (in order)
 
