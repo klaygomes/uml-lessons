@@ -1,0 +1,18 @@
+<div class="lab" id="lab-price">
+  <div class="k-predict" data-p="ask"></div>
+  <div class="k-body" data-after="go">
+    <div class="control">
+      <label for="p-lam">Price λ <output data-p="out">0.00</output></label>
+      <input type="range" id="p-lam" data-p="lam" min="0" max="1.2" step="0.05" value="0">
+      <div class="ends" aria-hidden="true"><span>0, free</span><span>1.2</span></div>
+    </div>
+    <div class="k-group" role="group" aria-label="What the price is charged on" data-p="kind" data-after="moved"><span>Charge for</span></div>
+    <pre data-p="code"></pre>
+    <canvas class="stage" data-p="stage" role="img"></canvas>
+    <p class="note">Bars are the fitted weights. A dashed outline marks where each one stood at price 0.</p>
+    <div class="readout" aria-live="polite">
+      <div class="result" data-p="result"></div>
+      <p data-p="why"></p>
+    </div>
+  </div>
+</div>

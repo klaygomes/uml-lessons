@@ -7,7 +7,7 @@ import page
 ok = page.build(
     Path(__file__).resolve().parents[1],
     working=[
-        {"section": "recap-and-the-next-bug", "from": "Your filter now reads three words", "through": "four features per message instead of twenty thousand.", "unlock": "act2",
+        {"section": "what-you-have-now", "from": "Your filter now reads a prize word", "through": "This mail broke both.", "unlock": "act2",
          "note": "This part names the filter that certifies, so it opens once you have fixed the bug in the lab."},
     ],
 )

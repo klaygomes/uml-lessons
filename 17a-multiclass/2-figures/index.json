@@ -13,7 +13,7 @@
   },
   "cost": {
     "title": "What each mistake costs",
-    "caption": "Rows are the correct folder, columns the predicted one, and the shading grows with the cost. Losing work or personal mail to junk costs the most; a promotion costs 0.2 wherever it lands.",
+    "caption": "Rows are the correct folder, columns the predicted one, and the shading grows with the cost. Losing work or personal mail to junk costs the most; a promotion in the wrong folder costs 0.2, whichever it is.",
     "animated": false,
     "phone": true
   },

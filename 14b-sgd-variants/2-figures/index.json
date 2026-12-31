@@ -1,4 +1,22 @@
 {
+  "walk": {
+    "title": "Three steps with step sizes 1/(λt)",
+    "caption": "The first three steps: a wild jump, almost home, and a smaller bounce. The numbers after each point are the height of her function there.",
+    "animated": true,
+    "phone": true
+  },
+  "bowl": {
+    "title": "The slope promises more than the drop",
+    "caption": "The dashed slope promises more than the function delivers. The difference is the bonus that the curve of the bowl guarantees.",
+    "animated": true,
+    "phone": true
+  },
+  "ledger": {
+    "title": "The big distance cancels",
+    "caption": "Each row’s bill is the next row’s income. The 72.69 from the wild jump goes out and comes straight back.",
+    "animated": true,
+    "phone": true
+  },
   "projection": {
     "title": "Projecting never moves you further",
     "caption": "Projection pulls w back to the nearest point v of the disc. The angle at v towards any point u of the disc is at least a right angle, so v is never further from u than w was.",

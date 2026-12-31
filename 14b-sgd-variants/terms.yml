@@ -1,0 +1,52 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+schedule:
+  also: [schedules]
+  kind: idea
+  only: ["14b"]
+  tip: "The list of step sizes, one for each step of the walk, decided before the walk starts."
+projection:
+  also: [projecting]
+  kind: idea
+  only: ["14b", "21b"]
+  tip: "Swapping a point for the closest point of a set, for instance weights that left the allowed set for the closest ones inside it."
+  formal: \(\operatorname{argmin}_{\mathbf v \in \mathcal H} \|\mathbf v - \mathbf w\|\), for a closed convex \(\mathcal H\).
+certified gap:
+  kind: idea
+  tip: "A ceiling, fixed before any data, on how far the output sits above the best you compare with, on average over the random draws."
+ball:
+  kind: idea
+  tip: "All weight vectors no longer than some radius."
+bowl:
+  kind: idea
+  only: ["14b"]
+  tip: "A shape that curves up on every side, at least as fast as the price on long weights does. Adding a convex training loss keeps that."
+"symbol eta t":
+  tex: \eta_t
+  kind: symbol
+  only: ["14b"]
+  tip: "“Eta sub t”: the step size used at step t."
+"symbol step direction":
+  tex: \mathbf v_t
+  kind: symbol
+  only: ["14b"]
+  tip: "The arrow of step t. In the theorem it is the whole step; on her function, elsewhere, the message’s part."
+"symbol w star":
+  tex: \mathbf w^\star
+  kind: symbol
+  only: ["14b"]
+  tip: "“w star”: the fixed target we compare with, often the lowest point."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["14b"]
+  tip: "“Rho”: the speed limit of the loss, which caps how long one message’s arrow can be."
+"symbol a t":
+  tex: a_t
+  kind: symbol
+  only: ["14b"]
+  tip: "Your squared distance to the target just before step t."
+"symbol big g":
+  symbol: "G"
+  kind: symbol
+  only: ["14b"]
+  tip: "A limit on the length of a whole step: the price’s slope and the message’s arrow together."

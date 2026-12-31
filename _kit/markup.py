@@ -77,6 +77,17 @@ def walk(body):
             stack.append((name, part))
 
 
+UNITS = "Hz|kHz|MHz|ms|µs|s|%|bits?|bytes?|KB|MB|GB|labels?|rótulos?"
+UNBROKEN = re.compile(r"(<(script|style|pre|code|svg|math|textarea)\b.*?</\2>|<[^>]*>|\\\(.*?\\\)|\\\[.*?\\\])", re.S)
+AMOUNT = re.compile(rf"(?<=\d) (?=(?:{UNITS})(?![\w-]))")
+
+
+def unbroken(page):
+    """Keep a number and its unit on one line, in the running text only."""
+    parts = UNBROKEN.split(page)
+    return "".join(AMOUNT.sub("\u00a0", part) if i % 3 == 0 else part if i % 3 == 1 else "" for i, part in enumerate(parts))
+
+
 def misnested(source):
     """The first element closed in the wrong order, or never closed, as a sentence; None when all is well."""
     stack = []

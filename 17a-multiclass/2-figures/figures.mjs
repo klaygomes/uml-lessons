@@ -140,7 +140,7 @@ export default k => {
       cells, junkCells,
       rect(ph ? 16 : gx, ny - 11, 22, 14, { cls: 'l17a-focus' }),
       text((ph ? 16 : gx) + 32, ny, ph ? 'lost to junk: cost 1' : 'work or personal lost to junk: cost 1, the most', { anchor: 'start', cls: 'k-num-accent' }),
-      text(ph ? 16 : gx, ny + 22, ph ? 'a promotion anywhere: 0.2' : 'a promotion in the wrong folder: 0.2, wherever it goes', { anchor: 'start', cls: 'k-tick' }),
+      text(ph ? 16 : gx, ny + 22, ph ? 'a wrong promotion: 0.2' : 'a promotion in the wrong folder: 0.2, wherever it goes', { anchor: 'start', cls: 'k-tick' }),
     ];
   };
 
@@ -235,16 +235,16 @@ export default k => {
     const ly = by + (ph ? 76 : 52);
     return [
       TR.lines.map((s, t) => g({},
-        text(CX(t) + cw / 2, y0 - (ph ? 30 : 34), `τ = ${t + 1}`, { cls: 'k-tick' }),
+        text(CX(t) + cw / 2, y0 - (ph ? 30 : 34), `u = ${t + 1}`, { cls: 'k-tick' }),
         ph ? '' : text(CX(t) + cw / 2, y0 - 14, short(s), { cls: 'k-label' }))),
       TR.tags.map((s, i) => (ph ? text(x0, CY(i) - 8, s, { anchor: 'start', cls: 'k-label' }) : text(x0 - 12, CY(i) + ch / 2 + 5, s, { anchor: 'end', cls: 'k-label' }))),
       steps,
       ph
-        ? [rich(16, ly, ['cell: M', { sub: 's,τ' }, ', best score of lines 1 to τ'], 'k-tick', 'start'),
-          rich(16, ly + 22, ['with line τ tagged s; arrow: the winning'], 'k-tick', 'start'),
+        ? [rich(16, ly, ['cell: M', { sub: 's,u' }, ', best score of lines 1 to u'], 'k-tick', 'start'),
+          rich(16, ly + 22, ['with line u tagged s; arrow: the winning'], 'k-tick', 'start'),
           rich(16, ly + 40, ['previous tag'], 'k-tick', 'start'),
-          TR.lines.map((s, t) => text(16, ly + 66 + t * 18, `τ = ${t + 1}: ${s}`, { anchor: 'start', cls: 'k-label' }))]
-        : [rich(x0, ly, ['cell: M', { sub: 's,τ' }, ', the best score of lines 1 to τ with line τ tagged s'], 'k-tick', 'start'),
+          TR.lines.map((s, t) => text(16, ly + 66 + t * 18, `u = ${t + 1}: ${s}`, { anchor: 'start', cls: 'k-label' }))]
+        : [rich(x0, ly, ['cell: M', { sub: 's,u' }, ', the best score of lines 1 to u with line u tagged s'], 'k-tick', 'start'),
           rich(x0, ly + 24, ['arrow: the previous tag that wins the max'], 'k-tick', 'start')],
     ];
   };
@@ -279,7 +279,7 @@ export default k => {
   const M = TR.M;
   return [
     fig('ova-trap', [272, 540], 'The folder in the middle',
-      'Two panels of the same three discs of radius 1, side by side at height 5: personal around (−5, 5) with 40% of the mail, work around (0, 5) with 20%, promotions around (5, 5) with 40%. Left, the personal and promotions filters are the vertical lines x1 = −2.5 and x1 = 2.5, each with 0 mistakes, and the work disc is marked with the open question of its own filter. Right, three weight vectors leave the origin, pointing up-left for personal, straight up for work and up-right for promotions; two dashed lines from the origin, where two scores tie, cut the plane into three regions, and each disc lies inside its own region, so 0 mistakes.',
+      'Two panels of the same three discs of radius 1, side by side at height 5: personal around (−5, 5) with 40% of the mail, work around (0, 5) with 20%, promotions around (5, 5) with 40%. Left, the personal and promotions filters are the vertical lines x1 = −2.5 and x1 = 2.5, each with 0 mistakes, and the work disc is marked with the open question of its own filter. Right, three weight vectors leave the origin, pointing up-left for personal, straight up for work and up-right for promotions; two dashed lines rise from the origin, where two scores tie: work’s region lies between them, personal’s to their left and promotions’ to their right, and each disc lies inside its own region, so 0 mistakes.',
       'Left, two of the three yes/no filters cut their folder off perfectly; the work disc sits between them. Right, one weight vector per folder: each message goes to the folder whose vector it reaches furthest along, and every disc lies in its own region.',
       ovaTrap),
     fig('multivector', [304, 318], 'One block per label',
@@ -288,7 +288,7 @@ export default k => {
       multivector),
     fig('cost', [328, 310], 'What each mistake costs',
       'A four by four grid of the users’ cost table, rows the correct folder and columns the predicted one, in the order work, personal, promotions, junk. The diagonal is 0. Work row: 0, 0.5, 0.5, 1. Personal row: 0.5, 0, 0.5, 1. Promotions row: 0.2, 0.2, 0, 0.2. Junk row: 0.5, 0.5, 0.2, 0. The shading grows with the cost; the two cells where work or personal mail is filed as junk cost 1, the most, and are outlined.',
-      'Rows are the correct folder, columns the predicted one, and the shading grows with the cost. Losing work or personal mail to junk costs the most; a promotion costs 0.2 wherever it lands.',
+      'Rows are the correct folder, columns the predicted one, and the shading grows with the cost. Losing work or personal mail to junk costs the most; a promotion in the wrong folder costs 0.2, whichever it is.',
       cost),
     fig('hinge-margin', [444, 532], 'A margin as wide as the cost',
       'Two number lines of scores for two work messages, each folder a mark on the line, with work as a filled mark and its rivals hollow. Above each line, one bracket per rival runs from the rival’s score to that score plus the cost of confusing it with work: 0.5 for personal, 0.5 for promotions, 1 for junk. Top, a work message with “meeting” twice scores 2 for work and 0 for the rest; work lies past the end of every bracket, so the loss is 0. Bottom, a work message with “prize” twice scores 1 for work, 2 for junk and 0 for personal and promotions; junk’s bracket ends at 3, and the shortfall from work at 1 to 3 is the generalized hinge loss 2: 1 for junk above work plus 1 for the cost.',

@@ -1,3 +1,31 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: certify this week’s folders</button>
+<div class="lab" id="lab-cert">
+  <div data-k="ask"></div>
+  <div data-after="open">
+    <p data-k="task"></p>
+    <div class="table"><table class="k-train" data-k="train"></table></div>
+    <div class="k-group" role="group" aria-label="Which sorter to ship" data-k="learners"><span>Ship</span></div>
+    <div class="control">
+      <label data-for="m">Fresh labels to buy: <output data-k="m-out">500</output></label>
+      <input data-k="m" type="range" min="100" max="4000" step="100" value="500">
+    </div>
+    <pre data-k="code"></pre>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="submit">Buy the labels and certify</button>
+      <button type="button" class="k-primary" data-k="next" hidden>Next week</button>
+    </div>
+    <canvas data-k="stage" class="stage" role="img"></canvas>
+    <div class="key">
+      <span><i class="k-meas"></i>cost measured on fresh mail</span>
+      <span><i class="k-marg"></i>margin</span>
+      <span><i class="k-target"></i>limit, 0.06</span>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="result" data-k="result"></div>
+      <p data-k="why"></p>
+    </div>
+    <div class="k-win" data-k="win" hidden>
+      <p class="k-win-head">The folders ship, with a certificate</p>
+      <p data-k="win-text"></p>
+    </div>
+  </div>
 </div>

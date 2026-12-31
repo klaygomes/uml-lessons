@@ -1,0 +1,100 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+folder:
+  also: [folders]
+  kind: mail
+  tip: "One of the places a message can be filed, such as work, personal, promotions or junk."
+multiclass:
+  kind: idea
+  tip: "Choosing one answer out of several, not just yes or no."
+  formal: \(h: \mathcal X \to \mathcal Y\) with \(\mathcal Y\) a finite set of \(k\) labels.
+reduction:
+  also: [reductions]
+  kind: idea
+  only: ["17a"]
+  tip: "Answering a harder question with a learner built for an easier one, here many answers with yes/no filters."
+one-versus-all:
+  kind: idea
+  tip: "One yes/no filter per folder, each trained to tell its folder from all the others."
+  formal: \(h(\mathbf x) \in \operatorname{argmax}_i h_i(\mathbf x)\), with \(h_i\) trained on \(y = i\) against \(y \ne i\).
+all-pairs:
+  kind: idea
+  tip: "One yes/no filter for every pair of folders, and the folder with the best tally of wins and losses is chosen."
+generalized hinge loss:
+  kind: idea
+  tip: "The worst rival folder’s cost plus how far that rival’s score is ahead of the right folder’s."
+  formal: \(\max_{y'} (\Delta(y', y) + \langle \mathbf w, \Psi(\mathbf x, y') - \Psi(\mathbf x, y) \rangle)\).
+hinge loss:
+  also: [hinge losses]
+  kind: idea
+  tip: "A loss that charges for winning by too little, not only for being wrong."
+margin:
+  also: [margins]
+  kind: idea
+  only: ["17a"]
+  tip: "How far the right folder’s score is ahead of a rival’s. In a certificate: the strip added to a measured cost."
+  formal: \(\langle \mathbf w, \Psi(\mathbf x, y) - \Psi(\mathbf x, y') \rangle\) is the margin of \(y\) over \(y'\).
+class-sensitive feature mapping:
+  also: [class-sensitive feature mappings, class-sensitive map]
+  kind: idea
+  tip: "A function that takes a message and a candidate label and returns a list of numbers about how they fit."
+  formal: \(\Psi: \mathcal X \times \mathcal Y \to \mathbb R^d\).
+multivector construction:
+  also: [multivector map]
+  kind: idea
+  tip: "One block of weights per label: the message is copied into the candidate’s block and zeros go everywhere else."
+TF-IDF:
+  kind: idea
+  only: ["17a"]
+  tip: "A word counts for a topic when it is frequent in the message and rare outside the topic."
+multiclass SVM:
+  kind: idea
+  tip: "The learner that picks the weights with the smallest average generalized hinge loss plus a price on their length."
+structured output prediction:
+  kind: idea
+  tip: "Choosing among a huge set of answers that are built from parts, such as a whole sequence of tags."
+dynamic programming:
+  kind: idea
+  tip: "Solve small pieces once, keep the answers in a table, and build the big answer from them."
+tag:
+  also: [tags]
+  kind: mail
+  only: ["17a"]
+  tip: "What one line of a message is: greeting, body or signature."
+"symbol delta cost":
+  symbol: "Δ"
+  kind: symbol
+  only: ["17a", "29"]
+  tip: "“Delta”: the price list. It says what predicting one folder costs when another is right."
+"symbol psi map":
+  symbol: "Ψ"
+  kind: symbol
+  only: ["17a"]
+  tip: "“Psi”: the numbers that describe a message paired with a candidate label."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["17a"]
+  tip: "“Rho”: how steep the loss can be as the weights move."
+"symbol eta":
+  symbol: "η"
+  kind: symbol
+  only: ["17a"]
+  tip: "“Eta”: the step size, how far each step goes."
+"symbol phi":
+  symbol: "φ"
+  kind: symbol
+  only: ["17a"]
+  tip: "“phi”: what a single line contributes to Ψ."
+Perceptron:
+  kind: idea
+  tip: "A learner that starts at zero and, for each mistake, moves the weights toward the right answer and away from the wrong one."
+"formula y hat":
+  tex: \hat y
+  kind: symbol
+  only: ["17a"]
+  tip: "“y hat”: the folder that wins the max, the worst rival."
+"symbol m t":
+  symbol: "m_t"
+  kind: symbol
+  only: ["17a"]
+  tip: "How many fresh labelled messages the certificate is measured on."

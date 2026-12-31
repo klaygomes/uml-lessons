@@ -22,595 +22,893 @@
  "weeks": [
   {
    "seed": 1,
-   "junk": 853,
+   "junk": 802,
    "words": [
-    "claim",
+    "free",
     "winner",
-    "verify",
+    "claim",
     "meeting",
     "lunch",
-    "report"
+    "unsubscribe"
    ],
+   "unsubscribeRank": 10647,
    "rho": [
-    0.6084,
-    0.6061,
-    0.589,
-    0.0735,
-    0.0721,
-    0.0687
+    0.5624,
+    0.4316,
+    0.4316,
+    0.0785,
+    0.0775,
+    -0.0159
    ],
-   "rhoLength": -0.0497,
-   "rhoVolume": -0.0045,
+   "rhoLength": -0.0681,
+   "rhoVolume": -0.0559,
    "lengthRange": [
-    108,
-    5981400
+    160,
+    6551700
    ],
-   "clipAtCap": 1570,
-   "bestOther": [
-    0.1959,
-    "w0,w2,L3"
+   "passing": 27,
+   "best": [
+    0.1609,
+    "free + claim + unsubscribe + length log"
+   ],
+   "passingAll": [
+    "claim + lunch + unsubscribe + length log",
+    "claim + lunch + unsubscribe + length log + volume clip",
+    "claim + meeting + lunch + unsubscribe + length log",
+    "claim + meeting + unsubscribe + length log",
+    "claim + unsubscribe + length log",
+    "claim + unsubscribe + length log + volume clip",
+    "free + claim + lunch + unsubscribe + length log",
+    "free + claim + meeting + unsubscribe + length log",
+    "free + claim + unsubscribe + length log",
+    "free + claim + unsubscribe + length log + volume clip",
+    "free + claim + unsubscribe + length log + volume unit",
+    "free + winner + claim + unsubscribe + length log",
+    "free + winner + lunch + unsubscribe + length log",
+    "free + winner + meeting + unsubscribe + length log",
+    "free + winner + unsubscribe + length log",
+    "free + winner + unsubscribe + length log + volume clip",
+    "free + winner + unsubscribe + length log + volume unit",
+    "winner + claim + lunch + unsubscribe + length log",
+    "winner + claim + meeting + unsubscribe + length log",
+    "winner + claim + unsubscribe + length log",
+    "winner + claim + unsubscribe + length log + volume clip",
+    "winner + lunch + unsubscribe + length log",
+    "winner + lunch + unsubscribe + length log + volume clip",
+    "winner + meeting + lunch + unsubscribe + length log",
+    "winner + meeting + unsubscribe + length log",
+    "winner + unsubscribe + length log",
+    "winner + unsubscribe + length log + volume clip"
    ],
    "table": {
-    "claim + winner": {
-     "ls": 0.122,
+    "free + winner + claim": {
+     "ls": 0.266,
+     "gap": 0.1049,
+     "cert": 0.3709,
+     "fresh": 0.268
+    },
+    "free + winner + claim + length raw": {
+     "ls": 0.401,
+     "gap": 0.1179,
+     "cert": 0.5189,
+     "fresh": 0.4063
+    },
+    "free + winner + claim + length unit": {
+     "ls": 0.2645,
+     "gap": 0.1179,
+     "cert": 0.3824,
+     "fresh": 0.2667
+    },
+    "free + winner + claim + length log": {
+     "ls": 0.2125,
+     "gap": 0.1179,
+     "cert": 0.3304,
+     "fresh": 0.1948
+    },
+    "free + winner + claim + length clip": {
+     "ls": 0.235,
+     "gap": 0.1179,
+     "cert": 0.3529,
+     "fresh": 0.2266
+    },
+    "winner + unsubscribe": {
+     "ls": 0.2875,
      "gap": 0.0895,
-     "cert": 0.2115,
-     "fresh": 0.1165
+     "cert": 0.377,
+     "fresh": 0.2944
     },
-    "claim + winner + verify": {
-     "ls": 0.1005,
+    "winner + unsubscribe + length raw": {
+     "ls": 0.401,
      "gap": 0.1049,
-     "cert": 0.2054,
-     "fresh": 0.0943
+     "cert": 0.5059,
+     "fresh": 0.4063
     },
-    "claim + winner + verify + length raw": {
-     "ls": 0.4265,
-     "gap": 0.1179,
-     "cert": 0.5444,
-     "fresh": 0.3994
-    },
-    "claim + winner + verify + length unit": {
-     "ls": 0.099,
-     "gap": 0.1179,
-     "cert": 0.2169,
-     "fresh": 0.0936
-    },
-    "claim + winner + verify + length clip": {
-     "ls": 0.093,
-     "gap": 0.1179,
-     "cert": 0.2109,
-     "fresh": 0.0869
-    },
-    "claim + winner + verify + length log": {
-     "ls": 0.069,
-     "gap": 0.1179,
-     "cert": 0.1869,
-     "fresh": 0.0653
-    },
-    "claim + winner + length log": {
-     "ls": 0.1065,
+    "winner + unsubscribe + length unit": {
+     "ls": 0.2875,
      "gap": 0.1049,
-     "cert": 0.2114,
-     "fresh": 0.1017
+     "cert": 0.3924,
+     "fresh": 0.2944
     },
-    "claim + winner + verify + length log + volume log": {
+    "winner + unsubscribe + length log": {
+     "ls": 0.058,
+     "gap": 0.1049,
+     "cert": 0.1629,
+     "fresh": 0.0554
+    },
+    "winner + unsubscribe + length clip": {
+     "ls": 0.1635,
+     "gap": 0.1049,
+     "cert": 0.2684,
+     "fresh": 0.165
+    },
+    "free + winner + unsubscribe": {
      "ls": 0.0935,
-     "gap": 0.1293,
-     "cert": 0.2228,
-     "fresh": 0.0897
-    },
-    "claim + winner + verify + meeting + length log": {
-     "ls": 0.0685,
-     "gap": 0.1293,
-     "cert": 0.1978,
-     "fresh": 0.066
-    },
-    "claim + winner + length clip": {
-     "ls": 0.0965,
      "gap": 0.1049,
-     "cert": 0.2014,
-     "fresh": 0.0901
+     "cert": 0.1984,
+     "fresh": 0.1062
     },
-    "claim + winner + verify + length clip + volume raw": {
-     "ls": 0.4265,
-     "gap": 0.1293,
-     "cert": 0.5558,
-     "fresh": 0.3994
+    "free + winner + unsubscribe + length raw": {
+     "ls": 0.401,
+     "gap": 0.1179,
+     "cert": 0.5189,
+     "fresh": 0.4063
+    },
+    "free + winner + unsubscribe + length unit": {
+     "ls": 0.092,
+     "gap": 0.1179,
+     "cert": 0.2099,
+     "fresh": 0.105
+    },
+    "free + winner + unsubscribe + length log": {
+     "ls": 0.043,
+     "gap": 0.1179,
+     "cert": 0.1609,
+     "fresh": 0.0422
+    },
+    "free + winner + unsubscribe + length clip": {
+     "ls": 0.0935,
+     "gap": 0.1179,
+     "cert": 0.2114,
+     "fresh": 0.1062
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "junk": 825,
+   "words": [
+    "free",
+    "prize",
+    "verify",
+    "report",
+    "monday",
+    "unsubscribe"
+   ],
+   "unsubscribeRank": 10565,
+   "rho": [
+    0.5567,
+    0.4217,
+    0.4217,
+    0.0796,
+    0.0756,
+    0.0159
+   ],
+   "rhoLength": -0.0582,
+   "rhoVolume": 0.0018,
+   "lengthRange": [
+    130,
+    6112500
+   ],
+   "passing": 23,
+   "best": [
+    0.1644,
+    "free + prize + unsubscribe + length log"
+   ],
+   "passingAll": [
+    "free + prize + monday + unsubscribe + length log",
+    "free + prize + report + unsubscribe + length log",
+    "free + prize + unsubscribe + length log",
+    "free + prize + unsubscribe + length log + volume clip",
+    "free + prize + unsubscribe + length log + volume unit",
+    "free + prize + verify + unsubscribe + length log",
+    "free + verify + monday + unsubscribe + length log",
+    "free + verify + report + unsubscribe + length log",
+    "free + verify + unsubscribe + length log",
+    "free + verify + unsubscribe + length log + volume clip",
+    "free + verify + unsubscribe + length log + volume unit",
+    "prize + monday + unsubscribe + length log",
+    "prize + report + unsubscribe + length log",
+    "prize + unsubscribe + length log",
+    "prize + unsubscribe + length log + volume clip",
+    "prize + verify + monday + unsubscribe + length log",
+    "prize + verify + report + unsubscribe + length log",
+    "prize + verify + unsubscribe + length log",
+    "prize + verify + unsubscribe + length log + volume clip",
+    "verify + monday + unsubscribe + length log",
+    "verify + report + unsubscribe + length log",
+    "verify + unsubscribe + length log",
+    "verify + unsubscribe + length log + volume clip"
+   ],
+   "table": {
+    "free + prize + verify": {
+     "ls": 0.265,
+     "gap": 0.1049,
+     "cert": 0.3699,
+     "fresh": 0.2734
+    },
+    "free + prize + verify + length raw": {
+     "ls": 0.4125,
+     "gap": 0.1179,
+     "cert": 0.5304,
+     "fresh": 0.3998
+    },
+    "free + prize + verify + length unit": {
+     "ls": 0.264,
+     "gap": 0.1179,
+     "cert": 0.3819,
+     "fresh": 0.2726
+    },
+    "free + prize + verify + length log": {
+     "ls": 0.2035,
+     "gap": 0.1179,
+     "cert": 0.3214,
+     "fresh": 0.1998
+    },
+    "free + prize + verify + length clip": {
+     "ls": 0.234,
+     "gap": 0.1179,
+     "cert": 0.3519,
+     "fresh": 0.2296
+    },
+    "prize + unsubscribe": {
+     "ls": 0.2925,
+     "gap": 0.0895,
+     "cert": 0.382,
+     "fresh": 0.2913
+    },
+    "prize + unsubscribe + length raw": {
+     "ls": 0.4125,
+     "gap": 0.1049,
+     "cert": 0.5174,
+     "fresh": 0.3998
+    },
+    "prize + unsubscribe + length unit": {
+     "ls": 0.2925,
+     "gap": 0.1049,
+     "cert": 0.3974,
+     "fresh": 0.2914
+    },
+    "prize + unsubscribe + length log": {
+     "ls": 0.0605,
+     "gap": 0.1049,
+     "cert": 0.1654,
+     "fresh": 0.0556
+    },
+    "prize + unsubscribe + length clip": {
+     "ls": 0.1695,
+     "gap": 0.1049,
+     "cert": 0.2744,
+     "fresh": 0.1613
+    },
+    "free + prize + unsubscribe": {
+     "ls": 0.106,
+     "gap": 0.1049,
+     "cert": 0.2109,
+     "fresh": 0.1087
+    },
+    "free + prize + unsubscribe + length raw": {
+     "ls": 0.4125,
+     "gap": 0.1179,
+     "cert": 0.5304,
+     "fresh": 0.3998
+    },
+    "free + prize + unsubscribe + length unit": {
+     "ls": 0.105,
+     "gap": 0.1179,
+     "cert": 0.2229,
+     "fresh": 0.1079
+    },
+    "free + prize + unsubscribe + length log": {
+     "ls": 0.0465,
+     "gap": 0.1179,
+     "cert": 0.1644,
+     "fresh": 0.0432
+    },
+    "free + prize + unsubscribe + length clip": {
+     "ls": 0.106,
+     "gap": 0.1179,
+     "cert": 0.2239,
+     "fresh": 0.1087
     }
    }
   },
   {
    "seed": 3,
-   "junk": 819,
+   "junk": 802,
    "words": [
-    "prize",
-    "urgent",
-    "refund",
+    "free",
+    "lottery",
+    "transfer",
+    "update",
     "photos",
-    "notes",
-    "travel"
+    "unsubscribe"
    ],
+   "unsubscribeRank": 11913,
    "rho": [
-    0.6194,
-    0.6032,
-    0.5944,
-    0.075,
-    0.0714,
-    0.0712
+    0.543,
+    0.4233,
+    0.4233,
+    -0.1196,
+    0.0771,
+    -0.0103
    ],
-   "rhoLength": -0.0394,
-   "rhoVolume": 0.025,
+   "rhoLength": -0.0616,
+   "rhoVolume": -0.0162,
    "lengthRange": [
-    124,
-    4138500
+    139,
+    8151600
    ],
-   "clipAtCap": 1569,
-   "bestOther": [
-    0.1939,
-    "w0,w1,L3"
+   "passing": 18,
+   "best": [
+    0.1624,
+    "free + lottery + unsubscribe + length log"
+   ],
+   "passingAll": [
+    "free + lottery + photos + unsubscribe + length log",
+    "free + lottery + transfer + unsubscribe + length log",
+    "free + lottery + unsubscribe + length log",
+    "free + lottery + unsubscribe + length log + volume clip",
+    "free + lottery + unsubscribe + length log + volume unit",
+    "free + transfer + photos + unsubscribe + length log",
+    "free + transfer + unsubscribe + length log",
+    "free + transfer + unsubscribe + length log + volume clip",
+    "free + transfer + unsubscribe + length log + volume unit",
+    "lottery + photos + unsubscribe + length log",
+    "lottery + transfer + photos + unsubscribe + length log",
+    "lottery + transfer + unsubscribe + length log",
+    "lottery + transfer + unsubscribe + length log + volume clip",
+    "lottery + unsubscribe + length log",
+    "lottery + unsubscribe + length log + volume clip",
+    "transfer + photos + unsubscribe + length log",
+    "transfer + unsubscribe + length log",
+    "transfer + unsubscribe + length log + volume clip"
    ],
    "table": {
-    "prize + urgent": {
-     "ls": 0.1145,
+    "free + lottery + transfer": {
+     "ls": 0.2755,
+     "gap": 0.1049,
+     "cert": 0.3804,
+     "fresh": 0.2773
+    },
+    "free + lottery + transfer + length raw": {
+     "ls": 0.401,
+     "gap": 0.1179,
+     "cert": 0.5189,
+     "fresh": 0.395
+    },
+    "free + lottery + transfer + length unit": {
+     "ls": 0.274,
+     "gap": 0.1179,
+     "cert": 0.3919,
+     "fresh": 0.2764
+    },
+    "free + lottery + transfer + length log": {
+     "ls": 0.199,
+     "gap": 0.1179,
+     "cert": 0.3169,
+     "fresh": 0.1971
+    },
+    "free + lottery + transfer + length clip": {
+     "ls": 0.236,
+     "gap": 0.1179,
+     "cert": 0.3539,
+     "fresh": 0.2277
+    },
+    "lottery + unsubscribe": {
+     "ls": 0.2935,
      "gap": 0.0895,
-     "cert": 0.204,
-     "fresh": 0.1154
+     "cert": 0.383,
+     "fresh": 0.2823
     },
-    "prize + urgent + refund": {
-     "ls": 0.0985,
+    "lottery + unsubscribe + length raw": {
+     "ls": 0.401,
      "gap": 0.1049,
-     "cert": 0.2034,
-     "fresh": 0.093
+     "cert": 0.5059,
+     "fresh": 0.395
     },
-    "prize + urgent + refund + length raw": {
-     "ls": 0.4095,
-     "gap": 0.1179,
-     "cert": 0.5274,
-     "fresh": 0.4019
-    },
-    "prize + urgent + refund + length unit": {
-     "ls": 0.0975,
-     "gap": 0.1179,
-     "cert": 0.2154,
-     "fresh": 0.0927
-    },
-    "prize + urgent + refund + length clip": {
-     "ls": 0.091,
-     "gap": 0.1179,
-     "cert": 0.2089,
-     "fresh": 0.0864
-    },
-    "prize + urgent + refund + length log": {
-     "ls": 0.0695,
-     "gap": 0.1179,
-     "cert": 0.1874,
-     "fresh": 0.0678
-    },
-    "prize + urgent + length log": {
-     "ls": 0.1015,
+    "lottery + unsubscribe + length unit": {
+     "ls": 0.2935,
      "gap": 0.1049,
-     "cert": 0.2064,
-     "fresh": 0.1022
+     "cert": 0.3984,
+     "fresh": 0.2827
     },
-    "prize + urgent + refund + length log + volume log": {
-     "ls": 0.0955,
-     "gap": 0.1293,
-     "cert": 0.2248,
-     "fresh": 0.091
-    },
-    "prize + urgent + refund + photos + length log": {
-     "ls": 0.0715,
-     "gap": 0.1293,
-     "cert": 0.2008,
-     "fresh": 0.0694
-    },
-    "prize + urgent + length clip": {
-     "ls": 0.089,
+    "lottery + unsubscribe + length log": {
+     "ls": 0.0615,
      "gap": 0.1049,
-     "cert": 0.1939,
-     "fresh": 0.0906
+     "cert": 0.1664,
+     "fresh": 0.0543
     },
-    "prize + urgent + refund + length clip + volume raw": {
-     "ls": 0.4095,
-     "gap": 0.1293,
-     "cert": 0.5388,
-     "fresh": 0.4019
+    "lottery + unsubscribe + length clip": {
+     "ls": 0.1695,
+     "gap": 0.1049,
+     "cert": 0.2744,
+     "fresh": 0.1588
+    },
+    "free + lottery + unsubscribe": {
+     "ls": 0.113,
+     "gap": 0.1049,
+     "cert": 0.2179,
+     "fresh": 0.1132
+    },
+    "free + lottery + unsubscribe + length raw": {
+     "ls": 0.401,
+     "gap": 0.1179,
+     "cert": 0.5189,
+     "fresh": 0.395
+    },
+    "free + lottery + unsubscribe + length unit": {
+     "ls": 0.1115,
+     "gap": 0.1179,
+     "cert": 0.2294,
+     "fresh": 0.1124
+    },
+    "free + lottery + unsubscribe + length log": {
+     "ls": 0.0445,
+     "gap": 0.1179,
+     "cert": 0.1624,
+     "fresh": 0.0419
+    },
+    "free + lottery + unsubscribe + length clip": {
+     "ls": 0.113,
+     "gap": 0.1179,
+     "cert": 0.2309,
+     "fresh": 0.1132
+    }
+   }
+  },
+  {
+   "seed": 4,
+   "junk": 833,
+   "words": [
+    "free",
+    "bonus",
+    "unlock",
+    "notes",
+    "travel",
+    "unsubscribe"
+   ],
+   "unsubscribeRank": 11877,
+   "rho": [
+    0.5459,
+    0.4404,
+    0.4404,
+    -0.0725,
+    0.0706,
+    0.0105
+   ],
+   "rhoLength": -0.0634,
+   "rhoVolume": 0.019,
+   "lengthRange": [
+    95,
+    6667800
+   ],
+   "passing": 23,
+   "best": [
+    0.1644,
+    "bonus + unsubscribe + length log"
+   ],
+   "passingAll": [
+    "bonus + notes + unsubscribe + length log",
+    "bonus + travel + unsubscribe + length log",
+    "bonus + unlock + notes + unsubscribe + length log",
+    "bonus + unlock + travel + unsubscribe + length log",
+    "bonus + unlock + unsubscribe + length log",
+    "bonus + unlock + unsubscribe + length log + volume clip",
+    "bonus + unsubscribe + length log",
+    "bonus + unsubscribe + length log + volume clip",
+    "free + bonus + notes + unsubscribe + length log",
+    "free + bonus + travel + unsubscribe + length log",
+    "free + bonus + unlock + unsubscribe + length log",
+    "free + bonus + unsubscribe + length log",
+    "free + bonus + unsubscribe + length log + volume clip",
+    "free + bonus + unsubscribe + length log + volume unit",
+    "free + unlock + notes + unsubscribe + length log",
+    "free + unlock + travel + unsubscribe + length log",
+    "free + unlock + unsubscribe + length log",
+    "free + unlock + unsubscribe + length log + volume clip",
+    "free + unlock + unsubscribe + length log + volume unit",
+    "unlock + notes + unsubscribe + length log",
+    "unlock + travel + unsubscribe + length log",
+    "unlock + unsubscribe + length log",
+    "unlock + unsubscribe + length log + volume clip"
+   ],
+   "table": {
+    "free + bonus + unlock": {
+     "ls": 0.2715,
+     "gap": 0.1049,
+     "cert": 0.3764,
+     "fresh": 0.2749
+    },
+    "free + bonus + unlock + length raw": {
+     "ls": 0.4165,
+     "gap": 0.1179,
+     "cert": 0.5344,
+     "fresh": 0.3982
+    },
+    "free + bonus + unlock + length unit": {
+     "ls": 0.2715,
+     "gap": 0.1179,
+     "cert": 0.3894,
+     "fresh": 0.2752
+    },
+    "free + bonus + unlock + length log": {
+     "ls": 0.205,
+     "gap": 0.1179,
+     "cert": 0.3229,
+     "fresh": 0.1988
+    },
+    "free + bonus + unlock + length clip": {
+     "ls": 0.2355,
+     "gap": 0.1179,
+     "cert": 0.3534,
+     "fresh": 0.2283
+    },
+    "bonus + unsubscribe": {
+     "ls": 0.289,
+     "gap": 0.0895,
+     "cert": 0.3785,
+     "fresh": 0.2871
+    },
+    "bonus + unsubscribe + length raw": {
+     "ls": 0.4165,
+     "gap": 0.1049,
+     "cert": 0.5214,
+     "fresh": 0.3982
+    },
+    "bonus + unsubscribe + length unit": {
+     "ls": 0.289,
+     "gap": 0.1049,
+     "cert": 0.3939,
+     "fresh": 0.2872
+    },
+    "bonus + unsubscribe + length log": {
+     "ls": 0.0595,
+     "gap": 0.1049,
+     "cert": 0.1644,
+     "fresh": 0.0543
+    },
+    "bonus + unsubscribe + length clip": {
+     "ls": 0.1795,
+     "gap": 0.1049,
+     "cert": 0.2844,
+     "fresh": 0.1631
+    },
+    "free + bonus + unsubscribe": {
+     "ls": 0.1045,
+     "gap": 0.1049,
+     "cert": 0.2094,
+     "fresh": 0.1109
+    },
+    "free + bonus + unsubscribe + length raw": {
+     "ls": 0.4165,
+     "gap": 0.1179,
+     "cert": 0.5344,
+     "fresh": 0.3982
+    },
+    "free + bonus + unsubscribe + length unit": {
+     "ls": 0.1045,
+     "gap": 0.1179,
+     "cert": 0.2224,
+     "fresh": 0.1112
+    },
+    "free + bonus + unsubscribe + length log": {
+     "ls": 0.047,
+     "gap": 0.1179,
+     "cert": 0.1649,
+     "fresh": 0.0428
+    },
+    "free + bonus + unsubscribe + length clip": {
+     "ls": 0.1045,
+     "gap": 0.1179,
+     "cert": 0.2224,
+     "fresh": 0.1109
     }
    }
   },
   {
    "seed": 5,
-   "junk": 835,
+   "junk": 800,
    "words": [
-    "unlock",
-    "bonus",
-    "wire",
-    "agenda",
-    "friday",
-    "thanks"
+    "free",
+    "casino",
+    "payout",
+    "budget",
+    "draft",
+    "unsubscribe"
    ],
+   "unsubscribeRank": 6221,
    "rho": [
-    0.62,
-    0.6068,
-    0.5864,
-    0.0938,
-    0.0761,
-    0.0749
+    0.5458,
+    0.4358,
+    0.4358,
+    0.0971,
+    0.0823,
+    -0.0233
    ],
-   "rhoLength": -0.0737,
-   "rhoVolume": -0.0129,
+   "rhoLength": -0.0665,
+   "rhoVolume": 0.0325,
    "lengthRange": [
-    149,
-    3338400
+    150,
+    6855300
    ],
-   "clipAtCap": 1578,
-   "bestOther": [
-    0.1959,
-    "w1,w2,L3"
+   "passing": 25,
+   "best": [
+    0.1559,
+    "free + casino + unsubscribe + length log"
+   ],
+   "passingAll": [
+    "casino + budget + unsubscribe + length log",
+    "casino + draft + unsubscribe + length log",
+    "casino + draft + unsubscribe + length log + volume clip",
+    "casino + payout + budget + unsubscribe + length log",
+    "casino + payout + draft + unsubscribe + length log",
+    "casino + payout + unsubscribe + length log",
+    "casino + payout + unsubscribe + length log + volume clip",
+    "casino + unsubscribe + length log",
+    "casino + unsubscribe + length log + volume clip",
+    "free + casino + budget + unsubscribe + length log",
+    "free + casino + draft + unsubscribe + length log",
+    "free + casino + payout + unsubscribe + length log",
+    "free + casino + unsubscribe + length log",
+    "free + casino + unsubscribe + length log + volume clip",
+    "free + casino + unsubscribe + length log + volume unit",
+    "free + payout + budget + unsubscribe + length log",
+    "free + payout + draft + unsubscribe + length log",
+    "free + payout + unsubscribe + length log",
+    "free + payout + unsubscribe + length log + volume clip",
+    "free + payout + unsubscribe + length log + volume unit",
+    "payout + budget + unsubscribe + length log",
+    "payout + draft + unsubscribe + length log",
+    "payout + draft + unsubscribe + length log + volume clip",
+    "payout + unsubscribe + length log",
+    "payout + unsubscribe + length log + volume clip"
    ],
    "table": {
-    "unlock + bonus": {
-     "ls": 0.121,
+    "free + casino + payout": {
+     "ls": 0.278,
+     "gap": 0.1049,
+     "cert": 0.3829,
+     "fresh": 0.2728
+    },
+    "free + casino + payout + length raw": {
+     "ls": 0.4,
+     "gap": 0.1179,
+     "cert": 0.5179,
+     "fresh": 0.3999
+    },
+    "free + casino + payout + length unit": {
+     "ls": 0.2755,
+     "gap": 0.1179,
+     "cert": 0.3934,
+     "fresh": 0.2718
+    },
+    "free + casino + payout + length log": {
+     "ls": 0.209,
+     "gap": 0.1179,
+     "cert": 0.3269,
+     "fresh": 0.1986
+    },
+    "free + casino + payout + length clip": {
+     "ls": 0.2375,
+     "gap": 0.1179,
+     "cert": 0.3554,
+     "fresh": 0.2273
+    },
+    "casino + unsubscribe": {
+     "ls": 0.286,
      "gap": 0.0895,
-     "cert": 0.2105,
-     "fresh": 0.1174
+     "cert": 0.3755,
+     "fresh": 0.2887
     },
-    "unlock + bonus + wire": {
-     "ls": 0.0965,
+    "casino + unsubscribe + length raw": {
+     "ls": 0.4,
      "gap": 0.1049,
-     "cert": 0.2014,
-     "fresh": 0.0957
+     "cert": 0.5049,
+     "fresh": 0.3999
     },
-    "unlock + bonus + wire + length raw": {
-     "ls": 0.4175,
-     "gap": 0.1179,
-     "cert": 0.5354,
-     "fresh": 0.4031
-    },
-    "unlock + bonus + wire + length unit": {
-     "ls": 0.0965,
-     "gap": 0.1179,
-     "cert": 0.2144,
-     "fresh": 0.0959
-    },
-    "unlock + bonus + wire + length clip": {
-     "ls": 0.089,
-     "gap": 0.1179,
-     "cert": 0.2069,
-     "fresh": 0.0883
-    },
-    "unlock + bonus + wire + length log": {
-     "ls": 0.0715,
-     "gap": 0.1179,
-     "cert": 0.1894,
-     "fresh": 0.0702
-    },
-    "unlock + bonus + length log": {
-     "ls": 0.107,
+    "casino + unsubscribe + length unit": {
+     "ls": 0.286,
      "gap": 0.1049,
-     "cert": 0.2119,
-     "fresh": 0.1052
+     "cert": 0.3909,
+     "fresh": 0.289
     },
-    "unlock + bonus + wire + length log + volume log": {
-     "ls": 0.0915,
-     "gap": 0.1293,
-     "cert": 0.2208,
-     "fresh": 0.0945
+    "casino + unsubscribe + length log": {
+     "ls": 0.058,
+     "gap": 0.1049,
+     "cert": 0.1629,
+     "fresh": 0.0561
     },
-    "unlock + bonus + wire + agenda + length log": {
-     "ls": 0.0735,
-     "gap": 0.1293,
-     "cert": 0.2028,
-     "fresh": 0.0752
+    "casino + unsubscribe + length clip": {
+     "ls": 0.1605,
+     "gap": 0.1049,
+     "cert": 0.2654,
+     "fresh": 0.1583
     },
-    "unlock + bonus + length clip": {
+    "free + casino + unsubscribe": {
+     "ls": 0.097,
+     "gap": 0.1049,
+     "cert": 0.2019,
+     "fresh": 0.1098
+    },
+    "free + casino + unsubscribe + length raw": {
+     "ls": 0.4,
+     "gap": 0.1179,
+     "cert": 0.5179,
+     "fresh": 0.3999
+    },
+    "free + casino + unsubscribe + length unit": {
      "ls": 0.0945,
-     "gap": 0.1049,
-     "cert": 0.1994,
-     "fresh": 0.0914
+     "gap": 0.1179,
+     "cert": 0.2124,
+     "fresh": 0.1088
     },
-    "unlock + bonus + wire + length clip + volume raw": {
-     "ls": 0.4175,
-     "gap": 0.1293,
-     "cert": 0.5468,
-     "fresh": 0.4031
+    "free + casino + unsubscribe + length log": {
+     "ls": 0.038,
+     "gap": 0.1179,
+     "cert": 0.1559,
+     "fresh": 0.0432
+    },
+    "free + casino + unsubscribe + length clip": {
+     "ls": 0.097,
+     "gap": 0.1179,
+     "cert": 0.2149,
+     "fresh": 0.1098
     }
    }
   },
   {
    "seed": 6,
-   "junk": 811,
+   "junk": 798,
    "words": [
-    "transfer",
-    "agent",
-    "lottery",
-    "school",
-    "invoice",
-    "weekend"
-   ],
-   "rho": [
-    0.5931,
-    0.5926,
-    0.5859,
-    -0.068,
-    -0.0679,
-    0.0677
-   ],
-   "rhoLength": -0.0422,
-   "rhoVolume": -0.0104,
-   "lengthRange": [
-    107,
-    3376200
-   ],
-   "clipAtCap": 1608,
-   "bestOther": [
-    0.1993,
-    "w0,w1,w2,L2,V3"
-   ],
-   "table": {
-    "transfer + agent": {
-     "ls": 0.125,
-     "gap": 0.0895,
-     "cert": 0.2145,
-     "fresh": 0.1136
-    },
-    "transfer + agent + lottery": {
-     "ls": 0.099,
-     "gap": 0.1049,
-     "cert": 0.2039,
-     "fresh": 0.0935
-    },
-    "transfer + agent + lottery + length raw": {
-     "ls": 0.4055,
-     "gap": 0.1179,
-     "cert": 0.5234,
-     "fresh": 0.4051
-    },
-    "transfer + agent + lottery + length unit": {
-     "ls": 0.099,
-     "gap": 0.1179,
-     "cert": 0.2169,
-     "fresh": 0.0936
-    },
-    "transfer + agent + lottery + length clip": {
-     "ls": 0.095,
-     "gap": 0.1179,
-     "cert": 0.2129,
-     "fresh": 0.0868
-    },
-    "transfer + agent + lottery + length log": {
-     "ls": 0.07,
-     "gap": 0.1179,
-     "cert": 0.1879,
-     "fresh": 0.0683
-    },
-    "transfer + agent + length log": {
-     "ls": 0.109,
-     "gap": 0.1049,
-     "cert": 0.2139,
-     "fresh": 0.1022
-    },
-    "transfer + agent + lottery + length log + volume log": {
-     "ls": 0.093,
-     "gap": 0.1293,
-     "cert": 0.2223,
-     "fresh": 0.09
-    },
-    "transfer + agent + lottery + school + length log": {
-     "ls": 0.072,
-     "gap": 0.1293,
-     "cert": 0.2013,
-     "fresh": 0.0695
-    },
-    "transfer + agent + length clip": {
-     "ls": 0.104,
-     "gap": 0.1049,
-     "cert": 0.2089,
-     "fresh": 0.0896
-    },
-    "transfer + agent + lottery + length clip + volume raw": {
-     "ls": 0.4055,
-     "gap": 0.1293,
-     "cert": 0.5348,
-     "fresh": 0.4051
-    }
-   }
-  },
-  {
-   "seed": 7,
-   "junk": 808,
-   "words": [
-    "expires",
+    "free",
     "deal",
-    "reward",
-    "parking",
-    "coffee",
-    "office"
+    "expires",
+    "agenda",
+    "friday",
+    "unsubscribe"
    ],
+   "unsubscribeRank": 6157,
    "rho": [
-    0.6118,
-    0.6104,
-    0.5714,
-    0.0903,
-    0.0766,
-    0.072
+    0.5735,
+    0.393,
+    0.393,
+    0.0845,
+    0.0825,
+    -0.0239
    ],
-   "rhoLength": -0.0572,
-   "rhoVolume": 0.005,
+   "rhoLength": -0.0736,
+   "rhoVolume": -0.0374,
    "lengthRange": [
-    175,
-    2847300
+    108,
+    11592600
    ],
-   "clipAtCap": 1577,
-   "bestOther": [
-    0.1948,
-    "w0,w1,w2,w3,L2"
+   "passing": 20,
+   "best": [
+    0.1594,
+    "free + deal + unsubscribe + length log"
+   ],
+   "passingAll": [
+    "deal + agenda + unsubscribe + length log",
+    "deal + expires + unsubscribe + length log",
+    "deal + friday + unsubscribe + length log",
+    "deal + unsubscribe + length log",
+    "deal + unsubscribe + length log + volume clip",
+    "expires + agenda + unsubscribe + length log",
+    "expires + friday + unsubscribe + length log",
+    "expires + unsubscribe + length log",
+    "expires + unsubscribe + length log + volume clip",
+    "free + deal + agenda + unsubscribe + length log",
+    "free + deal + expires + unsubscribe + length log",
+    "free + deal + friday + unsubscribe + length log",
+    "free + deal + unsubscribe + length log",
+    "free + deal + unsubscribe + length log + volume clip",
+    "free + deal + unsubscribe + length log + volume unit",
+    "free + expires + agenda + unsubscribe + length log",
+    "free + expires + friday + unsubscribe + length log",
+    "free + expires + unsubscribe + length log",
+    "free + expires + unsubscribe + length log + volume clip",
+    "free + expires + unsubscribe + length log + volume unit"
    ],
    "table": {
-    "expires + deal": {
-     "ls": 0.114,
+    "free + deal + expires": {
+     "ls": 0.258,
+     "gap": 0.1049,
+     "cert": 0.3629,
+     "fresh": 0.2657
+    },
+    "free + deal + expires + length raw": {
+     "ls": 0.399,
+     "gap": 0.1179,
+     "cert": 0.5169,
+     "fresh": 0.4037
+    },
+    "free + deal + expires + length unit": {
+     "ls": 0.255,
+     "gap": 0.1179,
+     "cert": 0.3729,
+     "fresh": 0.2648
+    },
+    "free + deal + expires + length log": {
+     "ls": 0.187,
+     "gap": 0.1179,
+     "cert": 0.3049,
+     "fresh": 0.193
+    },
+    "free + deal + expires + length clip": {
+     "ls": 0.226,
+     "gap": 0.1179,
+     "cert": 0.3439,
+     "fresh": 0.2218
+    },
+    "deal + unsubscribe": {
+     "ls": 0.302,
      "gap": 0.0895,
-     "cert": 0.2035,
-     "fresh": 0.1192
+     "cert": 0.3915,
+     "fresh": 0.291
     },
-    "expires + deal + reward": {
-     "ls": 0.095,
+    "deal + unsubscribe + length raw": {
+     "ls": 0.399,
      "gap": 0.1049,
-     "cert": 0.1999,
-     "fresh": 0.0955
+     "cert": 0.5039,
+     "fresh": 0.4037
     },
-    "expires + deal + reward + length raw": {
-     "ls": 0.404,
-     "gap": 0.1179,
-     "cert": 0.5219,
-     "fresh": 0.4064
-    },
-    "expires + deal + reward + length unit": {
-     "ls": 0.094,
-     "gap": 0.1179,
-     "cert": 0.2119,
-     "fresh": 0.095
-    },
-    "expires + deal + reward + length clip": {
-     "ls": 0.0885,
-     "gap": 0.1179,
-     "cert": 0.2064,
-     "fresh": 0.0896
-    },
-    "expires + deal + reward + length log": {
-     "ls": 0.0665,
-     "gap": 0.1179,
-     "cert": 0.1844,
-     "fresh": 0.0668
-    },
-    "expires + deal + length log": {
-     "ls": 0.1015,
+    "deal + unsubscribe + length unit": {
+     "ls": 0.302,
      "gap": 0.1049,
-     "cert": 0.2064,
-     "fresh": 0.1032
+     "cert": 0.4069,
+     "fresh": 0.2912
     },
-    "expires + deal + reward + length log + volume log": {
-     "ls": 0.092,
-     "gap": 0.1293,
-     "cert": 0.2213,
-     "fresh": 0.0897
-    },
-    "expires + deal + reward + parking + length log": {
+    "deal + unsubscribe + length log": {
      "ls": 0.0655,
-     "gap": 0.1293,
-     "cert": 0.1948,
-     "fresh": 0.0677
-    },
-    "expires + deal + length clip": {
-     "ls": 0.09,
      "gap": 0.1049,
-     "cert": 0.1949,
-     "fresh": 0.0943
+     "cert": 0.1704,
+     "fresh": 0.0539
     },
-    "expires + deal + reward + length clip + volume raw": {
-     "ls": 0.404,
-     "gap": 0.1293,
-     "cert": 0.5333,
-     "fresh": 0.4064
-    }
-   }
-  },
-  {
-   "seed": 11,
-   "junk": 846,
-   "words": [
-    "voucher",
-    "payout",
-    "casino",
-    "summer",
-    "meeting",
-    "lunch"
-   ],
-   "rho": [
-    0.6173,
-    0.6124,
-    0.6075,
-    -0.0793,
-    0.074,
-    0.0729
-   ],
-   "rhoLength": -0.0663,
-   "rhoVolume": 0.045,
-   "lengthRange": [
-    133,
-    9246600
-   ],
-   "clipAtCap": 1564,
-   "bestOther": [
-    0.1949,
-    "w0,w1,L3"
-   ],
-   "table": {
-    "voucher + payout": {
-     "ls": 0.11,
-     "gap": 0.0895,
-     "cert": 0.1995,
-     "fresh": 0.1176
-    },
-    "voucher + payout + casino": {
-     "ls": 0.0955,
+    "deal + unsubscribe + length clip": {
+     "ls": 0.1615,
      "gap": 0.1049,
-     "cert": 0.2004,
-     "fresh": 0.0979
+     "cert": 0.2664,
+     "fresh": 0.1584
     },
-    "voucher + payout + casino + length raw": {
-     "ls": 0.423,
-     "gap": 0.1179,
-     "cert": 0.5409,
-     "fresh": 0.4027
-    },
-    "voucher + payout + casino + length unit": {
-     "ls": 0.0945,
-     "gap": 0.1179,
-     "cert": 0.2124,
-     "fresh": 0.097
-    },
-    "voucher + payout + casino + length clip": {
-     "ls": 0.089,
-     "gap": 0.1179,
-     "cert": 0.2069,
-     "fresh": 0.0898
-    },
-    "voucher + payout + casino + length log": {
-     "ls": 0.071,
-     "gap": 0.1179,
-     "cert": 0.1889,
-     "fresh": 0.0716
-    },
-    "voucher + payout + length log": {
-     "ls": 0.096,
+    "free + deal + unsubscribe": {
+     "ls": 0.1045,
      "gap": 0.1049,
-     "cert": 0.2009,
-     "fresh": 0.1042
+     "cert": 0.2094,
+     "fresh": 0.1062
     },
-    "voucher + payout + casino + length log + volume log": {
-     "ls": 0.091,
-     "gap": 0.1293,
-     "cert": 0.2203,
-     "fresh": 0.095
+    "free + deal + unsubscribe + length raw": {
+     "ls": 0.399,
+     "gap": 0.1179,
+     "cert": 0.5169,
+     "fresh": 0.4037
     },
-    "voucher + payout + casino + summer + length log": {
-     "ls": 0.071,
-     "gap": 0.1293,
-     "cert": 0.2003,
-     "fresh": 0.072
+    "free + deal + unsubscribe + length unit": {
+     "ls": 0.1015,
+     "gap": 0.1179,
+     "cert": 0.2194,
+     "fresh": 0.1052
     },
-    "voucher + payout + length clip": {
-     "ls": 0.09,
-     "gap": 0.1049,
-     "cert": 0.1949,
-     "fresh": 0.0921
+    "free + deal + unsubscribe + length log": {
+     "ls": 0.0415,
+     "gap": 0.1179,
+     "cert": 0.1594,
+     "fresh": 0.041
     },
-    "voucher + payout + casino + length clip + volume raw": {
-     "ls": 0.423,
-     "gap": 0.1293,
-     "cert": 0.5523,
-     "fresh": 0.4027
+    "free + deal + unsubscribe + length clip": {
+     "ls": 0.1045,
+     "gap": 0.1179,
+     "cert": 0.2224,
+     "fresh": 0.1062
     }
    }
   }

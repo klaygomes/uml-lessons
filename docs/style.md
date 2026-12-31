@@ -126,7 +126,7 @@ The colors, fonts, and spacing of the STM32 course, through `tokens.css`.
 
 `check_look.mjs` holds these.
 
-A table never widens the page. Its text cells wrap; if it still does not fit, it scrolls and a shaded edge shows that there is more. Each kind of text has one look, on every page:
+A number and its unit (Hz, s, ms, %, bits, bytes, labels) stay on one line; the build sees to it. A table never widens the page. Its text cells wrap; if it still does not fit, it scrolls and a shaded edge shows that there is more. Each kind of text has one look, on every page:
 
 | Level | Look |
 |---|---|

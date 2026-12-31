@@ -285,7 +285,7 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     body = highlight.highlight(body)
     page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body + "\n" + terms.symbols(terms_of or number) + terms.formals(terms_of or number))
     page = chrome.wrap(page, root, number, entries, here / "3-page.html")
-    (here / "3-page.src.html").write_text(page, encoding="utf-8")
+    (here / "3-page.src.html").write_text(markup.unbroken(page), encoding="utf-8")
     subprocess.run(["node", str(KIT / "math.mjs"), str(here / "3-page.src.html"), str(here / "3-page.html"), "--css", f"{assets}/katex/katex.min.css"], check=True)
     for css in ("tokens.css", "lesson.css"):
         text = (KIT.parent / css).read_text(encoding="utf-8").replace('url("site/', f'url("{assets}/site/')

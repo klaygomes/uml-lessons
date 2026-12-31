@@ -14,7 +14,7 @@ table.worked { font-family: var(--font-mono); font-size: var(--text-table); font
 table.worked td { white-space: normal; }
 table.worked td .katex { white-space: nowrap; }
 table.worked th { white-space: normal; vertical-align: bottom; line-height: var(--leading-heading); }
-table.worked td:first-child, table.worked th:first-child { font-family: var(--font-ui); white-space: normal; color: var(--ink-soft); width: 1%; }
+table.worked td:first-child { font-family: var(--font-ui); color: var(--ink-soft); }
 
 .lab h3 { font-size: var(--text-h3); }
 .lab .readout { min-height: 5em; align-content: start; }
@@ -109,3 +109,4 @@ pre.k-live { white-space: pre-wrap; overflow-wrap: anywhere; }
 .k-part-tip { display: grid; gap: var(--space-2); }
 .k-part-tip p { margin: 0; }
 .table { --under: var(--paper); background: linear-gradient(to right, var(--under) 30%, transparent) 0 0 / 40px 100%, linear-gradient(to left, var(--under) 30%, transparent) 100% 0 / 40px 100%, radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 28%, transparent), transparent) 0 0 / 14px 100%, radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 28%, transparent), transparent) 100% 0 / 14px 100%; background-repeat: no-repeat; background-attachment: local, local, scroll, scroll; }
+@media (max-width: 520px) { table.worked th { font-size: inherit; } }

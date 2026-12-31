@@ -14,6 +14,7 @@ import course  # noqa: E402
 import formulas  # noqa: E402
 import stamp  # noqa: E402
 import highlight  # noqa: E402
+import markup  # noqa: E402
 import moments  # noqa: E402
 import terms  # noqa: E402
 import words  # noqa: E402
@@ -121,7 +122,7 @@ def build(folder: Path) -> list[Path]:
             built.append(out)
             continue
         src = folder / name.replace(".md", ".src.html")
-        src.write_text(page(folder, md, render(md)), encoding="utf-8")
+        src.write_text(markup.unbroken(page(folder, md, render(md))), encoding="utf-8")
         run = subprocess.run(["node", str(KIT / "math.mjs"), str(src), str(out), "--css", f"{chrome.relative_assets(folder)}/katex/katex.min.css"],
                              capture_output=True, text=True)
         errors = run.stderr.count("math error")

@@ -179,8 +179,8 @@ export default k => {
       sq(B.X(w6), B.Y(v6), 'l25-min', 4.5),
       T(B.x0, B.y0 - 30, 'objective, λ = 0.25', 'k-name'),
       T(B.x1, B.y1 + 36, 'w', 'k-tick', 'end'),
-      k.masked(B.X(0.88), B.Y(0.64), 'x = 0.1, solid', { anchor: 'end', cls: 'k-num' }),
-      k.masked(B.X(-0.42), B.Y(0.68), 'x = 0.6, dashed', { anchor: 'start', cls: 'k-tick' }),
+      k.masked(B.X(0.05), B.Y(0.63), 'x = 0.1: solid', { anchor: 'start', cls: 'k-num' }),
+      k.masked(B.X(0.05), B.Y(0.52), 'x = 0.6: dashed', { anchor: 'start', cls: 'k-tick' }),
       T(B.x0, B.y0 - 10, 'lowest at the kink: w = 0', 'k-num-accent'),
     ];
     return [...left, ...right];
@@ -257,7 +257,7 @@ export default k => {
     const boxes = ph
       ? [[16, 20, 288, 44], [16, 112, 288, 44], [16, 204, 288, 44]]
       : [[16, 24, 136, 46], [216, 24, 110, 46], [390, 24, 194, 46]];
-    const names = [['message x', '(2.4, 5)'], ['code', '(1, 0)'], ['reconstruction', 'centre μ₁ = (2.2, 5.0)']];
+    const names = [['message x', '(2.4, 5)'], ['code', '(1, 0)'], ['reconstruction', 'center μ₁ = (2.2, 5.0)']];
     const [b0, b1, b2] = boxes.map(([x, y, w, h], i) => k.box(x, y, w, h, { name: names[i][0], sub: names[i][1] }));
     const link = (a, b, lab) => {
       const [ax, ay, aw, ah] = boxes[a], [bx, by] = boxes[b];
@@ -266,12 +266,12 @@ export default k => {
         : [head(sl, [[ax + aw + 4, ay + ah / 2], [bx - 6, ay + ah / 2]], 'k-arrow'), T((ax + aw + bx) / 2, ay + ah / 2 - 8, lab, 'k-math', 'middle')];
     };
     const enc = step(1, 'the encoder ψ turns the message into a code', g({ anim: appear(0.2) }, b0, ...link(0, 1, 'ψ'), b1));
-    const dec = step(2, 'the decoder φ turns the code back into a point: the centre', g({ anim: appear(1.2) }, ...link(1, 2, 'φ'), b2));
+    const dec = step(2, 'the decoder φ turns the code back into a point: the center', g({ anim: appear(1.2) }, ...link(1, 2, 'φ'), b2));
     const nx = 16, ny = ph ? 290 : 128;
     const notes = [
       T(nx, ny, 'two ways to restrict the pair', 'k-tick'),
       T(nx, ny + 26, 'PCA', 'k-name'), T(nx + 44, ny + 26, 'k < d; ψ and φ', 'k-label'), T(nx + 44, ny + 44, 'are matrices W and U', 'k-label'),
-      T(nx, ny + 74, 'k-means', 'k-name'), T(nx + (ph ? 76 : 76), ny + 74, 'code has a single 1;', 'k-label'), T(nx + 76, ny + 92, 'φ returns that centre', 'k-label'),
+      T(nx, ny + 74, 'k-means', 'k-name'), T(nx + (ph ? 76 : 76), ny + 74, 'code has a single 1;', 'k-label'), T(nx + 76, ny + 92, 'φ returns that center', 'k-label'),
     ];
     const P = ph ? k.plot({ x: 60, y: 430, w: 236, h: 150, xs: [1.8, 4.1], ys: [-0.5, 6.5] })
       : k.plot({ x: 330, y: 112, w: 250, h: 150, xs: [1.8, 4.1], ys: [-0.5, 6.5] });
@@ -284,7 +284,7 @@ export default k => {
       T(P.X(A.mus[0][0]) + 14, P.Y(A.mus[0][1]) - 12, 'μ₁', 'k-label'),
       T(P.X(A.mus[1][0]) - 12, P.Y(A.mus[1][1]) - 6, 'μ₂', 'k-label', 'end'),
     ];
-    const misses = step(3, `every point sent to its centre: reconstruction error ${fmt(A.error)}`, g({ anim: appear(2.2) },
+    const misses = step(3, `every point sent to its center: reconstruction error ${fmt(A.error)}`, g({ anim: appear(2.2) },
       ...A.xs.map(([a, b], i) => { const [c, d] = A.mus[A.codes[i]]; return line(P.X(a), P.Y(b), P.X(c), P.Y(d), { cls: 'l25-miss' }); }),
       T(P.x1, P.y0 - 10, `reconstruction error ${fmt(A.error)}`, 'k-num-accent', 'end')));
     return [...notes, ...plotBase, enc, dec, misses];
@@ -347,8 +347,8 @@ export default k => {
       'With centering, unit range and standardization the 900,000-byte message sets the scale, and the five ordinary lengths pile up together. Clipping, the sigmoid and the logarithm keep them apart.',
       transforms),
     fig('autoencoder', [310, 640], 'k-means as an auto-encoder',
-      `Top: a pipeline. The message x = (2.4, 5) goes through the encoder ψ to the code (1, 0), then through the decoder φ to the reconstruction, centre μ₁ = (2.2, 5.0). Below left, two ways to restrict the pair: PCA, with k < d and ψ and φ the matrices W and U; k-means, with a code holding a single 1 and φ returning that centre. Below right: the six messages as dots in the plane of log₁₀ length and bangs, the two centres as squares, and a dotted line from each message to its centre; the reconstruction error is ${fmt(A.error)}. In motion: the encoding, the decoding, then every message joined to its centre.`,
-      `The k-means encoder writes down which centre is nearest, and the decoder returns that centre. The squared lengths of the dotted lines add up to the reconstruction error, ${fmt(A.error)}, which is the k-means cost.`,
+      `Top: a pipeline. The message x = (2.4, 5) goes through the encoder ψ to the code (1, 0), then through the decoder φ to the reconstruction, center μ₁ = (2.2, 5.0). Below left, two ways to restrict the pair: PCA, with k < d and ψ and φ the matrices W and U; k-means, with a code holding a single 1 and φ returning that center. Below right: the six messages as dots in the plane of log₁₀ length and bangs, the two centers as squares, and a dotted line from each message to its center; the reconstruction error is ${fmt(A.error)}. In motion: the encoding, the decoding, then every message joined to its center.`,
+      `The k-means encoder writes down which center is nearest, and the decoder returns that center. The squared lengths of the dotted lines add up to the reconstruction error, ${fmt(A.error)}. With each center moved to the exact average of its group it would be 2.84, the k-means cost.`,
       autoencoder, 3),
   ];
 };

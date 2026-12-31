@@ -1,0 +1,118 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+filter method:
+  also: [filter methods]
+  kind: idea
+  tip: "Score every feature on its own, ignoring the others, and keep the best scores."
+forward greedy selection:
+  also: [greedy selection]
+  kind: idea
+  tip: "Start with no features, and keep adding the one that helps most next to those you have."
+backward elimination:
+  kind: idea
+  tip: "Start with every feature, and keep removing the one you’d miss least."
+sparse:
+  kind: idea
+  tip: "Mostly zeros."
+  formal: A vector with few nonzero entries.
+regularization weight:
+  also: [regularization parameter]
+  kind: idea
+  tip: "The price per unit in the penalty. A bigger one holds the weights tighter."
+soft thresholding:
+  kind: idea
+  tip: "Move a number towards zero by a fixed amount, and stop at zero."
+  formal: \(\operatorname{sign}(x)\max\{|x| - \lambda, 0\}\).
+LASSO:
+  kind: idea
+  tip: "Least squares plus a price on the total absolute weight, which sets some weights to exactly zero."
+coordinate descent:
+  kind: idea
+  tip: "Improve one weight at a time while the others stay put, and go round again."
+normalization:
+  kind: idea
+  tip: "Putting features on comparable scales."
+clipping:
+  kind: idea
+  tip: "Cutting every value beyond a limit back to the limit."
+auto-encoder:
+  also: [auto-encoders]
+  kind: idea
+  tip: "One function turns a thing into a code, another turns the code back, and the two are fitted so that little is lost."
+dictionary learning:
+  kind: idea
+  tip: "Letting the data choose a list of building blocks, so each message is described by a few of them."
+reconstruction error:
+  kind: idea
+  tip: "How far what you rebuild from the code is from what you started with."
+residual:
+  kind: idea
+  tip: "The part of the labels that the features chosen so far don’t explain yet."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["25"]
+  tip: "“rho”: Pearson’s correlation between a feature and the label, from −1 to 1."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  tip: "“theta”: numbers you fit to data, such as a threshold or a list of coefficients."
+"formula norm 0":
+  tex: \|\mathbf w\|_0
+  kind: symbol
+  tip: "How many weights are not zero, so how many features the rule reads."
+"formula norm 1":
+  tex: \|\mathbf w\|_1
+  kind: symbol
+  tip: "The total absolute weight: add up the sizes of all the weights."
+weight:
+  also: [weights]
+  kind: idea
+  tip: "A number that says how strongly one thing counts, such as how hard a feature pushes the answer."
+weight vector:
+  also: [weight vectors]
+  kind: idea
+  tip: "The weights listed together, one for each feature."
+"formula count":
+  tex: \times\ 4^k \times 2^k \times (20k + 1)
+  kind: symbol
+  only: ["25"]
+  tip: "Four forms for each feature read, two signs for each, and 20k + 1 cut-offs to try."
+"formula count in full":
+  tex: |\mathcal H_k| \le \binom dk \cdot 4^k \cdot 2^k \cdot (20k + 1)
+  kind: symbol
+  only: ["25"]
+  tip: "At most this many filters read k features: ways to pick them, times four forms each, times two signs each, times the cut-offs."
+"symbol n k":
+  symbol: "N_k"
+  kind: symbol
+  only: ["25"]
+  tip: "The number of filters that read exactly k features, counting every form, sign and cut-off."
+"formula one minus rho":
+  tex: 1 - \rho^2
+  kind: symbol
+  only: ["25"]
+  tip: "The share of the labels’ variation that the best line in this feature leaves unexplained."
+"symbol lambda":
+  symbol: "λ"
+  kind: symbol
+  only: ["25"]
+  tip: "“lambda”: the price per unit of weight in the penalty."
+"formula l1 sum":
+  tex: \|\mathbf w\|_1 = \sum_i |w_i|
+  kind: symbol
+  tip: "The total absolute weight: add up the sizes of all the weights, ignoring their signs."
+"formula squared price":
+  tex: \lambda w^2
+  kind: symbol
+  only: ["25"]
+  tip: "The squared price: lambda times the weight squared. Tiny weights cost almost nothing."
+"formula delta k":
+  tex: \delta_k = \delta/2^k
+  kind: symbol
+  only: ["25"]
+  tip: "Filters with k features get this share of the failure budget. The shares add up to no more than the whole."
+"formula margin growth":
+  tex: \sqrt{k \log d / m}
+  kind: symbol
+  only: ["25"]
+  tip: "How the margin grows: with the features used, only with the logarithm of the features available, and it shrinks with more labels."

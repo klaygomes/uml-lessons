@@ -1,0 +1,16 @@
+<div class="lab" id="lab-arrows">
+  <p class="note">Drag the tips of the three arrows. Each message goes to the folder whose arrow gives it the largest score, so both direction and length count. Arrows are drawn three times their length. <span class="keys-only">With a keyboard: Tab to the drawing, press 1, 2 or 3 to pick an arrow, then use the arrow keys.</span></p>
+  <canvas data-k="stage" class="stage" tabindex="0" role="img"></canvas>
+  <div class="key">
+    <span><i class="k-handle"></i>arrow tip</span>
+    <span><i class="k-tie"></i>two top scores tie</span>
+    <span><i class="k-miss"></i>misfiled message</span>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div class="result" data-k="result"></div>
+    <p data-k="why"></p>
+  </div>
+  <div class="row">
+    <button type="button" data-k="reset">Reset</button>
+  </div>
+</div>

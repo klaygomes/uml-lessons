@@ -7,6 +7,7 @@
 .lab button.k-primary:disabled:hover { background: var(--input); border-color: var(--input); }
 .act2 { display: grid; }
 .act2 button.k-primary { justify-self: start; padding: var(--space-4) var(--space-6); font-size: var(--text-h3); line-height: var(--leading-ui); }
+.lab .k-body:not([hidden]) { display: grid; gap: var(--space-4); }
 .lab .story { font-weight: var(--weight-medium); }
 .lab p, .lab .k-q, .lab .k-feedback { max-width: var(--layout-measure); }
 .lab .task { display: grid; gap: var(--space-2); }
@@ -44,7 +45,6 @@
 .key .k-pulse { width: var(--space-4); height: var(--space-3); border: var(--line-strong) solid var(--ink); border-bottom: 0; }
 .key .k-bracket { width: var(--space-4); height: var(--space-2); border: var(--line-strong) solid var(--ink); border-top: 0; }
 .key .k-bracket-in { width: var(--space-4); height: var(--space-2); border: var(--line-strong) solid var(--input); border-top: 0; }
-.key .k-pin { width: var(--space-4); height: var(--space-3); border: var(--line-strong) dashed var(--input); border-bottom: 0; }
 .key .k-cut { width: var(--space-5); height: 0; border-top: var(--line-strong) dashed var(--ink-soft); }
 .key .k-up { width: var(--space-2); height: var(--space-3); background: var(--ink); }
 .key .k-down { width: var(--space-2); height: var(--space-3); background: var(--ink-soft); }
@@ -58,21 +58,23 @@
   .k-ask .row { display: grid; grid-template-columns: 1fr 1fr; }
   .lab table.k-feat button { min-height: calc(var(--space-10) + var(--space-1)); min-width: 0; padding: var(--space-2); }
   .lab table.k-feat select { padding: var(--space-2) var(--space-1); max-width: 5.5em; }
-  .lab table.k-feat th, .lab table.k-feat td, .lab table.k-board th, .lab table.k-board td { padding-right: var(--space-2); }
+  .lab table.k-feat th, .lab table.k-feat td, .lab table.k-board th, .lab table.k-board td { padding-right: var(--space-1); }
+  .lab table.k-board td:first-child { overflow-wrap: anywhere; }
   .lab .result { font-size: var(--text-small); }
   .lab table.k-feat, .lab table.k-board { font-size: var(--text-small); }
 }
 </style>
 <template id="fs-lab">
+  <div class="k-predict" data-k="ask"></div>
+  <div class="k-body" data-after="go">
   <div class="task" data-k="task" hidden>
     <p class="story" data-k="task-text"></p>
     <p class="k-streak" data-k="streak"></p>
   </div>
-  <div class="k-predict" data-k="ask"></div>
   <p class="note" data-k="world-note"></p>
   <div data-k="explore-controls">
     <div class="k-group" role="group" aria-label="Method" data-k="methods"><span>Method</span></div>
-    <div class="control">
+    <div class="control" data-after="moved">
       <label data-for="in-m">Training messages, m <output data-k="out-m">500</output></label>
       <input type="range" data-k="in-m" min="20" max="500" step="10" value="500">
       <div class="ends" aria-hidden="true"><span>20</span><span>500</span></div>
@@ -84,7 +86,7 @@
     <div class="table">
       <table class="k-feat">
         <caption class="note" data-k="feat-cap"></caption>
-        <thead><tr><th scope="col">Feature</th><th scope="col">Score ρ</th><th scope="col">Transform</th><th scope="col">Use</th></tr></thead>
+        <thead><tr><th scope="col">Feature</th><th scope="col">Score ρ</th><th scope="col">Form</th><th scope="col">Use</th></tr></thead>
         <tbody data-k="feat"></tbody>
       </table>
     </div>
@@ -98,8 +100,8 @@
   </div>
   <div class="table" data-k="log-wrap" hidden>
     <table class="k-board">
-      <caption class="note">Your fits this week</caption>
-      <thead><tr><th scope="col">Features</th><th scope="col">L_S</th><th scope="col">Gap</th><th scope="col">Certificate</th></tr></thead>
+      <caption class="note">Your fits this week: training error, margin, and their total, the certificate</caption>
+      <thead><tr><th scope="col">Features</th><th scope="col">Error</th><th scope="col">Margin</th><th scope="col">Total</th></tr></thead>
       <tbody data-k="log"></tbody>
     </table>
   </div>
@@ -112,12 +114,12 @@
   <div class="row" data-k="actions">
     <button type="button" class="k-primary" data-k="fit" hidden>Fit and certify</button>
     <button type="button" class="k-primary" data-k="next" hidden>Next week</button>
-    <button type="button" data-k="resample">Resample</button>
-    <button type="button" data-k="hundred">Draw 100 samples</button>
-    <button type="button" data-k="pin">Pin this</button>
+    <button type="button" data-k="resample" data-after="moved">Resample</button>
+    <button type="button" data-k="hundred" data-after="moved">Draw 100 samples</button>
     <button type="button" class="quiet k-toggle" data-k="pause" aria-pressed="false">Pause the motion</button>
-    <button type="button" class="quiet" data-k="another" hidden>Try another three weeks</button>
+    <button type="button" class="quiet" data-k="another" hidden>Keep playing</button>
   </div>
   <p class="jump" data-k="jump"><a href="#fix-the-bug">Ready for the real bug? Jump to the challenge.</a></p>
+  </div>
 </template>
 <div class="lab" id="lab"></div>

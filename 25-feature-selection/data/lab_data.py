@@ -11,17 +11,15 @@ PAGE = HERE.parent / "3-page"
 
 D_WORDS, M, FRESH, DELTA, TARGET = 20_000, 2_000, 20_000, 0.05, 0.19
 D_ALL = D_WORDS + 2
-JUNK_IDS = (19_997, 19_998, 19_999)
+FREE, FIRST, COPY, UNSUB = 19_996, 19_997, 19_998, 19_999
+PLANTED = (FREE, FIRST, COPY, UNSUB)
 SHOWN_WORDS = 6
-POOL = range(1, 41)
-WEEKS = 6
-JUNK_NAMES = [
-    ("winner", "claim", "verify"), ("prize", "urgent", "refund"), ("bonus", "wire", "unlock"),
-    ("lottery", "agent", "transfer"), ("deal", "expires", "reward"), ("casino", "payout", "voucher"),
-]
+SEEDS = range(1, 7)
+WEEKS = len(SEEDS)
+PAIRS = [("winner", "claim"), ("prize", "verify"), ("lottery", "transfer"),
+         ("bonus", "unlock"), ("casino", "payout"), ("deal", "expires")]
 PLAIN_NAMES = ["meeting", "lunch", "report", "monday", "update", "photos", "notes", "travel", "budget",
-               "draft", "agenda", "friday", "thanks", "review", "garden", "school", "invoice", "weekend",
-               "project", "minutes", "parking", "coffee", "office", "slides", "dinner", "summer"]
+               "draft", "agenda", "friday"]
 TRANSFORMS = ("raw", "unit", "log", "clip")
 
 
@@ -43,25 +41,35 @@ def gap(k):
 def week(seed):
     rng = random.Random(seed)
     cum, total = [], 0.0
-    for r in range(1, D_WORDS + 1):
+    for r in range(1, D_WORDS - len(PLANTED) + 1):
         total += 1 / r
         cum.append(total)
 
-    def message():
+    def message(background):
         junk = rng.random() < 0.4
-        words = set(rng.choices(range(D_WORDS), cum_weights=cum, k=100))
-        for j in JUNK_IDS:
-            if rng.random() < (0.6 if junk else 0.03):
-                words.add(j)
-        length = round((1000 if junk else 4000) * exp(0.6 * rng.gauss(0, 1)))
+        if junk:
+            prize = rng.random() < 0.3
+            free, footer, median = 0.98, 0.98 if prize else 0.01, 800
+        else:
+            news = rng.random() < 0.3
+            prize = rng.random() < 0.005
+            free, footer, median = (0.98, 0.98, 800) if news else (0.2, 0.01, 8000)
+        words = set(rng.choices(range(len(cum)), cum_weights=cum, k=100)) if background else set()
+        if rng.random() < free:
+            words.add(FREE)
+        if prize:
+            words |= {FIRST, COPY}
+        if rng.random() < footer:
+            words.add(UNSUB)
+        length = round(median * exp(0.6 * rng.gauss(0, 1)))
         if rng.random() < 0.02:
             length *= 300
         volume = round(1e5 * exp(1.5 * rng.gauss(0, 1)))
-        label = junk if rng.random() >= 0.02 else not junk
+        label = junk if rng.random() >= 0.01 else not junk
         return int(label), words, max(1, length), max(1, volume)
 
-    train = [message() for _ in range(M)]
-    fresh = [message() for _ in range(FRESH)]
+    train = [message(True) for _ in range(M)]
+    fresh = [message(False) for _ in range(FRESH)]
     n_with, n_junk_with = [0] * D_WORDS, [0] * D_WORDS
     for y, words, _, _ in train:
         for j in words:
@@ -78,8 +86,14 @@ def week(seed):
         rho = (n * sxy - a * sy) / sqrt((n * a - a * a) * (n * n - sy * sy))
         scores.append((-abs(rho), j, rho))
     scores.sort()
-    shown = [(j, rho) for _, j, rho in scores[:SHOWN_WORDS]]
-    return {"seed": seed, "train": train, "fresh": fresh, "shown": shown, "junk": junk_total}
+    best = [(j, rho) for _, j, rho in scores[:SHOWN_WORDS - 1]]
+    unsub = next((j, rho) for _, j, rho in scores if j == UNSUB)
+    rank = 1 + [j for _, j, _ in scores].index(UNSUB)
+    whole = cum[-1]
+    chance = {j: 1 - (1 - (cum[j] - (cum[j - 1] if j else 0)) / whole) ** 100 for j, _ in best if j not in PLANTED}
+    for _, words, _, _ in fresh:
+        words.update(j for j, p in chance.items() if rng.random() < p)
+    return {"seed": seed, "train": train, "fresh": fresh, "shown": best + [unsub], "junk": junk_total, "rank": rank}
 
 
 def pearson(v, y):
@@ -170,14 +184,13 @@ def label(w, config, names):
 
 
 def survey(w, fresh=False):
-    junk_rows = [i for i, (j, _) in enumerate(w["shown"]) if j in JUNK_IDS]
     passing, rows = [], {}
     for c in configs(w):
         r = score(w, c, fresh)
         if r["cert"] <= TARGET:
             passing.append(c)
         rows[c] = r
-    return junk_rows, passing, rows
+    return passing, rows
 
 
 def key(config):
@@ -235,10 +248,9 @@ def act1():
 
 
 def names_for(w, idx):
-    jn = JUNK_NAMES[idx]
-    shift = (idx * 5) % len(PLAIN_NAMES)
-    plain = iter(PLAIN_NAMES[shift:] + PLAIN_NAMES[:shift])
-    return [jn[JUNK_IDS.index(j)] if j in JUNK_IDS else next(plain) for j, _ in w["shown"]]
+    planted = {FREE: "free", FIRST: PAIRS[idx][0], COPY: PAIRS[idx][1], UNSUB: "unsubscribe"}
+    plain = iter(PLAIN_NAMES[2 * idx % len(PLAIN_NAMES):] + PLAIN_NAMES[:2 * idx % len(PLAIN_NAMES)])
+    return [planted[j] if j in planted else next(plain) for j, _ in w["shown"]]
 
 
 def main():
@@ -246,42 +258,35 @@ def main():
     a1 = act1()
     print("act 1 population risks:", a1["risks"])
     print(f"act 1 link kept at k = 4, m = 500: {a1['link_kept_k4_m500']:.4f} (2/31 = {a1['two_in_31']:.4f})")
-    words3 = (("word", 0), ("word", 1), ("word", 2))
-    good = words3 + (("length", "log"),)
-    chosen = []
-    for seed in POOL:
-        if len(chosen) == WEEKS:
-            break
-        w = prepare(week(seed))
-        junk_rows, passing, rows = survey(w)
-        ok = junk_rows == [0, 1, 2] and passing == [good]
-        print(f"seed {seed}: junk rows {junk_rows}, {len(passing)} passing, words+log {rows[good]['cert']:.4f}, "
-              f"words {rows[words3]['cert']:.4f}{'' if ok else ', skipped'}")
-        if ok:
-            chosen.append(w)
+    chosen = [prepare(week(seed)) for seed in SEEDS]
     data = {"m": M, "delta": DELTA, "target": TARGET, "d": D_ALL, "fresh": FRESH, "weeks": []}
     summary, erm_table = [], {}
     for idx, w in enumerate(chosen):
         names = names_for(w, idx)
-        _, _, rows = survey(w, fresh=True)
+        ids = [j for j, _ in w["shown"]]
+        passing, rows = survey(w, fresh=True)
+        at = {j: ("word", i) for i, j in enumerate(ids)}
+        plans = {
+            "three best scores": [FREE, FIRST, COPY],
+            "prize word, unsubscribe": [FIRST, UNSUB],
+            "free, prize word, unsubscribe": [FREE, FIRST, UNSUB],
+        }
         tbl = {}
-        for cfg in [words3[:2], words3, words3 + (("length", "raw"),), words3 + (("length", "unit"),),
-                    words3 + (("length", "clip"),), good, words3[:2] + (("length", "log"),),
-                    words3 + (("length", "log"), ("volume", "log")), (("word", 0), ("word", 1), ("word", 2), ("word", 3), ("length", "log")),
-                    words3[:2] + (("length", "clip"),), words3 + (("length", "clip"), ("volume", "raw"))]:
-            r = rows[cfg]
-            tbl[label(w, cfg, names)] = {k: round(r[k], 4) for k in ("ls", "gap", "cert", "fresh")}
+        for plan, words in plans.items():
+            base = tuple(sorted((at[j] for j in words), key=lambda f: f[1]))
+            for extra in [()] + [(("length", tr),) for tr in TRANSFORMS]:
+                r = rows[base + extra]
+                tbl[label(w, base + extra, names)] = {k: round(r[k], 4) for k in ("ls", "gap", "cert", "fresh")}
         lengths = [m[2] for m in w["train"]]
         ys = [2 * m[0] - 1 for m in w["train"]]
         rho_len, rho_vol = pearson(lengths, ys), pearson([m[3] for m in w["train"]], ys)
-        best_other = min((r["cert"], key(c)) for c, r in rows.items() if c != good)
-        summary.append({"seed": w["seed"], "junk": w["junk"], "words": names,
+        best = min((r["cert"], label(w, c, names)) for c, r in rows.items())
+        summary.append({"seed": w["seed"], "junk": w["junk"], "words": names, "unsubscribeRank": w["rank"],
                         "rho": [round(r, 4) for _, r in w["shown"]],
                         "rhoLength": round(rho_len, 4), "rhoVolume": round(rho_vol, 4),
                         "lengthRange": [min(lengths), max(lengths)],
-                        "clipAtCap": sum(f >= 1000 for f in lengths),
-                        "bestOther": [round(best_other[0], 4), best_other[1]], "table": tbl})
-        ids = [j for j, _ in w["shown"]]
+                        "passing": len(passing), "best": [round(best[0], 4), best[1]],
+                        "passingAll": sorted(label(w, c, names) for c in passing), "table": tbl})
         data["weeks"].append({
             "seed": w["seed"], "names": names, "rho": [r for _, r in w["shown"]],
             "rhoLength": rho_len, "rhoVolume": rho_vol, "junk": w["junk"],
@@ -290,6 +295,7 @@ def main():
             "fresh": {key(c): r["fresh_err"] for c, r in rows.items()},
         })
         erm_table[str(w["seed"])] = {key(c): [r["err"], r["s"], r["t"]] for c, r in rows.items()}
+        print("week", idx + 1, "done", flush=True)
     out = {"act1": a1, "gaps": {k: round(gap(k), 4) for k in range(1, 6)}, "weeks": summary}
     files = {
         HERE / "lab.json": json.dumps(out, indent=1, ensure_ascii=False) + "\n",

@@ -37,11 +37,12 @@
     const explore = mode === 'explore', canvas = $('stage');
     const st = {
       predicted: false, paused: false, anim: null,
-      method: 'filter', k: 4, m: 500, picks: new Set([1, 2]), seed: SEED0, pin: null, tally: null,
+      method: 'filter', k: 4, m: 500, picks: new Set([1, 2]), seed: SEED0, tally: null,
       start: 0, wi: 0, streak: 0, fits: 0, words: new Set(), use: { length: false, volume: false }, tr: { length: 'raw', volume: 'raw' },
       last: null, prev: null, log: [], done: [], phase: 'fit', solved: false,
     };
     let cur = null, prevKept = new Set(), stage = null, loop = null;
+    const show = K.hold(host);
 
     const line = (el, html, cls) => { const d = document.createElement('div'); d.innerHTML = html; if (cls) d.className = cls; el.append(d); return d; };
     const para = (el, text, cls) => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; el.append(p); return p; };
@@ -75,7 +76,6 @@
       for (let i = 0; i < F.N; i++) {
         const { x, w } = slot(i), r = cur.rho[i];
         const frac = clamp((t - 0.012 * i) / 0.3);
-        if (st.pin) pen.line(pulse(x, w, Y(st.pin.rho[i]), y0), c.input, 1.5, [3, 3]);
         partial(pen, pulse(x, w, Y(r), y0), frac, i < 3 ? c.ink : c.soft, i < 3 ? 2 : 1);
         if (i < 3 && frac >= 1) {
           const ty = r >= 0 ? Y(r) - 6 : Y(r) + 15;
@@ -124,10 +124,10 @@
       line(out, `Scores: link <b>${f2(r.rho[0])}</b>, old <b>${f2(r.rho[1])}</b>, bangs <b>${f2(r.rho[2])}</b>; best noise word <b>${f2(r.rho[noiseBest])}</b>. Link ranks ${r.linkRank} of 33.`);
       const riskCls = r.risk < 1e-9 ? 'k-pass' : 'changed';
       line(out, `Training square loss <b>${f4(r.fit.train)}</b> · true risk <b class="${riskCls}">${f4(r.risk)}</b>`);
-      if (r.m <= 60) para(why, `At m = ${r.m}, chance scores are large: the best noise word reaches ${f2(nb)}${aboveBangs ? ', above bangs, so it takes bangs’s place' : ''}.`);
+      if (r.m <= 60) para(why, `At m = ${r.m}, chance scores are large: the best noise word reaches ${f2(nb)}${aboveBangs ? ', which outranks bangs' : ''}.`);
       else if (aboveBangs) para(why, `At m = ${r.m}, a noise word still outscores bangs in this sample (${f2(nb)} against ${f2(Math.abs(r.rho[2]))}).`);
-      else if (r.m < 300) para(why, `At m = ${r.m}, old and bangs stand clear of the noise words, which score at most ${f2(nb)}. Link sits among them.`);
-      else para(why, `At m = ${r.m}, the scores sit close to their values on the whole population: old 0.71, bangs 0.50, link and every noise word 0. Among those 31 near-zero features the order is a lottery.`);
+      else if (r.m < 300) para(why, `At m = ${r.m}, old and bangs outscore every noise word; the best of those reaches ${f2(nb)}. Link’s score is ${f2(Math.abs(r.rho[0]))}.`);
+      else para(why, `At m = ${r.m}, the scores sit close to their values on the whole population: old 0.71, bangs 0.50, link and every noise word 0. Among those 31 features, the order is down to chance.`);
       const has = i => r.kept.includes(i);
       let ctx = '';
       if (has(0) && has(1)) ctx = ': link and old rebuild the label exactly, y = link + 2·old';
@@ -135,24 +135,23 @@
       else if (has(1)) ctx = ': without link, old leaves part of the label unexplained';
       para(why, `On these features the best fit on the whole population has true risk ${f4(r.best)}${ctx}. This sample’s fit reaches ${f4(r.risk)}.`);
       if (st.tally) para(why, `Link was kept in ${st.tally.kept} of the last ${st.tally.total} samples at m = ${st.tally.m} with k = ${st.tally.k}.`);
-      if (st.pin) para(why, `Pinned, dashed: ${st.pin.text}. Now: true risk ${f4(r.risk)}.`);
       canvas.setAttribute('aria-label', `Pearson scores of 33 features on a sample of ${r.m} messages. Kept: ${names}. Link scores ${f2(r.rho[0])} and ranks ${r.linkRank} of 33. True risk ${f4(r.risk)}.`);
     }
 
     function setupExplore() {
       $('world-note').textContent = 'Each message has 33 features. Link and the label y (+1 junk, −1 keep) are fair ±1 coins; old = (y − link)/2; bangs agrees with y three times in four; the 30 noise words are fair ±1 coins unrelated to everything. Each pulse is one feature’s Pearson score ρ on the current sample, and ties in |ρ| are broken at random. True risk is the fitted line’s average square loss on the whole population, computed exactly.';
-      $('key').innerHTML = '<span><i class="k-pulse"></i>a feature’s score ρ on this sample</span><span data-k="key-kept"><i class="k-bracket"></i>kept by the filter method</span><span data-k="key-cut"><i class="k-cut"></i>the keep line: |ρ| of the last feature kept</span><span data-k="key-pin" hidden><i class="k-pin"></i>the pinned sample</span>';
+      $('key').innerHTML = '<span><i class="k-pulse"></i>a feature’s score ρ on this sample</span><span data-k="key-kept"><i class="k-bracket"></i>kept by the filter method</span><span data-k="key-cut"><i class="k-cut"></i>the keep line: |ρ| of the last feature kept</span>';
       const methods = $('methods');
       [['filter', 'Filter method'], ['hand', 'Pick by hand']].forEach(([v, label]) => {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.v = v;
-        b.addEventListener('click', () => { st.method = v; st.tally = null; sync(); computeExplore(); });
+        b.addEventListener('click', () => { st.method = v; st.tally = null; show('moved'); sync(); computeExplore(); });
         methods.append(b);
       });
       const ks = $('ks');
       [1, 2, 3, 4].forEach(k => {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = String(k); b.dataset.v = k;
         b.setAttribute('aria-label', `Keep the top ${k}`);
-        b.addEventListener('click', () => { st.k = k; st.tally = null; sync(); computeExplore(); });
+        b.addEventListener('click', () => { st.k = k; st.tally = null; show('moved'); sync(); computeExplore(); });
         ks.append(b);
       });
       const picks = $('picks');
@@ -173,10 +172,6 @@
         st.seed += 100; st.tally = { kept, total: 100, m: st.m, k: st.k };
         computeExplore();
       });
-      $('pin').addEventListener('click', () => {
-        st.pin = { rho: cur.rho.slice(), text: `m = ${cur.m}, ${cur.method === 'filter' ? `top ${cur.k}` : 'picked by hand'}, keeping ${cur.kept.map(LABEL).join(', ') || 'nothing'}, true risk ${f4(cur.risk)}` };
-        sync(); renderExplore(); stage.redraw();
-      });
       $('fit').remove(); $('next').remove(); $('another').remove(); $('fix-controls').remove();
       $('log-wrap').remove(); $('win').remove(); $('task').remove();
       K.ask($('ask'), {
@@ -188,9 +183,9 @@
           half: 'Count the features competing for the two spare places, and ask which of them the filter can tell apart.',
           never: 'Exactly 0 is link’s correlation on the whole population. On a sample, its score and every noise word’s score wobble around 0.',
         },
-        explain: 'To the filter method, link is one more fair coin that ignores the label, exactly like each noise word, so on any sample their scores come out in a random order and link takes one of the two spare places with chance 2/31, about 6%. Set k = 4 and draw 100 samples to watch it.',
-        onSolved: () => { st.predicted = true; document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' })); sync(); renderExplore(); },
-        focusAfter: () => $('hundred'),
+        explain: 'To the filter method, link is one more fair coin that ignores the label, exactly like each noise word, so on any large sample their scores come out in a random order and link takes one of the two spare places with chance 2/31, about 6%. Click k = 4 again and draw 100 samples to watch it.',
+        onSolved: () => { st.predicted = true; show('go'); document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' })); sync(); renderExplore(); },
+        focusAfter: () => $('ks').querySelector('[data-v="4"]'),
       });
       sync();
       computeExplore(false);
@@ -200,7 +195,7 @@
       if (explore) {
         const lock = !st.predicted;
         host.querySelectorAll('[data-k="explore-controls"] button, [data-k="explore-controls"] input').forEach(el => { el.disabled = lock; });
-        ['resample', 'hundred', 'pin'].forEach(k => { $(k).disabled = lock; });
+        ['resample', 'hundred'].forEach(k => { $(k).disabled = lock; });
         if (st.method !== 'filter') $('hundred').disabled = true;
         $('methods').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === st.method)));
         $('ks').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === st.k)));
@@ -209,7 +204,6 @@
         $('out-m').textContent = String(st.m);
         $('key-kept').innerHTML = st.method === 'filter' ? '<i class="k-bracket"></i>kept by the filter method' : '<i class="k-bracket-in"></i>kept by you';
         $('key-cut').hidden = st.method !== 'filter';
-        $('key-pin').hidden = !st.pin;
       } else syncFix();
       $('pause').setAttribute('aria-pressed', String(st.paused));
     }
@@ -227,7 +221,7 @@
       const { pen, c } = s, W = s.w, H = s.h, fs = css('--text-fig'), pad = 10;
       const res = st.last, t = progress();
       const hb = W < 560 ? 126 : 112, y0 = 22 + hb - 56;
-      pen.text('Your features: |ρ| after transforming', pad, 14, { align: 'left', color: c.soft, size: fs, font: 'ui' });
+      pen.text('Your features: score ρ after transforming', pad, 14, { align: 'left', color: c.soft, size: fs, font: 'ui' });
       const sw = (W - 2 * pad) / 5;
       for (let j = 0; j < 5; j++) {
         const x = pad + j * sw, f = res && res.cfg[j];
@@ -243,7 +237,7 @@
         if (kept) bracket(pen, x + 4, sw - 8, y0 + 8, c.ink);
         const wk = week();
         pen.text(f.kind === 'word' ? wk.names[f.arg] : NUMERIC[f.kind].name, x + sw / 2, y0 + 24, { color: c.ink, size: fs, font: 'ui', weight: 500 });
-        pen.text(f.kind === 'word' ? '0 or 1' : f.arg, x + sw / 2, y0 + 39, { color: c.soft, size: fs });
+        pen.text(f.kind === 'word' ? '0/1' : f.arg, x + sw / 2, y0 + 39, { color: c.soft, size: fs });
       }
       const top = 22 + hb + 14, bottom = H - 34, ys0 = (top + bottom) / 2;
       if (!res) {
@@ -288,34 +282,34 @@
       pen.text('signed sum', (X(0) + X(k)) / 2, bottom + 14, { color: c.soft, size: fs, font: 'ui' });
       const xt = X(clamp(res.theta, lo, hi));
       pen.line([[xt, top + 4], [xt, bottom]], c.ink, 1.5);
-      pen.text(`θ = ${f1(res.theta)}`, xt + 4, top + 12, { align: 'left', color: c.ink, size: fs });
+      pen.text(`cut ${f1(res.theta)}`, xt + 4, top + 12, { align: 'left', color: c.ink, size: fs });
     }
 
     function setupFix() {
-      $('resample').remove(); $('hundred').remove(); $('pin').remove(); $('jump').remove(); $('explore-controls').remove();
+      $('resample').remove(); $('hundred').remove(); $('jump').remove(); $('explore-controls').remove();
       $('fix-controls').hidden = false; $('task').hidden = false;
       $('fit').hidden = false;
-      $('world-note').textContent = 'The real stream: 20,000 words, the length in bytes and the sender volume. Choose up to five features and a transformation for each number. The lab fits a sign for each feature and a threshold θ from −k to k in steps of 0.1, keeping the pair with the smallest training error L_S on this week’s 2,000 labels, and adds the gap for k features (δ = 0.05, shared over k as δ/2^k). A week ships when L_S + gap ≤ 0.19. Three fits a week; three certified weeks in a row fix the bug.';
-      $('key').innerHTML = '<span><i class="k-pulse"></i>a chosen feature’s |ρ| after its transformation</span><span><i class="k-bracket"></i>kept from your last fit</span><span><i class="k-up"></i>junk, above the line</span><span><i class="k-down"></i>keep, below</span><span><i class="k-miss"></i>misfiled</span><span><i class="k-theta"></i>the fitted threshold θ</span>';
+      $('world-note').textContent = 'Choose up to five features, and a form for each number. The lab gives each one a sign, + or −, and picks the cut-off with the fewest mistakes on this week’s 2,000 labels. The certificate is that training error plus the margin, and it holds except with chance 0.05. A week ships at 0.19 or less. You get three fits a week, and three weeks in a row fix the bug. The lab has six weeks of mail, all as they were drawn.';
+      $('key').innerHTML = '<span><i class="k-pulse"></i>a chosen feature’s score after its transformation</span><span><i class="k-bracket"></i>kept from your last fit</span><span><i class="k-up"></i>junk, above the line</span><span><i class="k-down"></i>keep, below</span><span><i class="k-miss"></i>misfiled</span><span><i class="k-theta"></i>the fitted cut-off</span>';
       $('fit').addEventListener('click', doFit);
       $('next').addEventListener('click', () => { st.wi += 1; $('ask').hidden = true; newWeek(); $('feat').querySelector('button').focus(); });
       $('another').addEventListener('click', () => {
-        st.start = (st.start + IN_ROW) % DATA.weeks.length; st.wi = 0; st.streak = 0; st.done = []; st.solved = false;
+        st.start = (st.start + st.wi + 1) % DATA.weeks.length; st.wi = 0; st.streak = 0; st.done = []; st.solved = false;
         $('win').hidden = true; $('another').hidden = true; newWeek(); $('feat').querySelector('button').focus();
       });
       newWeek();
       const wk = week(), lens = wk.train.map(r => r[2]), junk = wk.junk;
       K.ask($('ask'), {
-        question: `This week has 2,000 labels, ${int(junk)} of them junk. You keep ${wk.names[0]}, ${wk.names[1]} and ${wk.names[2]} and add the length, raw, in bytes. What training error will the fitted filter have?`,
-        options: [['same', 'About 0.10, as with the words alone: the fit gives length a tiny weight'], ['lower', 'Below 0.10: length is informative'], ['keep', `${f4(junk / DATA.m)}: every message is called keep`], ['junk', `${f4(1 - junk / DATA.m)}: every message is called junk`]],
+        question: `This week has 2,000 labels, ${int(junk)} of them junk. You keep the words with the three best scores, ${wk.names[0]}, ${wk.names[1]} and ${wk.names[2]}, and add the length, raw, in bytes. What training error will the fitted filter have?`,
+        options: [['same', 'The same as with the words alone: the fit gives length a tiny weight'], ['lower', 'Lower than with the words alone: length is informative'], ['keep', `${f4(junk / DATA.m)}: every message is called keep`], ['junk', `${f4(1 - junk / DATA.m)}: every message is called junk`]],
         right: 'keep',
         hints: {
-          same: 'The lab fits a sign for each feature, + or −, and a threshold. It never fits a size.',
-          lower: 'Length is informative, but compare its size, hundreds to hundreds of thousands, with a word’s vote of 1.',
+          same: 'The lab fits a sign for each feature, + or −, and a cut-off. It never fits a size.',
+          lower: 'Length is informative, but compare its size, hundreds to millions, with a word’s vote of 1.',
           junk: 'Both calling everything junk and calling everything keep are on offer; the fit keeps whichever makes fewer mistakes.',
         },
-        explain: `Raw lengths run from ${int(Math.min(...lens))} to ${int(Math.max(...lens))} bytes, so the signed sum is the length give or take 3, far outside every threshold from −4 to 4. Signed −, every message is called keep; signed +, every one is junk. The fit takes keep and misfiles the ${int(junk)} junk messages: ${int(junk)}/2,000 = ${f4(junk / DATA.m)}. Now find a filter that certifies.`,
-        onSolved: () => { st.predicted = true; syncFix(); },
+        explain: `Raw lengths run from ${int(Math.min(...lens))} to ${int(Math.max(...lens))} bytes, so the signed sum is the length give or take 3, far outside every cut-off from −4 to 4. Signed −, every message is called keep; signed +, every one is junk. The fit takes keep and misfiles the ${int(junk)} junk messages: ${int(junk)}/2,000 = ${f4(junk / DATA.m)}. Now find a filter that certifies.`,
+        onSolved: () => { st.predicted = true; show('go'); syncFix(); },
         focusAfter: () => $('feat').querySelector('button'),
       });
       syncFix();
@@ -326,7 +320,7 @@
       st.fits = 0; st.log = []; st.words = new Set(); st.use = { length: false, volume: false }; st.tr = { length: 'raw', volume: 'raw' };
       st.last = null; st.prev = null; st.phase = 'fit';
       const body = $('feat'); body.replaceChildren();
-      $('feat-cap').textContent = 'This week’s six words with the highest filter-method score |ρ| on your 2,000 labels, then the two numbers. A word is 0 or 1.';
+      $('feat-cap').textContent = 'The five words with the best filter scores on this week’s 2,000 labels, one more your teammate insisted on, and the two numbers. A word is 0 or 1 (“0/1”).';
       const row = (name, rho, trCell, onUse, isOn) => {
         const tr = document.createElement('tr');
         const td = (content, cls) => { const d = document.createElement('td'); if (cls) d.className = cls; if (typeof content === 'string') d.textContent = content; else d.append(content); tr.append(d); return d; };
@@ -336,7 +330,7 @@
         b.addEventListener('click', () => { onUse(); syncFix(); });
         b.isOn = isOn; td(b); body.append(tr);
       };
-      wk.names.forEach((name, i) => row(name, wk.rho[i], '0 or 1', () => { st.words.has(i) ? st.words.delete(i) : st.words.add(i); }, () => st.words.has(i)));
+      wk.names.forEach((name, i) => row(name, wk.rho[i], '0/1', () => { st.words.has(i) ? st.words.delete(i) : st.words.add(i); }, () => st.words.has(i)));
       ['length', 'volume'].forEach(kd => {
         const sel = document.createElement('select'); sel.setAttribute('aria-label', `Transformation for ${NUMERIC[kd].name}`);
         F.TRANSFORMS.forEach(tr => { const o = document.createElement('option'); o.value = tr; o.textContent = { raw: 'raw', unit: 'unit range', log: 'log', clip: 'clip' }[tr]; sel.append(o); });
@@ -358,20 +352,32 @@
         b.disabled = !open || (!on && k >= 5);
       });
       $('feat').querySelectorAll('select').forEach(sel => { sel.value = st.tr[sel.dataset.sel]; sel.disabled = !open; });
-      $('count').textContent = k ? `${k} of at most 5 features chosen. The gap for k = ${k} is ${f4(F.gap(k, DATA.d, DATA.m, DATA.delta))}, so L_S must be at most ${f4(TARGET - F.gap(k, DATA.d, DATA.m, DATA.delta))}.` : 'No features chosen yet: at least one, at most five.';
+      $('count').textContent = k ? `${k} of at most 5 features chosen. With ${k} the margin is ${f4(F.gap(k, DATA.d, DATA.m, DATA.delta))}, so the training error must be at most ${f4(TARGET - F.gap(k, DATA.d, DATA.m, DATA.delta))}.` : 'No features chosen yet: at least one, at most five.';
       $('fit').disabled = !open || !k;
     }
 
     function analyse(wk, res, ls, gp, cert, fresh) {
-      const notes = [], cfg = res.cfg;
+      const notes = [], cfg = res.cfg, rows = wk.train;
+      const miss = res.sums.map((v, i) => (v > res.theta) !== (res.labels[i] === 1));
+      const keepMissed = miss.filter((m, i) => m && !res.labels[i]).length;
+      notes.push(`You misfile ${int(res.err)} messages: ${int(keepMissed)} keep and ${int(res.err - keepMissed)} junk.`);
+      const inMissed = wk.names.map((name, j) => ({ name, n: rows.filter((r, i) => miss[i] && (r[1] >> j) & 1).length })).sort((a, b) => b.n - a.n).slice(0, 2);
+      notes.push(`Among the misfiled, the listed words that turn up most are ${inMissed.map(w => `${w.name} (${int(w.n)})`).join(' and ')}.`);
       cfg.forEach(f => {
         if (f.kind === 'word') return;
-        const vals = wk.train.map(r => r[NUMERIC[f.kind].at]), nm = NUMERIC[f.kind].name;
+        const vals = rows.map(r => r[NUMERIC[f.kind].at]), nm = NUMERIC[f.kind].name;
         const sorted = vals.slice().sort((a, b) => a - b), med = sorted[sorted.length >> 1];
-        if (f.arg === 'raw') notes.push(`One feature’s values run into the thousands: your ${nm} runs from ${int(sorted[0])} to ${int(sorted[sorted.length - 1])}${NUMERIC[f.kind].unit}, so the ±1 votes of the others no longer matter and ${int(res.sums.filter(v => Math.abs(v) > res.k + 0.6).length)} of the 2,000 sums land past every threshold.`);
+        if (f.arg === 'raw') notes.push(`Raw numbers swamp the rest: your ${nm} runs from ${int(sorted[0])} to ${int(sorted[sorted.length - 1])}${NUMERIC[f.kind].unit}, and ${int(res.sums.filter(v => Math.abs(v) > res.k + 0.6).length)} of the 2,000 sums land past the edge of the cut-off range.`);
         if (f.arg === 'unit') notes.push(`The unit range on [0, 10,000,000] is set for the outliers: your ${nm} now has median ${F.transform('unit', med).toPrecision(2)}, so most values sit next to zero and barely move the sum.`);
-        if (f.arg === 'clip' && f.kind === 'length') notes.push(`Clipped at 1,000 bytes: ${int(vals.filter(v => v >= 1000).length)} of the 2,000 lengths sit at the cap of 1, junk and keep alike.`);
+        if (f.arg === 'clip' && f.kind === 'length') {
+          const at = junk => vals.filter((v, i) => v >= 1000 && res.labels[i] === junk).length;
+          notes.push(`Clipped at 1,000 bytes: ${int(at(0))} of the ${int(DATA.m - wk.junk)} keep messages and ${int(at(1))} of the ${int(wk.junk)} junk ones all sit at the cap of 1.`);
+        }
       });
+      const words = cfg.filter(f => f.kind === 'word');
+      words.forEach((a, i) => words.slice(i + 1).forEach(b => {
+        if (rows.every(r => ((r[1] >> a.arg) & 1) === ((r[1] >> b.arg) & 1))) notes.push(`${wk.names[a.arg]} and ${wk.names[b.arg]} travel together: every one of this week’s messages has both or neither, so the second tells you nothing new.`);
+      }));
       if (cfg.length > 1) {
         let best = null;
         cfg.forEach((f, j) => {
@@ -379,12 +385,14 @@
           const c = r.err / DATA.m + g;
           if (c < cert - 1e-9 && (!best || c < best.c)) best = { f, c, dl: r.err / DATA.m - ls, dg: gp - g };
         });
-        if (best) notes.push(`The gap grew by more than your training error fell: ${featName(wk, best.f)} adds ${f4(best.dg)} of gap but ${best.dl > 0 ? `lowers L_S by only ${f4(best.dl)}` : 'does not lower L_S at all'}. Without it the certificate would be ${f4(best.c)}.`);
+        if (best) notes.push(`${featName(wk, best.f)} doesn’t earn its place: it adds ${f4(best.dg)} of margin and ${best.dl > 0 ? `lowers the training error by only ${f4(best.dl)}` : 'does not lower the training error at all'}.`);
       }
-      notes.push(`L_S ${f4(ls)} plus the gap ${f4(gp)} for k = ${res.k} is ${f4(cert)}, above 0.19. With ${res.k} feature${res.k === 1 ? '' : 's'}, L_S must be at most ${f4(TARGET - gp)}: ${int(res.err)} misfiled is ${int(res.err - Math.floor((TARGET - gp) * DATA.m + 1e-9))} too many.`);
-      if (fresh <= 0.1) notes.push(`Its error on 20,000 fresh messages is ${f4(fresh)}. It may work on this mail, but nothing guarantees it on next week’s.`);
+      notes.push(`Training error ${f4(ls)} plus margin ${f4(gp)} is ${f4(cert)}, above 0.19. With ${res.k} feature${res.k === 1 ? '' : 's'} the training error must be at most ${f4(TARGET - gp)}: ${int(res.err - Math.floor((TARGET - gp) * DATA.m + 1e-9))} misfiled too many.`);
+      if (fresh <= 0.1) notes.push(`Its error on 20,000 fresh messages is ${f4(fresh)}. It may work on this mail, but this certificate doesn’t promise 0.19 or less.`);
       return notes;
     }
+
+    const wrapNote = () => ((st.start + st.wi + 1) % DATA.weeks.length === 0 ? ' That was the last of the lab’s six weeks of mail: next, they start over.' : '');
 
     function doFit() {
       const wk = week(), cfg = config();
@@ -399,16 +407,16 @@
       st.log.push({ labelText, ls, gp, cert, pass });
       const out = $('result'), why = $('why');
       out.replaceChildren(); why.replaceChildren();
-      line(out, `Fit ${st.fits} of ${FITS}: <b>${labelText}</b>, signs ${res.signs.map(s => (s > 0 ? '+' : '−')).join(' ')}, θ = ${f1(res.theta)}.`);
-      line(out, `L_S <b>${f4(ls)}</b> + gap <b>${f4(gp)}</b> = certificate <b class="${pass ? 'k-pass' : 'changed'}">${f4(cert)}</b> ${pass ? '≤' : '>'} 0.19`);
+      line(out, `Fit ${st.fits} of ${FITS}: <b>${labelText}</b>, signs ${res.signs.map(s => (s > 0 ? '+' : '−')).join(' ')}, cut-off ${f1(res.theta)}.`);
+      line(out, `Training error <b>${f4(ls)}</b> + margin <b>${f4(gp)}</b> = certificate <b class="${pass ? 'k-pass' : 'changed'}">${f4(cert)}</b> ${pass ? '≤' : '>'} 0.19`);
       if (pass) {
-        st.streak += 1; st.done.push({ cert, fresh, labelText }); st.phase = 'shipped';
-        para(why, `Certified. With probability at least 0.95 over the draw of this week’s labels, the filter’s true risk, its chance of misfiling the next message from this stream, is at most ${f4(cert)}. Week ${st.wi + 1} ships.`);
+        st.streak += 1; st.done.push({ week: st.wi + 1, cert, fresh, labelText }); st.phase = 'shipped';
+        para(why, `Certified. With probability at least 0.95 over the draw of this week’s labels, the filter’s true risk, its chance of misfiling the next message from this stream, is at most ${f4(cert)}. Week ${st.wi + 1} ships.${wrapNote()}`);
       } else {
         const ul = document.createElement('ul');
         analyse(wk, res, ls, gp, cert, fresh).forEach(t => { const li = document.createElement('li'); li.textContent = t; li.className = 'k-bad'; ul.append(li); });
         why.append(ul);
-        if (st.fits >= FITS) { st.phase = 'lost'; st.streak = 0; para(why, 'That was this week’s last fit, so the week does not ship and the streak starts again. Next week brings new labels and new words.'); }
+        if (st.fits >= FITS) { st.phase = 'lost'; st.streak = 0; st.done = []; para(why, `That was this week’s last fit, so the week does not ship and the streak starts again.${wrapNote() || ' Next week’s mail is different.'}`); }
       }
       const body = $('log'); body.replaceChildren();
       st.log.forEach(r => {
@@ -417,7 +425,7 @@
         body.append(tr);
       });
       $('log-wrap').hidden = false;
-      canvas.setAttribute('aria-label', `The 2,000 signed sums of ${labelText}: junk above the axis, keep below, threshold θ = ${f1(res.theta)}, ${int(res.err)} misfiled.`);
+      canvas.setAttribute('aria-label', `The 2,000 signed sums of ${labelText}: junk above the axis, keep below, cut-off ${f1(res.theta)}, ${int(res.err)} misfiled.`);
       if (pass && st.streak >= IN_ROW) win();
       else if (st.phase !== 'fit') { $('next').hidden = false; $('next').focus(); }
       syncFix(); animate(1.1);
@@ -428,8 +436,8 @@
       document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
       const box = $('win'); box.hidden = false;
       const k = st.last.k;
-      $('win-text').textContent = `${st.done.map((d, i) => `Week ${st.wi - IN_ROW + i + 2}: ${d.labelText}, certificate ${f4(d.cert)}, error ${f4(d.fresh)} on 20,000 fresh messages`).join('. ')}. Every certificate is at most 0.19, so each week’s filter carries a guarantee, not just a good score.`;
-      $('win-story').textContent = 'The operations team gets a filter that reads a handful of features instead of twenty thousand, rare product codes no longer flag ordinary mail, and length helps instead of swamping the words.';
+      $('win-text').textContent = `${st.done.map((d, i) => `Week ${d.week}: ${d.labelText}, certificate ${f4(d.cert)}, error ${f4(d.fresh)} on 20,000 fresh messages`).join('. ')}. Every certificate is at most 0.19, so each week’s filter carries a promise (with probability at least 0.95 over its labels), not just a good score.`;
+      $('win-story').textContent = 'The operations team gets a filter that reads a handful of features instead of twenty thousand, rare product codes no longer flag ordinary mail, and a word with next to no score of its own turns out to be one you couldn’t do without.';
       const el = $('win-now'), from = 20002;
       if (K.reduced.matches || st.paused) el.textContent = `${int(from)} → ${k}`;
       else {

@@ -37,7 +37,7 @@
   },
   "autoencoder": {
     "title": "k-means as an auto-encoder",
-    "caption": "The k-means encoder writes down which centre is nearest, and the decoder returns that centre. The squared lengths of the dotted lines add up to the reconstruction error, 2.85, which is the k-means cost.",
+    "caption": "The k-means encoder writes down which center is nearest, and the decoder returns that center. The squared lengths of the dotted lines add up to the reconstruction error, 2.85. With each center moved to the exact average of its group it would be 2.84, the k-means cost.",
     "animated": true,
     "phone": true
   }

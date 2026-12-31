@@ -37,11 +37,14 @@ DATA.weeks.forEach((wk, wi) => {
     check(r.err === err && r.s === s && r.t === t, `week ${wi + 1} ${key}: JS ${r.err},${r.s},${r.t} vs Python ${err},${s},${t}`);
     check(F.key(parse(key)) === key, `key ${key}`);
   }
-  const passing = Object.entries(table).filter(([key, [err]]) => err / DATA.m + F.gap(parse(key).length, DATA.d, DATA.m, DATA.delta) <= DATA.target + 1e-12).map(([key]) => key);
-  check(passing.length === 1 && passing[0] === 'w0,w1,w2,L2', `week ${wi + 1} only words + log passes (${passing.join(' | ')})`);
+  const passing = Object.entries(table).filter(([key, [err]]) => err / DATA.m + F.gap(parse(key).length, DATA.d, DATA.m, DATA.delta) <= DATA.target + 1e-12).map(([key]) => key.split(','));
+  check(passing.length > 0, `week ${wi + 1} something certifies`);
+  check(passing.every(p => p.includes('w5')), `week ${wi + 1} every certified filter reads unsubscribe`);
+  check(passing.every(p => p.includes('L2')), `week ${wi + 1} every certified filter takes the logarithm of the length`);
   const raw = F.erm(wk, parse('w0,w1,w2,L0'));
   check(raw.err === wk.junk, `week ${wi + 1} raw length calls every message keep`);
-  console.log(`week ${wi + 1} (seed ${wk.seed}): words + log ${(F.erm(wk, parse('w0,w1,w2,L2')).err / DATA.m + F.gap(4, DATA.d, DATA.m, DATA.delta)).toFixed(4)}, raw ${(raw.err / DATA.m).toFixed(4)} = ${wk.junk}/2000`);
+  const top = F.erm(wk, parse('w0,w1,w2,L2')).err / DATA.m + F.gap(4, DATA.d, DATA.m, DATA.delta);
+  console.log(`week ${wi + 1} (seed ${wk.seed}): ${passing.length} filters certify, three best scores + log ${top.toFixed(4)}, raw ${(raw.err / DATA.m).toFixed(4)} = ${wk.junk}/2000`);
 });
 console.log(`${n} fits compared, ${fails} failures`);
 process.exit(fails ? 1 : 0);
