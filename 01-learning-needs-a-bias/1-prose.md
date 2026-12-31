@@ -137,7 +137,7 @@ print(L_D)
 - prob: \(\mathbb P[\dots]\) is the probability of the event inside the brackets. In the code it turns into a count over all 16 messages, divided by 16. That works only because every message here has probability \(1/16\).
   Here: \(h_U\) disagrees with the truth on 8 of the 16 messages, so \(8/16\).
 - who: The little \(\mathcal D\) says whose mail this is. Written in full it’s \(L_{(\mathcal D, f)}(h)\), because the score depends on both \(\mathcal D\) and \(f\). When \(f\) is clear from context, as it is throughout this lesson, we shorten it to \(L_{\mathcal D}(h)\).
-  Here: `X`, with every message equally likely, and `f`, the F bit.
+  Here: `X` is only the list of the 16 messages. Dividing by `len(X)`, in the line for the probability, is what makes them equally likely. `f` is the F bit.
 - risk: And that’s the true risk. You’ll also meet it under the names generalization error and true error.
   Here: \(L_{\mathcal D}(h_U) = 8/16 = 0.5\).
 - all: The chance that \(h\) mislabels the next message to arrive.
@@ -225,7 +225,7 @@ Why: applying \(\varphi\) twice gives back the original hypothesis, so \(\varphi
 **The halves are equal.** The two groups have the same size, \(2^{|\mathcal X|-k-1}\) each. \(\blacksquare\)
 Why: \(\varphi\) sends every consistent hypothesis with \(h(x') = 1\) to one with \(h(x') = 0\) and vice versa, so a bijection pairs them off.
 :::
-Notice what the proposition does *not* say. It doesn’t say that every learner must fail: one whose tie-breaker happens to match the truth gets lucky. Turning “nothing to go on” into “for every learner that has seen less than half the messages, there is a world where it has a real chance of failing” is the **No-Free-Lunch theorem**, and this counting is its seed.
+Notice what the proposition does *not* say. It doesn’t say that every learner must fail: one whose tie-breaker happens to match the truth gets lucky. Turning “nothing to go on” into “for every learner with fewer examples than half the number of messages, there is a world where it has a real chance of failing” is the **No-Free-Lunch theorem**, and this counting is its seed.
 :::
 
 ::: fold Check the count by brute force
@@ -375,7 +375,7 @@ Two signs first. \(S \sim \mathcal D^m\) means that the \(m\) messages are drawn
 and the probability that at least one of the three survives is
 
 ::: formula
-\[ \begin{aligned} &\mathbb P\left[ \exists j \in \{L, U, N\} : L_S(h_j) = 0 \right] \\ &\quad = \part{somebody}{1 - \part{three}{\left(\part{caught}{1 - \part{one}{2^{-m}}}\right)^3}} \\ &\quad \part{ceiling}{{} \le 3 \cdot 2^{-m}}. \end{aligned} \]
+\[ \begin{aligned} &\part{event}{\mathbb P\left[ \exists j \in \{L, U, N\} : L_S(h_j) = 0 \right]} \\ &\quad = \part{somebody}{1 - \part{three}{\left(\part{caught}{1 - \part{one}{2^{-m}}}\right)^3}} \\ &\quad \part{ceiling}{{} \le 3 \cdot 2^{-m}}. \end{aligned} \]
 
 ```python
 for m in (6, 8):
@@ -389,6 +389,8 @@ for m in (6, 8):
 8 0.01167 0.01172
 ```
 
+- event (no code): The left side in words: the chance that at least one of the three wrong rules makes no mistake on \(S\). Read \(\exists j\) as “there is a \(j\)”. No line of the program draws an \(S\); it computes this number from the formula underneath.
+  Here: with \(m = 6\), the chance that U, L or N is still at large after six labels.
 - one: The chance that one wrong suspect gets through all \(m\) examples, which is a fair coin landing his way \(m\) times in a row.
   Here: with \(m = 6\) that’s \(1/64\).
 - caught: One minus that is the chance he gets caught somewhere along the way.

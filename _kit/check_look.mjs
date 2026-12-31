@@ -123,14 +123,15 @@ async function measure(phone) {
 async function formulas() {
   await document.fonts.ready;
   const clean = node => node.textContent.replace(/[\u200b\s,.;]/g, '');
-  return [...document.querySelectorAll('main .katex')].filter(k => !k.closest('.lab, figure, .k-reader, .k-formals')).map(k => {
+  const every = { tex: null, tips: [...new Set([...document.querySelectorAll('main .term[data-term]')].map(t => t.dataset.term))] };
+  return [every, ...[...document.querySelectorAll('main .katex')].filter(k => !k.closest('.lab, figure, .k-reader, .k-formals')).map(k => {
     const html = k.querySelector('.katex-html');
     const terms = [...html.querySelectorAll('.term')];
     const rest = clean(html).length - terms.reduce((n, t) => n + clean(t).length, 0);
     const fold = k.closest('details');
     return { tex: k.querySelector('annotation').textContent.replace(/\s+/g, ' ').trim(), tips: [...new Set(terms.map(t => t.dataset.term))], whole: terms.length > 0 && rest <= 0,
       where: [k.closest('section')?.querySelector('h2')?.textContent, fold?.querySelector('summary')?.textContent].filter(Boolean).join(' / ') };
-  });
+  })];
 }
 
 async function connect(port) {

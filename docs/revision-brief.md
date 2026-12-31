@@ -15,3 +15,19 @@ The main path (everything outside folds) aims at 4,000 to 5,000 words. The whole
 8. Last of all, the fun check: go through the page screen by screen and write down in `1-coverage.md` what makes each one worth reading (a guess, a surprise, a quarrel, a win) and what the reader feels there. An empty line means that screen gets another try.
 
 Don't commit. Report: what you changed in the structure, which moments and why there, what you're unsure about in the math, and any mistake you found in the old text.
+
+## Tips a lesson inherits
+
+A tip written in an earlier lesson also shows in yours, unless `terms.yml` limits it. `python3 _kit/check_terms.py` lists them per lesson (build the page first).
+
+Read each one against your lesson. A word that changes its meaning needs its own entry, or the old one limited with `only`. Watch for these:
+
+| Change | What it breaks |
+|---|---|
+| Labels are ±1, real numbers, or k classes | label, the label set, hypothesis |
+| A general or squared loss | empirical risk, true risk, “error rate” |
+| Examples are pairs, or drawn from a distribution over Z | the distribution, i.i.d., the sample |
+| m unlabelled messages, or m points | m, training sequence, example |
+| Epsilon is a distortion or a radius, delta belongs to a random projection | epsilon, delta |
+
+To add an entry, see `docs/terms.instructions.md`.

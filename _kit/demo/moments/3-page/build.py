@@ -7,6 +7,7 @@ import page
 ok = page.build(
     Path(__file__).resolve().parents[1],
     number="2",
+    terms_of="1",
     more=[{"section": "a-fold-and-a-side-road", "from": "This paragraph starts", "through": "side road ends",
            "button": "Show the side road"}],
 )

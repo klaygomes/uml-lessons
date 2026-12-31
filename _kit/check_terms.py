@@ -92,20 +92,30 @@ def link_problems(rows):
     return problems
 
 
-def half_marked(rows):
+def on_the_pages(rows):
+    """Notes from the built pages: formulas marked only in part, and the tips each lesson inherits."""
     pages = [str(p) for row in rows if row["folder"] for p in [row["folder"] / "3-page/3-page.html"] if p.exists()]
     run = subprocess.run(["node", str(course.ROOT / "_kit/check_look.mjs"), "--formulas", *pages], capture_output=True, text=True)
     if run.returncode:
-        return [f"note: formulas NOT checked: {(run.stdout + run.stderr).strip()[:200]}"]
-    found = {(f["page"].split("/")[0], f["tex"]): f["tips"] for f in json.loads(run.stdout) if f["tips"] and not f["whole"]}
-    return [f"note: {page} marks only part of \\({tex}\\): {', '.join(tips)}" for (page, tex), tips in sorted(found.items())]
+        return [f"note: formulas and inherited tips NOT checked: {(run.stdout + run.stderr).strip()[:200]}"]
+    found = json.loads(run.stdout)
+    partly = {(f["page"].split("/")[0], f["tex"]): f["tips"] for f in found if f["tex"] is not None and f["tips"] and not f["whole"]}
+    notes = [f"note: {page} marks only part of \\({tex}\\): {', '.join(tips)}" for (page, tex), tips in sorted(partly.items())]
+    terms = course.terms()
+    for shown in (f for f in found if f["tex"] is None):
+        folder = shown["page"].split("/")[0]
+        number = course.number_of(folder)
+        inherited = sorted(name for name in shown["tips"] if str(terms[name]["lesson"]) != number)
+        if inherited:
+            notes.append(f"note: {folder} shows inherited tips, check each is true here: {', '.join(inherited)}")
+    return notes
 
 
 def main():
     rows = course.plan()
     problems, notes = term_problems(rows)
     problems += link_problems(rows)
-    notes += half_marked(rows)
+    notes += on_the_pages(rows)
     print("\n".join(notes + problems) or "Terms and links are fine.")
     sys.exit(bool(problems))
 

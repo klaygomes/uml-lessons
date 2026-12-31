@@ -33,7 +33,7 @@ hypothesis class:
 | `formal` | Optional. The exact version, one line, unquoted, math allowed, rendered by the build |
 | `also` | Other spellings. A plain plural with `s` is found anyway |
 | `not` | Phrases to leave alone, such as `"for example"` |
-| `only` | A list of lessons the entry is limited to |
+| `only` | A list of lessons the entry is limited to. Use it whenever the tip could be false somewhere else; `docs/revision-brief.md` says what to watch for |
 
 Values are one line each. Lists use `[a, b]`. The file is read by a small parser, not a full YAML one.
 

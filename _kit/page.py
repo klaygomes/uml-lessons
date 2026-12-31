@@ -164,7 +164,7 @@ def motion_text(body, still):
     return body
 
 
-def build(lesson, figures=True, drop_heading=None, append=None, working=None, still_text=None, more=None, number=None):
+def build(lesson, figures=True, drop_heading=None, append=None, working=None, still_text=None, more=None, number=None, terms_of=None):
     lesson = Path(lesson).resolve()
     here = lesson / "3-page"
     if figures and (lesson / "2-figures" / "figures.mjs").exists():
@@ -193,10 +193,10 @@ def build(lesson, figures=True, drop_heading=None, append=None, working=None, st
     root = chrome.relative_root(here)
     entries = chrome.contents(body)
     body = blocks.finish(body, number, root)
-    body = terms.mark(body, number)
+    body = terms.mark(body, terms_of or number)
     body = contents(body, entries)
     body = highlight.highlight(body)
-    page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body + "\n" + terms.symbols(number) + terms.formals(number))
+    page = fill((here / "shell.html").read_text(encoding="utf-8"), here, body + "\n" + terms.symbols(terms_of or number) + terms.formals(terms_of or number))
     page = chrome.wrap(page, root, number, entries)
     (here / "3-page.src.html").write_text(page, encoding="utf-8")
     subprocess.run(["node", str(KIT / "math.mjs"), str(here / "3-page.src.html"), str(here / "3-page.html"), "--css", f"{root}/katex/katex.min.css"], check=True)
