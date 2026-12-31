@@ -1,0 +1,133 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  tip: "Quanto erro, ou erro a mais, você aceita."
+  formal: Um número positivo, a parte de acurácia de uma promessa.
+"symbol delta":
+  symbol: "δ"
+  kind: symbol
+  tip: "A chance que você aceita de dar azar nos exemplos e não bater a meta de erro."
+  formal: Um número estritamente entre 0 e 1: a maior probabilidade aceitável, no sorteio dos exemplos, de não cumprir a meta de acurácia.
+sequência de treino:
+  also: [sequências de treino, conjunto de treino]
+  kind: idea
+  tip: "Tudo o que os usuários rotularam, na ordem em que chegou, sem tirar os repetidos."
+  formal: Uma lista finita de exemplos rotulados, e não um conjunto, então a ordem e as repetições contam.
+hipótese:
+  kind: idea
+  tip: "Uma regra que o filtro poderia usar: ela dá um rótulo a toda mensagem, mesmo às que nunca viu."
+  formal: Uma função do domínio \(\mathcal X\) nos rótulos, também chamada de preditor.
+risco empírico:
+  kind: idea
+  tip: "O quanto a regra erra nos exemplos rotulados, em média: para spam ou ok, a fração de erros."
+  formal: A perda média de \(h\) nos exemplos de \(S\), que se escreve \(L_S(h)\).
+risco verdadeiro:
+  kind: idea
+  tip: "O quanto a regra erra nas mensagens como elas chegam de verdade. É o que interessa, e não dá para calcular."
+  formal: A perda esperada num exemplo novo; para spam ou ok, a chance de errar.
+minimização do risco empírico:
+  also: [ERM]
+  kind: idea
+  tip: "Procurar entre as regras permitidas e devolver uma que vá melhor nos exemplos rotulados."
+  formal: \(\mathrm{ERM}_{\mathcal H}(S) \in \operatorname{argmin}_{h \in \mathcal H} L_S(h)\).
+overfitting:
+  kind: idea
+  tip: "Ir muito bem nos exemplos que você tem e mal em todo o resto."
+  formal: Risco empírico \(L_S(h)\) pequeno junto com risco verdadeiro grande.
+realizabilidade:
+  kind: idea
+  tip: "A premissa de que uma das regras permitidas nunca erra."
+  formal: Algum \(h^\star \in \mathcal H\) tem \(L_{(\mathcal D, f)}(h^\star) = 0\).
+i.i.d.:
+  kind: idea
+  tip: "Todos os exemplos são sorteados da mesma distribuição, e um sorteio não influencia o outro."
+  formal: Independentes e identicamente distribuídos, o que se escreve \(S \sim \mathcal D^m\).
+hipótese ruim:
+  also: [hipóteses ruins]
+  kind: idea
+  tip: "Uma regra que erra em mais mensagens do que você aceita."
+  formal: Um membro \(h\) de \(\mathcal H\) com risco verdadeiro acima de \(\varepsilon\). \(\mathcal H_B\) junta todos eles.
+enganosa:
+  also: [enganosas, enganoso, enganosos]
+  kind: idea
+  only: ["2"]
+  tip: "Uma lista de mensagens em que alguma regra ruim não erra nada, e por isso parece tão boa quanto a verdade."
+  formal: \(S|_x \in M = \{ S|_x : \exists h \in \mathcal H_B, L_S(h) = 0 \}\).
+garantia da classe finita:
+  kind: idea
+  tip: "Com uma lista finita de regras que contém a verdade, rótulos ao acaso em número suficiente fazem a vencedora ficar quase tão boa quanto o prometido."
+  formal: Se valem a realizabilidade e o i.i.d. e \(m \ge \log(|\mathcal H| / \delta) / \varepsilon\), então com probabilidade de pelo menos \(1 - \delta\) toda hipótese do ERM tem risco verdadeiro no máximo \(\varepsilon\).
+conjunções de literais:
+  also: [conjunção de literais]
+  kind: mail
+  tip: "Regras feitas de condições ligadas por “e”: cada feature tem que estar ligada, desligada ou tanto faz."
+"symbol d":
+  symbol: "cal D"
+  kind: symbol
+  tip: "Com que frequência cada coisa chega, mensagem ou exemplo. O aprendiz nunca vê isso."
+  formal: Uma distribuição de probabilidade.
+"symbol f":
+  symbol: "f"
+  kind: symbol
+  only: ["2"]
+  tip: "O rótulo certo de cada mensagem, que o aprendiz nunca chega a ver."
+  formal: Uma função \(f: \mathcal X \to \mathcal Y\) com \(y_i = f(x_i)\).
+"symbol domain":
+  symbol: "cal X"
+  kind: symbol
+  tip: "Tudo o que pode aparecer para ser rotulado. Na sala de correio, toda mensagem possível."
+"symbol label set":
+  symbol: "cal Y"
+  kind: symbol
+  tip: "O conjunto dos rótulos possíveis."
+"symbol h b":
+  symbol: "cal H_B"
+  kind: symbol
+  tip: "As regras ruins: permitidas, mas que erram em mais que ε das mensagens."
+"symbol h pairs":
+  symbol: "cal H_≤2"
+  kind: symbol
+  tip: "Toda regra que olha uma feature, ou duas ligadas por “e”."
+"symbol m set":
+  symbol: "M"
+  kind: symbol
+  only: ["2"]
+  tip: "Todas as listas de mensagens em que alguma regra ruim não erra nada."
+"symbol messages only":
+  symbol: "S |_x"
+  kind: symbol
+  tip: "As mensagens de S, sem os rótulos."
+"symbol ls":
+  symbol: "L_S"
+  kind: symbol
+  tip: "“L índice S”, o risco empírico: o quanto a regra erra nos exemplos de S, em média."
+"symbol size":
+  symbol: "| cal H |"
+  kind: symbol
+  tip: "Quantas regras a classe tem."
+"symbol h s":
+  symbol: "h_S"
+  kind: symbol
+  tip: "A regra que o aprendiz montou a partir de S. S é aleatória, então essa regra também é."
+"symbol h star":
+  symbol: "h^⋆"
+  kind: symbol
+  only: ["2"]
+  tip: "“h estrela”: uma regra permitida que nunca erra. A estrela só quer dizer “a boa”."
+"formula class size times":
+  tex: "|\\mathcal H| e^{-\\varepsilon m}"
+  kind: symbol
+  tip: "O teto da chance de fracassar: uma exponencial para cada regra da classe."
+"formula one bad":
+  tex: e^{-\varepsilon m}
+  kind: symbol
+  tip: "Um teto para a chance de uma regra ruim sobreviver a m rótulos."
+"formula needed":
+  tex: m \ge \log(|\mathcal H| / \delta) / \varepsilon
+  kind: symbol
+  tip: "Essa quantidade de rótulos basta para a promessa. Com menos talvez desse; a garantia só não diz."
+"formula pair":
+  tex: h_{jk}(x) = x_j \wedge x_k
+  kind: symbol
+  tip: "Diz spam só quando as features j e k estão as duas ligadas."

@@ -1,0 +1,129 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+parâmetro de acurácia:
+  kind: idea
+  tip: "Quanto erro você tolera no aprendiz."
+  formal: \(\varepsilon \in (0, 1)\).
+parâmetro de confiança:
+  kind: idea
+  tip: "A chance que você aceita de a sequência de treino dar azar e a promessa quebrar."
+  formal: \(\delta \in (0, 1)\). A promessa vale com probabilidade de pelo menos \(1 - \delta\).
+PAC aprendível:
+  kind: idea
+  tip: "Se alguma regra da classe nunca erra, existe um número de exemplos que deixa o aprendiz quase certo, quase sempre, cheguem as mensagens como chegarem."
+complexidade amostral:
+  kind: idea
+  tip: "O menor número de exemplos que cumpre a promessa para a acurácia e a confiança que você pede."
+  formal: \(m_{\mathcal H}(\varepsilon, \delta)\), uma função de \(\varepsilon\) e \(\delta\) que não depende de \(\mathcal D\).
+distribution-free:
+  also: [vale para qualquer distribuição]
+  kind: idea
+  tip: "A promessa vale qualquer que seja a distribuição de onde venham as suas mensagens."
+realizabilidade:
+  also: [realizável]
+  kind: idea
+  tip: "Alguma regra da sua classe nunca erra em mensagens novas."
+  formal: Existe \(h \in \mathcal H\) com risco verdadeiro 0.
+risco empírico:
+  kind: idea
+  tip: "O custo médio de uma regra nos exemplos rotulados. Quando a resposta só pode estar certa ou errada, é a fração que ela erra."
+risco verdadeiro:
+  kind: idea
+  tip: "O custo médio de uma regra em exemplos novos. Quando a resposta só pode estar certa ou errada, é a chance de errar um."
+  formal: \(L_{\mathcal D}(h)\), medido em exemplos sorteados de \(\mathcal D\).
+ERM:
+  also: [minimização do risco empírico]
+  kind: idea
+  tip: "Devolver a regra da classe com o menor risco empírico, mesmo que ele não seja zero."
+distribuição conjunta:
+  kind: idea
+  tip: "Quão provável é cada par de mensagem e rótulo."
+  formal: Uma distribuição de probabilidade \(\mathcal D\) sobre \(\mathcal X \times \mathcal Y\).
+distribuição marginal:
+  kind: idea
+  tip: "Com que frequência cada mensagem chega, sem olhar o rótulo que ela leva."
+probabilidade condicional:
+  kind: idea
+  tip: "A chance de uma coisa quando você já sabe outra: aqui, do rótulo depois que você sabe qual é a mensagem."
+sala de correio barulhenta:
+  kind: mail
+  tip: "Dezesseis mensagens igualmente prováveis, em que a mesma mensagem pode ser rotulada como spam por um leitor e como ok por outro."
+preditor ótimo de Bayes:
+  kind: idea
+  tip: "Para cada mensagem, responder com o rótulo que ela mais recebe."
+  formal: Ele precisa de \(\mathcal D\), então um aprendiz não consegue montá-lo direto.
+risco de Bayes:
+  kind: idea
+  tip: "O erro que sobra mesmo com a melhor regra possível, porque as pessoas discordam."
+  formal: \(L_{\mathcal D}(f_{\mathcal D})\).
+PAC aprendível agnosticamente:
+  also: [PAC agnóstico, aprendizado PAC agnóstico]
+  kind: idea
+  tip: "Com exemplos suficientes, o aprendiz quase sempre chega perto da melhor regra da classe dele."
+melhor da classe:
+  kind: idea
+  tip: "O menor risco verdadeiro que alguma regra da sua classe alcança."
+  formal: \(\min_{h \in \mathcal H} L_{\mathcal D}(h)\).
+função de perda:
+  also: [funções de perda]
+  kind: idea
+  tip: "Uma função que recebe uma regra e um exemplo e devolve quanto essa regra custa ali."
+perda 0-1:
+  kind: idea
+  tip: "Custa 1 num rótulo errado e 0 num rótulo certo."
+perda quadrática:
+  kind: idea
+  tip: "A diferença entre a resposta e o rótulo, ao quadrado."
+"symbol epsilon":
+  symbol: "ε"
+  term: parâmetro de acurácia
+  kind: symbol
+  tip: "O erro a mais que você tolera."
+"symbol m h":
+  symbol: "m_H"
+  term: complexidade amostral
+  kind: symbol
+  tip: "A complexidade amostral: de quantos exemplos esta classe precisa para o seu ε e o seu δ."
+"symbol eta":
+  symbol: "η"
+  kind: symbol
+  only: ["3"]
+  tip: "“Eta”: a chance de uma mensagem ser rotulada como spam."
+  formal: \(\eta(x) = \mathbb P[y = 1 \mid x]\).
+"symbol eta of x":
+  symbol: "η ( x )"
+  kind: symbol
+  tip: "A chance de a mensagem x ser rotulada como spam."
+"symbol d":
+  symbol: "cal D"
+  term: distribuição conjunta
+  kind: symbol
+  tip: "De onde vêm os exemplos: com que frequência cada um aparece."
+"symbol d x":
+  symbol: "cal D_x"
+  kind: symbol
+  tip: "Com que frequência cada mensagem chega."
+"symbol f d":
+  symbol: "f_D"
+  kind: symbol
+  tip: "O preditor ótimo de Bayes: o rótulo mais provável de cada mensagem."
+"symbol loss":
+  symbol: "ℓ"
+  term: função de perda
+  kind: symbol
+  tip: "A perda: quanto uma regra custa em um exemplo."
+"symbol z set":
+  symbol: "Z"
+  kind: symbol
+  tip: "O conjunto de onde vem todo exemplo."
+"symbol pairs":
+  tex: \mathcal X \times \mathcal Y
+  kind: symbol
+  tip: "Todo par possível de uma mensagem com um rótulo."
+"symbol empirical set":
+  tex: L_S(h) = |\{i \in [m] : h(x_i) \ne y_i\}| / m
+  kind: symbol
+  tip: "Conte os exemplos que h erra e divida pelo total."
+"formula eta":
+  tex: \eta(x) = \mathbb P[\, y = 1 \mid x \,].
+  kind: symbol
+  tip: "Eta de x é a chance de o rótulo ser spam, sabendo que a mensagem é x."

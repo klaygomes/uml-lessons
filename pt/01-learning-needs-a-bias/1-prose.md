@@ -469,13 +469,13 @@ for m in (6, 8):
 Ele imprime `6 0.0471 0.0461 0.0469` e `8 0.0118 0.0117 0.0117`: a simulação cai perto do valor exato. Nos dois casos, o ruído do sorteio chega a empurrar o resultado um fio de cabelo acima da cota, que limita a chance verdadeira, e não um experimento. Olhe o que `impostor_survives` confere: a hipótese \(h_j\) sobrevive quando o bit \(j\) é igual ao bit F em todas as mensagens, que é exatamente o evento \(L_S(h_j) = 0\).
 :::
 
-É esse teto, \(3 \cdot 2^{-m}\), que você leva para a reunião. E olha o chefe aí.
+É esse teto, \(3 \cdot 2^{-m}\), que você leva para a reunião. E olha a chefe aí.
 
 ::: pencil
-“Quero a chance de sobrar algum impostor, desses três, abaixo de 1%”, diz o chefe. “E cada rótulo sai do meu bolso.” Qual é o menor \(m\) para o qual \(3 \cdot 2^{-m}\) cumpre a promessa?
+“Quero a chance de sobrar algum impostor, desses três, abaixo de 1%”, diz a chefe. “E cada rótulo sai do meu bolso.” Qual é o menor \(m\) para o qual \(3 \cdot 2^{-m}\) cumpre a promessa?
 
 :::: answer
-Você precisa de \(3 \cdot 2^{-m} \le 0.01\), ou seja, \(2^m \ge 300\). Vá dobrando até chegar lá: \(2^8 = 256\) é pouco, \(2^9 = 512\) resolve. Então \(m = 9\): nove cliques dos usuários, e o chefe ainda pode posar de generoso.
+Você precisa de \(3 \cdot 2^{-m} \le 0.01\), ou seja, \(2^m \ge 300\). Vá dobrando até chegar lá: \(2^8 = 256\) é pouco, \(2^9 = 512\) resolve. Então \(m = 9\): nove cliques dos usuários, e a chefe ainda pode posar de generosa.
 ::::
 :::
 
@@ -567,11 +567,11 @@ Mesmo com 20 rótulos, o teto ainda admite quase 3% de chance de uma coincidênc
 
 Olhe só o que você fez. Colocou no ar um filtro que não sabia nada, descobriu o motivo, viu que oito rótulos sozinhos nunca iam dar jeito e venceu os spammers com uma dúzia de cliques. A caixa de entrada está em silêncio.
 
-O silêncio dura cerca de um minuto. O chefe está na porta, com cara de satisfeito, o que nunca é bom sinal. “Adorei as dez features. O sistema de verdade tem trinta. Pode contar com algumas centenas de rótulos.” Atrás do chefe, os impostores já estão fazendo fila de novo, e desta vez são muito mais. Que classes de hipóteses ainda cabem no bolso? E quando uma delas entregar um placar perfeito, como você vai saber que não é um pombo?
+O silêncio dura cerca de um minuto. A chefe está na porta, com cara de satisfeita, o que nunca é bom sinal. “Adorei as dez features. O sistema de verdade tem trinta. Pode contar com algumas centenas de rótulos.” Atrás da chefe, os impostores já estão fazendo fila de novo, e desta vez são muito mais. Que classes de hipóteses ainda cabem no bolso? E quando uma delas entregar um placar perfeito, como você vai saber que não é um pombo?
 
 ## Ainda com fôlego?
 
-A caixa de entrada e o chefe podem esperar. Daqui para baixo é sobremesa, na ordem que você quiser.
+A caixa de entrada e a chefe podem esperar. Daqui para baixo é sobremesa, na ordem que você quiser.
 
 ### Teste o que ficou
 

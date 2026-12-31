@@ -1,0 +1,112 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+shatter:
+  also: [shatters, shattered, shattering]
+  kind: idea
+  tip: "A class shatters a set of messages when it can produce every choice there: with junk or keep, every labelling; with many folders, every mix of two chosen folders per message."
+  formal: With \(k\) labels, there are \(f_0, f_1\), different at every \(x \in C\), with every mix of them in \(\mathcal H_C\).
+Natarajan dimension:
+  kind: idea
+  tip: "The size of the largest set of messages the class shatters, with two chosen folders per message."
+  formal: \(\mathrm{Ndim}(\mathcal H)\), or \(\infty\) if there is no largest. With two labels it is the VC dimension.
+"symbol ndim":
+  tex: \mathrm{Ndim}(\mathcal H)
+  kind: symbol
+  tip: "The Natarajan dimension of the class H."
+Natarajan’s lemma:
+  kind: idea
+  tip: "A class with a small Natarajan dimension has only polynomially many rules on a set of messages."
+  formal: \(|\mathcal H| \le |\mathcal X|^{d} k^{2d}\) for finite \(\mathcal X\), \(k\) labels and \(d = \mathrm{Ndim}(\mathcal H)\).
+urgency levels:
+  kind: idea
+  tip: "Rules that file a message by its urgency score: a higher score never gets a lower folder."
+cut point:
+  also: [cut points]
+  kind: idea
+  tip: "A score where the folder changes: above it, a message goes one folder up."
+trace:
+  also: [traces]
+  kind: idea
+  only: ["29"]
+  tip: "What a rule does on all the messages except the one pulled out."
+auto-folders:
+  kind: mail
+  tip: "Folders a user makes from a group of senders; all other mail stays in the inbox."
+difference vector:
+  kind: idea
+  only: ["29"]
+  tip: "The features of the first choice minus the features of the second, for one message."
+Good ERM:
+  also: [good ERM, cautious learner]
+  kind: mail
+  only: ["29"]
+  tip: "The learner that fits the labels and leaves any sender it hasn’t seen in the inbox."
+Bad ERM:
+  also: [bad ERM, eager learner]
+  kind: mail
+  only: ["29"]
+  tip: "The learner that fits the labels and puts every sender it hasn’t seen into one new folder."
+"symbol k labels":
+  tex: "[k]"
+  kind: symbol
+  tip: "The numbers 1 to k: the folders."
+  formal: \([k] = \{1, \dots, k\}\).
+"symbol candidates":
+  tex: f_0, f_1
+  kind: symbol
+  only: ["29"]
+  tip: "The first and second choice of folder for each message."
+"symbol subset":
+  tex: B \subseteq C
+  kind: symbol
+  only: ["29"]
+  tip: "B is the set of messages that get their first choice in one mix."
+"symbol rule a":
+  tex: h_A
+  kind: symbol
+  only: ["29"]
+  tip: "The rule that files the group A in its own folder and everything else in the inbox."
+"symbol rule empty":
+  tex: h_\emptyset
+  kind: symbol
+  only: ["29"]
+  tip: "The rule with no folder at all: everything stays in the inbox."
+"symbol all rules":
+  tex: "[k]^{\\mathcal X}"
+  kind: symbol
+  only: ["29"]
+  tip: "All functions from messages to the k folders."
+"symbol folder class":
+  tex: \mathcal H \subseteq [k]^{\mathcal X}
+  kind: symbol
+  only: ["29"]
+  tip: "H is a class of rules, each filing every message into one of k folders."
+"symbol two choice maps":
+  tex: f_0, f_1: C \to [k]
+  kind: symbol
+  only: ["29"]
+  tip: "Two lists: a first and a second folder for each message in C."
+"symbol message set":
+  tex: C \subseteq \mathcal X
+  kind: symbol
+  only: ["29"]
+  tip: "C is a set of messages."
+"symbol rule in class":
+  tex: h \in \mathcal H
+  kind: symbol
+  only: ["29"]
+  tip: "h is one rule of the class."
+"symbol all filings":
+  tex: k^{|C|}
+  kind: symbol
+  only: ["29"]
+  tip: "How many ways there are to file the messages of C into k folders."
+"symbol set size":
+  tex: |C|
+  kind: symbol
+  only: ["29"]
+  tip: "The number of messages in C."
+"symbol plane space":
+  tex: \mathbb R^{9{,}000}
+  kind: symbol
+  only: ["29"]
+  tip: "Lists of 9,000 real numbers."

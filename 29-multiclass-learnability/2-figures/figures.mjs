@@ -48,7 +48,7 @@ export default k => {
     };
     const order = [[0, 0], [0, 1], [1, 0], [1, 1]];
     return [
-      ph ? T(16, 18, 'two candidate folders per message', 'k-tick') : T(24, chipY + 14, 'candidates', 'k-tick'),
+      ph ? T(16, 18, 'two folder choices per message', 'k-tick') : T(24, chipY + 14, 'choices', 'k-tick'),
       chips(0.3, ['low', 'normal']), chips(0.7, ['normal', 'urgent']),
       line(lx0, ly, lx1, ly, { cls: 'k-axis' }),
       [0, 0.5, 1].map(v => g({}, line(X(v), ly, X(v), ly + 5, { cls: 'k-axis' }), T(X(v), ly + 20, String(v), 'k-tick', 'middle'))),
@@ -119,8 +119,8 @@ export default k => {
     };
     const ay = ph ? 262 : 244;
     return [
-      row('agnostic', BD.agnostic, ph ? 76 : 76, `× ${(BD.agnostic[1] / BD.agnostic[0]).toFixed(1)}, about log 300`, 'floor 3.6 M', 'ceiling 20.5 M'),
-      row('realizable', BD.realizable, ph ? 182 : 170, `× ${(BD.realizable[1] / BD.realizable[0]).toFixed(1)}`, `floor ${num(BD.realizable[0])}`, 'ceiling 3.2 M'),
+      row('noisy labels', BD.agnostic, ph ? 76 : 76, `× ${(BD.agnostic[1] / BD.agnostic[0]).toFixed(1)}`, 'floor 3.5 M', 'ceiling 20.5 M'),
+      row('clean labels', BD.realizable, ph ? 182 : 170, `× ${(BD.realizable[1] / BD.realizable[0]).toFixed(1)}`, `floor ${num(BD.realizable[0])}`, 'ceiling 3.2 M'),
       line(a, ay, b, ay, { cls: 'k-axis' }),
       [[1e5, '100 k'], [1e6, '1 M'], [1e7, '10 M'], [1e8, '100 M']].map(([v, s], i) => g({},
         line(X(v), ay, X(v), ay + 5, { cls: 'k-axis' }),
@@ -226,16 +226,16 @@ export default k => {
         arrow(sl, [[p.X(0), p.Y(0)], wTip], { cls: 'k-arrow l29-w spoke' }),
         rich(wTip[0] + (c.w[0] ? 0 : 10), wTip[1] + (c.w[0] ? 18 : 4), [{ b: 'w' }], 'k-label', c.w[0] ? 'middle' : 'start'),
         rich(p.px, vy, ['⟨', { b: 'w' }, ', ρ(x)⟩ = ', `${k.fmt(c.s0, 0)} − ${k.fmt(c.s1, 1).replace('.0', '')} = ${k.fmt(c.r, c.r % 1 ? 1 : 0)} ${sgn}`], 'k-num'),
-        rich(p.px, vy + 20, i === 0 ? ['first candidate ', ...f0, ' wins'] : ['second candidate ', ...f1, ' wins'], 'k-label'));
+        rich(p.px, vy + 20, i === 0 ? ['first choice ', ...f0, ' wins'] : ['second choice ', ...f1, ' wins'], 'k-label'));
     };
     const title = (p, c) => rich(p.px, p.py - 14, [{ b: 'w' }, ` = (${c.w.join(', ')})`], 'k-name');
     const noteY = ph ? P[1].py + phh + 84 : P[0].py + phh + 76;
     return [
       P.map((p, i) => title(p, DV.cases[i])),
       P.map(p => rect(p.px, p.py, pw, phh, { cls: 'k-frame', fill: 'none' })),
-      P.map((p, i) => step(3 + i, i === 0 ? 'with w = (0, 1), rho lies in the half-plane, so the first candidate wins' : 'with w = (1, 0), rho leaves the half-plane, so the second candidate wins',
+      P.map((p, i) => step(3 + i, i === 0 ? 'with w = (0, 1), rho lies in the half-plane, so the first choice wins' : 'with w = (1, 0), rho leaves the half-plane, so the second choice wins',
         g(fade(2.2 + i * 1.2), shade(p, DV.cases[i].w), boundary(p, DV.cases[i].w), halfLabel(p, DV.cases[i].w)))),
-      step(1, 'the feature vectors of the two candidates', g(fade(0.2), P.map(psi))),
+      step(1, 'the feature vectors of the two choices', g(fade(0.2), P.map(psi))),
       step(2, 'their difference, rho', g(fade(1.2), P.map(rho))),
       P.map((p, i) => step(3 + i, `inner product of w and rho is ${DV.cases[i].r}`, g(fade(2.5 + i * 1.2), verdict(p, DV.cases[i], i)))),
       P.map(p => circle(p.X(0), p.Y(0), 3, { cls: 'l29-origin' })),
@@ -328,20 +328,20 @@ export default k => {
   const ag = BD.agnostic, re = BD.realizable;
   const seenCount = SN.first_seen.length;
   return [
-    fig('two-choices', [344, 372], 'Two candidates, four mixtures',
-      'An urgency line from 0 to 1 with two messages, at 0.3 and 0.7. Above 0.3 sit its two candidate folders, low and normal; above 0.7, normal and urgent. Below, a two by two grid: rows say whether 0.3 takes low or normal, columns whether 0.7 takes normal or urgent. Each cell shows a small urgency line with cut points that achieve that mixture and a tick: low and normal with cuts 0.5 and 1.0; low and urgent with cuts 0.5 and 0.5; normal and normal with cuts 0.0 and 1.0; normal and urgent with cuts 0.0 and 0.5. The cells fill one at a time.',
-      'Each message gets two candidate folders, and each cell is one mixture of them. Urgency levels achieve all four, each with its own cut points, so the two messages are shattered.',
+    fig('two-choices', [344, 372], 'Two folders each, four mixes',
+      'An urgency line from 0 to 1 with two messages, at 0.3 and 0.7. Above 0.3 sit its two chosen folders, low and normal; above 0.7, normal and urgent. Below, a two by two grid: rows say whether 0.3 takes low or normal, columns whether 0.7 takes normal or urgent. Each cell shows a small urgency line with cut points that achieve that mix and a tick: low and normal with cuts 0.5 and 1.0; low and urgent with cuts 0.5 and 0.5; normal and normal with cuts 0.0 and 1.0; normal and urgent with cuts 0.0 and 0.5. The cells fill one at a time.',
+      'Each message gets two chosen folders, and each cell is one mix of them. Urgency levels achieve all four, each with its own cut points, so the two messages are shattered.',
       twoChoices, 4),
     fig('natarajan-split', [272, 300], 'One trace, several completions',
       `A class of four filings of messages x0, x1, x2, x3 into three folders, drawn as a table with x0 pulled out on the left. The rows group by trace, the filing of x1, x2, x3. The trace 2, 1, 3 is completed once, with folder 1 at x0: it adds 1 on the left of the splitting step and 1 trace plus 0 pairs on the right. The trace 1, 1, 2 is completed three times, with folders 1, 2 and 3 at x0: it adds 3 on the left and 1 trace plus 3 pairs, {1, 2}, {1, 3}, {2, 3}, on the right. In total the class has 4 members, at most 2 traces plus 3 pairs, which is 5.`,
       'Each trace counts once among the traces and once more for every pair of folders it can take at x₀. Three completions add 3 on the left and 1 + 3 = 4 on the right, so the splitting step holds.',
       natarajanSplit),
     fig('theorem-bounds', [300, 336], 'Floor and ceiling for 300 folders',
-      `A log-scale axis of labels from 100 thousand to 100 million, each value times an unknown constant, for the 300-folder filter with Natarajan dimension 9,000 and epsilon and delta 0.05. Agnostic row: floor ${num(ag[0])}, ceiling ${num(ag[1])}, a factor of ${(ag[1] / ag[0]).toFixed(1)}, about log 300. Realizable row: floor ${num(re[0])}, ceiling ${num(re[1])}, a factor of ${(re[1] / re[0]).toFixed(1)}.`,
-      'For the 300-folder filter at ε = δ = 0.05, each row runs from the theorem’s floor to its ceiling, both times unknown constants. In the agnostic row the gap is the factor log 300.',
+      `A log-scale axis of labels from 100 thousand to 100 million, each value times an unknown constant, for the 300-folder filter at epsilon and delta 0.05, floors with Natarajan dimension 8,671 and ceilings with 9,000. Noisy labels: floor ${num(ag[0])}, ceiling ${num(ag[1])}, a factor of ${(ag[1] / ag[0]).toFixed(1)}. Clean labels: floor ${num(re[0])}, ceiling ${num(re[1])}, a factor of ${(re[1] / re[0]).toFixed(1)}.`,
+      'Your 300-folder filter at ε = δ = 0.05. Each row runs from the floor (dimension 8,671) to the ceiling (9,000), and each end is still to be multiplied by an unknown constant.',
       theoremBounds),
     fig('disguise', [226, 566], 'The disguise',
-      'A pipeline of four boxes. Yes/no examples (x, b) with x in C go to a relabelling step that turns b = 1 into the first candidate f0(x) and b = 0 into the second candidate f1(x). The relabelled examples go to the multiclass learner A, which returns h. The two-label rule g says yes when h(x) equals f0(x). Under the pipeline, two facts: g is wrong only where h is wrong, so the true risk of g is at most that of h; and each yes/no function on C has a matching hypothesis in the class with the same true risk.',
+      'A pipeline of four boxes. Yes/no examples (x, b) with x in C go to a relabelling step that turns b = 1 into the first choice f0(x) and b = 0 into the second choice f1(x). The relabelled examples go to the multiclass learner A, which returns h. The two-label rule g says yes when h(x) equals f0(x). Under the pipeline, two facts: g is wrong only where h is wrong, so the true risk of g is at most that of h; and each yes/no function on C has a matching hypothesis in the class with the same true risk.',
       'A two-label problem on the shattered set, disguised as a multiclass one: whatever the multiclass learner achieves, the disguised learner achieves at least as well.',
       disguise),
     fig('ova-count', [212, 262], 'Many filter choices, few rules',
@@ -349,8 +349,8 @@ export default k => {
       `Of the ${num(OV.choices)} ways to choose four filters, only ${OV.rules} give different folder rules. The brute-force Natarajan dimension, 4, sits far below the lemma’s ${OV.bound}.`,
       ovaCount),
     fig('difference-vector', [324, 566], 'Who wins is a half-plane question',
-      'Two copies of the same plane. In each, the feature vectors of the two candidates leave the origin: Ψ(x, f0(x)) = (1, 2) and Ψ(x, f1(x)) = (2.5, 1). Their difference ρ(x) = (−1.5, 1) is drawn from the origin. Left, w = (0, 1) shades the half-plane where the inner product with w is at least 0, the upper half; ρ(x) lies inside, its inner product is 2 − 1 = 1, and the first candidate wins. Right, w = (1, 0) shades the right half; ρ(x) lies outside, its inner product is 1 − 2.5 = −1.5, and the second candidate wins. A note says f0(x) has the smaller folder number, so a tie goes to it.',
-      'The first candidate wins exactly when ρ(x) lies in w’s shaded half-plane. Turn w until ρ(x) leaves it, and the filed folder flips.',
+      'Two copies of the same plane. In each, the feature vectors of the two choices leave the origin: Ψ(x, f0(x)) = (1, 2) and Ψ(x, f1(x)) = (2.5, 1). Their difference ρ(x) = (−1.5, 1) is drawn from the origin. Left, w = (0, 1) shades the half-plane where the inner product with w is at least 0, the upper half; ρ(x) lies inside, its inner product is 2 − 1 = 1, and the first choice wins. Right, w = (1, 0) shades the right half; ρ(x) lies outside, its inner product is 1 − 2.5 = −1.5, and the second choice wins. A note says f0(x) has the smaller folder number, so a tie goes to it.',
+      'The first choice wins exactly when ρ(x) lies in w’s shaded half-plane. Turn w until ρ(x) leaves it, and the filed folder flips.',
       differenceVector, 4),
     fig('good-bad-erm', [344, 584], 'Same labels, two ERMs',
       `Two grids of 999 senders, plus the all-staff sender with 90% of the mail drawn large. Sixty labelled messages arrive, all labelled inbox, in three batches of 20; the senders they come from light up in both grids, ${seenCount} in all, the all-staff sender included. Left, the good ERM keeps every unseen sender in the inbox: true risk 0. Right, the bad ERM puts every unseen sender into one hidden folder: true risk ${SN.risk['60']}.`,

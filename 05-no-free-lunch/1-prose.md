@@ -673,7 +673,7 @@ Start small. In the four-message world, let the truth be “junk when FREE or a 
 
 The best of the three is “junk when FREE”: it’s wrong only on 01, a quarter of the mail. Now two examples arrive: (01, junk) and (00, keep). The third hypothesis gets both right, the other two get one wrong. So ERM picks the third, which is wrong on 10 and 11. Half the mail.
 
-So half the mail is wrong. A quarter of that is the class’s fault, and a quarter is the two examples’.
+So half the mail is wrong. A quarter of the mail is the class’s fault, and another quarter is the two examples’.
 
 [[diagram:decomposition]]
 

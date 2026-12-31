@@ -33,10 +33,11 @@ def split():
 def bounds():
     k, n, eps, delta = 300, 30, 0.05, 0.05
     d = k * n
+    low = (k - 1) * (n - 1)
     return {
-        "agnostic": [round((d + log(1 / delta)) / eps ** 2),
+        "agnostic": [round((low + log(1 / delta)) / eps ** 2),
                      round((d * log(k) + log(1 / delta)) / eps ** 2)],
-        "realizable": [round((d + log(1 / delta)) / eps),
+        "realizable": [round((low + log(1 / delta)) / eps),
                        round((d * log(k * d / eps) + log(1 / delta)) / eps)],
     }
 

@@ -1,7 +1,7 @@
 {
   "two-choices": {
-    "title": "Two candidates, four mixtures",
-    "caption": "Each message gets two candidate folders, and each cell is one mixture of them. Urgency levels achieve all four, each with its own cut points, so the two messages are shattered.",
+    "title": "Two folders each, four mixes",
+    "caption": "Each message gets two chosen folders, and each cell is one mix of them. Urgency levels achieve all four, each with its own cut points, so the two messages are shattered.",
     "animated": true,
     "phone": true
   },
@@ -13,7 +13,7 @@
   },
   "theorem-bounds": {
     "title": "Floor and ceiling for 300 folders",
-    "caption": "For the 300-folder filter at ε = δ = 0.05, each row runs from the theorem’s floor to its ceiling, both times unknown constants. In the agnostic row the gap is the factor log 300.",
+    "caption": "Your 300-folder filter at ε = δ = 0.05. Each row runs from the floor (dimension 8,671) to the ceiling (9,000), and each end is still to be multiplied by an unknown constant.",
     "animated": false,
     "phone": true
   },
@@ -31,7 +31,7 @@
   },
   "difference-vector": {
     "title": "Who wins is a half-plane question",
-    "caption": "The first candidate wins exactly when ρ(x) lies in w’s shaded half-plane. Turn w until ρ(x) leaves it, and the filed folder flips.",
+    "caption": "The first choice wins exactly when ρ(x) lies in w’s shaded half-plane. Turn w until ρ(x) leaves it, and the filed folder flips.",
     "animated": true,
     "phone": true
   },

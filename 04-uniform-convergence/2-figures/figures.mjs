@@ -81,7 +81,7 @@ export default k => {
       const out = [
         axes(P, { xTicks: [1, 10, 20, 30].map(v => [v, String(v)]), yTicks: [0.1, 0.2, 0.3, 0.4, 0.5].map(v => [v, v.toFixed(1)]), zero: false }),
         text(x, y - 38, `${m} examples a week`, { anchor: 'start', cls: 'k-name' }),
-        text(x, y - 18, ok ? '0.1-representative' : 'not 0.1-representative', { anchor: 'start', cls: ok ? 'k-label' : 'k-num-accent' }),
+        text(x, y - 18, ok ? 'is 0.1-representative' : 'not 0.1-representative', { anchor: 'start', cls: ok ? 'k-label' : 'k-num-accent' }),
       ];
       R.forEach((r, j) => {
         const cx = P.X(j + 1), v = counts[j] / m, off = Math.abs(v - r) > 0.1;

@@ -135,7 +135,7 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | random variable, variance | variável aleatória, variância | Consagrados |
 | measure concentration | concentração de medida | Consagrado |
 | release note | nota de versão | Como na lição 1 |
-| realizability | realizabilidade | Literatura: hipótese de realizabilidade |
+| realizability, assumption | realizabilidade; “premissa de realizabilidade” | “Hipótese” é a regra \(h\); para assumption use “premissa”, mesmo que os livros digam hipótese |
 | bad hypothesis, misleading sample | hipótese ruim, sequência enganosa | “Enganosa” diz o que ela faz |
 | finite-class guarantee | garantia da classe finita | Nome do resultado no curso |
 | conjunctions of literals | conjunções de literais | Lógica: consagrado |
@@ -165,6 +165,23 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | indicator | indicadora (função indicadora) | Probabilidade em português |
 | certificate, certified | certificado, com certificado | A história do revisor depende da palavra |
 | fundamental theorem of statistical learning | teorema fundamental do aprendizado estatístico | Consagrado |
+| gap (added to the empirical risk) | folga | “Certificado = risco empírico + folga”; “margem” fica para o SVM |
+| structural risk minimization (SRM) | minimização do risco estrutural (SRM) | Consagrado; a sigla fica em inglês |
+| decision list | lista de decisão | Consagrado |
+| nonuniform learning, nonuniformly learnable | aprendizado não uniforme, aprendível não uniformemente | Literatura em português usa assim |
+| description language, description length, MDL | linguagem de descrição, comprimento de descrição, comprimento mínimo de descrição (MDL) | “Princípio do comprimento mínimo de descrição” é o usual |
+| prefix-free, codeword, Kraft inequality | livre de prefixo, palavra de código, desigualdade de Kraft | Teoria da informação: consagrados |
+| Occam’s razor | navalha de Occam | Consagrado |
+| weight function, share (of δ) | função de pesos, fatia | “Fatia do orçamento” é como se fala |
+| consistency (of a learning rule), universally consistent | consistência, universalmente consistente | Estatística: consagrado. Não confundir com a hipótese consistente |
+| missing mass | massa não vista (*missing mass*) | Diz o que é; literatura quase só usa o inglês |
+| help desk | suporte (*help desk* uma vez) | Como se chama o time |
+| growth function | função de crescimento (*growth function*) | Consagrado |
+| Sauer’s lemma | lema de Sauer | Consagrado |
+| ghost sample | amostra fantasma | O que se diz em aula; o nome é a piada |
+| decision list | lista de decisão | Consagrado |
+| careless click | clique distraído | Personagem da lição 6b |
+| tail (of a labelling), partner | cauda, par (a regra gêmea) | Da prova de Sauer |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 
@@ -194,7 +211,44 @@ Números: ver “Numbers and formulas”. Na primeira vez que aparece código Py
 | vizinhos movimentados | vizinhos agitados |
 | pode arquivar lá | pode colocar nessa gaveta |
 | vira uma balança | é uma troca: ganha de um lado, perde do outro |
+| um erro com que você consiga viver | o erro que você topa aceitar |
+| você aceita perdoar | você tolera |
+| dois botões (de ajuste) | dois ajustes |
+| a no máximo ε da melhor; a até 10% | no máximo ε acima da melhor; gaste no máximo 10% a mais |
+| orçamento mais barato | menor orçamento |
+| Construa você | Mão na massa |
+| fato chato; não há esperteza que | vou contar uma chata; não tem truque que |
+| solte a ideia em cima de todas | deixe a ideia escolher entre todas |
+| ponha um preço em | veja quanto custa; dê um preço ao |
+| fazer cara de satisfação | comemorar |
+| teste (a condição de uma definição) | exigência, condição |
+| “certo”, “correto” alternados em PAC | sempre “provavelmente aproximadamente correto” |
+| “bate com” ao lado de “consistente” | consistente (e diga uma vez o que é) |
+| aspas na resposta de “Onde o pessoal escorrega” | comece a resposta com “Não:” |
 | leva hipóteses consistentes em consistentes | aplicada a uma consistente, dá outra consistente |
 | é a própria inversa | desfaz o que ela mesma fez (e o termo depois, se preciso) |
+| trabalha duas vezes (works twice) | vale em dobro |
+| um teto de 0,60 sobre uma verdade de 0,09 | prometer no máximo 0,60 quando o valor real é 0,09 |
+| esse formato vai pagar (pays for) | é por cair desse jeito que ele dá conta |
+| o trecho mais íngreme | o trecho mais puxado |
+| o quanto ele erra o alvo, até onde se desgarra | até onde foge da verdade |
+| o teorema não assina a sua nota | o teorema não assina embaixo dessa nota de versão |
+| você sou eu | você é igualzinha a mim |
+| a ponta de baixo / de cima (near end, far end) | no mínimo / no máximo do controle |
+| a hipótese de Hoeffding falha (assumption) | a condição não vale (“suposição”; “hipótese” é a regra h) |
+| quão raras, quão rica | raros até que ponto? até que ponto deve ser rica? |
+| feias o bastante, feiura tem limite | desastrosos; nem o pior desastre passa de 1 |
+| machuca mais | pega mais pesado com |
+| isso é um presente | esse ele leva de graça |
+| mais contabilidade (bookkeeping) | mais conta |
+| alguém lê o aprendiz | alguém examina o aprendiz |
+| um fio de cabelo a mais que o bilhete | um tiquinho mais que 1 vez em 7 |
+| descendo as colunas, atravessando as linhas | coluna por coluna, linha por linha |
+| virar um rótulo | trocar o rótulo |
+| haste (stem) | barra |
+| rodada para treino repetido ou sorteio | “treino”, “sorteio”; “rodada” só para fase do jogo |
+| o ERM deve (shortfall) | o que falta ao ERM |
+| se segura em e-mail novo (holds up) | se sai bem |
+| o chefe | a chefe (personagem do curso) |
 
 Onde o tom mais cai: mensagens de laboratório, reações dos palpites e provas dentro das dobras. Releia esses três em voz alta. A matemática fica inteira; a frase é de gente.

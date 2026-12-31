@@ -1,6 +1,7 @@
 (() => {
   const SCOPE = '.lab, .act2, figure';
   const UNTOUCHED = 'pre, code, .code, .k-runbox, input, textarea, script, style, .katex, math, option:not([value])';
+  const UNSPOKEN = UNTOUCHED.replace('input, textarea, ', '');
   const NAMED = /(?:[A-Za-z_]|\b(?:versão|version|Python|Pyodide|lição|seção|teorema|lema|corolário|lesson|section|theorem|lemma) )$/i;
   const LIST = /[\[{]\s*[−-]?\d[\d.]*(?:,\s*[−-]?\d[\d.]*)+\s*[\]}]/g;
   const POINT = /\(\s*[−-]?\d+(?:\.\d+)?(?:,\s+[−-]?\d+(?:\.\d+)?)+\s*\)/g;
@@ -24,7 +25,7 @@
   }
   const SPOKEN = ['aria-label', 'aria-valuetext', 'title', 'data-text'];
   const relabel = element => {
-    if (!element.closest(SCOPE) || element.closest(UNTOUCHED)) return;
+    if (!element.closest(SCOPE) || element.closest(UNSPOKEN)) return;
     for (const name of SPOKEN) {
       const value = element.getAttribute(name);
       if (value && brazilian(value) !== value) element.setAttribute(name, brazilian(value));

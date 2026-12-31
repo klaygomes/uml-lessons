@@ -1,3 +1,34 @@
-<div class="act2" id="act2-mount">
-  <button type="button" class="k-primary" id="start-act2">Fix the bug: certify the auto-folders</button>
+<div class="lab l29" id="lab2">
+  <div data-k="ask"></div>
+  <div data-k="body" hidden>
+    <div class="l29-pick two" role="group" aria-label="Learner" data-k="erms"><span>Learner</span></div>
+    <div class="control">
+      <label for="l29-m">Labelled messages, m: <output data-k="m-out">120</output> (the budget is 120)</label>
+      <div class="l29-steps">
+        <button type="button" data-k="down" aria-label="One label fewer">−</button>
+        <input id="l29-m" data-k="m" type="range" min="10" max="120" step="1" value="120">
+        <button type="button" data-k="up" aria-label="One label more">+</button>
+      </div>
+    </div>
+    <pre data-k="code"></pre>
+    <div class="row">
+      <button type="button" class="k-primary" data-k="sign">Sign the promise</button>
+      <button type="button" data-k="train">Train once and look</button>
+      <button type="button" data-k="reset">Reset</button>
+    </div>
+    <div class="readout" aria-live="polite">
+      <p data-k="say"></p>
+      <p data-k="run"></p>
+    </div>
+    <div class="l29-win" data-k="win" hidden>
+      <p data-k="win-text"></p>
+      <div class="row"><button type="button" data-k="real">Watch Bad ERM with 7,439 labels</button></div>
+    </div>
+    <canvas data-k="stage" class="stage" role="img" hidden></canvas>
+    <div class="key" data-k="key" hidden>
+      <span><i class="seen"></i>quiet sender seen in training</span>
+      <span><i class="inbox"></i>unseen, still in the inbox</span>
+      <span><i class="hidden"></i>unseen, hidden in the new folder</span>
+    </div>
+  </div>
 </div>
