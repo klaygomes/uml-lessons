@@ -49,6 +49,10 @@ The owner's own words: "don't forget the playfulness, the adaptation must be fun
 - After a correction, read the passage again. A fix that's right but dry gets told once more, with the joke back in and the condition still there.
 - Fun never means forced: no puns for their own sake, no exclamation mark as a joke, no wink at the reader every second line, nothing that makes the math less exact.
 
+## A metaphor introduces, then the real name takes over
+
+General rule: a metaphor may introduce a new concept. Once the concept is explained, always use its real name, in text, titles, figures, and later lessons. A metaphor that stays too long hides the subject, and can make the reader wait for the wrong thing.
+
 ## Friendly means plain, not cute
 
 The owner's rule, in their own example. A tip said "The training sequence: the examples in the order the learner sees them, repeats allowed." (a dictionary). The first rewrite said "Everything your users labelled, in the order it came in. Same message twice? It counts twice." (a show). The owner's version is the model:
