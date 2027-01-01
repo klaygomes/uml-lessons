@@ -28,7 +28,7 @@
  "lab.html|Share δ:": "Repartir δ:",
  "lab.html|all on size 1": "tudo no tamanho 1",
  "lab.html|half on 1, half on 2": "metade no 1, metade no 2",
- "lab.html|Set the six shares yourself": "Ajustar você mesmo as seis fatias",
+ "lab.html|Set the six shares yourself": "Ajustar as seis fatias na mão",
  "lab.html|Weights w(n): each size’s share of the budget δ = 0.05": "Pesos w(n): a fatia de cada tamanho no orçamento δ = 0,05",
  "lab.html|clear all shares": "zerar as fatias",
  "lab.html|Labels in this batch (at most 1,000):": "Rótulos neste lote (no máximo 1.000):",

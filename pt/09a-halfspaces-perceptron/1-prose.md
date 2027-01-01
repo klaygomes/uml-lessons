@@ -287,7 +287,7 @@ Estas são as duas contas nas suas três atualizações.
 | subtrair o almoço | 8 | 8 |
 | subtrair H | 9 | 9 |
 
-Agora ponha as duas lado a lado. Duas flechas não podem concordar mais que os comprimentos delas multiplicados. (É a **desigualdade de Cauchy–Schwarz**, provada numa dobra no fim da próxima seção.) O comprimento de \(\mathbf w^\star\) é \(\sqrt{1 + 4 + 4} = 3\), e o dos nossos pesos é no máximo \(\sqrt{21T}\). Então
+Agora ponha as duas lado a lado. Duas flechas não podem concordar mais que os comprimentos delas multiplicados. (É a **desigualdade de Cauchy–Schwarz**, provada num bloco dobrado no fim da próxima seção.) O comprimento de \(\mathbf w^\star\) é \(\sqrt{1 + 4 + 4} = 3\), e o dos nossos pesos é no máximo \(\sqrt{21T}\). Então
 \[ T \le 3 \sqrt{21 T}. \]
 Tip: A concordância, que é pelo menos o número de atualizações, nunca pode passar dos dois comprimentos multiplicados.
 Formal: Cauchy–Schwarz, com \(\|\mathbf w^\star\| = 3\) e \(\|\mathbf w\| \le \sqrt{21T}\).

@@ -5,6 +5,7 @@ soft-SVM:
   formal: \(\operatorname{argmin}_{\mathbf w, b} \lambda\|\mathbf w\|^2 + L_S^{\text{hinge}}((\mathbf w, b))\).
 folga:
   also: [folgas, slack]
+  not: ["com folga", "com muita folga", "com alguma folga"]
   kind: idea
   only: ["15b", "16"]
   tip: "O quanto a regra de uma mensagem é afrouxada: quanto o score com sinal dela pode ficar devendo para chegar a 1."

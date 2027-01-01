@@ -273,7 +273,7 @@ def localize(source, target, write):
         if write:
             out = target / path.relative_to(source)
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(said.replace("'../data/", f"'../../../{source.name}/data/"), encoding="utf-8")
+            out.write_text(said.replace("'../data/", f"'../../../{source.name}/data/").replace("FILE:../data/", f"FILE:../../../{source.name}/data/"), encoding="utf-8")
     if write:
         for path in carried:
             out = target / path.relative_to(source)

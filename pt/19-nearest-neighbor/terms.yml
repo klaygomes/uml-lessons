@@ -1,0 +1,131 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+score:
+  also: [scores]
+  kind: mail
+  only: ["19"]
+  tip: "Um número entre 0 e 1 que mede uma coisa da mensagem, como o quanto ela fala em pagar."
+distância euclidiana:
+  kind: idea
+  tip: "A distância em linha reta entre dois pontos, a que uma régua mediria."
+  formal: \(\sqrt{\sum_{i=1}^d (x_i - x'_i)^2}\).
+métrica:
+  kind: idea
+  tip: "Uma função que recebe duas mensagens e diz a que distância elas estão."
+  formal: Nesta lição, a distância euclidiana em \([0,1]^d\).
+vizinho mais próximo:
+  also: [vizinhos mais próximos]
+  kind: idea
+  tip: "O exemplo rotulado mais próximo do novo ou, no plural, os poucos mais próximos."
+regra k-NN:
+  also: [filtro k-NN]
+  kind: idea
+  tip: "Ache as k mensagens rotuladas mais próximas da nova e fique com o rótulo da maioria."
+regra 1-NN:
+  also: [filtro 1-NN]
+  kind: idea
+  tip: "Copie o rótulo da mensagem rotulada mais próxima."
+tesselação de Voronoi:
+  kind: idea
+  tip: "O quadrado recortado em pedaços, um por mensagem rotulada, cada um com os pontos mais próximos dela."
+c-Lipschitz:
+  kind: idea
+  tip: "Andar uma distância r muda o valor em no máximo c vezes r."
+truncar:
+  also: [truncada, truncado, truncam]
+  kind: idea
+  only: ["19"]
+  tip: "Cortar um número em 0 e 1: abaixo de 0 vira 0, acima de 1 vira 1."
+massa não vista:
+  kind: idea
+  tip: "A parcela do e-mail que cai em caixas onde nenhuma mensagem rotulada caiu."
+maldição da dimensionalidade:
+  kind: idea
+  tip: "No pior caso, o número de rótulos de que um aprendiz precisa cresce exponencialmente com o número de scores."
+certificado:
+  kind: idea
+  only: ["19"]
+  tip: "Um teto para o risco verdadeiro esperado, provado por um teorema em vez de medido."
+árvore k-d:
+  also: [árvores k-d]
+  kind: idea
+  tip: "Uma árvore que divide os pontos ao meio por uma coordenada de cada vez, para a busca poder pular metades inteiras."
+ball tree:
+  also: [ball trees]
+  kind: idea
+  tip: "Uma árvore que agrupa os pontos em bolas, umas dentro das outras, para a busca pular as que estão longe demais."
+locality-sensitive hashing:
+  kind: idea
+  tip: "Um hashing feito para que pontos próximos tendam a cair no mesmo balde."
+busca r-aproximada:
+  kind: idea
+  tip: "Uma busca que pode devolver um ponto a até r vezes a distância do mais próximo de verdade."
+vantagem:
+  kind: idea
+  only: ["10a"]
+  tip: "O quanto uma regra ganha de uma moeda."
+comprimento:
+  kind: idea
+  only: ["9a", "9b", "15a", "15b", "16"]
+  tip: "O tamanho de uma lista de números: eleve cada um ao quadrado, some e tire a raiz."
+painel:
+  kind: mail
+  only: ["4", "11"]
+  tip: "A tabela da equipe: uma linha por hipótese, cada uma com o risco empírico num lote novo de rótulos."
+
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["19"]
+  tip: "“Rô”: a distância entre duas mensagens."
+"symbol rho of pair":
+  symbol: "ρ ( x , x ′ )"
+  kind: symbol
+  only: ["19"]
+  tip: "A distância entre a mensagem x e a mensagem x linha."
+"symbol norm difference":
+  tex: \|x - x'\|
+  kind: symbol
+  only: ["19"]
+  tip: "A distância entre x e x linha: o comprimento da diferença entre as duas."
+"symbol distance to nearest":
+  tex: \|x - x_{\pi_1(x)}\|
+  kind: symbol
+  tip: "A distância de x até o vizinho rotulado mais próximo."
+"symbol nearest":
+  tex: x_{\pi_1(x)}
+  kind: symbol
+  tip: "A mensagem rotulada mais próxima de x."
+"symbol nearest label":
+  tex: y_{\pi_1(x)}
+  kind: symbol
+  tip: "O rótulo da mensagem rotulada mais próxima de x."
+"symbol root m":
+  tex: m^{-1/(d+1)}
+  kind: symbol
+  only: ["19"]
+  tip: "Um sobre a raiz (d+1)-ésima de m. Encolhe conforme m cresce, bem devagar quando d é grande."
+"symbol twin":
+  tex: 2\eta(1-\eta)
+  kind: symbol
+  only: ["19"]
+  tip: "A chance de duas moedas, as duas com chance eta, saírem diferentes."
+"symbol eps box":
+  symbol: "ε"
+  kind: symbol
+  only: ["19"]
+  tip: "No argumento das caixas, o lado de uma caixa. Na pergunta dos rótulos, o excesso de risco que você aceita."
+"symbol box":
+  symbol: "C_α"
+  kind: symbol
+  only: ["19"]
+  tip: "A caixa número alfa da grade."
+"symbol eta tilde":
+  symbol: "η ~"
+  kind: symbol
+  only: ["19"]
+  tip: "A chance de spam, estendida dos pontos da grade para o cubo inteiro."
+"symbol z set":
+  symbol: "Z"
+  kind: symbol
+  only: ["3", "4", "5"]
+  tip: "O conjunto de onde vem cada exemplo."

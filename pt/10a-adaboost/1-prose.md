@@ -32,7 +32,7 @@ O spam deste mundinho fica para lá de uma diagonal, e um stump só corta em pé
 
 ---
 
-Pegue “spam se free \(> 0.5\)”. Essa regra chama de spam as mensagens de 4 a 10, então erra a 4 e a 5, que são ok. São dois erros, e nenhum outro stump faz melhor. (A dobra mais abaixo testa todos.) É o bug inteiro em miniatura.
+Pegue “spam se free \(> 0.5\)”. Essa regra chama de spam as mensagens de 4 a 10, então erra a 4 e a 5, que são ok. São dois erros, e nenhum outro stump faz melhor. (O bloco dobrado mais abaixo testa todos.) É o bug inteiro em miniatura.
 
 [[diagram:stump]]
 :::
@@ -418,7 +418,7 @@ O truque da prova: não conte erros, que ficam pulando. Pegue a mensagem 4 depoi
 \(Z_t\) nunca fica abaixo da fração de erros, e a rodada \(t\) multiplica \(Z_t\) por exatamente \(2\sqrt{\varepsilon_t(1 - \varepsilon_t)}\), que é menor que 1 sempre que o stump ganha de uma moeda.
 
 ::: cauliflower
-A prova completa está na próxima dobra, em cinco passos. Na primeira leitura dá para passar direto por ela, e ir direto para o caso do suporte.
+A prova completa está no próximo bloco dobrado, em cinco passos. Na primeira leitura dá para passar direto por ela, e ir direto para o caso do suporte.
 :::
 
 ::: fold A prova completa, em cinco passos
@@ -748,7 +748,7 @@ A tarefa da noite está agendada, então daqui em diante é tudo para quem ficou
 
 ### Teste o que ficou
 
-Escreva a resposta e o motivo antes de abrir a dobra.
+Escreva a resposta e o motivo antes de abrir o bloco dobrado.
 
 **1.** Um aprendiz fraco entrega ao AdaBoost um stump com \(\varepsilon_t = 0.7\). Que voto esse stump recebe? \(Z_t\) ainda encolhe? E o que acontece com \(\varepsilon_t = 0.5\), ou \(0\)?
 

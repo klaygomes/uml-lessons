@@ -360,10 +360,10 @@ Tente resolver como antes, subtraindo uma equação da outra, e sai \(0 = 0\). T
 
 Leia as duas equações. As duas dizem \(14 w_1 + 14 w_2 = 290\). Só a **soma** importa, o que faz sentido: não há como distinguir as duas palavras. Divida meio a meio, \((10.357, 10.357)\), ou dê tudo para o “free”, \((20.714, 0)\). As duas opções resolvem o sistema, as duas têm gradiente zero, as duas saem com certificado, com o mesmo risco, 72,619. O teorema nunca pediu que a solução fosse uma só.
 
-Quando não dá para desfazer uma matriz, como aqui, a gente diz que \(A\) é **singular**. Um sistema singular podia muito bem não ter solução nenhuma, mas este tipo sempre tem, para qualquer sequência de treino. A prova está na dobra, junto com um jeito de calcular uma solução para qualquer número de palavras.
+Quando não dá para desfazer uma matriz, como aqui, a gente diz que \(A\) é **singular**. Um sistema singular podia muito bem não ter solução nenhuma, mas este tipo sempre tem, para qualquer sequência de treino. A prova está no bloco dobrado, junto com um jeito de calcular uma solução para qualquer número de palavras.
 
 ::: cauliflower
-Pule a dobra na primeira leitura. “Qualquer solução de \(A \mathbf w = \mathbf b\) tem certificado” é tudo de que o resto da lição precisa.
+Pule o bloco dobrado na primeira leitura. “Qualquer solução de \(A \mathbf w = \mathbf b\) tem certificado” é tudo de que o resto da lição precisa.
 :::
 
 ::: fold Quando A não tem inversa: a pseudoinversa, e por que sempre há solução
@@ -647,7 +647,7 @@ Um score com sinal igual a 0 é um “sei lá”, meio a meio, e custa \(\log 2 
 Custa 3,049. Uma mensagem com score com sinal 5, como a A, custa 0,007. **A perda castiga a confiança na direção errada muito mais que a hesitação.**
 :::
 
-Agora rode o ERM com essa perda. O ERM escolhe os pesos com a menor média. Desta vez não há um \(A \mathbf w = \mathbf b\) para resolver. O computador sai de todos os pesos zerados e vai descendo a ladeira, mil passinhos (o programa está na primeira dobra abaixo), até parar em \((-0.92, 1.38, -0.95)\). O código abaixo compara esses pesos com o chute de quem não sabe nada (todos zero):
+Agora rode o ERM com essa perda. O ERM escolhe os pesos com a menor média. Desta vez não há um \(A \mathbf w = \mathbf b\) para resolver. O computador sai de todos os pesos zerados e vai descendo a ladeira, mil passinhos (o programa está no primeiro bloco dobrado abaixo), até parar em \((-0.92, 1.38, -0.95)\). O código abaixo compara esses pesos com o chute de quem não sabe nada (todos zero):
 
 ::: formula
 \[ \part{best}{\operatorname*{argmin}_{\mathbf w \in \mathbb R^d}} \; \part{avg}{\frac1m \sum_{i=1}^m} \part{loss}{\log \big( 1 + \exp(-y_i \langle \mathbf w, \mathbf x_i \rangle) \big)} \]
@@ -682,7 +682,7 @@ print([round(risk(w), 3) for w in cands])
 :::
 
 ::: fold Como se acham esses pesos: gradiente descendente
-Nenhuma fórmula como \(A \mathbf w = \mathbf b\) resolve este. Em vez disso, comece em \(\mathbf w = \mathbf 0\) e vá dando passos contra o gradiente, o que se chama **gradiente descendente** (lições mais adiante estudam isso direito). Pela regra da cadeia, e como a inclinação de \(\log(1 + e^{-z})\) é \(-\varphi_{\text{sig}}(-z)\) (a conta está na dobra sobre convexidade, mais abaixo), o gradiente é \(\frac1m \sum_i -y_i \mathbf x_i \, \varphi_{\text{sig}}(-y_i \langle \mathbf w, \mathbf x_i \rangle)\). Aqui, \(\varphi_{\text{sig}}(-y_i \langle \mathbf w, \mathbf x_i \rangle)\) é a probabilidade que os pesos atuais dão ao rótulo **errado**. Então cada mensagem puxa os pesos para o lado do próprio rótulo, com mais força quanto mais os pesos duvidam desse rótulo. Em \(\mathbf w = \mathbf 0\), toda dúvida é de meio, então a mensagem de spam A entra com \(-\tfrac12 (1, 3, 0)\) antes da média, e o passo move os pesos na direção de A em \(\tfrac{1}{2m}\) do vetor de A: uma atualização de Perceptron em versão suave. No código, `g` é o gradiente e o tamanho do passo é 1.
+Nenhuma fórmula como \(A \mathbf w = \mathbf b\) resolve este. Em vez disso, comece em \(\mathbf w = \mathbf 0\) e vá dando passos contra o gradiente, o que se chama **gradiente descendente** (lições mais adiante estudam isso direito). Pela regra da cadeia, e como a inclinação de \(\log(1 + e^{-z})\) é \(-\varphi_{\text{sig}}(-z)\) (a conta está no bloco dobrado sobre convexidade, mais abaixo), o gradiente é \(\frac1m \sum_i -y_i \mathbf x_i \, \varphi_{\text{sig}}(-y_i \langle \mathbf w, \mathbf x_i \rangle)\). Aqui, \(\varphi_{\text{sig}}(-y_i \langle \mathbf w, \mathbf x_i \rangle)\) é a probabilidade que os pesos atuais dão ao rótulo **errado**. Então cada mensagem puxa os pesos para o lado do próprio rótulo, com mais força quanto mais os pesos duvidam desse rótulo. Em \(\mathbf w = \mathbf 0\), toda dúvida é de meio, então a mensagem de spam A entra com \(-\tfrac12 (1, 3, 0)\) antes da média, e o passo move os pesos na direção de A em \(\tfrac{1}{2m}\) do vetor de A: uma atualização de Perceptron em versão suave. No código, `g` é o gradiente e o tamanho do passo é 1.
 
 ```python
 import math
@@ -832,7 +832,7 @@ O que vem agora é extra, em qualquer ordem.
 
 ### Teste o que ficou
 
-Escreva uma resposta, com o motivo, antes de abrir a dobra.
+Escreva uma resposta, com o motivo, antes de abrir o bloco dobrado.
 
 **1. Sem refazer o ajuste.** A reta ajustada tem gradiente zero e risco 50,25, e \(A = \begin{pmatrix} 6 & 15 \\ 15 & 55 \end{pmatrix}\). Sem olhar os scores de novo, ache o risco da reta cujo termo de viés é 1 ponto maior, e o da reta cuja inclinação é 1 ponto maior. Por que \(A\) é tudo de que você precisa?
 
@@ -846,7 +846,7 @@ O gradiente é zero, então um passo \(\boldsymbol\Delta\) só acrescenta \(\fra
 Se \(z \le 0\), então \(e^{-z} \ge 1\), logo \(\log(1 + e^{-z}) \ge \log 2\) e a razão é pelo menos 1. Se \(z > 0\), a razão é positiva e a perda 0-1 é 0. Tire a média na sequência de treino: a fração de erros de treino é no máximo \(0.1 / \log 2 \approx 0.144\). Então o semiespaço com esses pesos erra menos de 14,5% das mensagens de treino.
 :::
 
-**3. Qual das soluções das gêmeas?** Todo \((w_1, w_2)\) com \(w_1 + w_2 = 290/14\) resolve o sistema das gêmeas. Qual deles \(A^+ \mathbf b\) escolhe, e o que ele tem de especial? Use o passo (b) da prova na dobra da pseudoinversa: qual é o núcleo desse \(A\)?
+**3. Qual das soluções das gêmeas?** Todo \((w_1, w_2)\) com \(w_1 + w_2 = 290/14\) resolve o sistema das gêmeas. Qual deles \(A^+ \mathbf b\) escolhe, e o que ele tem de especial? Use o passo (b) da prova no bloco dobrado da pseudoinversa: qual é o núcleo desse \(A\)?
 
 ::: fold Confira a resposta da pergunta 3
 Ele escolhe a divisão meio a meio, \((10.357, 10.357)\). O núcleo são os múltiplos de \((1, -1)\), e toda mensagem \((c, c)\) é perpendicular a eles. Todas as soluções diferem entre si por um vetor do núcleo, e \(A^+ \mathbf b\) é a que não tem parte nenhuma nessa direção. Por isso é a solução mais curta: comprimento 14,647, contra 20,714 de \((20.714, 0)\).

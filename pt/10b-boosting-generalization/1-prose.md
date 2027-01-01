@@ -137,7 +137,7 @@ print(round(distance, 4))
 Um stump sozinho é quase honesto. Agora deixe ele votar. Quantos filtros diferentes \(T\) stumps conseguem montar? Primeiro escolha os stumps: no máximo \(102^T\) jeitos. Depois conte o que os votos conseguem fazer com esses stumps. Os votos formam um semiespaço em \(T\) dimensões, uma por stump, e a dimensão VC desse semiespaço é \(T\) (lição 9a). Então o lema de Sauer (lição 6b) permite no máximo \((e \cdot 6^{10}/T)^T\) rotulagens diferentes das \(6^{10}\) mensagens. Multiplique os dois.
 
 ::: cauliflower
-A conta é curta, mas chatinha, e está na dobra logo abaixo do teorema. Dá para assinar um contrato sem ela.
+A conta é curta, mas chatinha, e está no bloco dobrado logo abaixo do teorema. Dá para assinar um contrato sem ela.
 :::
 
 Pegue o logaritmo dessa contagem e ponha no lugar em que estava \(\log |\mathcal H|\). Falta mais uma conta a pagar. Você vai testar vários valores de \(T\) e ficar com o que gostar, então a promessa tem que valer para todos os \(T = 1, \dots, 100\) de uma vez. Dê a cada valor uma fatia própria da dúvida, \(\delta/100\), o truque da lição 7a. O 2 da lição 4 e as suas 100 tentativas dão o \(200/\delta\) que você vai ver abaixo. O que sai é o preço que a gente cobra por \(T\) rodadas, chamado de **folga**\((T)\) (nas fórmulas e no código ele aparece como `gap`, o nome em inglês):
@@ -522,7 +522,7 @@ O certificado repartiu \(\delta = 0.05\) entre 100 valores de \(T\). Reparta ent
 :::
 
 ::: pencil
-Os seus stumps têm uma vantagem de \(\gamma = 0.05\) em qualquer repesagem, e \(m = 20{,}000\). Depois de quantas rodadas a lição 10a promete um risco empírico de exatamente 0? Calcule nesse ponto o lema da dobra “O tamanho da classe de votações”, com \(d = 3\). O que o lema consegue prometer sobre as mensagens novas?
+Os seus stumps têm uma vantagem de \(\gamma = 0.05\) em qualquer repesagem, e \(m = 20{,}000\). Depois de quantas rodadas a lição 10a promete um risco empírico de exatamente 0? Calcule nesse ponto o lema do bloco dobrado “O tamanho da classe de votações”, com \(d = 3\). O que o lema consegue prometer sobre as mensagens novas?
 
 :::: answer Confira
 É preciso ter \(e^{-2\gamma^2 T} < 1/m\), então \(T > \log(20{,}000)/0.005 \approx 1980.7\): tome \(T = 1{,}981\). O risco empírico é um múltiplo de \(1/m\) menor que \(1/m\), logo é 0. O lema dá cerca de 229.265, mais que os 20.000 rótulos, então esse argumento não promete nada aqui. É o argumento que perdeu o fôlego, e não uma prova de que o filtro decorou: nestas mensagens há só 51 stumps, e contar com eles continua funcionando.

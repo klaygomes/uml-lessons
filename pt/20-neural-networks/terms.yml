@@ -1,0 +1,201 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+sinais crus:
+  also: [sinal cru]
+  kind: mail
+  only: ["20"]
+  tip: "Dois números que o servidor de e-mail já anota de toda mensagem: quando a mensagem foi enviada e o tamanho dela, cada um esticado para ir de −1 a 1."
+rede neural:
+  also: [redes neurais]
+  kind: idea
+  tip: "Muitas maquininhas ligadas em camadas, cada uma pesando as entradas, somando e passando o total por uma função fixa."
+rede neural feedforward:
+  kind: idea
+  tip: "Uma rede neural cujas setas nunca dão volta: os valores só andam para a frente."
+neurônio:
+  also: [neurônios]
+  kind: idea
+  tip: "Uma maquininha da rede: multiplica cada entrada por um peso, soma tudo e aplica a função de ativação."
+peso:
+  also: [pesos]
+  kind: idea
+  tip: "Um número que diz o quanto uma coisa conta. Na rede, cada aresta tem o seu, e a entrada é multiplicada por ele antes da soma."
+função de ativação:
+  also: [ativação]
+  kind: idea
+  tip: "A função fixa que o neurônio aplica à soma ponderada, como a sign ou a sigmoide."
+sigmoide:
+  also: [sigmoides]
+  kind: idea
+  tip: "Uma curva em S que transforma qualquer número num número entre 0 e 1."
+  formal: \(\sigma(a) = 1/(1 + e^{-a})\).
+limiar:
+  also: [limiares]
+  kind: idea
+  tip: "Um corte: uma resposta acima dele, outra abaixo. Como ativação, 1 acima de zero e 0 no resto."
+aresta:
+  also: [arestas]
+  kind: idea
+  only: ["20"]
+  tip: "Uma seta da rede, de um neurônio até outro que recebe a saída dele. Cada uma tem um peso."
+camada:
+  also: [camadas]
+  kind: idea
+  tip: "Um grupo de neurônios alimentados só pelo grupo anterior."
+camada oculta:
+  also: [camadas ocultas]
+  kind: idea
+  tip: "Uma camada entre as entradas e a resposta. As saídas dela são features que ninguém projetou."
+neurônio constante:
+  also: [neurônios constantes]
+  kind: idea
+  tip: "Um neurônio que sempre diz a mesma coisa, de modo que o peso da aresta dele funciona como termo de viés."
+neurônio de feature:
+  also: [neurônios de feature]
+  kind: idea
+  only: ["20"]
+  tip: "Um neurônio da camada oculta. A saída dele é uma feature nova da mensagem."
+profundidade:
+  kind: idea
+  only: ["20"]
+  tip: "O número de camadas depois da camada de entrada."
+arquitetura:
+  also: [arquiteturas]
+  kind: idea
+  tip: "A fiação de uma rede e a função de ativação, sem os pesos."
+politopo convexo:
+  also: [politopos convexos]
+  kind: idea
+  tip: "A região do lado de dentro de um número finito de semiespaços. No plano, um polígono sem reentrâncias."
+união de politopos:
+  also: [uniões de politopos]
+  kind: idea
+  tip: "Tudo o que fica dentro de pelo menos um entre vários politopos."
+função booleana:
+  also: [funções booleanas]
+  kind: idea
+  tip: "Uma regra que recebe n bits e responde com um bit."
+circuito booleano:
+  also: [circuitos booleanos]
+  kind: idea
+  tip: "Uma fiação de portas AND, OR e NOT."
+máquina de Turing:
+  kind: idea
+  tip: "O modelo formal de um programa de computador, usado para contar os passos dele."
+grau de entrada:
+  also: [graus de entrada]
+  kind: idea
+  tip: "O número de arestas que chegam a um neurônio."
+perda quadrática:
+  kind: idea
+  only: ["20"]
+  tip: "Metade do quadrado da distância entre o que a rede respondeu e o rótulo."
+SGD:
+  kind: idea
+  tip: "Gradiente descendente estocástico: descer a ladeira um exemplo de cada vez, usando a inclinação da perda naquele exemplo."
+backpropagation:
+  also: [retropropagação]
+  kind: idea
+  tip: "Calcular a inclinação de todos os pesos passando taxas de variação da camada de saída de volta até as entradas."
+culpa:
+  also: [culpas]
+  kind: idea
+  only: ["20"]
+  tip: "A velocidade com que a perda muda quando muda a saída de um neurônio."
+eficiente:
+  also: [eficientes]
+  kind: idea
+  tip: "Rápido o bastante: o tempo de execução cresce como um polinômio. Para um aprendiz, também em um sobre a acurácia e a confiança."
+folga:
+  also: [folgas]
+  only: ["20", "25"]
+  not: ["com folga", "com muita folga", "com alguma folga"]
+  kind: idea
+  tip: "Folga de segurança: entre uma fronteira e o ponto mais próximo, ou entre um erro medido e o teto que você promete."
+certificado:
+  also: [certificada, certificar, certifica]
+  kind: idea
+  tip: "Uma afirmação provada, e não só medida. A prova diz quando ela vale, e pode admitir um sorteio azarado e raro."
+jacobiana:
+  also: [jacobianas]
+  kind: idea
+  tip: "A tabela de todas as derivadas parciais de uma função com várias entradas e várias saídas."
+tamanho do passo:
+  also: [tamanho de passo]
+  kind: idea
+  tip: "O quanto cada passo da descida anda."
+aresta fantasma:
+  also: [arestas fantasmas]
+  kind: idea
+  only: ["20"]
+  tip: "Uma aresta que não existe, mas se finge que existe com peso 0, para os pesos de uma camada encherem uma tabela inteira."
+
+"symbol sigma":
+  symbol: "σ"
+  kind: symbol
+  only: ["20"]
+  tip: "“Sigma”: a função de ativação. Numa fórmula, é a sigmoide."
+"symbol sigma prime":
+  symbol: "σ ′"
+  kind: symbol
+  only: ["20"]
+  tip: "A inclinação da sigmoide: o valor dela vezes um menos o valor."
+"symbol delta rate":
+  symbol: "δ_t,i"
+  kind: symbol
+  only: ["20"]
+  tip: "“Delta”: a culpa do neurônio i da camada t, a velocidade com que a perda muda com a saída dele. Não é o δ da confiança."
+"symbol eta step":
+  symbol: "η_i"
+  kind: symbol
+  only: ["20"]
+  tip: "“Eta”: o tamanho do passo no passo i."
+"symbol big delta":
+  symbol: "Δ"
+  kind: symbol
+  only: ["20"]
+  tip: "“Delta”: a perda quadrática de um exemplo."
+"symbol output":
+  symbol: "o_t,i"
+  kind: symbol
+  only: ["20"]
+  tip: "A saída do neurônio i da camada t."
+"symbol input total":
+  symbol: "a_t,i"
+  kind: symbol
+  only: ["20"]
+  tip: "A entrada do neurônio i da camada t: a soma ponderada que chega ali."
+"formula h network":
+  tex: \mathcal H_{V,E,\sigma}
+  kind: symbol
+  only: ["20"]
+  tip: "Toda função que esta fiação e esta ativação conseguem calcular, com todas as escolhas de pesos."
+"formula h sign":
+  tex: \mathcal H_{V,E,\operatorname{sign}}
+  kind: symbol
+  only: ["20"]
+  tip: "A classe da rede com neurônios de sign: uma função para cada escolha de pesos."
+"formula edges count":
+  tex: |E|
+  kind: symbol
+  only: ["20"]
+  tip: "O número de arestas, que é o número de pesos."
+"formula neurons count":
+  tex: |V|
+  kind: symbol
+  only: ["20"]
+  tip: "O número de neurônios: o tamanho da rede."
+"formula architecture":
+  tex: (V, E, \sigma)
+  kind: symbol
+  only: ["20"]
+  tip: "A arquitetura: os neurônios, as arestas e a função de ativação."
+"formula big O":
+  tex: O(|E| \log |E|)
+  kind: symbol
+  only: ["20"]
+  tip: "No máximo uma constante vezes o número de arestas vezes o logaritmo dele."
+"formula cube":
+  tex: \{\pm 1\}^n
+  kind: symbol
+  only: ["20"]
+  tip: "Todas as listas de n valores, cada um +1 ou −1."

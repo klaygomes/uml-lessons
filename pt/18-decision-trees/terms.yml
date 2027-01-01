@@ -1,0 +1,78 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+árvore de decisão:
+  also: [árvores de decisão]
+  kind: idea
+  tip: "Uma regra feita de perguntas de sim ou não: você segue as respostas desde o topo até chegar a uma caixa com um rótulo."
+nó interno:
+  also: [nós internos]
+  kind: idea
+  only: ["18"]
+  tip: "Uma caixa da árvore que faz uma pergunta e tem embaixo um ramo “sim” e um ramo “não”."
+folha:
+  also: [folhas]
+  only: ["18", "19"]
+  kind: idea
+  tip: "Uma caixa no fim de um ramo: acabaram as perguntas, só tem um rótulo."
+regra de divisão:
+  also: [regras de divisão]
+  kind: idea
+  tip: "A pergunta de sim ou não que uma caixa da árvore faz."
+ID3:
+  kind: idea
+  tip: "Uma receita para cultivar uma árvore: faça a pergunta que mais ajuda nas mensagens desta caixa e repita nos dois lados."
+ganho:
+  also: [ganhos]
+  kind: idea
+  only: ["18"]
+  tip: "O quanto a nota de uma caixa melhora quando você a divide com uma pergunta."
+entropia:
+  kind: idea
+  tip: "O tamanho da surpresa, em média, com o rótulo de uma mensagem tirada do grupo, contado em bits."
+  formal: \(-a \log_2 a - (1-a)\log_2(1-a)\) para uma fração de spam \(a\).
+ganho de informação:
+  kind: idea
+  tip: "O quanto uma pergunta baixa a entropia dos rótulos."
+índice de Gini:
+  also: [Gini]
+  kind: idea
+  tip: "Tire uma mensagem do grupo, devolva e tire de novo: é a chance de os dois rótulos saírem diferentes."
+  formal: \(2a(1-a)\) para uma fração de spam \(a\).
+poda:
+  also: [podar, podada, podado, podadas]
+  kind: idea
+  tip: "Cortar ramos de uma árvore já crescida quando a árvore menor tem um certificado melhor."
+pré-ordem:
+  kind: idea
+  tip: "Uma ordem para ler uma árvore: a própria caixa, depois tudo do lado “sim”, depois tudo do lado “não”."
+prefixo próprio:
+  kind: idea
+  tip: "Uma sequência mais curta com a qual uma mais longa começa."
+guloso:
+  also: [gulosa]
+  kind: idea
+  tip: "Dá o melhor passo disponível agora e nunca volta atrás."
+preço do tamanho:
+  also: [preço de uma árvore]
+  kind: idea
+  only: ["18"]
+  tip: "A raiz quadrada que o certificado soma à fração de erros. Cresce com os bits da árvore e encolhe com mais rótulos."
+floresta aleatória:
+  also: [florestas aleatórias, floresta, florestas]
+  kind: idea
+  tip: "Muitas árvores, cada uma cultivada com a sua dose de acaso (uma reamostra dos dados, por exemplo), que votam em cada mensagem."
+feature:
+  also: [features]
+  kind: mail
+  tip: "Um fato sobre a mensagem, como ter ou não um link, ou um número, como a hora em que foi enviada."
+rotulagem:
+  also: [rotulagens]
+  kind: idea
+  tip: "Um jeito de rotular um conjunto de mensagens: um rótulo para cada uma."
+  formal: Para \(m\) mensagens e rótulos 0 e 1, uma lista em \(\{0, 1\}^m\).
+dimensão VC:
+  kind: idea
+  tip: "O tamanho do maior conjunto de mensagens que a classe consegue rotular de todas as maneiras possíveis."
+certificado:
+  also: [certificada, certificar, certifica]
+  kind: idea
+  tip: "Um teto para o risco verdadeiro, calculado a partir dos rótulos. Ele vale, a não ser num sorteio azarado de rótulos."

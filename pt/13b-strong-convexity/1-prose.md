@@ -417,7 +417,7 @@ Uma perda suave que nunca fica abaixo de zero é quase plana onde é pequena. E 
 
 Tem um porém: a perda de uma mensagem sozinha também se curva para cima, até \(\beta\), e pesa \(1/m\) na média. O seu preço tem que curvar mais que isso: \(\lambda \ge 2\beta/m\).
 
-E aqui está a segunda taxa. **Para perdas convexas, nunca negativas e \(\beta\)-suaves, com \(\lambda \ge 2\beta/m\), a mudança esperada na troca é no máximo \(\frac{24\beta}{\lambda m}\) vezes a perda de treino esperada**, que é a perda de treino da resposta do próprio aprendiz, na média das sequências de treino. A prova é a mais difícil, então ficou guardada nas dobras.
+E aqui está a segunda taxa. **Para perdas convexas, nunca negativas e \(\beta\)-suaves, com \(\lambda \ge 2\beta/m\), a mudança esperada na troca é no máximo \(\frac{24\beta}{\lambda m}\) vezes a perda de treino esperada**, que é a perda de treino da resposta do próprio aprendiz, na média das sequências de treino. A prova é a mais difícil, então ficou guardada nos blocos dobrados.
 
 Uma fração da perda de treino ainda não é um número único para *toda* distribuição, porque essa perda poderia ser enorme. É aqui que a promessa extra da lição 12b faz o serviço dela: **os pesos todos zero nunca custam mais que 1, em exemplo nenhum.** A ridge vai no mínimo tão bem quanto o zero no próprio objetivo, então a perda de treino dela é no máximo 1, e a taxa é no máximo \(24\beta/(\lambda m)\) em qualquer distribuição. De modo mais geral, se \(\ell(\mathbf 0, z) \le C\) para todo \(z\), a taxa é no máximo \(24\beta C/(\lambda m)\).
 

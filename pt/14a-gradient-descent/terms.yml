@@ -13,6 +13,7 @@ gradiente descendente estocástico:
   tip: "Uma caminhada que dá passos numa direção aleatória, certa na média, em geral calculada com um exemplo só."
 vinco:
   also: [vincos, quina, quinas]
+  only: ["14a", "14b", "15b"]
   kind: idea
   tip: "Uma dobra no gráfico, onde não existe uma inclinação só."
 subgradiente:

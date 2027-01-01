@@ -984,7 +984,7 @@ O Theo pode esperar. O que vem agora é extra, na ordem que você quiser.
 
 ### Teste o que ficou
 
-Escreva uma resposta com um motivo antes de abrir a dobra.
+Escreva uma resposta com um motivo antes de abrir o bloco dobrado.
 
 **1. Dez mensagens, dez rótulos.** Existem só \(|\mathcal X| = 10\) mensagens, e o Theo recebe \(m = 10\) rótulos sorteados de maneira uniforme. O teorema se aplica? Se não, o memorizador agora acerta toda tarefa? Ache uma tarefa e calcule o risco verdadeiro esperado do memorizador.
 

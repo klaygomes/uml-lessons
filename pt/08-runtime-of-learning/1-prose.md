@@ -830,7 +830,7 @@ Uma **função com alçapão** (*trapdoor function*) é uma função de mão ún
 
 [[diagram:trapdoor]]
 
-Agora o desfecho. Pegue como classe de regras as funções que desfazem a função com alçapão, uma para cada chave. Elas são tantas quantas as chaves, então os rótulos saem baratos. Mas um aprendiz rápido, recebendo pares que você mesmo consegue fabricar, desfaria a função **sem a chave**. Então, se essas funções existem, não existe aprendiz rápido, seja qual for a linguagem em que ele responda.
+Agora o desfecho. Pegue como classe de regras as funções que desfazem a função com alçapão, uma para cada chave. Elas são tantas quantas as chaves, então os rótulos saem baratos. Mas um aprendiz rápido, recebendo pares que você consegue fabricar sem ajuda, desfaria a função **sem a chave**. Então, se essas funções existem, não existe aprendiz rápido, seja qual for a linguagem em que ele responda.
 
 ::: fold Funções com alçapão: a definição, um brinquedo e o argumento de que não se aprende
 **Definição (função de mão única com alçapão).** Uma função de mão única \(f\) é uma função com alçapão se, para algum polinômio \(p\), para todo \(n\), existe uma cadeia de bits \(s_n\) de comprimento no máximo \(p(n)\), a **chave secreta**, e um algoritmo de tempo polinomial que, para todo \(n\) e todo \(x \in \{0,1\}^n\), recebendo \((f(x), s_n)\), devolve \(x\). Essas funções são parametrizadas pelas chaves.

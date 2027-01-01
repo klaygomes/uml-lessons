@@ -272,7 +272,7 @@ A prova que se vê nos livros usa outra coisa, uma ferramenta geral de otimizaç
 **E o apagar.** Tire uma mensagem com \(y_i\langle\mathbf w_0, \mathbf x_i\rangle > 1\) e suponha que algum \(\mathbf w'\) obedeça a todas as outras regras e seja mais curto que \(\mathbf w_0\). Dê um passo pequeno de \(\mathbf w_0\) na direção de \(\mathbf w'\): em \((1 - t)\mathbf w_0 + t\mathbf w'\), as outras regras valem (as duas pontas obedecem), a mensagem tirada ainda cumpre a regra dela (ela tinha espaço, e \(t\) é pequeno), e o comprimento é no máximo \((1 - t)\|\mathbf w_0\| + t\|\mathbf w'\| < \|\mathbf w_0\|\). Isso ganharia de \(\mathbf w_0\) com todas as mensagens, o que nada consegue. Então \(\mathbf w_0\) continua sendo a resposta. O mesmo passo funciona com um termo de viés livre, como no laboratório, desde que continuem os dois rótulos (ande com \(b\) junto com \(\mathbf w\)). E o termo de viés também fica preso: com os dois rótulos presentes, um \(\mathbf w\) mais curto só tem um \(b\), porque, se dois valores servissem, o do meio deixaria toda mensagem com espaço de sobra, e \(\mathbf w\) poderia encolher. Repita tudo, uma mensagem de cada vez.
 :::
 
-De onde saem \(\tfrac5{18}\), \(-\tfrac{10}9\) e \(-\tfrac16\)? De um segundo problema, o **dual**, que acha um coeficiente por mensagem. Está tudo na próxima dobra, e você pode seguir a lição sem ela. Mas leve um fato com você: **o dual só olha para os produtos internos \(\langle \mathbf x_i, \mathbf x_j\rangle\) entre as mensagens.** Logo você vai querer isso.
+De onde saem \(\tfrac5{18}\), \(-\tfrac{10}9\) e \(-\tfrac16\)? De um segundo problema, o **dual**, que acha um coeficiente por mensagem. Está tudo no próximo bloco dobrado, e você pode seguir a lição sem ele. Mas leve um fato com você: **o dual só olha para os produtos internos \(\langle \mathbf x_i, \mathbf x_j\rangle\) entre as mensagens.** Logo você vai querer isso.
 
 ::: fold De onde vêm os coeficientes: o problema dual
 Este trecho é a álgebra mais pesada da lição. Ele vai em cinco passos, para o programa homogêneo.
@@ -511,7 +511,7 @@ Tip: Na média, a taxa de erro é no máximo o risco hinge, que é no máximo o 
 *Prova.*
 
 ::: steps
-**A desigualdade de oráculo.** O soft-SVM é minimização da perda regularizada com a perda hinge, que é convexa e \(\rho\)-Lipschitz em todo exemplo de \(\mathcal X \times \{\pm1\}\) (próxima dobra). A garantia da lição 13b se aplica palavra por palavra com \(L_{\mathcal D} = L_{\mathcal D}^{\text{hinge}}\), e é a primeira fórmula.
+**A desigualdade de oráculo.** O soft-SVM é minimização da perda regularizada com a perda hinge, que é convexa e \(\rho\)-Lipschitz em todo exemplo de \(\mathcal X \times \{\pm1\}\) (próximo bloco dobrado). A garantia da lição 13b se aplica palavra por palavra com \(L_{\mathcal D} = L_{\mathcal D}^{\text{hinge}}\), e é a primeira fórmula.
 Why: essas são as duas únicas condições dela.
 
 **Da hinge para a 0-1.** Escreva \(s = y\langle\mathbf w, \mathbf x\rangle\). Se \(s \le 0\), a perda 0-1 é no máximo 1 e a perda hinge é \(1 - s \ge 1\). Se \(s > 0\), a perda 0-1 é 0 e a perda hinge não é negativa. Então \(L_{\mathcal D}^{0-1}(\mathbf w) \le L_{\mathcal D}^{\text{hinge}}(\mathbf w)\) para todo \(\mathbf w\).

@@ -357,7 +357,7 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | hold-out, Bernstein’s inequality | hold-out, desigualdade de Bernstein | O que se diz |
 | wobble, fee (of the compression bound) | balanço, taxa | Os dois termos do certificado da lição 30 |
 | discriminative, parametric model, length score | discriminativo, modelo paramétrico, score de comprimento | Consagrados; “score” como nas outras linhas |
-| log loss, relative entropy, excess risk | perda log, entropia relativa, risco em excesso | Nomes de livro |
+| log loss, relative entropy, excess risk | perda log, entropia relativa, excesso de risco | Nomes de livro |
 | pseudo-count, add-one smoothing, prior | pseudo-contagem, suavização add-one, priori (a priori) | O que se diz na área |
 | ceiling, floor (label budgets) | teto, piso | Como na lição 24b |
 | overlap (of two distributions), ε-net, mistake region | sobreposição, ε-rede (*ε-net*), região de erro | Consagrados / nome do curso |
@@ -487,6 +487,9 @@ Fica curta a frase que é a piada, a virada ou o aviso, e ficam separados os pas
 | a menos de um logaritmo | tirando um fator de logaritmo |
 | em se dá para aprender | para saber se dá para aprender |
 | sem cálculo (no calculus) | sem derivada |
+| dobra (fold), falando da página | bloco dobrado |
+| flecha e seta para a mesma coisa (arrow) | uma só na lição e nas continuações dela: flecha, na 14a e na 14b |
+| Aqui: no texto fonte | `Here:`, `Tip:`, `Formal:` e as outras palavras de controle ficam em inglês no 1-prose.md; a página mostra a tradução |
 | até 100 mensagens (even 100) | com só 100 mensagens já |
 | em e-mail separável | quando as mensagens são separáveis |
 | a volta (recíproca) | o contrário também vale |

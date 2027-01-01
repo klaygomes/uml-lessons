@@ -322,7 +322,7 @@ Tip: Um subgradiente da perda hinge de uma mensagem: nada, se a mensagem já est
 
 Repare no que saiu. **A regra preguiçosa sempre foi um passo contra um subgradiente.** É a atualização do Perceptron da lição 9a, só que mais exigente para considerar uma mensagem resolvida. É por isso também que a quina nunca atrapalhou você: ali ninguém precisa de gradiente, só de um plano que fique embaixo.
 
-Falta um fato, e ele precisa do limite de velocidade da lição 12a: \(f\) é **\(\rho\)-Lipschitz** quando \(|f(\mathbf u) - f(\mathbf w)| \le \rho\|\mathbf u - \mathbf w\|\), ou seja, nunca é mais íngreme que \(\rho\). **Num conjunto convexo aberto, uma função convexa é \(\rho\)-Lipschitz exatamente quando nenhum subgradiente dela é mais comprido que \(\rho\).** (A prova está na dobra aqui embaixo.) Na sua hinge, \(\mathbf v\) é \(\mathbf 0\) ou \(-y\mathbf x\), e nenhuma mensagem aqui tem comprimento maior que 1, então \(\rho = 1\): nenhum passo da regra preguiçosa é mais comprido que \(\eta\).
+Falta um fato, e ele precisa do limite de velocidade da lição 12a: \(f\) é **\(\rho\)-Lipschitz** quando \(|f(\mathbf u) - f(\mathbf w)| \le \rho\|\mathbf u - \mathbf w\|\), ou seja, nunca é mais íngreme que \(\rho\). **Num conjunto convexo aberto, uma função convexa é \(\rho\)-Lipschitz exatamente quando nenhum subgradiente dela é mais comprido que \(\rho\).** (A prova está no bloco dobrado aqui embaixo.) Na sua hinge, \(\mathbf v\) é \(\mathbf 0\) ou \(-y\mathbf x\), e nenhuma mensagem aqui tem comprimento maior que 1, então \(\rho = 1\): nenhum passo da regra preguiçosa é mais comprido que \(\eta\).
 
 Assim, a **descida por subgradiente** é a descida exata com um \(\mathbf v_t \in \partial f(\mathbf w^{(t)})\) qualquer no lugar em que ficava o gradiente.
 
@@ -782,7 +782,7 @@ E o SGD com o mesmo \(\eta\), no mesmo tipo de \(f\), com \(\|\mathbf v_t\| \le 
 
 *Prova.* Jensen dá \(f(\bar{\mathbf w}) - f(\mathbf w^\star) \le \frac1T \sum_t (f(\mathbf w^{(t)}) - f(\mathbf w^\star))\). A desigualdade do subgradiente em \(\mathbf w^{(t)}\), com \(\mathbf u = \mathbf w^\star\), limita cada termo por \(\langle \mathbf w^{(t)} - \mathbf w^\star, \mathbf v_t \rangle\). O lema de Lipschitz dá \(\|\mathbf v_t\| \le \rho\), então o lema do passo limita a média desses por \(B\rho/\sqrt T\). E \(B\rho/\sqrt T \le \varepsilon\) é o mesmo que \(T \ge B^2\rho^2/\varepsilon^2\). \(\blacksquare\)
 
-Na caminhada suave (logística) da dobra lá de cima, em \(\mathbf w = \mathbf 0\), com \(\mathbf w^\star \approx (3.102, -3.393)\): a diferença de altura é \(0.693 - 0.474 = 0.219\), e \(\langle -\mathbf w^\star, (-0.092, 0.067) \rangle = 0.513\). O lema do passo para esse passo só, com \(\eta = 0.5\): \(0.513 \le 21.14 + 0.25 \cdot 0.013\), verdade com muita folga. E a desigualdade da tangente e Jensen, conferidos:
+Na caminhada suave (logística) do bloco dobrado lá de cima, em \(\mathbf w = \mathbf 0\), com \(\mathbf w^\star \approx (3.102, -3.393)\): a diferença de altura é \(0.693 - 0.474 = 0.219\), e \(\langle -\mathbf w^\star, (-0.092, 0.067) \rangle = 0.513\). O lema do passo para esse passo só, com \(\eta = 0.5\): \(0.513 \le 21.14 + 0.25 \cdot 0.013\), verdade com muita folga. E a desigualdade da tangente e Jensen, conferidos:
 
 ```python
 import math
@@ -973,7 +973,7 @@ Ali as duas peças do máximo valem 0, e \(\partial\ell = \{-\alpha y\mathbf x :
 :::
 
 ::: pencil
-2. Antes, abra a dobra “O teorema provado, com o acaso e tudo”. Qual passo dela usa \(\mathbb E[\mathbf v_t \mid \mathbf v_{1:t-1}] \in \partial f(\mathbf w^{(t)})\)? E, se a equipe fizer uma segunda passada nas mesmas 10.000 mensagens, qual igualdade deixa de valer na dobra “Por que uma mensagem nova aponta para o lado certo” (abra essa antes)?
+2. Antes, abra o bloco dobrado “O teorema provado, com o acaso e tudo”. Qual passo dela usa \(\mathbb E[\mathbf v_t \mid \mathbf v_{1:t-1}] \in \partial f(\mathbf w^{(t)})\)? E, se a equipe fizer uma segunda passada nas mesmas 10.000 mensagens, qual igualdade deixa de valer no bloco dobrado “Por que uma mensagem nova aponta para o lado certo” (abra essa antes)?
 
 :::: answer Confira
 O passo 3: com o passado fixo, a desigualdade do subgradiente é aplicada à média condicional de \(\mathbf v_t\). Numa segunda passada, \(z_t\) já ajudou a montar \(\mathbf w^{(t)}\), então, dado \(\mathbf w^{(t)}\), ele não tem a distribuição \(\mathcal D\). A primeira igualdade, \(\mathbb E[\mathbf v_t \mid \mathbf w^{(t)}] = \mathbb E_{z \sim \mathcal D}[\nabla \ell(\mathbf w^{(t)}, z)]\), deixa de valer, e a versão dela com subgradientes também. O motivo é a independência perdida, e não “dados ruidosos”.

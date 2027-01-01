@@ -278,14 +278,14 @@ export default k => {
     eyebrow: 'Lesson 18 · decision trees', css, ...(notes ? { notes } : {}), body: (kk, L) => body(L),
   });
 
-  const cands = RT.candidates.map(c => `${c.name}: ${c.nodes} nodes, empirical risk ${f3(c.LS)}, bound ${f3(c.bound)}`).join('; ');
+  const cands = RT.candidates.map(c => `${said(c.name)}: ${c.nodes} nodes, empirical risk ${f3(c.LS)}, bound ${f3(c.bound)}`).join('; ');
   return [
     fig('tree', [336, 352], 'Three questions, four rules',
       'A tree drawn top down. The top question asks whether the sender is unknown. Its no branch ends in a box that says keep, with the rule "known: keep" under it. Its yes branch leads to the question "subject says FREE?", whose yes branch ends in junk, rule "unknown, FREE: junk", and whose no branch leads to "has a link?". That question ends in junk on yes, rule "unknown, no FREE, link: junk", and in keep on no, rule "unknown, no FREE, no link: keep". Junk boxes carry a filled square; keep boxes are plain.',
       'Each box at the bottom is reached by exactly one chain of answers, and that chain, read from the top, is the rule printed under it.',
       tree),
     fig('code', [356, 572], 'Twenty-four bits for seven nodes',
-      `The seven-node tree with its nodes numbered in preorder: 1 U, 2 F, 3 leaf 1, 4 L, 5 leaf 1, 6 leaf 0, 7 leaf 0; the yes child is drawn on the left. A key lists the 3-bit block of each symbol: ${CD.legend.map(([n, b]) => `${n} ${b}`).join(', ')}. Below, the code as eight blocks in a row, ${CD.blocks.join(' ')}, each under the number of its node, the last one marked end. In motion, the blocks appear one at a time, each with its node's number in the tree. ${CD.blocks.length} blocks of ${CD.b} bits make ${CD.bits} bits.`,
+      `The seven-node tree with its nodes numbered in preorder: 1 U, 2 F, 3 leaf 1, 4 L, 5 leaf 1, 6 leaf 0, 7 leaf 0; the yes child is drawn on the left. A key lists the 3-bit block of each symbol: ${CD.legend.map(([n, b]) => `${said(n)} ${b}`).join(', ')}. Below, the code as eight blocks in a row, ${CD.blocks.join(' ')}, each under the number of its node, the last one marked end. In motion, the blocks appear one at a time, each with its node's number in the tree. ${CD.blocks.length} blocks of ${CD.b} bits make ${CD.bits} bits.`,
       'The preorder visits the root, then the whole yes subtree, then the whole no subtree; each node becomes one block, and a final block marks the end.',
       code, CD.blocks.length,
       ['The root asks about U.', 'Its whole yes side comes next, starting with F.', 'F’s yes side is a leaf that says 1.', 'F’s no side asks about L.', 'L’s yes side: a leaf, 1.', 'L’s no side: a leaf, 0.', 'Last, the root’s own no side: a leaf, 0.', `One end block, and that’s ${CD.bits} bits.`]),
