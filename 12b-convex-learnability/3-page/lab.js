@@ -221,7 +221,7 @@
       return { ...base, kind: 'pass' };
     }
 
-    const parseN = v => { const t = String(v).trim().replace(/,/g, ''); return /^\d+$/.test(t) ? Number(t) : NaN; };
+    const parseN = v => { const t = String(v).trim().replace(/[.,\s](?=\d{3}(?!\d))/g, ''); return /^\d+$/.test(t) ? Number(t) : NaN; };
 
     function certify() {
       const cs = CASES[st.seq % CASES.length], m = parseN(st.labels);

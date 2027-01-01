@@ -185,12 +185,12 @@
     const mToSlide = (S, m) => { const [lo, hi] = mRange(S); return Math.round(clamp(Math.log(m / lo) / Math.log(hi / lo)) * 1000); };
     const slideToM = (S, i) => { const [lo, hi] = mRange(S); const m = lo * (hi / lo) ** (i / 1000); const p = 10 ** Math.max(0, Math.floor(Math.log10(m)) - 2); return Math.round(m / p) * p; };
     const readLam = () => { const t = $('lam2').value.trim().replace(',', '.'); return /^\d*\.?\d+(e-?\d+)?$/i.test(t) ? Number(t) : NaN; };
-    const readM = () => Number($('m2').value.trim().replace(/[,\s]/g, ''));
+    const readM = () => Number($('m2').value.trim().replace(/[.,\s](?=\d{3}(?!\d))/g, ''));
     const certOf = (S, c, lam, m) => ({ h: c.h, pen: lam * c.b2, est: 2 * S.rho2 / (lam * m), total: c.h + lam * c.b2 + 2 * S.rho2 / (lam * m) });
     const bestAt = (S, c, m) => c.h + Math.sqrt(8 * S.rho2 * c.b2 / m);
 
     const live = () => {
-      const S = streamNow(), lam = readLam(), raw = $('m2').value.trim().replace(/[,\s]/g, ''), m = Number(raw);
+      const S = streamNow(), lam = readLam(), raw = $('m2').value.trim().replace(/[.,\s](?=\d{3}(?!\d))/g, ''), m = Number(raw);
       if (!(lam >= 1e-4 && lam <= 1) || !/^\d+$/.test(raw) || m < 1000) return null;
       return { lam, m, ...certOf(S, compNow(), lam, m) };
     };

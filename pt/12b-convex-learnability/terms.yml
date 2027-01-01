@@ -1,0 +1,107 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+excesso de risco:
+  kind: idea
+  tip: "O quanto você vai pior, em exemplos novos, que a melhor regra da classe."
+  formal: \(L_{\mathcal D}(\hat h) - \min_{h \in \mathcal H} L_{\mathcal D}(h)\).
+determinístico:
+  also: [determinística, determinísticos]
+  kind: idea
+  tip: "Mesma entrada, mesma saída, todas as vezes: sem jogar moeda."
+adversário:
+  kind: idea
+  only: ["12b"]
+  tip: "Quem constrói o mundo em que o seu aprendiz é testado, e constrói para o aprendiz falhar."
+convexo-Lipschitz-limitado:
+  kind: idea
+  tip: "Pesos presos numa bola e, em cada exemplo, uma perda em forma de tigela que nunca é mais íngreme que um limite fixo."
+  formal: \(\mathcal H\) convexo com \(\|\mathbf w\| \le B\); toda \(\ell(\cdot, z)\) convexa e \(\rho\)-Lipschitz.
+convexo-suave-limitado:
+  kind: idea
+  tip: "Pesos presos numa bola e, em cada exemplo, uma perda em forma de tigela, nunca negativa, com inclinação que muda com velocidade limitada."
+  formal: \(\mathcal H\) convexo com \(\|\mathbf w\| \le B\); toda \(\ell(\cdot, z)\) convexa, não negativa e \(\beta\)-suave. Aprendível quando também \(\ell(\mathbf 0, z) \le 1\).
+perda substituta convexa:
+  also: [substituta convexa, substitutas convexas, substituta, substitutas]
+  kind: idea
+  tip: "Uma perda em forma de tigela que você minimiza no lugar da que interessa, e nunca menor que ela."
+  formal: Convexa nos pesos e pelo menos a perda original em toda hipótese e exemplo.
+perda logística na base 2:
+  also: [logística na base 2]
+  kind: idea
+  tip: "A perda logística dividida por log 2, para custar exatamente 1 num score zero."
+  formal: \(\log_2(1 + e^{-z})\), com \(z = y \langle \mathbf w, \mathbf x \rangle\).
+substituta quadrática:
+  kind: idea
+  tip: "O quadrado da distância do score com sinal até 1."
+  formal: \((1 - z)^2\), com \(z = y \langle \mathbf w, \mathbf x \rangle\).
+gradiente descendente estocástico:
+  kind: idea
+  tip: "Descer a ladeira um exemplo por vez: cada passo usa a inclinação da perda num exemplo só."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["12b", "13a", "13b", "14a", "14b"]
+  tip: "“Rô”: o quanto a perda pode ser íngreme."
+  formal: Uma constante de Lipschitz de \(\ell(\cdot, z)\), para todo \(z\).
+"symbol big b":
+  symbol: "B"
+  kind: symbol
+  only: ["12b", "13a", "13b", "14a", "14b"]
+  tip: "O comprimento que o vetor de pesos pode ter."
+  formal: \(\|\mathbf w\| \le B\) para todo \(\mathbf w \in \mathcal H\).
+"symbol mu":
+  symbol: "μ"
+  kind: symbol
+  only: ["12b"]
+  tip: "“Mi”: a chance minúscula da mensagem rara."
+  formal: \(\mu = \log(100/99)/(2m)\).
+"symbol w hat":
+  tex: \hat w
+  kind: symbol
+  only: ["12b"]
+  tip: "“w chapéu”: o peso que o aprendiz responde."
+"symbol w bar":
+  tex: \bar{\mathbf w}
+  kind: symbol
+  only: ["12b", "13a", "13b", "14a", "14b"]
+  tip: "“w barra”: os pesos que o aprendiz devolve, uma média dos passos dele."
+"symbol world one":
+  tex: \mathcal D_1
+  kind: symbol
+  only: ["12b"]
+  tip: "Mundo 1: de vez em quando a mensagem rara, no resto a do dia a dia."
+"symbol world two":
+  tex: \mathcal D_2
+  kind: symbol
+  only: ["12b"]
+  tip: "Mundo 2: a mensagem do dia a dia, todas as vezes."
+"symbol z one":
+  tex: z_1
+  kind: symbol
+  only: ["12b"]
+  tip: "O exemplo raro."
+"symbol z two":
+  tex: z_2
+  kind: symbol
+  only: ["12b"]
+  tip: "O exemplo do dia a dia."
+"symbol expectation s":
+  tex: \mathbb E_S
+  kind: symbol
+  tip: "A média em todas as sequências de treino que poderiam ter saído."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  tip: "“Épsilon”: quanta folga você permite, até onde ainda conta como bom o bastante."
+"symbol delta":
+  symbol: "δ"
+  kind: symbol
+  tip: "“Delta”: a chance que você aceita de a promessa falhar."
+substituto:
+  kind: idea
+  only: ["12b"]
+  tip: "Uma perda que você minimiza no lugar da que vale a sua nota."
+erro de otimização:
+  kind: idea
+  only: ["12b"]
+  tip: "O quanto o melhor risco do substituto é maior que a melhor taxa de erros. É o que o substituto soma ao seu teto, e nem sempre aos seus erros."
+  formal: \(\min_{\mathcal H} L^{\text{substituta}}_{\mathcal D} - \min_{\mathcal H} L^{0-1}_{\mathcal D}\).

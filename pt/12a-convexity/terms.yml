@@ -1,0 +1,103 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+convexo:
+  also: [convexa, convexas, convexos]
+  kind: idea
+  tip: "Em forma de tigela: uma vareta reta entre dois pontos do gráfico nunca passa por baixo do gráfico."
+conjunto convexo:
+  also: [conjuntos convexos]
+  kind: idea
+  tip: "Uma região em que dá para andar em linha reta de um ponto a qualquer outro sem pisar fora."
+função convexa:
+  also: [funções convexas]
+  kind: idea
+  tip: "Uma função cujo gráfico fica na vareta reta entre dois pontos quaisquer dele, ou abaixo dela."
+  formal: \(f(\alpha u + (1 - \alpha) v) \le \alpha f(u) + (1 - \alpha) f(v)\) num conjunto convexo.
+combinação convexa:
+  kind: idea
+  tip: "Uma mistura de dois pontos em que as duas partes não são negativas e somam 1."
+corda:
+  also: [cordas]
+  kind: idea
+  tip: "A vareta reta entre dois pontos de um gráfico."
+epígrafo:
+  kind: idea
+  tip: "Tudo o que está no gráfico de uma função ou acima dele."
+mínimo local:
+  kind: idea
+  tip: "Um ponto em que nada ali perto é mais baixo. Alguma coisa longe pode ser."
+mínimo global:
+  kind: idea
+  tip: "Um ponto em que nada, em lugar nenhum, é mais baixo."
+perda hinge:
+  also: [risco hinge]
+  kind: idea
+  tip: "O quanto falta para o score com sinal chegar a 1, e zero quando não falta."
+  formal: \(\max\{0, 1 - y \langle w, x \rangle\}\), em que \(y\) é o rótulo, +1 ou −1.
+softplus:
+  kind: idea
+  tip: "A curva suave log(1 + e elevado a x): quase plana à esquerda, quase uma reta à direita."
+perda sigmoide:
+  kind: idea
+  only: ["12a"]
+  tip: "Uma versão macia do degrau 0-1: perto de 1 num erro convicto, perto de 0 num acerto convicto. Ela não é convexa."
+  formal: \(1 / (1 + e^{z})\), em que \(z\) é o score com sinal.
+tangente:
+  also: [tangentes]
+  kind: idea
+  tip: "A reta, ou o plano, que encosta num gráfico num ponto com a mesma inclinação."
+desigualdade da tangente:
+  kind: idea
+  tip: "Numa função convexa, toda tangente fica no gráfico inteiro ou abaixo dele."
+certificado:
+  also: [certificados]
+  kind: idea
+  only: ["12a"]
+  tip: "Um número que você calcula de onde está e que prova por quão pouco os melhores pesos da bola poderiam ganhar de você."
+  formal: \(\|\nabla f(w)\| (\|w\| + B)\), para \(f\) convexa e derivável.
+bola:
+  kind: idea
+  only: ["12a"]
+  tip: "Todos os pontos a até uma certa distância de um centro. Aqui, em geral, todos os vetores de pesos de comprimento no máximo B."
+suave:
+  also: [suaves, suavidade]
+  kind: idea
+  tip: "A inclinação tem um limite de velocidade: não muda muito numa distância curta."
+  formal: \(\beta\)-suave: \(\|\nabla f(v) - \nabla f(w)\| \le \beta \|v - w\|\) para todos \(v, w\).
+cota superior quadrática:
+  kind: idea
+  tip: "O teto de uma função suave: a tangente mais uma tigela."
+autolimitada:
+  kind: idea
+  tip: "Vale para uma perda suave que nunca é negativa: onde o valor é pequeno, o gradiente também tem que ser."
+Lipschitz:
+  kind: idea
+  tip: "O valor tem um limite de velocidade: a saída nunca anda mais que um número fixo de vezes o que a entrada andou."
+problema de aprendizado convexo:
+  kind: idea
+  tip: "Os pesos para escolher formam um conjunto convexo, e a perda em cada exemplo é uma tigela."
+"symbol alpha":
+  symbol: "α"
+  kind: symbol
+  only: ["12a"]
+  tip: "“Alfa”: o quanto do caminho entre dois pontos, de 0 a 1."
+"symbol beta":
+  symbol: "β"
+  kind: symbol
+  only: ["12a"]
+  tip: "“Beta”: o limite de velocidade da inclinação, a constante de suavidade."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["12a"]
+  tip: "“Rô”: o limite de velocidade do valor, a constante de Lipschitz."
+teorema fundamental do cálculo:
+  kind: idea
+  tip: "A mudança total de uma função é o que dá somar a inclinação dela pelo caminho todo."
+risco empírico:
+  kind: idea
+  tip: "A perda média da regra nos seus exemplos rotulados. Com a perda 0-1, é a fração que ela erra."
+semiespaço:
+  also: [semiespaços]
+  kind: idea
+  only: ["12a"]
+  tip: "Uma regra que olha o sinal de uma soma ponderada das contagens. Aqui, um score de exatamente zero conta como erro."

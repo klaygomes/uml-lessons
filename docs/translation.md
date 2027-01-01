@@ -304,6 +304,17 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | generative, density, bell | generativo, densidade, sino | A curva em forma de sino |
 | rounding tax, floor (lower bound) | imposto do arredondamento, piso | Personagens da lição 24b; o teto é a cota superior |
 | covariance matrix, outer product | matriz de covariância, produto externo | Álgebra linear no Brasil |
+| ranking, ranker, bipartite ranking, relevance | ranking, ranqueador, ranking bipartido, relevância | “Ranking” é o que se diz; literatura: ranqueamento |
+| precision, recall, specificity, precision at k | precisão, recall, especificidade, precisão em k | Em ML se fala “recall”; literatura: revocação, sensibilidade |
+| discount (NDCG), assignment problem, permutation matrix, doubly stochastic, convex hull | desconto, problema de atribuição, matriz de permutação, duplamente estocástica, envoltória convexa | Consagrados |
+| hold-out, multivariate performance measures | conjunto separado, medidas de desempenho multivariadas | Segue a linha de “hold-out” |
+| regret, sublinear regret | regret (“arrependimento” uma vez, masculino: “o regret”), regret sublinear | Na área se diz regret, e é o que se procura |
+| expert, imitator | especialista, imitador | Literatura: aconselhamento de especialistas |
+| trust, cost (of an expert) | confiança, custo | A confiança é o número que se corta; não confundir com o parâmetro δ |
+| Weighted-Majority, Online Gradient Descent | Weighted-Majority (“maioria ponderada” uma vez), gradiente descendente online | O primeiro é nome de algoritmo; o segundo os cursos já traduzem |
+| the flipper, the punisher, the steady adversary | o do contra, o carrasco, o adversário constante | Personagens da lição 21b; “do contra” é quem sempre diz o oposto |
+| shortfall, comparison vector | déficit, vetor de comparação | “Falta” se confunde com a do futebol e com o verbo |
+| online convex optimization, doubling trick | otimização convexa online, truque de dobrar (*doubling trick*) | Consagrado; o nome em inglês para procurar |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 
@@ -411,5 +422,19 @@ Fica curta a frase que é a piada, a virada ou o aviso, e ficam separados os pas
 | por extenso (in full) | trocando em miúdos |
 | nenhum erra por mais que x (off by) | em nenhum o risco medido fica a mais de x do verdadeiro |
 | um segundo nome para fazer por merecer | diga qual é o nome e o que falta |
+| cobra dela pelas companhias (the company it keeps) | pela turma em que ela caiu |
+| o que os usuários trocam | os rótulos que os usuários marcam errado |
+| Pode, sim (sem pergunta antes) | E dá para fazer isso |
+| passar da barra (exigência de alguém) | passar do sarrafo |
+| nota, quando a melhor é a menor | custo (quanto menor, melhor) |
+| a fórmula que nega tudo | a fórmula que diz ok para tudo |
+| a gente concorda, a gente cresce (falando de pesos) | os nossos pesos concordam, crescem |
+| cresce o produto interno | aumenta exatamente o produto interno |
+| a menos de um logaritmo | tirando um fator de logaritmo |
+| em se dá para aprender | para saber se dá para aprender |
+| sem cálculo (no calculus) | sem derivada |
+| até 100 mensagens (even 100) | com só 100 mensagens já |
+| em e-mail separável | quando as mensagens são separáveis |
+| a volta (recíproca) | o contrário também vale |
 
 Onde o tom mais cai: mensagens de laboratório, reações dos palpites e provas dentro das dobras. Releia esses três em voz alta. A matemática fica inteira; a frase é de gente.

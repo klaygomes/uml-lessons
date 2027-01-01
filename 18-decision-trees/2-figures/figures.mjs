@@ -84,6 +84,13 @@ export default k => {
     return [out, labels, rules];
   };
 
+  const said = name => {
+    if (/^leaf/.test(name)) return `leaf ${name.slice(-1)}`;
+    if (/^yes/.test(name)) return 'yes subtree';
+    if (/^no/.test(name)) return 'no subtree';
+    if (/^unchanged/.test(name)) return 'unchanged';
+    return /^end/.test(name) ? 'end' : name;
+  };
   const CD = DATA.code;
   const code = L => {
     const ph = L.phone, sl = L.slug;
@@ -99,14 +106,14 @@ export default k => {
         end ? text(x + bw / 2, y - 8, 'end', { cls: 'k-tick' }) : badge(x + bw / 2, y - 16, String(i + 1)),
         rect(x, y, bw, bh, { cls: end ? 'l18-end' : 'l18-block', rx: 3 }),
         text(x + bw / 2, y + 21, CD.blocks[i], { cls: 'l18-num-c' }),
-        text(x + bw / 2, y + bh + 18, end ? '' : CD.symbols[i], { cls: 'k-tick' }));
+        text(x + bw / 2, y + bh + 18, end ? '' : said(CD.symbols[i]), { cls: 'k-tick' }));
     };
     const lx = ph ? 16 : 352, ly = ph ? 262 : 48, c2 = ph ? 170 : 480;
     const legend = [
       text(lx, ly, `one block per symbol, ${CD.b} bits`, { anchor: 'start', cls: 'k-label' }),
       CD.legend.map(([name, bits], i) => {
         const x = i < 4 ? lx : c2, y = ly + 24 + (i % 4) * 22;
-        return g({}, text(x, y, name, { anchor: 'start', cls: 'k-label' }), text(x + 66, y, bits, { anchor: 'start', cls: 'k-num' }));
+        return g({}, text(x, y, said(name), { anchor: 'start', cls: 'k-label' }), text(x + 66, y, bits, { anchor: 'start', cls: 'k-num' }));
       }),
     ];
     const totalY = ph ? 560 : 346;
@@ -114,7 +121,7 @@ export default k => {
       const d = i + 0.2;
       const kids = i < T.pre.length ? [nodeBadge(T.pre[i]), block(i)]
         : [block(i), text(ph ? 160 : 584, totalY, `${CD.blocks.length} blocks × ${CD.b} bits = ${CD.bits} bits`, { anchor: ph ? 'middle' : 'end', cls: 'k-num' })];
-      const what = i < T.pre.length ? `node ${i + 1} in preorder, ${CD.symbols[i]}, written as block ${CD.blocks[i]}` : `the end block ${CD.blocks[i]}: ${CD.bits} bits in all`;
+      const what = i < T.pre.length ? `node ${i + 1} in preorder, ${said(CD.symbols[i])}, written as block ${CD.blocks[i]}` : `the end block ${CD.blocks[i]}: ${CD.bits} bits in all`;
       return step(i + 1, what, g({ anim: { k: 'in', d, len: 0.8 } }, kids));
     });
     return [
@@ -185,8 +192,8 @@ export default k => {
   const PR = DATA.prune, RT = PR.root;
   const prune = L => {
     const ph = L.phone, sl = L.slug;
-    const now = RT.candidates.find(c => c.name === 'unchanged');
-    const order = ['leaf 1', 'leaf 0', 'yes subtree', 'no subtree', 'unchanged'].map(n => RT.candidates.find(c => c.name === n));
+    const now = RT.candidates[0];
+    const order = [1, 2, 3, 4, 0].map(i => RT.candidates[i]);
     const best = Math.min(...RT.candidates.map(c => c.bound));
     const cw = ph ? 150 : 126, ch = ph ? 200 : 212;
     const cell = i => (ph ? [6 + (i % 2) * 158, 192 + Math.floor(i / 2) * (ch + 6)] : [210 + (i % 3) * 130, 6 + Math.floor(i / 3) * (ch + 6)]);
@@ -195,7 +202,7 @@ export default k => {
       const m = typeof c.sub === 'number' ? null : mini(c.sub, x + cw / 2, y + 50, { sx: ph ? 28 : 30, sy: ph ? 28 : 30 });
       return g({},
         rect(x, y, cw, ch, { cls: win ? 'l18-win' : 'l18-cell', rx: 6 }),
-        text(x + cw / 2, y + 22, c.name, { cls: 'k-name' }),
+        text(x + cw / 2, y + 22, said(c.name), { cls: 'k-name' }),
         text(x + cw / 2, y + 40, `n = ${c.nodes}`, { cls: 'k-tick' }),
         m ? m.svg : g({}, rect(x + cw / 2 - 9, y + 82, 18, 18, { cls: c.sub ? 'l18-leaf1' : 'l18-leaf0' }),
           text(x + cw / 2, y + 95.5, String(c.sub), { cls: c.sub ? 'l18-inv' : 'l18-num-c' })),

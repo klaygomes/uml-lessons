@@ -413,7 +413,8 @@
       canvas.setAttribute('aria-label', `Two maps of the slice with bias weight −1. Start ${pt(...st.start)}. ${on ? `The 0-1 walker stays at the start. The hinge walker after ${st.t} steps is at ${pt(...p)}, hinge risk ${f(h1(p), 4)}, 0-1 risk ${z1(p)}.` : ''}`);
     }
 
-    const LOSS = { zo: '0-1', hinge: 'hinge', logistic: 'logistic', sigmoid: 'sigmoid' };
+    const LOSS = { zo: '0-1 loss', hinge: 'hinge loss', logistic: 'logistic loss', sigmoid: 'sigmoid loss' };
+    const RISK = { zo: '0-1 risk', hinge: 'hinge risk', logistic: 'logistic risk', sigmoid: 'sigmoid risk' };
     const job = () => window.LAB_JOBS[st.seq % window.LAB_JOBS.length];
     const parseBeta = s => {
       const t = String(s).trim().replace(',', '.');
@@ -511,8 +512,8 @@
       const lines = [], r = st.run;
       if (r) {
         const F = r.final;
-        lines.push(div([r.loss === 'zo' ? '0-1 loss: no slope, the walker cannot move' : r.loss === 'hinge' ? 'hinge loss: step 0.5/√t, as in act 1' : `${LOSS[r.loss]} loss · step ${r.mult === 1 ? '1/β' : '3/β'} with β = ${st.betaText}`]));
-        lines.push(div([`step ${F.t}: ${LOSS[r.loss]} risk ${f(F.risk, r.loss === 'zo' ? 1 : 4)} · gradient length ${f(F.grad, 4)} · ‖w‖ = ${f(norm(F.w), 3)}`]));
+        lines.push(div([r.loss === 'zo' ? '0-1 loss: no slope, the walker cannot move' : r.loss === 'hinge' ? 'hinge loss: step 0.5/√t, as in act 1' : `${LOSS[r.loss]} · step ${r.mult === 1 ? '1/β' : '3/β'} with β = ${st.betaText}`]));
+        lines.push(div([`step ${F.t}: ${RISK[r.loss]} ${f(F.risk, r.loss === 'zo' ? 1 : 4)} · gradient length ${f(F.grad, 4)} · ‖w‖ = ${f(norm(F.w), 3)}`]));
         lines.push(div([`certificate ${f(F.cert, 4)} · 0-1 risk ${f(F.zo, 1)}`]));
         if (st.u >= 1) lines.push(div([['span', st.verdict.pass ? `signed: ${st.verdict.head}` : `not signed: ${st.verdict.head}`, st.verdict.pass ? 'k-pass' : 'changed']]));
       } else lines.push(div([on ? 'no report yet for this job' : 'locked until you predict']));
@@ -536,7 +537,7 @@
         $('win-story').textContent = 'The search for the fewest mistakes on 300 messages could have run for 5 × 10²⁹ years. Each of these walks went down a bowl on ten messages instead, stopped by itself, and came with a proof about the bowl, not about mistakes.';
         document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
       }
-      canvas.setAttribute('aria-label', r ? `${jb.name}: the ${LOSS[r.loss]} walker stopped at step ${r.final.t} with certificate ${f(r.final.cert, 4)}.` : `${jb.name}: no report yet.`);
+      canvas.setAttribute('aria-label', r ? `${jb.name}: the walker on the ${LOSS[r.loss]} stopped at step ${r.final.t} with certificate ${f(r.final.cert, 4)}.` : `${jb.name}: no report yet.`);
     }
 
     function render() { if (explore) exploreRender(); else fixRender(); stage.resize(); }

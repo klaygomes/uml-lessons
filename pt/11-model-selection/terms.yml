@@ -1,0 +1,91 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+conjunto de teste:
+  also: [conjuntos de teste]
+  kind: mail
+  tip: "Mensagens rotuladas que ficam longe do aprendiz, para conferir um filtro em e-mail com que ele não treinou."
+conjunto de validação:
+  also: [conjuntos de validação, conjunto separado]
+  kind: idea
+  tip: "Mensagens rotuladas novas, fora do treino, que você usa para medir ou comparar filtros."
+  formal: \(V \sim \mathcal D^{m_v}\), sorteado independentemente da sequência de treino.
+risco de validação:
+  kind: idea
+  tip: "A fração das mensagens de validação que uma regra erra."
+  formal: \(L_V(h)\), a perda média de \(h\) em \(V\).
+candidatos:
+  also: [candidato]
+  kind: idea
+  only: ["11"]
+  tip: "Os filtros que você compara antes de escolher um, por exemplo um para cada número de rodadas."
+minimização do risco estrutural:
+  also: [SRM]
+  kind: idea
+  tip: "Escolher a regra com a menor soma de erro de treino e folga, em que classes mais ricas levam uma folga maior."
+  formal: \(\operatorname{argmin}_{d,\,h \in \mathcal H_d} \big[L_S(h) + \varepsilon_d\big]\), em que \(\varepsilon_d\) é a folga da classe \(d\).
+folga:
+  also: [folgas]
+  kind: idea
+  only: ["11"]
+  tip: "O quanto um erro medido pode estar longe do risco verdadeiro, a não ser num sorteio azarado."
+termo de complexidade:
+  kind: idea
+  tip: "O que uma cota soma ao erro de treino para pagar pela riqueza da classe."
+curva de seleção de modelos:
+  kind: idea
+  tip: "Erro de treino e erro de validação desenhados contra o ajuste que você está escolhendo."
+overfitting:
+  kind: idea
+  tip: "A regra se ajusta a acidentes das mensagens de treino, e por isso vai bem pior nas novas."
+underfitting:
+  kind: idea
+  tip: "A regra não consegue nem se ajustar direito às próprias mensagens de treino."
+folds:
+  also: [fold]
+  kind: idea
+  only: ["11"]
+  tip: "As partes iguais em que você corta as mensagens de treino. Cada uma faz, na sua vez, o papel de conferência."
+validação cruzada:
+  also: [validação cruzada com k partes, k-fold]
+  kind: idea
+  tip: "Corte as mensagens de treino em k partes, treine com todas menos uma, confira nessa uma e tire a média dos k resultados."
+leave-one-out:
+  kind: idea
+  tip: "Validação cruzada em que cada parte é uma única mensagem."
+curvas de aprendizado:
+  also: [curva de aprendizado]
+  kind: idea
+  tip: "Erro de treino e erro de validação, medidos enquanto o aprendiz recebe cada vez mais mensagens."
+erro de estimação:
+  kind: idea
+  tip: "O quanto a regra que o aprendiz escolheu é pior que a melhor regra da classe."
+  formal: \(L_{\mathcal D}(h_S) - L_{\mathcal D}(h^*)\), em que \(h^*\) tem o menor risco verdadeiro da classe.
+"symbol lv":
+  symbol: "L_V"
+  term: risco de validação
+  kind: symbol
+  tip: "O risco de validação: a perda média nas mensagens de validação."
+"symbol mv":
+  symbol: "m_v"
+  kind: symbol
+  only: ["11"]
+  tip: "Quantas mensagens de validação existem."
+"symbol mt":
+  symbol: "m_t"
+  kind: symbol
+  only: ["11"]
+  tip: "Quantas mensagens de teste existem."
+"symbol h T":
+  symbol: "h_T"
+  kind: symbol
+  only: ["11"]
+  tip: "O filtro depois de T rodadas de boosting: uma votação ponderada de T stumps."
+"symbol h hat":
+  symbol: "ĥ"
+  kind: symbol
+  only: ["11"]
+  tip: "O candidato com o menor risco de validação: o que você escolhe."
+"symbol h circle":
+  symbol: "h^∘"
+  kind: symbol
+  only: ["11"]
+  tip: "O candidato com o menor risco verdadeiro. Você nunca chega a ver qual é."
