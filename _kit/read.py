@@ -1,4 +1,5 @@
 import html
+import os
 import re
 import subprocess
 import sys
@@ -86,6 +87,8 @@ def page(folder: Path, md: Path, body: str) -> str:
     sheet = md.name == "1-sheet.md"
     title = f"{DOCS[md.name]}: {lesson_title(folder)}"
     other = "1-sheet.html" if not sheet else "1-prose.html"
+    if course.TRANSLATED and not sheet:
+        other = os.path.relpath(course.ASSETS / folder.name / other, folder)
     other_label = DOCS["1-sheet.md" if not sheet else "1-prose.md"] + (f" {W['has_answers']}" if not sheet else "")
     kit_css = (KIT / "page.css").read_text(encoding="utf-8")
     assets = chrome.relative_assets(folder)

@@ -1,0 +1,92 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+score de spam:
+  also: [scores de spam]
+  kind: mail
+  tip: "Um número para a mensagem inteira. Quanto maior, mais a mensagem parece spam."
+  formal: Aqui é um número em \([0, 1]\), então o domínio é \(\mathcal X = [0, 1]\).
+limiar:
+  also: [limiares]
+  kind: idea
+  tip: "Uma regra com um corte só: uma resposta para os números acima dele, a outra para o resto."
+  formal: \(h_t(x) = \mathbb 1[x > t]\) para um número real \(t\).
+indicadora:
+  kind: idea
+  tip: "Transforma um sim ou não em número: 1 para sim, 0 para não."
+  formal: \(\mathbb 1[\text{afirmação}]\).
+restrição:
+  kind: idea
+  only: ["6a", "6b", "7a", "28", "29"]
+  tip: "A lista das respostas diferentes que uma classe consegue dar num conjunto de mensagens escolhido."
+  formal: \(\mathcal H_C = \{(h(c_1), \dots, h(c_m)) : h \in \mathcal H\}\) para \(C = \{c_1, \dots, c_m\}\).
+rotulagem:
+  also: [rotulagens]
+  kind: idea
+  tip: "Um jeito de rotular um conjunto de mensagens: um rótulo para cada uma."
+  formal: Com \(m\) pontos e rótulos 0 e 1, um vetor em \(\{0, 1\}^m\).
+fragmentar:
+  also: [fragmenta, fragmentam, fragmentado, fragmentada, fragmentados, fragmentadas, fragmentação]
+  kind: idea
+  tip: "Com rótulos de sim ou não, uma classe fragmenta um conjunto de mensagens quando consegue rotular o conjunto de todos os jeitos possíveis."
+  formal: \(|\mathcal H_C| = 2^{|C|}\), com rótulos 0 e 1.
+dimensão VC:
+  kind: idea
+  tip: "O tamanho do maior conjunto de mensagens que a classe consegue rotular de todos os jeitos possíveis."
+  formal: O maior \(|C|\) entre os conjuntos \(C\) fragmentados, ou \(\infty\) se não houver maior. VC vem de Vapnik e Chervonenkis.
+intervalo:
+  also: [intervalos]
+  kind: idea
+  only: ["6a", "6b"]
+  tip: "Uma regra que diz spam quando o score está dentro de uma faixa."
+  formal: \(h_{a,b}(x) = \mathbb 1[a \le x \le b]\) com \(a \le b\).
+intervalo mais justo:
+  kind: idea
+  tip: "A faixa mais curta que pega todos os exemplos de spam: do menor score de spam até o maior."
+  formal: \([x_{\min}, x_{\max}]\) sobre os exemplos de spam.
+uniões de intervalos:
+  also: [união de intervalos]
+  kind: idea
+  tip: "Regras que dizem spam dentro de qualquer uma de várias faixas, sem limite de quantas."
+certificado:
+  also: [certificada, certificar, certificam]
+  kind: idea
+  only: ["6a", "6b"]
+  tip: "Uma promessa provada antes de olhar o resultado: com essa quantidade de rótulos o filtro é bom o bastante, tirando alguns raros lotes azarados."
+  formal: Uma cota do tipo \(\mathbb P[L_{\mathcal D}(h_S) > \varepsilon] \le \delta\), com as suas premissas.
+teorema fundamental:
+  kind: idea
+  tip: "Com rótulos de sim ou não, vários jeitos de dizer “dá para aprender esta classe” querem dizer a mesma coisa, e querem dizer dimensão VC finita."
+  formal: O teorema fundamental do aprendizado estatístico, para classificação binária com a perda 0-1.
+constantes absolutas:
+  also: [constante absoluta]
+  kind: idea
+  tip: "Números fixos que não dependem da classe, das mensagens nem das suas tolerâncias. O teorema não diz quanto valem."
+"symbol restriction":
+  symbol: "cal H_C"
+  kind: symbol
+  tip: "As rotulagens diferentes que a classe consegue fazer no conjunto C."
+"formula restriction size":
+  tex: |\mathcal H_C|
+  kind: symbol
+  tip: "Quantas rotulagens diferentes a classe faz em C."
+"formula all labellings":
+  tex: 2^{|C|}
+  kind: symbol
+  tip: "Quantas rotulagens os pontos de C têm ao todo: duas escolhas para cada ponto."
+"formula vcdim":
+  tex: \mathrm{VCdim}(\mathcal H)
+  kind: symbol
+  tip: "A dimensão VC da classe H."
+"symbol h t":
+  symbol: "h_t"
+  kind: symbol
+  only: ["6a", "6b"]
+  tip: "A regra de limiar com corte t."
+"symbol t star":
+  symbol: "t^⋆"
+  kind: symbol
+  only: ["6a"]
+  tip: "“t estrela”: o corte verdadeiro, o que os usuários têm na cabeça."
+"symbol unions":
+  symbol: "cal H_∪"
+  kind: symbol
+  tip: "A classe de todas as uniões de uma quantidade finita de intervalos."

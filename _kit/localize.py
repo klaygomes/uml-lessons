@@ -28,7 +28,7 @@ TEXT_IN_TEX = re.compile(r"\\(text\w*)\{[^{}]*\}")
 
 
 def is_prose(text):
-    if CSS.search(text):
+    if CSS.search(text) or text.startswith("../"):
         return False
     words = [w for w in re.sub(r"\$\{\d+\}|&\w+;", " ", text).split() if WORD.search(w)]
     return any(not CODE_LIKE.match(w.strip(".,!?:;()\"'“”")) or HYPHENATED.match(w.strip(".,!?:;()\"'“”")) for w in words)
@@ -248,7 +248,8 @@ def lesson(name):
 
 def dictionary(target):
     path = target / "strings.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    told = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return {key: text for key, text in told.items() if "|../" not in key}
 
 
 def settled(key, text):
@@ -272,7 +273,7 @@ def localize(source, target, write):
         if write:
             out = target / path.relative_to(source)
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(said, encoding="utf-8")
+            out.write_text(said.replace("'../data/", f"'../../../{source.name}/data/"), encoding="utf-8")
     if write:
         for path in carried:
             out = target / path.relative_to(source)
@@ -319,6 +320,11 @@ def problems(source, target):
         return found + ["1-prose.md is missing"]
     ours, theirs = skeleton(target / "1-prose.md"), skeleton(source / "1-prose.md")
     found += [f"1-prose.md: the {key} differ from the English ones" for key in theirs if ours[key] != theirs[key]]
+    if (source / "terms.yml").exists() and (target / "terms.yml").exists():
+        said, english = (target / "terms.yml").read_text(encoding="utf-8"), (source / "terms.yml").read_text(encoding="utf-8")
+        found += [f"terms.yml: not the same number of {field} lines as in English" for field in ("tip", "formal")
+                  if len(re.findall(rf"^  {field}:", said, re.M)) != len(re.findall(rf"^  {field}:", english, re.M))]
+        found += [f"terms.yml: empty line: {line.strip()}" for line in re.findall(r"^  (?:tip|formal):[ \t]*(?:None|null|~|\"\")?[ \t]*$", said, re.M)]
     stamps = json.loads((target / "source.json").read_text()) if (target / "source.json").exists() else {}
     found += [f"{name} changed in English since the translation was stamped"
               for name in ("1-prose.md", "terms.yml") if stamps.get(name, "") != digest(source / name)]
@@ -364,6 +370,9 @@ def build(source, target):
         subprocess.run([sys.executable, str(KIT / "index.py")], env=ENV, check=True, stdout=subprocess.DEVNULL)
     localize(source, target, True)
     env = {**ENV, "BUILDING": target.name}
+    figures = target / "2-figures" / "figures.mjs"
+    if figures.exists():
+        subprocess.run(["node", str(KIT / "build-figures.mjs"), str(figures)], env=env, check=True, stdout=subprocess.DEVNULL)
     for command in ([sys.executable, str(target / "3-page" / "build.py")], [sys.executable, str(KIT / "read.py"), str(target)]):
         if subprocess.run(command, env=env).returncode:
             raise SystemExit(1)

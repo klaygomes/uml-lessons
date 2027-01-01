@@ -1,0 +1,115 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+clique distraído:
+  also: [cliques distraídos]
+  kind: mail
+  tip: "Um clique no botão “é spam” que diz a coisa errada, como uma newsletter marcada como spam na pressa."
+  formal: Nesta lição, o rótulo é invertido com probabilidade 0,05, independentemente do score.
+função de crescimento:
+  kind: idea
+  tip: "O maior número de rotulagens diferentes que a classe consegue produzir em tantas mensagens."
+  formal: \(\tau_{\mathcal H}(m) = \max_{|C| = m} |\mathcal H_C|\).
+lema de Sauer:
+  also: [Sauer]
+  kind: idea
+  tip: "Uma classe que não consegue fragmentar conjuntos grandes só tem uma quantidade polinomial de rotulagens."
+  formal: Se \(\mathrm{VCdim}(\mathcal H) \le d\), então \(\tau_{\mathcal H}(m) \le \sum_{i=0}^{d} \binom{m}{i}\).
+coeficiente binomial:
+  also: [coeficientes binomiais]
+  kind: idea
+  tip: "O número de jeitos de escolher i coisas entre m, sem ligar para a ordem."
+cauda:
+  also: [caudas]
+  kind: idea
+  only: ["6b"]
+  not: ["cota de cauda", "lema da cauda"]
+  tip: "Uma rotulagem sem o primeiro ponto: os rótulos de todos os outros."
+gêmea:
+  also: [gêmeas, gêmeo, gêmeos, classe das gêmeas]
+  kind: idea
+  only: ["6b"]
+  tip: "Uma segunda regra da classe, igual à primeira em todos os outros pontos do conjunto e ao contrário no primeiro."
+amostra fantasma:
+  also: [fantasma, fantasmas]
+  kind: idea
+  tip: "Um segundo lote de exemplos que ninguém coleta. Ele só existe dentro da prova."
+  formal: \(S' \sim \mathcal D^m\), independente de \(S\).
+esperança:
+  also: [valor esperado]
+  kind: idea
+  tip: "A média de longo prazo de um número que depende do acaso."
+supremo:
+  kind: idea
+  tip: "O maior valor ou, quando nenhum é o maior, o valor do qual eles vão se encostando."
+cota de cauda:
+  kind: idea
+  tip: "Um teto para a frequência com que um número aleatório passa de um nível."
+lema da cauda:
+  kind: idea
+  tip: "Se um número raramente passa de níveis altos, a média dele não tem como ser muito maior que o ponto onde isso começa."
+lema do log:
+  kind: idea
+  tip: "Um número grande o bastante ganha de um múltiplo do próprio logaritmo."
+"symbol tau":
+  symbol: "τ"
+  kind: symbol
+  tip: "“tau”: a função de crescimento, o maior número de rotulagens numa dada quantidade de pontos."
+"symbol sigma":
+  symbol: "σ"
+  kind: symbol
+  only: ["6b"]
+  tip: "“sigma”: uma lista de cara ou coroa, +1 ou −1, um por posição."
+"symbol theta h":
+  symbol: "θ_h"
+  kind: symbol
+  only: ["6b"]
+  tip: "“teta h”: a diferença fantasma-menos-real da regra depois que as moedas embaralharam as posições."
+"symbol h prime":
+  symbol: "cal H′"
+  kind: symbol
+  only: ["6b"]
+  tip: "“H linha”: as regras que têm uma gêmea, outra regra que, nesses pontos, só difere delas no primeiro."
+"symbol y0":
+  symbol: "Y_0"
+  kind: symbol
+  only: ["6b"]
+  tip: "Toda cauda que aparece."
+"symbol y1":
+  symbol: "Y_1"
+  kind: symbol
+  only: ["6b"]
+  tip: "As caudas que aparecem com os dois rótulos no primeiro ponto."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["6b"]
+  tip: "“rô”: um nível que você escolhe, para perguntar quantas vezes um número passa dele."
+"symbol alpha":
+  symbol: "α"
+  kind: symbol
+  only: ["6b"]
+  tip: "“alfa”: o número na frente do logaritmo. Na nossa cota, é 8d dividido por (δε) ao quadrado."
+"symbol beta":
+  symbol: "β"
+  kind: symbol
+  only: ["6b"]
+  tip: "“beta”: o termo constante da desigualdade."
+"symbol gamma":
+  symbol: "γ"
+  kind: symbol
+  only: ["6b"]
+  tip: "“gama”: um número positivo qualquer, que só guarda lugar dentro desta prova."
+"symbol delta":
+  symbol: "δ"
+  kind: symbol
+  only: ["6b", "7a", "7b"]
+  tip: "“delta”: a chance de falha que você aceita."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  only: ["6b", "7a", "7b"]
+  tip: "“épsilon”: a diferença ou o risco a mais que você aceita."
+"symbol w":
+  symbol: "w"
+  kind: symbol
+  only: ["6b"]
+  tip: "A fração das mensagens em que a regra e a faixa de spam dos usuários dão rótulos diferentes."

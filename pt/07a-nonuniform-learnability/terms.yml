@@ -1,0 +1,71 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+lista de decisão:
+  also: [listas de decisão]
+  kind: mail
+  tip: "Uma fila de perguntas de sim ou não, lida de cima para baixo. A primeira cuja feature está presente decide o rótulo; se nenhuma dispara, vale o padrão."
+  formal: \(h = ((j_1, b_1), \dots, (j_k, b_k); b_0)\).
+tamanho de uma lista:
+  kind: idea
+  only: ["7a", "7b"]
+  tip: "Até onde a lista vai no catálogo: o número mais alto entre as features sobre as quais ela pergunta, e no mínimo 1."
+  formal: \(n(h) = \min\{n : h \in \mathcal H_n\}\).
+folga:
+  also: [folgas]
+  kind: idea
+  only: ["7a", "7b"]
+  tip: "O quanto a nota nas mensagens rotuladas pode ficar longe do risco verdadeiro, para todas as regras de uma classe de uma vez."
+  formal: \(\varepsilon_n(m, \delta)\); para uma classe finita, \(\sqrt{\log(2|\mathcal H_n|/\delta)/(2m)}\).
+cota:
+  also: [cotas]
+  kind: idea
+  only: ["7a", "7b"]
+  tip: "Risco empírico mais folga: calculada com os rótulos, é um teto para o risco verdadeiro, a não ser num sorteio azarado (chance no máximo δ)."
+  formal: \(L_S(h) + \varepsilon_{n(h)}(m, w(n(h))\,\delta)\).
+certificado:
+  also: [certificada, certificar, certificam]
+  kind: mail
+  only: ["7a", "7b"]
+  tip: "Uma cota que o revisor pode conferir antes do lançamento. Ela vale a não ser num sorteio azarado de rótulos."
+orçamento de confiança:
+  kind: idea
+  tip: "A chance total de ser enganado que você admite, δ, vista como uma coisa que dá para cortar em fatias."
+função de pesos:
+  also: [pesos, peso]
+  kind: idea
+  only: ["7a", "7b"]
+  tip: "Como o orçamento de confiança é repartido: cada fatia é uma fração de δ, fixada antes dos rótulos, e juntas somam no máximo 1."
+  formal: \(w: \mathbb N \to [0,1]\) com \(\sum_n w(n) \le 1\).
+à altura:
+  kind: idea
+  tip: "Um aprendiz fica à altura de uma regra rival quando o que ele devolve é no máximo ε pior que a rival, a não ser em sorteios azarados."
+  formal: \(L_{\mathcal D}(A(S)) \le L_{\mathcal D}(h') + \varepsilon\) com probabilidade de pelo menos \(1 - \delta\) sobre \(S\).
+aprendível não uniformemente:
+  also: [aprendizado não uniforme]
+  kind: idea
+  tip: "Para cada regra rival, existe um número de rótulos que deixa o aprendiz mais ou menos tão bom quanto ela. O número pode mudar de uma regra para outra."
+  formal: \(m^{\mathrm{NUL}}_{\mathcal H}(\varepsilon, \delta, h)\) depende de \(h\), mas não de \(\mathcal D\).
+minimização do risco estrutural:
+  also: [SRM]
+  kind: idea
+  tip: "Pôr em produção a regra em que o risco empírico mais a folga dela é o menor."
+  formal: \(\operatorname{argmin}_h \big[L_S(h) + \varepsilon_{n(h)}(m, w(n(h))\,\delta)\big]\).
+limiares polinomiais:
+  also: [limiar polinomial]
+  kind: idea
+  tip: "Uma regra que diz spam onde um polinômio do score é positivo, então pode trocar entre spam e ok várias vezes."
+  formal: \(x \mapsto \mathbb 1[p(x) > 0]\) para um polinômio \(p\).
+"symbol h n":
+  symbol: "cal H_n"
+  kind: symbol
+  only: ["7a", "7b"]
+  tip: "A classe número n de uma escada. No nosso e-mail: as listas de tamanho no máximo n. Uma prova pode montar outras classes e reaproveitar o nome, e aí vale a linha que as define."
+"symbol w of n":
+  symbol: "w ( n )"
+  kind: symbol
+  only: ["7a", "7b"]
+  tip: "A fatia do orçamento δ que a classe n recebe, como uma fração."
+"symbol n of h":
+  symbol: "n ( h )"
+  kind: symbol
+  only: ["7a", "7b"]
+  tip: "O número da primeira classe que contém h. Para uma lista, o tamanho dela."

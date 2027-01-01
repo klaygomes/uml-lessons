@@ -165,7 +165,7 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | indicator | indicadora (função indicadora) | Probabilidade em português |
 | certificate, certified | certificado, com certificado | A história do revisor depende da palavra |
 | fundamental theorem of statistical learning | teorema fundamental do aprendizado estatístico | Consagrado |
-| gap (added to the empirical risk) | folga | “Certificado = risco empírico + folga”; “margem” fica para o SVM |
+| gap (added to the empirical risk) | folga | Só o termo que se soma por segurança; a distância entre treino e risco verdadeiro é “diferença” (6a e 6b); “margem” fica para o SVM |
 | structural risk minimization (SRM) | minimização do risco estrutural (SRM) | Consagrado; a sigla fica em inglês |
 | decision list | lista de decisão | Consagrado |
 | nonuniform learning, nonuniformly learnable | aprendizado não uniforme, aprendível não uniformemente | Literatura em português usa assim |
@@ -224,8 +224,82 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | tangent inequality, certificate, quadratic upper bound, self-bounded | desigualdade da tangente, certificado, cota superior quadrática, autolimitada | Consagrados / nome do curso |
 | signed score | score com sinal | “Score” como na linha do spam score |
 | walker, operations | caminhante, pessoal de operações | Personagens da lição 12a |
+| surrogate loss, stand-in | perda substituta, substituto | Literatura: função substituta (*surrogate*) |
+| excess risk | excesso de risco | Consagrado |
+| adversary | adversário | Personagem da lição 12b |
+| stochastic gradient descent | gradiente descendente estocástico | Usual no Brasil |
+| convex-Lipschitz-bounded, convex-smooth-bounded | convexo-Lipschitz-limitado, convexo-suave-limitado | Mantém a ordem do nome original, que é o que se procura |
+| optimization error | erro de otimização | Consagrado |
+| decision tree, root, leaf, internal node, depth | árvore de decisão, raiz, folha, nó interno, profundidade | Consagrados |
+| split, splitting rule, gain, information gain | divisão, regra de divisão, ganho, ganho de informação | Usual nos cursos brasileiros |
+| entropy, Gini index, chord, concave | entropia, índice de Gini, corda, côncava | Matemática brasileira |
+| pruning, preorder, greedy | poda, pré-ordem, guloso | Algoritmos em português |
+| random forest | floresta aleatória (*random forest*) | Literatura e conversa usam os dois |
+| strongly convex, strong convexity | fortemente convexo, convexidade forte | Otimização em português |
+| subgradient | subgradiente | Consagrado |
+| regularized objective | objetivo regularizado | Como na lição 13a |
+| step-size schedule | agenda (*schedule*) de passos | Curto; em ML também se diz “schedule” |
+| projection (onto a set) | projeção | Consagrado |
+| iterate | iterado (explicado na primeira vez) | Análise numérica |
+| certified gap, height (above the minimum) | diferença certificada, altura (acima do fundo) | “Folga” é a do certificado de risco |
+| kernel, kernel trick, Gram matrix | kernel, truque do kernel (*kernel trick*), matriz de Gram | Como se fala; literatura: truque do kernel |
+| embedding, feature space, image sequence | embedding, espaço de features, sequência imagem | “Embedding” é o que se diz na área |
+| representer theorem, positive semidefinite | teorema do representante, semidefinida positiva | Literatura em português |
+| radius, support vectors, Gaussian kernel, polynomial threshold | raio, vetores de suporte, kernel gaussiano, limiar polinomial | Consagrados |
+| subject line | assunto | “Linha de assunto” soa traduzido |
+| nearest neighbor, k-NN rule | vizinho mais próximo, regra k-NN | Consagrado; a sigla fica em inglês |
+| Voronoi tessellation, cell | tesselação de Voronoi, célula | Consagrado |
+| metric, Euclidean distance, norm | métrica, distância euclidiana, norma | Matemática brasileira |
+| Lipschitz, c-Lipschitz | Lipschitz, c-Lipschitz | Nome próprio |
+| clip | truncar (*clip*) | “Cortar” se confunde com o corte do limiar |
+| curse of dimensionality | maldição da dimensionalidade | Consagrado |
+| kd-tree, ball tree, locality-sensitive hashing | árvore k-d, ball tree, locality-sensitive hashing | É o que se diz e se procura |
+| one-versus-all, all-pairs, reduction | um contra todos (*one-versus-all*), todos os pares (*all-pairs*), redução | Literatura em português |
+| cost-sensitive loss, generalized hinge loss | perda sensível a custo, perda hinge generalizada | Segue “perda hinge” |
+| class-sensitive feature mapping, multivector construction | mapeamento de features sensível à classe, construção multivetorial | Literatura: sensível à classe; “feature” como no curso |
+| structured output prediction, dynamic programming, tag | predição de saída estruturada, programação dinâmica, marca | “Tag” como verbo é marcar |
+| regularization, RLM, regularization function / weight | regularização, minimização da perda regularizada (RLM), função de regularização, peso da regularização | Consagrados; a sigla fica em inglês |
+| ridge regression, Tikhonov | regressão ridge, regularização de Tikhonov | O que se diz; “regressão de crista” quase não aparece |
+| half square loss | meia perda quadrática | Diz o que é: a quadrática com ½ |
+| stable, on-average-replace-one stability | estável, estabilidade na troca de um exemplo, em média | O nome em inglês aparece uma vez, na definição |
+| replace-one sequence / change, overfitting gap | sequência com troca, mudança na troca, diferença de overfitting | “Troca” é o gesto do laboratório; “diferença” segue a linha de gap |
+| campaign world, one-word world, valley, jitter | mundo da campanha, mundo de uma palavra, vale, jitter (“tremidinho”) | Personagens das lições 13a e 13b |
+| production error, curvature | erro em produção, curvatura | Como se fala |
+| sag (of a strongly convex graph) | barriga (o gráfico “faz barriga”) | A palavra viva para quanto o gráfico cede |
+| stability inequality, oracle inequality, fitting-stability tradeoff | desigualdade de estabilidade, desigualdade de oráculo, tradeoff ajuste-estabilidade | Consagrados; “fit” é “ajuste” |
+| step size, average iterate | tamanho do passo (taxa de aprendizado), média dos iterados | Usual em otimização |
+| subgradient descent, supporting plane, crease | descida por subgradiente, plano de apoio, vinco (quina) | Consagrados |
+| progress (of a step), step lemma, telescoping sum | avanço, lema do passo, soma telescópica | “Avanço” é mais direto que “progresso” numa fórmula |
+| timid term, noise term | termo da timidez, termo do ruído | Personagens da lição 14a |
+| edit (of a message) | edição | Seta somada à mensagem; “alteração” na conversa |
+| street, curbs, banks (margin picture) | rua, meio-fio, calçadas | “Margem” é só a do SVM, então os lados da rua não são margens |
+| quadratic program, homogeneous (halfspace) | programa quadrático, homogêneo | Consagrados |
+| mistake, mistake bound (online) | erro, cota de erros | Segue a linha “update, mistake bound” |
+| online learner, online learnable | aprendiz online, aprendível online | Como “online” e “PAC aprendível” |
+| round, prediction, adversary (online game) | rodada, previsão, adversário | A rodada é fase do jogo; “palpite” fica para o leitor |
+| version space | espaço de versões | Literatura |
+| Consistent, Halving, SOA (learner names) | Consistent, Halving, SOA (masculino: “o Halving”) | Nomes que se procuram e aparecem nos laboratórios; diga uma vez o que querem dizer |
+| shattered tree, Littlestone dimension | árvore fragmentada, dimensão de Littlestone | Segue “shatter: fragmentar” |
+| rogue sender | remetente malandro | Tom da história |
+| neural network, neuron, feedforward | rede neural, neurônio, feedforward | Consagrados; “feedforward” é o que se diz |
+| activation function, sign, sigmoid | função de ativação, sinal (*sign*), sigmoide | Consagrados |
+| layer, hidden layer, depth, width, edge (of a graph) | camada, camada oculta, profundidade, largura, aresta | Consagrados |
+| backpropagation, forward / backward pass | backpropagation (retropropagação), passagem para a frente / para trás | Na área se diz backpropagation |
+| blame (the δ of a neuron) | culpa | Imagem da lição 20 |
+| raw signals, feature neuron | sinais crus, neurônio de feature | Nomes da lição 20 |
+| convex polytope | politopo convexo | Matemática brasileira |
+| Boolean function, circuit | função booleana, circuito booleano | Consagrados |
+| squared loss, step size | perda quadrática, tamanho do passo | Consagrados |
+| chain rule, partial derivative, Jacobian | regra da cadeia, derivada parcial, jacobiana | Cálculo no Brasil |
+| slack (soft-SVM) | folga (variável de folga) | Consagrado no SVM; não é a folga do certificado |
+| support vector (machine) | vetor de suporte (máquina de vetores de suporte, SVM) | Consagrados |
+| dual problem, weak/strong duality, dual coordinate ascent | problema dual, dualidade fraca/forte, ascensão dual por coordenadas | Consagrados |
+| ramp loss, scale insensitive, bag of words | perda rampa, insensível à escala, bag of words (“saco de palavras” uma vez) | Consagrados |
+| comparator; carriers, margin crowd (15b) | comparador; carregadoras, turma da margem | Nomes do curso |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
+
+**Pseudocódigo.** As palavras de programação ficam em inglês, como no Python (`for`, `if`, `while`, `return`, `in`), e os nomes de variáveis também. O que é explicação vai em português: `best ← nenhuma`, `escolha v_t ao acaso, com E[v_t | ...] ∈ ∂f(w(t))`, `entrada:`, `repita até convergir`.
 
 **Quando o rótulo depende da sorte.** Se a distribuição \(\mathcal D\) é sobre pares \((x, y)\), não existe regra verdadeira, e a mesma mensagem pode sair com rótulos diferentes. Não escreva “a regra verdadeira”: diga “o rótulo que saiu no sorteio”, “a chance de essa mensagem ser spam” para \(\mathbb P[y = 1 \mid x]\) e, para a melhor regra possível, “o preditor de Bayes”.
 
@@ -254,6 +328,13 @@ Fica curta a frase que é a piada, a virada ou o aviso, e ficam separados os pas
 
 | Evite | Diga |
 |---|---|
+| Certified how? | Certificado como? |
+| a no máximo 10% do menor número | no máximo 10% a mais que o mínimo |
+| no máximo 6 (como nome de ajuste) | com o tamanho máximo em 6 |
+| o spam que os usuários querem dizer | o que os usuários consideram spam |
+| Pares são | já um par pode ser |
+| entregar fatores de graça (give away) | jogar fora fatores |
+| repeteco (extra helpings) | porção extra |
 | a pergunta que entrega o jogo | a pergunta que mata a charada |
 | arraste para cima (num controle horizontal) | vá aumentando |
 | passa longe de ser por pouco | com folga |
@@ -314,5 +395,13 @@ Fica curta a frase que é a piada, a virada ou o aviso, e ficam separados os pas
 | o ERM deve (shortfall) | o que falta ao ERM |
 | se segura em e-mail novo (holds up) | se sai bem |
 | o chefe | a chefe (personagem do curso) |
+| salvar tempo | economizar tempo |
+| em pé sobre (standing on) | montado em cima de |
+| corta para os dois lados | tem um lado bom e um ruim |
+| o teto não consegue excluir N erros (rule out) | o teto ainda deixa passar até N erros |
+| um dar de ombros (shrug, como valor) | um “sei lá” |
+| por extenso (in full) | trocando em miúdos |
+| nenhum erra por mais que x (off by) | em nenhum o risco medido fica a mais de x do verdadeiro |
+| um segundo nome para fazer por merecer | diga qual é o nome e o que falta |
 
 Onde o tom mais cai: mensagens de laboratório, reações dos palpites e provas dentro das dobras. Releia esses três em voz alta. A matemática fica inteira; a frase é de gente.

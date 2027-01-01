@@ -832,7 +832,7 @@ The sum \(1 + 1/2 + 1/3 + \cdots\) grows without end, so the step “finitely ma
 The second choice is legal: the weights still sum to at most 1. But \(\varepsilon_7(m, 0) = \infty\), so the SRM rule, which prices a list at its own size, never ships a list of size exactly 7. The theorem itself is kinder: that list is also in \(\mathcal H_8\), so it is still certified, at size 8’s price. (The stopping rule for SRM, below, assumes gaps that never shrink, so it would have to skip size 7 rather than stop there.)
 :::
 
-**2. Looser constants.** In the “only if” proof (folded under the characterization theorem) the classes were built from \(m^{\mathrm{NUL}}(1/10, 1/10, h)\). Redo the last step with accuracy 1/8 and confidence 1/7. What ceiling on the average risk do you get, does the contradiction still go through, and what must the two numbers satisfy?
+**2. Looser constants.** In the “only if” proof (folded under the characterization theorem) the classes were built from \(m^{\mathrm{NUL}}(1/10, 1/10, h)\). Redo the last step with accuracy 1/8 and a failure chance of 1/7. What ceiling on the average risk do you get, does the contradiction still go through, and what must the two numbers satisfy?
 
 ::: fold Check your answer to question 2
 \(\tfrac18 \cdot 1 + 1 \cdot \tfrac17 = \tfrac{15}{56} \approx 0.268\). That isn’t below 1/4, so nothing contradicts No Free Lunch and the argument fails. In general the ceiling is \(\varepsilon + \delta\), and the argument works when \(\varepsilon + \delta < 1/4\), with the classes \(\mathcal H_n\) defined from that same pair.
