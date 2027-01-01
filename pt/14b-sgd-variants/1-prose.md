@@ -39,7 +39,7 @@ Dá, e bem mais depressa do que o teto da lição passada dava a entender. Quem 
 E a garantia se apoia numa igualdade que esta lição vai usar de novo. O **avanço** de um passo, \(\langle \mathbf w^{(t)} - \mathbf w^\star, \mathbf v_t \rangle\), é o quanto do movimento aponta para o alvo:
 
 \[ \begin{aligned} &\langle \mathbf w^{(t)} - \mathbf w^\star, \mathbf v_t \rangle \\ &\quad = \frac{1}{2\eta} \Big( \|\mathbf w^{(t)} - \mathbf w^\star\|^2 \\ &\qquad\quad - \|\mathbf w^{(t+1)} - \mathbf w^\star\|^2 \Big) \\ &\qquad + \frac\eta2 \|\mathbf v_t\|^2. \end{aligned} \]
-Tip: O avanço de um passo é o quanto caiu a distância ao quadrado até o alvo, dividido pelo dobro do tamanho do passo, mais uma cobrança pelo comprimento da seta.
+Tip: O avanço de um passo é o quanto caiu a distância ao quadrado até o alvo, dividido pelo dobro do tamanho do passo, mais uma cobrança pelo comprimento da flecha.
 
 Veja a identidade no primeiro passo barulhento da lição passada (a mensagem de spam B, \(\eta = 0.5\), com o ponto mais baixo do risco hinge como alvo). O código usa ponto no lugar da vírgula:
 
@@ -101,11 +101,11 @@ lam, w = 0.1, (1.0, -1.0)
 - all: **Acerte o arquivo, mas pague pelo comprimento dos seus pesos.**
 :::
 
-Agora, a seta ao acaso. Uma mensagem sorteada dá a seta \(\mathbf v\) da hinge, como da outra vez: \(\mathbf 0\) se o score com sinal for pelo menos 1, e \(-y\mathbf x\) se não for. A inclinação do preço, \(\lambda\mathbf w\), não precisa de sorteio. Então o passo inteiro segue \(\lambda\mathbf w + \mathbf v\).
+Agora, a flecha ao acaso. Uma mensagem sorteada dá a flecha \(\mathbf v\) da hinge, como da outra vez: \(\mathbf 0\) se o score com sinal for pelo menos 1, e \(-y\mathbf x\) se não for. A inclinação do preço, \(\lambda\mathbf w\), não precisa de sorteio. Então o passo inteiro segue \(\lambda\mathbf w + \mathbf v\).
 
 **Na média, dado o lugar onde você está, \(\lambda\mathbf w + \mathbf v\) é um subgradiente da função dela.** É só disso que uma caminhada precisa para ser chamada de SGD.
 
-::: fold Por que a seta média é um subgradiente da função inteira
+::: fold Por que a flecha média é um subgradiente da função inteira
 Sorteie \(z\) uniformemente de \(S = (z_1, \dots, z_m)\) e pegue \(\mathbf v_t \in \partial \ell(\mathbf w^{(t)}, z)\) por uma regra fixa, como a regra da hinge. Dado o passado, \(\mathbf w^{(t)}\) está fixo, e a média do passo é \(\lambda\mathbf w^{(t)} + \frac1m \sum_{i=1}^m \mathbf v^{(i)}\), em que \(\mathbf v^{(i)}\) é o subgradiente que a regra dá para o exemplo \(z_i\).
 
 Para todo \(\mathbf u\), cada exemplo dá \(\ell(\mathbf u, z_i) \ge \ell(\mathbf w^{(t)}, z_i) + \langle \mathbf u - \mathbf w^{(t)}, \mathbf v^{(i)} \rangle\). Tirando a média em \(i\), sai a mesma coisa para \(L_S\), com o subgradiente médio. O preço é convexo e diferenciável, com gradiente \(\lambda\mathbf w\), então \(\frac\lambda2\|\mathbf u\|^2 \ge \frac\lambda2\|\mathbf w^{(t)}\|^2 + \langle \mathbf u - \mathbf w^{(t)}, \lambda\mathbf w^{(t)} \rangle\). Some as duas desigualdades: a soma dos subgradientes é um subgradiente da soma. \(\blacksquare\)
@@ -139,7 +139,7 @@ Você poria isso no ar? Eu também não. Mas aguente esse filtro mais um passo.
 O segundo sorteio é E, o café na reunião: \((0.4, 0.8)\), ok. O tamanho do passo agora é 5. Saindo de \((6, 6)\), para onde você vai? Não esqueça a inclinação do próprio preço, \(\lambda\mathbf w\).
 
 :::: answer Confira a sua resposta
-O score de E é 7,2, e essa mensagem é ok, então \(\mathbf v_2 = (0.4, 0.8)\). O preço soma \(0.1 \cdot (6, 6) = (0.6, 0.6)\). A seta inteira é \((1.0, 1.4)\), e \((6, 6) - 5 \cdot (1.0, 1.4) = (1, -1)\).
+O score de E é 7,2, e essa mensagem é ok, então \(\mathbf v_2 = (0.4, 0.8)\). O preço soma \(0.1 \cdot (6, 6) = (0.6, 0.6)\). A flecha inteira é \((1.0, 1.4)\), e \((6, 6) - 5 \cdot (1.0, 1.4) = (1, -1)\).
 
 É o ponto da seção anterior, onde a função dela vale 0,783. Duas mensagens, e você está 0,037 acima do fundo.
 ::::
@@ -152,7 +152,7 @@ O terceiro sorteio é A, o prêmio FREE, e leva você para \((10/3, 0)\), que a 
 Por que não é preciso desfazer o salto maluco? Ponha \(\eta_t = 1/(\lambda t)\) numa atualização e arrume:
 
 \[ \begin{aligned} \mathbf w^{(t+1)} &= \mathbf w^{(t)} - \frac{1}{\lambda t}\left( \lambda \mathbf w^{(t)} + \mathbf v_t \right) \\ &= \frac{t-1}{t}\,\mathbf w^{(t)} - \frac{1}{\lambda t}\,\mathbf v_t. \end{aligned} \]
-Tip: A inclinação do preço encolhe os pesos antigos para uma fração (t−1)/t do que eram, e aí a seta da mensagem nova entra com peso 1 sobre λt.
+Tip: A inclinação do preço encolhe os pesos antigos para uma fração (t−1)/t do que eram, e aí a flecha da mensagem nova entra com peso 1 sobre λt.
 
 **Guarde quase toda a média antiga e misture um eleitor novo.** O primeiro passo não guarda nada, o segundo guarda a metade, o centésimo guarda 99 partes em 100. Começando em \(\mathbf 0\), depois de \(t\) passos isso dá:
 
@@ -172,18 +172,18 @@ print([round(c, 3) for c in w])
 [3.333, -0.0]
 ```
 
-- sum: Some todas as setas de mensagem sorteadas até aqui. A inclinação do preço não entra.
+- sum: Some todas as flechas de mensagem sorteadas até aqui. A inclinação do preço não entra.
   Here: B, E e A somam \((-1, 0)\).
 - scale: Um sobre \(\lambda t\).
   Here: \(1/0.3\).
 - next: Onde você está depois de \(t\) passos.
   Here: \((10/3, 0)\), o terceiro passo de novo. (O Python escreve o zero com um menos.)
-- all: **Você está em menos a seta média das mensagens, dividida por \(\lambda\).** Toda seta já sorteada tem o mesmo voto.
+- all: **Você está em menos a flecha média das mensagens, dividida por \(\lambda\).** Toda flecha já sorteada tem o mesmo voto.
 :::
 
 Então o \((6, 6)\) foi o primeiro voto, e depois ele teve que dividir o espaço.
 
-E a caminhada também não tem como ir parar longe. O limite de velocidade \(\rho\) da perda é 1, porque as mensagens são escaladas para terem comprimento 1 no máximo, então nenhuma seta de mensagem passa de 1. A média das setas também não passa, e por isso \(\lambda\mathbf w^{(t)}\) nunca é mais comprido que \(\rho\). Some uma seta nova e **nenhum passo inteiro passa de \(2\rho\)**, o dobro do limite da perda. Guarde essa informação.
+E a caminhada também não tem como ir parar longe. O limite de velocidade \(\rho\) da perda é 1, porque as mensagens são escaladas para terem comprimento 1 no máximo, então nenhuma flecha de mensagem passa de 1. A média das flechas também não passa, e por isso \(\lambda\mathbf w^{(t)}\) nunca é mais comprido que \(\rho\). Some uma flecha nova e **nenhum passo inteiro passa de \(2\rho\)**, o dobro do limite da perda. Guarde essa informação.
 
 ::: fold O desenrolar, linha por linha, e uma conferência
 Pegue a atualização de uma linha, lá de cima, e faça o mesmo com o \(\mathbf w^{(t)}\) que está dentro dela:
@@ -191,10 +191,10 @@ Pegue a atualização de uma linha, lá de cima, e faça o mesmo com o \(\mathbf
 \[ \mathbf w^{(t+1)} = \frac{t-1}{t}\left( \frac{t-2}{t-1}\mathbf w^{(t-1)} - \frac{1}{\lambda(t-1)}\mathbf v_{t-1} \right) - \frac{1}{\lambda t}\mathbf v_t. \]
 Tip: A mesma atualização, escrita um passo mais para trás.
 
-O fator \(\frac{t-1}{t}\) transforma \(\frac{1}{\lambda(t-1)}\) em \(\frac{1}{\lambda t}\). Cada novo desenrolar faz o mesmo, então toda seta do passado acaba com o peso \(\frac{1}{\lambda t}\), e a coisa para em \(\frac01 \mathbf w^{(1)} = \mathbf 0\):
+O fator \(\frac{t-1}{t}\) transforma \(\frac{1}{\lambda(t-1)}\) em \(\frac{1}{\lambda t}\). Cada novo desenrolar faz o mesmo, então toda flecha do passado acaba com o peso \(\frac{1}{\lambda t}\), e a coisa para em \(\frac01 \mathbf w^{(1)} = \mathbf 0\):
 
 \[ \mathbf w^{(t+1)} = -\frac{1}{\lambda t}\sum_{i=1}^t \mathbf v_i. \]
-Tip: Todas as setas até aqui, somadas com pesos iguais e viradas ao contrário.
+Tip: Todas as flechas até aqui, somadas com pesos iguais e viradas ao contrário.
 
 **O comprimento de um passo.** Se a perda é \(\rho\)-Lipschitz, todo \(\|\mathbf v_i\| \le \rho\). Então, para \(t \ge 2\), \(\|\lambda\mathbf w^{(t)}\| \le \frac1{t-1}\sum_{i<t} \|\mathbf v_i\| \le \rho\), e \(\mathbf w^{(1)} = \mathbf 0\) também não é problema. Portanto
 
@@ -380,9 +380,9 @@ print(min(chord) > -1e-12, min(plane) > -1e-12)
 Ele imprime `True True`.
 :::
 
-### Jogada 2: na média, a seta sorteada ajuda você
+### Jogada 2: na média, a flecha sorteada ajuda você
 
-O avanço é um produto interno com a seta, então a média dele sobre os sorteios é o avanço da seta média, e essa seta é um subgradiente. Escreva \(a_t\) para a sua distância ao quadrado até o alvo antes do passo \(t\). **Na média, dado o lugar onde você está, o avanço de um passo é pelo menos a sua altura mais \(\frac\lambda2 a_t\).** Isso vale em qualquer lugar onde você esteja, então vale também na média sobre todos os lugares onde você poderia estar.
+O avanço é um produto interno com a flecha, então a média dele sobre os sorteios é o avanço da flecha média, e essa flecha é um subgradiente. Escreva \(a_t\) para a sua distância ao quadrado até o alvo antes do passo \(t\). **Na média, dado o lugar onde você está, o avanço de um passo é pelo menos a sua altura mais \(\frac\lambda2 a_t\).** Isso vale em qualquer lugar onde você esteja, então vale também na média sobre todos os lugares onde você poderia estar.
 
 ### Jogada 3: o bônus paga os passos que encolhem
 
@@ -457,7 +457,7 @@ SGD-StronglyConvex(f, λ, T, H):   (H contém 0)
   return w̄ = (1/T) Σ_{t=1..T} w(t)
 ```
 
-Aqui \(\mathbf v_t\) é o vetor do passo inteiro (no problema dela, \(\lambda\mathbf w^{(t)}\) mais a seta da mensagem), e \(\mathcal H\) é um conjunto convexo fechado que contém o \(\mathbf 0\). No problema dela, \(\mathcal H = \mathbb R^d\), e a linha da projeção não faz nada.
+Aqui \(\mathbf v_t\) é o vetor do passo inteiro (no problema dela, \(\lambda\mathbf w^{(t)}\) mais a flecha da mensagem), e \(\mathcal H\) é um conjunto convexo fechado que contém o \(\mathbf 0\). No problema dela, \(\mathcal H = \mathbb R^d\), e a linha da projeção não faz nada.
 
 **Teorema (SGD para funções fortemente convexas).** Suponha que os passos tenham comprimento ao quadrado médio \(\mathbb E[\|\mathbf v_t\|^2] \le G^2\) em todo \(t\), e que \(f\) seja \(\lambda\)-fortemente convexa. Então, contra um melhor ponto \(\mathbf w^\star \in \operatorname{argmin}_{\mathbf w \in \mathcal H} f(\mathbf w)\), a saída da caminhada tem \(\mathbb E[f(\bar{\mathbf w})] - f(\mathbf w^\star) \le \frac{G^2}{2\lambda T}(1 + \log T)\).
 
@@ -517,7 +517,7 @@ Esse \(\log T\) vem dos primeiros passos, os caros. Se você esquecer a juventud
 
 ## O filtro dela, assinado
 
-Hora de colocar os números dela na fórmula. As mensagens dela são escaladas para terem comprimento 1 no máximo, como na lição 14a, então o limite da perda é \(\rho = 1\). O passo inteiro é a inclinação do preço mais uma seta de mensagem, e nunca passa de \(2\rho\). Então o teorema se aplica com \(G = 2\rho\):
+Hora de colocar os números dela na fórmula. As mensagens dela são escaladas para terem comprimento 1 no máximo, como na lição 14a, então o limite da perda é \(\rho = 1\). O passo inteiro é a inclinação do preço mais uma flecha de mensagem, e nunca passa de \(2\rho\). Então o teorema se aplica com \(G = 2\rho\):
 
 ::: formula
 \[ \part{gap}{\mathbb E[f(\bar{\mathbf w})] - f(\mathbf w^\star)} \le \part{scale}{\frac{2\rho^2}{\lambda T}} \part{log}{(1 + \log T)}. \]
@@ -577,7 +577,7 @@ Ele imprime `47035 0.0500005 0.0499996` e depois `9.4e+06`: uma fração de segu
 
 ::: recap
 1. Uma mensagem sorteada dá o passo \(\lambda\mathbf w + \mathbf v\), que, na média, dado o lugar onde você está, é um subgradiente.
-2. Com \(\eta_t = 1/(\lambda t)\), você está em menos a seta média das mensagens sobre \(\lambda\): passos grandes primeiro, e toda mensagem tem o mesmo voto.
+2. Com \(\eta_t = 1/(\lambda t)\), você está em menos a flecha média das mensagens sobre \(\lambda\): passos grandes primeiro, e toda mensagem tem o mesmo voto.
 3. Uma tigela com uma curvatura mínima faz o avanço cobrir a sua altura **mais** \(\frac\lambda2\) vezes a distância ao quadrado. Esse bônus deixa as distâncias se cancelarem de novo e, com passos inteiros que não passem de \(G\), a diferença esperada até o mínimo é no máximo \(G^2(1 + \log T)/(2\lambda T)\).
 4. Os passos inteiros dela têm comprimento \(2\rho\) no máximo, então isso é \(2\rho^2(1 + \log T)/(\lambda T)\). Não aparece \(m\) nenhum.
 5. A cerca sai de graça: projetar num conjunto convexo fechado nunca afasta você de nenhum ponto dele.
@@ -590,7 +590,7 @@ Com os jobs assinados, o filtro auditado é treinado de novo em segundos. Aí a 
 ### Perguntas que fazem sentido
 
 ::: questions
-**A caminhada para de seguir as próprias setas. Projetar não quebra a garantia?** Não. Projetar num conjunto convexo fechado nunca afasta um ponto de nada que esteja dentro do conjunto, o alvo inclusive. Uma igualdade vira uma desigualdade no sentido que ajuda.
+**A caminhada para de seguir as próprias flechas. Projetar não quebra a garantia?** Não. Projetar num conjunto convexo fechado nunca afasta um ponto de nada que esteja dentro do conjunto, o alvo inclusive. Uma igualdade vira uma desigualdade no sentido que ajuda.
 
 **Qualquer tamanho de passo que encolhe dá a taxa \(\log(T)/T\)?** Não. Esta prova precisa das duas coisas: uma função fortemente convexa **e** a agenda \(\eta_t = 1/(\lambda t)\) casada com a curvatura dela. Se você declarar mais curvatura do que a função tem, com um \(\lambda\) maior que o verdadeiro, o bônus que você ganha de fato é pequeno demais para pagar a agenda: sobram termos positivos, e a prova não fecha mais.
 
@@ -603,7 +603,7 @@ Com os jobs assinados, o filtro auditado é treinado de novo em segundos. Aí a 
 
 ### O solver, em código que você rodaria
 
-Pela forma fechada, o solver só precisa manter uma soma acumulada de setas, e os pesos são essa soma, virada ao contrário e dividida por \(\lambda t\).
+Pela forma fechada, o solver só precisa manter uma soma acumulada de flechas, e os pesos são essa soma, virada ao contrário e dividida por \(\lambda t\).
 
 ```
 SGD-RLM(S, λ, T):
@@ -671,7 +671,7 @@ if __name__ == "__main__":
 4. Agora troque o sorteio ao acaso por um ciclo fixo que percorre \(S\) em ordem. O passo, dado o passado, ainda é na média um subgradiente em \(\mathbf w^{(t)}\)? O certificado ainda vale?
 
 ::: fold Resposta da parte 4
-Não e não. Dado o passado, a próxima mensagem já está decidida, então não há sobre o que tirar média: o passo é a inclinação do preço mais a seta daquela mensagem, que não precisa ser um subgradiente da função inteira. O teorema não diz nada sobre essa caminhada.
+Não e não. Dado o passado, a próxima mensagem já está decidida, então não há sobre o que tirar média: o passo é a inclinação do preço mais a flecha daquela mensagem, que não precisa ser um subgradiente da função inteira. O teorema não diz nada sobre essa caminhada.
 :::
 
 ### Sem tigela? Encolha os passos mesmo assim
@@ -760,7 +760,7 @@ Ele imprime `1.0 [0.2222, 0.3889, 0.5556] True` e depois `0.5 [0.0851, 0.1684, 0
 Escreva as suas respostas, com os motivos, antes de espiar.
 
 1. O lema da projeção pede um conjunto convexo fechado. Ache um conjunto que não seja convexo, um ponto \(\mathbf w\), a projeção \(\mathbf v\) dele e um ponto \(\mathbf u\) do conjunto para o qual projetar **afasta** você de \(\mathbf u\). Qual linha da prova falha, e o que daria errado na caminhada?
-2. Rode a caminhada no objetivo de seis mensagens dela, com \(\lambda = 0.1\). O primeiro sorteio é a mensagem ok D, o segundo é a mensagem de spam A. Calcule \(\mathbf w^{(2)}\) e \(\mathbf w^{(3)}\), passo a passo e pela forma fechada, e confira \(\|\lambda\mathbf w^{(t)}\| \le \rho\) nos dois. Por que o teorema precisa dessa cota aqui, se a hinge sozinha, na lição passada, já tinha setas curtas de graça?
+2. Rode a caminhada no objetivo de seis mensagens dela, com \(\lambda = 0.1\). O primeiro sorteio é a mensagem ok D, o segundo é a mensagem de spam A. Calcule \(\mathbf w^{(2)}\) e \(\mathbf w^{(3)}\), passo a passo e pela forma fechada, e confira \(\|\lambda\mathbf w^{(t)}\| \le \rho\) nos dois. Por que o teorema precisa dessa cota aqui, se a hinge sozinha, na lição passada, já tinha flechas curtas de graça?
 3. Com \(\lambda = 0.1\) e \(\rho = 1\), de quantos passos \(2\rho^2(1 + \log T)/(\lambda T)\) precisa para chegar a 0,02? Por que fator ele cai quando \(T\) vai de 10.000 para 40.000, e por que fator o \(B\rho/\sqrt T\) cairia na mesma mudança?
 
 ::: fold Respostas do teste

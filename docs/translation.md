@@ -363,6 +363,12 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | overlap (of two distributions), ε-net, mistake region | sobreposição, ε-rede (*ε-net*), região de erro | Consagrados / nome do curso |
 | lean (of a coin), balance beam, stamp (a claim) | inclinação, balança, carimbar | “Viés” fica para o viés indutivo e o termo de viés |
 | clean / noisy (labels, line) | sem ruído / com ruído | Como se diz na área |
+| prior, posterior | priori (a priori), posterior | “Posterior” como na lição 24b |
+| Gibbs predictor / posterior, relative entropy | preditor / posterior de Gibbs, entropia relativa | Consagrados |
+| chip, committee, price, toll | ficha, comitê, preço, pedágio | Imagens da lição 31 |
+| change of measure, good event, positive part | mudança de medida, evento bom, parte positiva | Probabilidade em português |
+| layer-cake formula | fórmula do bolo de andares | “Camada” já é a da rede neural |
+| mail stream (challenge) | leva | Palavra viva para um lote que chega |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 

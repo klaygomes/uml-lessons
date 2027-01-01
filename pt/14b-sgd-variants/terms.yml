@@ -30,7 +30,7 @@ tigela:
   tex: \mathbf v_t
   kind: symbol
   only: ["14b"]
-  tip: "A seta do passo t. No teorema, é o passo inteiro. Na função dela, no resto do texto, é a parte que vem da mensagem."
+  tip: "A flecha do passo t. No teorema, é o passo inteiro. Na função dela, no resto do texto, é a parte que vem da mensagem."
 "symbol w star":
   tex: \mathbf w^\star
   kind: symbol
@@ -40,7 +40,7 @@ tigela:
   symbol: "ρ"
   kind: symbol
   only: ["14b"]
-  tip: "“Rô”: o limite de velocidade da perda, que limita o comprimento da seta de uma mensagem."
+  tip: "“Rô”: o limite de velocidade da perda, que limita o comprimento da flecha de uma mensagem."
 "symbol a t":
   tex: a_t
   kind: symbol
@@ -50,4 +50,4 @@ tigela:
   symbol: "G"
   kind: symbol
   only: ["14b"]
-  tip: "Um limite para o comprimento de um passo inteiro: a inclinação do preço e a seta da mensagem juntas."
+  tip: "Um limite para o comprimento de um passo inteiro: a inclinação do preço e a flecha da mensagem juntas."

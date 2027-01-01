@@ -1,0 +1,82 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+tamanho do passo:
+  also: [tamanho de passo, tamanhos de passo]
+  kind: idea
+  tip: "O número que diz o quanto cada passo anda. Muita gente chama de taxa de aprendizado."
+iterado:
+  also: [iterados]
+  kind: idea
+  tip: "Onde os pesos estão num passo da caminhada."
+gradiente descendente estocástico:
+  also: [SGD]
+  kind: idea
+  tip: "Uma caminhada que dá passos numa direção aleatória, certa na média, em geral calculada com um exemplo só."
+vinco:
+  also: [vincos, quina, quinas]
+  kind: idea
+  tip: "Uma dobra no gráfico, onde não existe uma inclinação só."
+subgradiente:
+  also: [subgradientes]
+  kind: idea
+  tip: "A inclinação de um plano reto que encosta no gráfico no seu ponto e nunca passa acima dele."
+  formal: \(\mathbf v\) com \(f(\mathbf u) \ge f(\mathbf w) + \langle \mathbf u - \mathbf w, \mathbf v \rangle\) para todo \(\mathbf u\) do domínio.
+plano de apoio:
+  also: [planos de apoio, reta de apoio, retas de apoio]
+  kind: idea
+  tip: "Um plano reto que encosta no gráfico no seu ponto, talvez em outros também, e não passa acima dele em lugar nenhum."
+descida por subgradiente:
+  kind: idea
+  tip: "A descida exata que usa um subgradiente qualquer onde não há gradiente. Num vinco, um passo pode não descer."
+lema do passo:
+  kind: idea
+  tip: "Um limite para o avanço que todos os passos de uma caminhada conseguem fazer na direção de um alvo qualquer."
+soma telescópica:
+  kind: idea
+  tip: "Uma soma de subtrações em que cada termo do meio cancela o vizinho, e só sobram o primeiro e o último."
+diferença certificada:
+  kind: idea
+  tip: "Um teto, fixado antes de qualquer dado, para o quanto a saída fica acima dos melhores pesos da bola, na média dos sorteios."
+  formal: \(B^2/(2\eta T) + \eta\rho^2/2\).
+bola:
+  kind: idea
+  only: ["14a"]
+  tip: "Todos os vetores de pesos de comprimento no máximo B."
+projeção:
+  kind: idea
+  only: ["14a"]
+  tip: "Levar os pesos que saíram do conjunto permitido de volta para o ponto mais próximo dele."
+"symbol eta":
+  symbol: "η"
+  kind: symbol
+  only: ["14a", "14b"]
+  tip: "“Eta”: o tamanho do passo, o quanto cada passo anda."
+"formula subgradient set":
+  tex: \partial f(\mathbf w)
+  kind: symbol
+  only: ["14a", "14b"]
+  tip: "O conjunto de todos os subgradientes de f em w."
+"symbol w star":
+  tex: \mathbf w^\star
+  kind: symbol
+  only: ["14a"]
+  tip: "“w estrela”: os melhores pesos da bola, ou o alvo fixo com que você está comparando."
+"symbol iterate t":
+  tex: \mathbf w^{(t)}
+  kind: symbol
+  only: ["14a", "14b"]
+  tip: "Os pesos onde você está antes do passo t. O t conta os passos, não é uma potência."
+"symbol step direction":
+  tex: \mathbf v_t
+  kind: symbol
+  only: ["14a"]
+  tip: "A direção do passo t. Você subtrai η vezes ela dos pesos."
+"formula max signed":
+  tex: f(\mathbf w) = \max_{i \in [m]} \left(1 - y_i\langle \mathbf w, \mathbf x_i \rangle\right)
+  kind: symbol
+  only: ["14a"]
+  tip: "O quanto falta para o pior exemplo ter um score com sinal de 1."
+"symbol big b":
+  symbol: "B"
+  kind: symbol
+  only: ["14a", "14b"]
+  tip: "O raio da bola: até que comprimento podem ir os pesos com que você se compara. A própria caminhada pode sair da bola, a não ser que você a projete de volta."

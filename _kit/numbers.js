@@ -3,7 +3,7 @@
   const UNTOUCHED = 'pre, code, .code, .k-runbox, input, textarea, script, style, .katex, math, option:not([value])';
   const UNSPOKEN = UNTOUCHED.replace('input, textarea, ', '');
   const NAMED = /(?:[A-Za-z_]|\b(?:versão|version|Python|Pyodide|lição|seção|teorema|lema|corolário|lesson|section|theorem|lemma) )$/i;
-  const POINT = /[([{]\s*[−-]?\d+(?:\.\d+)?(?:,\s+[−-]?\d+(?:\.\d+)?)+\s*[)\]}]/g;
+  const POINT = /[([{]\s*[−+-]?\d+(?:\.\d+)?(?:,\s+[−+-]?\d+(?:\.\d+)?)+\s*[)\]}]/g;
   const spaced = text => text.replace(POINT, point => (point.includes('.') ? point.replace(/,\s+/g, '; ') : point));
   const brazilian = text => converted(spaced(String(text)));
   const converted = text => text.replace(/\d+(?:[.,]\d+)*/g, (number, at, all) => {

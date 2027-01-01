@@ -1,0 +1,58 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+fortemente convexa:
+  also: [fortemente convexo, fortemente convexas, convexidade forte, função fortemente convexa]
+  kind: idea
+  tip: "Uma tigela que se curva pelo menos um tanto em todo lugar: o gráfico faz barriga abaixo de cada corda, e quanto mais comprida a corda, mais funda tem que ser a barriga."
+  formal: \(\sigma\)-fortemente convexa, ou seja, \(f(\alpha \mathbf w + (1 - \alpha) \mathbf u) \le \alpha f(\mathbf w) + (1 - \alpha) f(\mathbf u) - \frac{\sigma}{2} \alpha (1 - \alpha) \|\mathbf w - \mathbf u\|^2\).
+desigualdade de estabilidade:
+  kind: idea
+  tip: "Um limite para o quanto um exemplo trocado consegue mover a resposta do aprendiz regularizado."
+  formal: Com perdas convexas, \(\lambda\) vezes o quadrado do deslocamento é no máximo a soma das duas diferenças de perda trocadas, dividida por \(m\).
+desigualdade de oráculo:
+  also: [desigualdades de oráculo]
+  kind: idea
+  tip: "Uma promessa que compara o aprendiz com uma boa resposta que ninguém contou para ele."
+  formal: Uma cota para \(\mathbb E_S[L_{\mathcal D}(A(S))]\) em termos de um \(\mathbf w^*\) fixo qualquer.
+tradeoff ajuste-estabilidade:
+  kind: idea
+  tip: "Um preço maior deixa o aprendiz mais firme e o ajuste aos exemplos de treino nunca melhora, e muitas vezes piora."
+"symbol sigma":
+  symbol: "σ"
+  kind: symbol
+  only: ["13b"]
+  tip: "“Sigma”: quanto uma função fortemente convexa tem que fazer barriga, a força da curva dela."
+"symbol movement":
+  symbol: "Δ"
+  kind: symbol
+  only: ["13b"]
+  tip: "“Delta”: a distância entre dois conjuntos de pesos, aqui quanto eles andaram."
+"symbol beta":
+  symbol: "β"
+  kind: symbol
+  only: ["13b"]
+  tip: "“Beta”: com que rapidez a inclinação da perda pode mudar."
+  formal: \(\ell(\cdot, z)\) é \(\beta\)-suave para todo \(z\).
+"symbol w star":
+  tex: \mathbf w^*
+  kind: symbol
+  only: ["13b"]
+  tip: "“w estrela”: um vetor fixo para comparar, escolhido antes de ver os dados."
+"symbol z prime":
+  tex: z'
+  kind: symbol
+  only: ["13b"]
+  tip: "Mais um exemplo, sorteado da mesma distribuição."
+mundo da campanha:
+  kind: mail
+  only: ["13a", "13b"]
+  tip: "O e-mail inventado em que cinco palavras sempre andam juntas, para dar para calcular tudo."
+vale:
+  after: [um, num, pelo, do, no]
+  kind: idea
+  only: ["13b"]
+  tip: "Uma direção em que a perda de treino quase não muda, então é fácil empurrar o ponto mais baixo dela para lá e para cá."
+"symbol h class":
+  symbol: "cal H"
+  kind: symbol
+  tip: "Uma classe de regras: aquilo de onde o aprendiz escolhe, ou com que ele é comparado."
+  formal: Escolhida sem olhar os dados.
