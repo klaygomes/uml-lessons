@@ -66,6 +66,7 @@ termo:
   only: ["8"]
 próprio:
   also: [próprios]
+  after: [aprendiz, aprendizes, aprendizado, PAC]
   kind: idea
   tip: "Um aprendiz próprio sempre devolve uma regra da classe que está aprendendo."
 independente de representação:

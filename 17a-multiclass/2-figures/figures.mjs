@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 
 const DATA = JSON.parse(readFileSync(new URL('../data/figures.json', import.meta.url), 'utf8'));
+const SHOWN = {
+  work: 'work', personal: 'personal', promotions: 'promotions', junk: 'junk', greeting: 'greeting', body: 'body', signature: 'signature',
+  'Hi Ana,': 'Hi Ana,', 'The budget is attached.': 'The budget is attached.', 'Numbers are final.': 'Numbers are final.', 'Thanks,': 'Thanks,', Ben: 'Ben',
+};
+const shown = list => list.map(word => SHOWN[word]);
 
 export default k => {
   const { g, line, path, rect, circle, text, arrow, step, plot } = k;
@@ -117,7 +122,7 @@ export default k => {
     ];
   };
 
-  const C = DATA.cost, F = DATA.folders;
+  const C = DATA.cost, F = shown(DATA.folders);
   const RAMP = { 0: 0, 0.2: 0.14, 0.5: 0.34, 1: 0.62 };
   const cost = L => {
     const ph = L.phone;
@@ -194,7 +199,7 @@ export default k => {
       ph ? text(lx, Y.h + 18, '+ 1 (cost of junk)', { anchor: 'start', cls: 'k-num-accent' }) : '',
     ];
   };
-  const TR = DATA.trellis;
+  const TR = { ...DATA.trellis, tags: shown(DATA.trellis.tags), lines: shown(DATA.trellis.lines) };
   const trellis = L => {
     const ph = L.phone, sl = L.slug;
     const cw = ph ? 32 : 52, ch = ph ? 30 : 36, px = ph ? 64 : 96, py = ph ? 64 : 60;

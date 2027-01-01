@@ -112,7 +112,7 @@
         const track = el('div', undefined, 'k-track'), fill = el('div', undefined, 'k-fill');
         fill.style.width = `${100 * share}%`;
         track.append(fill);
-        row.append(el('span', EXPERTS[i], 'k-name-cell'), track, el('span', `${Math.round(100 * share)}% · trust ${small(g.w[i])}`, 'k-num-cell'));
+        row.append(el('span', g.last && g.last.wrong === i ? `${EXPERTS[i]} (cut)` : EXPERTS[i], 'k-name-cell'), track, el('span', `${Math.round(100 * share)}% · trust ${small(g.w[i])}`, 'k-num-cell'));
         return row;
       }));
       $('next').textContent = over() ? '' : `Message ${g.t + 1}: you’ll say junk with chance ${f2(pJunk())}.`;

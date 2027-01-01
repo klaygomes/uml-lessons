@@ -30,7 +30,7 @@
       if (typeof t === 'number') {
         const x = (slot++ + 0.5) * w / leaves;
         if (small) {
-          marks.append(svg('rect', { x: x - 7, y: y - 7, width: 14, height: 14, class: t ? 'junk' : 'keep' }), svg('text', { x, y: y + 24, class: 'soft' }, t ? 'junk' : 'keep'));
+          marks.append(svg('rect', { x: x - 7, y: y - 7, width: 14, height: 14, class: t ? 'full' : 'hollow' }), svg('text', { x, y: y + 24, class: 'soft' }, t ? 'junk' : 'keep'));
         } else marks.append(svg('circle', { cx: x, cy: y, r: Math.max(1, Math.min(3, w / leaves / 2.4)), class: 'dot', opacity: t ? 1 : 0.35 }));
         return [x, y];
       }

@@ -282,7 +282,7 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | shattered tree, Littlestone dimension | árvore fragmentada, dimensão de Littlestone | Segue “shatter: fragmentar” |
 | rogue sender | remetente malandro | Tom da história |
 | neural network, neuron, feedforward | rede neural, neurônio, feedforward | Consagrados; “feedforward” é o que se diz |
-| activation function, sign, sigmoid | função de ativação, sinal (*sign*), sigmoide | Consagrados |
+| activation function, sign, sigmoid | função de ativação, função sinal (*sign*; no texto, “a *sign*”), sigmoide | “Sinal” sozinho se confunde com os sinais de entrada |
 | layer, hidden layer, depth, width, edge (of a graph) | camada, camada oculta, profundidade, largura, aresta | Consagrados |
 | backpropagation, forward / backward pass | backpropagation (retropropagação), passagem para a frente / para trás | Na área se diz backpropagation |
 | blame (the δ of a neuron) | culpa | Imagem da lição 20 |
@@ -295,7 +295,7 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | support vector (machine) | vetor de suporte (máquina de vetores de suporte, SVM) | Consagrados |
 | dual problem, weak/strong duality, dual coordinate ascent | problema dual, dualidade fraca/forte, ascensão dual por coordenadas | Consagrados |
 | ramp loss, scale insensitive, bag of words | perda rampa, insensível à escala, bag of words (“saco de palavras” uma vez) | Consagrados |
-| comparator; carriers, margin crowd (15b) | comparador; carregadoras, turma da margem | Nomes do curso |
+| comparator; carriers, margin crowd (15b) | comparador; puxadoras, turma da margem | Nomes do curso |
 | discriminant analysis, LDA | análise discriminante (linear), LDA | Estatística: consagrado |
 | EM, E step, M step | EM (*Expectation-Maximization*), passo E, passo M | A sigla é o nome que se procura |
 | soft / hard assignment, soft k-means | atribuição suave / dura, k-means suave | “Suave” e “duro” como se diz na área |
@@ -337,6 +337,24 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | compressed sensing, bootstrap | compressed sensing, bootstrap | É o que se diz e se procura |
 | decoder, least-length decoder, smear | decodificador, decodificador do menor comprimento, borrão | “Borrão” é o que a pessoa vê |
 | restricted isometry property (RIP), net | propriedade da isometria restrita (RIP), rede | A sigla é a que se procura |
+| linkage, single / max / average linkage | linkage, single linkage, max linkage, average linkage (“ligação” uma vez) | Nomes do scikit-learn e da conversa; a literatura diz ligação simples, completa e média |
+| dendrogram, stopping rule, merge | dendrograma, regra de parada, junção (“grudar” na conversa) | Consagrados; “grudar” é o gesto |
+| k-means cost, assignment / update step, restart | custo k-means, passo de atribuição / de atualização, reinício | Usual nos cursos brasileiros |
+| clustering function, dissimilarity | função de clustering, dissimilaridade | Segue a linha de clustering |
+| scale invariance, richness, consistency (clustering), consistent change | invariância de escala, riqueza, consistência, mudança consistente | Tradução direta do teorema de Kleinberg; avise que não é a hipótese consistente |
+| spanning tree, cut, mincut, RatioCut | árvore geradora, corte, mincut, RatioCut | Grafos em português; mincut e RatioCut são os nomes que se procuram |
+| degree matrix, graph Laplacian, spectral clustering, trace, relaxation | matriz de graus, laplaciano do grafo, clustering espectral, traço, relaxação | Álgebra linear no Brasil |
+| mutual information, information bottleneck | informação mútua, gargalo de informação (*information bottleneck*) | Consagrado / o nome em inglês para procurar |
+| k-medoids, k-median, farthest-first, k-diameter | k-medoides, k-mediana, o mais longe primeiro (*farthest-first*), k-diâmetro | Literatura; o nome em inglês para procurar |
+| link share, payment score, desk (company) | proporção de links, score de pagamento, setor | “Fatia” já é a do δ; “mesa” soa traduzido |
+| compression scheme, compression bound | esquema de compressão, cota de compressão | Tradução direta e usual |
+| chooser, rebuilder, leftovers, exam | seletor, reconstrutor, sobras, exame | Personagens da lição 30; “prova” fica para a demonstração |
+| convex hull, convex combination, monomial | fecho convexo, combinação convexa, monômio | Matemática brasileira |
+| hold-out, Bernstein’s inequality | hold-out, desigualdade de Bernstein | O que se diz |
+| wobble, fee (of the compression bound) | balanço, taxa | Os dois termos do certificado da lição 30 |
+| discriminative, parametric model, length score | discriminativo, modelo paramétrico, score de comprimento | Consagrados; “score” como nas outras linhas |
+| log loss, relative entropy, excess risk | perda log, entropia relativa, risco em excesso | Nomes de livro |
+| pseudo-count, add-one smoothing, prior | pseudo-contagem, suavização add-one, priori (a priori) | O que se diz na área |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 

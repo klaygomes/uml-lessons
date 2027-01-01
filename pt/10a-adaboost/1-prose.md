@@ -895,20 +895,20 @@ ERM-Stumps(S, D):
            vetor de distribuição D
   meta:    j*, θ*, b* que minimizam o risco ponderado
   F* ← ∞
-  para j = 1, ..., d:
+  for j = 1, ..., d:
     ordene S pela coordenada j, com x_{1,j} ≤ ... ≤ x_{m,j},
       e faça x_{m+1,j} ← x_{m,j} + 1
     F ← Σ_{i : y_i = −1} D_i
-    se min(F, 1 − F) < F*:
+    if min(F, 1 − F) < F*:
       F* ← min(F, 1 − F), θ* ← x_{1,j} − 1, j* ← j
-      b* ← +1 se F ≤ 1 − F senão −1
-    para i = 1, ..., m:
+      b* ← +1 if F ≤ 1 − F else −1
+    for i = 1, ..., m:
       F ← F + y_i D_i
-      se min(F, 1 − F) < F* e x_{i,j} ≠ x_{i+1,j}:
+      if min(F, 1 − F) < F* and x_{i,j} ≠ x_{i+1,j}:
         F* ← min(F, 1 − F)
         θ* ← (x_{i,j} + x_{i+1,j}) / 2, j* ← j
-        b* ← +1 se F ≤ 1 − F senão −1
-  devolva j*, θ*, b*
+        b* ← +1 if F ≤ 1 − F else −1
+  return j*, θ*, b*
 ```
 
 Ordenar custa \(O(m \log m)\) por feature, então uma chamada custa \(O(dm \log m)\). Mas a ordem não depende de \(D\), então o boosting ordena uma vez, guarda as \(d\) listas de índices (espaço \(O(dm)\)), e cada chamada seguinte custa \(O(dm)\).
@@ -1069,15 +1069,15 @@ AdaBoost(S, WL, T):
            aprendiz fraco WL
            número de rodadas T
   inicialize D^(1) = (1/m, ..., 1/m)
-  para t = 1, ..., T:
+  for t = 1, ..., T:
     h_t ← WL(D^(t), S)
     ε_t ← Σ_i D_i^(t) · 1[y_i ≠ h_t(x_i)]
-    se ε_t = 0: pare e devolva h_t
+    if ε_t = 0: return h_t
     w_t ← (1/2) log(1/ε_t − 1)
-    para i = 1, ..., m:
+    for i = 1, ..., m:
       D_i^(t+1) ← D_i^(t) exp(−w_t y_i h_t(x_i))
                   / Σ_j D_j^(t) exp(−w_t y_j h_t(x_j))
-  devolva h_s(x) = sign(Σ_{t=1}^T w_t h_t(x))
+  return h_s(x) = sign(Σ_{t=1}^T w_t h_t(x))
 ```
 
 Cada rodada custa \(O(m)\) mais uma chamada ao aprendiz fraco, então \(T\) rodadas custam \(O(T(m + c_{WL}))\), em que \(c_{WL}\) é o custo de uma chamada. Com stumps pré-ordenados, são \(O(dm \log m + Tdm)\) de tempo no total, \(O(dm + m + T)\) de espaço e \(O(T)\) para rotular uma mensagem nova. Ou seja, um aprendiz fraco rápido dá um jeito rápido de derrubar o risco empírico, com só um fator de \(T\) a mais. (O que acontece nas mensagens novas é pergunta para mais adiante.)

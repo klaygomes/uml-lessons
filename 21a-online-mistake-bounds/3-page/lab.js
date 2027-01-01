@@ -129,7 +129,7 @@
       one(); redraw();
       timer = setTimeout(tick, BEAT);
     };
-    if (K.reduced.matches) end(); else timer = setTimeout(tick, 80);
+    timer = setTimeout(K.reduced.matches ? end : tick, K.reduced.matches ? 0 : 80);
     return { skip: end, stop: () => clearTimeout(timer) };
   }
 

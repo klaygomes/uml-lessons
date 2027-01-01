@@ -22,7 +22,9 @@ def available(number):
 def pattern(name, entry):
     forms = [name, *entry.get("also", [])]
     forms += [f"{form}s" for form in forms if not form.endswith("s")]
-    return "|".join(spelled(form) for form in sorted(set(forms), key=len, reverse=True))
+    found = "|".join(spelled(form) for form in sorted(set(forms), key=len, reverse=True))
+    before = "|".join(rf"(?<=\b{re.escape(word)}\s)" for word in entry.get("after", []))
+    return rf"(?:{before})(?:{found})|^(?:{found})$" if before else found
 
 
 def spelled(form):

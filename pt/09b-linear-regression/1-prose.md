@@ -879,24 +879,24 @@ A lição 6a não responde: a dimensão VC é definida para classes com dois ró
 ```
 LeastSquares(S):
   A ← matriz d × d de zeros;  b ← vetor nulo em R^d
-  para i = 1..m:
+  for i = 1..m:
     A ← A + x_i x_iᵀ
     b ← b + y_i · x_i
-  se A é invertível: devolva w = solve(A, b)
-  senão:             devolva w = A⁺ b
+  if A é invertível: return w = solve(A, b)
+  else:              return w = A⁺ b
 
 PolynomialRegression(S, n):
   ψ(x) = (1, x, ..., x^n)
   S' ← ((ψ(x_1), y_1), ..., (ψ(x_m), y_m))
   a ← LeastSquares(S')
-  devolva p(x) = ⟨a, ψ(x)⟩
+  return p(x) = ⟨a, ψ(x)⟩
 
 LogisticRegression(S, steps, η):
   w ← 0 in R^d
-  repita steps vezes:
+  repeat steps vezes:
     g ← (1/m) Σ_i  −y_i · x_i · φ_sig(−y_i ⟨w, x_i⟩)
     w ← w − η · g
-  devolva h(x) = φ_sig(⟨w, x⟩)
+  return h(x) = φ_sig(⟨w, x⟩)
 ```
 
 **LeastSquares** gasta tempo \(O(md^2)\) montando \(A\) (cada tabela tem \(d^2\) entradas) e \(O(md)\) montando \(\mathbf b\), depois \(O(d^3)\) resolvendo o sistema \(d \times d\) por eliminação de Gauss, ou calculando \(A^+\) a partir de uma decomposição em autovalores. No total, tempo \(O(md^2 + d^3)\) e espaço \(O(d^2)\), que não depende de \(m\), então dá para ir lendo os exemplos um a um.

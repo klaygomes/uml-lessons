@@ -35,6 +35,7 @@ amostra fantasma:
   formal: \(S' \sim \mathcal D^m\), independente de \(S\).
 esperança:
   also: [valor esperado]
+  not: ["não há esperança", "a esperança está na", "muita esperança", "única esperança", "não uma esperança", "respondidas na esperança", "sem esperança"]
   kind: idea
   tip: "A média de longo prazo de um número que depende do acaso."
 supremo:

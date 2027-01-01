@@ -230,7 +230,7 @@
       },
       focusAfter: () => $('num'),
     });
-    $('num').addEventListener('input', () => setT(Number($('num').value)));
+    $('num').addEventListener('input', () => setT(Number($('num').value.trim().replace(/[.,\s](?=\d{3}(?!\d))/g, ''))));
     $('num').addEventListener('keydown', e => { if (e.key === 'Enter') sign(); });
     $('slide').addEventListener('input', () => { const T = slideToT(Number($('slide').value)); $('num').value = String(T); setT(T); });
     $('sign').addEventListener('click', sign);
