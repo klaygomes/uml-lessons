@@ -22,7 +22,13 @@ def available(number):
 def pattern(name, entry):
     forms = [name, *entry.get("also", [])]
     forms += [f"{form}s" for form in forms if not form.endswith("s")]
-    return "|".join(re.escape(form).replace(r"\ ", r"\s+") for form in sorted(set(forms), key=len, reverse=True))
+    return "|".join(spelled(form) for form in sorted(set(forms), key=len, reverse=True))
+
+
+def spelled(form):
+    """An acronym matches only in capitals, so that EM is not the Portuguese word “em”."""
+    words = re.escape(form).replace(r"\ ", r"\s+")
+    return f"(?-i:{words})" if re.fullmatch(r"[A-Z]{2,}s?", form) else words
 
 
 def definitions(body, names):

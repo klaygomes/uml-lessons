@@ -1,0 +1,118 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+complexidade computacional:
+  kind: idea
+  tip: "Quanto trabalho o aprendiz tem para transformar exemplos numa regra, e para usar a regra."
+viável:
+  also: [viáveis, eficientemente computável]
+  kind: idea
+  tip: "Existe um algoritmo cujo tempo cresce como um polinômio no tamanho da entrada."
+tempo de execução:
+  also: [tempos de execução]
+  kind: idea
+  tip: "Como o número de passos cresce quando o problema fica mais difícil."
+  formal: Contado no treino e em cada previsão, em função de \(\varepsilon\), \(\delta\) e, numa sequência de problemas, \(n\).
+eficiente:
+  also: [eficientes]
+  kind: idea
+  tip: "O tempo de execução cresce como um polinômio no tamanho do problema, em um sobre a acurácia e em um sobre a confiança."
+  formal: Tempo \(O(p(n, 1/\varepsilon, 1/\delta))\) para um polinômio \(p\), com uma constante só para todo \(n\).
+sequência de problemas:
+  also: [sequências de problemas]
+  kind: idea
+  tip: "O mesmo tipo de tarefa em tamanhos cada vez maiores, para dar para perguntar como o trabalho cresce."
+tarefa de aprendizado:
+  also: [tarefas de aprendizado]
+  kind: idea
+  tip: "O que tem que ser aprendido: o que são os exemplos, com que regras você se compara e quanto custa um erro."
+  formal: Uma tripla \((\mathcal Z, \mathcal H, \ell)\).
+aprendiz preguiçoso:
+  kind: idea
+  tip: "Um aprendiz que só guarda os exemplos e faz o trabalho todo depois, cada vez que tem que rotular uma mensagem."
+busca exaustiva:
+  kind: idea
+  tip: "Testar todas as regras da classe em todos os exemplos e ficar com a melhor."
+literal:
+  also: [literais]
+  kind: idea
+  tip: "Uma feature ou a negação dela, como “tem link” ou “não tem link”."
+conjunção:
+  also: [conjunções, conjunção booleana]
+  kind: idea
+  tip: "Literais ligados por “e”: todos têm que valer."
+riscar literais:
+  also: [riscando literais]
+  kind: idea
+  tip: "Comece com todos os literais e apague cada um que uma mensagem de spam torna falso."
+problema de decisão:
+  also: [problemas de decisão]
+  kind: idea
+  tip: "Uma pergunta sobre uma entrada cuja resposta é sim ou não."
+NP-difícil:
+  also: [NP-difíceis]
+  kind: idea
+  tip: "Pelo menos tão difícil quanto todo problema de NP. Um algoritmo rápido para ele daria um algoritmo rápido para todos, e ninguém espera que exista."
+RP:
+  kind: idea
+  tip: "Perguntas de sim ou não que um programa rápido que joga moedas dá conta: ele nunca diz sim errado, e diz sim pelo menos metade das vezes quando devia."
+3-term DNF:
+  also: [fórmula 3-term DNF]
+  kind: idea
+  tip: "Três conjunções ligadas por “ou”."
+  formal: \(A_1 \vee A_2 \vee A_3\), cada \(A_i\) uma conjunção.
+termo:
+  also: [termos]
+  kind: idea
+  tip: "Uma das três conjunções ligadas por “ou”."
+  only: ["8"]
+próprio:
+  also: [próprios]
+  kind: idea
+  tip: "Um aprendiz próprio sempre devolve uma regra da classe que está aprendendo."
+independente de representação:
+  kind: idea
+  tip: "O aprendiz pode devolver uma regra de fora da classe, se ela prevê bem o bastante."
+3-CNF:
+  also: [fórmula 3-CNF]
+  kind: idea
+  tip: "Um “e” de cláusulas, cada uma um “ou” de três literais."
+cláusula:
+  also: [cláusulas]
+  kind: idea
+  tip: "Alguns literais ligados por “ou”: pelo menos um tem que valer."
+features de cláusula:
+  also: [feature de cláusula]
+  kind: idea
+  tip: "Uma nova feature de sim ou não por cláusula: a mensagem a satisfaz?"
+caixa mais justa:
+  also: [caixas mais justas, caixa justa]
+  kind: idea
+  tip: "A menor caixa, com os lados paralelos aos eixos, que contém todos os exemplos de spam."
+busca por subconjuntos:
+  kind: idea
+  tip: "Montar uma caixa em volta de cada grupinho de mensagens de treino e ficar com a melhor."
+função de mão única:
+  also: [funções de mão única]
+  kind: idea
+  tip: "Uma função rápida de calcular e que, até onde se sabe, não tem como desfazer."
+função com alçapão:
+  also: [funções com alçapão]
+  kind: idea
+  tip: "Uma função de mão única que fica fácil de desfazer se você tem uma chave secreta."
+"symbol psi":
+  symbol: "ψ"
+  term: features de cláusula
+  kind: symbol
+  only: ["8"]
+  tip: "“psi”: a função que reescreve uma mensagem com um bit por cláusula."
+"symbol or":
+  symbol: "∨"
+  kind: symbol
+  tip: "“ou”: verdadeiro quando pelo menos um dos lados é."
+"symbol and":
+  symbol: "∧"
+  kind: symbol
+  tip: "“e”: verdadeiro só quando os dois lados são."
+"symbol not":
+  symbol: "¬"
+  kind: symbol
+  tip: "“não”: troca verdadeiro por falso e falso por verdadeiro."

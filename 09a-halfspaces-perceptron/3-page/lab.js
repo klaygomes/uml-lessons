@@ -131,7 +131,7 @@
       el.rings.textContent = st.ok ? 'ringed: closest to your line' : 'ringed: wrong side, or on the line';
       el['turn-out'].textContent = `${el.turn.value}°`;
       el['slide-out'].textContent = K.fmt(Number(el.slide.value), 2);
-      code({ R: K.fmt(info.R, 3), g: st.ok ? K.fmt(st.g, 3) : 'none', cert: st.ok ? `at most ${count(st.cert)} updates` : 'no certificate', budget: info.budget.toLocaleString('en-US') });
+      code({ R: K.fmt(info.R, 3), g: st.ok ? K.fmt(st.g, 3) : 'none', cert: st.ok ? `at most ${Math.floor(st.cert + 1e-9)} updates` : 'no certificate', budget: info.budget });
       el.certify.disabled = signed || !st.ok;
       el.turn.disabled = el.slide.disabled = signed;
       el.next.hidden = !signed || streak >= STREAK;

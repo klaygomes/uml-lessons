@@ -1,0 +1,82 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+linguagem de descrição:
+  also: [linguagens de descrição]
+  kind: idea
+  tip: "Um jeito fixo de escrever cada hipótese como uma cadeia de 0s e 1s."
+  formal: Uma função \(d: \mathcal H \to \{0,1\}^*\), escolhida antes de ver a sequência de treino.
+comprimento de descrição:
+  also: [comprimentos de descrição]
+  kind: idea
+  tip: "Quantos bits são necessários para escrever uma hipótese na linguagem escolhida."
+  formal: \(|h|\), o comprimento da cadeia \(d(h)\).
+livre de prefixo:
+  also: [livres de prefixo]
+  kind: idea
+  tip: "Nenhuma descrição é o começo de outra, então quem lê sempre sabe onde cada uma termina."
+palavra de código:
+  also: [palavras de código]
+  kind: idea
+  tip: "A cadeia de bits com que um item é escrito."
+desigualdade de Kraft:
+  also: [Kraft]
+  kind: idea
+  tip: "Num código livre de prefixo, um peso de um meio por bit, somado em todas as palavras de código, nunca passa de 1."
+  formal: \(\sum_{\sigma \in S} 2^{-|\sigma|} \le 1\) para um conjunto livre de prefixo \(S\) de cadeias binárias.
+MDL:
+  also: [comprimento mínimo de descrição]
+  kind: idea
+  tip: "Comprimento mínimo de descrição: escolha a hipótese em que a fração de erros nos rótulos, mais uma folga que cresce com os bits dela, é a menor."
+navalha de Occam:
+  kind: idea
+  tip: "Entre duas explicações que ajustam igualmente bem, prefira a mais curta."
+universalmente consistente:
+  kind: idea
+  tip: "Consistente seja qual for a distribuição de onde vêm os exemplos."
+consistência:
+  kind: idea
+  tip: "Com rótulos suficientes, é muito provável que o aprendiz se saia quase tão bem quanto qualquer hipótese da classe que você quiser apontar. Quantos são suficientes pode depender dessa hipótese e da distribuição."
+  formal: Se \(m \ge m(\varepsilon, \delta, h, \mathcal D)\), então \(L_{\mathcal D}(A(S)) \le L_{\mathcal D}(h) + \varepsilon\) com probabilidade pelo menos \(1 - \delta\).
+aprendiz consistente:
+  also: [regra de aprendizado consistente, regra consistente]
+  kind: idea
+  tip: "Um aprendiz que, com rótulos suficientes, muito provavelmente se sai quase tão bem quanto qualquer hipótese da classe que você apontar, por mais rótulos que isso peça nesta distribuição."
+massa não vista:
+  kind: idea
+  tip: "A probabilidade total das mensagens que o aprendiz nunca viu."
+lista do suporte:
+  kind: mail
+  only: ["7b"]
+  tip: "Pede senha: spam. Senão, remetente desconhecido: spam. Senão, ok."
+"symbol len h":
+  tex: "|h|"
+  kind: symbol
+  only: ["7b"]
+  tip: "O comprimento de descrição de h: quantos bits são necessários para escrever essa regra."
+"formula half per bit":
+  tex: 2^{-|h|}
+  kind: symbol
+  only: ["7b"]
+  tip: "O peso de uma hipótese: um meio para cada bit da descrição dela."
+"symbol strings":
+  tex: \{0,1\}^*
+  kind: symbol
+  tip: "Todas as cadeias finitas de 0s e 1s, de qualquer comprimento."
+folga:
+  also: [folgas]
+  kind: idea
+  only: ["7b"]
+  tip: "O que você soma a uma nota nos rótulos para ter um teto do risco verdadeiro, que vale a não ser num sorteio azarado de rótulos."
+cota:
+  kind: idea
+  only: ["7b"]
+  tip: "Risco empírico mais folga: um teto do risco verdadeiro que dá para calcular com os rótulos. Vale a não ser num sorteio azarado de rótulos."
+"symbol h n":
+  symbol: "cal H_n"
+  kind: symbol
+  only: ["7b"]
+  tip: "A classe número n. Nas listas de decisão por tamanho, são as listas de tamanho no máximo n."
+"symbol w of n":
+  symbol: "w ( n )"
+  kind: symbol
+  only: ["7b"]
+  tip: "A fatia do orçamento δ que a classe número n recebe, como fração."

@@ -315,6 +315,28 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | the flipper, the punisher, the steady adversary | o do contra, o carrasco, o adversário constante | Personagens da lição 21b; “do contra” é quem sempre diz o oposto |
 | shortfall, comparison vector | déficit, vetor de comparação | “Falta” se confunde com a do futebol e com o verbo |
 | online convex optimization, doubling trick | otimização convexa online, truque de dobrar (*doubling trick*) | Consagrado; o nome em inglês para procurar |
+| Natarajan dimension, Natarajan’s lemma | dimensão de Natarajan, lema de Natarajan | Nomes próprios |
+| urgency levels, cut point | níveis de urgência, ponto de corte | Nomes da lição 29 |
+| trace (of a rule), splitting step | rastro, passo da divisão | Palavra simples para o que sobra da regra |
+| auto-folders, good/bad ERM | pastas automáticas, ERM bom / ruim | Personagens da lição 29 |
+| difference vector, disguise | vetor de diferença, disfarce | Dizem o que são |
+| launch review, product team, rule of thumb | revisão de lançamento, time de produto, regra prática | Como se fala |
+| Rademacher complexity, Massart’s lemma, contraction lemma, random signs | complexidade de Rademacher, lema de Massart, lema da contração, sinais aleatórios | Consagrados |
+| cover, covering number, representative, radius | cobertura (r-cobertura), número de cobertura, representante, raio | Consagrados; “representante” é o nome do curso para o ponto substituto |
+| chaining, link, depth | encadeamento (*chaining*), elo, profundidade | O nome em inglês para procurar |
+| score vector, score set, subspace | vetor de scores, conjunto de scores, subespaço | “Score” como nas outras linhas |
+| feature selection, filter method | seleção de features, método de filtro | Consagrados |
+| forward greedy selection, backward elimination | seleção gulosa para a frente, eliminação para trás | “Guloso” já vem da lição 18 |
+| soft thresholding, coordinate descent, LASSO | limiarização suave, descida por coordenadas, LASSO | Consagrados; a sigla não se traduz |
+| sparse, normalization, clipping | esparso, normalização, truncamento (*clipping*) | Dizem o que são |
+| sparse coding, dictionary learning, auto-encoder | codificação esparsa, aprendizado de dicionário, auto-encoder | “Auto-encoder” é o que se diz na área |
+| prize word (l25) | palavra de prêmio | Nome do curso |
+| compression matrix, recovery matrix | matriz de compressão, matriz de recuperação | Dizem o que cada uma faz |
+| scatter matrix, principal components | matriz de dispersão, componentes principais | Álgebra linear no Brasil |
+| power iteration, deflation | iteração de potências, deflação | Nomes de livro |
+| compressed sensing, bootstrap | compressed sensing, bootstrap | É o que se diz e se procura |
+| decoder, least-length decoder, smear | decodificador, decodificador do menor comprimento, borrão | “Borrão” é o que a pessoa vê |
+| restricted isometry property (RIP), net | propriedade da isometria restrita (RIP), rede | A sigla é a que se procura |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 

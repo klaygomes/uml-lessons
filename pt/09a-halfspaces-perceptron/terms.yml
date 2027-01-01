@@ -1,0 +1,238 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+feature:
+  also: [features]
+  kind: idea
+  tip: "Um número tirado de uma mensagem, como quantas vezes a palavra “free” aparece nela."
+  formal: Uma coordenada \(x_j\) do vetor que representa a mensagem.
+contagem de palavras:
+  also: [contagens de palavras]
+  kind: mail
+  tip: "Quantas vezes uma palavra do vocabulário aparece numa mensagem."
+rótulo:
+  also: [rótulos]
+  kind: mail
+  only: ["9a", "10a", "10b"]
+  tip: "A resposta que vem junto de uma mensagem: aqui spam é +1 e ok é −1."
+  formal: Um elemento de \(\mathcal Y = \{-1, +1\}\).
+exemplo:
+  also: [exemplos]
+  not: ["por exemplo", "Por exemplo"]
+  kind: idea
+  only: ["9a"]
+  tip: "Uma mensagem rotulada: as contagens de palavras junto com o rótulo, +1 ou −1."
+  formal: Um par \((\mathbf x, y)\) com \(\mathbf x \in \mathbb R^d\) e \(y \in \{-1, +1\}\).
+hipótese:
+  also: [hipóteses]
+  kind: idea
+  only: ["9a", "10a", "10b"]
+  tip: "Uma regra que o filtro poderia usar: entra uma mensagem, sai spam ou ok, mesmo para uma mensagem que ela nunca viu."
+  formal: Uma função do domínio para os rótulos, aqui \(h: \mathbb R^d \to \{-1, +1\}\).
+regra de uma feature só:
+  also: [regras de uma feature só]
+  kind: mail
+  tip: "Uma regra que lê uma feature da mensagem, compara com um limiar e não olha mais nada."
+aprendiz:
+  also: [aprendizes]
+  kind: idea
+  tip: "O programa que recebe exemplos rotulados e devolve uma regra."
+peso:
+  also: [pesos]
+  kind: idea
+  tip: "Com que força uma feature empurra o veredito, e para que lado."
+vetor de pesos:
+  kind: idea
+  tip: "A lista de todos os pesos, um para cada palavra."
+  formal: \(\mathbf w \in \mathbb R^d\).
+termo de viés:
+  kind: idea
+  tip: "Um número somado a todo score, o mesmo para todas as mensagens."
+produto interno:
+  kind: idea
+  tip: "Multiplicar as entradas correspondentes de duas listas e somar os produtos."
+  formal: \(\langle \mathbf u, \mathbf v \rangle = \sum_i u_i v_i\).
+score:
+  also: [scores]
+  kind: idea
+  not: ["score de spam"]
+  tip: "O número que uma regra calcula para uma mensagem antes de decidir."
+semiespaço:
+  also: [semiespaços]
+  kind: idea
+  tip: "Uma regra que diz spam quando o score ponderado da mensagem fica acima de zero, e ok caso contrário."
+  formal: \(\mathbf x \mapsto \operatorname{sign}(\langle \mathbf w, \mathbf x \rangle + b)\).
+hiperplano:
+  also: [hiperplanos]
+  kind: idea
+  tip: "Uma fronteira plana que corta o espaço em dois: uma reta com duas palavras, um plano com três."
+  formal: \(\{\mathbf x : \langle \mathbf w, \mathbf x \rangle + b = 0\}\) com \(\mathbf w \neq \mathbf 0\).
+separável:
+  also: [separáveis]
+  kind: idea
+  tip: "Existem pesos que dão a todos os exemplos um score com sinal acima de zero."
+  formal: Existe \(\mathbf w\) com \(y_i \langle \mathbf w, \mathbf x_i \rangle > 0\) para todo \(i\), com a constante 1 dentro de \(\mathbf x_i\).
+score com sinal:
+  also: [scores com sinal]
+  kind: idea
+  tip: "O score vezes o rótulo. Acima de zero quer dizer que a mensagem está do lado certo."
+  formal: \(y \langle \mathbf w, \mathbf x \rangle\).
+Perceptron:
+  kind: idea
+  tip: "Um aprendiz que começa do zero e, a cada erro, soma aos pesos uma mensagem de spam ou subtrai uma ok."
+atualização:
+  also: [atualizações]
+  kind: idea
+  tip: "Uma mudança nos pesos dentro de um loop de aprendizado."
+  formal: No Perceptron, \(\mathbf w^{(t+1)} = \mathbf w^{(t)} + y_i \mathbf x_i\).
+comprimento:
+  kind: idea
+  not: ["comprimento de descrição"]
+  tip: "O quanto uma lista de números é comprida: eleve as entradas ao quadrado, some e tire a raiz."
+  formal: \(\|\mathbf x\| = \sqrt{\langle \mathbf x, \mathbf x \rangle}\), também chamado de norma.
+raio:
+  kind: idea
+  only: ["9a"]
+  not: ["um raio", "de raio"]
+  tip: "O comprimento do exemplo mais longo, com o 1 colado: até onde o e-mail chega."
+  formal: \(R = \max_i \|\mathbf x_i\|\).
+margem:
+  also: [margens]
+  kind: idea
+  only: ["9a"]
+  tip: "Quanto espaço um separador deixa: a distância do exemplo mais próximo até a fronteira."
+  formal: \(\gamma_{\mathbf w} = \min_i y_i \langle \mathbf w, \mathbf x_i \rangle / \|\mathbf w\|\), medida com o 1 colado.
+certificado:
+  also: [certifica, certificar]
+  kind: idea
+  tip: "Um limite provado antes de rodar: com esta reta em mãos, o treino nunca passa desse número de atualizações."
+  formal: \((R / \gamma_{\mathbf w})^2\) para um separador \(\mathbf w\).
+cota de erros:
+  kind: idea
+  tip: "Um teto para quantas vezes um aprendiz pode errar e atualizar, seja qual for a ordem dos exemplos."
+programa linear:
+  also: [programas lineares]
+  kind: idea
+  tip: "Achar números desconhecidos que deixam uma soma ponderada a maior possível, enquanto outras somas ponderadas ficam em certos valores ou acima deles."
+  formal: \(\max_{\mathbf w} \langle \mathbf u, \mathbf w \rangle\) sujeito a \(A \mathbf w \ge \mathbf v\).
+matriz:
+  kind: idea
+  tip: "Uma tabela de números, com linhas e colunas."
+viável:
+  kind: idea
+  only: ["9a"]
+  tip: "Cumpre todas as condições do programa linear."
+desigualdade de Cauchy–Schwarz:
+  also: [Cauchy–Schwarz]
+  kind: idea
+  tip: "Duas listas não podem ter um produto interno maior que os dois comprimentos multiplicados."
+  formal: \(\langle \mathbf u, \mathbf v \rangle \le \|\mathbf u\| \|\mathbf v\|\).
+vetor unitário:
+  kind: idea
+  tip: "Uma lista de números de comprimento 1: só a direção importa."
+"symbol x":
+  symbol: "x"
+  kind: symbol
+  only: ["9a"]
+  tip: "Uma mensagem, ou ponto, como lista de números."
+"symbol w":
+  symbol: "w"
+  kind: symbol
+  only: ["9a"]
+  tip: "A lista dos pesos."
+"symbol b":
+  symbol: "b"
+  kind: symbol
+  only: ["9a"]
+  tip: "O termo de viés."
+"symbol y":
+  symbol: "y"
+  kind: symbol
+  only: ["9a"]
+  tip: "Um rótulo: +1 para spam, −1 para ok."
+"symbol d":
+  symbol: "d"
+  kind: symbol
+  only: ["9a"]
+  tip: "Quantos números descrevem uma mensagem: a dimensão."
+"symbol m":
+  symbol: "m"
+  kind: symbol
+  only: ["9a"]
+  tip: "O número de exemplos."
+"symbol t":
+  symbol: "T"
+  kind: symbol
+  only: ["9a"]
+  tip: "O número de atualizações feitas."
+"symbol r":
+  symbol: "R"
+  kind: symbol
+  only: ["9a"]
+  tip: "O raio: o comprimento do exemplo mais longo."
+"symbol bigb":
+  symbol: "B"
+  kind: symbol
+  only: ["9a"]
+  tip: "O comprimento dos pesos mais curtos que dão a cada exemplo um score com sinal de pelo menos 1."
+"symbol gamma":
+  symbol: "γ"
+  kind: symbol
+  only: ["9a"]
+  tip: "“gama”: uma margem, o espaço que um separador deixa."
+"formula inner":
+  tex: \langle \mathbf w, \mathbf x \rangle
+  kind: symbol
+  only: ["9a"]
+  tip: "Produto interno de pesos e mensagem: multiplique as entradas correspondentes e some."
+"formula signed":
+  tex: y \langle \mathbf w, \mathbf x \rangle
+  kind: symbol
+  only: ["9a"]
+  tip: "O score com sinal: o rótulo vezes o score."
+"formula wt":
+  tex: \mathbf w^{(t)}
+  kind: symbol
+  only: ["9a"]
+  tip: "Os pesos no passo t. Os parênteses dizem que é um contador, não uma potência."
+"formula wstar":
+  tex: \mathbf w^\star
+  kind: symbol
+  only: ["9a"]
+  tip: "“w estrela”: pesos que se sabe que acertam todos os exemplos. O aprendiz nunca os vê."
+"formula agreement":
+  tex: \langle \mathbf w^\star, \mathbf w \rangle
+  kind: symbol
+  only: ["9a"]
+  tip: "Quanto os nossos pesos concordam com os bons: o produto interno deles."
+"formula length":
+  tex: \|\mathbf w\|^2
+  kind: symbol
+  only: ["9a"]
+  tip: "O comprimento ao quadrado dos pesos: cada um ao quadrado, somados."
+"formula hsd":
+  tex: HS_d
+  kind: symbol
+  tip: "Todos os semiespaços sobre mensagens descritas por d números."
+"formula updatebound":
+  tex: (R/\gamma)^2
+  kind: symbol
+  only: ["9a"]
+  tip: "Alcance dividido por espaço, ao quadrado: o teto do número de atualizações."
+"formula rbsq":
+  tex: (RB)^2
+  kind: symbol
+  only: ["9a"]
+  tip: "O raio vezes B, ao quadrado: o menor teto que o teorema dá."
+fragmentar:
+  also: [fragmenta, fragmentam, fragmentado, fragmentada, fragmentados]
+  kind: idea
+  only: ["9a"]
+  tip: "Uma classe fragmenta um conjunto de pontos quando consegue rotular o conjunto de todos os jeitos possíveis."
+dimensão VC:
+  kind: idea
+  only: ["9a"]
+  tip: "O tamanho do maior conjunto de pontos que a classe consegue rotular de todos os jeitos possíveis."
+rotulagem:
+  also: [rotulagens]
+  kind: idea
+  only: ["9a"]
+  tip: "Um jeito de rotular um conjunto de pontos: um rótulo para cada um."
