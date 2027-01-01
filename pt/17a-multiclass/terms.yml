@@ -1,0 +1,101 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+pasta:
+  also: [pastas]
+  kind: mail
+  not: ["pasta de arquivos"]
+  tip: "Um dos lugares onde uma mensagem pode ser arquivada, como trabalho, pessoal, promoções ou spam."
+multiclasse:
+  kind: idea
+  tip: "Escolher uma resposta entre várias, e não só sim ou não."
+  formal: \(h: \mathcal X \to \mathcal Y\), com \(\mathcal Y\) um conjunto finito de \(k\) rótulos.
+redução:
+  also: [reduções]
+  kind: idea
+  only: ["17a"]
+  tip: "Responder uma pergunta mais difícil com um aprendiz feito para uma mais fácil, aqui muitas respostas com filtros de sim ou não."
+um contra todos:
+  kind: idea
+  tip: "Um filtro de sim ou não por pasta, cada um treinado para distinguir a própria pasta de todas as outras."
+  formal: \(h(\mathbf x) \in \operatorname{argmax}_i h_i(\mathbf x)\), com \(h_i\) treinado em \(y = i\) contra \(y \ne i\).
+todos os pares:
+  only: ["17a", "29"]
+  kind: idea
+  tip: "Um filtro de sim ou não para cada par de pastas, e ganha a pasta com o melhor saldo de vitórias e derrotas."
+perda hinge generalizada:
+  kind: idea
+  tip: "O custo da pior pasta rival mais o quanto o score dela passa do score da pasta certa."
+  formal: \(\max_{y'} (\Delta(y', y) + \langle \mathbf w, \Psi(\mathbf x, y') - \Psi(\mathbf x, y) \rangle)\).
+perda hinge:
+  kind: idea
+  tip: "Uma perda que cobra por ganhar por pouco, e não só por errar."
+margem:
+  also: [margens]
+  kind: idea
+  only: ["17a"]
+  tip: "O quanto o score da pasta certa passa do score de uma rival. No certificado, a faixa somada ao custo medido se chama folga."
+  formal: \(\langle \mathbf w, \Psi(\mathbf x, y) - \Psi(\mathbf x, y') \rangle\) é a margem de \(y\) sobre \(y'\).
+mapeamento de features sensível à classe:
+  also: [mapeamentos de features sensíveis à classe, mapa sensível à classe]
+  kind: idea
+  tip: "Uma função que recebe uma mensagem e um rótulo candidato e devolve uma lista de números sobre o quanto eles combinam."
+  formal: \(\Psi: \mathcal X \times \mathcal Y \to \mathbb R^d\).
+construção multivetorial:
+  also: [mapa multivetorial]
+  kind: idea
+  tip: "Um bloco de pesos por rótulo: a mensagem é copiada no bloco do candidato, e o resto fica em zero."
+TF-IDF:
+  kind: idea
+  only: ["17a"]
+  tip: "Uma palavra conta para um assunto quando é frequente na mensagem e rara fora do assunto."
+SVM multiclasse:
+  kind: idea
+  tip: "O aprendiz que escolhe os pesos com a menor perda hinge generalizada média mais um preço pelo comprimento deles."
+predição de saída estruturada:
+  kind: idea
+  tip: "Escolher entre um conjunto enorme de respostas montadas com partes, como uma sequência inteira de marcas."
+programação dinâmica:
+  kind: idea
+  tip: "Resolver pedaços pequenos uma vez, guardar as respostas numa tabela e montar a resposta grande com elas."
+marca:
+  also: [marcas]
+  kind: mail
+  only: ["17a"]
+  tip: "O que uma linha da mensagem é: saudação, corpo ou assinatura."
+"symbol delta cost":
+  symbol: "Δ"
+  kind: symbol
+  only: ["17a", "29"]
+  tip: "“Delta”: a tabela de preços. Diz quanto custa prever uma pasta quando a certa é outra."
+"symbol psi map":
+  symbol: "Ψ"
+  kind: symbol
+  only: ["17a"]
+  tip: "“Psi”: os números que descrevem uma mensagem junto com um rótulo candidato."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["17a"]
+  tip: "“Rô”: o quão inclinada a perda pode ser quando os pesos se movem."
+"symbol eta":
+  symbol: "η"
+  kind: symbol
+  only: ["17a"]
+  tip: "“Eta”: o tamanho do passo, o quanto cada passo anda."
+"symbol phi":
+  symbol: "φ"
+  kind: symbol
+  only: ["17a"]
+  tip: "“Fi”: a contribuição de uma linha só para Ψ."
+Perceptron:
+  kind: idea
+  tip: "Um aprendiz que começa em zero e, a cada erro, move os pesos para perto da resposta certa e para longe da errada."
+"formula y hat":
+  tex: \hat y
+  kind: symbol
+  only: ["17a"]
+  tip: "“y chapéu”: a pasta que ganha o máximo, a pior rival."
+"symbol m t":
+  symbol: "m_t"
+  kind: symbol
+  only: ["17a"]
+  tip: "Em quantas mensagens novas rotuladas o certificado é medido."

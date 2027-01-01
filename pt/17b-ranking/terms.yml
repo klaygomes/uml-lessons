@@ -1,0 +1,142 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+score:
+  also: [scores]
+  kind: idea
+  tip: "O número que um modelo dá a uma coisa, como uma mensagem. Quanto maior, mais daquilo que o modelo procura."
+hipótese de ranking:
+  also: [hipóteses de ranking, ranqueador, ranqueadores]
+  kind: idea
+  tip: "Uma função que recebe uma lista inteira de mensagens e dá um score a cada uma. Ordenando os scores, sai a ordem."
+  formal: \(h : \mathcal X^* \to \mathbb R^r\) para uma sequência de comprimento \(r\).
+relevância:
+  kind: idea
+  only: ["17b"]
+  tip: "O quanto uma mensagem importou de verdade para quem leu, segundo quem leu."
+perda tau de Kendall:
+  also: [perda de Kendall]
+  kind: idea
+  tip: "A fração de todos os pares que a ordem põe do lado errado."
+perda de ranking 0-1:
+  kind: idea
+  tip: "1 a não ser que a ordem inteira esteja exatamente certa."
+ranking bipartido:
+  kind: idea
+  tip: "Ranking em que cada mensagem é só importante ou não: as importantes devem vir primeiro."
+limiar:
+  also: [limiares]
+  kind: idea
+  tip: "Um corte com que um número é comparado: uma resposta acima dele, a outra abaixo."
+precisão:
+  only: ["17b"]
+  not: ["com que precisão", "perder precisão", "perde precisão"]
+  kind: idea
+  tip: "Das mensagens que você marcou, a fração que é importante."
+  formal: \(a/(a+b)\).
+recall:
+  kind: idea
+  only: ["17b"]
+  tip: "Das mensagens importantes, a fração que você marcou. Também chamado de sensibilidade."
+  formal: \(a/(a+c)\).
+especificidade:
+  kind: idea
+  tip: "Das mensagens sem importância, a fração que você deixou em paz."
+  formal: \(d/(d+b)\).
+precisão em 5:
+  also: [precisão em k, precisão em 3, precisão em \(k\)]
+  kind: idea
+  tip: "Olhe só as primeiras mensagens do topo. Que fração delas é importante?"
+recall em k:
+  also: [recall em 3, recall em \(k\)]
+  kind: idea
+  tip: "A fração das mensagens importantes que você pega quando só pode marcar poucas."
+AUC:
+  kind: idea
+  tip: "Pegue uma mensagem importante e uma sem importância: com que frequência a importante está mais alta? Na média de todos os pares assim."
+  formal: A área sob a curva ROC.
+NDCG:
+  also: [perda NDCG]
+  kind: idea
+  tip: "Uma nota para uma ordem em que os erros perto do topo custam mais e os lá de baixo não custam nada."
+  formal: Normalized discounted cumulative gain, o ganho acumulado com desconto, normalizado.
+desconto:
+  kind: idea
+  tip: "O peso que uma posição da lista vale. Lugares mais altos valem mais."
+medidas de desempenho multivariadas:
+  also: [medida de desempenho multivariada]
+  kind: idea
+  tip: "Uma nota calculada sobre a lista inteira de uma vez, e não mensagem por mensagem."
+problema de atribuição:
+  kind: idea
+  tip: "Distribuir tarefas para trabalhadores, uma para cada, com o menor custo total."
+matriz de permutação:
+  also: [matrizes de permutação]
+  kind: idea
+  tip: "Uma tabela de 0 e 1 com exatamente um 1 em cada linha e em cada coluna."
+duplamente estocástica:
+  also: [duplamente estocásticas]
+  kind: idea
+  tip: "Uma tabela de números, nenhum negativo, em que toda linha e toda coluna somam 1."
+envoltória convexa:
+  kind: idea
+  tip: "Tudo o que dá para obter tirando médias ponderadas dos pontos dados."
+perda hinge generalizada:
+  kind: idea
+  tip: "O custo do pior rival mais o quanto o score dele passa do score da resposta certa."
+"symbol pi":
+  symbol: "π"
+  kind: symbol
+  only: ["17b"]
+  tip: "“Pi”: a lista de posições que um vetor de scores induz. O maior número de posição é o topo."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  only: ["17b"]
+  tip: "“Teta”: o limiar. Scores acima dele são marcados."
+"symbol mu":
+  symbol: "μ"
+  kind: symbol
+  only: ["17b"]
+  tip: "“Mi”: o score que o ranqueador dá a uma mensagem."
+certificado:
+  also: [certificados, certifica, certificar]
+  kind: idea
+  tip: "Uma conferência que vem com prova: quando passa, segue uma promessa sobre o quanto o filtro se sai bem, em média ou a não ser num sorteio azarado."
+programa linear:
+  also: [programas lineares]
+  kind: idea
+  tip: "Achar números desconhecidos que deixem uma soma ponderada a maior, ou a menor, possível, enquanto outras somas ficam dentro dos limites."
+"formula ranker list":
+  tex: \mathbf b
+  kind: symbol
+  only: ["17b"]
+  tip: "A lista de marcas do próprio ranqueador: os maiores scores dele."
+"formula happy list":
+  tex: \mathbf u
+  kind: symbol
+  only: ["17b"]
+  tip: "Uma lista de marcas que deixaria você satisfeito: todas em mensagens importantes, quando há o bastante."
+"formula any list":
+  tex: \mathbf v
+  kind: symbol
+  only: ["17b"]
+  tip: "Uma resposta candidata, com uma entrada por mensagem: uma lista de marcas ou, onde se comparam ordens inteiras, uma lista de posições."
+"formula allowed lists":
+  tex: V
+  kind: symbol
+  only: ["17b"]
+  tip: "As listas entre as quais você pode escolher."
+"formula one score":
+  tex: \mu_i = \langle \mathbf w, \mathbf x_i \rangle
+  kind: symbol
+  only: ["17b"]
+  tip: "O score da mensagem i com os pesos w."
+"formula truth list":
+  tex: \mathbf y
+  kind: symbol
+  only: ["17b"]
+  tip: "O que importava de verdade: uma entrada por mensagem."
+"formula list total":
+  tex: \sum_i v_i \mu_i
+  kind: symbol
+  only: ["17b"]
+  tip: "O total de score de uma lista: os scores marcados somam, os outros subtraem."

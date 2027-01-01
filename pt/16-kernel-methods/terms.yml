@@ -1,0 +1,115 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+embedding:
+  also: [embeddings]
+  kind: idea
+  tip: "Uma função que transforma cada entrada numa lista de features novas."
+  formal: Um mapa \(\psi: \mathcal X \to \mathcal F\) para um espaço vetorial. Kernels pedem que \(\mathcal F\) seja um espaço de Hilbert.
+espaço de features:
+  also: [espaços de features]
+  kind: idea
+  tip: "Onde moram as listas novas de features."
+  formal: O espaço \(\mathcal F\) para onde o embedding \(\psi\) leva as entradas.
+sequência imagem:
+  kind: idea
+  tip: "A sequência de treino com cada entrada trocada pelo embedding dela. Os rótulos ficam."
+espaço gerado:
+  kind: idea
+  tip: "Tudo o que dá para montar multiplicando alguns vetores por números e somando."
+espaço de Hilbert:
+  also: [espaços de Hilbert]
+  kind: idea
+  tip: "Um espaço vetorial com comprimentos e ângulos retos, em que os limites não escapam para fora."
+  formal: Um espaço com produto interno que é completo, ou seja, toda sequência de Cauchy converge nele.
+teorema do representante:
+  kind: idea
+  tip: "Algum melhor vetor de pesos é uma soma ponderada das mensagens de treino com embedding."
+kernel:
+  also: [kernels]
+  kind: idea
+  not: ["kernel trick"]
+  tip: "O produto interno de duas entradas depois do embedding, muitas vezes calculado sem fazer o embedding."
+  formal: \(K(x, x') = \langle \psi(x), \psi(x') \rangle\).
+truque do kernel:
+  kind: idea
+  tip: "Rodar o aprendiz no espaço de features usando só valores do kernel, sem nunca calcular as features novas."
+matriz de Gram:
+  also: [matrizes de Gram]
+  kind: idea
+  tip: "A tabela dos valores do kernel entre cada par de mensagens de treino."
+  formal: \(G_{i,j} = K(x_i, x_j)\).
+kernel polinomial:
+  also: [kernels polinomiais]
+  kind: idea
+  tip: "Faça o produto interno comum, some 1 e eleve a uma potência."
+  formal: \((1 + \langle \mathbf x, \mathbf x' \rangle)^k\), com \(k\) inteiro.
+kernel gaussiano:
+  kind: idea
+  tip: "Uma semelhança que vale 1 para entradas idênticas e vai sumindo conforme elas se afastam."
+  formal: \(\exp(-\|\mathbf x - \mathbf x'\|^2 / (2 \sigma))\), com \(\sigma > 0\). Também chamado de RBF.
+semidefinida positiva:
+  also: [semidefinidas positivas]
+  kind: idea
+  tip: "Uma tabela simétrica de números que nunca dá resultado negativo quando os mesmos pesos vão nas linhas e nas colunas."
+  formal: \(\boldsymbol\alpha^\top G \boldsymbol\alpha \ge 0\) para todo \(\boldsymbol\alpha\). Uma função é quando todas as matrizes de Gram dela são.
+soft-SVM:
+  kind: idea
+  tip: "O aprendiz que pesa a margem larga contra os erros: mantém os pesos curtos e a perda hinge média pequena."
+  formal: \(\min_{\mathbf w} \lambda \|\mathbf w\|^2 + L^{\text{hinge}}_S(\mathbf w)\).
+vetores de suporte:
+  also: [vetor de suporte]
+  kind: idea
+  tip: "As mensagens de treino que acabam segurando o separador no lugar."
+raio:
+  only: ["16", "17a", "21b"]
+  kind: idea
+  tip: "Nenhuma mensagem é mais comprida que isso: até onde as mensagens chegam."
+  formal: Um número \(\rho\) com \(\|\psi(x)\| \le \rho\) para toda entrada, ou \(\|\mathbf x\| \le \rho\) sem embedding.
+certificado:
+  also: [certificados, certifica, certificar]
+  kind: idea
+  tip: "Uma conferência que vem com prova: quando passa, segue uma promessa sobre o erro do filtro, em média ou a não ser num sorteio azarado."
+vetor de pesos:
+  also: [vetores de pesos]
+  kind: idea
+  tip: "A lista de todos os pesos, um por feature."
+limiar polinomial:
+  also: [limiares polinomiais]
+  kind: idea
+  tip: "Uma regra que diz spam onde um polinômio dos números de entrada é maior que zero."
+  formal: \(x \mapsto \operatorname{sign}(p(x))\) para um polinômio \(p\).
+"formula choose":
+  tex: \binom{50{,}000 + k}{k}
+  kind: symbol
+  only: ["16"]
+  tip: "“50.000 mais k, k a k”: o número de jeitos de escolher k palavras com repetição, em que uma escolha também pode ficar em branco."
+"symbol psi":
+  symbol: "ψ"
+  kind: symbol
+  tip: "“Psi”: o embedding, que transforma uma entrada numa lista nova de features."
+"symbol alpha":
+  symbol: "α"
+  kind: symbol
+  only: ["16"]
+  tip: "“Alfa”: um número por mensagem de treino, dizendo quanto dela entra no vetor de pesos."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["16"]
+  tip: "“Rô”: o raio no espaço de features. Nenhuma mensagem com embedding é mais comprida."
+"symbol K":
+  symbol: "K"
+  term: kernel
+  kind: symbol
+  only: ["16"]
+  tip: "O kernel: entram duas entradas, sai o produto interno delas no espaço de features."
+"symbol G":
+  symbol: "G"
+  term: matriz de Gram
+  kind: symbol
+  only: ["16"]
+  tip: "A matriz de Gram: os valores do kernel entre todos os pares de mensagens de treino."
+"symbol B":
+  symbol: "B"
+  kind: symbol
+  only: ["16"]
+  tip: "O comprimento de um vetor de pesos que acerta toda mensagem com rótulo vezes score pelo menos 1."

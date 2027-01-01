@@ -22,7 +22,7 @@ const options = engine === 'katex'
 
 const words = process.env.UI_JSON ? JSON.parse(readFileSync(process.env.UI_JSON, 'utf8')) : null;
 const UNIT = String.raw`(?!\d|\s*(?:em|ex|pt|mu|cm|mm|px)\b)`;
-const ENTRY = String.raw`(?:[-−+]?\d+(?:\.\d+)?|\\[lc]?dots)`;
+const ENTRY = String.raw`(?:[-−+]?\d+(?:\.\d+)?|\\[lc]?dots|\\cdot)`;
 const LIST = new RegExp(String.raw`([(\[]|\\\{)(\s*${ENTRY}(?:,(?:\\[,;: ]|\s)*${ENTRY})+\s*)(?=(?:\\[a-zA-Z]+\s*)?[)\]]|\\\})`, 'g');
 const BARE = new RegExp(String.raw`${ENTRY}(?:,(?:\\[,;: ]|\s)+${ENTRY})+`, 'g');
 const apart = (all, open, list) => (list.includes('.') ? open + list.replace(/,/g, ';') : all);
