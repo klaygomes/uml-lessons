@@ -1,0 +1,118 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+matriz de compressão:
+  kind: idea
+  tip: "A tabela de números que espreme uma mensagem: uma linha para cada número que você guarda, uma coluna por palavra."
+  formal: \(W \in \mathbb R^{n,d}\) com \(n < d\), guardando \(y = Wx\).
+matriz de recuperação:
+  kind: idea
+  tip: "A tabela que transforma os números guardados de volta numa mensagem de tamanho inteiro."
+  formal: \(U \in \mathbb R^{d,n}\), que dá \(\tilde x = Uy\).
+mensagem recuperada:
+  kind: mail
+  tip: "O que volta a partir dos números guardados. Pode ser igual à original ou não."
+erro quadrático:
+  kind: idea
+  only: ["23a"]
+  tip: "Pegue a diferença em cada entrada, eleve ao quadrado e some."
+núcleo:
+  kind: idea
+  tip: "Todas as mudanças numa mensagem que o aperto não enxerga, porque transforma em zero."
+  formal: \(\{v : Wv = 0\}\).
+análise de componentes principais:
+  also: [PCA]
+  kind: idea
+  tip: "Um jeito de espremer que olha os seus dados e guarda as direções em que eles mais se espalham, medindo da origem."
+componente principal:
+  also: [componentes principais]
+  kind: idea
+  tip: "Uma das direções que o PCA guarda: um eixo ao longo do qual as mensagens, medidas da origem, mais se espalham."
+  formal: Um autovetor da matriz de dispersão para um dos maiores autovalores dela.
+ortonormais:
+  also: [ortonormal]
+  kind: idea
+  tip: "Cada um de comprimento 1, e quaisquer dois em ângulo reto."
+matriz de dispersão:
+  kind: idea
+  tip: "Uma tabela só que anota o quanto cada par de palavras aparece junto no arquivo inteiro."
+  formal: \(A = \sum_i x_i x_i^\top\).
+produto externo:
+  kind: idea
+  tip: "Uma lista vezes uma lista, que dá uma tabela com cada entrada vezes cada entrada."
+traço:
+  kind: idea
+  only: ["22", "23a", "23b"]
+  tip: "A soma das entradas da diagonal de uma tabela quadrada."
+matriz de Gram:
+  kind: idea
+  tip: "A tabela dos produtos escalares entre todo par de mensagens."
+  formal: \(B = XX^\top\).
+normal padrão:
+  kind: idea
+  tip: "Um número aleatório tirado da curva do sino com centro em 0 e variância 1."
+  formal: \(N(0, 1)\).
+distorção:
+  also: [distorções]
+  kind: idea
+  only: ["23a"]
+  tip: "O quanto o aperto entorta um comprimento: o quadrado do comprimento depois dividido pelo de antes, menos 1, sem o sinal."
+qui-quadrado:
+  kind: idea
+  tip: "A distribuição de uma soma de quadrados de normais padrão independentes."
+  formal: \(\chi^2_n\) para uma soma de \(n\) deles.
+método de Chernoff:
+  kind: idea
+  tip: "Ponha a quantidade num expoente, use a desigualdade de Markov e depois escolha a melhor inclinação."
+projeção aleatória:
+  also: [projeções aleatórias]
+  kind: idea
+  tip: "Um aperto por uma matriz de números aleatórios, sorteada sem olhar os dados."
+  formal: \(x \mapsto Wx\) com entradas \(N(0, 1/n)\) independentes.
+lema de Johnson-Lindenstrauss:
+  also: [Johnson-Lindenstrauss]
+  kind: idea
+  tip: "Um aperto aleatório com uns poucos múltiplos de log(número de distâncias)/ε² números preserva todas elas, com alta probabilidade."
+"symbol x tilde":
+  tex: \tilde x
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "“x til”: a mensagem recuperada, o que volta a partir dos números guardados."
+"symbol x squared error":
+  tex: \|x - \tilde x\|^2
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "O erro quadrático: o quanto a mensagem recuperada fica longe da original, ao quadrado."
+"symbol squeeze y":
+  tex: y = Wx
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "Esprema a mensagem x com a matriz W e guarde o resultado, y."
+"symbol scatter":
+  tex: A = \sum_i x_i x_i^\top
+  kind: symbol
+  only: ["23a"]
+  tip: "Some, em todas as mensagens, a tabela de cada contagem vezes cada contagem."
+"symbol spread":
+  symbol: "D_j,j"
+  kind: symbol
+  only: ["23a"]
+  tip: "O autovalor do eixo j: quanto o arquivo se espalha ao longo dele."
+"symbol capture":
+  symbol: "β_j"
+  kind: symbol
+  only: ["23a"]
+  tip: "Quanto do eixo j as direções que você escolheu capturam, entre 0 e 1."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "“Épsilon”: a folga num quadrado de comprimento, até que distância de 1 a razão pode ir."
+"symbol delta":
+  symbol: "δ"
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "“Delta”: a chance que você aceita, sobre o sorteio de W, de a promessa falhar."
+"symbol q size":
+  tex: |Q|
+  kind: symbol
+  only: ["23a", "23b"]
+  tip: "Quantos vetores o conjunto Q tem."

@@ -1,0 +1,149 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+compressed sensing:
+  kind: idea
+  tip: "Guardar umas poucas somas ponderadas de uma mensagem que é quase toda de zeros e, depois, tirar delas a mensagem inteira de volta."
+lista de vigilância:
+  kind: mail
+  tip: "A lista de palavras marcadas que interessam ao pessoal de conformidade."
+esparsa:
+  also: [esparsas, esparso, esparsos, s-esparsa, s-esparsas, 1-esparsa]
+  only: ["23b", "25"]
+  kind: idea
+  tip: "Quase só zeros. Uma mensagem s-esparsa usa no máximo s palavras diferentes."
+  formal: \(\|x\|_0 \le s\).
+decodificador:
+  also: [decodificadores]
+  kind: idea
+  only: ["23b"]
+  tip: "Qualquer regra que recebe os números guardados e devolve uma mensagem de tamanho inteiro."
+isometria:
+  kind: idea
+  tip: "Uma transformação que mantém exatamente todo comprimento."
+propriedade da isometria restrita:
+  also: [RIP]
+  kind: idea
+  tip: "O aperto mantém quase certo o quadrado do comprimento de todo vetor esparso, então não tem como apagar nenhum, desde que épsilon esteja abaixo de 1."
+  formal: \(\big|\|Wx\|^2/\|x\|^2 - 1\big| \le \varepsilon\) para todo x s-esparso diferente de zero: \((\varepsilon, s)\)-RIP.
+constante RIP:
+  kind: idea
+  tip: "O pior caso: até onde o esticamento de um vetor esparso pode ficar longe de 1."
+  formal: O menor \(\varepsilon\) com que a matriz é \((\varepsilon, s)\)-RIP.
+simplex:
+  kind: idea
+  only: ["23b"]
+  tip: "O irmão maior do triângulo: cantos que estão todos à mesma distância uns dos outros. Seis deles precisam de cinco dimensões."
+programa linear:
+  also: [programas lineares]
+  kind: idea
+  tip: "Deixar uma soma ponderada a menor, ou a maior, possível, enquanto outras somas ponderadas obedecem a igualdades e desigualdades dadas. Computadores resolvem isso depressa."
+limiar:
+  also: [limiares]
+  kind: idea
+  tip: "Um valor de corte: abaixo dele as coisas contam de um jeito, e acima dele, de outro."
+rede:
+  kind: idea
+  only: ["23b"]
+  tip: "Um conjunto finito de pontos tão denso que todo ponto da esfera fica perto de um deles."
+"symbol ell zero":
+  tex: \|x\|_0
+  kind: symbol
+  tip: "“A norma zero” de x: quantas entradas não são zero, ou seja, quantas palavras diferentes a mensagem usa."
+"symbol ell one":
+  tex: \|v\|_1
+  kind: symbol
+  only: ["23b"]
+  tip: "“A norma ell um” de v: some as entradas, sem os sinais."
+"symbol x s":
+  symbol: "x_s"
+  kind: symbol
+  only: ["23b"]
+  tip: "“x índice s”: guarde as s maiores entradas de x em tamanho e zere o resto."
+"symbol x star":
+  tex: x^\star
+  kind: symbol
+  only: ["23b"]
+  tip: "“x estrela”: a resposta do programa linear, a mensagem que bate com o menor total."
+"symbol rho rip":
+  symbol: "ρ"
+  kind: symbol
+  only: ["23b"]
+  tip: "“Rô”: um número montado a partir de épsilon, abaixo de 1 exatamente quando épsilon está abaixo de 0,414."
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  tip: "“Épsilon”: quanta folga você aceita, até onde de distância ainda conta como bom o bastante: num erro, num comprimento ou numa distância."
+mínimos quadrados:
+  kind: idea
+  tip: "Escolher os números que deixam a menor soma possível dos quadrados dos desvios."
+"formula squeeze":
+  tex: {y = Wx}
+  kind: symbol
+  tip: "Esprema a mensagem x com a matriz W e guarde o resultado, y."
+"formula least length":
+  tex: {\tilde x = \tfrac12 W^\top y}
+  kind: symbol
+  only: ["23b"]
+  tip: "A mensagem de menor comprimento que bate, para esta W: deite W de lado, multiplique pelos números guardados e tome a metade."
+"formula undo":
+  tex: {UWx = x}
+  kind: symbol
+  only: ["23b"]
+  tip: "Esprema com W, recupere com U, e você tem exatamente a mensagem do começo."
+"formula invisible":
+  tex: {v = (1, -\varphi, -\varphi, 0, 1, 0)}
+  kind: symbol
+  only: ["23b"]
+  tip: "Uma lista de contagens que esta W transforma em três zeros. Fi é a razão áurea, cerca de 1,618."
+"formula pair rip":
+  tex: {(0.447, 2)}
+  kind: symbol
+  only: ["23b"]
+  tip: "Toda lista de no máximo 2 palavras tem o quadrado do comprimento certo, com erro de no máximo 0,447."
+"formula rip 2s":
+  tex: {(\varepsilon, 2s)}
+  kind: symbol
+  tip: "Folga épsilon, em toda lista de no máximo 2s palavras: o dobro das palavras que uma mensagem usa."
+"formula rip 2":
+  tex: {(\varepsilon, 2)}
+  kind: symbol
+  only: ["23b"]
+  tip: "Folga épsilon, em toda lista de no máximo 2 palavras."
+"formula threshold":
+  tex: {\varepsilon < \frac{1}{1 + \sqrt 2}}
+  kind: symbol
+  only: ["23b"]
+  tip: "A folga tem que ficar abaixo de cerca de 0,414."
+"formula threshold short":
+  tex: {\varepsilon < 1/(1+\sqrt 2)}
+  kind: symbol
+  only: ["23b"]
+  tip: "A folga tem que ficar abaixo de cerca de 0,414."
+"formula argmin zero":
+  tex: {\tilde x \in \operatorname{argmin}_{v : Wv = y} \|v\|_0}
+  kind: symbol
+  only: ["23b"]
+  tip: "x til é uma das mensagens que, espremidas, dão y com o menor número de palavras."
+"formula argmin one":
+  tex: {x^\star \in \operatorname{argmin}_{v : Wv = y} \|v\|_1}
+  kind: symbol
+  only: ["23b"]
+  tip: "x estrela é uma das mensagens que, espremidas, dão y com o menor total."
+"formula ell one":
+  tex: {\|v\|_1 = \sum_{i=1}^d |v_i|}
+  kind: symbol
+  only: ["23b"]
+  tip: "A norma ell um: some as entradas de v, sem os sinais."
+"formula choose":
+  tex: {\binom{50000}{60}}
+  kind: symbol
+  only: ["23b"]
+  tip: "Combinação de 50.000 tomadas 60 a 60: quantos conjuntos diferentes de 60 palavras existem."
+"formula rows":
+  tex: {s \ln(d/\varepsilon)/\varepsilon^2}
+  kind: symbol
+  only: ["23b"]
+  tip: "Cresce com as palavras por mensagem, s, só um pouco com o dicionário, d, e com um sobre a folga ao quadrado."
+bola:
+  also: [bolas]
+  kind: idea
+  tip: "Todos os pontos a até uma certa distância de um centro."

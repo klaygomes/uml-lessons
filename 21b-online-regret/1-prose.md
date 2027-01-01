@@ -278,7 +278,7 @@ You’ve seen it work. Here’s why, in three moves, with the numbers from your 
 
 On message 1 you pay 0.50, and the total goes from 2 to 1.5. It lost a quarter: half (the slice you cut) of 0.50 (what you paid). On message 2 you pay 0.67, and the total loses a third: half of 0.67. With costs of 0 or 1 that’s no coincidence. Call the slice a wrong expert keeps \(\beta\) (“beta”), so \(\beta = e^{-\eta}\). Each round the total is multiplied by \(1 - (1 - \beta) \times (\text{what you paid})\).
 
-A hundred factors like that are a pain to multiply. So trade each one up: \(1 - x\) is never more than \(e^{-x}\), and exponentials multiply by simply adding their exponents. For our two rounds, \(0.75 \times 0.667 = 0.50\), safely under \(e^{-0.25} \times e^{-0.333} = e^{-0.583} \approx 0.56\). After any number of rounds, then, the total is at most \(d\, e^{-(1-\beta) \times \mathrm{paid}}\), where \(d\) is where it started (1 for each of \(d\) experts) and “paid” is your total expected cost.
+A hundred factors like that are a pain to multiply. So trade each one up: \(1 - x\) is never more than \(e^{-x}\), and exponentials multiply by simply adding their exponents. For our two rounds, \(0.75 \times 0.667 = 0.50\), safely under \(e^{-0.25} \times e^{-0.333} = e^{-0.583} \approx 0.56\). After any number of rounds, then, the total is at most \(d\, e^{-(1-\beta) \times \text{paid}}\), where \(d\) is where it started (1 for each of \(d\) experts) and “paid” is your total expected cost.
 
 ### Move 2: the best expert is a floor
 
@@ -287,7 +287,7 @@ Let \(M^\star\) (“M star”) be the number of mistakes of the best expert. It 
 ### Move 3: the floor is under the ceiling
 
 ::: formula
-\[ \part{best}{\beta^{M^\star}} \le \part{total}{Z_{T+1}} \le \part{start}{d} \, \part{slices}{e^{-(1-\beta)\,\mathrm{paid}}}. \]
+\[ \part{best}{\beta^{M^\star}} \le \part{total}{Z_{T+1}} \le \part{start}{d} \, \part{slices}{e^{-(1-\beta)\,\text{paid}}}. \]
 
 ```python
 from math import exp
@@ -322,7 +322,7 @@ print(round(paid, 2), <<best|beta ** 50>> <= <<total|sum(trust)>>
 The floor is under the ceiling, so your payments can’t have been much bigger than the best expert’s record. To read off how much bigger, take logarithms of the two ends and solve for “paid” (this needs \(0 < \beta < 1\)):
 
 ::: formula
-\[ \mathrm{paid} \le \frac{\part{record}{M^\star \ln(1/\beta)} + \part{names}{\ln d}}{\part{cut}{1 - \beta}}. \]
+\[ \text{paid} \le \frac{\part{record}{M^\star \ln(1/\beta)} + \part{names}{\ln d}}{\part{cut}{1 - \beta}}. \]
 
 - record: The best expert’s mistakes, times \(\ln(1/\beta) = \eta\).
   Here: \(50 \times 0.693\).

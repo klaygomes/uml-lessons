@@ -1,0 +1,161 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+regret:
+  kind: idea
+  tip: "Quantos erros (ou quanta perda) você acumulou a mais que a melhor escolha fixa, olhando para trás."
+  formal: A perda total do aprendiz menos a da melhor regra ou vetor fixo, na pior sequência.
+sublinear:
+  kind: idea
+  tip: "Que cresce mais devagar que o número de rodadas, de modo que o regret por rodada vai para zero."
+  formal: \(\mathrm{Regret}(T)/T \to 0\) quando \(T \to \infty\).
+determinístico:
+  also: [determinística, Determinístico]
+  kind: idea
+  tip: "Que não usa sorte: o mesmo passado sempre dá a mesma resposta."
+especialista:
+  also: [especialistas]
+  kind: idea
+  tip: "Alguém cujo conselho você pode seguir, como uma regra da sua classe."
+imitador:
+  also: [imitadores]
+  kind: idea
+  only: ["21b"]
+  tip: "Um especialista montado para copiar uma regra: ele segue o SOA, menos numa lista fixa de rodadas."
+custo:
+  also: [custos]
+  kind: idea
+  only: ["21b"]
+  not: ["custo por rodada"]
+  tip: "O que você teria perdido nesta rodada seguindo um especialista, de 0 a 1."
+peso:
+  also: [pesos]
+  kind: idea
+  tip: "Um número que diz com que força uma coisa conta: uma palavra num score, um especialista numa votação, uma aresta num grafo."
+confiança:
+  kind: idea
+  only: ["21b"]
+  tip: "O número que cada especialista guarda. Um especialista que erra fica só com uma parte dele."
+Weighted-Majority:
+  kind: idea
+  tip: "O aprendiz que guarda uma confiança para cada especialista, corta essa confiança a cada erro e segue um especialista com chance igual à parte dele."
+tamanho do passo:
+  also: [tamanhos de passo, tamanho de passo]
+  kind: idea
+  tip: "O número que diz quanto uma rodada muda o aprendiz: até onde vai um passo, ou com que força se corta um especialista que errou."
+previsão:
+  also: [previsões]
+  kind: idea
+  only: ["21b"]
+  tip: "O que o aprendiz anuncia antes do rótulo: uma resposta, ou aqui a chance de dizer spam."
+otimização convexa online:
+  kind: idea
+  tip: "Um jogo de rodadas: você escolhe um vetor, depois vê uma perda convexa, depois paga essa perda."
+gradiente descendente online:
+  also: [Online Gradient Descent]
+  kind: idea
+  tip: "Depois de cada rodada, um passo pequeno contra a inclinação da perda que você acabou de pagar."
+projeção:
+  kind: idea
+  only: ["21b"]
+  tip: "Trazer um vetor que saiu do conjunto permitido de volta para o ponto mais próximo lá dentro."
+déficit:
+  kind: idea
+  only: ["21b"]
+  tip: "Quanto um vetor de comparação fica devendo para um score com sinal de 1, somado nas mensagens contadas."
+vetor de comparação:
+  kind: idea
+  tip: "Um vetor fixo contra o qual você mede o aprendiz. O aprendiz nunca vê esse vetor."
+  formal: Escrito \(\mathbf w^\star\).
+"symbol eta":
+  symbol: "η"
+  kind: symbol
+  only: ["21b"]
+  tip: "“Eta”: o tamanho do passo."
+"symbol pt":
+  symbol: "p_t"
+  kind: symbol
+  only: ["21b"]
+  tip: "A previsão na rodada t. Com moeda, a chance de dizer spam."
+"symbol w star":
+  tex: \mathbf w^\star
+  kind: symbol
+  only: ["21b"]
+  tip: "“w estrela”: o vetor fixo com que você se compara."
+"formula regret":
+  tex: \mathrm{Regret}_A(\mathcal H, T)
+  kind: symbol
+  tip: "Quanto o aprendiz A pode ficar atrás da melhor escolha em H em T rodadas, no pior caso."
+"formula sqrt bound":
+  tex: \sqrt{2 \log(d) \, T}
+  kind: symbol
+  only: ["21b"]
+  tip: "O teto do regret do Weighted-Majority com d especialistas e T rodadas."
+"formula beta":
+  tex: \beta = e^{-\eta}
+  kind: symbol
+  only: ["21b"]
+  tip: "A fatia da confiança que um especialista que errou guarda: tudo com eta zero, menos quando eta cresce."
+"formula beta m":
+  tex: \beta^{M^\star}
+  kind: symbol
+  only: ["21b"]
+  tip: "O que sobra da confiança do melhor especialista depois de um corte para cada erro dele."
+"formula slice v":
+  tex: e^{-\eta v_{t,i}}
+  kind: symbol
+  only: ["21b"]
+  tip: "A fatia da confiança que o especialista i guarda depois da rodada t: tudo com custo 0, menos com custo maior."
+"formula expected cost":
+  tex: \langle \mathbf w^{(t)}, \mathbf v_t \rangle
+  kind: symbol
+  only: ["21b"]
+  tip: "O que você espera pagar nesta rodada: o custo de cada especialista, ponderado pela sua chance de seguir esse especialista."
+"formula expected cost sum":
+  tex: \sum_i w_i^{(t)} v_{t,i}
+  kind: symbol
+  only: ["21b"]
+  tip: "O que você espera pagar nesta rodada: o custo de cada especialista, ponderado pela sua chance de seguir esse especialista."
+"formula eta star":
+  tex: \eta = \sqrt{2 \log(d)/T}
+  kind: symbol
+  only: ["21b"]
+  tip: "O tamanho do passo que iguala as duas partes da cota: menor nos jogos mais longos."
+"formula eta star ln":
+  tex: \eta = \sqrt{2 \ln d / T}
+  kind: symbol
+  only: ["21b"]
+  tip: "O tamanho do passo que iguala as duas partes da cota: menor nos jogos mais longos."
+"formula vote p":
+  tex: p_t = \sum_i w_i^{(t)} h_i(x_t)
+  kind: symbol
+  only: ["21b"]
+  tip: "A sua chance de dizer spam: o peso total das regras que dizem spam."
+"formula cost rule":
+  tex: v_{t,i} = |h_i(x_t) - y_t|
+  kind: symbol
+  only: ["21b"]
+  tip: "O custo da regra i na rodada t: 1 se ela errou a mensagem, 0 se acertou."
+"formula sublinear ratio":
+  tex: \mathrm{Regret}_A(\mathcal H, T)/T \to 0
+  kind: symbol
+  only: ["21b"]
+  tip: "O regret por rodada vai para zero conforme o jogo fica mais longo."
+"formula mistake sum":
+  tex: \sum_t |p_t - y_t|
+  kind: symbol
+  only: ["21b"]
+  tip: "O seu número esperado de erros, somado nas rodadas."
+"formula stretch":
+  tex: \ln(1/\beta)/(1-\beta)
+  kind: symbol
+  only: ["21b"]
+  tip: "Quanto cada erro do melhor especialista é esticado no seu teto. Perto de 1 num corte suave."
+"symbol beta":
+  symbol: "β"
+  kind: symbol
+  only: ["21b"]
+  tip: "“Beta”: a fatia da confiança que um especialista que errou guarda."
+"symbol w tilde":
+  tex: \tilde w
+  kind: symbol
+  only: ["21b"]
+  tip: "“w til”: a confiança bruta de um especialista, antes de dividir pelo total."

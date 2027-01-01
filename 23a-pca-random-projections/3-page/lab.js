@@ -143,7 +143,7 @@
       if (won(err)) found.add(st.mode);
       $('why').textContent = why(err);
       if (found.size === 2 && !done) { done = true; document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act1' })); }
-      canvas.setAttribute('aria-label', `Six messages and the chosen ${st.mode}. Total squared error ${f2(err)}.`);
+      canvas.setAttribute('aria-label', st.mode === 'line' ? `Six messages and the chosen line. Total squared error ${f2(err)}.` : `Six messages and the chosen plane. Total squared error ${f2(err)}.`);
       stage.resize();
     }
 

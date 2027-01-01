@@ -1,0 +1,203 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+proporção de links:
+  also: [proporções de links]
+  kind: mail
+  tip: "Quanto da mensagem é link, de 0 a 1. Em décimos, 3 quer dizer 0,3."
+score de pagamento:
+  kind: mail
+  tip: "O quanto a mensagem fala em pagar, de 0 a 1. Em décimos, 2 quer dizer 0,2."
+não supervisionado:
+  kind: idea
+  tip: "Aprender com mensagens que não têm rótulo."
+função de distância:
+  kind: idea
+  tip: "Uma regra que diz a distância entre duas mensagens."
+  formal: \(d : \mathcal X \times \mathcal X \to \mathbb R_+\), simétrica, com \(d(x, x) = 0\).
+função de similaridade:
+  kind: idea
+  tip: "Uma regra que diz o quanto duas mensagens se parecem. Quanto maior, mais parecidas."
+  formal: \(s : \mathcal X \times \mathcal X \to [0, 1]\), simétrica, com \(s(x, x) = 1\).
+cluster:
+  also: [clusters]
+  kind: idea
+  tip: "Um dos grupos de um agrupamento."
+partição:
+  also: [partições]
+  kind: idea
+  tip: "Uma divisão em grupos em que cada coisa cai em exatamente um."
+dendrograma:
+  kind: idea
+  tip: "Uma árvore que registra quais grupos foram grudados, e a que distância."
+linkage:
+  kind: idea
+  tip: "Clustering que começa com cada mensagem sozinha e vai grudando os dois grupos mais próximos."
+single linkage:
+  kind: idea
+  tip: "Linkage em que a distância entre dois grupos é a do par de mensagens mais próximo entre eles."
+max linkage:
+  kind: idea
+  tip: "Linkage em que a distância entre dois grupos é a do par de mensagens mais distante entre eles."
+average linkage:
+  kind: idea
+  tip: "Linkage em que a distância entre dois grupos é a média de todos os pares cruzados."
+regra de parada:
+  also: [regras de parada]
+  kind: idea
+  tip: "O que manda o linkage parar de grudar, para a árvore virar uma lista de grupos."
+árvore geradora:
+  also: [árvores geradoras]
+  kind: idea
+  tip: "O tanto de arestas que basta para ligar todos os pontos, sem nenhum ciclo."
+centro:
+  also: [centros, centroide]
+  kind: idea
+  only: ["22"]
+  tip: "O ponto que representa um grupo. No k-means, é a média das mensagens dele."
+custo k-means:
+  kind: idea
+  tip: "A distância total ao quadrado de cada mensagem até a média do grupo dela."
+  formal: \(\sum_{i=1}^k \sum_{x \in C_i} \|x - \mu(C_i)\|^2\), em que \(\mu(C_i)\) é a média de \(C_i\).
+algoritmo k-means:
+  also: [algoritmo de Lloyd]
+  kind: idea
+  tip: "Mande cada mensagem para o centro mais próximo, leve cada centro para a média do grupo e repita."
+ponto fixo:
+  kind: idea
+  tip: "Um estado em que rodar os passos de novo não muda nada."
+custo de atribuição:
+  kind: idea
+  tip: "A conta do k-means logo depois que as mensagens escolheram os centros, antes de os centros se mudarem."
+reinício:
+  also: [reinícios]
+  kind: idea
+  only: ["22"]
+  tip: "Mais uma execução do k-means, partindo de outras mensagens sorteadas. Você fica com a mais barata."
+função de clustering:
+  also: [funções de clustering]
+  kind: idea
+  tip: "Um método de clustering visto como função: entram pontos e as dissimilaridades entre eles, saem grupos."
+  formal: \(F(\mathcal X, d)\) é uma partição de \(\mathcal X\).
+dissimilaridade:
+  also: [dissimilaridades]
+  kind: idea
+  tip: "Uma função de distância que nunca dá zero entre dois pontos diferentes."
+  formal: \(d(x, y) = d(y, x)\), \(d(x, x) = 0\) e \(d(x, y) > 0\) para \(x \ne y\).
+invariância de escala:
+  also: [invariante à escala]
+  kind: idea
+  tip: "Mudar a unidade da distância não muda os grupos."
+riqueza:
+  kind: idea
+  only: ["22"]
+  tip: "Todo agrupamento possível sai para alguma escolha de distâncias."
+consistência:
+  kind: idea
+  only: ["22"]
+  tip: "Aperte os grupos que você achou e afaste um do outro, e os grupos achados continuam os mesmos."
+mudança consistente:
+  kind: idea
+  tip: "Distâncias novas: nenhuma maior dentro de um grupo, nenhuma menor entre grupos."
+corte:
+  kind: idea
+  only: ["22"]
+  tip: "O peso total das arestas que saem dos clusters."
+mincut:
+  kind: idea
+  tip: "O agrupamento de menor corte."
+RatioCut:
+  kind: idea
+  tip: "O peso que sai de cada cluster, dividido pelo tamanho dele, e tudo somado."
+grau:
+  kind: idea
+  only: ["22"]
+  tip: "O peso total das arestas de um vértice."
+laplaciano:
+  also: [laplaciano não normalizado]
+  kind: idea
+  tip: "Uma matriz montada a partir de um grafo: os graus na diagonal e, fora dela, menos os pesos das arestas."
+  formal: \(L = D - W\).
+informação mútua:
+  kind: idea
+  tip: "Quantos bits saber uma coisa conta, em média, sobre outra."
+gargalo de informação:
+  kind: idea
+  tip: "Agrupar de um jeito que o grupo esqueça qual era a coisa, mas guarde o que importa sobre ela."
+variável aleatória:
+  also: [variáveis aleatórias]
+  kind: idea
+  tip: "Algo cujo valor depende do acaso, como a contagem de erros da semana ou o grupo em que uma mensagem cai."
+"formula d":
+  tex: d(x, y)
+  kind: symbol
+  only: ["22"]
+  tip: "A distância entre a mensagem x e a mensagem y."
+"formula ci":
+  tex: C_i
+  kind: symbol
+  only: ["22"]
+  tip: "O cluster número i: um conjunto de mensagens."
+"formula cluster list":
+  tex: C = (C_1, \dots, C_k)
+  kind: symbol
+  only: ["22"]
+  tip: "Um clustering: a lista dos k grupos dele."
+"formula mean":
+  tex: \mu(C_i)
+  kind: symbol
+  only: ["22"]
+  tip: "A média do cluster i: o ponto médio das mensagens dele."
+"formula ct":
+  tex: C^{(t)}
+  kind: symbol
+  only: ["22"]
+  tip: "Os grupos do jeito que estão depois do passo de atribuição da iteração t."
+"formula ct-1":
+  tex: C^{(t-1)}
+  kind: symbol
+  only: ["22"]
+  tip: "Os grupos uma iteração antes."
+"formula mut":
+  tex: \mu_i^{(t-1)}
+  kind: symbol
+  only: ["22"]
+  tip: "O centro número i como a iteração t o encontra: a média do grupo antigo i, a não ser que esse grupo estivesse vazio."
+"formula f":
+  tex: F(\mathcal X, d)
+  kind: symbol
+  only: ["22"]
+  tip: "Os grupos que o método F faz a partir dos pontos e das dissimilaridades entre eles."
+"formula alphad":
+  tex: \alpha d
+  kind: symbol
+  only: ["22"]
+  tip: "As mesmas dissimilaridades, todas multiplicadas por α: uma troca de unidade."
+"formula dprime":
+  tex: d'
+  kind: symbol
+  only: ["22"]
+  tip: "Uma segunda dissimilaridade, que se lê “d linha”."
+"formula wrs":
+  tex: W_{r,s}
+  kind: symbol
+  only: ["22"]
+  tip: "O peso da aresta entre as mensagens r e s: o quanto elas se parecem."
+"formula vlv":
+  tex: v^\top L v
+  kind: symbol
+  only: ["22"]
+  tip: "Um número só: o desacordo ponderado dos valores v ao longo de todas as arestas."
+"symbol h matrix":
+  symbol: "H"
+  kind: symbol
+  only: ["22"]
+  tip: "Uma tabela com uma linha por mensagem e uma coluna por cluster, marcando quem está onde."
+time que rotula:
+  kind: mail
+  tip: "As pessoas que marcavam mensagens na mão, para haver com o que aprender."
+passo de atualização:
+  kind: idea
+  tip: "Leve cada centro para a média do grupo dele."
+"symbol domain":
+  symbol: "cal X"
+  kind: symbol
+  tip: "O conjunto de onde vêm as mensagens."

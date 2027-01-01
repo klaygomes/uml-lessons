@@ -1,0 +1,102 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+discriminativo:
+  also: [discriminativos, discriminativa]
+  kind: idea
+  tip: "Aprender só a dar bons rótulos, sem descrever como os exemplos surgem."
+generativo:
+  also: [generativos, generativa]
+  kind: idea
+  tip: "Aprender uma descrição de como os exemplos surgem e depois tirar os rótulos dela."
+parâmetro:
+  also: [parâmetros]
+  kind: idea
+  tip: "Um número que fixa o formato do modelo e que você estima a partir dos dados."
+modelo paramétrico:
+  also: [modelos paramétricos]
+  kind: idea
+  tip: "Uma família de distribuições, cada uma escolhida por um punhado de números."
+verossimilhança:
+  kind: idea
+  tip: "A probabilidade que um parâmetro dá aos dados que você viu, lida como a nota desse parâmetro."
+  formal: \(P_\theta[S]\), uma função de \(\theta\) com \(S\) parado. Para valores medidos, a densidade de \(S\).
+log-verossimilhança:
+  kind: idea
+  tip: "O logaritmo da verossimilhança: transforma um produto sobre os exemplos numa soma."
+  formal: \(L(S; \theta) = \log P_\theta[S]\).
+máxima verossimilhança:
+  kind: idea
+  tip: "Escolher os parâmetros com os quais os dados que você viu são os mais prováveis."
+estimador de máxima verossimilhança:
+  also: [MLE]
+  kind: idea
+  tip: "O parâmetro que deixa os dados que você viu mais prováveis."
+  formal: \(\hat\theta \in \operatorname{argmax}_\theta L(S; \theta)\).
+distribuição de Bernoulli:
+  also: [Bernoulli]
+  kind: idea
+  tip: "Uma moeda viciada: 1 com alguma probabilidade, senão 0."
+densidade:
+  kind: idea
+  tip: "Para valores medidos: uma curva cuja área sobre um intervalo é a chance de cair ali."
+gaussiana:
+  kind: idea
+  tip: "A distribuição em forma de sino, definida pelo centro e pela abertura."
+perda log:
+  kind: idea
+  tip: "O tamanho do susto do modelo com o que aconteceu: quanto mais probabilidade ele deu, menor a perda."
+  formal: \(\ell(\theta, x) = -\log P_\theta[x]\).
+nat:
+  also: [nats]
+  kind: idea
+  tip: "A unidade do susto quando o logaritmo é o natural."
+entropia:
+  kind: idea
+  tip: "O susto médio com o que é sorteado, mesmo quando você sabe as chances verdadeiras."
+  formal: \(H(P) = \sum_x P[x] \log \frac{1}{P[x]}\). A base do logaritmo define a unidade.
+entropia relativa:
+  also: [divergência de Kullback–Leibler]
+  kind: idea
+  tip: "O susto a mais por acreditar na distribuição errada. Nunca é negativa."
+  formal: \(D_{\mathrm{RE}}(P\|Q) = \sum_x P[x] \log \frac{P[x]}{Q[x]}\).
+pseudo-contagem:
+  also: [pseudo-contagens]
+  kind: idea
+  tip: "Uma observação de faz de conta somada às contagens de verdade, para nenhuma estimativa ser exatamente 0 nem 1."
+suavização add-one:
+  also: [regra de Laplace, add-one]
+  kind: idea
+  tip: "Contar como se você também tivesse visto um exemplo com a palavra e um sem."
+  formal: \((k + 1)/(m + 2)\).
+distribuição a priori:
+  also: [priori]
+  kind: idea
+  only: ["24a"]
+  tip: "O quanto cada valor do parâmetro parece plausível antes de ver qualquer dado."
+a posteriori:
+  also: [distribuição a posteriori, posteriori]
+  kind: idea
+  only: ["24a"]
+  tip: "O quanto cada valor do parâmetro é plausível depois de ver os dados."
+probabilidade preditiva:
+  kind: idea
+  tip: "A chance da próxima observação, na média sobre todo parâmetro que ainda é plausível."
+máximo a posteriori:
+  kind: idea
+  tip: "O parâmetro único mais plausível depois dos dados."
+naive Bayes:
+  kind: idea
+  tip: "Supor que as features são independentes quando o rótulo é conhecido e escolher o rótulo mais provável."
+  formal: \(\mathbb P[X = x \mid Y = y] = \prod_j \mathbb P[X_j = x_j \mid Y = y]\).
+score de comprimento:
+  also: [scores de comprimento]
+  kind: mail
+  tip: "O logaritmo natural do número de caracteres de uma mensagem."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  tip: "“Teta”: um parâmetro do modelo, o que você estima a partir dos dados."
+"symbol alpha":
+  symbol: "α"
+  kind: symbol
+  only: ["24a"]
+  tip: "“Alfa”: quantos exemplos de faz de conta de cada tipo você soma às contagens."

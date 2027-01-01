@@ -1,0 +1,96 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+rodada:
+  also: [rodadas]
+  kind: idea
+  only: ["21a", "21b"]
+  tip: "Uma volta do ciclo: chega uma mensagem, o aprendiz faz a previsão, o rótulo é revelado e o aprendiz se atualiza."
+previsão:
+  also: [previsões]
+  kind: idea
+  only: ["21a", "21b"]
+  tip: "O rótulo que o aprendiz anuncia antes de saber qual é o certo."
+aprendiz online:
+  also: [aprendizes online]
+  kind: idea
+  tip: "Um aprendiz que rotula cada mensagem na hora em que ela chega, usando só o que aconteceu nas anteriores."
+adversário:
+  kind: idea
+  only: ["21a", "21b"]
+  tip: "Quem escolhe cada mensagem e, depois de ver a sua previsão, o rótulo dela, tentando fazer você errar."
+realizabilidade:
+  also: [realizável, realizáveis]
+  kind: idea
+  tip: "Alguma regra da sua classe nunca erra nas mensagens que precisa rotular."
+  formal: Alguma \(h \in \mathcal H\) concorda com todos os rótulos. No jogo online, \(y_t = h(x_t)\) em todas as rodadas; com mensagens novas sorteadas ao acaso, o risco verdadeiro dela é 0.
+espaço de versões:
+  kind: idea
+  tip: "As regras que concordaram com todos os rótulos até agora."
+  formal: \(V_t = \{h \in \mathcal H : h(x_s) = y_s \text{ para todo } s < t\}\).
+cota de erros:
+  also: [cotas de erros]
+  kind: idea
+  tip: "Um teto para o número de vezes que um aprendiz pode errar, para sempre, quaisquer que sejam as mensagens, desde que uma regra da classe dele concorde com todos os rótulos."
+aprendível online:
+  kind: idea
+  tip: "Algum aprendiz online tem uma cota de erros para a classe, com rótulos que uma das regras dela atende."
+Consistent:
+  kind: idea
+  only: ["21a", "21b"]
+  tip: "O aprendiz que guarda as regras que sobreviveram e segue uma delas."
+Halving:
+  kind: idea
+  tip: "O aprendiz que põe as regras sobreviventes para votar e segue a maioria."
+SOA:
+  also: [Standard Optimal Algorithm]
+  kind: idea
+  tip: "O aprendiz que segue o lado das regras sobreviventes que tem a árvore fragmentada mais funda."
+  formal: Prevê o \(r\) com maior \(\mathrm{Ldim}(\{h \in V_t : h(x_t) = r\})\), e no empate prevê 1.
+árvore binária:
+  also: [árvores binárias]
+  kind: idea
+  only: ["21a", "21b"]
+  tip: "Aqui, um plano com ramos: cada nó guarda uma mensagem, e o rótulo decide se você vai para a esquerda ou para a direita."
+árvore fragmentada:
+  also: [árvores fragmentadas]
+  kind: idea
+  tip: "Um plano de mensagens em que toda sequência possível de rótulos é atendida por alguma regra da classe."
+dimensão de Littlestone:
+  kind: idea
+  tip: "Quantas rodadas seguidas um adversário consegue planejar contradizer qualquer aprendiz enquanto alguma regra ainda concorda com todos os rótulos que ele deu."
+  formal: A maior profundidade de uma árvore fragmentada por \(\mathcal H\).
+"formula ldim":
+  tex: \mathrm{Ldim}(\mathcal H)
+  kind: symbol
+  tip: "A dimensão de Littlestone da classe H."
+"formula mas":
+  tex: M_A(S)
+  kind: symbol
+  tip: "O número de erros que o aprendiz A comete na sequência S."
+"formula mah":
+  tex: M_A(\mathcal H)
+  kind: symbol
+  tip: "O máximo de erros que um adversário honesto consegue forçar no aprendiz A quando a verdade está em H."
+"symbol pt":
+  symbol: "p_t"
+  kind: symbol
+  only: ["21a", "21b"]
+  tip: "A previsão na rodada t."
+"symbol yt":
+  symbol: "y_t"
+  kind: symbol
+  only: ["21a", "21b"]
+  tip: "O rótulo verdadeiro, revelado na rodada t."
+"symbol xt":
+  symbol: "x_t"
+  kind: symbol
+  only: ["21a", "21b"]
+  tip: "A mensagem que chega na rodada t."
+"symbol vt":
+  symbol: "V_t"
+  kind: symbol
+  only: ["21a", "21b"]
+  tip: "O espaço de versões no começo da rodada t: as regras que ainda estão de pé."
+aprendiz:
+  also: [aprendizes]
+  kind: idea
+  tip: "O programa que aprende com mensagens rotuladas e devolve as respostas dele: uma regra inteira, ou um palpite de cada vez."

@@ -7,9 +7,9 @@ On Monday the whole labelling team quit, all at once, for a better-paid job with
 How hard can it be? You have two scores for every message, the **link share** (how much of it is links) and the **payment score** (how much it talks about paying). Both run from 0 to 1, and to keep the arithmetic clean we’ll write them in tenths: a link share of 3 means 0.3. You pick twelve messages, number them, and ask three engineers to split them into two groups. Here they are on the two scores:
 
 ```
-payment 2:    7    8    9   10   11   12
-payment 0:    1    2    3    4    5    6
-link share:   0    1    2    3    4    5
+payment 2:  7  8  9 10 11 12
+payment 0:  1  2  3  4  5  6
+link share: 0  1  2  3  4  5
 ```
 
 Neighbors in a row are 1 apart, and the two rows are 2 apart.
@@ -127,9 +127,9 @@ A tree isn’t a partition yet. To get one you need a **stopping rule**, and the
 Now we can catch the third engineer. He ran max linkage down to two groups on the twelve messages. That input is full of ties, and breaking them in list order, he got eight messages against four. Here is his split, with a letter for each group:
 
 ```
-payment 2:    A    A    A    A    B    B
-payment 0:    A    A    A    A    B    B
-link share:   0    1    2    3    4    5
+payment 2:  A  A  A  A  B  B
+payment 0:  A  A  A  A  B  B
+link share: 0  1  2  3  4  5
 ```
 
 The first engineer had run single linkage: each row is a chain of steps of 1, so it glues both rows completely before it ever jumps the gap of 2.
