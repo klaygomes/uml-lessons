@@ -1,0 +1,60 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+certificado:
+  also: [certificados, certificada, certificado, certificar]
+  kind: idea
+  tip: "Uma afirmação provada, e não só medida. A prova diz quando ela vale, e pode deixar de fora um raro sorteio azarado."
+teto:
+  also: [tetos]
+  kind: idea
+  only: ["28"]
+  not: ["teto para a sorte"]
+  tip: "Uma quantidade de rótulos que está provado que basta, para um aprendiz."
+  formal: Uma cota superior da complexidade amostral.
+piso:
+  also: [pisos]
+  kind: idea
+  only: ["28"]
+  not: ["piso do lema", "piso provado"]
+  tip: "Uma quantidade de rótulos abaixo da qual todo aprendiz falha vezes demais em alguma distribuição."
+  formal: Uma cota inferior da complexidade amostral.
+sobreposição:
+  kind: idea
+  only: ["28"]
+  tip: "Passe por toda lista possível de rótulos, pegue a menor das duas chances dela e some."
+  formal: \(\sum_y \min(P_1(y), P_0(y))\).
+amostra fantasma:
+  kind: idea
+  tip: "Um segundo lote de exemplos que só existe na prova. Ninguém coleta."
+ε-rede:
+  also: [ε-redes, ε-net]
+  kind: idea
+  tip: "Pontos que acertam todo conjunto da classe que tem probabilidade ε ou mais."
+região de erro:
+  also: [regiões de erro]
+  kind: idea
+  tip: "As mensagens que uma regra erra: onde ela e a verdade discordam."
+  formal: A diferença simétrica \(h \,\triangle\, c\).
+erro de estimação:
+  kind: idea
+  tip: "O quanto a regra do aprendiz é pior que a melhor regra da classe, as duas julgadas em exemplos novos."
+  formal: \(L_{\mathcal D}(A(S)) - \min_{h \in \mathcal H} L_{\mathcal D}(h)\).
+"formula m eps squared":
+  tex: m\varepsilon^2
+  kind: symbol
+  only: ["28"]
+  tip: "A quantidade de rótulos vezes o quadrado da diferença entre os dois mundos. Só isso fixa o piso de quantas vezes qualquer regra tem que errar."
+"formula d over rho squared":
+  tex: d/\rho^2
+  kind: symbol
+  only: ["28"]
+  tip: "Para cada moeda, uns 1/ρ² rótulos; são d moedas ao todo."
+"formula mistake region":
+  tex: h \,\triangle\, c
+  kind: symbol
+  only: ["28"]
+  tip: "As mensagens em que h e a regra verdadeira c discordam."
+"formula d over eps squared":
+  tex: d/\varepsilon^2
+  kind: symbol
+  only: ["28"]
+  tip: "A dimensão VC sobre a acurácia ao quadrado: o formato do preço do e-mail com ruído."

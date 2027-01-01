@@ -1,0 +1,161 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+vetor de scores:
+  also: [vetores de scores]
+  kind: idea
+  tip: "Os scores que um ajuste dá às suas mensagens, numa lista."
+  formal: \((s(x_1), \dots, s(x_m)) \in \mathbb R^m\).
+conjunto de scores:
+  kind: idea
+  only: ["27"]
+  tip: "Todos os vetores de scores que a classe consegue produzir nas suas mensagens."
+representante:
+  also: [representantes]
+  kind: idea
+  only: ["27"]
+  tip: "Um ponto substituto que cuida de tudo o que está perto dele. Não precisa vir da classe."
+cobertura:
+  also: [coberturas, r-cobertura]
+  kind: idea
+  only: ["27", "28", "29"]
+  tip: "Um conjunto de representantes tal que todo membro do conjunto coberto está a no máximo r de um deles."
+número de cobertura:
+  also: [números de cobertura]
+  kind: idea
+  tip: "A menor quantidade de representantes que deixa todo membro do conjunto a no máximo r de um deles."
+  formal: \(N(r, A)\), o tamanho da menor \(r\)-cobertura.
+raio:
+  kind: idea
+  only: ["27"]
+  not: ["um raio", "disco inteiro de raio", "disco de raio"]
+  tip: "Até onde um representante alcança: tudo o que está a essa distância fica coberto."
+subespaço:
+  kind: idea
+  tip: "Um pedaço plano que passa pelo zero, como uma reta ou um plano, dentro de um espaço maior."
+dimensão:
+  kind: idea
+  only: ["27"]
+  tip: "A quantidade de direções separadas num pedaço plano: 2 numa folha."
+encadeamento:
+  kind: idea
+  tip: "Chegar a um ponto por coberturas cada vez mais finas, um pulo curto de cada vez."
+elo:
+  also: [elos]
+  kind: idea
+  only: ["27"]
+  tip: "Um pulo da corrente: da parada de um nível até a parada do nível seguinte, mais fino."
+profundidade:
+  kind: idea
+  only: ["27"]
+  tip: "Quantos níveis a corrente desce."
+"formula covering number":
+  tex: N(r, A)
+  kind: symbol
+  tip: "A menor quantidade de representantes que cobre A no raio r."
+"formula rademacher":
+  tex: R(A)
+  kind: symbol
+  tip: "O quanto o melhor membro de A acompanha sorteios de cara ou coroa, na média, por mensagem."
+ε-representativa:
+  kind: idea
+  tip: "Uma sequência de treino em que nenhuma hipótese da classe foge do risco verdadeiro por mais que ε."
+  formal: \(|L_S(h) - L_{\mathcal D}(h)| \le \varepsilon\) para cada \(h \in \mathcal H\).
+"formula radius c":
+  tex: c
+  kind: symbol
+  only: ["27"]
+  tip: "Uma cota para a distância de todo vetor de scores até um ponto central; com o centro no zero, para o comprimento dele."
+"formula root m":
+  tex: c = \sqrt m
+  kind: symbol
+  only: ["27"]
+  tip: "Todo vetor de scores tem comprimento no máximo a raiz quadrada do número de mensagens."
+"formula sigma":
+  tex: \sigma
+  kind: symbol
+  only: ["27"]
+  tip: "Os sorteios de cara ou coroa, um +1 ou −1 para cada mensagem."
+"formula signed sum":
+  tex: \langle \sigma, a \rangle
+  kind: symbol
+  only: ["27"]
+  tip: "A soma com sinais: cada score vezes a moeda dele, tudo somado."
+"formula best vector":
+  tex: a^*
+  kind: symbol
+  only: ["27"]
+  tip: "O vetor de scores que melhor acompanha este sorteio."
+"formula stop":
+  tex: b^{(k)}
+  kind: symbol
+  only: ["27"]
+  tip: "A parada do nível k: o representante mais próximo de a*."
+"formula link formula":
+  tex: b^{(k)} - b^{(k-1)}
+  kind: symbol
+  only: ["27"]
+  tip: "Um pulo: da parada do nível k−1 até a parada do nível k."
+"formula list size":
+  tex: N_k
+  kind: symbol
+  only: ["27"]
+  tip: "Quantos representantes a lista do nível k tem."
+"formula pairs":
+  tex: N_k^2
+  kind: symbol
+  only: ["27"]
+  tip: "Todo par de uma parada do nível k e uma do nível k−1: no máximo essa quantidade de pulos."
+"formula level radius":
+  tex: c/2^k
+  kind: symbol
+  only: ["27"]
+  tip: "O raio no nível k: c cortado pela metade k vezes."
+"formula link limit":
+  tex: 3c/2^k
+  kind: symbol
+  only: ["27"]
+  tip: "O maior tamanho de um pulo no nível k: os dois raios somados, c/2^k e o dobro disso."
+"formula pair price":
+  tex: \sqrt{2 \log (N_k^2)}
+  kind: symbol
+  only: ["27"]
+  tip: "O preço do Massart para uma lista dessa quantidade de pulos."
+"formula toll":
+  tex: 6c\, 2^{-k} \sqrt{\log N_k} / m
+  kind: symbol
+  only: ["27"]
+  tip: "O que o nível k soma à cota."
+"formula last error":
+  tex: c\,2^{-M}/\sqrt m
+  kind: symbol
+  only: ["27"]
+  tip: "O que o último arredondamento soma à cota."
+"formula center":
+  tex: \bar a
+  kind: symbol
+  only: ["27"]
+  tip: "Um ponto do qual todo vetor de scores está a no máximo c; a viagem começa ali."
+"formula feature one":
+  tex: \psi_1
+  kind: symbol
+  only: ["27"]
+  tip: "O primeiro número lido de cada mensagem."
+"formula feature two":
+  tex: \psi_2
+  kind: symbol
+  only: ["27"]
+  tip: "O segundo número lido de cada mensagem."
+"formula dim":
+  tex: d
+  kind: symbol
+  only: ["27"]
+  tip: "A quantidade de direções separadas em que os vetores de scores se espalham."
+"formula depth M":
+  tex: M
+  kind: symbol
+  only: ["27"]
+  tip: "O número de níveis que a corrente desce."
+"formula radius r":
+  tex: r
+  kind: symbol
+  only: ["27"]
+  tip: "Até onde um representante alcança."
