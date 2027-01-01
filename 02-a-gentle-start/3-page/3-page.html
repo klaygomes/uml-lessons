@@ -1796,12 +1796,12 @@ window.Kit = (() => {
       const parts = [];
       if (run) {
         const cons = run.consistent !== undefined ? `consistent: ${run.consistent} of ${run.size}` : 'consistent with every example';
-        parts.push(line(`${cls.name} · ${num(run.m)} labels · ${cons} · returns ${run.name}`));
+        parts.push(line(`${cls.name} · labels: ${num(run.m)} · ${cons} · returns ${run.name}`));
         parts.push(line('empirical risk ', run.ls > 0 ? { changed: pct(run.ls) } : '0', ' · true risk ', st.solved ? { ok: riskText(run.risk) } : run.risk >= 0.01 ? { changed: riskText(run.risk) } : riskText(run.risk)));
         const g = !CLASSES[run.cls].contains ? 'guarantee: holds only if the rule is in the class'
           : `guarantee: |H|e^{−εm} = ${bigText(run.logBound)} ${run.covered ? '≤' : '>'} δ = ${delta}`;
         parts.push(line(g, st.solved ? { ok: ' · covered, within budget' } : run.covered ? { changed: ' · covered, over budget' } : CLASSES[run.cls].contains ? { changed: ' · not covered' } : ''));
-      } else parts.push(line(`${cls.name} · ${num(st.labels)} labels · not run yet`));
+      } else parts.push(line(`${cls.name} · labels: ${num(st.labels)} · not run yet`));
       $('result').replaceChildren(...parts);
       $('why').replaceChildren(frag(fixWhy()));
       host.querySelectorAll('[data-note]').forEach(el => { el.hidden = el.dataset.note !== st.cls; });
@@ -1816,7 +1816,7 @@ window.Kit = (() => {
         document.dispatchEvent(new CustomEvent('k:solved', { detail: 'act2' }));
       }
       $('stage').setAttribute('aria-label', run
-        ? `${cls.name}, ${num(run.m)} labels: ERM returns ${run.name}, empirical risk ${pct(run.ls)}, wrong on ${num(run.freshWrong)} of 1,000 fresh messages.`
+        ? `${cls.name}, labels: ${num(run.m)}. ERM returns ${run.name}, empirical risk ${pct(run.ls)}, wrong on ${num(run.freshWrong)} of 1,000 fresh messages.`
         : `${cls.name}: no labels yet.`);
     }
 

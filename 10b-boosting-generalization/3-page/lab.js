@@ -132,7 +132,7 @@
       } else if (c > T) {
         head = `Out of reach: ${lab} has ${c} sign changes. Between two neighboring messages the score changes only where a threshold sits, so ${T} ${T === 1 ? 'stump allows' : 'stumps allow'} at most ${T} ${T === 1 ? 'change' : 'changes'}.`;
       } else {
-        head = `Out of reach: ${lab} has exactly ${T} sign changes, so all ${T} stumps must sit at the changes, and then the two ends get opposite signs or both keep. This labelling starts and ends with junk.`;
+        head = `Out of reach: ${lab} has exactly ${T} sign changes, so every stump must sit at a change, and then the two ends get opposite signs or both keep. This labelling starts and ends with junk.`;
       }
       const sh = k === 2 ** n ? ` Shattered: all ${2 ** n} labellings of ${n} ${n === 1 ? 'message' : 'messages'} are drawn.` : ` ${num(k)} of the ${2 ** n} labellings can be drawn.`;
       const vc = T % 2 ? T + 1 : T;

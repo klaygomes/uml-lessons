@@ -103,7 +103,7 @@
  "lab.js|m = ${0}, empirical risk of h_F ${1}, ERM returns h_${2}": "m = ${0}, risco empírico da h_F ${1}, o ERM devolve h_${2}",
  "lab.js|Pinned this run: ${0}. Move m or press Resample to compare.": "Rodada fixada: ${0}. Mexa em m ou aperte “Sortear de novo” para comparar.",
  "lab.js|Pinned: m = ${0}, empirical risk of h_F ${1}, ERM returned h_${2}. Now: ${3}.": "Fixado: m = ${0}, risco empírico da h_F ${1}, o ERM devolveu h_${2}. Agora: ${3}.",
- "lab.js|With ${0} examples the empirical risks are ${1} against true risks 0.175, 0.425, 0.425 and 0.5; ERM returns h${2}.": "m = ${0}. Os riscos empíricos são ${1}, contra os riscos verdadeiros 0,175, 0,425, 0,425 e 0,5; o ERM devolve h${2}.",
+ "lab.js|At m = ${0} the empirical risks are ${1} against true risks 0.175, 0.425, 0.425 and 0.5; ERM returns h${2}.": "m = ${0}. Os riscos empíricos são ${1}, contra os riscos verdadeiros 0,175; 0,425; 0,425 e 0,5; o ERM devolve h${2}.",
  "lab.js|Four one-feature hypotheses, their risks hidden until you predict.": "Quatro hipóteses de uma feature, com os riscos escondidos até o seu palpite.",
  "lab.js|Answer the question above to unlock the controls.": "Responda à pergunta aí em cima para liberar os controles.",
  "lab.js|Choose a class and a label budget, then press “Run 1,000 trials”.": "Escolha uma classe e um orçamento de rótulos, e aperte “Rodar 1.000 vezes”.",

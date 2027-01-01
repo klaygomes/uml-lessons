@@ -15,7 +15,7 @@ So what does one more round cost you in what you can promise? And how many round
 ::: fold Rusty on lesson 10a? The five things you need
 - **Labels.** Junk is \(+1\) and keep is \(-1\). The sign function answers only those two: \(\operatorname{sign}(u) = +1\) if \(u > 0\) and \(-1\) otherwise, so \(\operatorname{sign}(0) = -1\).
 - **Decision stumps.** A stump looks at one word count and compares it with a threshold: \(h_{j, \theta, b}(x) = b \cdot \operatorname{sign}(x_j - \theta)\). On a line it is \(x \mapsto b \cdot \operatorname{sign}(x - \theta)\). The stumps are the **base class** \(B\), and finding the best one under any weights on the examples (ERM over \(B\)) is fast.
-- **AdaBoost** runs \(T\) rounds. Round \(t\) picks a stump \(h_t\) with weighted error \(\varepsilon_t\) and gives it the vote \(w_t = \tfrac12 \log(1/\varepsilon_t - 1)\). The filter is \(h_s(x) = \operatorname{sign}\big(\sum_{t=1}^T w_t h_t(x)\big)\).
+- **AdaBoost** runs \(T\) rounds. Round \(t\) picks a stump \(h_t\) with weighted risk \(\varepsilon_t\) and gives it the vote \(w_t = \tfrac12 \log(1/\varepsilon_t - 1)\). The filter is \(h_s(x) = \operatorname{sign}\big(\sum_{t=1}^T w_t h_t(x)\big)\).
 - **The theorem.** If every round has \(\varepsilon_t \le \tfrac12 - \gamma\), then \(L_S(h_s) \le Z_T \le e^{-2\gamma^2 T}\), where \(Z_T = \prod_{t=1}^T 2\sqrt{\varepsilon_t(1 - \varepsilon_t)}\). \(Z_T\) falls every round; the empirical risk need not.
 - **The mail.** Ten word counts, each from 0 to 5: “free”, “win”, “click”, “offer”, “cash”, “now”, “prize”, “urgent”, “meeting”, “lunch”. A message is junk exactly when the first eight add up to at least 21. You train on 20,000 labelled messages, and the lab keeps 50,000 fresh ones aside.
 :::

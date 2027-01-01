@@ -336,7 +336,7 @@
         if (n === 2) return `Two dots: ${count}, shattered. An interval can cover neither dot, either one, or both.`;
         if (n === 3) return `Three dots: ${count}. The missing one is junk, keep, junk: an interval that holds two dots holds everything between them. So the VC dimension of intervals is 2.`;
         if (n === 4) return `Above the VC dimension: ${count}. The made labellings are the ones whose junk dots sit next to each other, plus all keep.`;
-        return `The far end: ${count}. Each new dot adds as many labellings as there are places for the interval to end at it, while the total doubles.`;
+        return `The far end: ${count}. Each new dot adds as many labellings as there are starting points for an interval that ends at it, while the total doubles.`;
       }
       if (n === 1) return `${count}: shattered. A rectangle around the dot says junk, one far from it says keep.`;
       if (n <= 3) return shattered ? `${count}: shattered. Fewer dots than the VC dimension, so a spread-out placement works; three dots in one straight row would not.` : `${count}: this placement is not shattered. Move one dot out of the box of the others: a dot inside the box of the others cannot be left out when they are all junk.`;
@@ -381,7 +381,7 @@
       $('why').textContent = !st.predicted ? 'Answer the question above to open the lab. The dots are set up for it: intervals on four scores.'
         : busy() ? 'Searching the class: one hypothesis per gap between the dots…' : regionText();
       canvas.setAttribute('aria-label', !st.predicted ? 'Four dots on the score line; the labellings are hidden until you predict.'
-        : `${TITLE[st.cls]} on ${n} dots at ${plane() ? P.map(([x, y]) => `(${f2(x)}, ${f2(y)})`).join(', ') : P.map(f2).join(', ')}. ${done ? `${set.size} of ${all} labellings made. You ask for ${vec(st.ys)}, which ${ok ? 'is' : 'is not'} made.` : 'Searching.'} Arrow keys move the selected dot, space switches its label.`);
+        : `${TITLE[st.cls]}, dots: ${n}, at ${plane() ? P.map(([x, y]) => `(${f2(x)}, ${f2(y)})`).join(', ') : P.map(f2).join(', ')}. ${done ? `${set.size} of ${all} labellings made. You ask for ${vec(st.ys)}, which ${ok ? 'is' : 'is not'} made.` : 'Searching.'} Arrow keys move the selected dot, space switches its label.`);
     }
 
     function certNodes(m) {

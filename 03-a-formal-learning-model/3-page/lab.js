@@ -255,7 +255,7 @@
           : `Pinned: m = ${num(P.m)}, empirical risk of h_F ${r3(P.ls[0])}, ERM returned h_${NAMES[P.k]}. Now: ${now}.`);
       }
       $('stage').setAttribute('aria-label', shown
-        ? `With ${num(st.m)} examples the empirical risks are ${NAMES.split('').map((ch, j) => `h${ch} ${r3(v.ls[j])}`).join(', ')} against true risks 0.175, 0.425, 0.425 and 0.5; ERM returns h${NAMES[v.k]}.`
+        ? `At m = ${num(st.m)} the empirical risks are ${NAMES.split('').map((ch, j) => `h${ch} ${r3(v.ls[j])}`).join(', ')} against true risks 0.175, 0.425, 0.425 and 0.5; ERM returns h${NAMES[v.k]}.`
         : 'Four one-feature hypotheses, their risks hidden until you predict.');
     }
 

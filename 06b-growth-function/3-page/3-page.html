@@ -2399,12 +2399,12 @@ window.Kit = (() => {
       $('compare').hidden = !st.pinned || !st.predicted;
       if (st.pinned) {
         const P = st.pinned, same = P.cls === st.cls && P.m === m;
-        rich($('compare'), same ? `Pinned: ${NAME[P.cls]}, ${P.m} points, ${num(P.count)} labellings. Change the class or m to compare.`
-          : `Pinned: ${NAME[P.cls]}, ${P.m} points, ${num(P.count)} labellings. Now: ${NAME[st.cls]}, ${m} points, ${num(n)} labellings.`);
+        rich($('compare'), same ? `Pinned: ${NAME[P.cls]}, m = ${P.m}, ${num(P.count)} labellings. Change the class or m to compare.`
+          : `Pinned: ${NAME[P.cls]}, m = ${P.m}, ${num(P.count)} labellings. Now: ${NAME[st.cls]}, m = ${m}, ${num(n)} labellings.`);
       }
       $('stage').setAttribute('aria-label', shown
-        ? `Tree of the labellings of ${m} points by ${NAME[st.cls]}: ${num(n)} leaves. ${st.ceil ? `Sauer’s sum ${sa === null ? 'does not apply' : num(sa)}, ` : ''}2 to the ${m} is ${num(2 ** m)}.`
-        : `${m} points on the score line; the tree is hidden until you predict.`);
+        ? `Tree of the labellings by ${NAME[st.cls]} at m = ${m}: ${num(n)} leaves. ${st.ceil ? `Sauer’s sum ${sa === null ? 'does not apply' : num(sa)}, ` : ''}2 to the ${m} is ${num(2 ** m)}.`
+        : `Points on the score line: ${m}. The tree is hidden until you predict.`);
     }
 
     function fixWhy() {

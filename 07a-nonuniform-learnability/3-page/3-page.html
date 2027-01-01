@@ -1804,12 +1804,12 @@ window.LAB_DATA = {"explore":[{"seed":7,"runs":{"30":[{"wrong":8,"ship":"((); 1)
       } else {
         $('result').replaceChildren(
           div([`Cap ${st.cap} · ${num(m())} labels · ${num(SIZES[st.cap])} lists searched`]),
-          div(['smallest empirical risk ', ['span', `${f3(I.ls)} (${I.wrong}/${num(I.m)})`, 'num'], ` · ${num(I.ties)} tied · true risks `, ['span', I.lo === I.hi ? f3(I.lo) : `${f3(I.lo)} to ${f3(I.hi)}`, I.hi > 0.2 ? 'num changed' : 'num']]),
+          div(['smallest empirical risk ', ['span', `${f3(I.ls)} (${I.wrong}/${num(I.m)})`, 'num'], ` · lists tied: ${num(I.ties)} · true risks `, ['span', I.lo === I.hi ? f3(I.lo) : `${f3(I.lo)} to ${f3(I.hi)}`, I.hi > 0.2 ? 'num changed' : 'num']]),
           div(['gap with the whole δ ', ['span', f3(I.g), 'num'], ' · bound ', ['span', f3(I.b), 'num']]));
         $('why').textContent = exploreWhy(I);
       }
       canvas.setAttribute('aria-label', !st.predicted ? 'Six columns for size caps 1 to 6 on a risk axis; the lists are hidden until you predict.'
-        : `Cap ${st.cap} at ${num(I.m)} labels: smallest empirical risk ${f3(I.ls)}, ${I.ties} tied lists with true risks ${f3(I.lo)} to ${f3(I.hi)}, gap ${f3(I.g)}, bound ${f3(I.b)}. The whole budget sits on cap ${st.cap}.`);
+        : `Cap ${st.cap} at ${num(I.m)} labels: smallest empirical risk ${f3(I.ls)}, lists tied for it: ${I.ties}, lowest true risk ${f3(I.lo)}, highest ${f3(I.hi)}, gap ${f3(I.g)}, bound ${f3(I.b)}. The whole budget sits on cap ${st.cap}.`);
     }
 
     function sumW() { return st.w.slice(1).reduce((a, b) => a + b, 0); }
