@@ -17,6 +17,7 @@ programa quadrático:
   formal: Um objetivo quadrático com restrições de desigualdade linear. Dá para resolver com eficiência quando o objetivo é convexo.
 homogêneo:
   kind: idea
+  not: ["não homogêneo"]
   tip: "Sem termo de viés: a reta passa pela origem."
   formal: \(\mathbf x \mapsto \operatorname{sign}(\langle \mathbf w, \mathbf x \rangle)\).
 raio:

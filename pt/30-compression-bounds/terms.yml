@@ -1,0 +1,112 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+esquema de compressão:
+  also: [esquemas de compressão]
+  kind: idea
+  tip: "Um jeito de escolher uns poucos exemplos de treino, mais um jeito de reconstruir com eles uma regra que se sai, em todos os exemplos de treino, tão bem quanto a classe consegue."
+  formal: \(\kappa: \mathcal Z^m \to [m]^k\) e \(B: \mathcal Z^k \to \mathcal H\), com \(B(S_{\kappa(S)})\) consistente em \(S\) realizável, ou um ERM em qualquer \(S\).
+cota de compressão:
+  also: [cotas de compressão]
+  kind: idea
+  tip: "Um teto para o risco verdadeiro de uma regra que pode ser reconstruída com uns poucos exemplos de treino, julgada pelos outros."
+sobras:
+  also: [sobra]
+  kind: idea
+  only: ["30"]
+  tip: "Os exemplos de treino cujas posições não estão na lista guardada."
+  formal: A lição chama a sequência deles de \(V\), e o erro neles de \(L_V\).
+reconstrutor:
+  kind: idea
+  tip: "A função que monta uma regra só com os exemplos guardados."
+  formal: A função de reconstrução \(B: \mathcal Z^k \to \mathcal H\).
+seletor:
+  kind: idea
+  tip: "A função que lê todo o e-mail de treino e anota quais posições guardar."
+  formal: A função de compressão \(\kappa\).
+desigualdade de Bernstein:
+  also: [Bernstein]
+  kind: idea
+  tip: "Uma cota para o quanto uma soma de números pequenos e independentes se afasta da média, usando o quanto eles de fato variam."
+fecho convexo:
+  kind: idea
+  tip: "Todas as médias ponderadas de um conjunto de pontos: o formato que um elástico faz em volta deles."
+monômio:
+  also: [monômios]
+  kind: idea
+  tip: "Um produto de coordenadas, como x₁ vezes x₃ ao quadrado."
+"symbol kappa":
+  symbol: "κ"
+  kind: symbol
+  tip: "“Capa”: o seletor, que transforma uma sequência de treino numa lista de posições."
+  only: ["30"]
+"symbol B":
+  tex: B
+  kind: symbol
+  only: ["30"]
+  tip: "O reconstrutor: entram os exemplos guardados, sai uma regra."
+"symbol S I":
+  symbol: "S_I"
+  kind: symbol
+  only: ["30"]
+  tip: "“S índice I”: os exemplos das posições listadas em I."
+"symbol lists":
+  symbol: "[ m ]^k"
+  kind: symbol
+  only: ["30"]
+  tip: "Todas as listas de k posições, cada uma de 1 a m, com repetições permitidas. São m elevado a k."
+"symbol V":
+  tex: V
+  kind: symbol
+  only: ["30"]
+  tip: "Os exemplos que sobraram."
+"symbol L V":
+  symbol: "L_V"
+  kind: symbol
+  only: ["30"]
+  tip: "“L índice V”: a parcela das sobras que a regra erra."
+"symbol A S":
+  tex: A(S)
+  kind: symbol
+  only: ["30"]
+  tip: "A regra que o aprendiz A devolve depois de treinar em S."
+"formula kappa":
+  tex: \kappa: \mathcal Z^m \to [m]^k
+  kind: symbol
+  only: ["30"]
+  tip: "O seletor recebe m exemplos e devolve uma lista de k posições."
+eliminação gaussiana:
+  kind: idea
+  tip: "O método da escola para resolver equações lineares: tirar uma incógnita de cada vez."
+combinação convexa:
+  also: [combinações convexas]
+  kind: idea
+  tip: "Uma média ponderada de pontos: as parcelas nunca são negativas e somam 1."
+"formula fooled":
+  tex: m^k (1-\varepsilon)^{m-k}
+  kind: symbol
+  only: ["30"]
+  tip: "O máximo que a chance de ser enganado pode ser: o número de listas vezes a chance de uma regra ruim passar no exame."
+"formula pass":
+  tex: (1-\varepsilon)^{9996}
+  kind: symbol
+  only: ["30"]
+  tip: "A chance de uma regra que erra com chance ε mesmo assim acertar 9.996 mensagens novas seguidas, no máximo."
+"formula draw":
+  tex: S \sim \mathcal D^m
+  kind: symbol
+  only: ["30"]
+  tip: "S são m exemplos sorteados de D de forma independente."
+"formula rebuilt":
+  tex: A(S) = B(S_I)
+  kind: symbol
+  only: ["30"]
+  tip: "A regra que o aprendiz devolve é o que o reconstrutor faz com os exemplos das posições listadas."
+"formula rebuilder":
+  tex: B: \mathcal Z^k \to \mathcal H
+  kind: symbol
+  only: ["30"]
+  tip: "O reconstrutor recebe k exemplos e devolve uma regra da classe."
+"formula corollary":
+  tex: 8k\log(m/\delta)/m
+  kind: symbol
+  only: ["30"]
+  tip: "O teto do teorema quando todas as sobras estão certas."

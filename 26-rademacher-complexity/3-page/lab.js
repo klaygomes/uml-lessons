@@ -39,7 +39,7 @@
   }
 
   function drawWeave(s, box, v) {
-    const cw = s.w < 560 ? 6 : 8, right = s.w < 560 ? 60 : 84;
+    const cw = s.w < 560 ? 6 : 8, right = s.w < 560 ? 94 : 108;
     const cells = Math.max(1, Math.min(v.m, Math.floor((box.w - 16 - right) / cw)));
     const title = v.m <= cells ? `the ${v.m} coins of each flip, newest on top` : `first ${cells} of ${num(v.m)} coins of each flip, newest on top`;
     label(s, title, box.x + 8, box.y + 12, { color: s.c.soft, font: 'ui' });

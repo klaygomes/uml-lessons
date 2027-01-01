@@ -1,0 +1,113 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+fragmentar:
+  also: [fragmenta, fragmentado, fragmentada, fragmentados, fragmentação]
+  kind: idea
+  tip: "Uma classe fragmenta um conjunto de mensagens quando consegue produzir qualquer escolha ali: com spam ou ok, toda rotulagem; com muitas pastas, toda combinação de duas pastas escolhidas por mensagem."
+  formal: Com \(k\) rótulos, existem \(f_0, f_1\), diferentes em todo \(x \in C\), com toda combinação delas em \(\mathcal H_C\).
+dimensão de Natarajan:
+  kind: idea
+  tip: "O tamanho do maior conjunto de mensagens que a classe fragmenta, com duas pastas escolhidas por mensagem."
+  formal: \(\mathrm{Ndim}(\mathcal H)\), ou \(\infty\) se não há maior. Com dois rótulos, é a dimensão VC.
+"symbol ndim":
+  tex: \mathrm{Ndim}(\mathcal H)
+  kind: symbol
+  tip: "A dimensão de Natarajan da classe H."
+lema de Natarajan:
+  kind: idea
+  tip: "Uma classe de dimensão de Natarajan pequena tem só uma quantidade polinomial de regras num conjunto de mensagens."
+  formal: \(|\mathcal H| \le |\mathcal X|^{d} k^{2d}\) para \(\mathcal X\) finito, \(k\) rótulos e \(d = \mathrm{Ndim}(\mathcal H)\).
+níveis de urgência:
+  kind: idea
+  tip: "Regras que arquivam a mensagem pelo score de urgência: um score maior nunca vai para uma pasta mais baixa."
+ponto de corte:
+  also: [pontos de corte]
+  kind: idea
+  tip: "Um score em que a pasta muda: acima dele, a mensagem sobe uma pasta."
+rastro:
+  also: [rastros]
+  kind: idea
+  only: ["29"]
+  tip: "O que uma regra faz em todas as mensagens menos a que foi separada."
+pastas automáticas:
+  kind: mail
+  tip: "Pastas que o usuário cria a partir de um grupo de remetentes; o resto do e-mail fica na caixa de entrada."
+vetor de diferença:
+  also: [vetores de diferença]
+  kind: idea
+  only: ["29"]
+  tip: "As features da primeira opção menos as da segunda, para uma mensagem."
+ERM bom:
+  also: [aprendiz cauteloso]
+  kind: mail
+  only: ["29"]
+  tip: "O aprendiz que concorda com os rótulos e deixa na caixa de entrada todo remetente que não viu."
+ERM ruim:
+  also: [aprendiz afoito]
+  kind: mail
+  only: ["29"]
+  tip: "O aprendiz que concorda com os rótulos e põe todo remetente que não viu numa pasta nova."
+"symbol k labels":
+  tex: "[k]"
+  kind: symbol
+  tip: "Os números de 1 a k: as pastas."
+  formal: \([k] = \{1, \dots, k\}\).
+"symbol candidates":
+  tex: f_0, f_1
+  kind: symbol
+  only: ["29"]
+  tip: "A primeira e a segunda opção de pasta de cada mensagem."
+"symbol subset":
+  tex: B \subseteq C
+  kind: symbol
+  only: ["29"]
+  tip: "B é o conjunto das mensagens que recebem a primeira opção numa combinação."
+"symbol rule a":
+  tex: h_A
+  kind: symbol
+  only: ["29"]
+  tip: "A regra que arquiva o grupo A na pasta dele e todo o resto na caixa de entrada."
+"symbol rule empty":
+  tex: h_\emptyset
+  kind: symbol
+  only: ["29"]
+  tip: "A regra sem pasta nenhuma: tudo fica na caixa de entrada."
+"symbol all rules":
+  tex: "[k]^{\\mathcal X}"
+  kind: symbol
+  only: ["29"]
+  tip: "Todas as funções das mensagens nas k pastas."
+"symbol folder class":
+  tex: \mathcal H \subseteq [k]^{\mathcal X}
+  kind: symbol
+  only: ["29"]
+  tip: "H é uma classe de regras, cada uma arquivando toda mensagem numa de k pastas."
+"symbol two choice maps":
+  tex: f_0, f_1: C \to [k]
+  kind: symbol
+  only: ["29"]
+  tip: "Duas listas: uma primeira e uma segunda pasta para cada mensagem de C."
+"symbol message set":
+  tex: C \subseteq \mathcal X
+  kind: symbol
+  only: ["29"]
+  tip: "C é um conjunto de mensagens."
+"symbol rule in class":
+  tex: h \in \mathcal H
+  kind: symbol
+  only: ["29"]
+  tip: "h é uma regra da classe."
+"symbol all filings":
+  tex: k^{|C|}
+  kind: symbol
+  only: ["29"]
+  tip: "De quantos jeitos dá para arquivar as mensagens de C em k pastas."
+"symbol set size":
+  tex: |C|
+  kind: symbol
+  only: ["29"]
+  tip: "O número de mensagens em C."
+"symbol plane space":
+  tex: \mathbb R^{9{,}000}
+  kind: symbol
+  only: ["29"]
+  tip: "Listas de 9.000 números reais."

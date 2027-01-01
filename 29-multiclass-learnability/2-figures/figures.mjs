@@ -274,14 +274,14 @@ export default k => {
       return rect(cx - h / 2, cy - h / 2, h, h, { cls: 'l29-folder' });
     }));
     const ry = p => p.gy + rows * sp + (ph ? 20 : 22);
-    const legendY = ph ? 552 : 330;
+    const legendY = ph ? 540 : 330;
     const lx = ph ? 16 : 24;
     const legend = [
       [circle(lx + 4, legendY - 4, 2, { cls: 'l29-inbox' }), 'inbox'],
       [circle(lx + 4, legendY - 4, 3, { cls: 'l29-seen' }), 'sender seen in training'],
       [rect(lx + 2.2, legendY - 5.8, 3.6, 3.6, { cls: 'l29-folder' }), 'hidden folder'],
     ];
-    const lpos = ph ? [[0, 0], [64, 0], [0, 20]] : [[0, 0], [80, 0], [300, 0]];
+    const lpos = ph ? [[0, 0], [0, 18], [0, 36]] : [[0, 0], [140, 0], [340, 0]];
     return [
       T(P[0].px, P[0].py + 22, ph ? 'good ERM: inbox when unsure' : 'good ERM: inbox when unsure', 'k-name'),
       T(P[1].px, P[1].py + 22, ph ? 'bad ERM: folder for unseen' : 'bad ERM: folder for unseen', 'k-name'),

@@ -2,6 +2,7 @@
 score de spam:
   also: [scores de spam]
   kind: mail
+  only: ["9b"]
   tip: "A porcentagem dos destinatários de uma mensagem que clicam em “denunciar spam” nela."
 rótulo:
   also: [rótulos]

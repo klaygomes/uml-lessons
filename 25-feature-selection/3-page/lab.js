@@ -8,6 +8,7 @@
   const int = v => Math.round(v).toLocaleString('en-US');
   const TARGET = DATA.target, IN_ROW = 3, FITS = 3, SEED0 = 4;
   const LABEL = i => (i < 3 ? F.NAMES[i] : `noise word ${i - 2}`);
+  const TR_LABEL = { raw: 'raw', unit: 'unit range', log: 'log', clip: 'clip' };
   const NUMERIC = { length: { name: 'length', unit: ' bytes', at: 2 }, volume: { name: 'sender volume', unit: '', at: 3 } };
 
   function pulse(x, span, y, y0) {
@@ -214,7 +215,7 @@
       ['length', 'volume'].forEach(kd => { if (st.use[kd]) cfg.push({ kind: kd, arg: st.tr[kd] }); });
       return cfg;
     }
-    const featName = (wk, f) => (f.kind === 'word' ? wk.names[f.arg] : `${NUMERIC[f.kind].name}, ${f.arg}`);
+    const featName = (wk, f) => (f.kind === 'word' ? wk.names[f.arg] : `${NUMERIC[f.kind].name}, ${TR_LABEL[f.arg]}`);
     const featKey = f => (f.kind === 'word' ? `w${f.arg}` : `${f.kind}:${f.arg}`);
 
     function drawFix(s) {
@@ -236,8 +237,8 @@
         if (frac >= 1) pen.text(f2(res.rhos[j]), x + 4 + (sw - 8) * 0.44, y0 - r * (hb - 70) - 6, { color: c.ink, size: fs });
         if (kept) bracket(pen, x + 4, sw - 8, y0 + 8, c.ink);
         const wk = week();
-        pen.text(f.kind === 'word' ? wk.names[f.arg] : NUMERIC[f.kind].name, x + sw / 2, y0 + 24, { color: c.ink, size: fs, font: 'ui', weight: 500 });
-        pen.text(f.kind === 'word' ? '0/1' : f.arg, x + sw / 2, y0 + 39, { color: c.soft, size: fs });
+        pen.text(f.kind === 'word' ? wk.names[f.arg] : NUMERIC[f.kind].name, x + sw / 2, y0 + 24, { color: c.ink, size: Math.min(fs, sw / 6.5), font: 'ui', weight: 500 });
+        pen.text(f.kind === 'word' ? '0/1' : TR_LABEL[f.arg], x + sw / 2, y0 + 39, { color: c.soft, size: fs });
       }
       const top = 22 + hb + 14, bottom = H - 34, ys0 = (top + bottom) / 2;
       if (!res) {
@@ -333,7 +334,7 @@
       wk.names.forEach((name, i) => row(name, wk.rho[i], '0/1', () => { st.words.has(i) ? st.words.delete(i) : st.words.add(i); }, () => st.words.has(i)));
       ['length', 'volume'].forEach(kd => {
         const sel = document.createElement('select'); sel.setAttribute('aria-label', `Transformation for ${NUMERIC[kd].name}`);
-        F.TRANSFORMS.forEach(tr => { const o = document.createElement('option'); o.value = tr; o.textContent = { raw: 'raw', unit: 'unit range', log: 'log', clip: 'clip' }[tr]; sel.append(o); });
+        F.TRANSFORMS.forEach(tr => { const o = document.createElement('option'); o.value = tr; o.textContent = TR_LABEL[tr]; sel.append(o); });
         sel.addEventListener('change', () => { st.tr[kd] = sel.value; syncFix(); });
         sel.dataset.sel = kd;
         row(kd === 'length' ? 'length (bytes)' : 'sender volume', kd === 'length' ? wk.rhoLength : wk.rhoVolume, sel, () => { st.use[kd] = !st.use[kd]; }, () => st.use[kd]);

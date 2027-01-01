@@ -128,8 +128,10 @@
       clear();
       if (k > M.BUDGET) {
         say.textContent = `Not signed: ${int(k)} labels is over the budget of ${M.BUDGET}. Move the slider to ${M.BUDGET} or fewer.`;
+        $('win').hidden = true;
         return;
       }
+      if (v !== 'signed') $('win').hidden = true;
       if (v === 'signed' || v === 'spare') {
         const holds = `Whatever folder a user makes tomorrow, and however the mail is spread, the chance that Good ERM misfiles more than 5% after ${k} labels is at most ${up(M.miss(k))}.`;
         say.textContent = v === 'signed'

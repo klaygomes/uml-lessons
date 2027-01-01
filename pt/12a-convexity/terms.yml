@@ -61,6 +61,7 @@ bola:
 suave:
   also: [suaves, suavidade]
   kind: idea
+  not: ["loop suave", "passo E suave", "o suave nunca", "no suave", "reajuste suave", "suave dos erros", "meio suave", "rodada suave", "contagem suave", "contagens suaves"]
   tip: "A inclinação tem um limite de velocidade: não muda muito numa distância curta."
   formal: \(\beta\)-suave: \(\|\nabla f(v) - \nabla f(w)\| \le \beta \|v - w\|\) para todos \(v, w\).
 cota superior quadrática:

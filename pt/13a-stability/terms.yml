@@ -69,6 +69,7 @@ mudança na troca:
 estável:
   also: [estáveis, estabilidade, on-average-replace-one stability]
   kind: idea
+  not: ["jeito mais estável"]
   tip: "Trocar um exemplo de treino por um novo muda pouco, na média, o que o aprendiz paga no antigo."
   formal: "Com taxa \\(\\varepsilon(m)\\): a mudança esperada na troca é no máximo \\(\\varepsilon(m)\\) para toda \\(\\mathcal D\\)."
 perda de treino esperada:

@@ -61,7 +61,7 @@ export default k => {
       const X = i => x0 + i * cw + cw / 2;
       const out = [T(x0 - 34, y0, title, 'k-name')];
       D.sigma.forEach((s, i) => out.push(signArrow(sl, X(i), y0 + 30, s)));
-      out.push(T(scoreX, y0 + 34, 'fit', 'k-tick', 'end'));
+      out.push(T(scoreX, y0 + 54, 'fit', 'k-tick', 'end'));
       rows.forEach(([name, vec, score, best], r) => {
         const y = y0 + 74 + r * 32;
         if (best) out.push(rect(x0 - 46, y - 15, scoreX - x0 + 52, 30, { cls: 'k-row-tint' }));

@@ -1,0 +1,102 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+complexidade de Rademacher:
+  kind: idea
+  tip: "O quanto o melhor membro de uma classe consegue acompanhar caras e coroas nas suas mensagens, na média."
+  formal: \(R(A) = \frac1m \mathbb E_\sigma [\sup_{\mathbf a \in A} \sum_i \sigma_i a_i]\), com sinais honestos \(\sigma_i = \pm 1\).
+sinais aleatórios:
+  also: [sinal aleatório]
+  kind: idea
+  tip: "Um sorteio de moeda por mensagem, contado como +1 ou −1."
+  formal: Também chamados de variáveis de Rademacher.
+classe das perdas:
+  kind: idea
+  tip: "Uma função de perda para cada hipótese: o que ela paga em qualquer exemplo."
+  formal: \(\mathcal F = \ell \circ \mathcal H = \{z \mapsto \ell(h, z) : h \in \mathcal H\}\).
+vetor de perdas:
+  also: [vetores de perdas]
+  kind: idea
+  tip: "O que uma hipótese paga em cada um dos seus exemplos, numa lista."
+  formal: \((f(z_1), \dots, f(z_m))\).
+concordância:
+  kind: idea
+  only: ["26"]
+  tip: "Acordos menos desacordos com as moedas, por mensagem. 1 é perfeito, 0 é acertar metade."
+representatividade:
+  kind: idea
+  tip: "O quanto uma amostra faz bem o papel do e-mail inteiro: a diferença entre o risco verdadeiro de uma hipótese e o que ela mostra na amostra."
+  formal: Aqui de um lado só, \(\sup_{f \in \mathcal F} (L_{\mathcal D}(f) - L_S(f))\).
+simetrização:
+  kind: idea
+  tip: "O argumento de que uma segunda amostra poderia ter sido a sua, então moedas podem decidir qual exemplo vai para onde."
+termo de confiança:
+  also: [termos de confiança]
+  kind: idea
+  tip: "O que uma cota soma para pagar por ter uma leva só de rótulos."
+cota dependente dos dados:
+  kind: idea
+  tip: "Uma cota que mede a riqueza da classe nos próprios exemplos em que você treinou."
+desigualdade de McDiarmid:
+  also: [McDiarmid]
+  kind: idea
+  tip: "Uma quantidade feita de muitos sorteios independentes, em que nenhum consegue empurrar longe, fica perto da própria média."
+diferenças limitadas:
+  kind: idea
+  tip: "Trocar uma entrada qualquer mexe pouco na saída."
+  formal: No máximo uma constante \(c\).
+perda rampa:
+  also: [risco rampa, perdas rampa]
+  kind: idea
+  tip: "0 para uma mensagem que acerta com folga, 1 para uma errada, e uma rampa reta no meio."
+  formal: \(\min\{1, \max\{0, 1 - y\langle \mathbf w, \mathbf x\rangle\}\}\).
+lema da contração:
+  also: [contração]
+  kind: idea
+  tip: "Passar cada entrada por uma função que estica pouco não faz um conjunto acompanhar as moedas muito melhor."
+fecho convexo:
+  kind: idea
+  tip: "Tudo o que se consegue misturando membros de um conjunto com pesos que nunca são negativos e somam 1."
+raio:
+  kind: idea
+  not: ["um raio", "bola de raio", "de raio"]
+  tip: "Uma distância que limita até onde alguma coisa vai, como o tamanho de uma bola ou o quanto um valor se afasta da média."
+orçamento de norma:
+  kind: idea
+  tip: "O teto para o comprimento do vetor de pesos."
+  formal: \(\|\mathbf w\| \le B\).
+"symbol rademacher of losses":
+  symbol: "R ( cal F ∘ S )"
+  kind: symbol
+  tip: "O quanto as perdas da classe nas suas mensagens conseguem acompanhar caras e coroas."
+"symbol loss vectors":
+  symbol: "cal F ∘ S"
+  kind: symbol
+  tip: "Todos os vetores de perdas que a classe consegue produzir nos exemplos de S."
+"formula norm infinity":
+  tex: \|\mathbf x\|_\infty
+  kind: symbol
+  tip: "A maior entrada de x, sem contar o sinal."
+"formula signed sum":
+  tex: \mathbf v = \sum_i \sigma_i \mathbf x_i
+  kind: symbol
+  only: ["26"]
+  tip: "As mensagens somadas, cada uma com o sinal da sua moeda."
+"formula cross term":
+  tex: \sigma_i \sigma_j \langle \mathbf x_i, \mathbf x_j \rangle
+  kind: symbol
+  only: ["26"]
+  tip: "O quanto duas mensagens se sobrepõem, com as duas moedas multiplicadas: mais ou menos com a mesma chance."
+"formula one push":
+  tex: 2c/m
+  kind: symbol
+  only: ["26"]
+  tip: "O máximo que uma mensagem trocada mexe numa média de m perdas que ficam entre menos c e c."
+"formula confidence price":
+  tex: \sqrt{\log(1/\delta)}
+  kind: symbol
+  only: ["26"]
+  tip: "Cresce muito devagar conforme a chance de falha δ diminui."
+"formula ball over root":
+  tex: BR/\sqrt m
+  kind: symbol
+  only: ["26"]
+  tip: "Orçamento de peso vezes o comprimento da mensagem, sobre a raiz do número de mensagens."

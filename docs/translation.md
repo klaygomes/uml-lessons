@@ -355,7 +355,7 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | chooser, rebuilder, leftovers, exam | seletor, reconstrutor, sobras, exame | Personagens da lição 30; “prova” fica para a demonstração |
 | convex hull, convex combination, monomial | fecho convexo, combinação convexa, monômio | Matemática brasileira |
 | hold-out, Bernstein’s inequality | hold-out, desigualdade de Bernstein | O que se diz |
-| wobble, fee (of the compression bound) | balanço, taxa | Os dois termos do certificado da lição 30 |
+| wobble, fee (of the compression bound) | oscilação, taxa | Os dois termos do certificado da lição 30 |
 | discriminative, parametric model, length score | discriminativo, modelo paramétrico, score de comprimento | Consagrados; “score” como nas outras linhas |
 | log loss, relative entropy, excess risk | perda log, entropia relativa, excesso de risco | Nomes de livro |
 | pseudo-count, add-one smoothing, prior | pseudo-contagem, suavização add-one, priori (a priori) | O que se diz na área |

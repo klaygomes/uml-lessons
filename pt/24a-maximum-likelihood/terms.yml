@@ -40,6 +40,7 @@ densidade:
   tip: "Para valores medidos: uma curva cuja área sobre um intervalo é a chance de cair ali."
 gaussiana:
   kind: idea
+  not: ["eliminação gaussiana"]
   tip: "A distribuição em forma de sino, definida pelo centro e pela abertura."
 perda log:
   kind: idea

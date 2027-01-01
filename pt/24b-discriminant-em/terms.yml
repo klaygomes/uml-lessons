@@ -1,0 +1,98 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+atribuição suave:
+  also: [atribuições suaves, votos suaves]
+  kind: idea
+  tip: "O voto de cada mensagem, repartido entre os tipos conforme a probabilidade de cada um para ela."
+  formal: Uma matriz \(Q\) com entradas em \([0, 1]\), uma linha por mensagem, uma coluna por tipo, cada linha somando 1.
+atribuição dura:
+  also: [atribuições duras]
+  kind: idea
+  tip: "Tudo ou nada: o voto inteiro de cada mensagem vai para um tipo só."
+variável latente:
+  also: [variáveis latentes]
+  kind: idea
+  tip: "Uma coisa que moldou os dados, mas que você nunca vê, como qual tipo escreveu uma mensagem."
+mistura de gaussianas:
+  also: [misturas de gaussianas]
+  kind: idea
+  tip: "Vários sinos somados, um para cada tipo escondido, cada um com o peso de quão comum é o tipo."
+EM:
+  also: [Expectation-Maximization]
+  kind: idea
+  tip: "Adivinhar os tipos escondidos com os números atuais, reajustar os números aos palpites e repetir."
+passo E:
+  kind: idea
+  tip: "A metade de uma rodada do EM que adivinha: dá a cada mensagem o voto dela em cada tipo."
+  formal: \(Q_{i,y}\) vira a probabilidade do tipo \(y\) dada a mensagem \(i\), com os parâmetros atuais.
+passo M:
+  kind: idea
+  tip: "A metade de uma rodada do EM que reajusta: escolhe parâmetros novos que combinem com os votos atuais."
+  formal: \(\theta\) vira um maximizador de \(F(Q, \theta)\).
+k-means suave:
+  also: [soft k-means]
+  kind: idea
+  tip: "Um k-means em que cada mensagem conta um pouco para todos os centros, e os centros são médias ponderadas."
+fator de normalização:
+  kind: idea
+  tip: "O total pelo qual você divide para as probabilidades somarem 1."
+imposto do arredondamento:
+  kind: idea
+  tip: "O quanto uma atribuição tudo ou nada deixa o piso abaixo da verossimilhança."
+  formal: \(\tau(\theta) = \sum_i \log(1 / \max_y \mathbb P_\theta[Y = y \mid X = x_i])\).
+matriz de covariância:
+  kind: idea
+  tip: "Uma tabela de quanto cada score se espalha e de quanto cada par de scores anda junto."
+análise discriminante linear:
+  also: [LDA]
+  kind: idea
+  tip: "Modelar cada rótulo como uma nuvem do mesmo formato e escolher a mais provável. A fronteira sai reta."
+razão de log-verossimilhança:
+  kind: idea
+  tip: "A evidência a favor de um rótulo contra o outro: o log de quantas vezes ele deixa a mensagem mais provável."
+score de maiúsculas:
+  kind: mail
+  tip: "Um número para o quanto o assunto de uma mensagem grita."
+score de links:
+  kind: mail
+  tip: "Um número para quantos links uma mensagem tem, em outra escala."
+"symbol votes":
+  symbol: "Q_i,y"
+  kind: symbol
+  tip: "O voto da mensagem i no tipo y, entre 0 e 1."
+"symbol mu y":
+  symbol: "μ_y"
+  kind: symbol
+  only: ["24b"]
+  tip: "“mi y”: o centro do sino do tipo y."
+"symbol share":
+  symbol: "c_y"
+  kind: symbol
+  only: ["24b"]
+  tip: "A fatia do tipo y: a fração de todas as mensagens que ele escreve."
+"symbol floor":
+  tex: G(Q, \theta)
+  kind: symbol
+  only: ["24b"]
+  tip: "O piso embaixo da log-verossimilhança, para estes votos e estes parâmetros."
+"symbol tau":
+  symbol: "τ"
+  kind: symbol
+  only: ["24b"]
+  tip: "“tau”: o imposto do arredondamento, o vão entre o piso e a verossimilhança."
+"symbol gamma":
+  symbol: "γ"
+  kind: symbol
+  only: ["24b"]
+  tip: "“gama”: quanto o passo M subiu o piso."
+score de comprimento:
+  also: [scores de comprimento]
+  kind: mail
+  tip: "Um número para o tamanho de uma mensagem: o logaritmo da quantidade de caracteres, às vezes deslocado."
+certificado:
+  also: [certificada, certificar, certifique]
+  kind: idea
+  tip: "O que você mostra antes de alguém confiar num resultado. O que foi provado vale sempre que as condições valem, talvez tirando um raro sorteio azarado. O que foi só medido diz como as tentativas se saíram, e mais nada."
+posterior:
+  also: [distribuição a posteriori]
+  kind: idea
+  tip: "Quão provável é cada possibilidade depois que você viu os dados."

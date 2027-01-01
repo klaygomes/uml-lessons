@@ -1,0 +1,120 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+método de filtro:
+  also: [métodos de filtro]
+  kind: idea
+  tip: "Dar uma nota a cada feature sozinha, sem olhar as outras, e ficar com as melhores notas."
+seleção gulosa para a frente:
+  also: [seleção gulosa]
+  kind: idea
+  tip: "Começar sem nenhuma feature e ir somando a que mais ajuda ao lado das que você já tem."
+eliminação para trás:
+  kind: idea
+  tip: "Começar com todas as features e ir tirando a que faria menos falta."
+esparso:
+  also: [esparsa, esparsos, esparsas]
+  kind: idea
+  tip: "Quase tudo zero."
+  formal: Um vetor com poucas entradas diferentes de zero.
+peso da regularização:
+  also: [parâmetro de regularização]
+  kind: idea
+  tip: "O preço por unidade na penalidade. Quanto maior, mais firme ele segura os pesos."
+limiarização suave:
+  kind: idea
+  tip: "Puxar um número em direção a zero por uma quantia fixa, e parar no zero."
+  formal: \(\operatorname{sign}(x)\max\{|x| - \lambda, 0\}\).
+LASSO:
+  kind: idea
+  tip: "Mínimos quadrados mais um preço sobre o total dos pesos em valor absoluto, o que deixa alguns pesos exatamente em zero."
+descida por coordenadas:
+  kind: idea
+  tip: "Melhorar um peso de cada vez enquanto os outros ficam parados, e dar a volta de novo."
+normalização:
+  kind: idea
+  tip: "Colocar as features em escalas comparáveis."
+truncamento:
+  kind: idea
+  tip: "Trazer de volta para o limite todo valor que passa dele."
+auto-encoder:
+  also: [auto-encoders]
+  kind: idea
+  tip: "Uma função transforma uma coisa em código, outra desfaz o código, e as duas são ajustadas para que pouco se perca."
+aprendizado de dicionário:
+  kind: idea
+  tip: "Deixar os dados escolherem uma lista de blocos de montar, para que cada mensagem seja descrita com poucos deles."
+erro de reconstrução:
+  kind: idea
+  tip: "A distância entre o que você reconstrói a partir do código e o que tinha no começo."
+resíduo:
+  also: [resíduos]
+  kind: idea
+  tip: "A parte dos rótulos que as features escolhidas até agora ainda não explicam."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["25"]
+  tip: "“rô”: a correlação de Pearson entre uma feature e o rótulo, de −1 a 1."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  tip: "“teta”: números que você ajusta aos dados, como um limiar ou uma lista de coeficientes."
+"formula norm 0":
+  tex: \|\mathbf w\|_0
+  kind: symbol
+  tip: "Quantos pesos não são zero, ou seja, quantas features a regra lê."
+"formula norm 1":
+  tex: \|\mathbf w\|_1
+  kind: symbol
+  tip: "O peso total em valor absoluto: some os tamanhos de todos os pesos."
+peso:
+  also: [pesos]
+  kind: idea
+  tip: "Um número que diz quanto uma coisa conta, como a força com que uma feature empurra a resposta."
+vetor de pesos:
+  also: [vetores de pesos]
+  kind: idea
+  tip: "Os pesos em uma lista, um para cada feature."
+"formula count":
+  tex: \times\ 4^k \times 2^k \times (20k + 1)
+  kind: symbol
+  only: ["25"]
+  tip: "Quatro formas para cada feature lida, dois sinais para cada uma, e 20k + 1 cortes para testar."
+"formula count in full":
+  tex: |\mathcal H_k| \le \binom dk \cdot 4^k \cdot 2^k \cdot (20k + 1)
+  kind: symbol
+  only: ["25"]
+  tip: "No máximo esta quantidade de filtros lê k features: as maneiras de escolhê-las, vezes quatro formas cada, vezes dois sinais cada, vezes os cortes."
+"symbol n k":
+  symbol: "N_k"
+  kind: symbol
+  only: ["25"]
+  tip: "O número de filtros que leem exatamente k features, contando toda forma, sinal e corte."
+"formula one minus rho":
+  tex: 1 - \rho^2
+  kind: symbol
+  only: ["25"]
+  tip: "A fração da variação dos rótulos que a melhor reta nesta feature deixa sem explicar."
+"symbol lambda":
+  symbol: "λ"
+  kind: symbol
+  only: ["25"]
+  tip: "“lambda”: o preço por unidade de peso na penalidade."
+"formula l1 sum":
+  tex: \|\mathbf w\|_1 = \sum_i |w_i|
+  kind: symbol
+  tip: "O peso total em valor absoluto: some os tamanhos de todos os pesos, sem contar os sinais."
+"formula squared price":
+  tex: \lambda w^2
+  kind: symbol
+  only: ["25"]
+  tip: "O preço quadrático: lambda vezes o peso ao quadrado. Pesos minúsculos não custam quase nada."
+"formula delta k":
+  tex: \delta_k = \delta/2^k
+  kind: symbol
+  only: ["25"]
+  tip: "Os filtros com k features ficam com esta parte da cota de falha. As partes somadas não passam do total."
+"formula margin growth":
+  tex: \sqrt{k \log d / m}
+  kind: symbol
+  only: ["25"]
+  tip: "Como a folga cresce: com as features usadas, só com o logaritmo das features disponíveis, e ela encolhe com mais rótulos."

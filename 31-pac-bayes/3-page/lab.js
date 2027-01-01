@@ -12,6 +12,7 @@
   const MLABEL = ['50%', '60%', '70%', '80%', '90%', '95%', '99%', '99.9%'];
   const IN_ROW = 3, RUNS = 3, RATE = 0.95, SLIT = 132, LEFT = 46;
   const ONE = M.WIDTHS.length - 1;
+  const widthPhrase = i => i === ONE ? 'window of one threshold' : `window ${WLABEL[i]} wide`;
   const PROSE = M.fromData(DATA);
 
   const t9 = t => t.toFixed(9);
@@ -389,12 +390,12 @@
       if (P.kind === 'flat') notes.push(`Your prior is flat, so every window pays log(1/width) however well it is placed: ${st.fwi === ONE ? 'a single threshold' : `a window ${WLABEL[st.fwi]} wide`} costs ${f2(mD)} every week. Your prior puts no extra trust where this stream’s threshold is likely to be.`);
       else if (off >= 2) notes.push(`On ${off} of these 20 weeks the best threshold fell outside your band, ${f3(P.lo)} to ${f3(P.hi)}, where your prior keeps only ${pct1(1 - P.inside)} of its trust. There the window cost up to ${f2(Math.max(...batch.map(r => r.D)))}.`);
       else {
-        if (P.hi - P.lo > 0.15) notes.push(`Your band is ${f2(P.hi - P.lo)} wide, so a window ${WLABEL[st.fwi]} wide holds only ${trustText(M.trust(P, ...M.place((P.lo + P.hi) / 2, w)))} of your trust: price ${f2(mD)} on a typical week.`);
+        if (P.hi - P.lo > 0.15) notes.push(`Your band is ${f2(P.hi - P.lo)} wide, so a ${widthPhrase(st.fwi)} holds only ${trustText(M.trust(P, ...M.place((P.lo + P.hi) / 2, w)))} of your trust: price ${f2(mD)} on a typical week.`);
         if (P.inside < 0.9) { const bw = P.hi - P.lo, extra = Math.log((1 / bw) / (P.inside / bw + 1 - P.inside)); notes.push(`Only ${pct1(P.inside)} of your trust sits inside the band, which adds ${f2(extra)} to the price of every window inside it, compared with all of it there.`); }
       }
       const hang = P.kind === 'band' ? med(batch.map(r => 1 - Math.max(0, Math.min(r.b, P.hi) - Math.max(r.a, P.lo)) / (r.b - r.a))) : 0;
       if (P.kind === 'band' && off < 2 && hang > 0.1) notes.push(`On a typical week ${pct1(hang)} of your window hangs past the edge of your band, onto the thin spread where your prior keeps only ${pct1(1 - P.inside)} of its trust, and that part of the window is what makes the price ${f2(mD)}.`);
-      if (st.fwi === ONE || w < 0.002) notes.push(`Your window is ${WLABEL[st.fwi]}${st.fwi === ONE ? '' : ' wide'}: accurate but expensive. Its typical price is ${f2(mD)}, against ${f2(Math.log(M.M / M.DELTA))} for the confidence, ${mD > Math.log(M.M / M.DELTA) ? 'so most of the margin pays for belief' : 'so belief is a big share of the margin'}. Try a wider one.`);
+      if (st.fwi === ONE || w < 0.002) notes.push(`${st.fwi === ONE ? 'Your window is one threshold' : `Your window is ${WLABEL[st.fwi]} wide`}: accurate but expensive. Its typical price is ${f2(mD)}, against ${f2(Math.log(M.M / M.DELTA))} for the confidence, ${mD > Math.log(M.M / M.DELTA) ? 'so most of the margin pays for belief' : 'so belief is a big share of the margin'}. Try a wider one.`);
       else if (w >= 0.04) notes.push(`Your window is ${WLABEL[st.fwi]} wide: cheap but inaccurate. Its typical empirical risk is ${f4(mL)}, which leaves the margin little room under 0.13. Try a narrower one.`);
       if (!notes.length) notes.push(`On a typical week: empirical risk ${f4(mL)}, price ${f2(mD)}, certificate ${f4(med(batch.map(r => r.cert)))}, and the reviewer’s line is 0.13.`);
       return notes;
@@ -409,11 +410,11 @@
       const out = $('result'), why = $('why');
       out.replaceChildren(); why.replaceChildren();
       const good = passes >= M.NEED, steady = lr.rate >= RATE;
-      line(out, `${good || !steady ? `Run ${st.runs + 1} of ${RUNS}` : 'Extra batch'}: window ${WLABEL[st.fwi]}${st.fwi === ONE ? '' : ' wide'}, centred each week on its best threshold.`);
+      line(out, `${good || !steady ? `Run ${st.runs + 1} of ${RUNS}` : 'Extra batch'}: ${widthPhrase(st.fwi)}, centred each week on its best threshold.`);
       line(out, `Weeks certified: <b class="${good ? '' : 'changed'}">${passes} of 20</b> (19 needed) · over 1,000 more weeks: <b class="${steady ? '' : 'changed'}">${pct1(lr.rate)}</b> (95% needed)`);
       if (good && steady) {
         st.streak += 1; st.runs += 1; st.phase = 'passed'; st.revealed = true;
-        st.done.push({ name: s.name, P: st.P, w: WLABEL[st.fwi], passes, rate: lr.rate });
+        st.done.push({ name: s.name, P: st.P, wi: st.fwi, passes, rate: lr.rate });
         para(why, `Certified: ${passes} of 20 weeks at 0.13 or less, and ${pct1(lr.rate)} of 1,000 more. The true cut was ${f3(s.cut)}, ${f3(Math.abs(s.cut - s.last))} from last year’s threshold, inside the record’s drift. The reviewer signs this stream.`);
       } else if (!good && steady) {
         para(why, `Only ${passes} of these 20 weeks certified, but over 1,000 more weeks this recipe certifies ${pct1(lr.rate)}, so a batch reaches 19 of 20 about ${pct1(M.chance19(lr.rate))} of the time. This batch was unlucky and does not use up a run: run a fresh batch.`);
@@ -444,7 +445,7 @@
       const list = $('win-list'); list.replaceChildren();
       st.done.slice(-IN_ROW).forEach(d => {
         const li = document.createElement('li');
-        li.textContent = `${d.name}: ${d.P.kind === 'flat' ? 'flat prior' : `${pct1(d.P.inside)} of the trust on ${f3(d.P.lo)} to ${f3(d.P.hi)}`}, window ${d.w}${d.w === 'one threshold' ? '' : ' wide'}: ${d.passes} of 20 weeks, ${pct1(d.rate)} of 1,000 more.`;
+        li.textContent = `${d.name}: ${d.P.kind === 'flat' ? 'flat prior' : `${pct1(d.P.inside)} of the trust on ${f3(d.P.lo)} to ${f3(d.P.hi)}`}, ${widthPhrase(d.wi)}: ${d.passes} of 20 weeks, ${pct1(d.rate)} of 1,000 more.`;
         list.append(li);
       });
       $('win-story').textContent = 'The committee ships on every stream. Each message gets a threshold drawn from its stream’s window, so every answer can be read back to the one threshold that made it, and next week the posterior moves while the priors stay exactly as they were written.';

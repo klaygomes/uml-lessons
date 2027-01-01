@@ -1,0 +1,80 @@
+ficha:
+  also: [fichas]
+  kind: mail
+  only: ["31"]
+  tip: "Um décimo da sua confiança. Você coloca dez delas nos cinco limiares."
+priori:
+  also: [prioris]
+  kind: idea
+  tip: "O quanto você confia em cada hipótese, anotado antes de as mensagens rotuladas existirem. As parcelas somam 1."
+  formal: uma distribuição de probabilidade \(P\) sobre \(\mathcal H\), fixada antes de \(S\) ser sorteada.
+nota a priori:
+  also: [confiança a priori]
+  kind: idea
+  tip: "A parcela de confiança que a priori dá a uma hipótese."
+posterior:
+  also: [posteriores, distribuição posterior]
+  kind: idea
+  tip: "A sua confiança depois de olhar: quaisquer parcelas sobre as hipóteses, escolhidas como você quiser."
+  formal: uma distribuição de probabilidade \(Q\) qualquer sobre \(\mathcal H\), que pode depender de \(S\).
+preditor de Gibbs:
+  also: [preditores de Gibbs]
+  kind: idea
+  tip: "Um filtro aleatorizado: para cada mensagem ele sorteia uma hipótese, com as chances da posterior, e usa a resposta dela."
+entropia relativa:
+  also: [divergência de Kullback–Leibler]
+  kind: idea
+  tip: "O quanto a sua confiança se mexeu, da priori para a posterior. Zero se não se mexeu, nunca negativa."
+  formal: \(D(Q\|P) = \sum_{Q(h)>0} Q(h) \log \frac{Q(h)}{P(h)}\), infinita se \(Q\) usa uma hipótese com \(P(h) = 0\).
+preço:
+  also: [preços]
+  kind: idea
+  only: ["31"]
+  tip: "O que o certificado cobra por você mudar a confiança de lugar: a entropia relativa."
+certificado:
+  also: [certificados, certificada, certificar, certifica]
+  kind: mail
+  only: ["31"]
+  tip: "Um teto para o risco verdadeiro que o revisor pode conferir. Vale, a não ser num sorteio azarado de rótulos."
+comitê:
+  kind: mail
+  only: ["31"]
+  tip: "O apelido que o time deu ao filtro aleatorizado: uma mistura de limiares, um sorteado para cada mensagem."
+diferença:
+  also: [diferenças]
+  kind: idea
+  only: ["31"]
+  tip: "Risco verdadeiro menos risco nos rótulos: o quanto a hipótese parece melhor nos rótulos do que é de fato."
+  formal: \(\Delta(h) = L_{\mathcal D}(h) - L_S(h)\).
+parte positiva:
+  kind: idea
+  only: ["31"]
+  tip: "O próprio número se ele é maior que zero, e zero caso contrário."
+evento bom:
+  kind: idea
+  only: ["31"]
+  tip: "Os sorteios de rótulos em que a nota na priori fica pequena. Tem probabilidade pelo menos um menos delta."
+mudança de medida:
+  kind: idea
+  tip: "Trocar uma média sob uma distribuição por uma média sob outra, pagando um preço."
+posterior de Gibbs:
+  kind: idea
+  tip: "A priori, com cada hipótese encolhida tanto mais quanto mais erros ela cometeu nos rótulos, depois reescalada para somar um."
+regra PAC-Bayes:
+  kind: idea
+  tip: "Devolver a posterior de menor certificado."
+score de spam:
+  also: [scores de spam]
+  kind: mail
+  only: ["31"]
+  tip: "Um número de 0 a 1 que o filtro calcula para cada mensagem. Quanto maior, mais cara de spam."
+restricted prior formula:
+  tex: Q_A(h) = P(h)/P(A)
+  kind: symbol
+  only: ["31"]
+  tip: "Dentro do conjunto, cada hipótese mantém a parcela antiga, ampliada para as parcelas somarem 1 de novo."
+loss signature:
+  tex: \ell: \mathcal H \times Z \to [0, 1]
+  kind: symbol
+  only: ["31"]
+  tip: "A perda é uma função: entram uma hipótese e um exemplo, sai um número de 0 a 1."
