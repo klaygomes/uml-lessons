@@ -1,0 +1,53 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+agenda:
+  also: [agendas, schedule]
+  kind: idea
+  only: ["14b"]
+  tip: "A lista dos tamanhos de passo, um para cada passo da caminhada, decidida antes de a caminhada começar."
+projeção:
+  also: [projeções, projetar]
+  kind: idea
+  only: ["14b", "21b"]
+  tip: "Trocar um ponto pelo ponto mais próximo de um conjunto, como trocar pesos que saíram do conjunto permitido pelos mais próximos dentro dele."
+  formal: \(\operatorname{argmin}_{\mathbf v \in \mathcal H} \|\mathbf v - \mathbf w\|\), para um \(\mathcal H\) convexo e fechado.
+diferença certificada:
+  kind: idea
+  tip: "Um teto, fixado antes de qualquer dado, para o quanto a saída fica acima do melhor com que você compara, na média sobre os sorteios."
+bola:
+  kind: idea
+  tip: "Todos os vetores de pesos que não são mais compridos que um certo raio."
+tigela:
+  also: [tigelas]
+  kind: idea
+  only: ["14b"]
+  tip: "Um formato que sobe para todos os lados, pelo menos tão depressa quanto o preço dos pesos compridos. Somar uma perda de treino convexa mantém isso."
+"symbol eta t":
+  tex: \eta_t
+  kind: symbol
+  only: ["14b"]
+  tip: "“Eta índice t”: o tamanho do passo usado no passo t."
+"symbol step direction":
+  tex: \mathbf v_t
+  kind: symbol
+  only: ["14b"]
+  tip: "A seta do passo t. No teorema, é o passo inteiro. Na função dela, no resto do texto, é a parte que vem da mensagem."
+"symbol w star":
+  tex: \mathbf w^\star
+  kind: symbol
+  only: ["14b"]
+  tip: "“w estrela”: o alvo fixo com que a gente compara, muitas vezes o ponto mais baixo."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["14b"]
+  tip: "“Rô”: o limite de velocidade da perda, que limita o comprimento da seta de uma mensagem."
+"symbol a t":
+  tex: a_t
+  kind: symbol
+  only: ["14b"]
+  tip: "A sua distância ao quadrado até o alvo, logo antes do passo t."
+"symbol big g":
+  symbol: "G"
+  kind: symbol
+  only: ["14b"]
+  tip: "Um limite para o comprimento de um passo inteiro: a inclinação do preço e a seta da mensagem juntas."

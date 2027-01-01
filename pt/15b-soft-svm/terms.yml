@@ -1,0 +1,97 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+soft-SVM:
+  kind: idea
+  tip: "O hard-SVM que deixa uma mensagem quebrar a margem e cobra dela o quanto quebrou."
+  formal: \(\operatorname{argmin}_{\mathbf w, b} \lambda\|\mathbf w\|^2 + L_S^{\text{hinge}}((\mathbf w, b))\).
+folga:
+  also: [folgas, slack]
+  kind: idea
+  only: ["15b", "16"]
+  tip: "O quanto a regra de uma mensagem é afrouxada: quanto o score com sinal dela pode ficar devendo para chegar a 1."
+  formal: \(\xi_i \ge 0\) com \(y_i(\langle \mathbf w, \mathbf x_i \rangle + b) \ge 1 - \xi_i\).
+vetor de suporte:
+  also: [vetores de suporte]
+  kind: idea
+  not: ["máquina de vetores de suporte", "máquinas de vetores de suporte"]
+  tip: "Uma mensagem de treino exatamente na margem. Os pesos do hard-SVM podem ser construídos só com elas, embora alguma possa ficar com peso 0."
+  formal: No hard-SVM homogêneo, um \(\mathbf x_i\) com \(|\langle \mathbf w_0, \mathbf x_i \rangle| = 1\).
+problema dual:
+  also: [dual]
+  kind: idea
+  only: ["15b", "16"]
+  tip: "Um segundo problema, com um peso desconhecido por mensagem de treino. No hard-SVM, o melhor valor dele é igual ao do primeiro problema."
+  formal: \(\max_{\boldsymbol\alpha \ge \mathbf 0} \sum_i \alpha_i - \frac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j \langle \mathbf x_j, \mathbf x_i \rangle\).
+dualidade fraca:
+  kind: idea
+  tip: "Escolher depois só pode ajudar: o menor dos piores casos é pelo menos o maior dos melhores."
+  formal: \(\min_x \max_y f(x, y) \ge \max_y \min_x f(x, y)\).
+dualidade forte:
+  kind: idea
+  tip: "A ordem de escolha deixa de importar: os dois valores são iguais."
+  formal: \(\min_x \max_y f = \max_y \min_x f\). Vale para o hard-SVM, mas não para toda função.
+ascensão dual por coordenadas:
+  kind: idea
+  only: ["15b", "16"]
+  tip: "Melhorar o peso de uma mensagem de cada vez, com os outros parados, rodada após rodada."
+perda rampa:
+  kind: idea
+  tip: "A perda hinge, mas sem nunca passar de 1."
+  formal: \(\min\{1, \max\{0, 1 - y \langle \mathbf w, \mathbf x \rangle\}\}\).
+insensível à escala:
+  kind: idea
+  tip: "Multiplicar os pesos por um número positivo não muda nada."
+bag of words:
+  kind: mail
+  tip: "Uma mensagem transformada em um sim ou não por palavra do dicionário: ela aparece?"
+comparador:
+  also: [comparadores]
+  kind: idea
+  only: ["15b"]
+  tip: "Um vetor de pesos fixo, escolhido antes de ver os dados, contra o qual a promessa mede o aprendiz."
+"symbol lambda":
+  symbol: "λ"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Lambda”: o quanto o comprimento dos pesos é caro em comparação com a folga."
+"symbol xi":
+  symbol: "ξ_i"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Csi i”: a folga da mensagem i."
+"symbol alpha":
+  symbol: "α_i"
+  kind: symbol
+  only: ["15b", "16"]
+  tip: "“Alfa i”: o peso que a mensagem de treino i recebe quando o vetor de pesos é construído."
+"symbol theta":
+  symbol: "θ"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Teta”: a soma acumulada das mensagens que dispararam uma atualização, cada uma vezes o rótulo."
+"symbol w bar":
+  tex: \bar{\mathbf w}
+  kind: symbol
+  only: ["15b"]
+  tip: "“w barra”: a média dos pesos de todos os passos."
+"formula w zero":
+  tex: \mathbf w_0
+  kind: symbol
+  only: ["15b"]
+  tip: "“w zero”: os pesos mais curtos que dão a toda mensagem de treino um score com sinal de pelo menos 1."
+"symbol big b":
+  symbol: "B"
+  kind: symbol
+  only: ["15b"]
+  tip: "O orçamento de comprimento: os pesos de comparação não passam disto."
+  formal: \(\|\mathbf u\| \le B\).
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Rô”: o raio das mensagens, o comprimento da mensagem mais comprida. É também o limite de velocidade da perda hinge."
+  formal: \(\|\mathbf x\| \le \rho\) para toda mensagem que a fonte pode mandar.
+"symbol epsilon":
+  symbol: "ε"
+  kind: symbol
+  only: ["15b"]
+  tip: "“Épsilon”: o erro que você topa aceitar."

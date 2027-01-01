@@ -1,0 +1,62 @@
+# Terms of this lesson. Format: docs/terms.instructions.md
+margem:
+  also: [margens]
+  kind: idea
+  not: ["margem de erro"]
+  only: ["15a", "15b", "16"]
+  tip: "Quanto espaço um separador deixa: a distância dele até a mensagem de treino mais próxima."
+  formal: \(\min_i y_i (\langle \mathbf w, \mathbf x_i \rangle + b) / \|\mathbf w\|\) para um \((\mathbf w, b)\) que separa. O termo de viés fica fora do comprimento.
+hard-SVM:
+  kind: idea
+  tip: "O aprendiz que escolhe, entre as retas que acertam todas as mensagens de treino, a que deixa mais espaço."
+  formal: \(\operatorname{argmax}_{\|\mathbf w\| = 1, b} \min_i y_i (\langle \mathbf w, \mathbf x_i \rangle + b)\) em dados separáveis com os dois rótulos.
+programa quadrático:
+  also: [programas quadráticos]
+  kind: idea
+  tip: "Achar os números que deixam uma soma de quadrados, ou uma curva parecida, o menor possível, com certas somas ponderadas acima de valores dados."
+  formal: Um objetivo quadrático com restrições de desigualdade linear. Dá para resolver com eficiência quando o objetivo é convexo.
+homogêneo:
+  kind: idea
+  tip: "Sem termo de viés: a reta passa pela origem."
+  formal: \(\mathbf x \mapsto \operatorname{sign}(\langle \mathbf w, \mathbf x \rangle)\).
+raio:
+  kind: idea
+  not: ["um raio", "de raio"]
+  only: ["15a", "15b"]
+  tip: "Nenhuma mensagem é mais comprida que isso: até onde as mensagens vão."
+edição:
+  also: [edições]
+  kind: mail
+  only: ["15a", "15b"]
+  tip: "Uma mudança numa mensagem, vista como uma seta somada às contagens de palavras dela. Pôr ou tirar uma palavra tem comprimento 1."
+"symbol gamma":
+  symbol: "γ"
+  kind: symbol
+  only: ["15a", "15b"]
+  tip: "“Gama”: uma margem, o espaço que um separador deixa."
+"symbol rho":
+  symbol: "ρ"
+  kind: symbol
+  only: ["15a", "15b"]
+  tip: "“Rô”: o raio das mensagens, o comprimento da mensagem mais comprida."
+  formal: \(\|\mathbf x\| \le \rho\) com probabilidade 1.
+"symbol w zero":
+  tex: \mathbf w_0
+  kind: symbol
+  only: ["15a"]
+  tip: "“w zero”: os pesos mais curtos que dão a toda mensagem de treino um score com sinal de pelo menos 1."
+"formula w hat":
+  tex: \hat{\mathbf w}
+  kind: symbol
+  only: ["15a"]
+  tip: "“w chapéu”: os pesos vencedores, encolhidos para comprimento 1."
+"formula norm":
+  tex: \|\mathbf w\|
+  kind: symbol
+  only: ["15a"]
+  tip: "O comprimento da lista de pesos, sem o termo de viés."
+"symbol e":
+  tex: \mathbf e
+  kind: symbol
+  only: ["15a"]
+  tip: "Uma edição: a seta somada à mensagem."

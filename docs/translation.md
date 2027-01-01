@@ -331,6 +331,10 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | sparse, normalization, clipping | esparso, normalização, truncamento (*clipping*) | Dizem o que são |
 | sparse coding, dictionary learning, auto-encoder | codificação esparsa, aprendizado de dicionário, auto-encoder | “Auto-encoder” é o que se diz na área |
 | prize word (l25) | palavra de prêmio | Nome do curso |
+| representativeness, self-flattery (l26) | representatividade, autoelogio (o filtro “se gaba”) | Diz a piada em fala comum |
+| match (a filter’s match with the coins), follow coin flips | concordância; acompanhar as moedas | “Ajuste” já é o fit; concordância diz o que se conta |
+| symmetrization, bounded differences, loss class, loss vector | simetrização, diferenças limitadas, classe das perdas, vetor de perdas | Consagrados / dizem o que são |
+| norm budget, ball, diamond | orçamento de norma, bola, losango | Como se fala |
 | compression matrix, recovery matrix | matriz de compressão, matriz de recuperação | Dizem o que cada uma faz |
 | scatter matrix, principal components | matriz de dispersão, componentes principais | Álgebra linear no Brasil |
 | power iteration, deflation | iteração de potências, deflação | Nomes de livro |
@@ -355,6 +359,10 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | discriminative, parametric model, length score | discriminativo, modelo paramétrico, score de comprimento | Consagrados; “score” como nas outras linhas |
 | log loss, relative entropy, excess risk | perda log, entropia relativa, risco em excesso | Nomes de livro |
 | pseudo-count, add-one smoothing, prior | pseudo-contagem, suavização add-one, priori (a priori) | O que se diz na área |
+| ceiling, floor (label budgets) | teto, piso | Como na lição 24b |
+| overlap (of two distributions), ε-net, mistake region | sobreposição, ε-rede (*ε-net*), região de erro | Consagrados / nome do curso |
+| lean (of a coin), balance beam, stamp (a claim) | inclinação, balança, carimbar | “Viés” fica para o viés indutivo e o termo de viés |
+| clean / noisy (labels, line) | sem ruído / com ruído | Como se diz na área |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 
