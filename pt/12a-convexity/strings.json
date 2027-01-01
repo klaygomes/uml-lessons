@@ -240,7 +240,7 @@
  "shell.html|Course": "Curso",
  "shell.html|The Mail Room": "A Sala de Correio",
  "shell.html|Lesson 12a": "Lição 12a",
- "shell.html|Trying every filter would take about 5 × 10²⁹ years. What shape must a loss have so that walking downhill finds the bottom, and how can the walk prove it got there?": "Testar todos os filtros levaria cerca de 5 × 10²⁹ anos. Que formato uma perda precisa ter para que descer a ladeira ache o fundo, e como a caminhada prova que chegou lá?",
+ "shell.html|What shape must a loss have so that walking downhill finds the bottom, and how can the walk prove it got there?": "Que formato uma perda precisa ter para que descer a ladeira ache o fundo? E como a caminhada prova que chegou lá?",
  "shell.html|Next lesson: the certified walk is about the ten messages it trained on, but operations wants a promise about next month’s mail from 3,000 labels, and it counts mistakes, not logistic loss. Does minimizing a convex loss actually learn?": "Próxima lição: o certificado vale para as dez mensagens do treino, mas o pessoal de operações quer uma promessa sobre o e-mail do mês que vem, com 3.000 rótulos, e conta erros, não perda logística. Minimizar uma perda convexa aprende mesmo?",
  "shell.html|Lab drawing adapted from the Ricochet Register study (Inference Engines) and the Sample Hold Ladder study in the": "Desenho do laboratório adaptado dos estudos Ricochet Register (Inference Engines) e Sample Hold Ladder do",
  "shell.html|iwrzwr visual archive": null,

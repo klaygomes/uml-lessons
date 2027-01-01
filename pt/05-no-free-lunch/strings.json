@@ -207,7 +207,7 @@
  "shell.html|Course": "Curso",
  "shell.html|The Mail Room": "A Sala de Correio",
  "shell.html|Lesson 5": "Lição 5",
- "shell.html|Theo’s new filter rules nothing out, so how could it be wrong about junk? Is there one learner that wins on every task? And if there isn’t, what does a bias cost, and what does it buy?": "O filtro novo do Theo não descarta nada, então como é que o filtro erra com spam? Existe um aprendiz que ganha em toda tarefa? E, se não existe, quanto custa um viés, e o que a gente ganha com esse viés?",
+ "shell.html|Theo’s new filter rules nothing out. Is there one learner that wins on every task?": "O filtro novo do Theo não descarta nada. Existe um aprendiz que ganha em toda tarefa?",
  "shell.html|Next lesson: the team wants a threshold on one continuous spam score. The class is infinite and every finite-class guarantee goes silent, yet thresholds learn from a few dozen labels. What does a count of hypotheses miss?": "Na próxima lição, a equipe quer um limiar sobre uma pontuação de spam contínua. A classe é infinita, toda garantia de classe finita fica muda, e mesmo assim os limiares aprendem com algumas dezenas de rótulos. O que uma contagem de hipóteses não enxerga?",
  "shell.html|Lab drawing adapted from the Moment Balance study (Visible Invariants) and the Sample Hold Ladder study in the": "Desenho do laboratório adaptado dos estudos Moment Balance (Visible Invariants) e Sample Hold Ladder do",
  "shell.html|iwrzwr visual archive": null,

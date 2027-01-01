@@ -114,7 +114,7 @@
  "shell.html|Course": "Curso",
  "shell.html|The Mail Room": "A Sala de Correio",
  "shell.html|Lesson 14a": "Lição 14a",
- "shell.html|The exact solver takes six hours on two million messages, so every filter ships a day behind the spammers. Can a learner that reads one message at a time come with a guarantee?": "O solver exato leva seis horas com dois milhões de mensagens, então todo filtro vai para o ar um dia atrás dos spammers. Dá para um aprendiz que lê uma mensagem de cada vez vir com garantia?",
+ "shell.html|The exact solver takes six hours. Can a learner that reads one message at a time come with a guarantee?": "O solver exato leva seis horas. Dá para um aprendiz que lê uma mensagem de cada vez vir com garantia?",
  "shell.html|Next lesson: the auditor will sign only a filter provably close to the minimum of the regularized objective on the audited messages. Can SGD solve a fixed objective on a fixed training sequence, and how fast?": "Próxima lição: a auditora só assina um filtro comprovadamente perto do mínimo do objetivo regularizado nas mensagens auditadas. O SGD consegue resolver um objetivo fixo numa sequência de treino fixa, e em quanto tempo?",
  "shell.html|Lab drawing adapted from the Pursuit Orbit study (Calibration Desk) and the Sample Hold Ladder study in the": "Desenho do laboratório adaptado do estudo Pursuit Orbit (Calibration Desk) e do estudo Sample Hold Ladder, no",
  "shell.html|iwrzwr visual archive": "arquivo visual iwrzwr",

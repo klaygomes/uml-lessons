@@ -208,7 +208,7 @@
  "shell.html|Course": "Curso",
  "shell.html|The Mail Room": "A sala de correio",
  "shell.html|Lesson 19": "Lição 19",
- "shell.html|Label each new invoice like the labelled invoices that look most like it. Compared on two scores, that filter is wrong on 14% of messages; compared on all thirty, on 32%. Why would more information make it worse, and how many labels buy a guarantee?": "Rotule cada fatura nova como as faturas rotuladas mais parecidas com ela. Comparando por dois scores, esse filtro erra em 14% das mensagens; comparando por todos os trinta, em 32%. Por que mais informação o deixaria pior, e de quantos rótulos a gente precisa para ter uma garantia?",
+ "shell.html|Compared on two scores, the filter is wrong on 14% of messages; on all thirty, on 32%. Why would more information hurt?": "Comparando por dois scores, o filtro erra em 14% das mensagens; por todos os trinta, em 32%. Por que mais informação atrapalha?",
  "shell.html|Next lesson: every filter so far stood on scores that people designed by hand. Could the system learn its own features from the raw messages, and the filter on top of them at the same time?": "Próxima lição: todo filtro até aqui se apoiou em scores que alguém desenhou à mão. Será que o sistema consegue aprender as próprias features a partir das mensagens cruas, e ao mesmo tempo o filtro em cima delas?",
  "shell.html|Lab drawing adapted from the Euclidean Packing study (Procedural Marks) and the Sample Hold Ladder study in the": "Desenho dos laboratórios adaptado do estudo Euclidean Packing (Procedural Marks) e do estudo Sample Hold Ladder, do",
  "shell.html|iwrzwr visual archive": "arquivo visual iwrzwr",

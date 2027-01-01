@@ -187,7 +187,7 @@
  "shell.html|Course": "Curso",
  "shell.html|The Mail Room": "A Sala de Correio",
  "shell.html|Lesson 3": "Lição 3",
- "shell.html|Two readers, one newsletter, two different labels. No rule can please them both. So what should your filter return, and what can you still promise about it?": "São dois leitores e uma newsletter com dois rótulos diferentes, e nenhuma regra agrada os dois. Então o que o filtro deve devolver, e o que você ainda pode prometer?",
+ "shell.html|Two readers, one newsletter, two different labels. What can a filter promise when no rule can please them both?": "Dois leitores, uma newsletter, dois rótulos diferentes. O que um filtro pode prometer quando regra nenhuma agrada aos dois?",
  "shell.html|Next lesson: the dashboard’s best row looks great on Monday and disappoints by Friday. Why does the winner flatter?": "Próxima lição: a melhor linha do painel está uma beleza na segunda e decepciona na sexta. Por que a campeã sai tão bem na foto?",
  "shell.html|Lab drawing adapted from the Confidence Fence study (Conditional Machines) and the Sample Hold Ladder study in the": "Desenho do laboratório adaptado do estudo Confidence Fence (Conditional Machines) e do estudo Sample Hold Ladder do",
  "shell.html|iwrzwr visual archive": null,

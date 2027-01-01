@@ -262,7 +262,7 @@
  "shell.html|Course": "Curso",
  "shell.html|The Mail Room": "A Sala de Correio",
  "shell.html|Lesson 16": "Lição 16",
- "shell.html|This month’s junk hides in pairs of words, winner with claim, verify with password, and no halfspace on single words can see a pair. Features for every pair or triple would see it, but they are too many to store. Can a filter use features it never builds?": "O spam deste mês se esconde em pares de palavras, winner com claim, verify com password, e nenhum semiespaço sobre palavras soltas enxerga um par. Features para todo par ou trio enxergariam, mas são muitas para guardar. Será que um filtro consegue usar features que nunca monta?",
+ "shell.html|This month’s junk hides in pairs of words, and there are too many pairs to store. Can a filter use features it never builds?": "O spam deste mês se esconde em pares de palavras, e são pares demais para guardar. Dá para usar features que ninguém monta?",
  "shell.html|Next lesson: users want their mail sorted into folders and the important messages first, and a yes/no filter has only two answers. Can halfspaces, margins and kernels answer with more?": "Próxima lição: os usuários querem as mensagens separadas em pastas e as importantes primeiro, e um filtro de sim ou não só tem duas respostas. Semiespaços, margens e kernels conseguem responder com mais?",
  "shell.html|Lab drawing adapted from the Folding Topology study (Calibration Desk) and the Sample Hold Ladder study in the": "Desenho do laboratório adaptado dos estudos Folding Topology (Calibration Desk) e Sample Hold Ladder do",
  "shell.html|iwrzwr visual archive": null,

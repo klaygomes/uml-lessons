@@ -178,7 +178,7 @@
  "shell.html|Course": "Curso",
  "shell.html|The Mail Room": "A sala de correio",
  "shell.html|Lesson 28": "Lição 28",
- "shell.html|The certificate promises its filter on 76 labels for clean mail and 500 for noisy mail, with every unknown constant set to 1. The auditor wants proof that this is enough, and proof that nobody could do with less.": "O certificado promete o filtro com 76 rótulos para e-mail sem ruído e 500 para e-mail com ruído, com toda constante desconhecida valendo 1. A auditora quer a prova de que isso basta e a prova de que ninguém conseguiria com menos.",
+ "shell.html|76 labels for clean mail, 500 for noisy mail. The auditor wants proof: is that enough, and could anybody do with less?": "76 rótulos para e-mail sem ruído, 500 com ruído. A auditora quer prova: isso basta? E dá para conseguir com menos?",
  "shell.html|Next lesson: the filter must sort mail into 300 folders, and VC dimension has nothing to say about 300 labels. What replaces shattering?": "Próxima lição: o filtro tem que separar as mensagens em 300 pastas, e a dimensão VC não tem o que dizer sobre 300 rótulos. O que entra no lugar da fragmentação?",
  "shell.html|Lab drawing adapted from the State Boxes study (Causal Instruments) and the Sample Hold Ladder study in the": "Desenho do laboratório adaptado dos estudos State Boxes (Causal Instruments) e Sample Hold Ladder do",
  "shell.html|iwrzwr visual archive": "iwrzwr visual archive",

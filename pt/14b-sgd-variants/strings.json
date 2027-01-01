@@ -80,7 +80,7 @@
  "shell.html|The Mail Room": "A sala de correio",
  "shell.html|Lesson 14b": "Lição 14b",
  "shell.html|SGD Variants and Faster Rates": "Variações do SGD e taxas mais rápidas",
- "shell.html|The auditor wants the bottom of one particular bowl, within 0.05, and the exact solver takes six hours. Can a walk that reads one message per step get there, and say how close it got?": "A auditora quer o fundo de uma função específica (o gráfico dela parece uma tigela), errando no máximo 0,05, e o solver exato leva seis horas. Uma caminhada que lê uma mensagem por passo consegue chegar perto desse fundo, e dá para saber a que distância parou?",
+ "shell.html|The auditor wants the bottom of one particular bowl. Can a walk that reads one message per step say how close it got?": "A auditora quer o fundo de uma função específica. Lendo uma mensagem por passo, dá para saber a que distância a gente parou?",
  "shell.html|Next lesson: on separable mail many weight vectors make no training mistakes, and the shipped one runs so close to some messages that one added word flips them. Which separator should we pick?": "Próxima lição: quando as mensagens são separáveis, muitos vetores de pesos não erram nada no treino, e o que foi para o ar passa tão perto de algumas mensagens que uma palavra a mais muda o rótulo delas. Qual separador escolher?",
  "shell.html|Text, figures, labs, and code:": "Texto, figuras, laboratórios e código:",
  "shell.html|MIT + No Capture License": "MIT + No Capture License",

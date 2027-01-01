@@ -170,7 +170,7 @@
  "shell.html|Course": "Curso",
  "shell.html|The Mail Room": "A Sala de Correio",
  "shell.html|Lesson 6a": "Lição 6a",
- "shell.html|Your teammate’s new filter draws one line on a spam score. There is one such rule for every real number, so your old guarantee asks for infinitely many labels. Why does it learn anyway?": "O filtro novo da sua colega traça uma linha só num score de spam. Existe uma regra dessas para cada número real, então a sua velha garantia pede infinitos rótulos. Por que o filtro aprende assim mesmo?",
+ "shell.html|One rule for every real number, so your old guarantee asks for infinitely many labels. Why does the filter learn anyway?": "Uma regra para cada número real, e a sua velha garantia pede infinitos rótulos. Por que o filtro aprende assim mesmo?",
  "shell.html|Next lesson: a junk button brings five million free clicks a week, about one in twenty of them wrong, and no interval agrees with every label. Does every class of finite VC dimension have uniform convergence, and how many clicks does it take?": "Próxima lição: um botão “é spam” traz cinco milhões de cliques de graça por semana, cerca de um em cada vinte errado, e nenhum intervalo concorda com todos os rótulos. Toda classe de dimensão VC finita tem convergência uniforme? E quantos cliques são necessários?",
  "shell.html|Lab drawing adapted from the Gate Register study (Raster Protocol) and the Sample Hold Ladder study in the": "Desenho do laboratório adaptado do estudo Gate Register (Raster Protocol) e do estudo Sample Hold Ladder do",
  "shell.html|iwrzwr visual archive": null,

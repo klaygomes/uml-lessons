@@ -146,3 +146,7 @@ A number and its unit (Hz, s, ms, %, bits, bytes, labels) stay on one line; the 
 - Never set a color or a size inside a lesson. Add it to `tokens.css` or `_kit/page.css`.
 
 The course has one theme, light, like the STM32 course.
+
+## The line under the title
+
+At most 140 characters in either language, so it takes about three lines: one fact from the story, then the question. The rest of the scene belongs to the opening.
