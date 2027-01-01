@@ -1,0 +1,42 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+risco certificado:
+  also: [certificado]
+  kind: idea
+  only: ["10b"]
+  tip: "Um teto para o risco verdadeiro que você calcula com os próprios rótulos: o risco empírico mais a folga."
+  formal: Com probabilidade de pelo menos \(1 - \delta\) sobre \(m\) mensagens i.i.d. da fonte das mensagens novas, o risco verdadeiro é no máximo esse, para todas as votações de \(T \le 100\) stumps ao mesmo tempo.
+folga:
+  kind: idea
+  only: ["10b"]
+  not: ["com folga"]
+  tip: "O máximo que o risco empírico de uma votação faz ela parecer melhor do que é, com 95% de confiança. É o nosso preço por um número de rodadas."
+limiar:
+  also: [limiares]
+  kind: idea
+  tip: "O corte com que um número é comparado: uma resposta acima dele, a outra abaixo."
+rotulagem:
+  also: [rotulagens]
+  kind: idea
+  tip: "Um jeito de rotular um conjunto de mensagens: um rótulo para cada uma."
+  formal: Para \(m\) pontos e rótulos \(\pm 1\), uma lista em \(\{-1, +1\}^m\).
+constante por partes:
+  kind: idea
+  tip: "Uma regra numa reta que dá um rótulo só a cada trecho: antes do primeiro corte, entre cortes e depois do último."
+imagem integral:
+  kind: idea
+  tip: "Uma tabela que guarda, em cada pixel, a soma de tudo o que está acima e à esquerda dele."
+"symbol lbt":
+  symbol: "L ( B , T )"
+  kind: symbol
+  tip: "“L de B e T”: todas as votações de T hipóteses da classe B."
+"symbol psi":
+  symbol: "ψ"
+  kind: symbol
+  only: ["10b"]
+  tip: "“Psi”: a lista das respostas das T regras base para uma entrada."
+voto:
+  also: [votos]
+  kind: idea
+  only: ["10b"]
+  tip: "Com que força um stump conta na decisão final. O AdaBoost escolhe pela taxa de acerto do stump, mas uma votação de stumps pode usar qualquer número."
+  formal: \(w_t\), um número real qualquer. Também a regra inteira \(\operatorname{sign}(\sum_t w_t h_t)\).

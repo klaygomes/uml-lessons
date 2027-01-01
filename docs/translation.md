@@ -296,6 +296,14 @@ Decided in lesson 1. It holds for every lesson. Fica em inglês o que se fala em
 | dual problem, weak/strong duality, dual coordinate ascent | problema dual, dualidade fraca/forte, ascensão dual por coordenadas | Consagrados |
 | ramp loss, scale insensitive, bag of words | perda rampa, insensível à escala, bag of words (“saco de palavras” uma vez) | Consagrados |
 | comparator; carriers, margin crowd (15b) | comparador; carregadoras, turma da margem | Nomes do curso |
+| discriminant analysis, LDA | análise discriminante (linear), LDA | Estatística: consagrado |
+| EM, E step, M step | EM (*Expectation-Maximization*), passo E, passo M | A sigla é o nome que se procura |
+| soft / hard assignment, soft k-means | atribuição suave / dura, k-means suave | “Suave” e “duro” como se diz na área |
+| log-likelihood, likelihood | log-verossimilhança, verossimilhança | Consagrado |
+| mixture of Gaussians, latent variable, posterior | mistura de gaussianas, variável latente, posterior (a posteriori) | Consagrados |
+| generative, density, bell | generativo, densidade, sino | A curva em forma de sino |
+| rounding tax, floor (lower bound) | imposto do arredondamento, piso | Personagens da lição 24b; o teto é a cota superior |
+| covariance matrix, outer product | matriz de covariância, produto externo | Álgebra linear no Brasil |
 
 Números: ver “Numbers and formulas”. Na primeira vez que aparece código Python, avise que ele usa ponto no lugar da vírgula. Em títulos, menus e texto corrido, “para”; “pra” só nas conversas entre personagens.
 

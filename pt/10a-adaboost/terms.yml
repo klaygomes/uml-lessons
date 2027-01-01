@@ -1,0 +1,80 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+decision stump:
+  also: [decision stumps, stump, stumps]
+  kind: idea
+  tip: "Uma regra que olha uma feature, compara com um limiar e responde."
+  formal: \(h_{j,\theta,b}(x) = b \cdot \operatorname{sign}(x_j - \theta)\), em que \(\operatorname{sign}(u)\) é \(+1\) se \(u > 0\) e \(-1\) nos outros casos.
+peso:
+  also: [pesos]
+  kind: idea
+  tip: "Um número que diz quanto uma coisa conta, como uma palavra num score ou uma mensagem numa rodada de boosting."
+risco ponderado:
+  also: [riscos ponderados]
+  kind: idea
+  tip: "O peso total dos exemplos que a regra erra."
+  formal: \(L_D(h) = \sum_i D_i \mathbb 1[h(x_i) \neq y_i]\).
+AdaBoost:
+  kind: idea
+  tip: "Treine uma regra fraca, deixe os erros dela mais pesados, treine outra e ponha todas para votar."
+voto:
+  also: [votos]
+  kind: idea
+  only: ["10a", "10b"]
+  tip: "Com que força um stump conta, mais para um stump mais certeiro. A soma de todos os votos também é a decisão final."
+  formal: \(w_t = \tfrac12\log(1/\varepsilon_t - 1)\).
+vantagem:
+  kind: idea
+  only: ["10a", "10b"]
+  tip: "Por quanto uma regra ganha de uma moeda."
+  formal: \(\gamma\) tal que o risco é no máximo \(\tfrac12 - \gamma\).
+aprendiz fraco:
+  also: [aprendizes fracos]
+  kind: idea
+  tip: "Um aprendiz que só promete ganhar de uma moeda por uma margem fixa, seja qual for o peso de cada exemplo."
+  formal: Um aprendiz \(\gamma\)-fraco devolve, com probabilidade de pelo menos \(1 - \delta\), uma hipótese com risco verdadeiro no máximo \(\tfrac12 - \gamma\) em toda tarefa que a classe resolve sem erros.
+aprendizado forte:
+  kind: idea
+  tip: "O aprendizado PAC: você escolhe a acurácia e a confiança e, com exemplos suficientes, o aprendiz chega a essa acurácia com pelo menos essa confiança."
+classe base:
+  kind: idea
+  tip: "O conjunto simples de regras entre as quais o aprendiz fraco escolhe, como todos os stumps."
+hipótese de três pedaços:
+  also: [hipóteses de três pedaços]
+  kind: idea
+  only: ["10a"]
+  tip: "Dois cortes numa reta: um rótulo fora deles, o outro entre eles."
+"symbol gamma":
+  symbol: "γ"
+  term: vantagem
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“Gama”: a vantagem, o quanto o risco ponderado de toda rodada fica abaixo de meio."
+"symbol eps t":
+  symbol: "ε_t"
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“Épsilon índice t”: o risco ponderado do stump da rodada t."
+"symbol w t":
+  symbol: "w_t"
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“w índice t”: o voto do stump da rodada t."
+"symbol Z t":
+  symbol: "Z_t"
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“Z índice t”: a multa média depois de t rodadas. Nunca fica abaixo da fração de erros."
+"symbol h s":
+  symbol: "h_s"
+  kind: symbol
+  only: ["10a", "10b"]
+  tip: "“h índice s”: a votação final que o AdaBoost devolve."
+atualização:
+  also: [atualizações]
+  kind: idea
+  tip: "Um passo que muda números que você já tem, como pesos, em vez de calcular tudo do zero."
+score com sinal:
+  also: [scores com sinal]
+  kind: idea
+  tip: "O score vezes o rótulo. Acima de zero, a mensagem está do lado certo."
+  formal: \(y f_t(x)\), em que \(f_t(x)\) é o total acumulado dos stumps votados.

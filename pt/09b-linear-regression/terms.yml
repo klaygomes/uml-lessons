@@ -1,0 +1,155 @@
+# Termos desta lição. Formato: docs/terms.instructions.md
+score de spam:
+  also: [scores de spam]
+  kind: mail
+  tip: "A porcentagem dos destinatários de uma mensagem que clicam em “denunciar spam” nela."
+rótulo:
+  also: [rótulos]
+  kind: mail
+  only: ["9b"]
+  tip: "A resposta que vem junto com a mensagem. Nesta lição é um score de spam, um número real qualquer, e mais adiante spam (+1) ou ok (−1)."
+score:
+  also: [scores]
+  kind: idea
+  only: ["9b"]
+  not: ["score de spam", "scores de spam"]
+  tip: "Um número calculado para uma mensagem: o score de spam, uma previsão dele ou a soma ponderada das contagens."
+exemplo:
+  also: [exemplos]
+  not: ["por exemplo", "Por exemplo"]
+  kind: idea
+  only: ["9b"]
+  tip: "Uma mensagem rotulada: as contagens de palavras junto com o rótulo, que é um score de spam ou ±1."
+hipótese:
+  also: [hipóteses]
+  kind: idea
+  only: ["9b"]
+  tip: "Uma regra que o filtro poderia usar: entra uma mensagem e sai uma resposta, aqui um número ou uma probabilidade."
+regressão:
+  kind: idea
+  tip: "Aprender a prever um número em vez de escolher um rótulo numa lista curta."
+regressão linear:
+  kind: idea
+  tip: "Prever um número com uma soma ponderada das features mais uma constante, ajustada em exemplos rotulados."
+perda absoluta:
+  kind: idea
+  tip: "O desvio sem o sinal: a diferença entre a resposta e o rótulo."
+derivada parcial:
+  also: [derivadas parciais]
+  kind: idea
+  tip: "A rapidez com que o resultado muda quando você cutuca uma entrada e segura as outras paradas."
+gradiente:
+  kind: idea
+  not: ["gradiente descendente"]
+  tip: "Uma taxa de variação por peso, todas numa lista. Num ponto mais baixo de uma função lisa, todas são zero, se os pesos puderem se mexer para qualquer lado."
+mínimos quadrados:
+  kind: idea
+  tip: "Escolher os pesos cujos desvios ao quadrado na sequência de treino têm a menor média."
+certificado:
+  kind: idea
+  only: ["9b"]
+  tip: "Uma coisa que você confere nos seus pesos, só com as mensagens rotuladas que tem, e que prova uma afirmação sobre eles."
+transposta:
+  kind: idea
+  tip: "Transforma uma coluna de números numa linha, e vice-versa."
+inversa:
+  kind: idea
+  only: ["9b"]
+  tip: "A matriz que desfaz outra, do mesmo jeito que dividir desfaz multiplicar."
+determinante:
+  kind: idea
+  tip: "Um número calculado a partir de uma tabela quadrada. Quando ele é zero, não dá para desfazer a tabela."
+singular:
+  kind: idea
+  tip: "Diz-se de uma tabela quadrada sem inversa, porque ela amassa alguma direção até zero."
+autovetor:
+  also: [autovetores]
+  kind: idea
+  tip: "Uma direção que a matriz estica, encolhe ou inverte, sem tirar da própria reta."
+autovalor:
+  also: [autovalores]
+  kind: idea
+  tip: "O fator pelo qual a matriz estica um dos seus autovetores."
+pseudoinversa:
+  kind: idea
+  tip: "Desfaz uma matriz em todas as direções que ela estica, e deixa em zero as que ela amassa."
+espaço gerado:
+  kind: idea
+  only: ["9b"]
+  tip: "Todas as combinações de alguns vetores, com pesos reais quaisquer."
+polinômio:
+  also: [polinômios]
+  kind: idea
+  only: ["9b"]
+  tip: "Uma constante mais múltiplos de x, de x ao quadrado, de x ao cubo e assim por diante."
+regressão polinomial:
+  kind: idea
+  tip: "Regressão linear nas potências de um número, o que ajusta uma curva."
+função logística:
+  also: [sigmoide]
+  kind: idea
+  tip: "Uma curva em forma de S que transforma qualquer score num número entre 0 e 1."
+regressão logística:
+  kind: idea
+  tip: "Um score linear que passa pela função logística, lido como a probabilidade de um dos rótulos."
+perda logística:
+  kind: idea
+  tip: "Menos o logaritmo da probabilidade que a regra deu à resposta certa."
+convexa:
+  also: [convexo, convexas, convexos]
+  kind: idea
+  tip: "Em forma de tigela: o segmento de reta entre dois pontos do gráfico nunca passa por baixo dele."
+máxima verossimilhança:
+  kind: idea
+  tip: "Escolher os pesos com que os dados que você viu ficam mais prováveis."
+gradiente descendente:
+  kind: idea
+  tip: "Comece em algum lugar e vá dando passinhos contra o gradiente, que é o lado que desce."
+overfitting:
+  kind: idea
+  tip: "Ir bem nos exemplos de treino e mal nos novos."
+"symbol nabla":
+  symbol: "∇"
+  term: gradiente
+  kind: symbol
+  tip: "“Grad”: a lista das taxas de variação, uma por peso."
+"symbol nabla risk":
+  symbol: "∇ L_S ( w )"
+  kind: symbol
+  tip: "O gradiente do risco empírico nos pesos w."
+"symbol delta":
+  symbol: "Δ"
+  kind: symbol
+  only: ["9b"]
+  tip: "“Delta”: uma mudança nos pesos, de qualquer tamanho."
+"symbol psi":
+  symbol: "ψ"
+  kind: symbol
+  only: ["9b"]
+  tip: "“Psi”: transforma uma contagem na lista das potências dela."
+"symbol phi sig":
+  symbol: "φ_sig"
+  kind: symbol
+  tip: "“Fi sig”: a função logística."
+"symbol h reg":
+  symbol: "cal H_reg"
+  kind: symbol
+  tip: "A classe de hipóteses da regressão: toda soma ponderada mais uma constante."
+peso:
+  also: [pesos]
+  kind: idea
+  tip: "Um número pelo qual a regra multiplica uma entrada antes de somar, como a contagem de uma palavra. Quanto maior, mais essa entrada levanta o score."
+limiar:
+  also: [limiares]
+  kind: idea
+  only: ["9b"]
+  tip: "Uma regra com um corte só, ou o próprio número do corte."
+matriz:
+  also: [matrizes]
+  kind: idea
+  only: ["9b"]
+  tip: "Uma tabela de números, em linhas e colunas. Vezes uma lista, dá o produto interno de cada linha com a lista."
+"symbol h sig":
+  symbol: "H_sig"
+  kind: symbol
+  tip: "A classe de hipóteses da regressão logística: um score ponderado que passa pela função logística."
